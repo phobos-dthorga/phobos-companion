@@ -226,15 +226,24 @@ export function shortHash(hash: string): string {
   return hash.slice(0, 8);
 }
 
-/** An entry split into its bold opening and the rest; an entry with no bold opening is all rest. */
+/**
+ * An entry split into its bold opening and the rest; an entry with no bold opening is all rest. A colon or a dash joining the
+ * two ("**Opening**: the rest") is dropped and the rest starts with a capital, since the two are shown apart (0.128.1).
+ */
 export function entryParts(entry: { text: string; lead: string }): {
   lead: string;
   rest: string;
 } {
   const opening = `**${entry.lead}**`;
-  return entry.text.startsWith(opening)
-    ? { lead: entry.lead, rest: entry.text.slice(opening.length).trim() }
-    : { lead: "", rest: entry.text };
+  if (!entry.text.startsWith(opening)) return { lead: "", rest: entry.text };
+  const rest = entry.text.slice(opening.length).trim();
+  const joined = /^(?::|[—–]|-(?=\s))\s*/.exec(rest);
+  if (!joined) return { lead: entry.lead, rest };
+  const after = rest.slice(joined[0].length);
+  return {
+    lead: entry.lead,
+    rest: after.charAt(0).toUpperCase() + after.slice(1),
+  };
 }
 
 /** An entry as it was written in a commit, without its bold marks, cut to a line. */

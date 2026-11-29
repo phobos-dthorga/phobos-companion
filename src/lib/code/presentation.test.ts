@@ -224,6 +224,20 @@ describe("an entry's words", () => {
     ).toEqual({ lead: "Boats float.", rest: "On water." });
   });
 
+  it("drops the colon or dash joining the opening to the rest, which then starts with a capital", () => {
+    for (const joiner of [":", " —", " –", " -"])
+      expect(
+        entryParts({
+          text: `**Distances are measured on one layer**${joiner} the game measures them.`,
+          lead: "Distances are measured on one layer",
+        }).rest,
+      ).toBe("The game measures them.");
+    expect(
+      entryParts({ text: "**Cold.** -5 degrees at night.", lead: "Cold." })
+        .rest,
+    ).toBe("-5 degrees at night.");
+  });
+
   it("shows an entry written beside it without its marks, cut to a line", () => {
     expect(writtenWords("**Sails.** Boats have sails.")).toBe(
       "Sails. Boats have sails.",

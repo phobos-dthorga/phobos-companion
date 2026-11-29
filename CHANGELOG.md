@@ -4,6 +4,14 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.128.1] - 2026-11-30
+
+### Fixed
+
+- **The code behind a changelog entry no longer starts its description with a colon** (you spotted it on screen, on D'thorga
+  Framework 0.393.1): an entry written "**Opening**: the rest" showed ": the game measures…". The colon or dash joining the two
+  is dropped, and the description starts with a capital.
+
 ## [0.128.0] - 2026-11-30
 
 ### Added

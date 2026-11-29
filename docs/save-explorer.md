@@ -1,7 +1,8 @@
 # Save explorer: design (20 Nov 2026)
 
-**Status (28 Nov 2026):** **the first slice is built** (Companion 0.122.0, phobos-modkit 1.155.0; the owner's card "Save explorer,
-first slice", 28 Nov 2026), not tested on screen: the explorer, search and one thing in full, for RimWorld. What differs from the
+**Status (29 Nov 2026):** **two slices are built**, not tested on screen: the first (Companion 0.122.0, phobos-modkit 1.155.0; the
+owner's card "Save explorer, first slice", 28 Nov 2026), the explorer, search and one thing in full; and **what each mod has in
+this save** (Companion 0.124.0, phobos-modkit 1.158.0; the owner's card of 29 Nov 2026), for RimWorld. What differs from the
 design below is in [What the first slice left](#what-the-first-slice-left); the slices after it are listed at the end.
 
 **The owner asked whether the Companion should let players "delve deep into their save-files and like the Coding tools ... see
@@ -122,6 +123,6 @@ above. The key and the search are on the Decisions page.
 | Slice | What it lets the person do | What it needs |
 | --- | --- | --- |
 | **Relationship pictures** | See what holds what, how factions stand with each other, and family, lovers, rivals and bonded animals, one thing in the middle and its links around it, drawn with the Code map's drawing | What holds what and factions are indexed already; **the social web needs a new table in the kit's save schema** for relations between pawns |
-| **What each mod has in this save** | See every thing, health condition, place on the world map and kept value grouped by the mod behind it, and **whether removing a mod from this colony is safe**, with real counts | The kit's Def index joined to the save index; the agent's top pick of all the slices, as it serves every player |
+| **What each mod has in this save** | See every thing, health condition, place on the world map and kept value grouped by the mod behind it, and **whether removing a mod from this colony is safe**, with real counts | **Built** (0.124.0, kit 1.158.0; the owner's card of 29 Nov 2026, chosen over "save against save", "search, overview first" and "nothing larger yet"). A kind counts for the mod that first defines it; corpses, blueprints, frames and meat for their base kind's; a vehicle by name; kept state by its class's namespace, a match by name. The verdicts are the agent's wording, owner to revise. On the owner's PG3: 214 mods, 31 kinds left behind |
 | **Save against save** | See what changed between two saves (things that came and went, people who arrived or left, conditions gained or healed) on the Timeline | The kit's `diff` already answers it; drawing it on the Timeline |
 | **Why is this save so big** | See which parts of a save take the most space, often one mod's leftover data | The indexer counts elements today, not bytes; a byte count per part |

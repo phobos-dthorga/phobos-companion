@@ -81,6 +81,36 @@ const thing = reading({
   ],
 });
 
+const eachMod = reading({
+  format: 1,
+  title: "What each mod has in this save",
+  facts: [{ label: "Mods with something here", value: "2" }],
+  lines: ["Each mod with what it has in this save."],
+  blocks: [],
+  sections: [
+    {
+      heading: "Each mod in this save",
+      level: 2,
+      blocks: [
+        {
+          type: "table",
+          headers: ["Mod", "Things", "What removing it would lose"],
+          rows: [
+            [
+              "Sample Boats",
+              "12",
+              "Removing it loses 12 things; the game drops them with errors as the save loads.",
+            ],
+          ],
+          values: [[null, 12, null]],
+          total: 1,
+          refs: [[{ kind: "mod", id: "Sample Boats", column: 0 }]],
+        },
+      ],
+    },
+  ],
+});
+
 async function open(page: Page, available = true) {
   await mockHost(page, {
     home_status: { result: sampleHome() },
@@ -97,6 +127,7 @@ async function open(page: Page, available = true) {
         },
     "save_explorer_read:search": found,
     "save_explorer_read:thing": thing,
+    "save_explorer_read:mods": eachMod,
   });
   await page.goto("/");
   await page.keyboard.press("Shift+V");
@@ -148,6 +179,26 @@ for (const [name, viewport] of [
       await expect(one).toContainText("health/hediffSet");
       await audit(page);
       expect(await smallControls(page)).toBe(0);
+    });
+
+    test("each mod in the save, with what removing it would lose (0.124.0)", async ({
+      page,
+    }) => {
+      await open(page);
+      await page.getByRole("button", { name: "Each mod in this save" }).click();
+      const section = page.getByRole("region", {
+        name: "Each mod in this save",
+      });
+      await expect(section).toContainText("Removing it loses 12 things");
+      await audit(page);
+      await section.getByRole("button", { name: "Sample Boats" }).click();
+      await expect(
+        page.getByRole("heading", {
+          name: "What Sample Boats has in this save",
+        }),
+      ).toBeVisible();
+      await page.getByRole("button", { name: "Back to every mod" }).click();
+      await expect(section).toBeVisible();
     });
 
     test("says so when the game's tools cannot read its saves", async ({

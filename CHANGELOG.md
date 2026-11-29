@@ -4,6 +4,21 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.124.0] - 2026-11-29
+
+### Added
+
+- **Each mod in this save, on the Save explorer** (your card of 29 Nov 2026, "Save explorer: each mod in a save"): what every mod
+  left in a save (things, people, animals and vehicles, health conditions, traits, memories, places on the world map, factions,
+  kept state), most first, with what removing it would lose, and the kinds no installed mod defines any more, **not in your mods
+  now**. Press a mod for its kinds, and a kind to find it in the save. The first look reads your mods too, about a minute and a
+  half. Tool kit 1.158.0. **Not tested on screen.**
+
+### Fixed
+
+- **The Save explorer's The whole save, The newest save and Back to every mod do what they say**: each kept what was chosen
+  before.
+
 ## [0.123.0] - 2026-11-29
 
 ### Added

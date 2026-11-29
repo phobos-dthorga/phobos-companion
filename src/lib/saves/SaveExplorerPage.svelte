@@ -41,6 +41,12 @@
   const at = $derived(focus.place || null);
   const chosenThing = $derived(focus.thing || null);
   const search = $derived(focus.search || null);
+  /** Each mod in the save (0.124.0), or one mod's kinds when a mod is named. */
+  const showMods = $derived(focus.view === "mods" || !!focus.mod);
+  const chosenMod = $derived(focus.mod || null);
+  let mods = $state<Reading | null>(null);
+  let modsFor = $state<string | null>(null);
+  let modsProgress = $state(started());
   const available = $derived(
     parts.state === "ready" ? parts.reading.available : true,
   );
@@ -64,6 +70,11 @@
       return place("saves", game.id, { ...keep, thing: ref.id });
     if (ref.kind === "place")
       return place("saves", game.id, { ...keep, place: ref.id });
+    // 0.124.0: a mod opens its kinds in this save; a kind is searched for.
+    if (ref.kind === "mod")
+      return place("saves", game.id, { ...keep, view: "mods", mod: ref.id });
+    if (ref.kind === "def")
+      return place("saves", game.id, { ...keep, search: ref.id });
     return null;
   }
 
@@ -118,6 +129,35 @@
     if (key !== untrack(() => foundFor)) void readFound(key, text);
   });
 
+  async function readMods(key: string, name: string | null) {
+    modsFor = key;
+    mods = { state: "reading" };
+    modsProgress = started();
+    const answer = await readSave(game.id, save, "mods", name, (m) => {
+      modsProgress = heard(modsProgress, m);
+    });
+    if (modsFor === key) mods = answer;
+  }
+
+  // Each mod in the save, or one mod's kinds, when the place asks for them.
+  $effect(() => {
+    if (!showMods) {
+      untrack(() => {
+        mods = null;
+        modsFor = null;
+      });
+      return;
+    }
+    const name = chosenMod;
+    const key = `${save ?? ""} ${name ?? ""}`;
+    if (key !== untrack(() => modsFor)) void readMods(key, name);
+  });
+
+  // setFocus merges into the place, so a choice cleared is written as "" (0.124.0): leaving it out would keep the old one.
+  function openMods() {
+    setFocus({ view: "mods", mod: "" });
+  }
+
   // One thing in full, when the place names one.
   $effect(() => {
     const id = chosenThing;
@@ -134,21 +174,19 @@
 
   function chooseSave(event: Event) {
     const value = (event.currentTarget as HTMLSelectElement).value;
-    setFocus(value ? { save: value } : {});
+    // Another save holds other parts and things: what was open in the last one is let go.
+    setFocus({ save: value, place: "", thing: "", mod: "" });
   }
 
   function submitSearch(event: SubmitEvent) {
     event.preventDefault();
     const text = searchText.trim();
     if (!text) return;
-    setFocus({ ...(save ? { save } : {}), search: text });
+    setFocus({ search: text });
   }
 
   function openPart(path: string | null) {
-    setFocus({
-      ...(save ? { save } : {}),
-      ...(path ? { place: path } : {}),
-    });
+    setFocus({ place: path ?? "" });
   }
 </script>
 
@@ -196,7 +234,46 @@
         >
       </div>
     </form>
+    <div class="row">
+      <button
+        type="button"
+        class="action"
+        aria-pressed={showMods}
+        onclick={openMods}>{t("saves-mods-open")}</button
+      >
+      <span class="small muted">{t("saves-mods-how")}</span>
+    </div>
   </section>
+
+  {#if mods}
+    <section class="report" aria-labelledby="saves-mods">
+      <h2 id="saves-mods">
+        {chosenMod
+          ? t("saves-mods-one-title", { mod: chosenMod })
+          : t("saves-mods-title")}
+      </h2>
+      {#if chosenMod}
+        <button type="button" class="action" onclick={openMods}
+          >{t("saves-mods-back")}</button
+        >
+      {/if}
+      {#if mods.state === "reading"}
+        <ProgressBar
+          progress={modsProgress}
+          fallback={t("saves-mods-reading")}
+        />
+        <Placeholder shape="rows" rows={6} />
+      {:else if mods.state === "failed"}
+        <FailurePanel
+          failure={mods.failure}
+          onretry={() =>
+            void readMods(`${save ?? ""} ${chosenMod ?? ""}`, chosenMod)}
+        />
+      {:else if mods.state === "ready" && mods.reading.report}
+        <ReportView report={mods.reading.report} {link} />
+      {/if}
+    </section>
+  {/if}
 
   {#if found}
     <section class="report" aria-labelledby="saves-found">

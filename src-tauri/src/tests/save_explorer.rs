@@ -8,6 +8,7 @@ fn manifest(search_effect: &str, thing_surface: &str) -> Value {
             {"name": "schema", "effect": "reads", "surface": "save"},
             {"name": "search", "effect": search_effect, "surface": "save"},
             {"name": "thing", "effect": "reads", "surface": thing_surface},
+            {"name": "mods", "effect": "reads", "surface": "save"},
         ]},
         {"name": "other-save", "game": "other", "reports": [
             {"name": "search", "effect": "reads"},
@@ -75,4 +76,18 @@ fn typed_words_are_one_argument_or_come_after_the_double_dash() {
 fn the_command_line_is_as_a_person_would_type_it() {
     let arguments = thing_arguments("game-save", None, "Human200").unwrap();
     assert_eq!(command_line(&arguments), "python -m phobos_modkit game-save thing --top 400 -- Human200");
+}
+
+#[test]
+fn each_mod_or_one_mod_by_name_as_one_argument() {
+    assert_eq!(
+        mods_arguments("game-save", Some("PG3"), None).unwrap(),
+        ["game-save", "mods", "--top", "300", "--save=PG3", "--json"]
+    );
+    assert_eq!(
+        mods_arguments("game-save", None, Some("The Dead Man's Switch - Legion")).unwrap(),
+        ["game-save", "mods", "--top", "300", "--mod=The Dead Man's Switch - Legion", "--json"]
+    );
+    assert!(mods_arguments("game-save", None, Some("-x")).is_err());
+    assert_eq!(checked(&manifest("reads", "save"), "g", "mods").unwrap(), "game-save");
 }

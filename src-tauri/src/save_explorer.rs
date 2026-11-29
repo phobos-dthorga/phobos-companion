@@ -19,6 +19,7 @@ const SURFACE: &str = "save";
 const SCHEMA: &str = "schema";
 const SEARCH: &str = "search";
 const THING: &str = "thing";
+const MODS: &str = "mods";
 const READS: &str = "reads";
 /// Parts of the save a level lists at most (agent's choice: the owner's saves hold a few hundred element paths a level).
 const PARTS: &str = "300";
@@ -155,6 +156,18 @@ fn reading(arguments: Vec<String>, listener: Option<kit::Listener>) -> Result<Sa
     })
 }
 
+/// The arguments for each mod in a save, or one mod's kinds in full (0.124.0); a mod's name as one `--mod=` argument.
+pub fn mods_arguments(tool: &str, save: Option<&str>, name: Option<&str>) -> Result<Vec<String>, String> {
+    let mut arguments = with_save(Args::new(tool, MODS).pair("--top", PARTS), save)?;
+    if let Some(name) = name {
+        if !crate::performance_page::mod_name(name) {
+            return Err("that is not a mod's name".to_owned());
+        }
+        arguments = arguments.given("--mod", name);
+    }
+    Ok(arguments.json())
+}
+
 /// What the page asks the kit for.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Ask {
@@ -164,6 +177,8 @@ pub enum Ask {
     Search { text: String },
     /// One thing in full.
     Thing { id: String },
+    /// Each mod in the save, or one mod's kinds in full (0.124.0).
+    Mods { name: Option<String> },
 }
 
 /// Reads what the page asked of a save (the newest when none is named); says when the game's tools cannot read its saves.
@@ -186,6 +201,7 @@ pub fn read(
         Ask::Parts { under } => schema_arguments(&checked(&manifest, game, SCHEMA)?, save, under.as_deref()),
         Ask::Search { text } => search_arguments(&checked(&manifest, game, SEARCH)?, save, text),
         Ask::Thing { id } => thing_arguments(&checked(&manifest, game, THING)?, save, id),
+        Ask::Mods { name } => mods_arguments(&checked(&manifest, game, MODS)?, save, name.as_deref()),
     }
     .map_err(Failure::refused)?;
     reading(arguments, listener)

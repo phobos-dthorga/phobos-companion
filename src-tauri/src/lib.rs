@@ -1665,6 +1665,7 @@ async fn save_explorer_read(
         "parts" => save_explorer::Ask::Parts { under: text.filter(|t| !t.is_empty()) },
         "search" => save_explorer::Ask::Search { text: text.unwrap_or_default() },
         "thing" => save_explorer::Ask::Thing { id: text.unwrap_or_default() },
+        "mods" => save_explorer::Ask::Mods { name: text.filter(|t| !t.is_empty()) },
         _ => return Err(Failure::refused("that is not something the Save explorer reads")),
     };
     blocking(move || save_explorer::read(&game, save.as_deref(), &ask, Some(&hearing(on_progress)))).await

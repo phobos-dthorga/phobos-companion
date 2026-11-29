@@ -238,6 +238,8 @@ export type PlaceMark = {
   radius: number;
   fill: string;
   ring: string;
+  /** The game's icon for it (kit 1.161.0), by the game's path; "" for a plain dot. */
+  icon: string;
 };
 
 /** How far across a place's mark is at the game's usual icon size, in pixels. */
@@ -274,5 +276,6 @@ export function placeMarks(
         (place.tile === selected ? 1.35 : 1),
       fill: place.colour || roles[place.role],
       ring: roles[place.role],
+      icon: place.icon ?? "",
     }));
 }

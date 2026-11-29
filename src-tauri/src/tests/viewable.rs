@@ -44,3 +44,16 @@ fn a_file_no_answer_named_is_refused() {
     assert_eq!(bytes(&named.to_string_lossy()).unwrap(), b"png");
     let _ = fs::remove_file(&named);
 }
+
+#[test]
+fn a_globes_pictures_are_named_from_its_textures() {
+    let report = json!({"blocks": [
+        {"type": "text", "text": "World/Biomes/Desert"},
+        {"type": "globe", "textures": {"World/Biomes/Desert": "K:/cache/game-art/2d/2d7c.dds",
+            "UI/FactionIcons/Town": "C:/Mods/A/Textures/UI/FactionIcons/Town.png", "World/Broken": ""}}
+    ]});
+    let found = in_globes(&report);
+    assert_eq!(found.len(), 2);
+    assert!(found.contains(&PathBuf::from("K:/cache/game-art/2d/2d7c.dds")));
+    assert!(in_globes(&json!({"blocks": [{"type": "globe"}]})).is_empty());
+}

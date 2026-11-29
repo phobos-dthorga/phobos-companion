@@ -16,10 +16,12 @@ see: page-reports
 ### What you see
 - **It is drawn as the game draws its world map**: seas lighter near their coasts, rivers and roads as winding ribbons, and
   region names larger for larger regions, coming and going as you zoom.
-- **Each place is a dot in its faction's colour**, inside a ring in the colour of how it stands with you (the list beside the
-  globe groups them the same way).
-- **Show** chooses what is drawn: **Tile edges** (off at first, as in the game), places, region names, roads and rivers, and
-  **Day and night**, which lights the planet from the sun at the hour you saved. Region names and Day and night start as your
+- **The Biome view uses the game's own pictures**, read from your install: each biome's texture, hills and mountains,
+  and each place's icon. They arrive a moment after the globe; until then, and on the other views, the map is in plain colours.
+- **Each place is its icon in its faction's colour** (a dot where there is no icon), inside a ring in the colour of how it
+  stands with you (the list beside the globe groups them the same way).
+- **Show** chooses what is drawn: **Tile edges** (off at first, as in the game), places, region names, roads and rivers,
+  **The game's pictures**, **Hills and mountains**, and **Day and night**, which lights the planet from the sun at the hour you saved. Region names and Day and night start as your
   save has them in the game.
 
 ### Keys

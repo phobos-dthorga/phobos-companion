@@ -242,6 +242,14 @@ the tools' cache. Further agent choices: places' marks half size with the whole 
 full size once tiles are a few pixels across; the noise is our own, so rivers wander as the game's do but never along the same
 wiggles; the hills' placement is our own generator seeded by the world seed.
 
+**Part 4 built (0.128.0, tool kit 1.162.0), not tested on screen.** The owner's install runs on Waylith, not Unity: the base
+game's and DLCs' pictures are in `Assets.zip` files beside the game, many as BC7 textures with their blocks reordered (`.split`),
+so UnityPy was not needed after all; the kit puts them back into ordinary DDS files (phobos-modkit `docs/rimworld-save.md`,
+Atlas). All 44 pictures the owner's world names were found. Further agent choices: a biome texture repeats every 6 tiles and
+the large-scale texture every 60, laid on from three sides so it has no seams; the large-scale texture darkens and lightens
+the land by 55 %; seas keep their depth shading rather than the ocean texture; pictures, hills and icons belong to the Biome
+view; every picture is resampled to 256 pixels to share one texture array; an icon is drawn 2.6 times its dot's radius.
+
 **What a next game needs** (the shared rule): the window draws "a texture per category, a sprite per tile by a category, ribbon
 styles per kind of line, an icon and colour per place, a sun direction" from the globe block; a next game's kit reader fills
 those fields from its own data, and the window needs nothing new.

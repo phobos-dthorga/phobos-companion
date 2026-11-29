@@ -10,6 +10,13 @@ import {
   rampColour,
   viewColours,
 } from "./colours";
+import {
+  meanBrightness,
+  resample,
+  scatterSprites,
+  stackLayers,
+  tileLayers,
+} from "./art";
 import { placeLabels, regionLook } from "./labels";
 import { makeLayeredNoise, makeNoise } from "./noise";
 import { buildRibbons, linesByTile } from "./paths";
@@ -387,5 +394,72 @@ describe("as the game draws its world", () => {
     expect(small.size).toBeGreaterThanOrEqual(12);
     expect(large.size).toBeGreaterThan(small.size);
     expect(small.opacity).toBeLessThan(large.opacity);
+  });
+});
+
+describe("the game's pictures on the globe (0.128.0)", () => {
+  const square = (size: number, rgba: number[]) => ({
+    width: size,
+    height: size,
+    pixels: new Uint8ClampedArray(
+      Array.from({ length: size * size }, () => rgba).flat(),
+    ),
+  });
+
+  it("resamples any picture to one size, keeping a flat colour flat", () => {
+    const out = resample(square(3, [10, 20, 30, 255]), 4);
+    expect(out.length).toBe(4 * 4 * 4);
+    expect([...out.slice(0, 4)]).toEqual([10, 20, 30, 255]);
+    expect([...out.slice(-4)]).toEqual([10, 20, 30, 255]);
+    expect(meanBrightness(square(2, [255, 255, 255, 255]))).toBeCloseTo(1, 5);
+  });
+
+  it("stacks each picture once, and gives the ones it lacks no layer", () => {
+    const pictures = new Map([
+      ["World/Biomes/A", square(2, [1, 2, 3, 255])],
+      ["World/Biomes/B", square(2, [4, 5, 6, 255])],
+    ]);
+    const layers = stackLayers(
+      ["World/Biomes/A", "", "World/Biomes/B", "World/Biomes/A", "Missing"],
+      pictures,
+      2,
+    );
+    expect(layers.layerOf).toEqual([0, -1, 1, 0, -1]);
+    expect(layers.count).toBe(2);
+    expect(layers.data.length).toBe(2 * 2 * 2 * 4);
+  });
+
+  it("gives each land tile its biome's layer, and seas none", () => {
+    const biome = layer("biome");
+    const values = atlas.values.get("biome")!;
+    const layerOf = biome.categories.map((_, i) => i);
+    const tiles = tileLayers(biome, values, layerOf, 2048);
+    for (let t = 0; t < planet.tiles; t++) {
+      const water = biome.categories[values[t]]?.water;
+      expect(tiles[t * 4]).toBe(water ? 0 : values[t] + 1);
+    }
+  });
+
+  it("scatters one hill per hilly tile, lying on the planet, the same each time", () => {
+    const hills = globe.sprites![0];
+    const values = atlas.values.get(hills.layer)!;
+    const layerOf = hills.textures.map((path, i) => (path ? i : -1));
+    const once = scatterSprites(planet, hills, values, layerOf, 0.0002);
+    const again = scatterSprites(planet, hills, values, layerOf, 0.0002);
+    let hilly = 0;
+    for (let t = 0; t < planet.tiles; t++) if (layerOf[values[t]] >= 0) hilly++;
+    expect(hilly).toBe(114);
+    expect(once.position.length).toBe(hilly * 12);
+    expect(once.position).toEqual(again.position);
+    for (let v = 0; v < once.position.length / 3; v++)
+      expect(
+        Math.hypot(
+          once.position[v * 3],
+          once.position[v * 3 + 1],
+          once.position[v * 3 + 2],
+        ),
+      ).toBeCloseTo(1.0002, 6);
+    for (const u of once.uv) expect(u).toBeGreaterThanOrEqual(0);
+    for (const u of once.uv) expect(u).toBeLessThanOrEqual(1);
   });
 });

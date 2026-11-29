@@ -100,6 +100,21 @@ pub fn in_pairs(answer: &Value) -> Vec<PathBuf> {
         .collect()
 }
 
+/// The pictures a report's globes draw with (0.128.0, tool kit 1.162.0): each globe block's `textures`, the game's own pictures
+/// found on this PC, so the Atlas can draw the world with them.
+pub fn in_globes(report: &Value) -> Vec<PathBuf> {
+    report["blocks"]
+        .as_array()
+        .map_or(&[][..], Vec::as_slice)
+        .iter()
+        .filter(|block| block["type"].as_str() == Some("globe"))
+        .filter_map(|block| block["textures"].as_object())
+        .flat_map(|textures| textures.values())
+        .filter_map(text)
+        .map(PathBuf::from)
+        .collect()
+}
+
 /// A path inside a folder, as the kit writes one: relative, forward slashes, no step upwards.
 fn plain_relative(path: &str) -> bool {
     !path.starts_with(['/', '\\']) && !path.contains(':') && path.split(['/', '\\']).all(|part| part != "..")

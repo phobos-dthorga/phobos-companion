@@ -58,6 +58,7 @@ pub fn run(
     let options = find_runnable(&manifest, game, command, report)?;
     let arguments = arguments(command, report, options, top);
     let answer = kit::run_hearing(command, &arguments, listener)?;
+    crate::viewable::remember(crate::viewable::in_globes(&answer["report"]));
     let waiting = waits_of(&manifest, game, command, report).and_then(|name| answer["data"][name.as_str()].as_u64());
     Ok(ReportResult {
         report: answer["report"].clone(),

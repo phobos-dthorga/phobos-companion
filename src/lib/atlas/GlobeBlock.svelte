@@ -136,6 +136,23 @@
         aria-pressed={shown.edges}
         onclick={() => toggle("edges")}>{t("atlas-show-edges")}</button
       >
+      {#if Object.keys(globe.textures ?? {}).length}
+        <button
+          type="button"
+          class="chip"
+          aria-pressed={shown.textures ?? true}
+          title={t("atlas-show-textures-hint")}
+          onclick={() => toggle("textures")}>{t("atlas-show-textures")}</button
+        >
+        {#each globe.sprites ?? [] as sprites (sprites.key)}
+          <button
+            type="button"
+            class="chip"
+            aria-pressed={shown[sprites.key] ?? true}
+            onclick={() => toggle(sprites.key)}>{sprites.label}</button
+          >
+        {/each}
+      {/if}
       {#if globe.light?.sun}
         <button
           type="button"

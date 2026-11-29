@@ -17,6 +17,15 @@
     STAR,
     viewColours,
   } from "./colours";
+  import {
+    loadPictures,
+    meanBrightness,
+    resample,
+    scatterSprites,
+    stackLayers,
+    tileLayers,
+    type Pictures,
+  } from "./art";
   import type { GlobeScene } from "./globeScene";
   import {
     placeLabels,
@@ -69,8 +78,16 @@
   /** Noise seeds: the game's own first seed for each, so they bend apart from each other. */
   const SEEDS = { river: 84905524, road: 74173887 };
 
+  /** Pictures are resampled to this size to share one texture array (agent choice, 0.128.0). */
+  const PICTURE_SIZE = 256;
+  /** Hills lie just above the ground and under rivers and roads, as the game draws them. */
+  const SPRITE_LIFT = 0.0002;
+
   let canvas: HTMLCanvasElement;
   let marks: HTMLCanvasElement;
+  /** The game's pictures once they arrive (0.128.0); until then the globe is drawn in plain colours. */
+  let pictures = $state.raw<Pictures>(new Map());
+  const tinted = new Map<string, HTMLCanvasElement | null>();
   let frame: HTMLDivElement;
   let scene = $state.raw<GlobeScene | null>(null);
   let labels = $state<PlacedLabel[]>([]);
@@ -175,18 +192,121 @@
         p[mark.tile * 3 + 2],
       );
       if (!at.facing) continue;
+      const icon = mark.icon ? tintedIcon(mark.icon, mark.fill) : null;
       context.beginPath();
       context.arc(at.x, at.y, mark.radius, 0, Math.PI * 2);
-      context.fillStyle = mark.fill;
-      context.fill();
+      if (icon) {
+        // The game's icon in its own colour, inside the ring of how it stands with you.
+        const side = mark.radius * 2.6;
+        context.drawImage(icon, at.x - side / 2, at.y - side / 2, side, side);
+        context.beginPath();
+        context.arc(at.x, at.y, mark.radius * 1.5, 0, Math.PI * 2);
+      } else {
+        context.fillStyle = mark.fill;
+        context.fill();
+      }
       context.lineWidth = 2.5;
       context.strokeStyle = mark.ring;
       context.stroke();
       context.beginPath();
-      context.arc(at.x, at.y, mark.radius + 1.6, 0, Math.PI * 2);
+      context.arc(
+        at.x,
+        at.y,
+        (icon ? mark.radius * 1.5 : mark.radius) + 1.6,
+        0,
+        Math.PI * 2,
+      );
       context.lineWidth = 1;
       context.strokeStyle = MARK_EDGE;
       context.stroke();
+    }
+  }
+
+  /** A game icon tinted as the game tints it (its white multiplied by the colour), kept once made. */
+  function tintedIcon(path: string, colour: string): HTMLCanvasElement | null {
+    const key = `${path}|${colour}`;
+    if (tinted.has(key)) return tinted.get(key)!;
+    const picture = pictures.get(path);
+    if (!picture) return null;
+    const base = document.createElement("canvas");
+    base.width = picture.width;
+    base.height = picture.height;
+    const made = document.createElement("canvas");
+    made.width = picture.width;
+    made.height = picture.height;
+    const baseContext = base.getContext("2d");
+    const context = made.getContext("2d");
+    if (!baseContext || !context) {
+      tinted.set(key, null);
+      return null;
+    }
+    baseContext.putImageData(
+      new ImageData(
+        new Uint8ClampedArray(picture.pixels),
+        picture.width,
+        picture.height,
+      ),
+      0,
+      0,
+    );
+    context.drawImage(base, 0, 0);
+    context.globalCompositeOperation = "multiply";
+    context.fillStyle = colour;
+    context.fillRect(0, 0, made.width, made.height);
+    context.globalCompositeOperation = "destination-in";
+    context.drawImage(base, 0, 0);
+    tinted.set(key, made);
+    return made;
+  }
+
+  /** The game's pictures on the globe, once they have loaded: biome textures, the land's large-scale texture, sprites. */
+  function drawPictures(made: GlobeScene, found: Pictures) {
+    const biome = atlas.globe.layers.find(
+      (layer) =>
+        layer.kind === "categories" &&
+        layer.categories.some((category) => category.texture),
+    );
+    if (biome) {
+      const layers = stackLayers(
+        biome.categories.map((category) => category.texture ?? ""),
+        found,
+        PICTURE_SIZE,
+      );
+      const surfacePath = atlas.globe.light?.surface ?? "";
+      const surface = surfacePath ? found.get(surfacePath) : undefined;
+      made.setTextures(
+        layers,
+        tileLayers(
+          biome,
+          atlas.values.get(biome.key)!,
+          layers.layerOf,
+          TEXTURE_WIDTH,
+        ),
+        surface
+          ? {
+              pixels: resample(surface, PICTURE_SIZE),
+              size: PICTURE_SIZE,
+              mean: meanBrightness(surface),
+            }
+          : null,
+      );
+    }
+    for (const sprites of atlas.globe.sprites ?? []) {
+      const values = atlas.values.get(sprites.layer);
+      if (!values) continue;
+      const sheets = stackLayers(sprites.textures, found, PICTURE_SIZE);
+      if (sheets.layerOf.every((layer) => layer < 0)) continue;
+      made.setSprites(
+        sprites.key,
+        scatterSprites(
+          atlas.planet,
+          sprites,
+          values,
+          sheets.layerOf,
+          SPRITE_LIFT,
+        ),
+        sheets,
+      );
     }
   }
 
@@ -259,6 +379,14 @@
         made.resize(frame.clientWidth, frame.clientHeight);
         observer.observe(frame);
         scene = made;
+        const textures = atlas.globe.textures ?? {};
+        if (Object.keys(textures).length)
+          loadPictures(textures).then((found) => {
+            if (cancelled || !made) return;
+            pictures = found;
+            tinted.clear();
+            drawPictures(made, found);
+          });
         ready = true;
       })
       .catch(() => {
@@ -276,6 +404,17 @@
     const colours = coloursFor(view, false);
     if (scene && colours) scene.setBase(colours);
     scene?.setSea(null, drawsSeas(viewLayer));
+  });
+
+  // The game's look belongs to the biome view: its textures and hills, as long as the person shows them.
+  $effect(() => {
+    if (!scene) return;
+    const gameView = drawsSeas(viewLayer);
+    scene.setTexturesShown(gameView && (shown.textures ?? true));
+    for (const sprites of atlas.globe.sprites ?? [])
+      scene.showSprites(sprites.key, gameView && (shown[sprites.key] ?? true));
+    void pictures;
+    relabel();
   });
 
   $effect(() => {

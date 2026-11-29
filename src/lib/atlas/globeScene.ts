@@ -17,10 +17,13 @@ import {
   BufferAttribute,
   BufferGeometry,
   Color,
+  DataArrayTexture,
   DataTexture,
   DoubleSide,
   GLSL3,
   Group,
+  LinearFilter,
+  LinearMipmapLinearFilter,
   Line,
   LineBasicMaterial,
   Mesh,
@@ -29,6 +32,7 @@ import {
   Points,
   RGBAFormat,
   Raycaster,
+  RepeatWrapping,
   Scene,
   ShaderMaterial,
   Sphere,
@@ -43,6 +47,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
+import type { Layers, Sprites } from "./art";
 import { seeded } from "./noise";
 import type { Ribbons } from "./paths";
 import { buildMesh, cornersOf, makeFinder, type Planet } from "./planet";
@@ -60,6 +65,11 @@ const STAR_RADIUS = 12;
 const STAR_SEED = 20261130;
 /** Seas are at their deepest colour from this depth down, in metres. */
 const SEA_FULL_DEPTH = 3500;
+/** How many tiles one repeat of a biome's texture and of the large-scale texture spans (agent choices, 0.128.0). */
+const TEXTURE_TILES = 6;
+const SURFACE_TILES = 60;
+/** How strongly the large-scale texture darkens and lightens the land, 0 to 1. */
+const SURFACE_STRENGTH = 0.55;
 
 export type LineSet = {
   key: string;
@@ -105,7 +115,9 @@ out float vRim;
 out float vDepth;
 out vec3 vNormal;
 out vec3 vWorldNormal;
+out vec3 vPlanet;
 void main() {
+  vPlanet = position;
   vTile = int(tile + 0.5);
   vRim = rim;
   vDepth = depth;
@@ -130,16 +142,51 @@ uniform float seaOn;
 uniform vec3 seaShallow;
 uniform vec3 seaDeep;
 uniform float seaFullDepth;
+uniform highp sampler2DArray biomeTextures;
+uniform sampler2D tileTextures;
+uniform float texturesOn;
+uniform float textureScale;
+uniform sampler2D surfaceTexture;
+uniform float surfaceOn;
+uniform float surfaceScale;
+uniform float surfaceMean;
+uniform float surfaceStrength;
 ${LIGHT}
 flat in int vTile;
 in float vRim;
 in float vDepth;
 in vec3 vNormal;
 in vec3 vWorldNormal;
+in vec3 vPlanet;
 out highp vec4 outColour;
+// A texture laid over the sphere from three sides at once, so it has no seams or stretched poles.
+vec3 weights() {
+  vec3 w = pow(abs(normalize(vPlanet)), vec3(4.0));
+  return w / (w.x + w.y + w.z);
+}
+vec3 biomeAt(float layer, float scale) {
+  vec3 w = weights();
+  vec3 q = vPlanet * scale;
+  return texture(biomeTextures, vec3(q.yz, layer)).rgb * w.x
+    + texture(biomeTextures, vec3(q.xz, layer)).rgb * w.y
+    + texture(biomeTextures, vec3(q.xy, layer)).rgb * w.z;
+}
+float surfaceAt(float scale) {
+  vec3 w = weights();
+  vec3 q = vPlanet * scale;
+  vec3 c = texture(surfaceTexture, q.yz).rgb * w.x + texture(surfaceTexture, q.xz).rgb * w.y
+    + texture(surfaceTexture, q.xy).rgb * w.z;
+  return dot(c, vec3(0.2126, 0.7152, 0.0722));
+}
 void main() {
   ivec2 at = ivec2(vTile % textureWidth, vTile / textureWidth);
   vec3 colour = texelFetch(baseColours, at, 0).rgb;
+  int layer = int(texelFetch(tileTextures, at, 0).r * 255.0 + 0.5) - 1;
+  if (texturesOn > 0.5 && layer >= 0) {
+    colour = biomeAt(float(layer), textureScale);
+    if (surfaceOn > 0.5)
+      colour *= mix(1.0, surfaceAt(surfaceScale) / surfaceMean, surfaceStrength);
+  }
   if (seaOn > 0.5 && vDepth >= 0.0) {
     float deep = smoothstep(0.0, 1.0, sqrt(clamp(vDepth / seaFullDepth, 0.0, 1.0)));
     colour = mix(seaShallow, seaDeep, deep);
@@ -176,6 +223,36 @@ in vec3 vWorldNormal;
 out highp vec4 outColour;
 void main() {
   outColour = vec4(vColour.rgb * lightAt(vWorldNormal, vNormal), vColour.a);
+}`;
+
+const SPRITE_VERTEX = /* glsl */ `
+in vec2 spriteUv;
+in float layer;
+out vec2 vUv;
+out float vLayer;
+out vec3 vNormal;
+out vec3 vWorldNormal;
+void main() {
+  vUv = spriteUv;
+  vLayer = layer;
+  vNormal = normalize(normalMatrix * position);
+  vWorldNormal = normalize(mat3(modelMatrix) * position);
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}`;
+
+const SPRITE_FRAGMENT = /* glsl */ `
+precision highp float;
+uniform highp sampler2DArray sheets;
+${LIGHT}
+in vec2 vUv;
+in float vLayer;
+in vec3 vNormal;
+in vec3 vWorldNormal;
+out highp vec4 outColour;
+void main() {
+  vec4 picture = texture(sheets, vec3(vUv, vLayer));
+  if (picture.a < 0.02) discard;
+  outColour = vec4(picture.rgb * lightAt(vWorldNormal, vNormal), picture.a);
 }`;
 
 const GLOW_VERTEX = /* glsl */ `
@@ -231,6 +308,41 @@ function texture(data: Uint8Array): DataTexture {
   return made;
 }
 
+/** About how far across one tile is, in radians. */
+function tileAngle(planet: Planet): number {
+  return Math.sqrt((4 * Math.PI) / Math.max(1, planet.tiles));
+}
+
+/** Pictures stacked as one array texture, smoothed and repeated, with smaller copies for distance. */
+function arrayTexture(
+  data: Uint8Array,
+  size: number,
+  count: number,
+): DataArrayTexture {
+  const made = new DataArrayTexture(data, size, size, count);
+  made.format = RGBAFormat;
+  made.type = UnsignedByteType;
+  made.wrapS = RepeatWrapping;
+  made.wrapT = RepeatWrapping;
+  made.magFilter = LinearFilter;
+  made.minFilter = LinearMipmapLinearFilter;
+  made.generateMipmaps = true;
+  made.needsUpdate = true;
+  return made;
+}
+
+/** One square picture, smoothed and repeated. */
+function plainTexture(data: Uint8Array, size: number): DataTexture {
+  const made = new DataTexture(data, size, size, RGBAFormat, UnsignedByteType);
+  made.wrapS = RepeatWrapping;
+  made.wrapT = RepeatWrapping;
+  made.magFilter = LinearFilter;
+  made.minFilter = LinearMipmapLinearFilter;
+  made.generateMipmaps = true;
+  made.needsUpdate = true;
+  return made;
+}
+
 /** Our own shaders write colours as given, so they take the theme's sRGB values unconverted. */
 function shaderColour(hex: string): Color {
   return new Color(hex).convertLinearToSRGB();
@@ -249,6 +361,7 @@ export class GlobeScene {
   private readonly finder: (x: number, y: number, z: number) => number;
   private readonly lines = new Map<string, LineSegments2[]>();
   private readonly ribbons = new Map<string, Mesh>();
+  private readonly sprites = new Map<string, Mesh>();
   private readonly lineMaterials: LineMaterial[] = [];
   private readonly disposables: { dispose(): void }[] = [];
   private outline: Line | null = null;
@@ -321,6 +434,17 @@ export class GlobeScene {
         seaShallow: { value: shaderColour(options.seaShallow) },
         seaDeep: { value: shaderColour(options.seaDeep) },
         seaFullDepth: { value: SEA_FULL_DEPTH },
+        biomeTextures: { value: arrayTexture(new Uint8Array(4), 1, 1) },
+        tileTextures: { value: texture(new Uint8Array(base.length)) },
+        texturesOn: { value: 0 },
+        textureScale: { value: 1 / (TEXTURE_TILES * tileAngle(planet)) },
+        surfaceTexture: {
+          value: plainTexture(new Uint8Array([255, 255, 255, 255]), 1),
+        },
+        surfaceOn: { value: 0 },
+        surfaceScale: { value: 1 / (SURFACE_TILES * tileAngle(planet)) },
+        surfaceMean: { value: 1 },
+        surfaceStrength: { value: SURFACE_STRENGTH },
       },
     });
     this.world.add(new Mesh(this.geometry, this.material));
@@ -436,6 +560,78 @@ export class GlobeScene {
       );
     }
     this.material.uniforms.sunOn.value = direction && on ? 1 : 0;
+    this.changed();
+  }
+
+  /**
+   * The game's biome pictures (art.stackLayers) and which each tile takes (art.tileLayers), and the large-scale picture
+   * over all land with its mean brightness. Drawn only while `setTexturesShown` is on.
+   */
+  setTextures(
+    layers: Layers,
+    tiles: Uint8Array,
+    surface: { pixels: Uint8Array; size: number; mean: number } | null,
+  ): void {
+    const uniforms = this.material.uniforms;
+    (uniforms.biomeTextures.value as DataArrayTexture).dispose();
+    uniforms.biomeTextures.value = arrayTexture(
+      layers.data,
+      layers.size,
+      layers.count,
+    );
+    (uniforms.tileTextures.value as DataTexture).dispose();
+    uniforms.tileTextures.value = texture(tiles);
+    if (surface) {
+      (uniforms.surfaceTexture.value as DataTexture).dispose();
+      uniforms.surfaceTexture.value = plainTexture(
+        surface.pixels,
+        surface.size,
+      );
+      uniforms.surfaceMean.value = Math.max(0.05, surface.mean);
+    }
+    uniforms.surfaceOn.value = surface ? 1 : 0;
+    this.changed();
+  }
+
+  setTexturesShown(shown: boolean): void {
+    this.material.uniforms.texturesOn.value = shown ? 1 : 0;
+    this.changed();
+  }
+
+  /** Pictures scattered over the tiles, such as hills (art.scatterSprites), from the sheets in `layers`. */
+  setSprites(key: string, sprites: Sprites, layers: Layers): void {
+    this.removeSprites(key);
+    const geometry = new BufferGeometry();
+    geometry.setAttribute("position", new BufferAttribute(sprites.position, 3));
+    geometry.setAttribute("spriteUv", new BufferAttribute(sprites.uv, 2));
+    geometry.setAttribute("layer", new BufferAttribute(sprites.layer, 1));
+    geometry.setIndex(new BufferAttribute(sprites.index, 1));
+    geometry.boundingSphere = new Sphere(new Vector3(), 1.01);
+    const material = new ShaderMaterial({
+      glslVersion: GLSL3,
+      vertexShader: SPRITE_VERTEX,
+      fragmentShader: SPRITE_FRAGMENT,
+      uniforms: {
+        sheets: {
+          value: arrayTexture(layers.data, layers.size, layers.count),
+        },
+        sunOn: this.material.uniforms.sunOn,
+        sunDirection: this.material.uniforms.sunDirection,
+      },
+      side: DoubleSide,
+      transparent: true,
+      depthWrite: false,
+    });
+    const mesh = new Mesh(geometry, material);
+    mesh.renderOrder = 0.5;
+    this.world.add(mesh);
+    this.sprites.set(key, mesh);
+    this.changed();
+  }
+
+  showSprites(key: string, shown: boolean): void {
+    const mesh = this.sprites.get(key);
+    if (mesh) mesh.visible = shown;
     this.changed();
   }
 
@@ -640,6 +836,10 @@ export class GlobeScene {
     this.controls.dispose();
     for (const key of [...this.lines.keys(), ...this.ribbons.keys()])
       this.removeLines(key);
+    for (const key of [...this.sprites.keys()]) this.removeSprites(key);
+    (this.material.uniforms.biomeTextures.value as DataArrayTexture).dispose();
+    (this.material.uniforms.tileTextures.value as DataTexture).dispose();
+    (this.material.uniforms.surfaceTexture.value as DataTexture).dispose();
     this.select(null);
     (this.material.uniforms.baseColours.value as DataTexture).dispose();
     (this.material.uniforms.overlayColours.value as DataTexture).dispose();
@@ -690,6 +890,17 @@ export class GlobeScene {
     this.material.uniforms[name].value = texture(colours);
     old.dispose();
     this.changed();
+  }
+
+  private removeSprites(key: string): void {
+    const mesh = this.sprites.get(key);
+    if (!mesh) return;
+    this.world.remove(mesh);
+    mesh.geometry.dispose();
+    const material = mesh.material as ShaderMaterial;
+    (material.uniforms.sheets.value as DataArrayTexture).dispose();
+    material.dispose();
+    this.sprites.delete(key);
   }
 
   private removeLines(key: string): void {

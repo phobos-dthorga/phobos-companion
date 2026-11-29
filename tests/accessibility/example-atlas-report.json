@@ -496,7 +496,8 @@
         "surface": "World/WorldMacro"
       },
       "handedness": "left",
-      "labels_shown": false
+      "labels_shown": false,
+      "textures": {}
     }
   ],
   "sections": [

@@ -4,6 +4,16 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.128.0] - 2026-11-30
+
+### Added
+
+- **The Atlas draws with the game's own pictures** (your card of 30 Nov 2026, "the game's own, read locally"): each biome
+  in its own texture, the game's large-scale texture over the land, hills and mountains scattered as the game scatters them,
+  and each place as its icon in its faction's colour, inside the ring for how it stands with you. They are read from your own
+  install, never shipped, and come in a moment after the globe; **The game's pictures** and **Hills and mountains** under Show
+  turn them off. They belong to the Biome view. Tool kit 1.162.0. **Not tested on screen.**
+
 ## [0.127.0] - 2026-11-30
 
 ### Changed

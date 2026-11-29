@@ -190,6 +190,8 @@
     "atlas-show-regions": "Region names",
     "atlas-show-edges": "Tile edges",
     "atlas-show-day-night": "Day and night",
+    "atlas-show-textures": "The game's pictures",
+    "atlas-show-textures-hint": "Draw each biome with the game's own picture of it, read from your install, instead of a plain colour",
     "atlas-show-day-night-hint": "Light the planet from the sun at the hour the save was made, as the game's world view does",
     "atlas-go-home": "Go to { $place }",
     "atlas-failed": "The globe could not be drawn on this computer, so it is left out. The tables below still list everything it would show. Nothing was changed.",

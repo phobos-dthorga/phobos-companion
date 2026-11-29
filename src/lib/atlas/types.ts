@@ -142,6 +142,8 @@ export type GlobeBlockData = {
   /** (kit 1.161.0) "left": a left-handed game's positions, drawn mirrored so the planet is not its own mirror image. */
   handedness?: "left" | "right";
   labels_shown?: boolean;
+  /** (kit 1.162.0) The game's path -> a file on this PC that draws it, for the pictures the globe names. */
+  textures?: Record<string, string>;
 };
 
 export type TypedValues = Uint8Array | Uint16Array | Int32Array | Float32Array;

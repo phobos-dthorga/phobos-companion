@@ -3,6 +3,7 @@ import App from "./App.svelte";
 import "./app.css";
 import { applyTheme, rememberedTheme, useTheme } from "./lib/theme/runtime";
 import { readCodeColours, readThemes } from "./lib/theme/desktopClient";
+import { applyColourAmount, keptColourAmount } from "./lib/theme/colourAmount";
 import { useCodeColours } from "./lib/code/codeColours";
 import houseDthorga from "../themes/house-dthorga.json";
 import { loadAgents } from "./lib/agents/state.svelte";
@@ -17,6 +18,8 @@ if (!target) throw new Error("The application root is missing.");
 applyTheme(houseDthorga.colours);
 const remembered = rememberedTheme();
 if (remembered) applyTheme(remembered);
+// How much colour (0.126.0): as last time, or Medium, before the first frame.
+applyColourAmount(keptColourAmount());
 mount(App, { target });
 void readThemes().then((answer) => {
   if (answer.state === "ready") useTheme(answer.status.active.colours);

@@ -10,6 +10,13 @@
   } from "./desktopClient";
   import { SWATCHES } from "./presentation";
   import { useTheme } from "./runtime";
+  import {
+    AMOUNT_WORDS,
+    COLOUR_AMOUNTS,
+    keptColourAmount,
+    useColourAmount,
+    type ColourAmount,
+  } from "./colourAmount";
   import CodeColoursPanel from "./CodeColoursPanel.svelte";
   import ThemeMaker from "./ThemeMaker.svelte";
   import type { Offered, Theme, ThemeStatus } from "./types";
@@ -25,6 +32,17 @@
   let removing = $state<string | null>(null);
   let making = $state<Theme | null>(null);
   let said = $state<{ ok: boolean; words: string } | null>(null);
+  let amount = $state<ColourAmount>(keptColourAmount());
+
+  /** How much colour (0.126.0): the window's own choice, so it takes effect at once with no host to ask. */
+  function chooseAmount(next: ColourAmount) {
+    amount = next;
+    useColourAmount(next);
+    said = {
+      ok: true,
+      words: t("themes-amount-used", { name: t(AMOUNT_WORDS[next].name) }),
+    };
+  }
 
   async function load() {
     const answer = await readThemes();
@@ -153,6 +171,31 @@
         oncancel={() => (making = null)}
       />
     {:else}
+      <!-- How much colour (0.126.0; the owner's colour round of 29 Nov 2026): one choice for every theme. -->
+      <div class="amount">
+        <h3 id="themes-amount-title">{t("themes-amount-title")}</h3>
+        <p class="small">{t("themes-amount-body")}</p>
+        <div class="toggles" role="group" aria-labelledby="themes-amount-title">
+          {#each COLOUR_AMOUNTS as each (each)}
+            <button
+              type="button"
+              class="toggle"
+              aria-pressed={amount === each}
+              aria-describedby={`themes-amount-${each}-what`}
+              onclick={() => chooseAmount(each)}
+              >{t(AMOUNT_WORDS[each].name)}</button
+            >
+          {/each}
+        </div>
+        <ul class="amount-what">
+          {#each COLOUR_AMOUNTS as each (each)}
+            <li id={`themes-amount-${each}-what`}>
+              <strong>{t(AMOUNT_WORDS[each].name)}:</strong>
+              {t(AMOUNT_WORDS[each].what)}
+            </li>
+          {/each}
+        </ul>
+      </div>
       <ul class="cards" aria-label={t("themes-list")}>
         {#each status.themes as offered (offered.theme.id)}
           {@const c = offered.theme.colours}
@@ -299,6 +342,24 @@
     font-weight: 400;
   }
 
+  .amount {
+    margin-block: 12px 16px;
+    padding: 12px 14px;
+    background: var(--colour-surface);
+    border: 1px solid var(--colour-line);
+    border-radius: 4px;
+  }
+
+  .amount .toggles {
+    margin-block: 8px;
+  }
+
+  .amount-what {
+    margin: 0;
+    padding-inline-start: 1.2em;
+    font-size: var(--type-small);
+  }
+
   .cards {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
@@ -363,6 +424,7 @@
     padding-inline-start: 8px;
     border-inline-start: 3px solid var(--colour-risk);
     overflow-wrap: anywhere;
+    background-image: linear-gradient(var(--tint-risk), var(--tint-risk));
   }
 
   .told {

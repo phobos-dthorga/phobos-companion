@@ -1,0 +1,74 @@
+import type { PageName } from "../navigation/place";
+
+/**
+ * The page list's groups (0.22.0; down the left side since 0.66.0): what you play with, the code behind it and the tools' own
+ * pages. Each group has its own colour (0.126.0; the owner's colour round of 29 Nov 2026, "By group"), one of the theme's chart
+ * colours by role, never a colour itself: the open page's colour is `--page-hue`, drawn as lines at every amount of colour and as
+ * shades from Medium up. The theme checks hold words to each chart colour's shade.
+ */
+export type PageGroup = {
+  id: "play" | "code" | "tools";
+  /** The group's name, as a message key (written out, so the catalogue check finds each). */
+  words: string;
+  /** The theme role the group's pages are coloured with. */
+  hue: "series_1" | "series_7" | "series_3";
+  pages: PageName[];
+};
+
+export const PAGE_GROUPS: PageGroup[] = [
+  {
+    id: "play",
+    words: "pages-group-play",
+    hue: "series_1",
+    pages: [
+      "home",
+      "mods",
+      "modlist",
+      "publish",
+      "tests",
+      "logs",
+      "memory",
+      "performance",
+      "gamefiles",
+      "saves",
+      "explorer",
+      "atlas",
+    ],
+  },
+  {
+    id: "code",
+    words: "pages-group-code",
+    hue: "series_7",
+    pages: ["changes", "timeline", "codemap", "makeup"],
+  },
+  {
+    id: "tools",
+    words: "pages-group-tools",
+    hue: "series_3",
+    pages: [
+      "reports",
+      "chat",
+      "settings",
+      "safecopies",
+      "decisions",
+      "picks",
+      "about",
+      "guide",
+    ],
+  },
+];
+
+/** A role as the CSS variable the theme sets for it. */
+export function roleVariable(role: string): string {
+  return `var(--colour-${role.replaceAll("_", "-")})`;
+}
+
+/** The group a page is listed in; Home's for a page in none. */
+export function groupOf(page: PageName): PageGroup {
+  return PAGE_GROUPS.find((g) => g.pages.includes(page)) ?? PAGE_GROUPS[0];
+}
+
+/** The open page's colour, as the CSS the window sets for `--page-hue`. */
+export function pageHue(page: PageName): string {
+  return roleVariable(groupOf(page).hue);
+}

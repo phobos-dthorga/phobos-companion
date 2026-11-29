@@ -1741,6 +1741,62 @@ as any directly started game.
 **What a next game needs:** its mod-list adapter's `program()` (Project Zomboid's names are there but unconfirmed); nothing in the
 window.
 
+## More colour, throughout (built 29 Nov 2026, 0.126.0)
+
+**The owner's request** (29 Nov 2026): "I think that the Companion could REALLY do with a splash of more colour, just throughout."
+What was found first: the House D'thorga theme has about fourteen colours, and the window drew with about two. Lines, surfaces and
+amber made up nearly every colour used; the eight chart colours were used nowhere outside charts, and the shades of 0.47.0 in only
+28 places. The owner then said "Let's proceed with your suggestions", and a mock-up drew one window four ways
+(https://claude.ai/artifact/SoCKfBtcjMV6yx9HbA1ntt, private): Today, Gentle, Medium and Bold, in all three themes.
+
+**The owner's cards, each as put** (the chosen one first and marked):
+
+1. *How much colour should the real window get?* **Chosen, in the owner's words: "All three as sub-choices! Perhaps with Medium as
+   the default choices?"** · Medium (recommended: page colours, tinted chips and card headers, filled counts, buttons and keys,
+   striped tables) · Bold (Medium plus a tinted header on every page, status edges on cards, tinted groups, solid amber main buttons
+   and counts, the crest in the band's colours) · Gentle (only page colours as lines, group squares and a thin top band).
+2. *Page colour from its group, or every page its own?* **Chosen: By group** (recommended: Play blue, Code lilac, Tools green;
+   three colours, easy to learn; 24 pages and 8 chart colours would repeat anyway) · Each page (neighbours differ, cycling through
+   the eight chart colours).
+3. *Which band across the top?* **Chosen: Dragon's tail** (recommended: green into teal into blue, after the owner's Dragonself's
+   tail; the same on every page) · Eyes and crest (amber into purple) · This page (the open page's colour, fading out).
+4. *When to build?* **Chosen: After 0.125.0 lands** (recommended: as 0.126.0, with the mod list's dimming fix folded in) · Ask the
+   session holding 0.125.0 to fold it in.
+5. *How should the band get its colours?* (asked once it was found the owner uses Phobos D'thorga, where the band from existing
+   roles came out pink into orange into red) **Chosen: Band colours in themes** (recommended: three optional colours, all or none,
+   as the code colours are; every built-in theme gets the real tail) · Each theme's own roles (no format change).
+
+**What was built:**
+
+- **Settings → Appearance → How much colour**: Gentle, Medium (the default) or Bold, kept in the window's own storage as the theme
+  choice is (`src/lib/theme/colourAmount.ts`), drawn as `data-colour` on the root, before the first frame.
+- **Each page's colour, by group** (`src/lib/shell/pageGroups.ts`, now the page list's one list of groups): Play `series_1`, Code
+  `series_7`, Tools `series_3`, set as `--page-hue` on the root. At every amount: a square beside each group's name, a stripe down
+  the open page in the list, a short line under every page title, the open tab's underline. From Medium: a dot for every page,
+  the open page and tab on a shade of it, keys on a shade of it, table heads underlined and every other row a little tinted, and
+  the top of the page washed with it (8 %, fading over 240 px; 14 % over 360 px at Bold).
+- **The band** (`band_1`, `band_2`, `band_3`, new optional theme colours, all or none, held to 3:1 on every surface; a theme
+  without them takes `series_3`, `observed`, `series_1`): 3 px at Gentle, 4 at Medium, 6 at Bold. House D'thorga's is its own
+  green, teal and blue; Phobos D'thorga and High contrast got a green-teal-blue of their own. The theme maker shows and edits it.
+- **Tints** (`--tint`, 0 % at Gentle and the shades' 14 % from Medium): laid over a thing's own background as a background image,
+  never replacing it. Every coloured left edge in the pages without a background of its own (47 in 35 files) takes its colour's
+  tint; buttons, chosen toggles and waiting counts take the accent's; a press's message (`.told`) takes success or risk.
+- **Bold** adds the thicker band, the crest's diamond in the band's colours, solid waiting counts and tab marks, and a soft wash of
+  each group's colour behind it in the page list.
+- **The theme checks** (host and window) now also hold words to each chart colour's shade, since words sit on a page's colour from
+  Medium up. All three built-in themes pass.
+- **Fixed on the way**: the Mod list's place numbers and sources named a colour that does not exist (`--colour-muted`), so were
+  drawn at full brightness; they are dimmed, as meant.
+
+**Agent's choices, for the owner to revise:** the group colours (Play `series_1`, Code `series_7`, Tools `series_3`); Phobos
+D'thorga's band (#3FBF7F, #3CC8C8, #5B9CF0) and High contrast's (#6EFF9F, #59FFBE, #67C8FF); the wash's strength and depth; the
+open page keeps its ◆ while the others carry dots. **Left out from the mock-up's Bold:** a filled amber "main button" (the pages
+have no shared main-button class) and new status edges on cards (most cards that mark a state already have one). Chips and card
+headers are tinted where they already carry a coloured edge; pages whose states are marked only by coloured words are unchanged.
+
+**What it lets the player do, stops, and changes:** choose how colourful the Companion is; it stops nothing and changes no
+behaviour. **What a next game needs:** nothing: colours are the program's, for every game. **Not yet tested on screen.**
+
 Everything proposed and agreed but not yet built is in [later.md](later.md), with each item's status.
 
 ## Limits

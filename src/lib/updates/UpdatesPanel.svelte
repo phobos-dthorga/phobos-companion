@@ -152,6 +152,7 @@
   .ready {
     padding-inline-start: 10px;
     border-inline-start: 3px solid var(--colour-accent);
+    background-image: linear-gradient(var(--tint-accent), var(--tint-accent));
   }
 
   /* The release's notes are its changelog section as text, never drawn as markup. */
@@ -172,5 +173,6 @@
     padding-inline-start: 8px;
     border-inline-start: 3px solid var(--colour-risk);
     overflow-wrap: anywhere;
+    background-image: linear-gradient(var(--tint-risk), var(--tint-risk));
   }
 </style>

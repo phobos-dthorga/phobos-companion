@@ -7,7 +7,7 @@
     problems,
     themeFile,
     validColour,
-    withCodeColours,
+    withOptionalColours,
   } from "./presentation";
   import { applyTheme } from "./runtime";
   import type { Offered, Theme, ThemeStatus } from "./types";
@@ -74,6 +74,15 @@
         ],
       },
       {
+        title: "themes-group-band",
+        note: "themes-group-band-note",
+        roles: [
+          ["band_1", "themes-role-band-1"],
+          ["band_2", "themes-role-band-2"],
+          ["band_3", "themes-role-band-3"],
+        ],
+      },
+      {
         title: "themes-group-code",
         note: "themes-group-code-note",
         roles: [
@@ -101,6 +110,14 @@
     shade_comparison: "themes-role-shade-comparison",
     shade_success: "themes-role-shade-success",
     shade_risk: "themes-role-shade-risk",
+    shade_series_1: "themes-role-shade-series-1",
+    shade_series_2: "themes-role-shade-series-2",
+    shade_series_3: "themes-role-shade-series-3",
+    shade_series_4: "themes-role-shade-series-4",
+    shade_series_5: "themes-role-shade-series-5",
+    shade_series_6: "themes-role-shade-series-6",
+    shade_series_7: "themes-role-shade-series-7",
+    shade_series_8: "themes-role-shade-series-8",
   };
 
   // svelte-ignore state_referenced_locally
@@ -115,7 +132,7 @@
   );
   // svelte-ignore state_referenced_locally
   let colours = $state<Record<string, string>>(
-    withCodeColours({ ...from.colours }),
+    withOptionalColours({ ...from.colours }),
   );
   let typed = $state<Record<string, string>>({});
   let working = $state(false);
@@ -265,6 +282,8 @@
         role="img"
         aria-label={t("themes-preview-label")}
       >
+        <!-- The band across the top of the window (0.126.0), as the window draws it. -->
+        <div class="p-band"></div>
         <p class="p-title">{t("themes-preview-title")}</p>
         <p class="p-text">{t("themes-preview-text")}</p>
         <p class="p-muted">{t("themes-preview-muted")}</p>
@@ -546,6 +565,18 @@
     color: var(--colour-text-muted);
     background: var(--colour-surface-soft);
     border-radius: 4px;
+  }
+
+  .p-band {
+    height: 6px;
+    margin-bottom: 10px;
+    border-radius: 3px;
+    background: linear-gradient(
+      90deg,
+      var(--colour-band-1),
+      var(--colour-band-2),
+      var(--colour-band-3)
+    );
   }
 
   .p-bars {

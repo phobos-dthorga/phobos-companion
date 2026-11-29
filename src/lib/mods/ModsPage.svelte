@@ -1588,6 +1588,7 @@
   .unlogged {
     padding-inline-start: 8px;
     border-inline-start: 3px solid var(--colour-accent);
+    background-image: linear-gradient(var(--tint-accent), var(--tint-accent));
   }
 
   .version {
@@ -1652,6 +1653,7 @@
 
   .saves {
     border-inline-start: 4px solid var(--colour-risk);
+    background-image: linear-gradient(var(--tint-risk), var(--tint-risk));
   }
 
   .saves-heading {

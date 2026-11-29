@@ -265,6 +265,10 @@
     margin: 2px 0 0;
     padding-inline-start: 10px;
     border-inline-start: 2px solid var(--colour-observed);
+    background-image: linear-gradient(
+      var(--tint-observed),
+      var(--tint-observed)
+    );
   }
 
   .run {

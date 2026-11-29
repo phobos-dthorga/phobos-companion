@@ -640,10 +640,12 @@
 
   .diff .added {
     border-inline-start: 3px solid var(--colour-success);
+    background-image: linear-gradient(var(--tint-success), var(--tint-success));
   }
 
   .diff .removed {
     border-inline-start: 3px solid var(--colour-risk);
+    background-image: linear-gradient(var(--tint-risk), var(--tint-risk));
   }
 
   .sr-only {
@@ -680,12 +682,17 @@
   .ran {
     padding-inline-start: 8px;
     border-inline-start: 3px solid var(--colour-observed);
+    background-image: linear-gradient(
+      var(--tint-observed),
+      var(--tint-observed)
+    );
   }
 
   .refused-line {
     padding-inline-start: 8px;
     border-inline-start: 3px solid var(--colour-risk);
     overflow-wrap: anywhere;
+    background-image: linear-gradient(var(--tint-risk), var(--tint-risk));
   }
 
   .told {

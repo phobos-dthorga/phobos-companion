@@ -112,5 +112,9 @@
   .as-of {
     padding-inline-start: 8px;
     border-inline-start: 3px solid var(--colour-observed);
+    background-image: linear-gradient(
+      var(--tint-observed),
+      var(--tint-observed)
+    );
   }
 </style>

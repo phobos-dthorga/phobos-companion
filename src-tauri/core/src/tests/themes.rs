@@ -64,7 +64,7 @@ fn mixing_is_css_color_mix_in_srgb() {
 #[test]
 fn words_must_read_on_removed_and_added_lines_and_the_shades_too() {
     // Muted words that read on every plain surface (4.55:1 on the softest) but not on a changed line's tinted background, nor on
-    // the shades a page lays under chosen rows and badges (0.47.0).
+    // the shades a page lays under chosen rows and badges (0.47.0), nor on a page's own colour as a shade (0.126.0).
     let muted = mine("muted.theme").replace("\"text_muted\": \"#C9BEC8\"", "\"text_muted\": \"#8C8C8C\"");
     let problems = contrast_problems(&parse(&muted, false).unwrap());
     assert!(problems.iter().all(|p| p.role == "text_muted"), "{problems:?}");
@@ -78,7 +78,15 @@ fn words_must_read_on_removed_and_added_lines_and_the_shades_too() {
             "shade_observed",
             "shade_comparison",
             "shade_success",
-            "shade_risk"
+            "shade_risk",
+            "shade_series_1",
+            "shade_series_2",
+            "shade_series_3",
+            "shade_series_4",
+            "shade_series_5",
+            "shade_series_6",
+            "shade_series_7",
+            "shade_series_8"
         ]
     );
 }
@@ -145,7 +153,7 @@ fn a_theme_without_code_colours_takes_them_from_its_other_roles() {
         let line = text.lines().find(|line| line.contains(&format!("\"{role}\""))).unwrap().to_owned();
         text = text.replace(&format!("{line}\n"), "");
     }
-    let text = text.replace("\"series_8\": \"#E66767\",", "\"series_8\": \"#E66767\"");
+    let text = text.replace("\"band_3\": \"#3987E5\",", "\"band_3\": \"#3987E5\"");
     let theme = usable(&text, false).unwrap();
     assert_eq!(theme.colour("code_keyword"), theme.colour("comparison"));
     assert_eq!(theme.colour("code_string"), theme.colour("success"));
@@ -158,6 +166,38 @@ fn a_theme_gives_all_twelve_code_colours_or_none() {
     let text = mine("some.theme").replace("    \"code_flow\": \"#C586C0\",\n", "");
     let why = parse(&text, false).unwrap_err();
     assert!(why.contains("11 of the twelve") && why.contains("code_flow"), "{why}");
+}
+
+#[test]
+fn a_theme_without_band_colours_takes_them_from_its_other_roles() {
+    // A theme kept before 0.126.0 has no band: it takes green, teal and blue from its chart colours and Read from files.
+    let mut text = mine("old-band.theme");
+    for role in BAND_ROLES {
+        let line = text.lines().find(|line| line.contains(&format!("\"{role}\""))).unwrap().to_owned();
+        text = text.replace(&format!("{line}\n"), "");
+    }
+    let theme = usable(&text, false).unwrap();
+    for (role, from) in BAND_FROM {
+        assert_eq!(theme.colour(role), theme.colour(from), "{role}");
+    }
+    assert!(theme.to_file().contains("\"band_3\""));
+}
+
+#[test]
+fn a_theme_gives_all_three_band_colours_or_none() {
+    let text = mine("some-band.theme").replace("    \"band_2\": \"#4FD1C5\",\n", "");
+    let why = parse(&text, false).unwrap_err();
+    assert!(why.contains("2 of the three band colours") && why.contains("band_2"), "{why}");
+}
+
+#[test]
+fn a_band_colour_must_show_on_every_surface() {
+    let dim = mine("dim-band.theme").replace("\"band_1\": \"#199E70\"", "\"band_1\": \"#202020\"");
+    let problems = contrast_problems(&parse(&dim, false).unwrap());
+    assert!(
+        !problems.is_empty() && problems.iter().all(|p| p.role == "band_1" && p.needs == GRAPHIC_MIN),
+        "{problems:?}"
+    );
 }
 
 #[test]

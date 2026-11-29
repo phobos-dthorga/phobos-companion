@@ -1,7 +1,7 @@
 //! Themes (0.33.0; the owner, 20 Nov 2026: themes "as OnAir has them", after onair-wyrmgrid's ADR-0009 "Data-only community
 //! themes"). A theme is data, never CSS: a version, an id, a name, an optional author, and exactly the window's colour roles as
 //! `#RRGGBB`, with the twelve code colours given all together or not at all (0.76.0: a theme without them takes them from its
-//! other roles, as code looked before). The window turns each role into a CSS variable it already uses, so a theme cannot hide a
+//! other roles, as code looked before), and the three band colours the same way (0.126.0). The window turns each role into a CSS variable it already uses, so a theme cannot hide a
 //! refusal, fake a control, load anything or reach any data. This module is the authority: it checks a theme's shape and that
 //! every role it names can be read where the window puts it, keeps the owner's themes and choice in the program's own folder, and
 //! falls back to House D'thorga whenever the chosen theme is missing or no longer passes.
@@ -18,7 +18,7 @@ pub const SCHEMA_VERSION: u64 = 1;
 /// Built-in themes' ids start with this; a theme of the owner's may not.
 pub const BUILT_IN_PREFIX: &str = "org.phobosdthorga.companion.";
 pub const DEFAULT_ID: &str = "org.phobosdthorga.companion.house-dthorga";
-/// The largest theme file read, as OnAir's: a theme is thirty-two colours at most, so anything larger is not one.
+/// The largest theme file read, as OnAir's: a theme is thirty-five colours at most, so anything larger is not one.
 pub const MAX_BYTES: usize = 32 * 1024;
 pub const MAX_NAME: usize = 64;
 pub const MAX_AUTHOR: usize = 80;
@@ -68,14 +68,28 @@ pub const DIFF_TINTS: [(&str, &str); 2] = [("diff_removed", "risk"), ("diff_adde
 /// How much of its role a shade takes, over the raised surface the page's panels use (0.47.0; the owner, 22 Nov 2026: "extra
 /// colours/shades ... as appropriate to each theme"). The window mixes the same share in `app.css` as `--shade-<role>`.
 pub const SHADE_SHARE: f64 = 0.14;
-/// The shades, each its role mixed into `surface_raised`; words must read on each, as on any surface.
-pub const SHADE_TINTS: [(&str, &str); 5] = [
+/// The shades, each its role mixed into `surface_raised`; words must read on each, as on any surface. The chart colours' shades
+/// (0.126.0) are a page's own colour under its tabs, its keys and the top of the page (the owner's colour round, 29 Nov 2026).
+pub const SHADE_TINTS: [(&str, &str); 13] = [
     ("shade_accent", "accent"),
     ("shade_observed", "observed"),
     ("shade_comparison", "comparison"),
     ("shade_success", "success"),
     ("shade_risk", "risk"),
+    ("shade_series_1", "series_1"),
+    ("shade_series_2", "series_2"),
+    ("shade_series_3", "series_3"),
+    ("shade_series_4", "series_4"),
+    ("shade_series_5", "series_5"),
+    ("shade_series_6", "series_6"),
+    ("shade_series_7", "series_7"),
+    ("shade_series_8", "series_8"),
 ];
+/// The band across the top of the window, left to right (0.126.0; the owner's choice of 29 Nov 2026, "Dragon's tail": green into
+/// teal into blue). A theme gives all three or none; graphics, so 3:1 against every surface, as the chart colours.
+pub const BAND_ROLES: [&str; 3] = ["band_1", "band_2", "band_3"];
+/// What a theme with no band colours takes for each: in House D'thorga, its green, teal and blue.
+pub const BAND_FROM: [(&str, &str); 3] = [("band_1", "series_3"), ("band_2", "observed"), ("band_3", "series_1")];
 /// The code colours (0.76.0; docs/code-reading.md, step 1), in the order of the window's `src/lib/code/scopeRoles.json`, which a
 /// test holds to this list. Code is drawn on `canvas` and on removed and added lines, so each must read at 4.5:1 on all three.
 pub const CODE_ROLES: [&str; 12] = [
@@ -133,10 +147,11 @@ impl Theme {
         self.colours.get(role).map_or("#000000", String::as_str)
     }
 
-    /// The theme as a file: the roles in their order, the code colours last, two-space indents, a last newline.
+    /// The theme as a file: the roles in their order, then the band colours, the code colours last, two-space indents, a last
+    /// newline.
     pub fn to_file(&self) -> String {
         let mut colours = Map::new();
-        for role in ROLES.into_iter().chain(CODE_ROLES) {
+        for role in ROLES.into_iter().chain(BAND_ROLES).chain(CODE_ROLES) {
             colours.insert(role.to_owned(), Value::String(self.colour(role).to_owned()));
         }
         let mut document = Map::new();
@@ -217,7 +232,10 @@ pub fn parse(text: &str, built_in: bool) -> Result<Theme, String> {
     let given = document.get("colours").and_then(Value::as_object).ok_or("it has no colours")?;
     let mut colours = BTreeMap::new();
     for (role, value) in given {
-        if !ROLES.contains(&role.as_str()) && !CODE_ROLES.contains(&role.as_str()) {
+        if !ROLES.contains(&role.as_str())
+            && !BAND_ROLES.contains(&role.as_str())
+            && !CODE_ROLES.contains(&role.as_str())
+        {
             return Err(format!("it names a colour {role:?}, which the window has no place for"));
         }
         let colour = value.as_str().unwrap_or_default();
@@ -238,6 +256,17 @@ pub fn parse(text: &str, built_in: bool) -> Result<Theme, String> {
     } else if let Some(missing) = CODE_ROLES.iter().find(|role| !colours.contains_key(**role)) {
         return Err(format!(
             "it gives {code_given} of the twelve code colours but not {missing}; a theme gives all twelve or none"
+        ));
+    }
+    let band_given = BAND_ROLES.iter().filter(|role| colours.contains_key(**role)).count();
+    if band_given == 0 {
+        for (role, from) in BAND_FROM {
+            let colour = colours[from].clone();
+            colours.insert(role.to_owned(), colour);
+        }
+    } else if let Some(missing) = BAND_ROLES.iter().find(|role| !colours.contains_key(**role)) {
+        return Err(format!(
+            "it gives {band_given} of the three band colours but not {missing}; a theme gives all three or none"
         ));
     }
     Ok(Theme { schema_version: SCHEMA_VERSION, id: id.to_owned(), name: name.trim().to_owned(), author, colours })
@@ -291,6 +320,7 @@ pub fn contrast_problems(theme: &Theme) -> Vec<Problem> {
             .iter()
             .map(|role| (*role, TEXT_MIN))
             .chain(SERIES.iter().map(|role| (*role, GRAPHIC_MIN)))
+            .chain(BAND_ROLES.iter().map(|role| (*role, GRAPHIC_MIN)))
             .chain(std::iter::once(("line", LINE_MIN)));
         for (role, needs) in checks {
             let ratio = contrast(theme.colour(role), theme.colour(on));

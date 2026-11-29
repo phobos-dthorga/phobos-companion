@@ -230,5 +230,6 @@
   .refused-line {
     padding-inline-start: 8px;
     border-inline-start: 3px solid var(--colour-risk);
+    background-image: linear-gradient(var(--tint-risk), var(--tint-risk));
   }
 </style>

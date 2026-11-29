@@ -71,7 +71,27 @@ export const SHADE_TINTS: [string, Role][] = [
   ["shade_comparison", "comparison"],
   ["shade_success", "success"],
   ["shade_risk", "risk"],
+  // A page's own colour as a shade (0.126.0, the colour round): under its tabs, its keys and the top of the page.
+  ["shade_series_1", "series_1"],
+  ["shade_series_2", "series_2"],
+  ["shade_series_3", "series_3"],
+  ["shade_series_4", "series_4"],
+  ["shade_series_5", "series_5"],
+  ["shade_series_6", "series_6"],
+  ["shade_series_7", "series_7"],
+  ["shade_series_8", "series_8"],
 ];
+/**
+ * The band across the top of the window, left to right (0.126.0; the owner's choice of 29 Nov 2026, "Dragon's tail": green into
+ * teal into blue), as the host's `BAND_ROLES`. A theme gives all three or none; with none, each takes the role in `BAND_FROM`.
+ * Graphics, so held to 3:1 on every surface, as the chart colours are.
+ */
+export const BAND_ROLES: string[] = ["band_1", "band_2", "band_3"];
+export const BAND_FROM: Record<string, Role> = {
+  band_1: "series_3",
+  band_2: "observed",
+  band_3: "series_1",
+};
 const MIXED: [number, Role, [string, Role][]][] = [
   [DIFF_SHARE, "canvas", DIFF_TINTS],
   [SHADE_SHARE, "surface_raised", SHADE_TINTS],
@@ -96,8 +116,8 @@ export const CODE_FROM: Record<string, Role> = {
   code_punctuation: "text",
   code_plain: "text",
 };
-/** Every colour a theme file lists, in its order: the roles, then the code colours. */
-export const ALL_ROLES: string[] = [...ROLES, ...CODE_ROLES];
+/** Every colour a theme file lists, in its order: the roles, then the band colours, then the code colours. */
+export const ALL_ROLES: string[] = [...ROLES, ...BAND_ROLES, ...CODE_ROLES];
 /** What code is drawn on: the background, and removed and added lines. */
 export const CODE_GROUNDS = ["canvas", "diff_removed", "diff_added"];
 
@@ -114,6 +134,26 @@ export function withCodeColours(
   };
 }
 
+/** A theme's colours with its band colours, taken from its other roles when it has none (0.126.0). */
+export function withBandColours(
+  colours: Record<string, string>,
+): Record<string, string> {
+  if (BAND_ROLES.some((role) => role in colours)) return colours;
+  return {
+    ...colours,
+    ...Object.fromEntries(
+      BAND_ROLES.map((role) => [role, colours[BAND_FROM[role]]]),
+    ),
+  };
+}
+
+/** A theme's colours with every colour a theme may leave out filled in from its other roles: the code and band colours. */
+export function withOptionalColours(
+  colours: Record<string, string>,
+): Record<string, string> {
+  return withBandColours(withCodeColours(colours));
+}
+
 export function validColour(value: string): boolean {
   return /^#[0-9A-Fa-f]{6}$/.test(value);
 }
@@ -122,9 +162,10 @@ export function validColour(value: string): boolean {
 export function problems(colours: Record<string, string>): Problem[] {
   const found: Problem[] = [];
   for (const on of SURFACES) {
-    const checks: [Role, number][] = [
-      ...READABLE.map((r) => [r, TEXT_MIN] as [Role, number]),
-      ...SERIES.map((r) => [r, GRAPHIC_MIN] as [Role, number]),
+    const checks: [string, number][] = [
+      ...READABLE.map((r) => [r, TEXT_MIN] as [string, number]),
+      ...SERIES.map((r) => [r, GRAPHIC_MIN] as [string, number]),
+      ...BAND_ROLES.map((r) => [r, GRAPHIC_MIN] as [string, number]),
       ["line", LINE_MIN],
     ];
     for (const [role, needs] of checks) {
@@ -190,9 +231,9 @@ export function idFor(name: string): string {
   return id.length >= 3 ? id : `${id || "my"}-theme`;
 }
 
-/** The theme as a file, as the host writes one: its roles in order, then its code colours. */
+/** The theme as a file, as the host writes one: its roles in order, then its band colours, then its code colours. */
 export function themeFile(theme: Theme): string {
-  const given = withCodeColours(theme.colours);
+  const given = withOptionalColours(theme.colours);
   const colours: Record<string, string> = {};
   for (const role of ALL_ROLES) colours[role] = given[role];
   const document: Record<string, unknown> = {

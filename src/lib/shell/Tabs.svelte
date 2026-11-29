@@ -128,10 +128,17 @@
     color: var(--colour-text);
   }
 
+  /* The open tab is underlined in its page's colour (0.126.0, the colour round), and from Medium sits on a shade of it. */
   [role="tab"][aria-selected="true"] {
     font-weight: 600;
     color: var(--colour-text);
-    border-bottom-color: var(--colour-accent);
+    border-bottom-color: var(--page-hue);
+  }
+
+  :global(:root:is([data-colour="medium"], [data-colour="bold"]))
+    [role="tab"][aria-selected="true"] {
+    background: var(--shade-page);
+    border-radius: 4px 4px 0 0;
   }
 
   /* A tab's mark ("1 to do") stays on one line (0.123.0; the owner's screen note of 28 Nov 2026 showed it broken in two). */
@@ -143,6 +150,16 @@
     color: var(--colour-accent);
     border: 1px solid var(--colour-accent);
     border-radius: 999px;
+  }
+
+  :global(:root[data-colour="medium"]) .mark {
+    background: var(--shade-accent);
+  }
+
+  :global(:root[data-colour="bold"]) .mark {
+    font-weight: 600;
+    color: var(--colour-canvas);
+    background: var(--colour-accent);
   }
 
   kbd {

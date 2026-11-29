@@ -763,6 +763,7 @@
 
   .rules li.yours {
     border-inline-start-color: var(--colour-accent);
+    background-image: linear-gradient(var(--tint-accent), var(--tint-accent));
   }
 
   .rules li:nth-child(even),

@@ -361,14 +361,20 @@
 
   .what-added {
     border-inline-start-color: var(--colour-accent);
+    background-image: linear-gradient(var(--tint-accent), var(--tint-accent));
   }
 
   .what-default {
     border-inline-start-color: var(--colour-observed);
+    background-image: linear-gradient(
+      var(--tint-observed),
+      var(--tint-observed)
+    );
   }
 
   .what-removed {
     border-inline-start-color: var(--colour-risk);
+    background-image: linear-gradient(var(--tint-risk), var(--tint-risk));
   }
 
   .item-text {

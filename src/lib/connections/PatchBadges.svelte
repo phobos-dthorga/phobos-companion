@@ -125,6 +125,7 @@
 
   li.risky {
     border-inline-start-color: var(--colour-risk);
+    background-image: linear-gradient(var(--tint-risk), var(--tint-risk));
   }
 
   .changed {

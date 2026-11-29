@@ -260,6 +260,7 @@
     margin: 0 0 10px;
     padding: 6px 10px;
     border-inline-start: 3px solid var(--colour-success);
+    background-image: linear-gradient(var(--tint-success), var(--tint-success));
   }
 
   .tries {

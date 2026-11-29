@@ -187,12 +187,14 @@
     margin-top: 6px;
     padding-inline-start: 8px;
     border-inline-start: 3px solid var(--colour-risk);
+    background-image: linear-gradient(var(--tint-risk), var(--tint-risk));
   }
 
   .refused-line {
     padding-inline-start: 8px;
     border-inline-start: 3px solid var(--colour-risk);
     overflow-wrap: anywhere;
+    background-image: linear-gradient(var(--tint-risk), var(--tint-risk));
   }
 
   .told {

@@ -350,11 +350,17 @@ The layers, the folder map, a page's parts, how the kit runs and how to add a pa
 - **Words live in `locales/en-AU.json`**, never in a component; a test holds every key to it. Fluent, with named variables.
 - **Colours come from the theme in use**, by role, never a literal colour in a component. A test holds the program's own themes
   (`themes/*.json`) to the contrast rules. Colour never carries a meaning alone.
+- **How much colour is the owner's choice** (0.126.0; the owner, 29 Nov 2026: Gentle, Medium or Bold, "with Medium as the
+  default"): `data-colour` on the root, and `app.css`'s `--tint` (0 % at Gentle, 14 % from Medium). A new coloured edge, chip or
+  marked row takes its role's tint as a layer over its own background (`background-image: linear-gradient(var(--tint-<role>),
+  var(--tint-<role>))`), never a fixed background, so Gentle stays plain. Each page's colour is its group's (`pageGroups.ts`,
+  `--page-hue`): lines at every amount, shades from Medium.
 - **A theme is data, never CSS** (0.33.0; the owner, 20 Nov 2026: themes "as OnAir has them", after onair-wyrmgrid's ADR-0009): a
-  version, an id, a name, an optional author and exactly the twenty roles as `#RRGGBB`, with the twelve code colours (0.76.0) all
-  or none, at most 32 KB. A theme with none takes them from its other roles (`CODE_FROM`), so a theme made before stays usable. The
+  version, an id, a name, an optional author and exactly the twenty roles as `#RRGGBB`, with the twelve code colours (0.76.0) and
+  the three band colours (0.126.0) each all or none, at most 32 KB. A theme with none takes them from its other roles
+  (`CODE_FROM`, `BAND_FROM`), so a theme made before stays usable. The
   host's `companion_core::themes` is the authority: it checks the shape and the contrast (words 4.5:1, chart colours 3:1, lines
-  1.5:1, on every surface; code colours 4.5:1 on the background and on removed and added lines) before a theme is kept or used, keeps the owner's themes and choice in the program's own folder, opens the Open
+  1.5:1, on every surface and every shade; band colours 3:1; code colours 4.5:1 on the background and on removed and added lines) before a theme is kept or used, keeps the owner's themes and choice in the program's own folder, opens the Open
   and Save dialogs itself, and falls back to House D'thorga, saying why, when the chosen theme is missing or fails. The window
   sets only `--colour-<role>` from it. A new role is added to the format, every theme file, both checks and the maker in one
   change.

@@ -5,6 +5,7 @@
   import type { PageName } from "../navigation/place";
   import { keyWords } from "../shortcuts/keys";
   import { keyFor } from "../shortcuts/state.svelte";
+  import { PAGE_GROUPS, roleVariable } from "./pageGroups";
 
   /**
    * The pages, down the window's left side (0.66.0; the owner's choice of 23 Nov 2026, in place of the bar across the top that
@@ -59,52 +60,21 @@
     "pages-mark-newer": "pages-mark-newer",
   };
 
-  /** The groups of 0.22.0, in the same order. */
-  const GROUPS: { id: string; words: string; pages: PageName[] }[] = [
-    {
-      id: "play",
-      words: "pages-group-play",
-      pages: [
-        "home",
-        "mods",
-        "modlist",
-        "publish",
-        "tests",
-        "logs",
-        "memory",
-        "performance",
-        "gamefiles",
-        "saves",
-        "explorer",
-        "atlas",
-      ],
-    },
-    {
-      id: "code",
-      words: "pages-group-code",
-      pages: ["changes", "timeline", "codemap", "makeup"],
-    },
-    {
-      id: "tools",
-      words: "pages-group-tools",
-      pages: [
-        "reports",
-        "chat",
-        "settings",
-        "safecopies",
-        "decisions",
-        "picks",
-        "about",
-        "guide",
-      ],
-    },
-  ];
+  /** The groups of 0.22.0, in the same order, each with its colour (0.126.0): one list, `pageGroups.ts`. */
+  const GROUPS = PAGE_GROUPS;
 </script>
 
 <nav class="rail" aria-label={t("pages-label")}>
   {#each GROUPS as group (group.id)}
-    <div class="group" role="group" aria-labelledby={`pages-${group.id}`}>
-      <span class="group-name" id={`pages-${group.id}`}>{t(group.words)}</span>
+    <div
+      class="group"
+      role="group"
+      aria-labelledby={`pages-${group.id}`}
+      style:--group-hue={roleVariable(group.hue)}
+    >
+      <span class="group-name" id={`pages-${group.id}`}
+        ><span class="sq" aria-hidden="true"></span>{t(group.words)}</span
+      >
       {#each group.pages.filter((p) => !hiddenPages().includes(p)) as next (next)}
         {@const key = keyFor(`page.${next}`)}
         {@const count = counts[next]}
@@ -117,7 +87,10 @@
           aria-describedby={count || mark ? `pages-waiting-${next}` : undefined}
           onclick={() => onchoose(next)}
         >
-          <span class="here" aria-hidden="true">◆</span>
+          <span class="here" aria-hidden="true">◆</span><span
+            class="dot"
+            aria-hidden="true"
+          ></span>
           <span class="words">{t(PAGE_WORDS[next])}</span>
           {#if count}<span class="count" aria-hidden="true">{count}</span
             >{:else if mark}<span class="count" aria-hidden="true">◆</span>{/if}
@@ -145,6 +118,22 @@
     display: flex;
     flex-direction: column;
     gap: 1px;
+  }
+
+  /* Each group's colour (0.126.0, the colour round): a small square by its name at every amount; from Bold, a soft wash. */
+  :global(:root[data-colour="bold"]) .group {
+    padding: 4px;
+    background: color-mix(in srgb, var(--group-hue) 8%, transparent);
+    border-radius: 6px;
+  }
+
+  .sq {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-inline-end: 8px;
+    border-radius: 2px;
+    background: var(--group-hue);
   }
 
   .group-name {
@@ -178,11 +167,23 @@
     background: var(--colour-surface-raised);
   }
 
+  /* The open page: its group's colour as a stripe down its edge (0.126.0); from Medium, a shade of it under the name. */
   .page[aria-current="page"] {
     font-weight: 600;
     color: var(--colour-text);
     background: var(--colour-surface-soft);
-    border-color: var(--colour-accent);
+    border-color: var(--colour-line);
+    box-shadow: inset 4px 0 0 var(--group-hue);
+  }
+
+  :global(:root:is([data-colour="medium"], [data-colour="bold"]))
+    .page[aria-current="page"] {
+    background: color-mix(
+      in srgb,
+      var(--group-hue) 14%,
+      var(--colour-surface-raised)
+    );
+    border-color: var(--group-hue);
   }
 
   /* A page with nothing for the entry looked at (a set of tools has no saves or log, 0.24.0): a dashed edge, and the page says why
@@ -202,6 +203,30 @@
 
   .page[aria-current="page"] .here {
     visibility: visible;
+    color: var(--group-hue);
+  }
+
+  /* From Medium, every other page carries a dot of its group's colour where the open page has its ◆. */
+  .dot {
+    display: none;
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin-inline: 2px;
+    border-radius: 50%;
+    background: var(--group-hue);
+  }
+
+  :global(:root:is([data-colour="medium"], [data-colour="bold"]))
+    .page:not([aria-current="page"])
+    .here {
+    display: none;
+  }
+
+  :global(:root:is([data-colour="medium"], [data-colour="bold"]))
+    .page:not([aria-current="page"])
+    .dot {
+    display: inline-block;
   }
 
   .words {
@@ -227,6 +252,17 @@
     color: var(--colour-accent);
     border: 1px solid var(--colour-accent);
     border-radius: 999px;
+  }
+
+  /* What waits on you: filled from Medium, solid at Bold (0.126.0). */
+  :global(:root[data-colour="medium"]) .count {
+    background: var(--shade-accent);
+  }
+
+  :global(:root[data-colour="bold"]) .count {
+    font-weight: 600;
+    color: var(--colour-canvas);
+    background: var(--colour-accent);
   }
 
   kbd {

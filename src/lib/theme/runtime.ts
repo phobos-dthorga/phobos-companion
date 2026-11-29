@@ -1,4 +1,4 @@
-import { ALL_ROLES, validColour, withCodeColours } from "./presentation";
+import { ALL_ROLES, validColour, withOptionalColours } from "./presentation";
 
 export type ThemeColours = Record<string, string>;
 
@@ -11,7 +11,7 @@ export function applyTheme(
   colours: ThemeColours,
   target: HTMLElement = document.documentElement,
 ): void {
-  const given = withCodeColours(colours);
+  const given = withOptionalColours(colours);
   for (const role of ALL_ROLES) {
     const value = given[role];
     if (typeof value === "string" && validColour(value))

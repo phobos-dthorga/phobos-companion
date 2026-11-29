@@ -51,6 +51,7 @@
 
   .attention {
     border-inline-start: 3px solid var(--colour-accent);
+    background-image: linear-gradient(var(--tint-accent), var(--tint-accent));
   }
 
   .mark {

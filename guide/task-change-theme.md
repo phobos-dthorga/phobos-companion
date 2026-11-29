@@ -2,11 +2,19 @@
 title: Change how the Companion looks, or make a theme
 kind: task
 go: settings?panel=themes
-words: theme, colours, colors, dark, contrast, appearance, look
+words: theme, colours, colors, dark, contrast, appearance, look, how much colour, gentle, medium, bold, band, page colour
 see: term-theme
 ---
 1. Open **Settings** (the **S** key), on the **Look and keys** tab, at **Appearance**. Each theme is drawn in its own colours.
 2. Press **Use this** on one. The window changes at once, and it is kept for next time.
+
+### How much colour
+At **How much colour**, above the themes, press **Gentle**, **Medium** (the first choice) or **Bold**. It changes at once, for
+every theme, and is kept for next time.
+- Every page takes its group's colour: **Play** pages blue, **Code** lilac, **Tools** green, in House D'thorga. **Gentle** shows it
+  as lines: a stripe beside the open page, a line under its title, its tab's underline. A band runs across the top.
+- **Medium** adds tinted backgrounds: buttons, counts, keys, tables, the top of each page and anything marked with a coloured edge.
+- **Bold** makes the band thicker, the crest colourful, waiting counts solid, and tints each group of pages.
 
 ### Make your own
 1. Press **Make your own from this** on the theme closest to what you want.
@@ -15,7 +23,8 @@ see: term-theme
    over the **Background**.
 3. The **Code** group holds the twelve colours code is drawn in, and the preview shows a few lines of code in them, a removed and
    an added line among them. House D'thorga uses VS Code's Dark+ colours.
-4. **Keep and use** when every colour can be read. **Save as a file…** keeps a draft at any time.
+4. The **The band across the top** group holds its three colours, left to right; the preview shows it.
+5. **Keep and use** when every colour can be read. **Save as a file…** keeps a draft at any time.
 
 **Bring in a theme file…** and **Save a copy…** share themes as files.
 

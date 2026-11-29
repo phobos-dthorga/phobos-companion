@@ -842,6 +842,7 @@
 
   .bar.pending {
     border-inline-start: 4px solid var(--colour-accent);
+    background-image: linear-gradient(var(--tint-accent), var(--tint-accent));
   }
 
   .bar p {
@@ -938,7 +939,7 @@
 
   .place {
     min-width: 2.5em;
-    color: var(--colour-muted);
+    color: var(--colour-text-muted);
     font-variant-numeric: tabular-nums;
   }
 
@@ -949,7 +950,7 @@
   }
 
   .source {
-    color: var(--colour-muted);
+    color: var(--colour-text-muted);
   }
 
   .marks {

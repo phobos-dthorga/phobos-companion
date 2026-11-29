@@ -4,6 +4,21 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.126.0] - 2026-11-29
+
+### Added
+
+- **More colour, throughout** (your colour round of 29 Nov 2026): each page takes its group's colour (**Play blue, Code lilac,
+  Tools green**) as a stripe in the page list, a line under its title and its tabs' underline; a **band across the top** in the
+  Dragon's tail's green, teal and blue; and, from Medium, tinted buttons, counts, keys, messages, tables, the top of each page and
+  everything marked with a coloured edge. **Settings → Appearance → How much colour** chooses **Gentle**, **Medium** (the default)
+  or **Bold**. Themes gain three optional band colours, which the theme maker edits. **Not tested on screen.**
+
+### Fixed
+
+- **The Mod list's place numbers and sources are dimmed again**: they named a colour that does not exist, so showed at full
+  brightness.
+
 ## [0.125.0] - 2026-11-29
 
 ### Added

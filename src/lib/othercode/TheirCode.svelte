@@ -244,9 +244,11 @@
     padding: 6px 10px;
     font-size: var(--type-small);
     border-inline-start: 3px solid var(--colour-success);
+    background-image: linear-gradient(var(--tint-success), var(--tint-success));
   }
 
   .from.decompiled {
     border-inline-start-color: var(--colour-accent);
+    background-image: linear-gradient(var(--tint-accent), var(--tint-accent));
   }
 </style>

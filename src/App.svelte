@@ -80,6 +80,7 @@
   import GuidePage from "./lib/guide/GuidePage.svelte";
   import FirstSteps from "./lib/home/FirstSteps.svelte";
   import Crest from "./lib/shell/Crest.svelte";
+  import { pageHue } from "./lib/shell/pageGroups";
   import FailurePanel from "./lib/shell/FailurePanel.svelte";
   import ProgressBar from "./lib/shell/ProgressBar.svelte";
   import { started } from "./lib/shell/progress";
@@ -92,6 +93,11 @@
   /** Where the owner is: the trail's place (docs/cross-links.md, N1). */
   const place = $derived(here());
   const page = $derived(place.page);
+
+  // The open page's colour (0.126.0, the colour round): its group's, on the root so dialogs and the page list draw with it too.
+  $effect(() => {
+    document.documentElement.style.setProperty("--page-hue", pageHue(page));
+  });
 
   // The first place names no game until the list of games is read; then it is the game shown.
   $effect(() => {
@@ -281,6 +287,8 @@
 </script>
 
 <div class="shell">
+  <!-- The band across the top (0.126.0; the owner's "Dragon's tail"): the theme's three band colours, thicker at Bold. -->
+  <div class="band" aria-hidden="true"></div>
   <!-- One bar on top (0.66.0; the owner's choice of 23 Nov 2026): the brand, the game looked at, and the trail. The pages moved
        to the left side; the games into the picker. -->
   <header class="command-bar" aria-label={t("observation-label")}>
@@ -621,7 +629,20 @@
   .shell {
     min-height: 100vh;
     display: grid;
-    grid-template-rows: auto auto 1fr auto;
+    grid-template-rows: auto auto auto 1fr auto;
+  }
+
+  .band {
+    height: 4px;
+    background: var(--band);
+  }
+
+  :global(:root[data-colour="gentle"]) .band {
+    height: 3px;
+  }
+
+  :global(:root[data-colour="bold"]) .band {
+    height: 6px;
   }
 
   .command-bar,
@@ -739,6 +760,24 @@
     padding: 32px;
     background: var(--colour-surface);
     min-width: 0;
+  }
+
+  /* From Medium, the top of each page is washed with its colour, fading out; stronger and deeper at Bold (0.126.0). Words read on
+     it as on the page colour's shade, which the theme checks hold to 4.5:1. */
+  :global(:root[data-colour="medium"]) .canvas {
+    background-image: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--page-hue) 8%, transparent),
+      transparent 240px
+    );
+  }
+
+  :global(:root[data-colour="bold"]) .canvas {
+    background-image: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--page-hue) 14%, transparent),
+      transparent 360px
+    );
   }
 
   .inspector h2 {

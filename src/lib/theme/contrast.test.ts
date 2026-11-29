@@ -13,6 +13,9 @@ import {
   SURFACES,
   themeFile,
   withCodeColours,
+  withOptionalColours,
+  BAND_FROM,
+  BAND_ROLES,
 } from "./presentation";
 import type { Theme } from "./types";
 
@@ -91,6 +94,14 @@ describe("checking a theme being made", () => {
       "text_muted/shade_comparison",
       "text_muted/shade_success",
       "text_muted/shade_risk",
+      "text_muted/shade_series_1",
+      "text_muted/shade_series_2",
+      "text_muted/shade_series_3",
+      "text_muted/shade_series_4",
+      "text_muted/shade_series_5",
+      "text_muted/shade_series_6",
+      "text_muted/shade_series_7",
+      "text_muted/shade_series_8",
     ]);
   });
 
@@ -113,6 +124,20 @@ describe("checking a theme being made", () => {
     expect(given.code_keyword).toBe(house.colours.comparison);
     expect(given.code_comment).toBe(house.colours.text_muted);
     expect(problems(given)).toEqual([]);
+  });
+
+  it("gives a theme kept before the band its colours from its other roles, and holds them to 3:1", () => {
+    const house = themes.find((theme) => theme.name === "House D'thorga")!;
+    const old = Object.fromEntries(
+      ROLES.map((role) => [role, house.colours[role]]),
+    );
+    const given = withOptionalColours(old);
+    for (const role of BAND_ROLES)
+      expect(given[role]).toBe(house.colours[BAND_FROM[role]]);
+    const dim = { ...house.colours, band_1: "#202020" };
+    const found = problems(dim);
+    expect(found.length).toBeGreaterThan(0);
+    expect(found.every((p) => p.role === "band_1" && p.needs === 3)).toBe(true);
   });
 
   it("gives a made theme a plain id, never the program's own", () => {

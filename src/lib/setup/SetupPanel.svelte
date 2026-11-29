@@ -386,6 +386,7 @@
 
   .row.missing {
     border-inline-start: 3px solid var(--colour-risk);
+    background-image: linear-gradient(var(--tint-risk), var(--tint-risk));
   }
 
   .name {
@@ -413,6 +414,7 @@
 
   .fetching.bad {
     border-inline-start-color: var(--colour-risk);
+    background-image: linear-gradient(var(--tint-risk), var(--tint-risk));
   }
 
   .command,
@@ -450,5 +452,6 @@
     padding-inline-start: 8px;
     border-inline-start: 3px solid var(--colour-risk);
     overflow-wrap: anywhere;
+    background-image: linear-gradient(var(--tint-risk), var(--tint-risk));
   }
 </style>

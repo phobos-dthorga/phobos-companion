@@ -20,6 +20,9 @@ Maintained from 9 November 2026.
 
 - **The Atlas showed the planet as its mirror image**: the game's coordinates are left-handed and were drawn as they came, so
   east lay to the left. It is now the game's way round, and turning east turns east.
+- **"A few words to find it by" is a tidy box again** (your screen note of 29 Nov 2026 on the Performance page): it had grown
+  280 px tall with its words in the middle. On the Performance, Memory and Explorer pages it is now two lines deep, its words
+  start at the top and wrap, and Enter adds no new line.
 
 ## [0.126.0] - 2026-11-29
 

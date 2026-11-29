@@ -1,4 +1,5 @@
 <script lang="ts">
+  import LabelField from "../shell/LabelField.svelte";
   import { onDestroy, onMount } from "svelte";
   import type { GameHome } from "../home/types";
   import { t } from "../i18n/runtime";
@@ -342,15 +343,11 @@
 
     <section class="panel" aria-labelledby="explorer-start">
       <h2 id="explorer-start">{t("explorer-start-title")}</h2>
-      <label class="label-field">
-        <span class="small muted">{t("explorer-label-label")}</span>
-        <input
-          type="text"
-          maxlength="80"
-          bind:value={label}
-          placeholder={t("explorer-label-placeholder")}
-        />
-      </label>
+      <LabelField
+        bind:value={label}
+        label={t("explorer-label-label")}
+        placeholder={t("explorer-label-placeholder")}
+      />
       {#if taking}
         <ProgressBar progress={taking} fallback={t("explorer-bar-taking")} />
       {:else if confirming}
@@ -541,24 +538,6 @@
   .left {
     font-weight: 600;
     font-variant-numeric: tabular-nums;
-  }
-
-  .label-field {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    margin-block: 8px 12px;
-    max-width: 60ch;
-  }
-
-  input[type="text"] {
-    min-height: var(--control-min);
-    padding-inline: 10px;
-    font: inherit;
-    color: var(--colour-text);
-    background: var(--colour-surface);
-    border: 1px solid var(--colour-line);
-    border-radius: 4px;
   }
 
   .confirm {

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import LabelField from "../shell/LabelField.svelte";
   import { onMount, untrack } from "svelte";
   import type { GameHome } from "../home/types";
   import { t } from "../i18n/runtime";
@@ -289,15 +290,11 @@
           >{t("performance-allocations")}</button
         >
       </div>
-      <label class="label-field">
-        <span class="small muted">{t("performance-label-label")}</span>
-        <input
-          type="text"
-          maxlength="80"
-          bind:value={label}
-          placeholder={t("performance-label-placeholder")}
-        />
-      </label>
+      <LabelField
+        bind:value={label}
+        label={t("performance-label-label")}
+        placeholder={t("performance-label-placeholder")}
+      />
       {#if confirming}
         <div
           class="confirm"
@@ -567,14 +564,6 @@
     background: var(--colour-surface);
     border: 1px solid var(--colour-line);
     border-radius: 4px;
-  }
-
-  .label-field {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    margin-block: 12px;
-    max-width: 60ch;
   }
 
   .look-form {

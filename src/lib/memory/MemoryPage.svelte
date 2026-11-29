@@ -1,4 +1,5 @@
 <script lang="ts">
+  import LabelField from "../shell/LabelField.svelte";
   import { onMount, untrack } from "svelte";
   import ChartBlock from "../charts/ChartBlock.svelte";
   import type { GameHome } from "../home/types";
@@ -452,15 +453,11 @@
           >{t("memory-figures-windows")}</button
         >
       </div>
-      <label class="label-field">
-        <span class="small muted">{t("memory-label-label")}</span>
-        <input
-          type="text"
-          maxlength="80"
-          bind:value={label}
-          placeholder={t("memory-label-placeholder")}
-        />
-      </label>
+      <LabelField
+        bind:value={label}
+        label={t("memory-label-label")}
+        placeholder={t("memory-label-placeholder")}
+      />
       {#if confirming}
         <div
           class="confirm"
@@ -657,14 +654,6 @@
     background: var(--colour-surface);
     border: 1px solid var(--colour-line);
     border-radius: 4px;
-  }
-
-  .label-field {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    margin-block: 12px;
-    max-width: 60ch;
   }
 
   .marks {

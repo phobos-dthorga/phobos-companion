@@ -5,25 +5,30 @@
  *
  * Every tile is a flat-coloured fan of triangles; one texture holds every tile's colour and another the overlay, so
  * changing the view rewrites a texture, never the geometry. The picture is drawn only when something changes.
+ *
+ * Since 0.127.0 it draws as the game's world view does (docs/design-record.md, "The atlas as the game draws it"): a
+ * left-handed game's planet is mirrored into three.js's right-handed space so it is not its own mirror image; seas shade
+ * from their coasts out to their depths; the sun can light one side; stars stand behind; rivers and roads are soft
+ * ribbons. Everything the scene is told about is in the planet's own coordinates; `world` turns them into the scene's.
  */
 import {
   AdditiveBlending,
   BackSide,
   BufferAttribute,
   BufferGeometry,
-  CanvasTexture,
   Color,
   DataTexture,
+  DoubleSide,
   GLSL3,
+  Group,
   Line,
   LineBasicMaterial,
   Mesh,
   NearestFilter,
   PerspectiveCamera,
   Points,
-  PointsMaterial,
-  Raycaster,
   RGBAFormat,
+  Raycaster,
   Scene,
   ShaderMaterial,
   Sphere,
@@ -38,6 +43,8 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
+import { seeded } from "./noise";
+import type { Ribbons } from "./paths";
 import { buildMesh, cornersOf, makeFinder, type Planet } from "./planet";
 
 export const TEXTURE_WIDTH = 2048;
@@ -46,9 +53,13 @@ const FARTHEST = 4.6;
 const OPENING_DISTANCE = 3.4;
 const CLOSE_LOOK = 1.45;
 const LINE_LIFT = 1.0015;
-const PLACE_LIFT = 1.003;
 const FLY_MS = 650;
 const CLICK_SLOP_PX = 5;
+const STARS = 2400;
+const STAR_RADIUS = 12;
+const STAR_SEED = 20261130;
+/** Seas are at their deepest colour from this depth down, in metres. */
+const SEA_FULL_DEPTH = 3500;
 
 export type LineSet = {
   key: string;
@@ -58,29 +69,48 @@ export type LineSet = {
   colour: string;
 };
 
-export type PlaceMark = { tile: number; colour: string };
-
 export type ScreenPoint = { x: number; y: number; facing: boolean };
 
 export type SceneOptions = {
   background: string;
   glow: string;
   selection: string;
+  hover: string;
+  seaShallow: string;
+  seaDeep: string;
+  star: string;
+  /** True for a left-handed game's planet: drawn mirrored so east lies to the right, as in the game. */
+  mirrored: boolean;
   reducedMotion: boolean;
   onPick: (tile: number) => void;
   onChange: () => void;
 };
 
+/** The light the surface and the ribbons share: the sun when it is on, else a soft light from over the viewer's shoulder. */
+const LIGHT = /* glsl */ `
+uniform float sunOn;
+uniform vec3 sunDirection;
+float lightAt(vec3 worldNormal, vec3 viewNormal) {
+  float view = 0.64 + 0.36 * max(dot(normalize(viewNormal), normalize(vec3(-0.35, 0.45, 1.0))), 0.0);
+  float sun = 0.2 + 0.85 * smoothstep(-0.12, 0.4, dot(normalize(worldNormal), sunDirection));
+  return mix(view, sun, sunOn);
+}`;
+
 const VERTEX = /* glsl */ `
 in float tile;
 in float rim;
+in float depth;
 flat out int vTile;
 out float vRim;
+out float vDepth;
 out vec3 vNormal;
+out vec3 vWorldNormal;
 void main() {
   vTile = int(tile + 0.5);
   vRim = rim;
+  vDepth = depth;
   vNormal = normalize(normalMatrix * position);
+  vWorldNormal = normalize(mat3(modelMatrix) * position);
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }`;
 
@@ -93,23 +123,59 @@ uniform int textureWidth;
 uniform float overlayOn;
 uniform float edgeStrength;
 uniform int selectedTile;
+uniform int hoverTile;
 uniform vec3 selectColour;
+uniform vec3 hoverColour;
+uniform float seaOn;
+uniform vec3 seaShallow;
+uniform vec3 seaDeep;
+uniform float seaFullDepth;
+${LIGHT}
 flat in int vTile;
 in float vRim;
+in float vDepth;
 in vec3 vNormal;
+in vec3 vWorldNormal;
 out highp vec4 outColour;
 void main() {
   ivec2 at = ivec2(vTile % textureWidth, vTile / textureWidth);
   vec3 colour = texelFetch(baseColours, at, 0).rgb;
+  if (seaOn > 0.5 && vDepth >= 0.0) {
+    float deep = smoothstep(0.0, 1.0, sqrt(clamp(vDepth / seaFullDepth, 0.0, 1.0)));
+    colour = mix(seaShallow, seaDeep, deep);
+  }
   vec4 over = texelFetch(overlayColours, at, 0);
   colour = mix(colour, over.rgb, over.a * overlayOn);
-  float light = 0.64 + 0.36 * max(dot(normalize(vNormal), normalize(vec3(-0.35, 0.45, 1.0))), 0.0);
-  colour *= light;
+  colour *= lightAt(vWorldNormal, vNormal);
   float w = fwidth(vRim);
   float edge = smoothstep(1.0 - 2.2 * w, 1.0 - 0.4 * w, vRim) * clamp(1.6 - w * 5.0, 0.0, 1.0) * edgeStrength;
   colour = mix(colour, colour * 0.42, edge);
+  if (vTile == hoverTile) colour = mix(colour, hoverColour, 0.22);
   if (vTile == selectedTile) colour = mix(colour, selectColour, 0.4);
   outColour = vec4(colour, 1.0);
+}`;
+
+const RIBBON_VERTEX = /* glsl */ `
+in vec4 colour;
+out vec4 vColour;
+out vec3 vNormal;
+out vec3 vWorldNormal;
+void main() {
+  vColour = colour;
+  vNormal = normalize(normalMatrix * position);
+  vWorldNormal = normalize(mat3(modelMatrix) * position);
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}`;
+
+const RIBBON_FRAGMENT = /* glsl */ `
+precision highp float;
+${LIGHT}
+in vec4 vColour;
+in vec3 vNormal;
+in vec3 vWorldNormal;
+out highp vec4 outColour;
+void main() {
+  outColour = vec4(vColour.rgb * lightAt(vWorldNormal, vNormal), vColour.a);
 }`;
 
 const GLOW_VERTEX = /* glsl */ `
@@ -127,6 +193,26 @@ out highp vec4 outColour;
 void main() {
   float strength = pow(max(0.72 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 0.0), 3.0);
   outColour = vec4(glowColour, 1.0) * strength;
+}`;
+
+const STAR_VERTEX = /* glsl */ `
+in float bright;
+out float vBright;
+void main() {
+  vBright = bright;
+  gl_PointSize = 1.0 + bright * 1.6;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}`;
+
+const STAR_FRAGMENT = /* glsl */ `
+precision highp float;
+uniform vec3 starColour;
+in float vBright;
+out highp vec4 outColour;
+void main() {
+  vec2 from = gl_PointCoord - vec2(0.5);
+  float soft = 1.0 - smoothstep(0.2, 0.5, length(from));
+  outColour = vec4(starColour, soft * (0.25 + 0.75 * vBright));
 }`;
 
 function texture(data: Uint8Array): DataTexture {
@@ -150,35 +236,25 @@ function shaderColour(hex: string): Color {
   return new Color(hex).convertLinearToSRGB();
 }
 
-function dotTexture(): CanvasTexture {
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 64;
-  const context = canvas.getContext("2d")!;
-  context.beginPath();
-  context.arc(32, 32, 26, 0, Math.PI * 2);
-  context.fillStyle = "#ffffff";
-  context.fill();
-  context.lineWidth = 8;
-  context.strokeStyle = "#101010";
-  context.stroke();
-  return new CanvasTexture(canvas);
-}
-
 export class GlobeScene {
   private readonly renderer: WebGLRenderer;
   private readonly scene = new Scene();
+  /** The planet and everything on it, in the planet's own coordinates, mirrored when the game's are left-handed. */
+  private readonly world = new Group();
   private readonly camera: PerspectiveCamera;
   private readonly controls: OrbitControls;
   private readonly material: ShaderMaterial;
+  private readonly ribbonMaterial: ShaderMaterial;
   private readonly geometry = new BufferGeometry();
   private readonly finder: (x: number, y: number, z: number) => number;
   private readonly lines = new Map<string, LineSegments2[]>();
+  private readonly ribbons = new Map<string, Mesh>();
   private readonly lineMaterials: LineMaterial[] = [];
   private readonly disposables: { dispose(): void }[] = [];
-  private places: Points | null = null;
   private outline: Line | null = null;
   private frame = 0;
   private flight = 0;
+  private hoverFrame = 0;
   private down: { x: number; y: number } | null = null;
   private disposed = false;
   private readonly options: SceneOptions;
@@ -198,9 +274,12 @@ export class GlobeScene {
     });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.setClearColor(new Color(options.background), 1);
-    this.camera = new PerspectiveCamera(40, 1, 0.01, 20);
+    this.camera = new PerspectiveCamera(40, 1, 0.01, 40);
     this.camera.position.set(0, 0.4, OPENING_DISTANCE);
     this.camera.lookAt(0, 0, 0);
+    if (options.mirrored) this.world.scale.set(-1, 1, 1);
+    this.world.updateMatrixWorld();
+    this.scene.add(this.world);
 
     const mesh = buildMesh(planet);
     this.geometry.setAttribute(
@@ -209,24 +288,54 @@ export class GlobeScene {
     );
     this.geometry.setAttribute("tile", new BufferAttribute(mesh.tile, 1));
     this.geometry.setAttribute("rim", new BufferAttribute(mesh.rim, 1, true));
+    this.geometry.setAttribute(
+      "depth",
+      new BufferAttribute(new Float32Array(mesh.tile.length).fill(-1), 1),
+    );
     this.geometry.setIndex(new BufferAttribute(mesh.index, 1));
     this.geometry.boundingSphere = new Sphere(new Vector3(), 1);
     const blank = new Uint8Array(base.length);
+    // One set of light uniforms, shared by the surface and the ribbons, so the sun moves both at once.
+    const light = {
+      sunOn: { value: 0 },
+      sunDirection: { value: new Vector3(0, 0, 1) },
+    };
     this.material = new ShaderMaterial({
       glslVersion: GLSL3,
       vertexShader: VERTEX,
       fragmentShader: FRAGMENT,
+      // Mirroring turns the triangles' faces round; the planet is closed, so both sides may be drawn.
+      side: DoubleSide,
       uniforms: {
+        ...light,
         baseColours: { value: texture(base) },
         overlayColours: { value: texture(blank) },
         textureWidth: { value: TEXTURE_WIDTH },
         overlayOn: { value: 0 },
         edgeStrength: { value: 1 },
         selectedTile: { value: -1 },
+        hoverTile: { value: -1 },
         selectColour: { value: shaderColour(options.selection) },
+        hoverColour: { value: shaderColour(options.hover) },
+        seaOn: { value: 0 },
+        seaShallow: { value: shaderColour(options.seaShallow) },
+        seaDeep: { value: shaderColour(options.seaDeep) },
+        seaFullDepth: { value: SEA_FULL_DEPTH },
       },
     });
-    this.scene.add(new Mesh(this.geometry, this.material));
+    this.world.add(new Mesh(this.geometry, this.material));
+    this.ribbonMaterial = new ShaderMaterial({
+      glslVersion: GLSL3,
+      vertexShader: RIBBON_VERTEX,
+      fragmentShader: RIBBON_FRAGMENT,
+      uniforms: light,
+      side: DoubleSide,
+      transparent: true,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
+    });
 
     const glowGeometry = new SphereGeometry(1.07, 96, 48);
     const glowMaterial = new ShaderMaterial({
@@ -240,11 +349,16 @@ export class GlobeScene {
       depthWrite: false,
     });
     this.scene.add(new Mesh(glowGeometry, glowMaterial));
+    const stars = this.makeStars();
+    this.scene.add(stars);
     this.disposables.push(
       glowGeometry,
       glowMaterial,
       this.geometry,
       this.material,
+      this.ribbonMaterial,
+      stars.geometry,
+      stars.material as ShaderMaterial,
     );
 
     this.finder = makeFinder(planet);
@@ -259,6 +373,8 @@ export class GlobeScene {
 
     canvas.addEventListener("pointerdown", this.pointerDown);
     canvas.addEventListener("pointerup", this.pointerUp);
+    canvas.addEventListener("pointermove", this.pointerMove);
+    canvas.addEventListener("pointerleave", this.pointerLeave);
   }
 
   /** How far the camera is from the planet's surface, in planet radii. */
@@ -299,7 +415,31 @@ export class GlobeScene {
     this.changed();
   }
 
-  /** Draws a set of lines, grouped by width so each group is one draw. */
+  /** The sea's depth at every vertex (planet.seaDepths), and whether this view draws seas as water. */
+  setSea(depths: Float32Array | null, shown: boolean): void {
+    if (depths) {
+      const attribute = this.geometry.getAttribute("depth") as BufferAttribute;
+      (attribute.array as Float32Array).set(depths);
+      attribute.needsUpdate = true;
+    }
+    this.material.uniforms.seaOn.value = shown ? 1 : 0;
+    this.changed();
+  }
+
+  /** Light from the sun, given in the planet's coordinates, when on; else the soft light from the viewer's side. */
+  setSun(direction: [number, number, number] | null, on: boolean): void {
+    if (direction) {
+      const toSun = new Vector3(...direction);
+      if (this.options.mirrored) toSun.x = -toSun.x;
+      (this.material.uniforms.sunDirection.value as Vector3).copy(
+        toSun.normalize(),
+      );
+    }
+    this.material.uniforms.sunOn.value = direction && on ? 1 : 0;
+    this.changed();
+  }
+
+  /** Draws a set of lines, grouped by width so each group is one draw: for a kit that sends no ribbon styles. */
   setLines(set: LineSet): void {
     this.removeLines(set.key);
     const made: LineSegments2[] = [];
@@ -323,61 +463,42 @@ export class GlobeScene {
       );
       const lines = new LineSegments2(geometry, material);
       this.lineMaterials.push(material);
-      this.scene.add(lines);
+      this.world.add(lines);
       made.push(lines);
     }
     this.lines.set(set.key, made);
     this.changed();
   }
 
+  /** Draws a set of rivers or roads as the game's soft ribbons (paths.buildRibbons); higher `order` draws later. */
+  setRibbons(key: string, ribbons: Ribbons, order: number): void {
+    this.removeLines(key);
+    const geometry = new BufferGeometry();
+    geometry.setAttribute("position", new BufferAttribute(ribbons.position, 3));
+    geometry.setAttribute(
+      "colour",
+      new BufferAttribute(ribbons.colour, 4, true),
+    );
+    geometry.setIndex(new BufferAttribute(ribbons.index, 1));
+    geometry.boundingSphere = new Sphere(new Vector3(), 1.01);
+    const mesh = new Mesh(geometry, this.ribbonMaterial);
+    mesh.renderOrder = 1 + order;
+    this.world.add(mesh);
+    this.ribbons.set(key, mesh);
+    this.changed();
+  }
+
   showLines(key: string, shown: boolean): void {
     for (const lines of this.lines.get(key) ?? []) lines.visible = shown;
-    this.changed();
-  }
-
-  setPlaces(marks: PlaceMark[], shown: boolean): void {
-    if (this.places) {
-      this.scene.remove(this.places);
-      this.places.geometry.dispose();
-      (this.places.material as PointsMaterial).map?.dispose();
-      (this.places.material as PointsMaterial).dispose();
-      this.places = null;
-    }
-    if (!marks.length) return this.changed();
-    const positions = new Float32Array(marks.length * 3);
-    const colours = new Float32Array(marks.length * 3);
-    const p = this.planet.positions;
-    marks.forEach((mark, i) => {
-      for (let k = 0; k < 3; k++)
-        positions[i * 3 + k] = p[mark.tile * 3 + k] * PLACE_LIFT;
-      const colour = new Color(mark.colour);
-      colours.set([colour.r, colour.g, colour.b], i * 3);
-    });
-    const geometry = new BufferGeometry();
-    geometry.setAttribute("position", new BufferAttribute(positions, 3));
-    geometry.setAttribute("color", new BufferAttribute(colours, 3));
-    const material = new PointsMaterial({
-      size: 11,
-      sizeAttenuation: false,
-      vertexColors: true,
-      map: dotTexture(),
-      alphaTest: 0.5,
-    });
-    this.places = new Points(geometry, material);
-    this.places.visible = shown;
-    this.scene.add(this.places);
-    this.changed();
-  }
-
-  showPlaces(shown: boolean): void {
-    if (this.places) this.places.visible = shown;
+    const ribbon = this.ribbons.get(key);
+    if (ribbon) ribbon.visible = shown;
     this.changed();
   }
 
   select(tile: number | null): void {
     this.material.uniforms.selectedTile.value = tile ?? -1;
     if (this.outline) {
-      this.scene.remove(this.outline);
+      this.world.remove(this.outline);
       this.outline.geometry.dispose();
       (this.outline.material as LineBasicMaterial).dispose();
       this.outline = null;
@@ -394,7 +515,8 @@ export class GlobeScene {
         geometry,
         new LineBasicMaterial({ color: new Color(this.options.selection) }),
       );
-      this.scene.add(this.outline);
+      this.outline.renderOrder = 10;
+      this.world.add(this.outline);
     }
     this.changed();
   }
@@ -403,7 +525,8 @@ export class GlobeScene {
   turn(east: number, north: number): void {
     const spherical = new Spherical().setFromVector3(this.camera.position);
     const step = Math.min(0.5, 0.35 * this.height);
-    spherical.theta -= east * step;
+    // East lies to the screen's right once the planet is drawn the game's way round (0.127.0).
+    spherical.theta += (this.options.mirrored ? 1 : -1) * east * step;
     spherical.phi = Math.min(
       Math.PI - 0.05,
       Math.max(0.05, spherical.phi - north * step),
@@ -433,7 +556,7 @@ export class GlobeScene {
   /** Swings the camera over a tile, closer if it is far away; at once when motion is reduced. */
   flyTo(tile: number): void {
     const p = this.planet.positions;
-    const to = new Vector3(
+    const to = this.toScene(
       p[tile * 3],
       p[tile * 3 + 1],
       p[tile * 3 + 2],
@@ -480,18 +603,22 @@ export class GlobeScene {
       new Sphere(new Vector3(), 1),
       new Vector3(),
     );
-    return hit ? this.finder(hit.x, hit.y, hit.z) : null;
+    if (!hit) return null;
+    const onPlanet = this.world.worldToLocal(hit);
+    return this.finder(onPlanet.x, onPlanet.y, onPlanet.z);
   }
 
   /** The tile at the middle of the view. */
   middleTile(): number {
-    const direction = this.camera.position.clone().normalize();
+    const direction = this.world.worldToLocal(
+      this.camera.position.clone().normalize(),
+    );
     return this.finder(direction.x, direction.y, direction.z);
   }
 
   /** Where a point on the planet falls on the canvas, in CSS pixels, and whether it faces the camera. */
   project(x: number, y: number, z: number): ScreenPoint {
-    const point = new Vector3(x, y, z);
+    const point = this.toScene(x, y, z);
     const facing = point.dot(this.camera.position) > point.lengthSq() * 1.002;
     point.project(this.camera);
     return {
@@ -505,16 +632,54 @@ export class GlobeScene {
     this.disposed = true;
     cancelAnimationFrame(this.frame);
     cancelAnimationFrame(this.flight);
+    cancelAnimationFrame(this.hoverFrame);
     this.canvas.removeEventListener("pointerdown", this.pointerDown);
     this.canvas.removeEventListener("pointerup", this.pointerUp);
+    this.canvas.removeEventListener("pointermove", this.pointerMove);
+    this.canvas.removeEventListener("pointerleave", this.pointerLeave);
     this.controls.dispose();
-    for (const key of [...this.lines.keys()]) this.removeLines(key);
-    this.setPlaces([], false);
+    for (const key of [...this.lines.keys(), ...this.ribbons.keys()])
+      this.removeLines(key);
     this.select(null);
     (this.material.uniforms.baseColours.value as DataTexture).dispose();
     (this.material.uniforms.overlayColours.value as DataTexture).dispose();
     for (const item of this.disposables) item.dispose();
     this.renderer.dispose();
+  }
+
+  /** A point in the planet's coordinates, where the scene draws it. */
+  private toScene(x: number, y: number, z: number): Vector3 {
+    return this.world.localToWorld(new Vector3(x, y, z));
+  }
+
+  /** A field of stars far behind the planet, the same each time. */
+  private makeStars(): Points {
+    const random = seeded(STAR_SEED);
+    const positions = new Float32Array(STARS * 3);
+    const bright = new Float32Array(STARS);
+    for (let i = 0; i < STARS; i++) {
+      const z = random() * 2 - 1;
+      const angle = random() * Math.PI * 2;
+      const across = Math.sqrt(1 - z * z);
+      positions[i * 3] = Math.cos(angle) * across * STAR_RADIUS;
+      positions[i * 3 + 1] = z * STAR_RADIUS;
+      positions[i * 3 + 2] = Math.sin(angle) * across * STAR_RADIUS;
+      bright[i] = random() ** 3;
+    }
+    const geometry = new BufferGeometry();
+    geometry.setAttribute("position", new BufferAttribute(positions, 3));
+    geometry.setAttribute("bright", new BufferAttribute(bright, 1));
+    const material = new ShaderMaterial({
+      glslVersion: GLSL3,
+      vertexShader: STAR_VERTEX,
+      fragmentShader: STAR_FRAGMENT,
+      uniforms: { starColour: { value: shaderColour(this.options.star) } },
+      transparent: true,
+      depthWrite: false,
+    });
+    const stars = new Points(geometry, material);
+    stars.renderOrder = -1;
+    return stars;
   }
 
   private replaceTexture(
@@ -529,13 +694,19 @@ export class GlobeScene {
 
   private removeLines(key: string): void {
     for (const lines of this.lines.get(key) ?? []) {
-      this.scene.remove(lines);
+      this.world.remove(lines);
       lines.geometry.dispose();
       const material = lines.material as LineMaterial;
       this.lineMaterials.splice(this.lineMaterials.indexOf(material), 1);
       material.dispose();
     }
     this.lines.delete(key);
+    const ribbon = this.ribbons.get(key);
+    if (ribbon) {
+      this.world.remove(ribbon);
+      ribbon.geometry.dispose();
+      this.ribbons.delete(key);
+    }
   }
 
   /** Asks for one drawing at the next frame; several changes in one frame draw once. */
@@ -566,5 +737,25 @@ export class GlobeScene {
     if (moved > CLICK_SLOP_PX) return;
     const tile = this.pickAt(event.clientX, event.clientY);
     if (tile !== null) this.options.onPick(tile);
+  };
+
+  /** Marks the tile under the pointer, as the game marks it; at most once a frame, never while dragging. */
+  private readonly pointerMove = (event: PointerEvent) => {
+    if (this.hoverFrame || event.buttons) return;
+    const x = event.clientX;
+    const y = event.clientY;
+    this.hoverFrame = requestAnimationFrame(() => {
+      this.hoverFrame = 0;
+      const tile = this.pickAt(x, y) ?? -1;
+      if (tile === this.material.uniforms.hoverTile.value) return;
+      this.material.uniforms.hoverTile.value = tile;
+      this.changed();
+    });
+  };
+
+  private readonly pointerLeave = () => {
+    if (this.material.uniforms.hoverTile.value === -1) return;
+    this.material.uniforms.hoverTile.value = -1;
+    this.changed();
   };
 }

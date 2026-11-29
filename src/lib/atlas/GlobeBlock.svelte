@@ -3,6 +3,7 @@
    * A globe block from the kit: the planet, a choice of views, what to show over it, a key, the picked tile's details
    * and every place in a list. Everything the globe does can be done with buttons; dragging is only a shortcut.
    */
+  import { untrack } from "svelte";
   import { t } from "../i18n/runtime";
   import { countValues, keyEntries, RAMPS } from "./colours";
   import GlobeView from "./GlobeView.svelte";
@@ -27,11 +28,15 @@
 
   let chosenView = $state<string | null>(null);
   let overlayOn = $state(true);
-  let shown = $state<Record<string, boolean>>({
-    places: true,
-    regions: true,
-    edges: true,
-  });
+  // As the game opens its world view (0.127.0): no hex edges, region names and the night side as the save has them.
+  let shown = $state<Record<string, boolean>>(
+    untrack(() => ({
+      places: true,
+      regions: globe.labels_shown ?? true,
+      edges: false,
+      daynight: globe.light?.day_night ?? false,
+    })),
+  );
   let selected = $state<number | null>(null);
   let focus = $state<{ tile: number; request: number } | null>(null);
   let filter = $state("");
@@ -131,6 +136,15 @@
         aria-pressed={shown.edges}
         onclick={() => toggle("edges")}>{t("atlas-show-edges")}</button
       >
+      {#if globe.light?.sun}
+        <button
+          type="button"
+          class="chip"
+          aria-pressed={shown.daynight}
+          title={t("atlas-show-day-night-hint")}
+          onclick={() => toggle("daynight")}>{t("atlas-show-day-night")}</button
+        >
+      {/if}
     </div>
   </div>
 

@@ -4,6 +4,23 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.127.0] - 2026-11-30
+
+### Changed
+
+- **The Atlas looks like the game's own world map** (your cards of 30 Nov 2026, "What can be done to make the Companion's Atlas
+  look more like Rimworld's own global map view?"): seas shade from shallow coasts to deep water, no hex edges until you ask for
+  them, stars and a pale glow behind the planet, the tile under the pointer marked, and region names that grow with their region
+  and fade with the zoom. Rivers and roads are soft, winding ribbons styled from the game's own Defs (modded ones too, such as
+  railways), each place is marked in its faction's colour inside a ring for how it stands with you, and **Day and night** lights
+  it from the sun at the hour you saved. Biome textures, hill pictures and the game's icons come next, once UnityPy is installed.
+  Tool kit 1.161.0. [Design](docs/design-record.md#the-atlas-as-the-game-draws-it-asked-30-nov-2026). **Not tested on screen.**
+
+### Fixed
+
+- **The Atlas showed the planet as its mirror image**: the game's coordinates are left-handed and were drawn as they came, so
+  east lay to the left. It is now the game's way round, and turning east turns east.
+
 ## [0.126.0] - 2026-11-29
 
 ### Added

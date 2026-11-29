@@ -7,11 +7,33 @@
   import { onMount } from "svelte";
   import { readChartTheme } from "../charts/chartTheme";
   import { t } from "../i18n/runtime";
-  import { overlayColours, viewColours } from "./colours";
+  import {
+    GLOW,
+    HOVER,
+    MARK_EDGE,
+    overlayColours,
+    SEA_DEEP,
+    SEA_SHALLOW,
+    STAR,
+    viewColours,
+  } from "./colours";
   import type { GlobeScene } from "./globeScene";
-  import { placeLabels, type LabelCandidate, type PlacedLabel } from "./labels";
-  import { decodeArray } from "./planet";
-  import type { Atlas } from "./presentation";
+  import {
+    placeLabels,
+    regionLook,
+    type LabelCandidate,
+    type PlacedLabel,
+  } from "./labels";
+  import { buildRibbons } from "./paths";
+  import { decodeArray, seaDepths } from "./planet";
+  import {
+    drawsSeas,
+    elevationOf,
+    placeMarkScale,
+    placeMarks,
+    waterTiles,
+    type Atlas,
+  } from "./presentation";
 
   type Props = {
     atlas: Atlas;
@@ -42,13 +64,21 @@
   const ALL_PLACES_FROM_PX = 5;
   const REGION_FROM_PX = 50;
   const REGION_UNTIL_PX = 900;
+  /** How far above the ground rivers and roads lie, in planet radii: roads over rivers, as the game draws them. */
+  const LIFT = { river: 0.0004, road: 0.0006 };
+  /** Noise seeds: the game's own first seed for each, so they bend apart from each other. */
+  const SEEDS = { river: 84905524, road: 74173887 };
 
   let canvas: HTMLCanvasElement;
+  let marks: HTMLCanvasElement;
   let frame: HTMLDivElement;
   let scene = $state.raw<GlobeScene | null>(null);
   let labels = $state<PlacedLabel[]>([]);
   let ready = $state(false);
   const colourCache = new Map<string, Uint8Array>();
+  const viewLayer = $derived(
+    atlas.globe.layers.find((layer) => layer.key === view) ?? null,
+  );
 
   function coloursFor(key: string, asOverlay: boolean): Uint8Array | null {
     const cached = colourCache.get(key);
@@ -108,10 +138,56 @@
           y: at.y,
           priority: -1,
           kind: "region",
+          ...regionLook(across, REGION_FROM_PX, REGION_UNTIL_PX),
         });
       });
     }
     labels = placeLabels(candidates, width, height, LABEL_LIMIT);
+    drawPlaces(drawn, width, height, roles);
+  }
+
+  /**
+   * Every place as a mark over the globe, as the game draws its icons far out: its own colour, ringed by how its
+   * faction stands with you. The most important are drawn last, on top.
+   */
+  function drawPlaces(
+    drawn: GlobeScene,
+    width: number,
+    height: number,
+    roles: Record<string, string>,
+  ) {
+    const ratio = window.devicePixelRatio || 1;
+    const wide = Math.round(width * ratio);
+    const high = Math.round(height * ratio);
+    if (marks.width !== wide) marks.width = wide;
+    if (marks.height !== high) marks.height = high;
+    const context = marks.getContext("2d");
+    if (!context) return;
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    context.clearRect(0, 0, width, height);
+    if (!(shown.places ?? true)) return;
+    const p = atlas.planet.positions;
+    const scale = placeMarkScale(drawn.tilePixels);
+    for (const mark of placeMarks(atlas.globe.places, roles, selected, scale)) {
+      const at = drawn.project(
+        p[mark.tile * 3],
+        p[mark.tile * 3 + 1],
+        p[mark.tile * 3 + 2],
+      );
+      if (!at.facing) continue;
+      context.beginPath();
+      context.arc(at.x, at.y, mark.radius, 0, Math.PI * 2);
+      context.fillStyle = mark.fill;
+      context.fill();
+      context.lineWidth = 2.5;
+      context.strokeStyle = mark.ring;
+      context.stroke();
+      context.beginPath();
+      context.arc(at.x, at.y, mark.radius + 1.6, 0, Math.PI * 2);
+      context.lineWidth = 1;
+      context.strokeStyle = MARK_EDGE;
+      context.stroke();
+    }
   }
 
   function linesOf(key: string) {
@@ -125,12 +201,25 @@
     return { key, segments, widths, colour: LINE_COLOURS[lines.style] };
   }
 
-  function placeMarks() {
-    const roles = readChartTheme().roles;
-    return atlas.globe.places.map((place) => ({
-      tile: place.tile,
-      colour: roles[place.role],
-    }));
+  /** Rivers and roads as the game's ribbons when the kit styles them; as plain lines for an older kit. */
+  function drawLines(made: GlobeScene) {
+    const water = waterTiles(atlas);
+    atlas.globe.lines.forEach((lines, order) => {
+      if (!lines.styles?.length) return made.setLines(linesOf(lines.key));
+      made.setRibbons(
+        lines.key,
+        buildRibbons({
+          planet: atlas.planet,
+          pairs: decodeArray(lines.pairs),
+          kinds: lines.kinds ? decodeArray(lines.kinds) : null,
+          styles: lines.styles,
+          water,
+          lift: LIFT[lines.style],
+          seed: SEEDS[lines.style],
+        }),
+        lines.style === "road" ? 10 + order : order,
+      );
+    });
   }
 
   onMount(() => {
@@ -150,15 +239,23 @@
         if (!base) throw new Error("no view to draw");
         made = new GlobeScene(canvas, atlas.planet, base, {
           background: colour("canvas") || "#0e0b10",
-          glow: colour("comparison") || "#b79cff",
+          glow: GLOW,
           selection: colour("accent") || "#f2a93b",
+          hover: HOVER,
+          seaShallow: SEA_SHALLOW,
+          seaDeep: SEA_DEEP,
+          star: STAR,
+          mirrored: atlas.globe.handedness === "left",
           reducedMotion: motion.matches,
           onPick: (tile) => onselect(tile),
           onChange: relabel,
         });
-        for (const lines of atlas.globe.lines)
-          made.setLines(linesOf(lines.key));
-        made.setPlaces(placeMarks(), shown.places ?? true);
+        drawLines(made);
+        made.setSea(
+          seaDepths(atlas.planet, elevationOf(atlas), waterTiles(atlas)),
+          drawsSeas(viewLayer),
+        );
+        made.setSun(atlas.globe.light?.sun ?? null, shown.daynight ?? false);
         made.resize(frame.clientWidth, frame.clientHeight);
         observer.observe(frame);
         scene = made;
@@ -178,6 +275,7 @@
   $effect(() => {
     const colours = coloursFor(view, false);
     if (scene && colours) scene.setBase(colours);
+    scene?.setSea(null, drawsSeas(viewLayer));
   });
 
   $effect(() => {
@@ -188,8 +286,8 @@
     if (!scene) return;
     for (const lines of atlas.globe.lines)
       scene.showLines(lines.key, shown[lines.key] ?? true);
-    scene.showPlaces(shown.places ?? true);
-    scene.setEdges(shown.edges ?? true);
+    scene.setEdges(shown.edges ?? false);
+    scene.setSun(atlas.globe.light?.sun ?? null, shown.daynight ?? false);
     relabel();
   });
 
@@ -238,13 +336,16 @@
   >
     <canvas bind:this={canvas} aria-hidden="true"></canvas>
   </div>
+  <canvas class="marks" bind:this={marks} aria-hidden="true"></canvas>
   <div class="labels" aria-hidden="true">
     {#each labels as label (label.key)}
       <span
         class="label {label.kind}"
         style:left={`${label.x}px`}
         style:top={`${label.y}px`}
-        style:color={label.colour ?? null}>{label.text}</span
+        style:color={label.colour ?? null}
+        style:font-size={label.size ? `${label.size}px` : null}
+        style:opacity={label.opacity ?? null}>{label.text}</span
       >
     {/each}
   </div>
@@ -352,6 +453,14 @@
     touch-action: none;
   }
 
+  .marks {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
   .labels {
     position: absolute;
     inset: 0;
@@ -371,13 +480,15 @@
       0 1px 1px #000;
   }
 
+  /* Region names as the game writes them: plain over the land, larger for larger regions, fading in and out with the
+     zoom (0.127.0). Brighter than the game's 30 % white, so they pass the contrast rule. */
   .label.region {
     font-family: var(--font-display);
-    font-style: italic;
     font-weight: 400;
     font-size: var(--type-small);
-    color: var(--colour-text-muted);
-    letter-spacing: 0.04em;
+    color: var(--colour-text);
+    letter-spacing: 0.06em;
+    transition: opacity 0.2s;
   }
 
   .crosshair {

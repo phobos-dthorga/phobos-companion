@@ -77,6 +77,37 @@ export function readAtlas(globe: GlobeBlockData): Atlas {
   };
 }
 
+/** 1 for each tile whose biome is a sea or lake (kit 1.161.0); all 0 when the kit says nothing of water. */
+export function waterTiles(atlas: Atlas): Uint8Array {
+  const out = new Uint8Array(atlas.globe.tiles);
+  for (const layer of atlas.globe.layers) {
+    if (layer.kind !== "categories" || !layer.categories.some((c) => c.water))
+      continue;
+    const values = atlas.values.get(layer.key)!;
+    for (let t = 0; t < out.length; t++)
+      if (layer.categories[values[t]]?.water) out[t] = 1;
+    break;
+  }
+  return out;
+}
+
+/** Each tile's height in metres from the elevation layer, or 0 everywhere when there is none. */
+export function elevationOf(atlas: Atlas): (tile: number) => number {
+  const layer = atlas.globe.layers.find((l) => l.key === "elevation");
+  const values = layer ? atlas.values.get(layer.key) : undefined;
+  if (!layer || !values) return () => 0;
+  return (tile) => values[tile] * layer.scale + layer.offset;
+}
+
+/** Whether a view is the one that draws seas as water: the categories layer that names them. */
+export function drawsSeas(layer: GlobeLayerData | null): boolean {
+  return (
+    !!layer &&
+    layer.kind === "categories" &&
+    layer.categories.some((c) => c.water)
+  );
+}
+
 /** The views a person can choose between: every layer drawn as colour, in the kit's order. */
 export function viewsOf(globe: GlobeBlockData): GlobeLayerData[] {
   return globe.layers.filter(
@@ -200,4 +231,48 @@ export function homePlace(places: GlobePlaceData[]): GlobePlaceData | null {
     if (!best || place.priority > best.priority) best = place;
   }
   return best ?? places[0] ?? null;
+}
+
+export type PlaceMark = {
+  tile: number;
+  radius: number;
+  fill: string;
+  ring: string;
+};
+
+/** How far across a place's mark is at the game's usual icon size, in pixels. */
+export const PLACE_MARK_RADIUS = 7;
+
+/**
+ * How large places' marks are at a zoom, given how many pixels a tile spans: about half size with the whole planet in
+ * view, where hundreds of places crowd together, and full size once tiles are a few pixels across (agent choice, 0.127.0).
+ */
+export function placeMarkScale(tilePixels: number): number {
+  return Math.min(1, Math.max(0.5, 0.4 + tilePixels / 12));
+}
+
+/**
+ * Each place's mark, least important first so the most important is drawn on top: its own colour (its faction's, kit
+ * 1.161.0) inside a ring in the colour of how it stands with you, so both read at a glance; the standing colour alone
+ * when the kit gives none. A picked place's mark is larger.
+ */
+export function placeMarks(
+  places: GlobePlaceData[],
+  roles: Record<string, string>,
+  selected: number | null,
+  scale = 1,
+): PlaceMark[] {
+  return places
+    .map((place, order) => ({ place, order }))
+    .sort((a, b) => a.place.priority - b.place.priority || a.order - b.order)
+    .map(({ place }) => ({
+      tile: place.tile,
+      radius:
+        PLACE_MARK_RADIUS *
+        scale *
+        Math.max(0.6, Math.min(2, place.icon_size ?? 1)) *
+        (place.tile === selected ? 1.35 : 1),
+      fill: place.colour || roles[place.role],
+      ring: roles[place.role],
+    }));
 }

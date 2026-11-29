@@ -63,22 +63,30 @@
             {
               "label": "Ocean",
               "colour": "#1f4466",
-              "description": "Ocean"
+              "description": "Ocean",
+              "water": true,
+              "texture": ""
             },
             {
               "label": "Temperate forest",
               "colour": "#4e7a39",
-              "description": "TemperateForest"
+              "description": "TemperateForest",
+              "water": false,
+              "texture": ""
             },
             {
               "label": "Ice sheet",
               "colour": "#eef2f4",
-              "description": "IceSheet"
+              "description": "IceSheet",
+              "water": false,
+              "texture": ""
             },
             {
               "label": "Unknown biome (21284)",
               "colour": "#808080",
-              "description": "No loaded BiomeDef has this short hash."
+              "description": "No loaded BiomeDef has this short hash.",
+              "water": false,
+              "texture": ""
             }
           ],
           "unit": "",
@@ -168,32 +176,44 @@
             {
               "label": "Undefined",
               "colour": "#808080",
-              "description": ""
+              "description": "",
+              "water": false,
+              "texture": ""
             },
             {
               "label": "Flat",
               "colour": "#a4b47e",
-              "description": ""
+              "description": "",
+              "water": false,
+              "texture": ""
             },
             {
               "label": "Small hills",
               "colour": "#b99f6c",
-              "description": ""
+              "description": "",
+              "water": false,
+              "texture": ""
             },
             {
               "label": "Large hills",
               "colour": "#8e6f4c",
-              "description": ""
+              "description": "",
+              "water": false,
+              "texture": ""
             },
             {
               "label": "Mountainous",
               "colour": "#66513f",
-              "description": ""
+              "description": "",
+              "water": false,
+              "texture": ""
             },
             {
               "label": "Impassable",
               "colour": "#35302c",
-              "description": ""
+              "description": "",
+              "water": false,
+              "texture": ""
             }
           ],
           "unit": "",
@@ -283,12 +303,16 @@
             {
               "label": "Example Ocean",
               "colour": "",
-              "description": "Ocean"
+              "description": "Ocean",
+              "water": false,
+              "texture": ""
             },
             {
               "label": "Example Isle",
               "colour": "",
-              "description": "Island"
+              "description": "Island",
+              "water": false,
+              "texture": ""
             }
           ],
           "unit": "",
@@ -310,7 +334,10 @@
           "group": "Your colonies and camps",
           "role": "accent",
           "detail": "Example Colony",
-          "priority": 30
+          "priority": 30,
+          "colour": "",
+          "icon": "",
+          "icon_size": 1.0
         },
         {
           "tile": 130,
@@ -319,7 +346,10 @@
           "group": "Hostile",
           "role": "risk",
           "detail": "Example Raiders",
-          "priority": 10
+          "priority": 10,
+          "colour": "",
+          "icon": "",
+          "icon_size": 1.0
         },
         {
           "tile": 140,
@@ -328,7 +358,10 @@
           "group": "Hostile",
           "role": "risk",
           "detail": "Example Raiders",
-          "priority": 10
+          "priority": 10,
+          "colour": "",
+          "icon": "",
+          "icon_size": 1.0
         }
       ],
       "lines": [
@@ -352,7 +385,29 @@
             "dtype": "u16",
             "count": 1,
             "data": "AAA="
-          }
+          },
+          "styles": [
+            {
+              "passes": [
+                {
+                  "colour": "#2f3541",
+                  "width": 0.4,
+                  "layer": 0
+                },
+                {
+                  "colour": "#495264",
+                  "width": 0.2,
+                  "layer": 1
+                }
+              ],
+              "bend_frequency": 60.0,
+              "bend": 0.001,
+              "bend_squashed": false,
+              "pointed": true,
+              "group": "",
+              "over_water": true
+            }
+          ]
         },
         {
           "key": "roads",
@@ -374,7 +429,29 @@
             "dtype": "u16",
             "count": 1,
             "data": "AAA="
-          }
+          },
+          "styles": [
+            {
+              "passes": [
+                {
+                  "colour": "#1a1a1a",
+                  "width": 0.55,
+                  "layer": 0
+                },
+                {
+                  "colour": "#80664d",
+                  "width": 0.4,
+                  "layer": 100
+                }
+              ],
+              "bend_frequency": 50.0,
+              "bend": 0.002,
+              "bend_squashed": true,
+              "pointed": false,
+              "group": "Dirt",
+              "over_water": false
+            }
+          ]
         }
       ],
       "tags": [],
@@ -391,7 +468,35 @@
           "position": [0.8, 0.0, 0.6],
           "size": 4.0
         }
-      ]
+      ],
+      "sprites": [
+        {
+          "key": "hills",
+          "label": "Hills and mountains",
+          "layer": "hilliness",
+          "textures": [
+            "",
+            "",
+            "World/Hills/SmallHills",
+            "World/Hills/LargeHills",
+            "World/Hills/Mountains",
+            "World/Hills/Impassable"
+          ],
+          "nudge": [0.0, 0.0, 0.37, 0.2, 0.08, 0.08],
+          "cells": 2,
+          "size": [0.9, 1.1],
+          "seed": 2000158567
+        }
+      ],
+      "light": {
+        "sun": [
+          0.00010358191278811759, -0.1470140233891546, 0.9891344024942821
+        ],
+        "day_night": false,
+        "surface": "World/WorldMacro"
+      },
+      "handedness": "left",
+      "labels_shown": false
     }
   ],
   "sections": [

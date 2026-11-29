@@ -62,6 +62,19 @@ export const RAMPS: Record<GlobeRamp, Stop[]> = {
   ],
 };
 
+/**
+ * The game's look (0.127.0; agent choices, owner to revise, docs/design-record.md "The atlas as the game draws it"): seas
+ * from shallow at their coasts to deep, the pale glow of the game's atmosphere rather than a theme's colour, stars, and the
+ * mark on the tile under the pointer. Like the ramps, these are the map's own colours, the same in light and dark themes.
+ */
+export const SEA_SHALLOW = "#3f7c99";
+export const SEA_DEEP = "#0f2436";
+export const GLOW = "#a9c8ff";
+export const STAR = "#f4f1ea";
+export const HOVER = "#ffffff";
+/** A thin dark edge round each place's mark, so it stands out on any ground. */
+export const MARK_EDGE = "rgba(0, 0, 0, 0.7)";
+
 /** Tiles with no value (water, for rainfall) and tiles a layer cannot name. */
 export const NO_VALUE = "#2c3a4a";
 export const UNKNOWN = "#808080";

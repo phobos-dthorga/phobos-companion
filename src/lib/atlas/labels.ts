@@ -10,6 +10,9 @@ export type LabelCandidate = {
   priority: number;
   kind: "place" | "region";
   colour?: string;
+  /** Type size in pixels, when not the kind's own (region names grow with their region, 0.127.0). */
+  size?: number;
+  opacity?: number;
 };
 
 export type PlacedLabel = LabelCandidate & {
@@ -20,15 +23,38 @@ export type PlacedLabel = LabelCandidate & {
 const CHARACTER_PX = { place: 7.2, region: 8.4 };
 const LINE_PX = { place: 18, region: 20 };
 const PADDING_PX = 8;
+/** The type size CHARACTER_PX and LINE_PX were measured at. */
+const BASE_PX = { place: 12, region: 14 };
+const REGION_LARGEST_PX = 28;
 
 export function labelBox(candidate: LabelCandidate): {
   width: number;
   height: number;
 } {
+  const scale = candidate.size ? candidate.size / BASE_PX[candidate.kind] : 1;
   return {
-    width: candidate.text.length * CHARACTER_PX[candidate.kind] + PADDING_PX,
-    height: LINE_PX[candidate.kind],
+    width:
+      candidate.text.length * CHARACTER_PX[candidate.kind] * scale + PADDING_PX,
+    height: LINE_PX[candidate.kind] * scale,
   };
+}
+
+/**
+ * How a region's name looks when the region spans this many pixels: larger for a larger region, as the game sizes
+ * its names, and fading in and out near the ends of the range in which it is shown, as the game fades them with the
+ * zoom. Never under the 12 px type floor.
+ */
+export function regionLook(
+  across: number,
+  from: number,
+  until: number,
+): { size: number; opacity: number } {
+  const size = Math.round(
+    Math.min(REGION_LARGEST_PX, Math.max(BASE_PX.region - 2, across / 9)),
+  );
+  const fadeIn = Math.min(1, (across - from) / from);
+  const fadeOut = Math.min(1, (until - across) / (until * 0.25));
+  return { size, opacity: Math.max(0.35, Math.min(fadeIn, fadeOut)) * 0.9 };
 }
 
 /** The labels that fit: highest priority first, then in the order given, dropping any that would overlap. */

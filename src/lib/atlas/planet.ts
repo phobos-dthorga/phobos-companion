@@ -230,3 +230,35 @@ export function makeFinder(
     }
   };
 }
+
+/**
+ * How deep the sea is at every vertex of the mesh (in buildMesh's order), in metres, or -1 on land. As the game shades
+ * its oceans (WorldDrawLayer_Terrain, 1.7): a corner takes the shallowest of the tiles meeting there, and a corner where
+ * land meets sea is at sea level, so every coast shades from shallow out to deep.
+ */
+export function seaDepths(
+  planet: Planet,
+  elevation: (tile: number) => number,
+  water: Uint8Array,
+): Float32Array {
+  const vertices = planet.tiles + planet.ring.length;
+  const out = new Float32Array(vertices).fill(-1);
+  const depth = (tile: number) => Math.max(0, -elevation(tile));
+  let vertex = 0;
+  for (let t = 0; t < planet.tiles; t++) {
+    const start = planet.ringStart[t];
+    const count = planet.ringStart[t + 1] - start;
+    if (!water[t]) {
+      vertex += 1 + count;
+      continue;
+    }
+    out[vertex++] = depth(t);
+    for (let k = 0; k < count; k++) {
+      const a = planet.ring[start + k];
+      const b = planet.ring[start + ((k + 1) % count)];
+      out[vertex++] =
+        water[a] && water[b] ? Math.min(depth(t), depth(a), depth(b)) : 0;
+    }
+  }
+  return out;
+}

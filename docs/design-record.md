@@ -188,6 +188,64 @@ river systems.
 **Agent choices, owner to revise:** the ramps and their stops; line colours (river blue, road tan); the purple glow from the theme's
 comparison colour; amber for the picked tile; the label thresholds; the biome colours (`atlas-palette.json`).
 
+## The atlas as the game draws it (asked 30 Nov 2026)
+
+**The owner asked (30 Nov 2026): "What can be done to make the Companion's Atlas look more like Rimworld's own global map
+view?"** The game's world drawing was read from the 1.7 code (`WorldDrawLayer_Terrain`, `_Hills`, `_Paths`, `_Rivers`,
+`_Roads`, `_Glow`, `_Clouds`, `WorldMaterials`, `ExpandableWorldObjectsUtility`, `WorldFeatures`, `GenCelestial`) and set beside
+the globe's code. What the game does that the atlas did not:
+
+| Part | The game (1.7 code) | The atlas before |
+| --- | --- | --- |
+| Ground | A painted texture per biome (`BiomeDef.texture`), with one large-scale texture (`World/WorldMacro`) over all of it; ice biomes (no roads, no rivers) and water have their own materials | A flat colour per tile |
+| Tile edges | None; only the tile under the mouse and the picked one are marked | Dark hex edges |
+| Sea | Its own material, given each corner's elevation (0 where land meets sea), so depth and coasts come out of the drawing | Flat navy |
+| Hills | One sprite per hilly tile: 2 x 2 sprites per grade, random pick and turn, 0.9 to 1.1 tiles across, nudged off centre (small hills up to 0.37 of a tile, large 0.2, mountains 0.08), seeded by the world seed | Only as the terrain view's colours |
+| Rivers | Soft-edged ribbons from the tile's centre to the middle of each edge it crosses, bent by Perlin noise, slate blue (73, 82, 100) over a wider border pass, pointed where they start | Straight lines centre to centre |
+| Roads | The same ribbons, one pass per `RoadWorldLayerDef` in order, each with its colour, each road Def giving its width per pass and how much it bends | One tan line |
+| Places | Far out, a screen-sized icon per kind (a settlement shows its faction's icon) tinted by the faction's colour, 30 px times the Def's size | A dot coloured by standing |
+| Region names | Text lying on the surface, white at 30 %, each faded in only at a height that suits its size | Flat labels with halos |
+| Light | Sunlight from the save's date and hour while the world view's day and night setting is on (on by default); stars turned with the sun; a pale glow. Clouds only when the world is the background | A fixed light, a purple glow |
+
+**A finding:** the game's coordinates are Unity's (left-handed); three.js is right-handed. The atlas drew the game's tile
+positions as they are, so **its planet was the mirror image of the game's**: seen from outside with north up, east lay to the
+left. Longitude and latitude in words were always right. The fix flips the drawing, never the data.
+
+**The owner's choices by card (30 Nov 2026).** Which parts to build (several could be chosen):
+
+| Option | Chosen |
+| --- | --- |
+| **1. Quick wins** (the agent's lean): no hex edges at a distance, sea depth from elevation, stars, a pale glow, sunlight from the save with a day and night button, region names fading with zoom, a hover mark | **Yes** |
+| **2. Rivers and roads**: ribbons through edge midpoints with noise and soft edges, styled from the game's and mods' Defs | **Yes** |
+| **3. Places as icons**: an icon per kind tinted by faction colour, with a thin ring keeping how they stand with you | **Yes** |
+| **4. Textures and hills**: biome textures and hill sprites | **Yes** |
+
+Where the textures and hill sprites come from:
+
+| Option | Chosen |
+| --- | --- |
+| **The game's own, read locally** (the agent's lean): the person's installed game's textures, read when the atlas loads through UnityPy (MIT, which the owner installs), kept in the tools' cache, never committed or shipped; modded biomes' PNGs read as they are; textures made from noise when none can be read | **Chosen** |
+| Our own, made by code: noise-made textures per biome in the shader; no game files, no new library, never exactly the game's look | |
+| Paid generated art: our own painted textures and hill sprites; modded biomes fall back to noise-made textures | |
+| Not yet: leave textures and hills for later | |
+
+**Agent choices, owner to revise:** the game's look is the biome view's; the measure views (climate, elevation, rainfall,
+swampiness) keep their ramps and take only the light, stars, glow and sea; hex edges start off; the river border colour (the
+game's `RiversBorder` material is not in the Defs); region names at 70 % white rather than the game's 30 %, so they pass the
+contrast rule; the standing ring round each icon. **This sits beside `later.md` T7** (the atlas's colours from the theme): the
+game's look now, with T7 still open for the marks drawn over it.
+
+**Built (0.127.0, tool kit 1.161.0), not tested on screen:** parts 1 and 2 whole; part 3 as marks in the faction's colour
+inside a standing ring, until the game's icons can be read; the mirror fixed. **Part 4, and the icons' pictures, wait for
+UnityPy**, which the owner installs: the kit then reads the textures the globe block names from the person's own install, into
+the tools' cache. Further agent choices: places' marks half size with the whole planet in view (hundreds crowd together there),
+full size once tiles are a few pixels across; the noise is our own, so rivers wander as the game's do but never along the same
+wiggles; the hills' placement is our own generator seeded by the world seed.
+
+**What a next game needs** (the shared rule): the window draws "a texture per category, a sprite per tile by a category, ribbon
+styles per kind of line, an icon and colour per place, a sun direction" from the globe block; a next game's kit reader fills
+those fields from its own data, and the window needs nothing new.
+
 ## The Tests page (built 17 Nov 2026)
 
 **The owner asked for it (17 Nov 2026):** passes they saw in play rarely reached the test list, and the checklist should live

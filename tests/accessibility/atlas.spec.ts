@@ -76,7 +76,7 @@ for (const [name, viewport] of [
     });
 
     test("draws the planet and passes the audit", async ({ page }) => {
-      await expect(page.locator(".globe canvas")).toBeVisible();
+      await expect(page.locator(".globe .surface canvas")).toBeVisible();
       await expect(page.getByRole("alert")).toHaveCount(0);
       await audit(page);
       const overflow = await page.evaluate(
@@ -182,7 +182,7 @@ test.describe("a picture of a page still loading", () => {
     await expect(
       page.getByRole("status").filter({ hasText: "Saved to" }),
     ).toBeVisible({ timeout: 20_000 });
-    await expect(page.locator(".globe canvas")).toBeVisible();
+    await expect(page.locator(".globe .surface canvas")).toBeVisible();
   });
 });
 

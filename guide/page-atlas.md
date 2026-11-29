@@ -13,5 +13,14 @@ see: page-reports
 - **Read the newest save again** after you save in the game. The first read can take a minute; after that, a few seconds. Nothing is changed.
 - **On a PC that cannot draw the globe**, the page says so and lists the same facts in tables.
 
+### What you see
+- **It is drawn as the game draws its world map**: seas lighter near their coasts, rivers and roads as winding ribbons, and
+  region names larger for larger regions, coming and going as you zoom.
+- **Each place is a dot in its faction's colour**, inside a ring in the colour of how it stands with you (the list beside the
+  globe groups them the same way).
+- **Show** chooses what is drawn: **Tile edges** (off at first, as in the game), places, region names, roads and rivers, and
+  **Day and night**, which lights the planet from the sun at the hour you saved. Region names and Day and night start as your
+  save has them in the game.
+
 ### Keys
 - **6** opens the Atlas.

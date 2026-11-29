@@ -32,6 +32,7 @@
     keptTextures,
     makeMove,
     readInstalls,
+    programsRunning,
     readTextures,
     texturePairsOffered,
   } from "./desktopClient";
@@ -167,6 +168,30 @@
     reading.state === "ready" ? reading.repositories : [],
   );
   const running = $derived(repositories.flatMap((r) => r.status.gameRunning));
+
+  /**
+   * While the page says the game runs, it looks every few seconds whether it still does, and reads again once it has closed
+   * (0.123.0; the owner's screen note of 28 Nov 2026: it kept saying to wait for RimWorld to close after it had, until the page
+   * was opened again). A look reads the list of processes once, about 30 ms.
+   */
+  const RUNNING_LOOK_MS = 4000;
+  $effect(() => {
+    const names = running;
+    if (names.length === 0) return;
+    let stopped = false;
+    const timer = setInterval(() => {
+      void programsRunning(names).then((still) => {
+        if (stopped || still === null || still.length > 0) return;
+        stopped = true;
+        clearInterval(timer);
+        void load(true);
+      });
+    }, RUNNING_LOOK_MS);
+    return () => {
+      stopped = true;
+      clearInterval(timer);
+    };
+  });
   /** How a mod whose only changes are its docs is shown (0.80.0): as an update, as before, or quietly. */
   let docsChoice = $state<DocsChoice>(keptDocsChoice());
   function chooseDocs(choice: DocsChoice) {

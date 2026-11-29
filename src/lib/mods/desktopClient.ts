@@ -18,6 +18,21 @@ import type {
   TexturesStatus,
 } from "./types";
 
+/**
+ * Which of these programs run now (0.123.0), so the page sees the game close without being opened again; null when it could not
+ * be told (the browser build, or a refusal), and the page then keeps what it shows.
+ */
+export async function programsRunning(
+  names: string[],
+): Promise<string[] | null> {
+  if (inBrowser()) return null;
+  const answer = await ask<
+    string[],
+    { state: "ready"; found: string[] } | Failed
+  >("programs_running", { names }, (found) => ({ state: "ready", found }));
+  return answer.state === "ready" ? answer.found : null;
+}
+
 /** Every repository of a game that says where its mods are installed, read by the host through the kit. */
 export async function readInstalls(
   game: string,

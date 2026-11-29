@@ -6,7 +6,12 @@
 //! which asks Windows' log and the kit's record of the last look, each about a tenth of a second. The slow `zeroed check` (about
 //! two minutes) runs only when a fresh `status` says one is due, reaching back the days that status names, so it runs once after
 //! each crash and never otherwise. **Each runs only while the manifest calls it `reads`** (`kit::reads_only`), since nobody
-//! pressed anything. Nothing is changed: putting a file back is the kit's `zeroed restore --apply`, which this program does not run.
+//! pressed anything.
+//!
+//! **Put back** (0.123.0; the owner's answer on the Decisions page, "A Put back button, after a yes"): the kit's `zeroed restore
+//! --apply`, only on the owner's press and their yes on Home, and only while the manifest calls it a write. It writes the last
+//! commit's copy over each zero-filled file git keeps, inside the repositories; a change made since that commit was lost to the
+//! crash already. Nothing else is touched.
 
 use companion_core::args::Args;
 use companion_core::failure::Failure;
@@ -17,6 +22,7 @@ use serde_json::Value;
 const ZEROED: &str = "zeroed";
 const STATUS: &str = "status";
 const CHECK: &str = "check";
+const RESTORE: &str = "restore";
 const CRASH_DUMP: &str = "crash-dump";
 /// The newest dumps read; older ones were seen long ago.
 const DUMPS_READ: &str = "20";
@@ -67,6 +73,13 @@ pub struct Look {
     pub files: Vec<Zeroed>,
 }
 
+/// What Put back did: the files written back, and the zero-filled files a fresh look still finds.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct PutBack {
+    pub restored: Vec<String>,
+    pub files: Vec<Zeroed>,
+}
+
 /// The status from `zeroed status`'s data and `crash-dump --list`'s; a dump of the wrong shape is passed over.
 pub fn status_of(zeroed: &Value, dumps: &Value) -> Status {
     let text = |v: &Value| v.as_str().filter(|s| !s.is_empty()).map(str::to_owned);
@@ -100,6 +113,42 @@ pub fn dumps_arguments() -> Vec<String> {
 
 pub fn look_arguments(days: u64) -> Vec<String> {
     Args::new(ZEROED, CHECK).pair("--days", &days.clamp(MIN_DAYS, MAX_DAYS).to_string()).json()
+}
+
+/// The arguments that put back every zero-filled file git keeps, reaching back as far as the look did.
+pub fn put_back_arguments(days: u64) -> Vec<String> {
+    Args::new(ZEROED, RESTORE).pair("--days", &days.clamp(MIN_DAYS, MAX_DAYS).to_string()).flag("--apply").json()
+}
+
+/// The files written back and those still filled with zeros, from `zeroed restore --apply`'s data.
+pub fn put_back_of(data: &Value) -> PutBack {
+    PutBack {
+        restored: data["restored"]
+            .as_array()
+            .map_or(&[][..], Vec::as_slice)
+            .iter()
+            .filter_map(|p| p.as_str())
+            .map(str::to_owned)
+            .collect(),
+        files: data["files"]
+            .as_array()
+            .map_or(&[][..], Vec::as_slice)
+            .iter()
+            .filter_map(|f| serde_json::from_value::<Zeroed>(f.clone()).ok())
+            .filter(|f| {
+                !data["restored"].as_array().is_some_and(|r| r.iter().any(|p| p.as_str() == Some(f.path.as_str())))
+            })
+            .collect(),
+    }
+}
+
+/// Puts back every zero-filled file git keeps, on the owner's press and yes (0.123.0): only while the manifest calls it a write.
+pub fn put_back(days: u64, listener: Option<kit::Listener>) -> Result<PutBack, Failure> {
+    let manifest = kit::read_manifest()?;
+    kit::allowed_by_manifest(&manifest, ZEROED, RESTORE).map_err(Failure::refused)?;
+    let answer = kit::run_hearing(ZEROED, &put_back_arguments(days), listener)?;
+    kit::Outcome::required(&answer)?;
+    Ok(put_back_of(&answer["data"]))
 }
 
 /// The crash dumps kept and whether a look is due: quick, read by Home at most every half hour.

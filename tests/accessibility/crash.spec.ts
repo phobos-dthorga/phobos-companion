@@ -36,6 +36,9 @@ test.describe("After a crash on Home (0.105.0)", () => {
           ],
         },
       },
+      crash_put_back: {
+        result: { restored: ["Sample/mods/Version.txt"], files: [] },
+      },
       crash_look_now: {
         result: {
           lastShutdown: "2026-11-22T15:24:15+00:00",
@@ -70,6 +73,24 @@ test.describe("After a crash on Home (0.105.0)", () => {
     await crashed.getByRole("button", { name: "Got it" }).click();
     await expect(crashed).toHaveCount(0);
     await expect(look).toContainText("left one file filled with zeros");
+    // Put back (0.123.0; the owner's answer "A Put back button, after a yes"): asks first, then the note says what was done.
+    await look
+      .getByRole("button", { name: "Put back the one git keeps…" })
+      .click();
+    const card = page.getByRole("group", {
+      name: "Put back the files git keeps?",
+    });
+    await expect(card).toContainText("last commit");
+    await audit(page);
+    await card.getByRole("button", { name: "Yes, put them back" }).click();
+    const done = page.getByRole("listitem", {
+      name: "Put back after the crash",
+    });
+    await expect(done).toContainText(
+      "One file was put back from the last commit.",
+    );
+    await expect(look).toHaveCount(0);
+    await audit(page);
   });
 
   test("says nothing when nothing crashed and no look is due", async ({

@@ -32,3 +32,6 @@ export type CrashLook = {
   days: number;
   files: ZeroedFile[];
 };
+
+/** What Put back did (0.123.0): the files written back from the last commit, and those a fresh look still finds. */
+export type PutBack = { restored: string[]; files: ZeroedFile[] };

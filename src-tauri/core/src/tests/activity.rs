@@ -71,3 +71,19 @@ fn how_long_a_reading_takes() {
     times.sort();
     println!("a reading: median {:?}, slowest {:?}", times[times.len() / 2], times[times.len() - 1]);
 }
+
+#[test]
+fn only_plain_program_names_are_asked_about() {
+    assert!(program_name("RimWorld.exe"));
+    assert!(program_name("rimworldwin64.exe"));
+    assert!(!program_name(""));
+    assert!(!program_name(r"C:\Games\RimWorld.exe"));
+    assert!(!program_name("a;b"));
+    assert!(running_named(&vec!["x".to_owned(); MAX_NAMES + 1]).is_err());
+    assert!(running_named(&["../x".to_owned()]).is_err());
+}
+
+#[test]
+fn a_program_that_is_not_running_is_not_named() {
+    assert_eq!(running_named(&["no-such-program-anywhere.exe".to_owned()]).unwrap(), Vec::<String>::new());
+}

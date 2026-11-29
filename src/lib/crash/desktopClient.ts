@@ -1,7 +1,7 @@
 import { ask, progressChannel } from "../shell/desktopClient";
 import type { OnProgress } from "../shell/progress";
 import type { Failed } from "../shell/types";
-import type { CrashLook, CrashStatus } from "./types";
+import type { CrashLook, CrashStatus, PutBack } from "./types";
 
 /** The crash dumps kept, and whether a look is due (0.105.0). Quick; only reads. */
 export async function readCrashStatus(): Promise<
@@ -22,5 +22,17 @@ export async function lookAfterCrash(
     "crash_look_now",
     { onProgress: progressChannel(onProgress) },
     (look) => ({ state: "ready", look }),
+  );
+}
+
+/** Puts back every zero-filled file git keeps, after the owner's yes (0.123.0); the host refuses while the kit says otherwise. */
+export async function putBackAfterCrash(
+  days: number,
+  onProgress?: OnProgress,
+): Promise<{ state: "ready"; done: PutBack } | Failed> {
+  return ask<PutBack, { state: "ready"; done: PutBack }>(
+    "crash_put_back",
+    { days, onProgress: progressChannel(onProgress) },
+    (done) => ({ state: "ready", done }),
   );
 }

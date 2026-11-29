@@ -222,6 +222,38 @@ pub fn system_name() -> String {
     sysinfo::System::long_os_version().unwrap_or_else(|_| std::env::consts::OS.to_owned())
 }
 
+/// The longest list of names and the longest name `running_named` takes.
+pub const MAX_NAMES: usize = 8;
+pub const MAX_NAME: usize = 64;
+
+/// Whether a program's file name (`RimWorld.exe`) is one a page may ask about: plain letters, digits, `.`, `_`, `-` and spaces.
+pub fn program_name(name: &str) -> bool {
+    !name.is_empty()
+        && name.len() <= MAX_NAME
+        && name.bytes().all(|b| b.is_ascii_alphanumeric() || b".-_ ".contains(&b))
+}
+
+/// Which of these programs run now (0.123.0; the owner's screen note of 28 Nov 2026: the Mods page kept saying RimWorld runs
+/// after it closed). Names are compared without regard to case, as the tool kit's own check does; at most `MAX_NAMES`, each
+/// checked first. One read of the list of processes, about 30 ms.
+pub fn running_named(names: &[String]) -> Result<Vec<String>, String> {
+    if names.len() > MAX_NAMES || !names.iter().all(|n| program_name(n)) {
+        return Err("those are not programs' names".to_owned());
+    }
+    let wanted: HashSet<String> = names.iter().map(|n| n.to_lowercase()).collect();
+    let mut system = System::new().map_err(|e| e.to_string())?;
+    system.refresh_processes_specifics(ProcessesToUpdate::All, true, ProcessRefreshKind::nothing());
+    let mut found: Vec<String> = system
+        .processes()
+        .values()
+        .map(|p| p.name().to_string_lossy().to_lowercase())
+        .filter(|n| wanted.contains(n))
+        .collect();
+    found.sort();
+    found.dedup();
+    Ok(found)
+}
+
 #[cfg(test)]
 #[path = "tests/activity.rs"]
 mod tests;

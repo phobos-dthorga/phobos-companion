@@ -66,8 +66,10 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
   27 Nov 2026, "Home notices by itself"; `src-tauri/src/crash_look.rs`). It reads the kit's `crash-dump --list` (opens no dump) and
   `zeroed status` at most every half hour, and runs the two-minute `zeroed check` **only when a fresh `status` says one is due**,
   reaching back the days it names, so once per crash and never otherwise. Each only while the manifest calls it `reads`
-  (`kit::reads_only`). **It never puts a file back**: the kit's `zeroed restore --apply` is not run by this program. Got it is
-  remembered in the window's own storage.
+  (`kit::reads_only`). **It puts a file back only on the owner's press and yes** (0.123.0; the owner's answer on the Decisions
+  page, "A Put back button, after a yes"): the kit's `zeroed restore --apply`, only while the manifest calls it a write, reaching
+  back as far as the look; it writes the last commit's copy over each zero-filled file git keeps, inside the repositories, and
+  nothing else. **Never by itself.** Got it is remembered in the window's own storage.
 - **Mods page: the one place the program changes a game's files** (owner, 18 Nov 2026: a part "dedicated to the updating,
   reversing changes, making backups"). May: the kit's `installs build`, `install`, `backup` and `restore` for a repository with
   `config/installs.json`, and the game's texture `encode`, found by the manifest's `textures` surface, never by name, writing into

@@ -134,8 +134,10 @@
     border-bottom-color: var(--colour-accent);
   }
 
+  /* A tab's mark ("1 to do") stays on one line (0.123.0; the owner's screen note of 28 Nov 2026 showed it broken in two). */
   .mark {
     padding: 0 8px;
+    white-space: nowrap;
     font-size: var(--type-caption);
     font-weight: 400;
     color: var(--colour-accent);

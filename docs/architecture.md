@@ -588,7 +588,7 @@ the repository, `create_new`, the folder checked to be the repository's after it
 | Part | How |
 | --- | --- |
 | The tools | Kit 1.138.0: `crash-dump --list` (every dump kept, newest first, none opened, about 0.1 s) and `zeroed status` (Windows' last Kernel-Power 41 or EventLog 6008, and the kit's record of the last look, about 0.1 s); `zeroed check --days N` (about two minutes on the owner's PC) |
-| The host | `crash_look.rs`: `status` runs both quick readings; `look` asks `status` afresh and refuses unless it says `due`, then runs the check with its `days` held to 3 to 30. Both pass `kit::reads_only` |
+| The host | `crash_look.rs`: `status` runs both quick readings; `look` asks `status` afresh and refuses unless it says `due`, then runs the check with its `days` held to 3 to 30. Both pass `kit::reads_only`. **Put back** (0.123.0): `put_back` runs `zeroed restore --apply` with the look's days, only after `kit::allowed_by_manifest`, and answers the files written back and those a fresh look still finds |
 | The window | `src/lib/crash/`: `latest.svelte.ts` reads the status at most every half hour and starts the look once per run when due, outside the page; `CrashNote.svelte` on Home; `newDumps` shows dumps after the newest seen, or the last week's before any was (`seenMemory.ts`, the window's own storage) |
 | Reports | Kit 1.139.0's `scope: machine` puts crash-dump, windows-dumps and zeroed's questions on every game's Reports page; **Why did it crash?** opens it at `crash-dump` |
 

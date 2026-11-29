@@ -1483,8 +1483,16 @@ sudden power cuts since 25 Oct 2026, and a zero-filled file is silent until a pr
 **Risk: low (agent's grade).** It only reads; the look reads the disk for about two minutes, once per crash. **Agent choices,
 owner to revise:** the look runs by itself only after Windows recorded an unexpected shutdown (a half-hourly look would read the
 disk for two minutes each time); crashes from the last week show before any was seen; WebView2's cache is left out of the look
-(its spare metrics file is zeros by design, and the first look reported it); **no Put back button**, since putting a file back
-writes into a repository, which this program never does: the question is on the Decisions page.
+(its spare metrics file is zeros by design, and the first look reported it).
+
+**Put back (0.123.0; the owner's answer on the Decisions page, 29 Nov 2026):** the question as put, the answer first:
+
+- **Chosen: "A Put back button, after a yes".** Only files the look named that git keeps; any change since the last commit was
+  lost to the crash already. As built: the kit's `zeroed restore --apply` re-checks each file and writes back only those still
+  filled with zeros that git keeps; Home asks first, then says what was put back. **Not built from the option's detail:
+  "refused while the game runs"**: Put back writes only files inside the repositories, which the game never holds open, and the
+  program has no generic way yet to tell which game's program to wait for; the owner can ask for it.
+- Keep it to words: the note says what puts each right; an agent session or the command line puts it back.
 
 ## Look up one definition (built 27 Nov 2026, 0.106.0)
 

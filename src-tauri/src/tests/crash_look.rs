@@ -36,3 +36,24 @@ fn the_readings_carry_only_the_programs_own_words() {
     assert!(dumps.contains(&"--list".to_owned()) && dumps.contains(&"--json".to_owned()));
     assert!(!dumps.iter().any(|a| a.ends_with(".dmp")), "no dump is opened");
 }
+
+#[test]
+fn put_back_writes_only_with_apply_and_reaches_back_as_far_as_the_look() {
+    assert_eq!(put_back_arguments(5), ["zeroed", "restore", "--days", "5", "--apply", "--json"]);
+    assert_eq!(put_back_arguments(0), ["zeroed", "restore", "--days", "3", "--apply", "--json"]);
+    assert_eq!(put_back_arguments(400), ["zeroed", "restore", "--days", "30", "--apply", "--json"]);
+}
+
+#[test]
+fn what_put_back_did_leaves_out_the_files_it_wrote_back() {
+    let data = serde_json::json!({
+        "restored": ["D:/repo/a.json"],
+        "files": [
+            {"path": "D:/repo/a.json", "kind": "tracked", "repository": "D:/repo", "size": 10, "advice": "x", "restorable": true},
+            {"path": "D:/repo/b.bin", "kind": "untracked", "repository": "D:/repo", "size": 4, "advice": "y", "restorable": false},
+        ],
+    });
+    let done = put_back_of(&data);
+    assert_eq!(done.restored, ["D:/repo/a.json"]);
+    assert_eq!(done.files.iter().map(|f| f.path.as_str()).collect::<Vec<_>>(), ["D:/repo/b.bin"]);
+}

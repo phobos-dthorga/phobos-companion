@@ -4,6 +4,22 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.123.0] - 2026-11-29
+
+### Added
+
+- **Put back, on Home's note after a crash** (your answer on the Decisions page, "A Put back button, after a yes"): the files a
+  crash left filled with zeros that git keeps are written back from the last commit, after you say yes; the note then says what
+  was put back. Nothing else is touched. **Not tested on screen.**
+
+### Fixed
+
+- **The Mods page notices RimWorld closing** (your screen note of 28 Nov 2026: "It keeps saying to wait ... even though it is
+  [closed]"): while it says the game runs, it looks every few seconds and reads again once the game has closed. A tab's mark ("1 to
+  do") no longer breaks over two lines.
+- **The Code map's "What the last update changed in ..." reads again** (your screen note: "Is this supposed to be?"): the tool
+  kit answered every comparison as another tool since 1.49.0. Tool kit pin moved from 1.156.0 to 1.157.0.
+
 ## [0.122.1] - 2026-11-28
 
 ### Fixed

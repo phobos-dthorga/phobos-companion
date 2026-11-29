@@ -5,7 +5,12 @@
   import ProgressBar from "../shell/ProgressBar.svelte";
   import NoteRow from "../home/NoteRow.svelte";
   import { formatWhen } from "../shell/dates";
-  import { latest, refreshIfStale } from "./latest.svelte";
+  import {
+    latest,
+    putBack,
+    putBackFiles,
+    refreshIfStale,
+  } from "./latest.svelte";
   import { newDumps, newestTime } from "./presentation";
   import { lastSeen, rememberSeen } from "./seenMemory";
 
@@ -32,6 +37,19 @@
       focus: { command: "crash-dump", report: "" },
       dialog: null,
     });
+  }
+
+  /** Files a look found that git keeps a real copy of (0.123.0): what Put back can write back. */
+  const restorable = $derived(
+    latest.look.state === "done"
+      ? latest.look.look.files.filter((f) => f.restorable)
+      : [],
+  );
+  let confirming = $state(false);
+
+  function yes() {
+    confirming = false;
+    void putBackFiles();
   }
 
   function gotIt() {
@@ -94,8 +112,58 @@
       </ul>
       <p class="small muted">{t("crash-note-zeroed-how")}</p>
     </details>
+    {#if confirming}
+      <div class="confirm" role="group" aria-label={t("crash-put-back-label")}>
+        <p class="question">
+          {t("crash-put-back-question", { count: restorable.length })}
+        </p>
+        <p class="small">{t("crash-put-back-warning")}</p>
+        <div class="buttons">
+          <button type="button" class="action" onclick={yes}
+            >{t("crash-put-back-yes")}</button
+          >
+          <button
+            type="button"
+            class="action"
+            onclick={() => (confirming = false)}
+            >{t("crash-put-back-no")}</button
+          >
+        </div>
+      </div>
+    {/if}
+    {#snippet actions()}
+      {#if restorable.length > 0 && !confirming}
+        <button
+          type="button"
+          class="action"
+          disabled={putBack.state === "putting"}
+          onclick={() => (confirming = true)}
+          >{t("crash-put-back", { count: restorable.length })}</button
+        >
+      {/if}
+    {/snippet}
   </NoteRow>
-{:else if latest.look.state === "failed"}
+{/if}
+{#if putBack.state === "done" || putBack.state === "failed"}
+  <NoteRow
+    title={t("crash-put-back-title")}
+    attention={putBack.state === "failed"}
+  >
+    <p>
+      {putBack.state === "done"
+        ? t("crash-put-back-done", { count: putBack.restored.length })
+        : t("crash-put-back-failed", { reason: putBack.reason })}
+    </p>
+    {#if putBack.restored.length > 0}
+      <ul class="files">
+        {#each putBack.restored as path (path)}
+          <li><code>{path}</code></li>
+        {/each}
+      </ul>
+    {/if}
+  </NoteRow>
+{/if}
+{#if latest.look.state === "failed"}
   <NoteRow title={t("crash-note-look-title")}>
     <p>{t("crash-note-look-failed", { reason: latest.look.reason })}</p>
   </NoteRow>
@@ -115,6 +183,25 @@
 
   code {
     overflow-wrap: anywhere;
+  }
+
+  .confirm {
+    margin-block: 8px;
+    padding: 8px 12px;
+    border: 2px solid var(--colour-accent);
+    border-radius: 4px;
+  }
+
+  .question {
+    margin: 0 0 4px;
+    font-weight: 600;
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
   }
 
   summary {

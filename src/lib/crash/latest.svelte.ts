@@ -1,5 +1,9 @@
 import { started, heard, type ProgressState } from "../shell/progress";
-import { lookAfterCrash, readCrashStatus } from "./desktopClient";
+import {
+  lookAfterCrash,
+  putBackAfterCrash,
+  readCrashStatus,
+} from "./desktopClient";
 import type { CrashLook, CrashStatus } from "./types";
 
 /**
@@ -44,4 +48,34 @@ async function look(): Promise<void> {
     answer.state === "ready"
       ? { state: "done", look: answer.look }
       : { state: "failed", reason: answer.failure.detail };
+}
+
+/** What the last Put back said (0.123.0): the files written back, or why it could not. */
+export const putBack = $state<{
+  state: "idle" | "putting" | "done" | "failed";
+  restored: string[];
+  reason: string;
+}>({ state: "idle", restored: [], reason: "" });
+
+/**
+ * Puts back every zero-filled file git keeps, after the owner's yes (0.123.0). The look then shows what a fresh look still finds,
+ * so a file put back leaves the note.
+ */
+export async function putBackFiles(): Promise<void> {
+  if (latest.look.state !== "done" || putBack.state === "putting") return;
+  const days = latest.look.look.days;
+  putBack.state = "putting";
+  const answer = await putBackAfterCrash(days);
+  if (answer.state !== "ready") {
+    putBack.state = "failed";
+    putBack.reason = answer.failure.detail;
+    return;
+  }
+  putBack.state = "done";
+  putBack.restored = answer.done.restored;
+  if (latest.look.state === "done")
+    latest.look = {
+      state: "done",
+      look: { ...latest.look.look, files: answer.done.files },
+    };
 }

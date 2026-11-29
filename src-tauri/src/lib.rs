@@ -196,6 +196,12 @@ fn before_exit() {
     let _ = chat_page::end();
 }
 
+/// Which of these programs run now (0.123.0), so a page that waits on a game closing sees it close. Only reads.
+#[tauri::command]
+async fn programs_running(names: Vec<String>) -> Result<Vec<String>, Failure> {
+    blocking(move || companion_core::activity::running_named(&names).map_err(Failure::refused)).await
+}
+
 /// The computer's activity over the last minute, with the Companion's share (0.86.0), for the status bar. Only reads.
 #[tauri::command]
 fn activity() -> Vec<companion_core::activity::Sample> {
@@ -2093,6 +2099,12 @@ async fn crash_look_now(on_progress: Channel<kit::Progress>) -> Result<crash_loo
     blocking(move || crash_look::look(Some(&hearing(on_progress)))).await
 }
 
+/// Puts back every zero-filled file git keeps, on the owner's press and yes on Home (0.123.0).
+#[tauri::command]
+async fn crash_put_back(days: u64, on_progress: Channel<kit::Progress>) -> Result<crash_look::PutBack, Failure> {
+    blocking(move || crash_look::put_back(days, Some(&hearing(on_progress)))).await
+}
+
 /// What the tools, builds and tests left behind, by group. Only reads.
 #[tauri::command]
 async fn cleanup_list(on_progress: Channel<kit::Progress>) -> Result<cleanup_page::Listing, Failure> {
@@ -2138,6 +2150,7 @@ pub fn run() {
             game_reviews,
             mod_list_write,
             crash_look_now,
+            crash_put_back,
             cleanup_apply,
             mod_list_check,
             mod_list_change,
@@ -2275,6 +2288,7 @@ pub fn run() {
             performance_list,
             performance_costs,
             save_explorer_read,
+            programs_running,
             performance_report,
             performance_look,
             performance_record,

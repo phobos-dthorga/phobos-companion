@@ -4,6 +4,15 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.125.0] - 2026-11-29
+
+### Added
+
+- **Save against save** (your yes of 29 Nov 2026): on the Save explorer, **Compare it with** another save shows what changed
+  between them, opening on who arrived and left, what came and went and health gained and healed, each person and kind a press
+  away. **The Timeline lists each day's saves**, each with **What changed since** the save before it. Tool kit 1.159.0. **Not
+  tested on screen.**
+
 ## [0.124.0] - 2026-11-29
 
 ### Added

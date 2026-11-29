@@ -20,6 +20,7 @@ const SCHEMA: &str = "schema";
 const SEARCH: &str = "search";
 const THING: &str = "thing";
 const MODS: &str = "mods";
+const DIFF: &str = "diff";
 const READS: &str = "reads";
 /// Parts of the save a level lists at most (agent's choice: the owner's saves hold a few hundred element paths a level).
 const PARTS: &str = "300";
@@ -168,6 +169,18 @@ pub fn mods_arguments(tool: &str, save: Option<&str>, name: Option<&str>) -> Res
     Ok(arguments.json())
 }
 
+/// The arguments for what changed between this save and another (0.125.0); the other save's name goes last, after `--`.
+pub fn diff_arguments(tool: &str, save: Option<&str>, other: &str) -> Result<Vec<String>, String> {
+    if !save_name(other) || Some(other) == save {
+        return Err("choose another save to compare with".to_owned());
+    }
+    Ok(with_save(Args::new(tool, DIFF).pair("--top", TOP), save)?
+        .flag("--json")
+        .flag("--")
+        .extend([other.to_owned()])
+        .done())
+}
+
 /// What the page asks the kit for.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Ask {
@@ -179,6 +192,8 @@ pub enum Ask {
     Thing { id: String },
     /// Each mod in the save, or one mod's kinds in full (0.124.0).
     Mods { name: Option<String> },
+    /// What changed since another save (0.125.0).
+    Diff { other: String },
 }
 
 /// Reads what the page asked of a save (the newest when none is named); says when the game's tools cannot read its saves.
@@ -202,6 +217,7 @@ pub fn read(
         Ask::Search { text } => search_arguments(&checked(&manifest, game, SEARCH)?, save, text),
         Ask::Thing { id } => thing_arguments(&checked(&manifest, game, THING)?, save, id),
         Ask::Mods { name } => mods_arguments(&checked(&manifest, game, MODS)?, save, name.as_deref()),
+        Ask::Diff { other } => diff_arguments(&checked(&manifest, game, DIFF)?, save, other),
     }
     .map_err(Failure::refused)?;
     reading(arguments, listener)

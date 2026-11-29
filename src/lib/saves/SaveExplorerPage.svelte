@@ -44,6 +44,11 @@
   /** Each mod in the save (0.124.0), or one mod's kinds when a mod is named. */
   const showMods = $derived(focus.view === "mods" || !!focus.mod);
   const chosenMod = $derived(focus.mod || null);
+  /** Another save to compare this one with (0.125.0). */
+  const against = $derived(focus.against || null);
+  let diff = $state<Reading | null>(null);
+  let diffFor = $state<string | null>(null);
+  let diffProgress = $state(started());
   let mods = $state<Reading | null>(null);
   let modsFor = $state<string | null>(null);
   let modsProgress = $state(started());
@@ -154,6 +159,34 @@
   });
 
   // setFocus merges into the place, so a choice cleared is written as "" (0.124.0): leaving it out would keep the old one.
+  async function readDiff(key: string, other: string) {
+    diffFor = key;
+    diff = { state: "reading" };
+    diffProgress = started();
+    const answer = await readSave(game.id, save, "diff", other, (m) => {
+      diffProgress = heard(diffProgress, m);
+    });
+    if (diffFor === key) diff = answer;
+  }
+
+  // What changed since another save, when one is chosen.
+  $effect(() => {
+    const other = against;
+    if (!other) {
+      untrack(() => {
+        diff = null;
+        diffFor = null;
+      });
+      return;
+    }
+    const key = `${save ?? ""} ${other}`;
+    if (key !== untrack(() => diffFor)) void readDiff(key, other);
+  });
+
+  function chooseAgainst(event: Event) {
+    setFocus({ against: (event.currentTarget as HTMLSelectElement).value });
+  }
+
   function openMods() {
     setFocus({ view: "mods", mod: "" });
   }
@@ -175,7 +208,7 @@
   function chooseSave(event: Event) {
     const value = (event.currentTarget as HTMLSelectElement).value;
     // Another save holds other parts and things: what was open in the last one is let go.
-    setFocus({ save: value, place: "", thing: "", mod: "" });
+    setFocus({ save: value, place: "", thing: "", mod: "", against: "" });
   }
 
   function submitSearch(event: SubmitEvent) {
@@ -234,6 +267,15 @@
         >
       </div>
     </form>
+    <label class="field">
+      <span class="small muted">{t("saves-against-label")}</span>
+      <select value={against ?? ""} onchange={chooseAgainst}>
+        <option value="">{t("saves-against-none")}</option>
+        {#each saves.filter((name) => name !== save) as name (name)}
+          <option value={name}>{name}</option>
+        {/each}
+      </select>
+    </label>
     <div class="row">
       <button
         type="button"
@@ -244,6 +286,29 @@
       <span class="small muted">{t("saves-mods-how")}</span>
     </div>
   </section>
+
+  {#if diff}
+    <section class="report" aria-labelledby="saves-diff">
+      <h2 id="saves-diff">
+        {t("saves-diff-title", {
+          save: save ?? t("saves-which-newest"),
+          other: against ?? "",
+        })}
+      </h2>
+      {#if diff.state === "reading"}
+        <ProgressBar progress={diffProgress} fallback={t("saves-reading")} />
+        <Placeholder shape="rows" rows={6} />
+      {:else if diff.state === "failed"}
+        <FailurePanel
+          failure={diff.failure}
+          onretry={() =>
+            against && void readDiff(`${save ?? ""} ${against}`, against)}
+        />
+      {:else if diff.state === "ready" && diff.reading.report}
+        <ReportView report={diff.reading.report} {link} />
+      {/if}
+    </section>
+  {/if}
 
   {#if mods}
     <section class="report" aria-labelledby="saves-mods">

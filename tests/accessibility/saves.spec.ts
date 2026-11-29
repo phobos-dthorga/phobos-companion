@@ -111,6 +111,60 @@ const eachMod = reading({
   ],
 });
 
+const changed = reading({
+  format: 1,
+  title: "Colony One against Autosave-1",
+  facts: [
+    { label: "Before", value: "Autosave-1" },
+    { label: "After", value: "Colony One" },
+  ],
+  lines: [],
+  blocks: [
+    {
+      type: "findings",
+      items: [
+        {
+          text: "Of the player's pawns, 1 arrived and 0 left.",
+          role: "observed",
+          value: null,
+          unit: "",
+          refs: [],
+        },
+      ],
+    },
+  ],
+  sections: [],
+});
+
+/** Two invented saves a day apart, for the Timeline and the comparison. */
+const twoSaves = {
+  result: {
+    saves: {
+      list: [
+        {
+          name: "Colony One",
+          file: "Colony One.rws",
+          bytes: 4,
+          modified: 1795070000,
+          auto: false,
+          folder: false,
+        },
+        {
+          name: "Autosave-1",
+          file: "Autosave-1.rws",
+          bytes: 4,
+          modified: 1794980000,
+          auto: true,
+          folder: false,
+        },
+      ],
+      count: 2,
+      bytes: 8,
+      autosaves: 1,
+    },
+  },
+};
+
 async function open(page: Page, available = true) {
   await mockHost(page, {
     home_status: { result: sampleHome() },
@@ -128,6 +182,23 @@ async function open(page: Page, available = true) {
     "save_explorer_read:search": found,
     "save_explorer_read:thing": thing,
     "save_explorer_read:mods": eachMod,
+    "save_explorer_read:diff": changed,
+    game_files: twoSaves,
+    timeline: {
+      result: {
+        repositories: ["first-mods"],
+        facts: [
+          {
+            kind: "built",
+            time: "2026-11-18T09:00:00+00:00",
+            source: "log",
+            repository: "first-mods",
+            ok: true,
+          },
+        ],
+        log_exists: true,
+      },
+    },
   });
   await page.goto("/");
   await page.keyboard.press("Shift+V");
@@ -199,6 +270,23 @@ for (const [name, viewport] of [
       ).toBeVisible();
       await page.getByRole("button", { name: "Back to every mod" }).click();
       await expect(section).toBeVisible();
+    });
+
+    test("save against save, from the Timeline's saves (0.125.0)", async ({
+      page,
+    }) => {
+      await open(page);
+      await page.keyboard.press("8");
+      const button = page.getByRole("button", {
+        name: "What changed since Autosave-1",
+      });
+      await expect(button).toBeVisible();
+      await audit(page);
+      await button.click();
+      const section = page.getByRole("region", { name: /^What changed:/ });
+      await expect(section).toContainText("1 arrived and 0 left");
+      await audit(page);
+      expect(await smallControls(page)).toBe(0);
     });
 
     test("says so when the game's tools cannot read its saves", async ({

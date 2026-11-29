@@ -9,6 +9,7 @@ fn manifest(search_effect: &str, thing_surface: &str) -> Value {
             {"name": "search", "effect": search_effect, "surface": "save"},
             {"name": "thing", "effect": "reads", "surface": thing_surface},
             {"name": "mods", "effect": "reads", "surface": "save"},
+            {"name": "diff", "effect": "reads", "surface": "save"},
         ]},
         {"name": "other-save", "game": "other", "reports": [
             {"name": "search", "effect": "reads"},
@@ -90,4 +91,19 @@ fn each_mod_or_one_mod_by_name_as_one_argument() {
     );
     assert!(mods_arguments("game-save", None, Some("-x")).is_err());
     assert_eq!(checked(&manifest("reads", "save"), "g", "mods").unwrap(), "game-save");
+}
+
+#[test]
+fn a_comparison_names_another_save_last() {
+    assert_eq!(
+        diff_arguments("game-save", Some("PG16"), "PG15").unwrap(),
+        ["game-save", "diff", "--top", "60", "--save=PG16", "--json", "--", "PG15"]
+    );
+    assert_eq!(
+        diff_arguments("game-save", None, "PG15").unwrap(),
+        ["game-save", "diff", "--top", "60", "--json", "--", "PG15"]
+    );
+    assert!(diff_arguments("game-save", Some("PG16"), "PG16").is_err());
+    assert!(diff_arguments("game-save", None, "../PG15").is_err());
+    assert_eq!(checked(&manifest("reads", "save"), "g", "diff").unwrap(), "game-save");
 }

@@ -288,3 +288,32 @@ export function withShotDays(
     .map((day) => ({ day, facts: [] as Fact[] }));
   return [...groups, ...added].sort((a, b) => (a.day < b.day ? 1 : -1));
 }
+
+/** One save on its day, with the save made before it, to compare against (0.125.0). */
+export type SaveOnDay = {
+  name: string;
+  auto: boolean;
+  before: string | null;
+};
+
+/**
+ * Each day's saves (0.125.0; the owner's yes to "save against save"), newest first, each with the save made just before it,
+ * whatever its day, so a day's change can be read against the last save before it. `day` names a Unix time's day.
+ */
+export function savesByDay(
+  saves: { name: string; modified: number; auto: boolean }[],
+  day: (unix: number) => string,
+): Map<string, SaveOnDay[]> {
+  const days = new Map<string, SaveOnDay[]>();
+  const oldest = [...saves].sort((a, b) => a.modified - b.modified);
+  oldest.forEach((save, index) => {
+    const on = day(save.modified);
+    const entry = {
+      name: save.name,
+      auto: save.auto,
+      before: index > 0 ? oldest[index - 1].name : null,
+    };
+    days.set(on, [entry, ...(days.get(on) ?? [])]);
+  });
+  return days;
+}

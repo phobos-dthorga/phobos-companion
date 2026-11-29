@@ -341,3 +341,25 @@ describe("screenshots on the Timeline (0.32.0)", () => {
     expect(days[1].facts).toEqual([fact]);
   });
 });
+
+describe("saves on their day", () => {
+  it("lists each day's saves newest first, each with the save made just before it", async () => {
+    const { savesByDay } = await import("./presentation");
+    const day = (unix: number) => (unix < 200 ? "2026-11-28" : "2026-11-29");
+    const found = savesByDay(
+      [
+        { name: "PG3", modified: 300, auto: false },
+        { name: "Autosave-1", modified: 150, auto: true },
+        { name: "PG2", modified: 100, auto: false },
+      ],
+      day,
+    );
+    expect(found.get("2026-11-29")).toEqual([
+      { name: "PG3", auto: false, before: "Autosave-1" },
+    ]);
+    expect(found.get("2026-11-28")).toEqual([
+      { name: "Autosave-1", auto: true, before: "PG2" },
+      { name: "PG2", auto: false, before: null },
+    ]);
+  });
+});

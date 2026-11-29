@@ -40,7 +40,16 @@
     type Showing,
   } from "./presentation";
   import ShotStrip from "../gamefiles/ShotStrip.svelte";
-  import { readScreenshots, shotsByDay, type Shot } from "../gamefiles/shots";
+  import {
+    localDay,
+    readScreenshots,
+    shotsByDay,
+    type Shot,
+  } from "../gamefiles/shots";
+  import { readGameFiles } from "../gamefiles/desktopClient";
+  import { go } from "../navigation/navigation.svelte";
+  import { place as placeOn } from "../navigation/place";
+  import { savesByDay, type SaveOnDay } from "./presentation";
   import type { Fact, FactKind, StoodRequest, TimelineReading } from "./types";
 
   /**
@@ -74,6 +83,9 @@
   /** The game's screenshots by the day they were taken (0.32.0); read beside the facts, never holding them up. */
   let shots = $state<Map<string, Shot[]>>(new Map());
   const shotDays = $derived([...shots.keys()]);
+  /** The game's saves by the day they were made (0.125.0), each with the save before it, to compare on the Save explorer. */
+  let savesOn = $state<Map<string, SaveOnDay[]>>(new Map());
+  const saveDays = $derived([...savesOn.keys()]);
 
   const overview = $derived(lanes(facts));
   /** The overview's days: those something happened on, and those screenshots were taken on. */
@@ -105,7 +117,7 @@
             ),
         ),
       ),
-      only || filterText.trim() ? [] : shotDays,
+      only || filterText.trim() ? [] : [...new Set([...shotDays, ...saveDays])],
     ),
   );
   const pagedDays = $derived(pageOf(days, dayPage, DAYS_AT_ONCE));
@@ -253,8 +265,19 @@
       answer.state === "ready" ? shotsByDay(answer.shots.list) : new Map();
   }
 
+  /** The game's saves, read beside the facts and never holding them up; a set of tools has none. */
+  async function loadSaves() {
+    if (game.kind === "tools") return;
+    const answer = await readGameFiles(game.id, null);
+    savesOn =
+      answer.state === "ready"
+        ? savesByDay(answer.files.saves.list, localDay)
+        : new Map();
+  }
+
   async function load() {
     void loadShots();
+    void loadSaves();
     reading = { state: "reading" };
     progress = started();
     reading = await readTimeline(game.id, (message) => {
@@ -633,6 +656,39 @@
               shots={dayShots}
               label={t("timeline-shots-label", { day: dayWords(group.day) })}
             />
+          {/if}
+          {#if savesOn.get(group.day)}
+            <h4 class="shots-head">
+              {t("timeline-saves-day", {
+                count: savesOn.get(group.day)?.length ?? 0,
+              })}
+            </h4>
+            <ul class="saves">
+              {#each savesOn.get(group.day) ?? [] as made (made.name)}
+                <li>
+                  <span class="save-name">{made.name}</span>
+                  {#if made.auto}<span class="muted small"
+                      >{t("timeline-save-auto")}</span
+                    >{/if}
+                  {#if made.before}
+                    <button
+                      type="button"
+                      class="action"
+                      onclick={() =>
+                        go(
+                          placeOn("saves", game.id, {
+                            save: made.name,
+                            against: made.before ?? "",
+                          }),
+                        )}
+                      >{t("timeline-save-changed", {
+                        before: made.before,
+                      })}</button
+                    >
+                  {/if}
+                </li>
+              {/each}
+            </ul>
           {/if}
           {#if group.facts.length === 0}
             <p class="muted small">{t("timeline-shots-only")}</p>
@@ -1224,5 +1280,26 @@
 
   .more {
     margin-top: 12px;
+  }
+
+  /* The day's saves (0.125.0): each with what changed since the save before. */
+  .saves {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 4px 0 10px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .saves li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+  }
+
+  .save-name {
+    font-weight: 600;
   }
 </style>

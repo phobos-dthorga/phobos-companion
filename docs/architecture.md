@@ -544,6 +544,13 @@ the repository, `create_new`, the folder checked to be the repository's after it
 | The facts | The kit's `makeup` (1.39.0: now, growth, churn, census): committed files only, products from changelog folders and each C# project's `<ModFolder>`, kinds by extension and folder |
 | The pictures | ECharts treemap, stacked bars and stacked area through `OptionChart.svelte`, the one component that talks to ECharts. One fixed colour a kind, the reference categorical order validated on the chart surface (worst adjacent CVD ΔE 8.4, normal vision 19.3, every colour 3:1); heat is one blue ramp |
 
+### Code health (0.129.0)
+
+| Part | How |
+| --- | --- |
+| The facts | The kit's `code guards --all` and `code repeats --top 0 --all` (1.164.0), by `code_health_page.rs`, each only while the manifest calls it `reads`; guards only where `config/code-guards.json` is |
+| Speed | Both answers kept (`kept_answers::KEPT`) by game and repository; the repeat finder keeps each file's reading in the kit's cache |
+
 ### Features for agent sessions (0.22.0, 0.37.0)
 
 | Part | How |

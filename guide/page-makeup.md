@@ -4,7 +4,7 @@ kind: page
 page: makeup
 go: makeup
 words: size, files, lines, growth, tested, what players get, treemap
-see: page-tests
+see: page-tests, page-codehealth
 ---
 **What the game's mods are made of.** Every committed file, by mod and kind, measured in lines, size on disk or files:
 

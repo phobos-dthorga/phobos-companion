@@ -45,6 +45,7 @@
     timeline: "page-timeline",
     codemap: "page-codemap",
     makeup: "page-makeup",
+    codehealth: "page-codehealth",
     reports: "page-reports",
     chat: "page-chat",
     settings: "page-settings",

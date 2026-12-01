@@ -4,6 +4,19 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.129.0] - 2026-12-01
+
+### Added
+
+- **Code health: rules kept in one place, and code repeated across files** (your cards of 1 Dec 2026: "a Companion page showing
+  them"). A new page (**Shift + H**, under Code) shows, for each repository, any new copy of a rule its code keeps in one place,
+  with the rule and what to use instead, then each guard, its excused matches and stale exceptions; and every family of repeated
+  code, drifted copies first, each opening to its places and the differing lines side by side. It only reads, and shows the last
+  reading at once while it reads again. A repository without `config/code-guards.json` is told guards are off and how to turn
+  them on. Checked against phobos-rimworld and phobos-ostranauts. Turning a finding into a question is not built yet: it waits
+  on your answer on the Decisions page. Tool kit 1.164.0. [Design](docs/design-record.md#code-health-built-1-dec-2026-01290-kit-11640).
+  **Not tested on screen.**
+
 ## [0.128.1] - 2026-11-30
 
 ### Fixed

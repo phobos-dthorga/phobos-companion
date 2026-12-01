@@ -39,7 +39,7 @@ export const PAGE_GROUPS: PageGroup[] = [
     id: "code",
     words: "pages-group-code",
     hue: "series_7",
-    pages: ["changes", "timeline", "codemap", "makeup"],
+    pages: ["changes", "timeline", "codemap", "makeup", "codehealth"],
   },
   {
     id: "tools",

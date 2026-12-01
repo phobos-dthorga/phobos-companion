@@ -34,6 +34,8 @@
     patch_targets: "activity-patch-targets",
     kit_pins: "activity-kit-pins",
     makeup: "activity-makeup",
+    code_guards: "activity-code-guards",
+    code_repeats: "activity-code-repeats",
     mod_settings: "activity-mod-settings",
     save_picture: "activity-save-picture",
     memory_status: "activity-memory-status",

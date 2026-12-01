@@ -13,6 +13,7 @@ mod chat_page;
 mod claims_board;
 mod cleanup_page;
 mod code_colours_page;
+mod code_health_page;
 mod connections_page;
 mod crash_look;
 mod decisions_page;
@@ -590,6 +591,38 @@ async fn test_code(
     let key = vec![game.clone(), repository.clone()];
     reading(&app, "test_code", key, ahead, move || tests_page::code(&game, &repository, Some(&hearing(on_progress))))
         .await
+}
+
+/// New copies of a rule one of a game's repositories keeps in one place, and each guard (0.129.0): only reads, its answer kept.
+#[tauri::command]
+async fn code_guards(
+    app: tauri::AppHandle,
+    game: String,
+    repository: String,
+    ahead: Option<bool>,
+    on_progress: Channel<kit::Progress>,
+) -> Result<code_health_page::GuardsReading, Failure> {
+    let key = vec![game.clone(), repository.clone()];
+    reading(&app, "code_guards", key, ahead, move || {
+        code_health_page::guards(&game, &repository, Some(&hearing(on_progress)))
+    })
+    .await
+}
+
+/// Blocks of code repeated across one of a game's repositories, and copies that have drifted apart (0.129.0): only reads, kept.
+#[tauri::command]
+async fn code_repeats(
+    app: tauri::AppHandle,
+    game: String,
+    repository: String,
+    ahead: Option<bool>,
+    on_progress: Channel<kit::Progress>,
+) -> Result<serde_json::Value, Failure> {
+    let key = vec![game.clone(), repository.clone()];
+    reading(&app, "code_repeats", key, ahead, move || {
+        code_health_page::repeats(&game, &repository, Some(&hearing(on_progress)))
+    })
+    .await
 }
 
 /// The methods a repository patches, the other mods on each and what the last update changed (cross-links L5).
@@ -2212,6 +2245,8 @@ pub fn run() {
             connections,
             read_log,
             test_code,
+            code_guards,
+            code_repeats,
             patch_targets,
             kit_pins,
             makeup,

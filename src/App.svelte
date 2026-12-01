@@ -58,6 +58,7 @@
   import ScreenNoteButton from "./lib/notes/ScreenNoteButton.svelte";
   import ReportButton from "./lib/notes/ReportButton.svelte";
   import MakeupPage from "./lib/makeup/MakeupPage.svelte";
+  import CodeHealthPage from "./lib/codehealth/CodeHealthPage.svelte";
   import DecisionsPage from "./lib/decisions/DecisionsPage.svelte";
   import PicksPage from "./lib/picks/PicksPage.svelte";
   import PublishPage from "./lib/publish/PublishPage.svelte";
@@ -195,6 +196,7 @@
     ["page.settings", "settings"],
     ["page.logs", "logs"],
     ["page.makeup", "makeup"],
+    ["page.codehealth", "codehealth"],
     ["page.decisions", "decisions"],
     ["page.picks", "picks"],
     ["page.chat", "chat"],
@@ -421,6 +423,10 @@
         {#key selected.id}
           <MakeupPage game={selected} />
         {/key}
+      {:else if selected && page === "codehealth"}
+        {#key selected.id}
+          <CodeHealthPage game={selected} />
+        {/key}
       {:else if selected && page === "publish"}
         {#key selected.id}
           <PublishPage game={selected} />
@@ -510,29 +516,31 @@
                       ? t("source-body-logs")
                       : page === "makeup"
                         ? t("source-body-makeup")
-                        : page === "decisions"
-                          ? t("source-body-decisions")
-                          : page === "picks"
-                            ? t("source-body-picks")
-                            : page === "about"
-                              ? t("source-body-about")
-                              : page === "gamefiles"
-                                ? t("source-body-gamefiles")
-                                : page === "modlist"
-                                  ? t("source-body-modlist")
-                                  : page === "publish"
-                                    ? t("source-body-publish")
-                                    : page === "memory"
-                                      ? t("source-body-memory")
-                                      : page === "performance"
-                                        ? t("source-body-performance")
-                                        : page === "saves"
-                                          ? t("source-body-saves")
-                                          : page === "safecopies"
-                                            ? t("source-body-safecopies")
-                                            : page === "explorer"
-                                              ? t("source-body-explorer")
-                                              : t("source-body")}
+                        : page === "codehealth"
+                          ? t("source-body-codehealth")
+                          : page === "decisions"
+                            ? t("source-body-decisions")
+                            : page === "picks"
+                              ? t("source-body-picks")
+                              : page === "about"
+                                ? t("source-body-about")
+                                : page === "gamefiles"
+                                  ? t("source-body-gamefiles")
+                                  : page === "modlist"
+                                    ? t("source-body-modlist")
+                                    : page === "publish"
+                                      ? t("source-body-publish")
+                                      : page === "memory"
+                                        ? t("source-body-memory")
+                                        : page === "performance"
+                                          ? t("source-body-performance")
+                                          : page === "saves"
+                                            ? t("source-body-saves")
+                                            : page === "safecopies"
+                                              ? t("source-body-safecopies")
+                                              : page === "explorer"
+                                                ? t("source-body-explorer")
+                                                : t("source-body")}
       </p>
 
       <h2>{t("legend-title")}</h2>

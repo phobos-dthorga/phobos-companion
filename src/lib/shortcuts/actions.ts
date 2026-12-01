@@ -17,6 +17,8 @@ export type Scope =
   | "picks"
   /** The Publish page (0.69.0). */
   | "publish"
+  /** The Code health page (0.129.0). */
+  | "codehealth"
   /** The Mod list's Edit the list (0.108.0). */
   | "modlist";
 
@@ -107,6 +109,16 @@ export const ACTIONS: Action[] = [
     scope: "everywhere",
     defaultKey: "m",
     words: "shortcut-page-makeup",
+  },
+  /**
+   * Code health (0.129.0; agent's choice of Shift+H, for health, every single letter being taken: changeable like every page
+   * key).
+   */
+  {
+    id: "page.codehealth",
+    scope: "everywhere",
+    defaultKey: "Shift+h",
+    words: "shortcut-page-codehealth",
   },
   {
     id: "page.decisions",
@@ -612,6 +624,26 @@ export const ACTIONS: Action[] = [
     defaultKey: "Ctrl+z",
     words: "shortcut-modlist-undo",
   },
+  // 0.129.0: Code health. J and K step through the families listed, as they step through items elsewhere; Shift+D shows drifted
+  // families only (agent's choice, for drifted).
+  {
+    id: "codehealth.next",
+    scope: "codehealth",
+    defaultKey: "j",
+    words: "shortcut-codehealth-next",
+  },
+  {
+    id: "codehealth.previous",
+    scope: "codehealth",
+    defaultKey: "k",
+    words: "shortcut-codehealth-previous",
+  },
+  {
+    id: "codehealth.drifted",
+    scope: "codehealth",
+    defaultKey: "Shift+d",
+    words: "shortcut-codehealth-drifted",
+  },
 ];
 
 export const SCOPES: { scope: Scope; words: string }[] = [
@@ -625,6 +657,7 @@ export const SCOPES: { scope: Scope; words: string }[] = [
   { scope: "picks", words: "shortcut-scope-picks" },
   { scope: "publish", words: "shortcut-scope-publish" },
   { scope: "modlist", words: "shortcut-scope-modlist" },
+  { scope: "codehealth", words: "shortcut-scope-codehealth" },
 ];
 
 /**
@@ -644,6 +677,7 @@ const TOGETHER: Record<Scope, Scope[]> = {
     "picks",
     "publish",
     "modlist",
+    "codehealth",
   ],
   code: ["everywhere", "code", "connections", "media"],
   connections: ["everywhere", "code", "connections"],
@@ -654,6 +688,7 @@ const TOGETHER: Record<Scope, Scope[]> = {
   picks: ["everywhere", "media", "picks"],
   publish: ["everywhere", "publish"],
   modlist: ["everywhere", "modlist"],
+  codehealth: ["everywhere", "codehealth"],
 };
 
 /** Whether two scopes' keys can work at the same moment, so may not share a key. */

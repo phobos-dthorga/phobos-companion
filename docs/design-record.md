@@ -1863,6 +1863,51 @@ headers are tinted where they already carry a coloured edge; pages whose states 
 **What it lets the player do, stops, and changes:** choose how colourful the Companion is; it stops nothing and changes no
 behaviour. **What a next game needs:** nothing: colours are the program's, for every game. **Not yet tested on screen.**
 
+## Code health (built 1 Dec 2026, 0.129.0; kit 1.164.0)
+
+**Asked:** after a day of gathering repeated rules in the RimWorld mods into single shared places, the owner asked (1 Dec 2026)
+"Any way we can automate the findings within our toolkit and possibly, further with the use of Companion too?" and chose by card:
+code guards (a gate step that fails on a new copy of a rule kept in one place), a repeat finder (same-shape blocks, and near-copies
+that have drifted apart, side by side), and **a Companion page showing them**. The kit's two tools came first (phobos-modkit
+1.164.0); this is the page.
+
+**What it shows**, for one of the chosen game's repositories at a time, in two tabs:
+
+- **Code guards**: new copies first (where, the line, the rule, what to use instead), then each guard with its counts, the matches
+  its exceptions excuse with why (folded), and exceptions that excuse nothing now. A repository with no `config/code-guards.json`
+  is told guards are off and how to turn them on; a file the kit cannot use is shown with the kit's words.
+- **Repeats**: every family, drifted ones first and marked in words and by a risk-coloured edge, then by the lines a shared
+  version would save; each opens to its places (file and lines, class and method) and, for a drift, the differing lines side by
+  side, a column a place. Drifted only, a folder (its first two folders: `src/PhobosRadio`) and the page's filter narrow it;
+  families the repository left on purpose are listed apart with why.
+
+**How:** `code_health_page.rs` runs the kit's `code guards --all` and `code repeats --top 0 --all`, each only while the manifest
+calls it `reads`, for a repository the games list names; no guards run without the guards file. Both answers are kept
+(`kept_answers::KEPT`), so the page shows the last reading at once while it reads again. The kit speaks no progress lines for
+either yet, so the bar moves with words; the repeat finder takes about 4 to 9 seconds the first time on a large repository and
+well under one after (its own cache).
+
+**Checked on two games:** phobos-rimworld (15 guards, 1,287 files, no new copies, 25 excused, 4 stale exceptions; 392 families,
+54 drifted, about 3,950 lines a shared version would save) and phobos-ostranauts (no guards file: guards off; 151 families, 58
+drifted). A Project Zomboid repository reads no code yet (Lua), and the page says so in words.
+
+**What it lets the owner do, stops, and changes:** see in one place whether a gathered rule has been copied again, and which
+copies have drifted, without running the tools by hand; it stops nothing and only reads. **What outside it notices:** nothing
+outside the program: the gate still holds the guards. **What a next game needs:** a language row in the kit
+(`python/phobos_modkit/code/languages.py`) for its code (Lua for Project Zomboid), and a `config/code-guards.json` in its
+repository; the page needs no change.
+
+**Not built: turning a finding into a question on the Decisions page.** Neither side supports it cleanly yet: the kit's `decisions`
+only lists and records answers, and the program writes nothing into a repository outside the Mods page and Starter files. What it
+would need is the open decision `finding-to-question` (the Decisions page).
+
+**Not built: opening a place in the code viewer.** The code viewer shows a changelog entry's commit, not a file at a line, so each
+place is shown as `path:start–end` for an editor's Go to line.
+
+**Agent choices, owner to revise:** the name Code health and **Shift + H** (every single letter is taken); **J** and **K** to step
+through families and **Shift + D** for drifted only; 25 families a page; folders grouped by their first two folders.
+**Not yet tested on screen.**
+
 Everything proposed and agreed but not yet built is in [later.md](later.md), with each item's status.
 
 ## Limits

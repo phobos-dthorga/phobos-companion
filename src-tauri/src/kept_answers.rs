@@ -16,8 +16,17 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 pub const FOLDER: &str = "answers";
 /// The readings whose answers are kept, by command: the slow ones a page opens with.
-pub const KEPT: [&str; 6] =
-    ["test_lists", "test_code", "mod_installs", "texture_status", "mod_settings", "mod_list_check"];
+/// (0.129.0: the Code health page's guards and repeats, by game and repository.)
+pub const KEPT: [&str; 8] = [
+    "test_lists",
+    "test_code",
+    "mod_installs",
+    "texture_status",
+    "mod_settings",
+    "mod_list_check",
+    "code_guards",
+    "code_repeats",
+];
 const FORMAT: u64 = 1;
 const MAX_KEY_PARTS: usize = 3;
 const SETTING_FILE: &str = "reading-ahead.json";

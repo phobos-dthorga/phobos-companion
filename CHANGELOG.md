@@ -4,6 +4,14 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.133.1] - 2026-12-03
+
+### Fixed
+
+- **GitHub builds each version's draft release again.** Every one from 0.117.1 to 0.133.0 failed, because the tool kit now needs
+  Python 3.14 and GitHub's machine started with 3.12. Those versions have no draft; this one holds everything in them. Nothing
+  else in the Companion changed.
+
 ## [0.133.0] - 2026-12-03
 
 ### Added

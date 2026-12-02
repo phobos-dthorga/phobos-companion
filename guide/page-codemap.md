@@ -4,7 +4,7 @@ kind: page
 page: codemap
 go: codemap
 words: code, class, method, def, function, calls, patches, harmony, connections
-see: page-logs, task-code-behind
+see: page-logs, task-code-behind, task-ask-session
 ---
 **How the code fits together.** Search for any class, method, Def or function, then follow how it connects: what it calls and what calls it, what holds it, what it builds on, overrides, patches and uses.
 
@@ -17,6 +17,8 @@ see: page-logs, task-code-behind
 - **Around it**, **Flow of calls** and **As a list** are three ways to see the same connections.
 - **Show its history** reads every commit that changed it.
 - Patches on another author's method say who else patches it and whether their last update changed it; **Read their code** opens it. In the picture, **a red dotted ring** marks a method many other mods patch, or one the last update changed.
+
+**Ask a session**, where you work with AI agent sessions, [asks what the thing in the middle does](task-ask-session), or whether an update's change matters to your mods.
 
 ### Keys
 - **9** opens the Code map. On the page: **A** around it, **F** flow of calls, **L** as a list, **+** and **-** zoom, **0** fits it all, **Backspace** goes back in the picture.

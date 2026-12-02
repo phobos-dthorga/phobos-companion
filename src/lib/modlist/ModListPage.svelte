@@ -2,6 +2,9 @@
   import { here } from "../navigation/navigation.svelte";
   import { onMount } from "svelte";
   import { t } from "../i18n/runtime";
+  import { agents } from "../agents/state.svelte";
+  import { nameOf } from "../notes/notes";
+  import AskSession from "../notes/AskSession.svelte";
   import type { GameHome } from "../home/types";
   import FailurePanel from "../shell/FailurePanel.svelte";
   import Placeholder from "../shell/Placeholder.svelte";
@@ -313,7 +316,7 @@
               <h3>{t(HEADING[severity])}</h3>
               <ul class="findings">
                 {#each found.bySeverity[severity] as problem, index (index)}
-                  <li class={severity}>
+                  <li class={severity} data-ask>
                     <p>
                       <span class="mark">{t(MARK[severity])}</span>
                       <strong>{problem.title}</strong>
@@ -325,7 +328,7 @@
                         {problem.clue}
                       </p>
                     {/if}
-                    {#if problem.fixes.length > 0 || steamWorthy(problem) || subscribable(problem)}
+                    {#if problem.fixes.length > 0 || steamWorthy(problem) || subscribable(problem) || agents.shown}
                       <div class="buttons">
                         {#each problem.fixes as fix (fix.action + fix.id)}
                           <button
@@ -354,6 +357,12 @@
                             ondone={() => void load()}
                           />
                         {/if}
+                        <AskSession
+                          about={t("modlist-ask", {
+                            title: nameOf(problem.title),
+                          })}
+                          question={t("modlist-ask-question")}
+                        />
                       </div>
                     {/if}
                     {#if asked?.kind === "fix" && problem.fixes.includes(asked.fix)}

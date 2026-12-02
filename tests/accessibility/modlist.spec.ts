@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { healthyKit, mockHost, SAMPLE_PNG, sampleHome } from "./host";
+import { asks, healthyKit, mockHost, SAMPLE_PNG, sampleHome } from "./host";
 
 /** Invented mods, for the audit only. The program itself never shows sample data. */
 function sampleMod(key: string, name: string, source = "workshop") {
@@ -1190,6 +1190,11 @@ for (const [name, viewport] of [
       await expect(
         page.getByText(/has a continued version for 1\.7/),
       ).toBeVisible();
+      await asks(
+        page,
+        "“Bravo Beds has a continued version for 1.7: Bravo Beds (Continued) by Someone.”",
+        "What should I do about this?",
+      );
       await page
         .getByRole("button", { name: "Subscribe", exact: true })
         .click();

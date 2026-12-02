@@ -4,7 +4,7 @@ kind: page
 page: codehealth
 go: codehealth
 words: code guards, guards, repeats, repeated code, copies, drift, drifted, duplicate, shared place, one place
-see: page-makeup, page-decisions
+see: page-makeup, page-decisions, task-ask-session
 ---
 **Is each rule your code keeps in one place still kept there, and what code is repeated across files?** For one repository at a
 time (the buttons at the top choose which), from the tool kit. It only reads: nothing in the repository changes.
@@ -27,6 +27,8 @@ time (the buttons at the top choose which), from the tool kit. It only reads: no
 - **Drifted only** (**Shift + D**), a **Folder**, and the filter box (**Ctrl + F**) narrow the list.
 - **Left on purpose**: families the repository's `config/code-repeats.json` accepts, each with why. A family's **shape key**, shown
   when it is open, is what that file names.
+
+**Ask a session**, where you work with AI agent sessions, sends a new copy or an opened family [with your question](task-ask-session).
 
 ### Keys
 - **Shift + H** opens Code health.

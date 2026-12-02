@@ -1,5 +1,6 @@
 <script lang="ts">
   import { t } from "../i18n/runtime";
+  import AskSession from "../notes/AskSession.svelte";
   import FailurePanel from "../shell/FailurePanel.svelte";
   import ProgressBar from "../shell/ProgressBar.svelte";
   import { heard, started } from "../shell/progress";
@@ -236,7 +237,7 @@
   );
 </script>
 
-<div class="connections" bind:this={frame}>
+<div class="connections" bind:this={frame} data-ask>
   <div class="controls">
     <div
       class="toggles"
@@ -284,6 +285,12 @@
       <button type="button" class="action" onclick={back}>
         {t("connections-back")}
       </button>
+    {/if}
+    {#if centre}
+      <AskSession
+        about={t("connections-ask", { name: centre.name })}
+        question={t("connections-ask-question")}
+      />
     {/if}
   </div>
 

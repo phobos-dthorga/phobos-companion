@@ -1,7 +1,16 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { chooseGame, healthyKit, mockHost, sampleHome } from "./host";
+import {
+  asks,
+  chooseGame,
+  healthyKit,
+  keepSentNotes,
+  mockHost,
+  sampleHome,
+  savedNote,
+  sentNote,
+} from "./host";
 
 const CONTROL_MIN_PX = 44;
 
@@ -152,6 +161,11 @@ for (const [name, viewport] of [
         test("passes the audit and holds its layout", async ({ page }) => {
           await audit(page);
           await noSidewaysScroll(page);
+          await asks(
+            page,
+            "the answer to “What's in my save?”",
+            "What does this tell me, and is there anything to do?",
+          );
         });
 
         test("keeps every control big enough", async ({ page }) => {
@@ -361,7 +375,9 @@ for (const [name, viewport] of [
         run_report: {
           failure: { code: "tool_failed", detail: "No save was found." },
         },
+        save_screen_note: savedNote,
       });
+      await keepSentNotes(page);
       await openReports(page);
       await page.getByRole("button", { name: "What's in my save?" }).click();
       const canvas = page.locator(".canvas");
@@ -373,6 +389,19 @@ for (const [name, viewport] of [
         page.getByRole("button", { name: "Try again" }),
       ).toBeVisible();
       await audit(page);
+
+      // Whatever goes wrong, on any page, can be asked about, its details included (0.132.0).
+      await page
+        .getByRole("button", {
+          name: "Ask an agent session about the problem “The tool kit started but stopped with an error.”",
+        })
+        .click();
+      await expect(page.getByLabel("What do you want to ask?")).toHaveValue(
+        "What went wrong here, and how do I fix it?",
+      );
+      await page.getByRole("button", { name: "Save the note" }).click();
+      const note = await sentNote(page);
+      expect(note.shown).toContain("tool_failed: No save was found.");
     });
   });
 }

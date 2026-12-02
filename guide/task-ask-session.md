@@ -14,12 +14,22 @@ for: agents
 - **Mods**: at the foot of **Before you play**.
 - **Logs**: beside **Read the log again** for the whole log, or inside a message you have opened for just that one.
 - **Performance**: at the top of **The whole recording**, or of an answer under **Look closer**.
+- **Memory**: at the top of a kept watch's report, or beside **Stop the watch now** while one runs.
+- **Tests**: on every row and every note with no row. A row you marked as failed starts by asking what went wrong.
+- **Mod list**: on each thing under **What's wrong**.
+- **Anything that fails**, on any page: beside **Try again**. Its details go too.
+- **Home**: on a crash, on files a sudden shutdown left empty, on a failed check on GitHub, and on **Their code changed**.
+- **Decisions**: on each one, to have the choices explained before you answer.
+- **Reports**, **Save explorer** and **Explorer**: at the top of each answer, and of one thing opened in full.
+- **Changes**: on each version. **Code map**: beside the thing in the middle, and on what an update changed in other authors' code.
+- **Code health**: on each new copy, and in an opened family of repeated code.
+- **Publish**: beside the buttons of the mod in view. **Safe copies**: at the top.
 
 ### What the session gets
 Your question, a picture of that part **and its text**, the folded-away lines included (for the whole log, only the lines on screen), so there is no screenshot to take and nothing to describe. With no session open, do nothing more: the next one reads every open question when it starts.
 
 A very long part's text is cut short, ending in "…"; the picture has the rest.
 
-**On any other page**, press **!** (or **Something's off**) and choose **A question**. That sends a picture of the whole page, without its text.
+**On any other page, or for a whole page**, press **!** (or **Something's off**) and choose **A question**. That sends a picture of the whole page, without its text.
 
 The answer comes in the session, and Home shows it beside your question under **Screen notes**. If you lose the line, **Copy the line again** is beside the notice that says the note is kept.

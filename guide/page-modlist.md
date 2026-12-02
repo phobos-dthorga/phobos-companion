@@ -4,7 +4,7 @@ kind: page
 page: modlist
 go: modlist
 words: missing mod, rimsort, mod manager, load order, dependencies, requirements, workshop, removed, unsubscribed, incompatible, enable, disable, reorder, sort, sorter, drag, saved list, preset, rml, subscribe, unsubscribe
-see: task-fix-mod-list, task-edit-mod-list, task-sort-mod-list, task-saved-lists, task-subscribe-mods, term-load-order-rule, task-add-game, term-last-reading
+see: task-fix-mod-list, task-edit-mod-list, task-sort-mod-list, task-saved-lists, task-subscribe-mods, term-load-order-rule, task-add-game, term-last-reading, task-ask-session
 ---
 **What is wrong with your game's list of active mods, and why; the list itself, to switch mods on and off and move them; a sorter that explains every move; and saved lists.** RimWorld and Project Zomboid so far; any other game says so. **What's wrong** opens with [its last check](term-last-reading) while it checks again.
 
@@ -19,6 +19,8 @@ Four views, chosen at the top: **What's wrong**, **Edit the list**, **Sort** and
 - **Clue:** when a missing mod was a patch between two others, the page says if one of them now names the other in its own files, so may do the job itself. A clue, not proof.
 
 **A change offered here waits for your yes on its card.** **Open in Steam** opens a mod's Workshop page in Steam, where you subscribe. **Ask Steam too** (on by default) checks which Workshop items still exist; it takes a few seconds more.
+
+**Ask a session** on any of them, where you work with AI agent sessions, [asks what to do about it](task-ask-session).
 
 ### Edit the list
 Two lists side by side, as RimSort lays them out: **Switched off** on the left, by name, and **switched on** on the right, in load order. Each has its own **filter** (by name, id or author). A badge says where each mod comes from: **Workshop**, **Your own folder** or **The game**.

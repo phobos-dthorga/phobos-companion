@@ -232,7 +232,7 @@ test.describe("The way back, the search and addresses", () => {
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(changesTitle(page)).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Sample Boats" }),
+      page.getByRole("button", { name: "Sample Boats", exact: true }),
     ).toHaveAttribute("aria-pressed", "true");
   });
 

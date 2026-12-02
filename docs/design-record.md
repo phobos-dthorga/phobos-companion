@@ -519,6 +519,13 @@ in each opened message; Performance for the whole recording and for a Look close
 ended. A recording's name goes in the title and the line, so a session can read the same one with the game's own tool. **Agent
 choices:** the four starting questions, and which parts have the button.
 
+**Everywhere else with a reason** (0.132.0; the owner, 3 Dec 2026: "Add it to Memory and Tests too, and anywhere else that it would
+find reason to be there"). A part has the button when it **says something a person may not know what to do about**: an answer, a
+finding, a warning, a choice or a failure. The one that reaches furthest is in `FailurePanel`, which every page shows its failures
+with. Home's checks on GitHub have it only while something failed or a nightly run is late. **Left out, as agent choices to
+revise:** the Atlas, Timeline, Make-up, Game files and Settings, which show things rather than judge them (**!** asks about the whole
+page), and Picks, whose sets already take your words. **Agent choices too:** each starting question.
+
 ## Records backup (built 19 Nov 2026, 0.22.0)
 
 **The owner said yes to backing up the Companion's own records** (19 Nov 2026): Synology does not back up the local application data

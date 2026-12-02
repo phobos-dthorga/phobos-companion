@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { healthyKit, mockHost, sampleHome } from "./host";
+import { asks, healthyKit, mockHost, sampleHome } from "./host";
 
 const CONTROL_MIN_PX = 44;
 
@@ -543,5 +543,10 @@ test.describe("Other authors' code on the Code map", () => {
       }),
     ).toBeVisible();
     await audit(page);
+    await asks(
+      page,
+      "what changed in Verse.Thing.Destroy, in SampleGame.dll",
+      "Does this change affect our mods?",
+    );
   });
 });

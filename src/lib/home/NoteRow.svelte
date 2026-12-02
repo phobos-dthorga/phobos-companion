@@ -8,7 +8,8 @@
   /**
    * One line of Home's "Needs you" list (0.109.0; the owner's choice of 27 Nov 2026, "Inbox + 2 tabs"): what needs you, a
    * sentence on it, and its buttons, the same for every note. Each note decides whether it shows; this only draws it, inside the
-   * list Home gives it. `attention` marks one that needs you before the rest (a broken mod list, a crash).
+   * list Home gives it. `attention` marks one that needs you before the rest (a broken mod list, a crash). An Ask a session button
+   * among its `actions` asks about the note (0.132.0).
    */
   let {
     title,
@@ -25,7 +26,7 @@
   const id = `note-row-${++made}`;
 </script>
 
-<li class="note" class:attention aria-labelledby={id}>
+<li class="note" class:attention aria-labelledby={id} data-ask>
   <span class="mark" aria-hidden="true">◆</span>
   <div class="text">
     <strong {id}>{title}</strong>

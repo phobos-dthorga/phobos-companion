@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { t } from "../i18n/runtime";
+  import AskSession from "../notes/AskSession.svelte";
   import ReportView from "../reports/ReportView.svelte";
   import FailurePanel from "../shell/FailurePanel.svelte";
   import Placeholder from "../shell/Placeholder.svelte";
@@ -60,7 +61,7 @@
   onMount(() => void load());
 </script>
 
-<section class="view" aria-labelledby="explorer-checks">
+<section class="view" aria-labelledby="explorer-checks" data-ask>
   <h2 id="explorer-checks">{t("explorer-checks-title")}</h2>
   <p class="small">
     {given || frozenSession
@@ -96,6 +97,11 @@
         <dd>{formatCount(answer.looks)}</dd>
       </div>
     </dl>
+    <AskSession
+      about={t("explorer-ask-checks")}
+      question={t("explorer-ask-checks-question")}
+      row
+    />
     <ReportView report={answer.report} />
   {/if}
 </section>

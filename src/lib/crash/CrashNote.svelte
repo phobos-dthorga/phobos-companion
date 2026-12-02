@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { t } from "../i18n/runtime";
+  import AskSession from "../notes/AskSession.svelte";
   import { go } from "../navigation/navigation.svelte";
   import ProgressBar from "../shell/ProgressBar.svelte";
   import NoteRow from "../home/NoteRow.svelte";
@@ -77,6 +78,7 @@
       <button type="button" class="action" onclick={why}
         >{t("crash-note-why")}</button
       >
+      <AskSession about={t("crash-ask")} question={t("crash-ask-question")} />
       <button type="button" class="action" onclick={gotIt}
         >{t("crash-note-got-it")}</button
       >
@@ -141,6 +143,10 @@
           >{t("crash-put-back", { count: restorable.length })}</button
         >
       {/if}
+      <AskSession
+        about={t("crash-ask-files")}
+        question={t("crash-ask-files-question")}
+      />
     {/snippet}
   </NoteRow>
 {/if}

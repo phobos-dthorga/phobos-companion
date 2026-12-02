@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { healthyKit, mockHost, sampleHome } from "./host";
+import { asks, healthyKit, mockHost, sampleHome } from "./host";
 
 async function audit(page: Page) {
   const results = await new AxeBuilder({ page })
@@ -70,6 +70,16 @@ test.describe("After a crash on Home (0.105.0)", () => {
     await look.getByText("The file and what puts it right").click();
     await expect(look).toContainText("Version.txt");
     await audit(page);
+    await asks(
+      page,
+      "the crash Windows noted",
+      "Why did this happen, and will it happen again?",
+    );
+    await asks(
+      page,
+      "the files a sudden shutdown left empty",
+      "What should I do about these files?",
+    );
     await crashed.getByRole("button", { name: "Got it" }).click();
     await expect(crashed).toHaveCount(0);
     await expect(look).toContainText("left one file filled with zeros");

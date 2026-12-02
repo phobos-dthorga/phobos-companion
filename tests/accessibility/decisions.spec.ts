@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { healthyKit, mockHost, sampleHome } from "./host";
+import { asks, healthyKit, mockHost, sampleHome } from "./host";
 
 const LIST = {
   waiting: 1,
@@ -98,6 +98,11 @@ test.describe("Decisions", () => {
     await expect(card).toContainText("Agent's lean");
     await expect(page.getByText("You chose Large")).toBeVisible();
     await audit(page);
+    await asks(
+      page,
+      "the decision “Which colour should the sample lamp be?”",
+      "Can you explain these choices before I decide?",
+    );
   });
 
   test("Decide sends the choice; something else needs words", async ({

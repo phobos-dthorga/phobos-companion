@@ -4,7 +4,7 @@ kind: page
 page: publish
 go: publish
 words: publish, workshop, steam, upload, release, page, description, change note, bbcode, public, private, steamcmd
-see: task-publish-mod, task-going-online, page-settings
+see: task-publish-mod, task-going-online, page-settings, task-ask-session
 ---
 **Your mods' place on the Steam Workshop, and the steps to send them**, for every repository of the game that keeps a Workshop catalogue (`config/workshop-publishing.json`).
 
@@ -18,6 +18,8 @@ Each mod has a card, dependencies first: its item number or **Not on Steam yet**
 **Prepare** (**E**) writes the release notes and stages a checked copy, without reaching Steam. **Upload privately** or **Send the update** (**Shift + U**) and **Make public** (**Shift + M**) ask first; making an item public asks twice. **Update all waiting** (**Shift + A**) sends every item with a newer version. **Read Steam back** (**B**) reads your items' state from Steam's public pages.
 
 **How uploads reach Steam:** **The Steam client** (signed in, no password) or **SteamCMD** (its own window, where you type your login). Uploads can be switched off in **Settings**, on the **Publishing** tab.
+
+**Ask a session**, where you work with AI agent sessions, [asks whether the mod in view is ready](task-ask-session). It never uploads anything.
 
 ### Keys
 - **Shift + W** opens Publish.

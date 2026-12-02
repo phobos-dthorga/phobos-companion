@@ -1,5 +1,6 @@
 <script lang="ts">
   import { t } from "../i18n/runtime";
+  import AskSession from "../notes/AskSession.svelte";
   import { goPage } from "../navigation/navigation.svelte";
   import { formatUnixWhen, formatWhen } from "../shell/dates";
   import ProgressBar from "../shell/ProgressBar.svelte";
@@ -48,6 +49,14 @@
 
   const stale = $derived(lights ? oldestStale(lights) : null);
   const left = $derived(lights ? callsLeft(lights) : null);
+  /** Something to ask about: a failed check, or a nightly run that is late. */
+  const red = $derived(
+    lights?.repositories.some(
+      (repo) =>
+        failedWorkflows(repo.checks).length > 0 ||
+        lateNightly(repo.nightly).length > 0,
+    ) ?? false,
+  );
 
   function localWords(repo: RepoStatus): string[] {
     const words: string[] = [];
@@ -63,7 +72,7 @@
 </script>
 
 {#if lights && lights.repositories.length > 0}
-  <section class="panel" aria-labelledby="lights-title">
+  <section class="panel" aria-labelledby="lights-title" data-ask>
     <h2 id="lights-title">{t("lights-title")}</h2>
     {#if !lights.switchedOn}
       <p class="small off">{t("lights-off")}</p>
@@ -120,6 +129,12 @@
           onclick={() => void look(true)}
           >{progress ? t("lights-looking") : t("lights-look-now")}</button
         >
+      {/if}
+      {#if red}
+        <AskSession
+          about={t("lights-ask")}
+          question={t("lights-ask-question")}
+        />
       {/if}
       <button type="button" class="action quiet" onclick={openSwitch}
         >{t("lights-settings")}</button

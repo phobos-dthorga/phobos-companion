@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { healthyKit, mockHost, sampleHome } from "./host";
+import { asks, healthyKit, mockHost, sampleHome } from "./host";
 
 const WHEN = "2026-11-21T11:40:29+00:00";
 
@@ -311,6 +311,11 @@ test.describe("Safe copies, its own page since 0.95.0 (0.42.0)", () => {
     await expect(card).toContainText("One set has never been copied.");
     await expect(card).toContainText("S:\\Sample\\safe-copies");
     await noViolations(page);
+    await asks(
+      page,
+      "your safe copies",
+      "Is anything here at risk of being lost?",
+    );
   });
 
   test("Copy now says what it copied and that the repository's copy was sent", async ({

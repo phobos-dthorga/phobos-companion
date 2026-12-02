@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
 /**
@@ -427,4 +428,23 @@ export async function sentNote(page: Page): Promise<Record<string, string>> {
     () => (window as unknown as { sentNote: unknown }).sentNote,
   );
   return (await sent.jsonValue()) as Record<string, string>;
+}
+
+/** Presses one part's Ask a session, looks at the question it starts with, and closes the dialog again (0.132.0). */
+export async function asks(page: Page, about: string, question: string) {
+  await page
+    .getByRole("button", {
+      name: `Ask an agent session about ${about}`,
+      exact: true,
+    })
+    .first()
+    .click();
+  const dialog = page.getByRole("dialog", {
+    name: `A question about ${about}`,
+  });
+  await expect(dialog.getByLabel("What do you want to ask?")).toHaveValue(
+    question,
+  );
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(dialog).toHaveCount(0);
 }

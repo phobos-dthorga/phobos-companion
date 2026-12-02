@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { t } from "../i18n/runtime";
+  import AskSession from "../notes/AskSession.svelte";
   import FailurePanel from "../shell/FailurePanel.svelte";
   import Pager from "../shell/Pager.svelte";
   import Placeholder from "../shell/Placeholder.svelte";
@@ -144,7 +145,7 @@
   );
 </script>
 
-<section class="view" aria-labelledby="explorer-object">
+<section class="view" aria-labelledby="explorer-object" data-ask>
   <h2 id="explorer-object">{object.type}</h2>
   <p class="small">
     <span class="address">{object.address}</span>
@@ -167,6 +168,11 @@
       {t("explorer-could-not-answer", { reason: reading.answer.error ?? "" })}
     </p>
   {:else if found}
+    <AskSession
+      about={t("explorer-ask-object", { type: object.type })}
+      question={t("explorer-ask-object-question")}
+      row
+    />
     <dl class="facts">
       <div>
         <dt>{t("explorer-object-size")}</dt>

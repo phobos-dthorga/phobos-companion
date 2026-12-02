@@ -1,5 +1,7 @@
 <script lang="ts">
   import { t } from "../i18n/runtime";
+  import { nameOf } from "../notes/notes";
+  import AskSession from "../notes/AskSession.svelte";
   import {
     fileName,
     KIND_WORDS,
@@ -19,7 +21,7 @@
   const id = $derived(`codehealth-family-${family.shape}`);
 </script>
 
-<article class="family" class:drift={family.kind === "drift"}>
+<article class="family" class:drift={family.kind === "drift"} data-ask>
   <button
     type="button"
     class="head"
@@ -106,6 +108,11 @@
       <p class="small muted">
         {t("codehealth-shape-key", { shape: family.shape })}
       </p>
+      <AskSession
+        about={t("codehealth-ask-family", { names: nameOf(namesOf(family)) })}
+        question={t("codehealth-ask-family-question")}
+        row
+      />
     </div>
   {/if}
 </article>

@@ -1,5 +1,7 @@
 <script lang="ts">
   import { t } from "../i18n/runtime";
+  import { nameOf } from "../notes/notes";
+  import AskSession from "../notes/AskSession.svelte";
   import { OTHER, type Decision } from "./types";
   import { canDecide, firstChoice } from "./presentation";
 
@@ -29,7 +31,12 @@
   const base = $derived(`decision-${repository}-${decision.id}`);
 </script>
 
-<article class="decision" id={base} aria-labelledby={`${base}-question`}>
+<article
+  class="decision"
+  id={base}
+  aria-labelledby={`${base}-question`}
+  data-ask
+>
   <h3 id={`${base}-question`}>{decision.question}</h3>
   {#if decision.context}<p class="context">{decision.context}</p>{/if}
   <fieldset>
@@ -74,6 +81,10 @@
       onclick={() => choice && ondecide(choice, words.trim())}
       >{busy ? t("decisions-saving") : t("decisions-decide")}</button
     >
+    <AskSession
+      about={t("decisions-ask", { question: nameOf(decision.question) })}
+      question={t("decisions-ask-question")}
+    />
     {#if decision.from}
       <span class="muted small"
         >{t("decisions-from", { from: decision.from })}</span

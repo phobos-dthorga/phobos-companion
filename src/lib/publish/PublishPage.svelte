@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { t } from "../i18n/runtime";
+  import AskSession from "../notes/AskSession.svelte";
   import GuideLink from "../guide/GuideLink.svelte";
   import type { GameHome } from "../home/types";
   import { here, setFocus } from "../navigation/navigation.svelte";
@@ -518,7 +519,7 @@
     </nav>
 
     {#if chosen}
-      <section class="view" aria-labelledby="publish-mod-title">
+      <section class="view" aria-labelledby="publish-mod-title" data-ask>
         <h2 id="publish-mod-title">{shown?.title ?? chosen.mod}</h2>
         <p class="small muted">
           {t("publish-view-line", {
@@ -574,6 +575,10 @@
               >{t("publish-open-steam")}</button
             >
           {/if}
+          <AskSession
+            about={t("publish-ask", { mod: shown?.title ?? chosen.mod })}
+            question={t("publish-ask-question")}
+          />
         </div>
 
         {#if card.state === "reading"}

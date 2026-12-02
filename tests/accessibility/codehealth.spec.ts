@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { healthyKit, mockHost, openTab, sampleHome } from "./host";
+import { asks, healthyKit, mockHost, openTab, sampleHome } from "./host";
 
 const CONTROL_MIN_PX = 44;
 
@@ -197,6 +197,11 @@ for (const [name, viewport] of [
       await audit(page);
       expect(await smallControls(page)).toBe(0);
       await noSidewaysScroll(page);
+      await asks(
+        page,
+        "the new copy of “A cache emptied every tick goes through the shared cache.”",
+        "Is this a real copy, and should it be fixed?",
+      );
     });
 
     test("lists drifted families first, opens one side by side, and narrows the list", async ({
@@ -223,6 +228,11 @@ for (const [name, viewport] of [
       await audit(page);
       expect(await smallControls(page)).toBe(0);
       await noSidewaysScroll(page);
+      await asks(
+        page,
+        "the repeated code in Dock.CanMoor, Pier.CanMoor",
+        "Should these become one?",
+      );
 
       await page.locator("main h1").click();
       await page.keyboard.press("Shift+D");

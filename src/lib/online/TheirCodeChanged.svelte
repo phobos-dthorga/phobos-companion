@@ -1,5 +1,6 @@
 <script lang="ts">
   import { t } from "../i18n/runtime";
+  import AskSession from "../notes/AskSession.svelte";
   import { goPage } from "../navigation/navigation.svelte";
   import { formatDay, formatUnixWhen } from "../shell/dates";
   import { readNightly } from "./desktopClient";
@@ -31,7 +32,7 @@
 </script>
 
 {#if found.length > 0}
-  <section class="panel" aria-labelledby="their-code-title">
+  <section class="panel" aria-labelledby="their-code-title" data-ask>
     <h2 id="their-code-title">{t("nightly-title")}</h2>
     <p>{t("nightly-body", { count: found.length })}</p>
     <ul class="findings">
@@ -67,6 +68,11 @@
       </p>
     {/if}
     <p class="muted small">{t("nightly-limit")}</p>
+    <AskSession
+      about={t("nightly-ask")}
+      question={t("updates-ask-question")}
+      row
+    />
     <button
       type="button"
       class="action"

@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { healthyKit, mockHost, sampleHome } from "./host";
+import { asks, healthyKit, mockHost, sampleHome } from "./host";
 
 const CONTROL_MIN_PX = 44;
 
@@ -299,6 +299,11 @@ for (const [name, viewport] of [
       await audit(page);
       expect(await smallControls(page)).toBe(0);
       expect(await overflow(page)).toBeLessThanOrEqual(0);
+      await asks(
+        page,
+        "what is inside the running game",
+        "Is anything using more memory than it should?",
+      );
     });
 
     test("opens a kind, one thing in full and why it is still in memory; a step back after Let it go says it is gone", async ({
@@ -315,6 +320,11 @@ for (const [name, viewport] of [
       await expect(page.locator("main")).toContainText("3 objects");
       await page.getByRole("button", { name: /Harbour Queen/ }).click();
       const values = page.getByRole("list", { name: "Every value it holds" });
+      await asks(
+        page,
+        "one Boats.Hull in the running game",
+        "What is this, and is it as it should be?",
+      );
       await expect(values).toContainText("42");
       await expect(values).toContainText("nothing");
       await expect(
@@ -385,6 +395,11 @@ for (const [name, viewport] of [
       await expect(main).toContainText("Read with the game frozen at");
       await expect(main).toContainText("frozen for 28,552 ms");
       await audit(page);
+      await asks(
+        page,
+        "the checks of the running game",
+        "Does anything here need fixing?",
+      );
       expect(await smallControls(page)).toBe(0);
       expect(await overflow(page)).toBeLessThanOrEqual(0);
     });

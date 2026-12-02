@@ -1,6 +1,7 @@
 <script lang="ts">
   import { untrack } from "svelte";
   import { t } from "../i18n/runtime";
+  import AskSession from "../notes/AskSession.svelte";
   import ReportView from "../reports/ReportView.svelte";
   import FailurePanel from "../shell/FailurePanel.svelte";
   import Placeholder from "../shell/Placeholder.svelte";
@@ -84,7 +85,7 @@
   );
 </script>
 
-<section class="updates" aria-labelledby="updates-title">
+<section class="updates" aria-labelledby="updates-title" data-ask>
   <div class="head">
     <div>
       <div class="eyebrow accent">{t("updates-kicker")}</div>
@@ -168,6 +169,11 @@
       </div>
       <p class="small muted">{t("updates-names-how")}</p>
     {/if}
+    <AskSession
+      about={t("updates-ask", { member: member ?? "none", file })}
+      question={t("updates-ask-question")}
+      row
+    />
     <ReportView report={compared.data} />
   {/if}
 </section>

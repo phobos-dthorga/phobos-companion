@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { LOCALE, t } from "../i18n/runtime";
+  import AskSession from "../notes/AskSession.svelte";
   import ProgressBar from "../shell/ProgressBar.svelte";
   import { heard, started } from "../shell/progress";
   import { formatWhen } from "../shell/dates";
@@ -328,6 +329,7 @@
       (summary.never > 0 || summary.changed > 0)) ||
       unsentCount > 0}
     aria-labelledby="safe-copies-title"
+    data-ask
   >
     <h2 id="safe-copies-title">
       {#if (summary && (summary.never > 0 || summary.changed > 0)) || unsentCount > 0}<span
@@ -353,6 +355,11 @@
               "safe-copies-all-copied",
             )}{/if}
         </p>
+        <AskSession
+          about={t("safe-copies-ask")}
+          question={t("safe-copies-ask-question")}
+          row
+        />
       {/if}
       {#each reading.repositories as found (listKey(found))}
         {@const destinations = found.status.destinations}

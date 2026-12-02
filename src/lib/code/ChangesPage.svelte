@@ -10,6 +10,7 @@
   import { onMount } from "svelte";
   import type { GameHome } from "../home/types";
   import { t } from "../i18n/runtime";
+  import AskSession from "../notes/AskSession.svelte";
   import GuideLink from "../guide/GuideLink.svelte";
   import FailurePanel from "../shell/FailurePanel.svelte";
   import ProgressBar from "../shell/ProgressBar.svelte";
@@ -212,7 +213,7 @@
   {#each paged.items as version (version.version)}
     {@const runs = commitRuns(version.entries)}
     {@const waiting = waitingOn(testLists, chosen.log.product, version.version)}
-    <section class="version" aria-label={version.version}>
+    <section class="version" aria-label={version.version} data-ask>
       <div class="version-head">
         <h2>
           {versionWords(version.version)}
@@ -245,6 +246,16 @@
               chosen.log.changelog,
               version.version,
             )}
+        />
+      {/if}
+      {#if version.entries.length > 0}
+        <AskSession
+          about={t("changes-ask", {
+            product: chosen.log.product,
+            version: versionWords(version.version),
+          })}
+          question={t("changes-ask-question")}
+          row
         />
       {/if}
       {#if waiting.length > 0}

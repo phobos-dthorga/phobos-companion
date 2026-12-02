@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { healthyKit, mockHost, sampleHome } from "./host";
+import { asks, healthyKit, mockHost, sampleHome } from "./host";
 
 /** Invented readings, for the audit only: one changelog, one test row its version brought, and the code that notes it. */
 const changes = [
@@ -135,6 +135,11 @@ test.describe("Test rows joined to code and changes", () => {
     });
     await expect(button).toBeVisible();
     await audit(page);
+    await asks(
+      page,
+      "test 12, Boats float",
+      "How do I test this, step by step?",
+    );
     await button.click();
     await expect(heading(page)).toContainText(
       "How First Sample's code fits together",
@@ -144,6 +149,11 @@ test.describe("Test rows joined to code and changes", () => {
     });
     await expect(watching).toBeVisible();
     await audit(page);
+    await asks(
+      page,
+      "Boat.Tick in the code",
+      "What does this do, in plain words?",
+    );
     await watching.getByRole("button", { name: "Row 12: Boats float" }).click();
     await expect(page.locator("#row-first-mods\\/12")).toBeVisible();
   });
@@ -161,6 +171,11 @@ test.describe("Test rows joined to code and changes", () => {
       version.getByRole("button", { name: "Row 13: Boats sink" }),
     ).toHaveCount(0);
     await audit(page);
+    await asks(
+      page,
+      "Sample Boats, 1.3.0",
+      "What does this mean for me in play?",
+    );
     await version.getByRole("button", { name: "Row 12: Boats float" }).click();
     await expect(page.locator("#row-first-mods\\/12")).toBeVisible();
   });

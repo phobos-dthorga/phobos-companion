@@ -5,6 +5,7 @@
   import { onMount, tick, untrack } from "svelte";
   import type { GameHome } from "../home/types";
   import { t } from "../i18n/runtime";
+  import AskSession from "../notes/AskSession.svelte";
   import FailurePanel from "../shell/FailurePanel.svelte";
   import Placeholder from "../shell/Placeholder.svelte";
   import ProgressBar from "../shell/ProgressBar.svelte";
@@ -139,7 +140,14 @@
   {#if run?.state === "failed"}
     <FailurePanel failure={run.failure} onretry={() => show(open!, top)} />
   {:else if run?.state === "ready"}
-    <ReportView report={run.result.report} />
+    <div data-ask>
+      <AskSession
+        about={t("reports-ask", { question: open.question })}
+        question={t("reports-ask-question")}
+        row
+      />
+      <ReportView report={run.result.report} />
+    </div>
     {#if hasMoreRows(run.result.report) && top < MAX_TOP}
       <button
         type="button"

@@ -14,6 +14,8 @@
   import { place as placeOn } from "../navigation/place";
   import type { GameHome } from "../home/types";
   import { t } from "../i18n/runtime";
+  import { nameOf } from "../notes/notes";
+  import AskSession from "../notes/AskSession.svelte";
   import GuideLink from "../guide/GuideLink.svelte";
   import FailurePanel from "../shell/FailurePanel.svelte";
   import Placeholder from "../shell/Placeholder.svelte";
@@ -216,6 +218,14 @@
       dialog: null,
     });
   }
+
+  /** What to start asking about a row: why it failed, what a warning means, or how to test it. */
+  function askKey(row: TestRow): string {
+    if (row.verdict?.verdict === "failed") return "tests-ask-failed-question";
+    return concerns(row).length > 0
+      ? "tests-ask-concern-question"
+      : "tests-ask-question";
+  }
 </script>
 
 <div class="eyebrow accent">{t("tests-kicker")}</div>
@@ -279,7 +289,7 @@
         <ol class="rows">
           {#each list.unrowed as item (item.key)}
             <li>
-              <article class="row" aria-label={item.key}>
+              <article class="row" aria-label={item.key} data-ask>
                 <h3 class="key">{item.key}</h3>
                 <p class="muted section">
                   {t("tests-unrowed-line", {
@@ -321,6 +331,10 @@
                       {t("tests-action-no-row")}
                     </button>
                   {/if}
+                  <AskSession
+                    about={t("tests-ask-unrowed", { key: item.key })}
+                    question={t("tests-ask-unrowed-question")}
+                  />
                 </div>
               </article>
             </li>
@@ -340,7 +354,7 @@
           {@const worries = concerns(row)}
           {@const noted = codeOfRow(code[list.repository] ?? [], row.id)}
           <li>
-            <article class="row" aria-labelledby={`row-${key}`}>
+            <article class="row" aria-labelledby={`row-${key}`} data-ask>
               <h3 id={`row-${key}`}>
                 <span class="number">{row.id}</span>
                 {row.title}
@@ -504,6 +518,13 @@
                     {t("tests-action-undo")}
                   </button>
                 {/if}
+                <AskSession
+                  about={t("tests-ask", {
+                    row: row.id,
+                    title: nameOf(row.title),
+                  })}
+                  question={t(askKey(row))}
+                />
               </div>
             </article>
           </li>

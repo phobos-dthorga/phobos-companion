@@ -4,7 +4,7 @@ kind: page
 page: home
 go: home
 words: where was I, start, overview, last time, summary
-see: task-first-steps, term-repository, task-repository-ready, task-agent-features, task-safe-copies, task-going-online, task-after-a-crash
+see: task-first-steps, term-repository, task-repository-ready, task-agent-features, task-safe-copies, task-going-online, task-after-a-crash, task-ask-session
 ---
 **Where was I?** The page to come back to after a break, for the game you are looking at (chosen at the top of the window). Under its opening sentence (how long since you were here, and the last thing you did) is **Start the game** (or **Shift+S**), with the arguments it starts with beside it when there are any; change them on the Mod list or in Settings → Games. Then come three tabs; **Alt + 1, 2, 3** jump between them.
 
@@ -18,6 +18,8 @@ see: task-first-steps, term-repository, task-repository-ready, task-agent-featur
 - **A program crashed**, and **after the unexpected shutdown**: files a crash or power cut left filled with zeros (see [find out what a crash or power cut did](task-after-a-crash)).
 - **Decisions** and **picks** waiting for your answer, and open **[screen notes](term-screen-note)**, when you work with [AI agent sessions](task-agent-features).
 - **Your records want a copy**, **mods ready to publish**, and **room to clear**.
+
+**Ask a session** on a crash, a failed check on GitHub or another author's changed code, where you work with AI agent sessions, sends it [with your question](task-ask-session).
 
 ### Recent work
 - **Your games**, each with when you last worked on it, and **Look at this** to switch to another.

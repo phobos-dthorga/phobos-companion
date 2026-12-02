@@ -4,7 +4,7 @@ kind: page
 page: safecopies
 go: safecopies
 words: safe copies, backup, training set, style model, LoRA, saves, settings, copy now, daily, restore
-see: task-safe-copies, term-safe-copy, page-home
+see: task-safe-copies, term-safe-copy, page-home, task-ask-session
 ---
 **What can't be made again, and whether each is copied.** Each repository lists its own work (training sets, style models,
 notes) and the game's saves and settings; this page shows each set's kind and its state at every place its copies go.
@@ -15,6 +15,8 @@ notes) and the game's saves and settings; this page shows each set's kind and it
 - **The daily run** copies every list at the time you choose, even with the Companion closed.
 
 Home shows a line, **Safe copies wait**, while a set has never been copied, has changed since its copy, or a copy isn't sent yet.
+
+**Ask a session**, where you work with AI agent sessions, [asks whether anything is at risk](task-ask-session).
 
 ### Keys
 - **Shift + B** opens Safe copies.

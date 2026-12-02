@@ -3,6 +3,7 @@
   import { readGameFiles } from "../gamefiles/desktopClient";
   import type { GameHome } from "../home/types";
   import { t } from "../i18n/runtime";
+  import AskSession from "../notes/AskSession.svelte";
   import { here, setFocus } from "../navigation/navigation.svelte";
   import { place } from "../navigation/place";
   import ReportView from "../reports/ReportView.svelte";
@@ -288,7 +289,7 @@
   </section>
 
   {#if diff}
-    <section class="report" aria-labelledby="saves-diff">
+    <section class="report" aria-labelledby="saves-diff" data-ask>
       <h2 id="saves-diff">
         {t("saves-diff-title", {
           save: save ?? t("saves-which-newest"),
@@ -305,13 +306,21 @@
             against && void readDiff(`${save ?? ""} ${against}`, against)}
         />
       {:else if diff.state === "ready" && diff.reading.report}
+        <AskSession
+          about={t("saves-ask-diff", {
+            save: save ?? "none",
+            other: against ?? "",
+          })}
+          question={t("saves-ask-diff-question")}
+          row
+        />
         <ReportView report={diff.reading.report} {link} />
       {/if}
     </section>
   {/if}
 
   {#if mods}
-    <section class="report" aria-labelledby="saves-mods">
+    <section class="report" aria-labelledby="saves-mods" data-ask>
       <h2 id="saves-mods">
         {chosenMod
           ? t("saves-mods-one-title", { mod: chosenMod })
@@ -335,13 +344,21 @@
             void readMods(`${save ?? ""} ${chosenMod ?? ""}`, chosenMod)}
         />
       {:else if mods.state === "ready" && mods.reading.report}
+        <AskSession
+          about={t("saves-ask-mods", {
+            mod: chosenMod ?? "none",
+            save: save ?? "none",
+          })}
+          question={t("saves-ask-mods-question")}
+          row
+        />
         <ReportView report={mods.reading.report} {link} />
       {/if}
     </section>
   {/if}
 
   {#if found}
-    <section class="report" aria-labelledby="saves-found">
+    <section class="report" aria-labelledby="saves-found" data-ask>
       <h2 id="saves-found">{t("saves-found-title", { text: search ?? "" })}</h2>
       {#if found.state === "reading"}
         <ProgressBar progress={foundProgress} fallback={t("saves-reading")} />
@@ -353,13 +370,21 @@
             search && void readFound(`${save ?? ""} ${search}`, search)}
         />
       {:else if found.state === "ready" && found.reading.report}
+        <AskSession
+          about={t("saves-ask-found", {
+            text: search ?? "",
+            save: save ?? "none",
+          })}
+          question={t("saves-ask-found-question")}
+          row
+        />
         <ReportView report={found.reading.report} {link} />
       {/if}
     </section>
   {/if}
 
   {#if thing}
-    <section class="report" aria-labelledby="saves-thing">
+    <section class="report" aria-labelledby="saves-thing" data-ask>
       <h2 id="saves-thing">
         {t("saves-thing-title", { id: chosenThing ?? "" })}
       </h2>
@@ -374,6 +399,14 @@
             void readThing(`${save ?? ""} ${chosenThing}`, chosenThing)}
         />
       {:else if thing.state === "ready" && thing.reading.report}
+        <AskSession
+          about={t("saves-ask-thing", {
+            id: chosenThing ?? "",
+            save: save ?? "none",
+          })}
+          question={t("saves-ask-thing-question")}
+          row
+        />
         <ReportView report={thing.reading.report} {link} />
         <p class="how muted">
           {t("saves-command-line", { line: thing.reading.command_line })}

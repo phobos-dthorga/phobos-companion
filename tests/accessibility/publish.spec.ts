@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { healthyKit, mockHost, sampleHome } from "./host";
+import { asks, healthyKit, mockHost, sampleHome } from "./host";
 
 /**
  * The Publish page (0.69.0), against a stand-in host: nothing here reaches Steam, and the stand-in's upload only answers. Mods,
@@ -228,6 +228,7 @@ for (const [name, viewport] of [
       });
       await expect(preview.locator("strong").first()).toHaveText("Version:");
       await audit(page);
+      await asks(page, "publishing Sample Base", "Is this ready to publish?");
     });
 
     test("an update asks first, and nothing is sent until the yes", async ({

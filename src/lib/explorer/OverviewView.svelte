@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { t } from "../i18n/runtime";
+  import AskSession from "../notes/AskSession.svelte";
   import FailurePanel from "../shell/FailurePanel.svelte";
   import Pager from "../shell/Pager.svelte";
   import Placeholder from "../shell/Placeholder.svelte";
@@ -51,7 +52,7 @@
   onMount(() => void load());
 </script>
 
-<section class="view" aria-labelledby="explorer-overview">
+<section class="view" aria-labelledby="explorer-overview" data-ask>
   <h2 id="explorer-overview">{t("explorer-overview-title")}</h2>
   {#if reading.state === "reading"}
     <ProgressBar {progress} fallback={t("explorer-bar-overview")} />
@@ -93,6 +94,12 @@
         {/each}
       </ul>
     {/if}
+
+    <AskSession
+      about={t("explorer-ask-overview")}
+      question={t("explorer-ask-overview-question")}
+      row
+    />
 
     <h3 id="explorer-owners">{t("explorer-owners-title")}</h3>
     <p class="small muted">{t("explorer-owners-how")}</p>

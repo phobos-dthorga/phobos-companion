@@ -4,6 +4,25 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.132.0] - 2026-12-03
+
+### Added
+
+- **Ask a session is on Memory, Tests and everywhere else it has a reason to be** (you, 3 Dec 2026: "Add it to Memory and Tests too,
+  and anywhere else that it would find reason to be there"). **Each starts with a question that fits**, there to send or type over.
+  **Not tested on screen.**
+  - **Memory**: a kept watch's report, and the watch running now.
+  - **Tests**: every row, which starts by asking how to test it, what its warning means, or, once you have marked it as failed, what
+    went wrong; and every note with no row.
+  - **Anything that fails, on any page**: beside **Try again**, with the failure's details.
+  - **Mod list**: each thing under What's wrong.
+  - **Home**: a crash, the files a sudden shutdown left empty, a failed check on GitHub, and another author's changed code.
+  - **Decisions**: each one, to have its choices explained before you answer.
+  - **Reports, Save explorer and Explorer**: each answer, and one thing opened in full.
+  - **Changes, Code map and Code health**: a version, the thing in the middle, what an update changed in other authors' code, a new
+    copy, and a family of repeated code.
+  - **Publish and Safe copies**: the mod in view, and the copies as they stand.
+
 ## [0.131.0] - 2026-12-03
 
 ### Added

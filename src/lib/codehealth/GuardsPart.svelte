@@ -1,5 +1,7 @@
 <script lang="ts">
   import { t } from "../i18n/runtime";
+  import { nameOf } from "../notes/notes";
+  import AskSession from "../notes/AskSession.svelte";
   import FailurePanel from "../shell/FailurePanel.svelte";
   import KeptNote from "../shell/KeptNote.svelte";
   import Placeholder from "../shell/Placeholder.svelte";
@@ -88,7 +90,7 @@
       {:else}
         <p class="small muted">{t("codehealth-new-how")}</p>
         {#each newByGuard(data) as group (group.guard.id)}
-          <div class="finding-group risk">
+          <div class="finding-group risk" data-ask>
             <h3>{group.guard.rule}</h3>
             <p class="small">
               <span class="label">{t("codehealth-use-instead")}</span>
@@ -102,6 +104,13 @@
                 </li>
               {/each}
             </ul>
+            <AskSession
+              about={t("codehealth-ask-copy", {
+                rule: nameOf(group.guard.rule),
+              })}
+              question={t("codehealth-ask-copy-question")}
+              row
+            />
           </div>
         {/each}
       {/if}

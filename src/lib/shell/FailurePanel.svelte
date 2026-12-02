@@ -1,5 +1,6 @@
 <script lang="ts">
   import { t } from "../i18n/runtime";
+  import AskSession from "../notes/AskSession.svelte";
   import { failureWords } from "./presentation";
   import type { Failure } from "./types";
 
@@ -9,16 +10,24 @@
   const words = $derived(failureWords(failure.code));
 </script>
 
-<p class="problem">{t(words.happened)}</p>
-<p>{t("failure-safe")}</p>
-<p>{t(words.next)}</p>
-<button type="button" class="action" onclick={onretry}
-  >{t("action-try-again")}</button
->
-<details>
-  <summary>{t("failure-details")}</summary>
-  <pre>{failure.code}: {failure.detail}</pre>
-</details>
+<div data-ask>
+  <p class="problem">{t(words.happened)}</p>
+  <p>{t("failure-safe")}</p>
+  <p>{t(words.next)}</p>
+  <div class="buttons">
+    <button type="button" class="action" onclick={onretry}
+      >{t("action-try-again")}</button
+    >
+    <AskSession
+      about={t("failure-ask", { happened: t(words.happened) })}
+      question={t("failure-ask-question")}
+    />
+  </div>
+  <details>
+    <summary>{t("failure-details")}</summary>
+    <pre>{failure.code}: {failure.detail}</pre>
+  </details>
+</div>
 
 <style>
   .problem {
@@ -30,7 +39,10 @@
     margin-top: 6px;
   }
 
-  button {
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
     margin-top: 12px;
   }
 

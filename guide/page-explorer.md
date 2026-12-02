@@ -4,7 +4,7 @@ kind: page
 page: explorer
 go: explorer
 words: explorer, look inside, snapshot, memory, heap, objects, leak, what holds it, debug
-see: task-find-memory-use, task-find-why-in-memory, term-snapshot, term-garbage, term-check
+see: task-find-memory-use, task-find-why-in-memory, term-snapshot, term-garbage, term-check, task-ask-session
 ---
 **A look inside your running game's memory**, from a [snapshot](term-snapshot): what is in it by kind and by who it belongs to, any one thing with every value it holds, and why something is still in memory. It only reads: nothing in the game is changed.
 
@@ -18,6 +18,8 @@ see: task-find-memory-use, task-find-why-in-memory, term-snapshot, term-garbage,
 - **Browse with the game frozen…** is the rest of the Explorer for the same case. It asks first, once. Then **every view you open freezes the game again**, about half a minute each: **What is in memory** and **Who it belongs to** first, then any kind you press, as its first page (largest first, or filtered by a word). A view you have already seen is shown again from what it read, with no new freeze. **Run the checks** works here too, as one more frozen read. Nothing is held between views, so a thing cannot be opened in full, and **Why is it still in memory?** is not offered. **Stop browsing** forgets what was read.
 
 The checks on your saves run by themselves instead, with no snapshot (see [find out whether my game is in a state it should never be](task-check-saves)). Reading saves here comes later, with the save explorer. Only a game whose tools can look inside it has this page; any other is told so.
+
+**Ask a session**, where you work with AI agent sessions, sends what is in memory, the checks or one thing in full [with your question](task-ask-session).
 
 ### Keys
 - **V** opens Explorer. On the page: **E** looks inside (it asks first), **Q** lets the snapshot go, **O** goes back to the overview, **C** runs the checks on the snapshot held, **F** runs the checks with the game frozen (it asks first), **B** browses with the game frozen (it asks first; **Q** stops it).

@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { healthyKit, mockHost, sampleHome } from "./host";
+import { asks, healthyKit, mockHost, sampleHome } from "./host";
 
 const CONTROL_MIN_PX = 44;
 
@@ -244,10 +244,20 @@ for (const [name, viewport] of [
       await page.getByRole("button", { name: "Find", exact: true }).click();
       const results = page.getByRole("region", { name: /What matches/ });
       await expect(results).toContainText("Human200");
-      await results.getByRole("button", { name: "Annie" }).click();
+      await asks(
+        page,
+        "the search for “Annie” in the newest save",
+        "Which of these is the one I'm after?",
+      );
+      await results.getByRole("button", { name: "Annie", exact: true }).click();
       const one = page.getByRole("region", { name: "Human200, in full" });
       await expect(one).toContainText("Defined by");
       await expect(one).toContainText("health/hediffSet");
+      await asks(
+        page,
+        "Human200 in the newest save",
+        "Does anything about this look wrong?",
+      );
       await audit(page);
       expect(await smallControls(page)).toBe(0);
     });
@@ -261,6 +271,11 @@ for (const [name, viewport] of [
         name: "Each mod in this save",
       });
       await expect(section).toContainText("Removing it loses 12 things");
+      await asks(
+        page,
+        "what each mod keeps in the newest save",
+        "Is anything here keeping more than it should?",
+      );
       await audit(page);
       await section.getByRole("button", { name: "Sample Boats" }).click();
       await expect(
@@ -285,6 +300,11 @@ for (const [name, viewport] of [
       await button.click();
       const section = page.getByRole("region", { name: /^What changed:/ });
       await expect(section).toContainText("1 arrived and 0 left");
+      await expect(
+        section.getByRole("button", {
+          name: /^Ask an agent session about what changed between/,
+        }),
+      ).toBeVisible();
       await audit(page);
       expect(await smallControls(page)).toBe(0);
     });

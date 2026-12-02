@@ -4,6 +4,7 @@
   import ChartBlock from "../charts/ChartBlock.svelte";
   import type { GameHome } from "../home/types";
   import { t } from "../i18n/runtime";
+  import AskSession from "../notes/AskSession.svelte";
   import { here, setFocus } from "../navigation/navigation.svelte";
   import ReportView from "../reports/ReportView.svelte";
   import type { ChartBlockData } from "../reports/types";
@@ -312,7 +313,7 @@
   </section>
 
   {#if live}
-    <section class="panel live" aria-labelledby="memory-live">
+    <section class="panel live" aria-labelledby="memory-live" data-ask>
       <h2 id="memory-live">
         {liveData ? t(stateKey(liveData.state)) : t("memory-state-starting")}
         {#if liveData?.label}<span class="muted small">“{liveData.label}”</span
@@ -414,6 +415,10 @@
           disabled={!liveData || liveData.state !== "running"}
           onclick={() => void stop()}>{t("memory-stop-button")}</button
         >
+        <AskSession
+          about={t("memory-ask-live")}
+          question={t("memory-ask-live-question")}
+        />
         <span class="small muted">{t("memory-stop-how")}</span>
       </div>
       {#if stopSaid}
@@ -538,7 +543,7 @@
   {/if}
 
   {#if reportFor && full}
-    <section class="report" aria-labelledby="memory-report">
+    <section class="report" aria-labelledby="memory-report" data-ask>
       <h2 id="memory-report">{t("memory-report-title")}</h2>
       {#if full.state === "reading"}
         <ProgressBar progress={fullProgress} fallback={t("memory-reading")} />
@@ -549,6 +554,11 @@
           onretry={() => reportFor && void readFull(reportFor)}
         />
       {:else if full.state === "ready" && full.reading.report}
+        <AskSession
+          about={t("memory-ask", { watch: reportFor })}
+          question={t("memory-ask-question")}
+          row
+        />
         <ReportView report={full.reading.report} />
         <p class="how muted">
           {t("memory-command-line", { line: full.reading.command_line })}

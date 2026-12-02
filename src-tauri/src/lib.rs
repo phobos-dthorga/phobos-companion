@@ -43,6 +43,7 @@ mod performance_page;
 mod pick;
 mod picks_page;
 mod pictures;
+pub mod plugin_frame;
 mod plugins_page;
 mod publish_page;
 mod records_backup;
@@ -1415,6 +1416,38 @@ async fn stop_plugin_report(command: String) -> Result<(), Failure> {
     blocking(move || plugins_page::stop(&command)).await
 }
 
+/// Opens a plugin's own page for its frame (0.135.0).
+#[tauri::command]
+async fn open_plugin_page(
+    app: tauri::AppHandle,
+    id: String,
+    page: String,
+) -> Result<plugins_page::OpenedPage, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || plugins_page::open_page(&data, &id, &page)).await
+}
+
+/// Closes a plugin's own page, and ends what runs for it.
+#[tauri::command]
+async fn close_plugin_page(name: String) -> Result<(), Failure> {
+    blocking(move || {
+        plugins_page::close_page(&name);
+        Ok(())
+    })
+    .await
+}
+
+/// Runs a report of the open page's own plugin, for the page.
+#[tauri::command]
+async fn ask_for_plugin_page(
+    name: String,
+    asked: companion_core::plugin_tools::Asked,
+    pressed: bool,
+    on_progress: Channel<kit::Progress>,
+) -> Result<serde_json::Value, Failure> {
+    blocking(move || plugins_page::ask_for_page(&name, &asked, pressed, Some(&hearing(on_progress)))).await
+}
+
 /// Keeps the person's choice for one plugin: found, on or off.
 #[tauri::command]
 async fn choose_plugin(
@@ -2224,9 +2257,26 @@ async fn cleanup_apply(
     blocking(move || cleanup_page::apply(&groups, Some(&hearing(on_progress)))).await
 }
 
+/// The window's own files, settings and permissions; the break-out trial (`tests/frame_trial.rs`) uses the same.
+pub fn context() -> tauri::Context<tauri::Wry> {
+    tauri::generate_context!()
+}
+
 /// Starts the program.
 pub fn run() {
-    tauri::Builder::default()
+    let mut context = context();
+    if tauri::is_dev() {
+        // While the window is worked on it comes from a server on this computer, which the finished program's never needs. Windows
+        // started differently can't share a folder, so this one has its own.
+        for window in &mut context.config_mut().app.windows {
+            window.additional_browser_args = window
+                .additional_browser_args
+                .as_ref()
+                .map(|arguments| arguments.replace("~NOTFOUND", "~NOTFOUND, EXCLUDE 127.0.0.1"));
+            window.data_directory = Some("development-window".into());
+        }
+    }
+    plugin_frame::with_scheme(tauri::Builder::default())
         .invoke_handler(tauri::generate_handler![
             about,
             kept_answer,
@@ -2438,6 +2488,9 @@ pub fn run() {
             go_back_plugin,
             remove_plugin,
             stop_plugin_report,
+            open_plugin_page,
+            close_plugin_page,
+            ask_for_plugin_page,
             online_status,
             choose_online,
             repo_status,
@@ -2466,7 +2519,7 @@ pub fn run() {
             companion_core::activity::start();
             Ok(())
         })
-        .build(tauri::generate_context!())
+        .build(context)
         .expect("the desktop window could not start")
         .run(|_, event| {
             // A snapshot of the running game is never left held when the program closes (owner's choice, 20 Nov 2026).

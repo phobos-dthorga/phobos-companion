@@ -80,6 +80,20 @@ export function fromPages(
   }));
 }
 
+/** The pages plugins bring (0.135.0), each by its own name and found by its plugin's too. */
+export function fromPluginPages(
+  game: string | null,
+  pages: { plugin: string; name: string; title: string; from: string }[],
+  detail: (plugin: string) => string,
+): Candidate[] {
+  return pages.map((page) => ({
+    kind: "page",
+    label: page.title,
+    detail: detail(page.from),
+    place: place("plugin", game, { plugin: page.plugin, show: page.name }),
+  }));
+}
+
 /** Each tab of a page that has them (0.66.0), as "Settings › Folders and files": a place of its own, like a page. */
 export function fromTabs(
   game: string | null,

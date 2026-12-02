@@ -17,7 +17,14 @@ export type PluginStatus = {
 
 /** One thing an added plugin needs allowed (0.134.0): the last two kinds name which, and why. */
 export type PluginAsk = {
-  kind: "tools" | "games" | "repositories" | "folder" | "online" | "program";
+  kind:
+    | "tools"
+    | "pages"
+    | "games"
+    | "repositories"
+    | "folder"
+    | "online"
+    | "program";
   name: string | null;
   why: string | null;
   allowed: boolean;
@@ -33,6 +40,8 @@ export type PluginCard = {
   signed_by: string | null;
   themes: string[];
   guide: number;
+  /** Its own pages, by what the page list calls each (0.135.0). */
+  pages: string[];
   questions: { question: string; online: boolean }[];
   asks: PluginAsk[];
 };
@@ -62,6 +71,21 @@ export type InstalledPlugin = {
   problem: string | null;
   kept: number;
   guide: { name: string; text: string }[];
+  /** Its own pages, while it is on (0.135.0). */
+  pages: OwnPage[];
+};
+
+/** One page of a plugin's own, for the page list; `game` is the game it is for, or null for any. */
+export type OwnPage = { name: string; title: string; game: string | null };
+
+/** A plugin's own page, ready for its frame: what it is asked and closed by, and where its files are served. */
+export type OpenedPage = {
+  name: string;
+  address: string;
+  sandbox: string;
+  plugin: string;
+  version: string;
+  title: string;
 };
 
 export type InstalledStatus = {

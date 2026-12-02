@@ -1,8 +1,16 @@
-import { ask, BROWSER, inBrowser } from "../shell/desktopClient";
+import {
+  ask,
+  BROWSER,
+  inBrowser,
+  progressChannel,
+} from "../shell/desktopClient";
+import type { OnProgress } from "../shell/progress";
 import type { Failed } from "../shell/types";
+import type { AskedForPage, PageAnswer, PageAsk } from "./door";
 import type {
   InstalledStatus,
   LookedPlugin,
+  OpenedPage,
   PluginChoice,
   PluginStatus,
 } from "./types";
@@ -79,4 +87,40 @@ export function removePlugin(
   withKept: boolean,
 ): Promise<InstalledRead> {
   return changed("remove_plugin", { id, withKept });
+}
+
+/** Opens one of a plugin's own pages for its frame (0.135.0); opening one closes any other. */
+export function openPage(
+  id: string,
+  page: string,
+): Promise<{ state: "ready"; opened: OpenedPage } | Failed> {
+  return ask<OpenedPage, { state: "ready"; opened: OpenedPage }>(
+    "open_plugin_page",
+    { id, page },
+    (opened) => ({ state: "ready", opened }),
+  );
+}
+
+export async function closePage(name: string): Promise<void> {
+  await ask<null, null>("close_plugin_page", { name }, () => null);
+}
+
+/**
+ * Runs a report of the open page's own plugin, for the page. Whether something was pressed just now goes with it: the engine counts
+ * a press inside the frame as the window's too, and a report that goes online runs for nothing less.
+ */
+export async function askForPage(
+  name: string,
+  asked: PageAsk,
+  onProgress: OnProgress,
+): Promise<AskedForPage> {
+  const pressed = navigator.userActivation?.isActive ?? false;
+  const answer = await ask<PageAnswer, AskedForPage>(
+    "ask_for_plugin_page",
+    { name, asked, pressed, onProgress: progressChannel(onProgress) },
+    ({ report, data }) => ({ state: "ready", answer: { report, data } }),
+  );
+  return "failure" in answer
+    ? { state: "failed", why: answer.failure.detail }
+    : answer;
 }

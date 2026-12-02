@@ -26,6 +26,9 @@
       {#if asked.online}<span class="muted">{t("reports-online")}</span>{/if}
     </li>
   {/each}
+  {#each card.pages as page, index (index)}
+    <li>{t("added-adds-page", { page })}</li>
+  {/each}
   {#each card.themes as theme, index (index)}
     <li>{t("added-adds-theme", { theme })}</li>
   {/each}
@@ -51,7 +54,12 @@
       </li>
     {/each}
   </ul>
-  <p class="small muted">{t("added-not-locked-in")}</p>
+  {#if card.asks.some((asked) => asked.kind === "tools")}
+    <p class="small muted">{t("added-not-locked-in")}</p>
+  {/if}
+  {#if card.pages.length > 0}
+    <p class="small muted">{t("added-pages-held")}</p>
+  {/if}
 {/if}
 
 <style>

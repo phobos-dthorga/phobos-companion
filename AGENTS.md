@@ -28,8 +28,8 @@ reads them.
     tools are offered where they apply, never assumed; the Guide explains everything in words for that person.
   - **What others bring is data, checked by the host** (themes, guide entries, anything a person imports or a repository
     supplies): never markup, scripts or addresses to fetch, and refused in words when it fails a check. **Installable plugins are
-    the one exception** (the owner, 3 Dec 2026, by card): signed tools that only read (0.134.0); their own pages, behind a full
-    warning or our signature, wait for slice 3 ([`docs/plugins.md`](docs/plugins.md)).
+    the one exception** (the owner, 3 Dec 2026, by card): signed tools that only read (0.134.0), and pages of their own in a
+    locked frame (0.135.0). Unsigned ones, behind a full warning, wait for slice 4 ([`docs/plugins.md`](docs/plugins.md)).
   - **Nothing adds to what stands between the Companion and another person**: the release audit (`docs/release-audit.md`) lists
     it, and a change that must add to it says so there.
   - **Build the general thing first.** A page reads what every repository has (a changelog, git history, a config file it opts in
@@ -272,9 +272,15 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
     (`plugin_tools`), and are **never called sandboxed**. Never by itself: no looking for, fetching or updating plugins.
   - **The plugin signing key is the owner's: agents never make, see or hold it**, sign a plugin with it, or add a public key the
     owner did not give. Tests make a key for their own run and forget it.
+  - **A plugin's own page is held in a locked frame** (0.135.0; the owner, 3 Dec 2026: "Go ahead with slice 3, the plugins' own
+    pages"). On Windows Tauri puts its command door into every frame, so **the locks are all that keeps a page from the Companion's
+    commands: never loosen the frame's `sandbox`, `plugin_frame::policy`, the window's `frame-src` or `additionalBrowserArgs`, and
+    never show any other frame, without `src-tauri/tests/frame_trial.rs` passing**, with an attack added for what changed. A page
+    asks only for its own plugin's reports; nothing it says presses anything of the Companion's.
+  - **The window itself never goes online**: its engine's network is off. Everything online is the host's or the kit's.
   - **A change to what a plugin may hold or ask for** goes in the host's reader, the card's words, the packing script, the Guide and
     `docs/plugins.md` in one change. The format is frozen only at slice 4.
-  - **Slices 3 to 5 wait for the owner's word.**
+  - **Slices 4 and 5 wait for the owner's word.**
 - **Every kind of call to the internet has its own switch, on for the repositories on the games list** (0.61.0; the owner, 23 Nov
   2026: "On for listed repositories with a setting to disable otherwise, with applicable warnings of severe loss of
   functionality"; `docs/online.md`). **Off means off**: no call of that kind, on a press or by itself. A report is passed the flag

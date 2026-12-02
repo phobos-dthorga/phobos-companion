@@ -1,0 +1,209 @@
+import { readFileSync } from "node:fs";
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { healthyKit, mockHost, sampleHome, useInstalledPolicy } from "./host";
+
+/**
+ * A plugin's own page in the window (0.135.0): the example plugin's real page, behind the Companion's real door, under the installed
+ * program's policy. Whether the frame holds is `src-tauri/tests/frame_trial.rs`'s to try, in the real window engine.
+ */
+const ID = "org.example.sizes";
+const FRAMES = "http://plugin-page.localhost";
+const EXAMPLE = "examples/plugin-repository-sizes/pages";
+const FILES: Record<string, [string, string]> = {
+  "index.html": [`${EXAMPLE}/index.html`, "text/html"],
+  "sizes.css": [`${EXAMPLE}/sizes.css`, "text/css"],
+  "sizes.js": [`${EXAMPLE}/sizes.js`, "text/javascript"],
+  "companion.js": ["src-tauri/src/plugin_frame_door.js", "text/javascript"],
+  "companion.css": ["src-tauri/src/plugin_frame_looks.css", "text/css"],
+};
+
+const installed = (game: string | null = null) => ({
+  result: {
+    keys: true,
+    problem: null,
+    plugins: [
+      {
+        id: ID,
+        card: {
+          id: ID,
+          name: "Sizes",
+          author: "A tester",
+          version: "1.1.0",
+          summary: "How much room things take.",
+          signed_by: "House D'thorga",
+          themes: [],
+          guide: 0,
+          pages: ["Room used"],
+          questions: [],
+          asks: [
+            { kind: "tools", name: null, why: null, allowed: true },
+            { kind: "pages", name: null, why: null, allowed: true },
+          ],
+        },
+        version: "1.1.0",
+        previous: null,
+        on: true,
+        waits: false,
+        problem: null,
+        kept: 0,
+        guide: [],
+        pages: [{ name: "overview", title: "Room used", game }],
+      },
+    ],
+  },
+});
+
+const MB = 1024 * 1024;
+const answers: Parameters<typeof mockHost>[1] = {
+  installed_plugins: installed(),
+  open_plugin_page: {
+    result: {
+      name: "0123",
+      address: `${FRAMES}/0123/index.html`,
+      sandbox: "allow-scripts",
+      plugin: ID,
+      version: "1.1.0",
+      title: "Room used",
+    },
+  },
+  close_plugin_page: { result: null },
+  ask_for_plugin_page: {
+    progress: [{ label: "Measuring first-mods", step: 1, of: 2 }],
+    pauseMs: 300,
+    result: {
+      report: null,
+      data: {
+        repositories: [
+          { name: "first-mods", bytes: 900 * MB },
+          { name: "<b>first-tools</b>", bytes: 30 * MB },
+        ],
+        name: "first-mods",
+        parts: [{ name: "assets", bytes: 700 * MB }],
+      },
+    },
+  },
+};
+
+async function open(page: Page, more: Parameters<typeof mockHost>[1] = {}) {
+  await useInstalledPolicy(page);
+  await page.route(`${FRAMES}/**`, async (route) => {
+    const found = FILES[route.request().url().split("/").at(-1) ?? ""];
+    if (!found) return route.fulfill({ status: 404 });
+    const own = `${FRAMES}/0123/`;
+    await route.fulfill({
+      body: readFileSync(found[0]),
+      contentType: `${found[1]}; charset=utf-8`,
+      headers: {
+        "content-security-policy": `default-src 'none'; script-src ${own}; style-src ${own} 'unsafe-inline'; sandbox allow-scripts`,
+      },
+    });
+  });
+  await mockHost(page, {
+    home_status: { result: sampleHome() },
+    kit_status: healthyKit,
+    ...answers,
+    ...more,
+  });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "First Sample today",
+  );
+}
+
+const listed = (page: Page) =>
+  page.getByRole("button", { name: "Room used", exact: true });
+
+async function audit(page: Page) {
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag22aa"])
+    .analyze();
+  expect(results.violations.map((v) => v.id)).toEqual([]);
+}
+
+test.describe("A plugin's own page", () => {
+  test("stands under Plugins, says whose it is, draws in the theme and is answered", async ({
+    page,
+  }) => {
+    await open(page);
+    await listed(page).click();
+    const heading = page.getByRole("heading", { level: 1, name: "Room used" });
+    await expect(heading).toBeVisible();
+    await expect(page.locator("main")).toContainText("From the plugin Sizes");
+    const frame = page.frameLocator(
+      'iframe[title="Room used, a page of the plugin Sizes"]',
+    );
+    const measure = frame.getByRole("button", {
+      name: "Measure my repositories",
+    });
+    await expect(measure).toBeVisible();
+    // The page is given the theme's own colours.
+    const text = (root: HTMLElement | SVGElement) =>
+      root.style.getPropertyValue("--colour-text").trim();
+    const theme = await page.locator("html").evaluate(text);
+    expect(theme).not.toBe("");
+    await expect.poll(() => frame.locator("html").evaluate(text)).toBe(theme);
+    await audit(page);
+
+    await measure.click();
+    const said = frame.getByRole("status");
+    await expect(said).toContainText("Measuring first-mods (1 of 2)");
+    await expect(said).toContainText("Largest first");
+    // A name is words, never markup.
+    await expect(
+      frame.getByRole("button", { name: "<b>first-tools</b>" }),
+    ).toBeVisible();
+    await frame.getByRole("button", { name: "first-mods" }).click();
+    await expect(
+      frame.getByRole("heading", { name: "Inside first-mods" }),
+    ).toBeFocused();
+    await audit(page);
+    await page.screenshot({ path: "artifacts/plugin-page.png" });
+
+    // Escape gives the keyboard back to the Companion.
+    await page.keyboard.press("Escape");
+    await expect(heading).toBeFocused();
+  });
+
+  test("is told when its report did not work", async ({ page }) => {
+    await open(page, {
+      ask_for_plugin_page: {
+        failure: { code: "plugin", detail: "it stopped by itself" },
+      },
+    });
+    await listed(page).click();
+    const frame = page.frameLocator("iframe");
+    await frame
+      .getByRole("button", { name: "Measure my repositories" })
+      .click();
+    await expect(frame.getByRole("status")).toContainText(
+      "That did not work: it stopped by itself",
+    );
+  });
+
+  test("says why it can't be shown, and offers to load it again", async ({
+    page,
+  }) => {
+    await open(page, {
+      open_plugin_page: {
+        failure: { code: "plugin", detail: "its files were changed" },
+      },
+    });
+    await listed(page).click();
+    const main = page.locator("main");
+    await expect(main).toContainText(
+      "The page can't be shown: its files were changed",
+    );
+    await expect(page.locator("iframe")).toHaveCount(0);
+    await expect(
+      main.getByRole("button", { name: "Load it again" }),
+    ).toBeVisible();
+    await audit(page);
+  });
+
+  test("is listed only under the game it is for", async ({ page }) => {
+    await open(page, { installed_plugins: installed("second") });
+    await expect(listed(page)).toHaveCount(0);
+  });
+});

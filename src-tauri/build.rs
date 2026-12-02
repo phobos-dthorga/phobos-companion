@@ -20,5 +20,12 @@ fn main() {
     if let Ok(target) = env::var("CARGO_TARGET_DIR") {
         println!("cargo:rustc-env=COMPANION_TARGET_DIR={target}");
     }
+    // The program itself gets this from Tauri; a test that opens a window (tests/frame_trial.rs) needs it too, or Windows can't start it.
+    if env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc") {
+        println!("cargo:rustc-link-arg-tests=/MANIFEST:EMBED");
+        println!(
+            "cargo:rustc-link-arg-tests=/MANIFESTDEPENDENCY:type='win32' name='Microsoft.Windows.Common-Controls'              version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'"
+        );
+    }
     tauri_build::build()
 }

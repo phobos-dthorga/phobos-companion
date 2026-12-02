@@ -28,6 +28,8 @@ export const PAGE_NAMES = [
   "picks",
   "about",
   "guide",
+  /** A page a plugin brings (0.135.0): which one is in its focus, `plugin` and `show`. */
+  "plugin",
 ] as const;
 
 export type PageName = (typeof PAGE_NAMES)[number];

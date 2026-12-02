@@ -559,7 +559,7 @@ dependencies = [
 
 [[package]]
 name = "companion-core"
-version = "0.23.0"
+version = "0.24.0"
 dependencies = [
  "apple-native-keyring-store",
  "base64 0.23.1",
@@ -2917,9 +2917,10 @@ dependencies = [
 
 [[package]]
 name = "phobos-companion"
-version = "0.134.0"
+version = "0.135.0"
 dependencies = [
  "companion-core",
+ "getrandom 0.3.4",
  "serde",
  "serde_json",
  "tauri",
@@ -2927,6 +2928,8 @@ dependencies = [
  "tauri-plugin-dialog",
  "tauri-plugin-global-shortcut",
  "tauri-plugin-updater",
+ "webview2-com",
+ "windows-core",
 ]
 
 [[package]]

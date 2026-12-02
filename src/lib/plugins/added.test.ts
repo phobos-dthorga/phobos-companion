@@ -14,6 +14,7 @@ function plugin(guide: { name: string; text: string }[]): InstalledPlugin {
     problem: null,
     kept: 0,
     guide,
+    pages: [],
   };
 }
 

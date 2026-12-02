@@ -9,6 +9,7 @@ import type { InstalledPlugin, PluginAsk } from "./types";
 /** What each thing a plugin may ask for is called, as message keys (written out, so the catalogue check finds each). */
 export const ASK_WORDS: Record<PluginAsk["kind"], string> = {
   tools: "added-ask-tools",
+  pages: "added-ask-pages",
   games: "added-ask-games",
   repositories: "added-ask-repositories",
   folder: "added-ask-folder",

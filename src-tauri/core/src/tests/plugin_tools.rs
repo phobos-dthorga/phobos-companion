@@ -32,7 +32,7 @@ fn ready(data: &Path, program: &str, change: impl FnOnce(&mut Value)) -> Ready {
 
 fn asked(ready: &Ready, limit: Duration) -> Result<Value, Failure> {
     let arguments = ["sizes", "--json", "--top", "5"].map(str::to_owned);
-    run_in(&ready.store, false, limit, &ready.tool, &arguments, None)
+    run_in(&ready.store, false, limit, &ready.tool, &arguments, None, None)
 }
 
 #[test]
@@ -82,7 +82,7 @@ fn only_what_is_on_declared_and_unchanged_runs() {
     let plugin = ready(&data, "raise SystemExit('it ran')\n", |_| {});
     let refused = |tool: &str, arguments: &[&str]| {
         let arguments: Vec<String> = arguments.iter().map(|&argument| argument.to_owned()).collect();
-        run_in(&plugin.store, true, LONG, tool, &arguments, None).unwrap_err().detail
+        run_in(&plugin.store, true, LONG, tool, &arguments, None, None).unwrap_err().detail
     };
     assert!(refused(&plugin.tool, &["sizes", "other"]).contains("no such report"));
     assert!(refused(&format!("{}/other", plugin.id), &["other"]).contains("no such command"));
@@ -103,7 +103,7 @@ fn a_report_that_goes_online_waits_for_its_switch() {
         m["commands"][0]["reports"][0]["effect"] = json!("reads-online");
     });
     assert!(asked(&plugin, LONG).unwrap_err().detail.contains("Going online"));
-    let ran = run_in(&plugin.store, true, LONG, &plugin.tool, &["sizes".to_owned()], None).unwrap_err();
+    let ran = run_in(&plugin.store, true, LONG, &plugin.tool, &["sizes".to_owned()], None, None).unwrap_err();
     assert!(ran.detail.contains("it ran"), "{}", ran.detail);
     fs::remove_dir_all(&data).unwrap();
 }
@@ -159,7 +159,7 @@ fn the_example_plugin_packs_installs_and_answers() {
         .output()
         .unwrap();
     assert!(packing.status.success(), "{}", String::from_utf8_lossy(&packing.stderr));
-    let file = data.join("org.phobosdthorga.repository-sizes-1.0.0.dthorgaplugin");
+    let file = data.join("org.phobosdthorga.repository-sizes-1.1.0.dthorgaplugin");
     let unsigned = plugin_file::read(&fs::read(&file).unwrap(), &[]).unwrap();
     assert!(unsigned.signature.is_none() && unsigned.signed_by.is_none());
     let files: Vec<(&str, &[u8])> =
@@ -167,12 +167,25 @@ fn the_example_plugin_packs_installs_and_answers() {
     let store = store(&data);
     install(&store, &packed(&serde_json::from_slice(&unsigned.manifest_bytes).unwrap(), &files));
     let id = "org.phobosdthorga.repository-sizes";
-    assert_eq!(store.allow(id, "1.0.0").unwrap().plugins[0].guide[0].name, "task-sizes");
+    let on = store.allow(id, "1.1.0").unwrap().plugins.remove(0);
+    assert_eq!((on.guide[0].name.as_str(), on.pages[0].title.as_str()), ("task-sizes", "Repository sizes"));
+    assert_eq!(on.card.unwrap().questions.len(), 1, "the report its page alone uses is no question");
+    let page = store.page(id, "overview").unwrap();
+    assert!(page.files.contains_key(&page.start) && page.files.contains_key("sizes.js"));
     let heard = Mutex::new(Vec::new());
     let listen = |progress: kit::Progress| heard.lock().unwrap().push(progress);
     let arguments = ["sizes", "--json", "--top", "5"].map(str::to_owned);
-    let answer = run_in(&store, false, LONG, &format!("{id}/sizes"), &arguments, Some(&listen)).unwrap();
+    let answer = run_in(&store, false, LONG, &format!("{id}/sizes"), &arguments, None, Some(&listen)).unwrap();
     assert_eq!(answer["report"]["title"], "How much room each repository takes");
+    // Its page names a repository, and only one it was told of is looked into.
+    let inside = Asked {
+        command: "sizes".into(),
+        report: Some("inside".into()),
+        top: None,
+        input: json!({"repository": "../elsewhere"}),
+    };
+    let refused = run_for_page_in(&store, false, id, "1.1.0", &inside, false, None).unwrap_err();
+    assert!(refused.detail.contains("no repository called"), "{refused:?}");
     fs::remove_dir_all(&data).unwrap();
 }
 
@@ -184,4 +197,39 @@ fn a_file_signed_by_the_owners_signer_is_read_as_signed() {
     let read = |name: &str| fs::read(env::var_os(name).unwrap()).unwrap();
     let key = plugin_file::Key { name: "Trial".into(), public: String::from_utf8(read("PLUGIN_TRIAL_KEY")).unwrap() };
     assert_eq!(plugin_file::read(&read("PLUGIN_TRIAL"), &[key]).unwrap().signed_by.as_deref(), Some("Trial"));
+}
+
+#[test]
+fn a_page_asks_only_its_own_plugins_tools_and_goes_online_only_after_a_press() {
+    let data = scratch();
+    let program = "\
+import json, sys
+from phobos_modkit.report import Report, envelope_text
+print(envelope_text('sizes', Report('Sizes'), data={'told': json.load(sys.stdin)['input'], 'arguments': sys.argv[1:]}))
+";
+    let plugin = ready(&data, program, |m| {
+        m["asks"]["online"] = json!([{"name": "api.example.org", "why": "to read it"}]);
+        m["commands"][0]["reports"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({"name": "latest", "effect": "reads-online", "scope": "machine"}));
+    });
+    let asked = |asked: Value| serde_json::from_value::<Asked>(asked).unwrap();
+    let ask = |version: &str, online: bool, pressed: bool, what: Value| {
+        run_for_page_in(&plugin.store, online, &plugin.id, version, &asked(what), pressed, None)
+    };
+    let answer = ask("1.0.0", false, false, json!({"command": "sizes", "top": 7, "input": {"of": "one"}})).unwrap();
+    assert_eq!(answer["data"], json!({"told": {"of": "one"}, "arguments": ["--json", "--top", "7"]}));
+    let online = json!({"command": "sizes", "report": "latest"});
+    assert!(ask("1.0.0", true, false, online.clone()).unwrap_err().detail.contains("just after a press"));
+    assert!(ask("1.0.0", false, true, online.clone()).unwrap_err().detail.contains("Going online"));
+    assert_eq!(ask("1.0.0", true, true, online).unwrap()["data"]["arguments"], json!(["latest", "--json"]));
+    let why = |answer: Result<Value, Failure>| answer.unwrap_err().detail;
+    assert!(why(ask("0.9.0", false, false, json!({"command": "sizes"}))).contains("another version"));
+    assert!(why(ask("1.0.0", false, false, json!({"command": "textures"}))).contains("no such report"));
+    let long = json!({"command": "sizes", "input": "x".repeat(MAX_INPUT)});
+    assert!(why(ask("1.0.0", false, false, long)).contains("at most"));
+    plugin.store.switch(&plugin.id, false).unwrap();
+    assert!(why(ask("1.0.0", false, false, json!({"command": "sizes"}))).contains("not on"));
+    fs::remove_dir_all(&data).unwrap();
 }

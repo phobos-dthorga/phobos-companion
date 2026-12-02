@@ -66,6 +66,8 @@ pub struct Card {
     pub signed_by: Option<String>,
     pub themes: Vec<String>,
     pub guide: usize,
+    /// Its own pages, by what the page list calls each.
+    pub pages: Vec<String>,
     pub questions: Vec<Question>,
     pub asks: Vec<Ask>,
 }
@@ -77,7 +79,7 @@ pub struct Question {
     pub online: bool,
 }
 
-/// One thing it needs allowed. `kind` is tools, games, repositories, folder, online or program; the last two name which, and why.
+/// One thing it needs allowed. `kind` is tools, pages, games, repositories, folder, online or program; the last two name which, and why.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Ask {
     pub kind: String,
@@ -129,6 +131,27 @@ pub struct Installed {
     pub kept: usize,
     /// Its Guide entries, while it is on.
     pub guide: Vec<GuideFile>,
+    /// Its own pages, while it is on.
+    pub pages: Vec<OwnPage>,
+}
+
+/// One page of a plugin's own, for the page list.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct OwnPage {
+    pub name: String,
+    pub title: String,
+    pub game: Option<String>,
+}
+
+/// A page about to be opened: what its frame may load, every file as the signed list says it is.
+#[derive(Debug, Clone)]
+pub struct PageFiles {
+    pub version: String,
+    pub plugin: String,
+    pub title: String,
+    /// The file it starts with, and all of them, by their path inside `pages/`.
+    pub start: String,
+    pub files: BTreeMap<String, Vec<u8>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -184,6 +207,7 @@ fn card(manifest: &Manifest, signed_by: Option<String>, themes: Vec<String>, all
     let mut asks = Vec::new();
     for (asked, kind) in [
         (!manifest.commands.is_empty(), "tools"),
+        (!manifest.pages.is_empty(), "pages"),
         (manifest.asks.games, "games"),
         (manifest.asks.repositories, "repositories"),
         (manifest.asks.folder, "folder"),
@@ -197,10 +221,11 @@ fn card(manifest: &Manifest, signed_by: Option<String>, themes: Vec<String>, all
     let questions = manifest
         .commands
         .iter()
-        .flat_map(|command| command.reports.iter().map(move |report| (command, report)))
-        .map(|(command, report)| Question {
-            question: report.question.clone().unwrap_or_else(|| command.summary.clone()),
-            online: report.effect == plugin_file::READS_ONLINE,
+        .flat_map(|command| &command.reports)
+        // One without a question is for the plugin's own page, and is not listed on Reports.
+        .filter_map(|report| {
+            let question = report.question.clone()?;
+            Some(Question { question, online: report.effect == plugin_file::READS_ONLINE })
         })
         .collect();
     Card {
@@ -212,6 +237,7 @@ fn card(manifest: &Manifest, signed_by: Option<String>, themes: Vec<String>, all
         signed_by,
         themes,
         guide: manifest.files_in(plugin_file::GUIDE).len(),
+        pages: manifest.pages.iter().map(|page| page.title.clone()).collect(),
         questions,
         asks,
     }
@@ -307,6 +333,11 @@ impl Store {
 
     /// The same, with every file read and compared with the signed list: before anything of it runs.
     pub fn held_whole(&self, id: &str, version: &str) -> Result<Held, String> {
+        self.held_files(id, version).map(|(held, _)| held)
+    }
+
+    /// The same, with what was read: exactly what was compared, whatever the disk says a moment later.
+    fn held_files(&self, id: &str, version: &str) -> Result<(Held, BTreeMap<String, Vec<u8>>), String> {
         let held = self.held(id, version)?;
         let mut found = BTreeMap::new();
         gather(&held.folder, "", &mut found).map_err(|problem| format!("its files can't be read ({problem})"))?;
@@ -315,7 +346,31 @@ impl Store {
         plugin_file::same_files(&held.manifest, &found).map_err(|why| {
             format!("{why}: its files were changed after it was installed, so it does nothing. Install it again")
         })?;
-        Ok(held)
+        Ok((held, found))
+    }
+
+    /// One plugin that is on and allowed all it needs; why not, in words, when it is not.
+    pub fn working_one(&self, id: &str) -> Result<Held, String> {
+        self.working()
+            .into_iter()
+            .find(|(_, held)| held.manifest.id == id)
+            .map(|(_, held)| held)
+            .ok_or_else(|| "its plugin is not installed, not on or waits to be allowed (Settings, Plugins)".into())
+    }
+
+    /// What a page of a plugin that is on is made of, for its frame.
+    pub fn page(&self, id: &str, name: &str) -> Result<PageFiles, String> {
+        let working = self.working_one(id)?;
+        let (held, files) = self.held_files(id, &working.manifest.version)?;
+        let page = held.manifest.pages.iter().find(|page| page.name == name).ok_or("its plugin has no such page")?;
+        let inside = |path: &str| path.strip_prefix(plugin_file::PAGES).map(str::to_owned);
+        Ok(PageFiles {
+            version: held.manifest.version.clone(),
+            plugin: held.manifest.name.clone(),
+            title: page.title.clone(),
+            start: inside(&page.file).unwrap_or_default(),
+            files: files.into_iter().filter_map(|(path, content)| Some((inside(&path)?, content))).collect(),
+        })
     }
 
     /// Every plugin that is on and allowed all it needs, with its list: what may add to the Companion.
@@ -370,6 +425,7 @@ impl Store {
             problem: None,
             kept: count_files(&self.own_folder(id)),
             guide: Vec::new(),
+            pages: Vec::new(),
         };
         let held = match held {
             Ok(held) => held,
@@ -396,6 +452,12 @@ impl Store {
                     name: file.path.trim_start_matches(plugin_file::GUIDE).trim_end_matches(".md").to_owned(),
                     text: text(&file.path),
                 })
+                .collect();
+            standing.pages = held
+                .manifest
+                .pages
+                .iter()
+                .map(|page| OwnPage { name: page.name.clone(), title: page.title.clone(), game: page.game.clone() })
                 .collect();
         }
         standing.card = Some(card(&held.manifest, Some(held.signed_by.clone()), themes, &record.allowed));

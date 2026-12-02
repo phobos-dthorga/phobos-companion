@@ -50,5 +50,6 @@ An address is written `dthorga://page/game?key=value`, with `dialog=code`, `dial
 | Home | `tab` (0.109.0): `needs`, `recent`, `repositories`; `panel=pins` lands on `repositories` |
 | Mod list | `view=edit` opens Edit the list, with `mod` (a mod's key) chosen and scrolled to (0.110.0: Go to anything's mods) |
 | Reports | `command`, `report`; `tab` (`questions`, `lookup`; 0.106.0); on Look up, `name` and `look` (`who`, `show`, `patched`) |
+| A plugin's own page, `plugin` (0.135.0) | `plugin` (the plugin's id) and `show` (the page's name in it). Both are needed; where the page isn't there now, it says so |
 | About | `tab` (0.66.0): `version`, `where`, `online`, `built` |
 | Guide | `entry` (an entry's id, such as `task-go-back`; 0.34.0). Each entry opened is a step |

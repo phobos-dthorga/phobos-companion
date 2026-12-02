@@ -9,12 +9,13 @@ import {
   fromLookUp,
   fromMods,
   fromPages,
+  fromPluginPages,
   fromTabs,
   fromTests,
   rank,
   type Candidate,
 } from "./goto";
-import { addressOf, PAGE_NAMES, place } from "./place";
+import { addressOf, PAGE_NAMES, place, placeOf } from "./place";
 
 const changes = [
   {
@@ -108,6 +109,20 @@ describe("go to anything", () => {
       }),
     );
     expect(fromPages("sample", (p) => p)).toHaveLength(PAGE_NAMES.length);
+  });
+
+  it("lists the pages plugins bring, each by its own name (0.135.0)", () => {
+    const [page] = fromPluginPages(
+      "sample",
+      [{ plugin: "org.a.b", name: "now", title: "Weather", from: "Skies" }],
+      (plugin) => `from ${plugin}`,
+    );
+    expect(page.label).toBe("Weather");
+    expect(page.detail).toBe("from Skies");
+    expect(page.place).toEqual(
+      place("plugin", "sample", { plugin: "org.a.b", show: "now" }),
+    );
+    expect(placeOf(addressOf(page.place))).toEqual(page.place);
   });
 
   it("lists each tab of a page as a place of its own (0.66.0)", () => {

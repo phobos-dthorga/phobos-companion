@@ -190,7 +190,7 @@ fn a_list_this_version_cannot_honour_is_refused_in_words() {
     assert!(changed(|m| m["asks"]["online"] = json!([{"name": "https://x/y", "why": "to look"}])).contains("address"));
     assert!(changed(|m| m["asks"]["programs"] = json!([{"name": "git", "why": ""}])).contains("why"));
     let page: &[(&str, &[u8])] = &[("pages/index.html", b"<script>")];
-    assert!(refused(&packed(&manifest("1.0.0", page), page)).contains("pages of its own"));
+    assert!(refused(&packed(&manifest("1.0.0", page), page)).contains("names no page"));
     let odd: &[(&str, &[u8])] = &[("run.exe", b"MZ")];
     assert!(refused(&packed(&manifest("1.0.0", odd), odd)).contains("no place"));
 }
@@ -216,5 +216,41 @@ fn the_keys_trusted_can_be_read_and_none_is_the_updaters() {
     for key in keys() {
         assert!(unwrapped(&key.public).is_some_and(|text| PublicKey::decode(&text).is_ok()), "{}", key.name);
         assert!(!updater.contains(&key.public), "losing one key must never lose the other");
+    }
+}
+
+/// A plugin whose one page is made of these files, with nothing else in it.
+pub(crate) fn with_pages(files: &[(&str, &[u8])]) -> Value {
+    let mut made = manifest("1.0.0", files);
+    made["commands"] = json!([]);
+    made["asks"] = json!({});
+    made["pages"] = json!([{"name": "overview", "title": "Sizes", "file": "pages/index.html"}]);
+    made
+}
+
+pub(crate) const PAGE: &[(&str, &[u8])] =
+    &[("pages/index.html", b"<p>Words</p>"), ("pages/parts/page.js", b"companion.ready;")];
+
+#[test]
+fn its_own_pages_are_asked_for_and_hold_only_what_a_page_is_made_of() {
+    let read_one = |made: &Value, files: &[(&str, &[u8])]| read(&packed(made, files), &test_keys());
+    let package = read_one(&with_pages(PAGE), PAGE).unwrap();
+    assert!(package.manifest.needs().contains("pages"));
+    let refused = |change: &dyn Fn(&mut Value)| {
+        let mut made = with_pages(PAGE);
+        change(&mut made);
+        read_one(&made, PAGE).map(|_| ()).unwrap_err()
+    };
+    assert!(refused(&|m| m["pages"][0]["file"] = json!("pages/parts/page.js")).contains("no HTML file"));
+    assert!(refused(&|m| m["pages"][0]["file"] = json!("pages/missing.html")).contains("no HTML file"));
+    assert!(refused(&|m| m["pages"][0]["title"] = json!("x".repeat(33))).contains("title"));
+    assert!(refused(&|m| m["pages"][0]["game"] = json!("a game")).contains("no id"));
+    assert!(refused(&|m| m["pages"][0]["name"] = json!("Over view")).contains("a name it may not"));
+    let twice = |m: &mut Value| m["pages"] = json!([m["pages"][0].clone(), m["pages"][0].clone()]);
+    assert!(refused(&twice).contains("used twice"));
+    // The Companion serves its own door to every page; a plugin never stands in for it. Nor may a page bring a program.
+    for name in ["pages/companion.js", "pages/companion.css", "pages/run.exe", "pages/plain"] {
+        let files: &[(&str, &[u8])] = &[("pages/index.html", b"<p>"), (name, b"x")];
+        assert!(read_one(&with_pages(files), files).unwrap_err().contains("no place"), "{name}");
     }
 }

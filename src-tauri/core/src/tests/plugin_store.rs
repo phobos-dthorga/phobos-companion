@@ -14,7 +14,7 @@ pub(crate) fn scratch() -> PathBuf {
 }
 
 pub(crate) fn store(data: &Path) -> Store {
-    Store::new(data, test_keys(), "0.134.0")
+    Store::new(data, test_keys(), "0.135.0")
 }
 
 /// A version of the plugin whose one program is this.
@@ -82,7 +82,7 @@ fn only_the_file_looked_at_installs_and_only_when_signed_with_a_trusted_key() {
     fs::write(trusting.looked().join(&looked.token), version("1.0.0", b"import os\n")).unwrap();
     assert!(trusting.install(&looked.token).unwrap_err().detail.contains("changed since you looked"));
 
-    let keyless = Store::new(&data, Vec::new(), "0.134.0");
+    let keyless = Store::new(&data, Vec::new(), "0.135.0");
     let looked = keyless.look(&bytes, "one").unwrap();
     assert!(looked.refusal.as_deref().unwrap().contains("no key"));
     assert!(keyless.install(&looked.token).is_err());
@@ -103,8 +103,8 @@ fn a_companion_it_does_not_fit_is_said() {
     let store = store(&data);
     let newer = store.look(&with("1.0.0", |m| m["companion"]["from"] = json!("0.140.0")), "one").unwrap();
     assert!(newer.refusal.unwrap().contains("0.140.0 or newer"));
-    let older = store.look(&with("1.0.0", |m| m["companion"] = json!({"from": "0.1.0", "before": "0.134.0"})), "one");
-    assert!(older.unwrap().refusal.unwrap().contains("before 0.134.0"));
+    let older = store.look(&with("1.0.0", |m| m["companion"] = json!({"from": "0.1.0", "before": "0.135.0"})), "one");
+    assert!(older.unwrap().refusal.unwrap().contains("before 0.135.0"));
     fs::remove_dir_all(&data).unwrap();
 }
 
@@ -173,7 +173,7 @@ fn a_key_no_longer_trusted_stops_what_it_signed() {
     let data = scratch();
     install(&store(&data), &version("1.0.0", b"pass\n"));
     store(&data).allow(ID, "1.0.0").unwrap();
-    let keyless = Store::new(&data, Vec::new(), "0.134.0");
+    let keyless = Store::new(&data, Vec::new(), "0.135.0");
     assert!(keyless.working().is_empty());
     assert!(keyless.status().plugins[0].problem.as_deref().unwrap().contains("no longer trusted"));
     fs::remove_dir_all(&data).unwrap();
@@ -235,5 +235,27 @@ fn data_alone_has_nothing_to_allow_and_brings_its_guide_and_themes_while_on() {
     assert_eq!(status.plugins[0].guide[0], GuideFile { name: "task-night".into(), text: entry.into() });
     assert_eq!(store.themes()[0].0, "Sizes");
     assert_eq!(store.themes()[0].1.id, "org.example.high-contrast");
+    fs::remove_dir_all(&data).unwrap();
+}
+
+#[test]
+fn a_page_is_handed_over_only_while_its_plugin_is_on_and_unchanged() {
+    use crate::plugin_file::tests::{PAGE, with_pages};
+    let data = scratch();
+    let store = store(&data);
+    const PAGED: &str = "org.example.sizes";
+    install(&store, &packed(&with_pages(PAGE), PAGE));
+    assert!(store.page(PAGED, "overview").unwrap_err().contains("waits to be allowed"));
+    assert!(store.status().plugins[0].pages.is_empty(), "nothing is listed before it is allowed");
+    let on = store.allow(PAGED, "1.0.0").unwrap();
+    assert_eq!(on.plugins[0].pages[0].title, "Sizes");
+    assert_eq!(on.plugins[0].card.as_ref().unwrap().asks[0].kind, "pages");
+    let page = store.page(PAGED, "overview").unwrap();
+    assert_eq!(page.start, "index.html");
+    assert_eq!(page.files.keys().collect::<Vec<_>>(), ["index.html", "parts/page.js"]);
+    assert!(store.page(PAGED, "other").unwrap_err().contains("no such page"));
+    let held = store.held_whole(PAGED, "1.0.0").unwrap();
+    fs::write(held.folder.join("pages").join("parts").join("page.js"), "parent.harm()").unwrap();
+    assert!(store.page(PAGED, "overview").unwrap_err().contains("not the file its maker packed"));
     fs::remove_dir_all(&data).unwrap();
 }

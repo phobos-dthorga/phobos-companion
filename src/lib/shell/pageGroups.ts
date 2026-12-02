@@ -7,11 +7,11 @@ import type { PageName } from "../navigation/place";
  * shades from Medium up. The theme checks hold words to each chart colour's shade.
  */
 export type PageGroup = {
-  id: "play" | "code" | "tools";
+  id: "play" | "code" | "tools" | "plugins";
   /** The group's name, as a message key (written out, so the catalogue check finds each). */
   words: string;
   /** The theme role the group's pages are coloured with. */
-  hue: "series_1" | "series_7" | "series_3";
+  hue: "series_1" | "series_7" | "series_3" | "series_5";
   pages: PageName[];
 };
 
@@ -63,8 +63,20 @@ export function roleVariable(role: string): string {
   return `var(--colour-${role.replaceAll("_", "-")})`;
 }
 
+/**
+ * The pages plugins bring (0.135.0): a group of its own, last, there only while a plugin that is on has a page, and listed from
+ * `pluginPages`, since only the plugins know their names.
+ */
+export const PLUGIN_GROUP: PageGroup = {
+  id: "plugins",
+  words: "pages-group-plugins",
+  hue: "series_5",
+  pages: ["plugin"],
+};
+
 /** The group a page is listed in; Home's for a page in none. */
 export function groupOf(page: PageName): PageGroup {
+  if (page === "plugin") return PLUGIN_GROUP;
   return PAGE_GROUPS.find((g) => g.pages.includes(page)) ?? PAGE_GROUPS[0];
 }
 

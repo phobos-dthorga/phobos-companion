@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Repository sizes</title>
+    <!-- Both are the Companion's own: the theme's colours and plain looks, and the door to speak through. -->
+    <link rel="stylesheet" href="companion.css" />
+    <link rel="stylesheet" href="sizes.css" />
+    <script src="companion.js"></script>
+    <script src="sizes.js" defer></script>
+  </head>
+  <body>
+    <p id="said" role="status">
+      Not measured yet. Measuring only reads, and takes up to a minute for large
+      repositories.
+    </p>
+    <button type="button" id="measure">Measure my repositories</button>
+    <ol id="repositories" hidden></ol>
+    <section id="inside" hidden aria-labelledby="inside-title">
+      <h2 id="inside-title" tabindex="-1"></h2>
+      <ol id="parts"></ol>
+    </section>
+  </body>
+</html>

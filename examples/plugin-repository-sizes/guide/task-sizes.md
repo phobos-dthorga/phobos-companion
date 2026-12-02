@@ -10,7 +10,9 @@ see: task-plugins
 1. Open **Reports**.
 2. Press **How much room does each of my repositories take?**
 
-Large repositories take a while. The bar says which one it is measuring, and **Stop** ends it.
+Or open the plugin's own page, **Repository sizes**, under **Plugins** in the page list. Press one there to see what takes the room inside it.
+
+Large repositories take a while. It says which one it is measuring. **Stop** on Reports ends it; leaving the plugin's page does too.
 
 **Good to know**
 - It only reads. Nothing is moved or deleted.

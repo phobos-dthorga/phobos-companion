@@ -3,9 +3,13 @@
 //! file to read: it can only install the one the person chose and looked at.
 
 use crate::pick::{self, Filter};
+use crate::plugin_frame::{self, Asking};
 use companion_core::failure::{Failure, FailureCode};
 use companion_core::plugin_file;
 use companion_core::plugin_store::{Looked, Status, Store};
+use companion_core::plugin_tools::{self, Asked};
+use serde::Serialize;
+use serde_json::Value;
 use std::fs;
 use std::path::Path;
 
@@ -43,6 +47,53 @@ pub fn stop(command: &str) -> Result<(), Failure> {
         .ok_or_else(|| Failure::refused(format!("{command} is not a plugin's, so it can't be stopped here")))?;
     companion_core::plugin_tools::stop(id);
     Ok(())
+}
+
+/// A plugin's own page, ready for its frame (0.135.0, slice 3).
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct OpenedPage {
+    /// The name the window asks by, until it closes the page.
+    pub name: String,
+    pub address: String,
+    pub sandbox: &'static str,
+    pub plugin: String,
+    pub version: String,
+    pub title: String,
+}
+
+/// Opens one page of a plugin that is on, after comparing every file of the plugin with its signed list.
+pub fn open_page(data: &Path, id: &str, name: &str) -> Result<OpenedPage, Failure> {
+    let page = store(data).page(id, name).map_err(Failure::refused)?;
+    let served = plugin_frame::serve(id, &page.version, page.files);
+    Ok(OpenedPage {
+        address: plugin_frame::address(&served, &page.start),
+        name: served,
+        sandbox: plugin_frame::SANDBOX,
+        plugin: page.plugin,
+        version: page.version,
+        title: page.title,
+    })
+}
+
+/// Closes a page, which ends what its plugin runs for it.
+pub fn close_page(name: &str) {
+    if let Some(open) = plugin_frame::close(name) {
+        plugin_tools::stop(&open.plugin);
+    }
+}
+
+/// Runs a report of the open page's own plugin for it. Which plugin that is comes from the page the host opened, never from the
+/// window or the page.
+pub fn ask_for_page(
+    name: &str,
+    asked: &Asked,
+    pressed: bool,
+    listener: Option<companion_core::kit::Listener>,
+) -> Result<Value, Failure> {
+    let open = plugin_frame::opened(name).ok_or_else(|| Failure::refused("that page is closed"))?;
+    let _asking = Asking::begin(&open)
+        .ok_or_else(|| Failure::refused("the page already waits for as many answers as it may; let one come first"))?;
+    plugin_tools::run_for_page(&open.plugin, &open.version, asked, pressed, listener)
 }
 
 #[cfg(test)]

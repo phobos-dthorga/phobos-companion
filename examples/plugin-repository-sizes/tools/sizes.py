@@ -1,7 +1,8 @@
 """How much room each repository takes: the example plugin for D'thorga Companion (docs/plugins.md).
 
 The Companion starts this with its own Python and says, on standard input, what the person allowed it to know: here, where the
-repositories are. It answers with one report, made with the tool kit the Companion brings, and says how far it is as it works.
+repositories are, and what the plugin's own page asked for. It answers with one report, made with the tool kit the Companion
+brings, and says how far it is as it works. The page draws from `data`; the Reports page draws the report.
 """
 import argparse
 import json
@@ -27,40 +28,66 @@ def size_of(folder):
     return total
 
 
-def measured(path):
-    """A repository's whole size, and its largest part by name and size."""
+def parts_of(path):
+    """What a folder holds by name and size, the largest first."""
     parts = {}
     for entry in os.scandir(path):
         if entry.is_symlink():
             continue
         name = entry.name if entry.is_dir() else "files at its top"
         parts[name] = parts.get(name, 0) + (size_of(entry.path) if entry.is_dir() else entry.stat().st_size)
-    largest = max(parts.items(), key=lambda part: part[1], default=("nothing", 0))
-    return sum(parts.values()), largest
+    return sorted(parts.items(), key=lambda part: -part[1])
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--json", action="store_true")
-    parser.add_argument("--top", type=int, default=50)
-    asked = parser.parse_args()
-    # Two games may share a repository; it is measured once.
-    repositories = list({told["path"]: told for told in json.load(sys.stdin)["repositories"]}.values())
-    rows, progress = [], Progress()
+def each(repositories, top):
+    """Every repository: its whole size, and its largest part."""
+    rows, data, progress = [], [], Progress()
     for number, repository in enumerate(repositories, start=1):
         progress(f"Measuring {repository['name']}", number, len(repositories))
         try:
-            whole, (part, size) = measured(repository["path"])
+            parts = parts_of(repository["path"])
         except OSError:
             rows.append((0, [repository["name"], "can't be read", "", ""]))
             continue
+        whole = sum(size for _, size in parts)
+        part, size = parts[0] if parts else ("nothing", 0)
         rows.append((whole, [repository["name"], f"{whole / MB:,.1f} MB", part, f"{size / MB:,.1f} MB"]))
+        data.append({"name": repository["name"], "bytes": whole})
     rows.sort(key=lambda row: -row[0])
     report = Report("How much room each repository takes")
     report.lines.append(f"{len(rows)} repositories take {sum(size for size, _ in rows) / MB:,.1f} MB together.")
     report.section("Largest first", Table(["Repository", "Size", "Largest part", "Its size"],
-                                          [row for _, row in rows[:asked.top]], total=len(rows)))
-    print(envelope_text("sizes", report))
+                                          [row for _, row in rows[:top]], total=len(rows)))
+    return report, {"repositories": sorted(data, key=lambda one: -one["bytes"])}
+
+
+def inside(repositories, asked, top):
+    """One repository's parts, for the plugin's own page: it says which by name, and only a repository it was told of is read."""
+    wanted = asked.get("repository") if isinstance(asked, dict) else None
+    repository = next((one for one in repositories if one["name"] == wanted), None)
+    if repository is None:
+        raise SystemExit(f"there is no repository called {wanted!r} on your list")
+    parts = parts_of(repository["path"])
+    report = Report(f"What is in {repository['name']}")
+    report.section("Largest first", Table(["Part", "Size"], [[name, f"{size / MB:,.1f} MB"] for name, size in parts[:top]],
+                                          total=len(parts)))
+    return report, {"name": repository["name"], "parts": [{"name": name, "bytes": size} for name, size in parts[:top]]}
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("report", nargs="?", choices=["inside"])
+    parser.add_argument("--json", action="store_true")
+    parser.add_argument("--top", type=int, default=50)
+    asked = parser.parse_args()
+    told = json.load(sys.stdin)
+    # Two games may share a repository; it is measured once.
+    repositories = list({one["path"]: one for one in told["repositories"]}.values())
+    if asked.report == "inside":
+        report, data = inside(repositories, told.get("input"), asked.top)
+    else:
+        report, data = each(repositories, asked.top)
+    print(envelope_text("sizes", report, data=data))
 
 
 if __name__ == "__main__":

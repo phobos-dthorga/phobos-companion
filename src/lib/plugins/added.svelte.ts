@@ -3,7 +3,7 @@ import { readThemes } from "../theme/desktopClient";
 import { useTheme } from "../theme/runtime";
 import { entriesOf } from "./added";
 import { readInstalled } from "./desktopClient";
-import type { InstalledStatus } from "./types";
+import type { InstalledStatus, OwnPage } from "./types";
 
 /**
  * The plugins a person added (0.134.0, `docs/plugins.md`), from the host, which decides everything about them. The window keeps the
@@ -16,6 +16,24 @@ export const added = $state<{ status: InstalledStatus | null }>({
 const fromPlugins = $derived(
   (added.status?.plugins ?? []).flatMap((plugin) => entriesOf(plugin).entries),
 );
+
+/**
+ * The pages of plugins that are on (0.135.0), for the game shown: those for any game and those for this one. Every list of pages
+ * takes them from here.
+ */
+export function pluginPages(
+  game: string | null,
+): (OwnPage & { plugin: string; from: string })[] {
+  return (added.status?.plugins ?? []).flatMap((plugin) =>
+    plugin.pages
+      .filter((page) => page.game === null || page.game === game)
+      .map((page) => ({
+        ...page,
+        plugin: plugin.id,
+        from: plugin.card?.name ?? plugin.id,
+      })),
+  );
+}
 
 /** Every Guide entry: the Companion's own, then those of added plugins that are on. */
 export function guideEntries(): GuideEntry[] {

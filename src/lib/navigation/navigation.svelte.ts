@@ -34,9 +34,10 @@ export function goPage(page: PageName, focus: Record<string, string> = {}) {
   go({ page, game: here().game, focus, dialog: null });
 }
 
-/** Another game, keeping the page. */
+/** Another game, keeping the page. Which plugin's page it is stays too: the page is told of the game (0.135.0). */
 export function goGame(game: string) {
-  go({ page: here().page, game, focus: {}, dialog: null });
+  const { page, focus } = here();
+  go({ page, game, focus: page === "plugin" ? focus : {}, dialog: null });
 }
 
 /**

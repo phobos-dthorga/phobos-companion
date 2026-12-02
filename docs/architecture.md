@@ -86,7 +86,7 @@ flowchart LR
 | `src-tauri/src/tests/` | One Rust test file per host module, joined with `#[path = "tests/<module>.rs"]` |
 | `src-tauri/core/src/` | `companion-core`'s 13 modules: `kit`, `serve`, `games`, `checks`, `args`, `failure`, `prefs`... |
 | `src-tauri/capabilities/` | The window's Tauri permissions: `core:default` only |
-| `src-tauri/tauri.conf.json` | Identifier `org.phobosdthorga.companion`, the content security policy |
+| `src-tauri/tauri.conf.json` | Identifier `org.phobosdthorga.companion`, the content security policy, and the browser arguments that turn the window engine's own network off (0.135.0; `npm run tauri dev` leaves them out, and keeps its window's data in `development-window`) |
 | `tests/accessibility/` | 34 Playwright specs and `host.ts`, the stand-in host |
 | `config/gate.json` | The gate's steps; `scripts/check-all.py` runs them |
 | `config/decisions.json` | Questions agent sessions left for the owner |
@@ -366,7 +366,8 @@ The mechanism behind each page's rule in `AGENTS.md`. Every change also passes t
   `config/plugins.json` are found. One that is off has its commands taken out of what `kit::read_manifest` gives, so every check
   of a press refuses them and says which plugin to switch on. **Those of plugins a person added are put in** (0.134.0,
   `plugin_store::Store::joined`) while each is on and allowed; `kit::run_with_input` hands their commands to `plugin_tools`, which
-  checks everything again and is the only way one runs.
+  checks everything again and is the only way one runs. **A plugin's own page** (0.135.0) asks by the name its opening was given; the
+  host knows whose it is, and four at once, 64 KB of input and, for a report that goes online, a press just before are its limits.
 - **Report links** (`report_links.rs`): the kit's `issue-links where` names each mod's repository; our new-issue text is kept
   first in `report-drafts/report.md`; listing their issues is `issue-links issues`, keyless, with Their reports on.
 - **Records** (`records_backup.rs`): `records backup` into the folder the setting `recordsBackupPath` names.
@@ -579,6 +580,8 @@ The design and the owner's answers are in [plugins.md](plugins.md).
 | In the host | `kit::read_manifest` hands out the manifest without the commands of plugins that are off, worked out afresh each time, and keeps their names so a refusal says which plugin. `plugins::is_on` is asked by what runs unasked: the records backup's timer |
 | In the window | `state.svelte.ts` keeps which are off, remembered between starts so nothing blinks. `hiddenPages` takes their pages from the page list, the keys and Go to anything; Home asks `pluginOn` around their notes; the shortcuts dialog leaves out their keys |
 | **Added from a file** (0.134.0) | `plugin_file.rs` reads one whole in memory and refuses anything unusual about the archive, its names, its list or its words; `plugin_store.rs` holds each step and what was allowed; `plugin_tools.rs` runs its tools. `plugins_page.rs` in the host opens the dialog, so the window names no file: it installs by the hash of what was looked at |
+| **Its own pages** (0.135.0) | `plugin_store::page` reads a page's files, each checked against the signed list, while its plugin is on and allowed. `plugin_frame.rs` serves them by the scheme `plugin-page` under a name made for that opening, with the locks on every answer. `PluginPage.svelte` shows the frame under the Companion's own heading, and `door.ts` speaks with the page over a message port. What it asks goes to `plugins_page::ask_for_page` and `plugin_tools::run_for_page`, which runs only that plugin's reports. [plugins.md](plugins.md) has the locks one by one |
+| Whether the frame holds | `src-tauri/tests/frame_trial.rs`, with the gate's Rust tests: a hostile page in the real window engine, first with no locks and then with them, and an honest page beside it. About a minute and a half; Windows only |
 | Its card | `AddedPlugins.svelte` and `PluginCard.svelte`, one card before installing and after. Its Guide entries join in `added.ts` (`guideEntries`), with ids of their own and links only to its entries and the Companion's; its themes in `themes::status` |
 | Reached anyway | `PluginOff.svelte`: a page opened by its address, a Settings panel or a game whose own tools are off says which plugin, with a button to it |
 

@@ -5,7 +5,8 @@
   import type { PageName } from "../navigation/place";
   import { keyWords } from "../shortcuts/keys";
   import { keyFor } from "../shortcuts/state.svelte";
-  import { PAGE_GROUPS, roleVariable } from "./pageGroups";
+  import type { OwnPage } from "../plugins/types";
+  import { PAGE_GROUPS, PLUGIN_GROUP, roleVariable } from "./pageGroups";
 
   /**
    * The pages, down the window's left side (0.66.0; the owner's choice of 23 Nov 2026, in place of the bar across the top that
@@ -17,14 +18,21 @@
     kind,
     counts,
     marks = {},
+    own = [],
+    shown = null,
     onchoose,
+    onown,
   }: {
     page: PageName;
     kind: GameKind | undefined;
     counts: Partial<Record<PageName, number>>;
     /** Pages marked without a number (0.67.0), each with the words for why, as a message key. */
     marks?: Partial<Record<PageName, string>>;
+    /** The pages plugins bring (0.135.0), and which of them is open. */
+    own?: (OwnPage & { plugin: string; from: string })[];
+    shown?: { plugin: string; show: string } | null;
     onchoose: (page: PageName) => void;
+    onown?: (plugin: string, show: string) => void;
   } = $props();
 
   /** Each page's name, as a message key. */
@@ -54,6 +62,7 @@
     picks: "page-picks",
     about: "page-about",
     guide: "page-guide",
+    plugin: "page-plugin",
   };
 
   /** Why a page is marked, as a message key (written out, so the catalogue check finds each). */
@@ -106,6 +115,38 @@
       {/each}
     </div>
   {/each}
+  {#if own.length > 0}
+    <div
+      class="group"
+      role="group"
+      aria-labelledby="pages-plugins"
+      style:--group-hue={roleVariable(PLUGIN_GROUP.hue)}
+    >
+      <span class="group-name" id="pages-plugins"
+        ><span class="sq" aria-hidden="true"></span>{t(
+          PLUGIN_GROUP.words,
+        )}</span
+      >
+      {#each own as next (`${next.plugin} ${next.name}`)}
+        <button
+          type="button"
+          class="page"
+          title={t("plugin-page-from", { plugin: next.from })}
+          aria-current={shown?.plugin === next.plugin &&
+          shown.show === next.name
+            ? "page"
+            : undefined}
+          onclick={() => onown?.(next.plugin, next.name)}
+        >
+          <span class="here" aria-hidden="true">◆</span><span
+            class="dot"
+            aria-hidden="true"
+          ></span>
+          <span class="words">{next.title}</span>
+        </button>
+      {/each}
+    </div>
+  {/if}
 </nav>
 
 <style>

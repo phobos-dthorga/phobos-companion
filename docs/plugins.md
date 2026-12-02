@@ -1,10 +1,11 @@
 # Plugins: a plain Companion for everyone, and the owner's own on top (design, 3 Dec 2026)
 
-**Status (3 Dec 2026):** **slices 1 and 2 are built, not tested on screen.** Slice 1 (0.133.0): the four groups of features that
+**Status (3 Dec 2026):** **slices 1, 2 and 3 are built, not tested on screen.** Slice 1 (0.133.0): the four groups of features that
 come with the program can each be switched on or off. Slice 2 (0.134.0; the owner: "Go ahead with slice 2, the installable
 plugins"): a plugin installs from a signed file. **Nothing installs until the owner has made the plugin key** ([the steps](#the-owners-one-time-setup)).
-Plugins' own pages, opening to everyone and the RimWorld package (slices 3 to 5) are designed, not built, and wait for the owner's
-word.
+Slice 3 (0.135.0; the owner: "Go ahead with slice 3, the plugins' own pages"): a plugin may bring pages of its own, each held in a
+locked frame, after a trial that tried to break out. Opening to everyone and the RimWorld package (slices 4 and 5) are designed, not
+built, and wait for the owner's word.
 
 **The owner's request** (3 Dec 2026): "Are you able to look back in my older, non-recently updated, GitHub repos where I've been
 programming with Rust, Svelte, TypeScript, etc. ... and was bearing through some kind of plugin system? Because I think it's time
@@ -23,6 +24,11 @@ differentiated to a more, genericized, husk that is kept for mainstream, public,
   tools a model is handed (`mcp call`), which the kit checks by itself.
 - **A running plugin will not be locked in.** A separate process contains a crash, not a bad intention: it can touch whatever the
   person's Windows account can. WyrmGrid's documents say the same of its own. No text here or in the program may call it a sandbox.
+- **A plugin's page is different: the window engine does hold it in**, and that is tried each time the gate runs
+  (`src-tauri/tests/frame_trial.rs`). The page's *programs* are still not locked in.
+- **Never loosen the frame's locks, the window's policy or its browser arguments without that trial passing.** On Windows, Tauri puts
+  its command door, with the key to it, into every frame. The locks are all that stands between a page and the Companion's commands.
+- **The Companion's window cannot reach the internet at all**, since 0.135.0. Anything online goes through the host, as it always did.
 - **Signed means "from whom, and unchanged"**, never "safe".
 - **A version's content never changes under one number.** A changed plugin needs a new version, even after the old one was removed.
 
@@ -60,7 +66,7 @@ simpler one: a tool runs as a process, prints one JSON envelope, and its manifes
 | Who makes plugins at first? | **Only us, then everyone** (the lean). Everyone from the start. Only ever us | **Only us, then everyone** |
 
 **This changes a rule.** `AGENTS.md` said what others bring is data, never scripts. From slice 2 a plugin may bring tools, and from
-slice 3 its own pages, under the conditions below. Themes, Guide entries and everything else a person brings in stay data.
+slice 3 its own pages, as built below. Themes, Guide entries and everything else a person brings in stay data.
 
 ## The four questions, and the risk (`rules/designs.md`)
 
@@ -109,7 +115,7 @@ A ZIP named `.dthorgaplugin`. The example, `examples/plugin-repository-sizes/`, 
 | `guide/*.md` | Guide entries (`task` or `term`), read by the Guide's own reader |
 | `tools/` | Python programs, with any files of their own |
 | `README.md`, `LICENSE`, `CHANGELOG.md` | For people to read |
-| `pages/` | **Refused** until slice 3 |
+| `pages/` | Pages of its own (0.135.0): HTML, scripts, styles, pictures, fonts, sounds. [A page of its own](#a-page-of-its-own) |
 
 `plugin.json`, as its author writes it (the packing script adds `files`):
 
@@ -122,7 +128,8 @@ A ZIP named `.dthorgaplugin`. The example, `examples/plugin-repository-sizes/`, 
 | `companion` | `from`, the oldest Companion it fits; `before`, if it is known not to fit one |
 | `asks` | `games`, `repositories` and `folder` (true or left out); `online` and `programs`, lists of `name` and `why` |
 | `commands` | Each `name`, `summary`, `program` (a file in `tools/`), `game` (an id, or left out for this PC as a whole) and `reports` |
-| A report | `effect` (`reads`, or `reads-online` when it asks to go online), `question`, and as needed `name`, `surface`, `waits`, `top`; `scope: "machine"` when the command is for no game |
+| A report | `effect` (`reads`, or `reads-online` when it asks to go online), `question`, and as needed `name`, `surface`, `waits`, `top`; `scope: "machine"` when the command is for no game. One with no `question` is not listed on Reports: it is for the plugin's own page |
+| `pages` | Up to eight: each `name` (small letters, digits and dashes), `title` (up to 32 characters, for the page list), `file` (an `.html` file in `pages/`) and, for one game only, `game` |
 
 ### How its tools join in
 
@@ -133,7 +140,8 @@ A ZIP named `.dthorgaplugin`. The example, `examples/plugin-repository-sizes/`, 
   and 32 MB of answer at most, its whole process tree ended by **Stop**, by switching it off and when the program closes.
 - **Every file is compared with the signed list just before it runs**, so one changed after the install does nothing.
 - **It is told, on standard input, only what was allowed**, as JSON: `companion`, `plugin`, `folder` (its own), `repositories`
-  (`name`, `path`, `game`) and `games` (`id`, `name`, `steamAppId`, `places`). What was not asked for is empty.
+  (`name`, `path`, `game`) and `games` (`id`, `name`, `steamAppId`, `places`). What was not asked for is empty. `input` is what the plugin's own page sent with its
+  request (0.135.0), or null.
 - **It answers with the kit's envelope** on standard output, and may import the kit to make it (`phobos_modkit.report`,
   `phobos_modkit.progress`). The kit's inside is not frozen: that is part of what `companion` is for until slice 4.
 
@@ -142,6 +150,7 @@ A ZIP named `.dthorgaplugin`. The example, `examples/plugin-repository-sizes/`, 
 | Asks | When allowed | When not asked |
 | --- | --- | --- |
 | Its own programs (any plugin with commands) | Its commands join the manifest | Nothing runs |
+| Its own pages (any plugin with `pages`) | They are listed under **Plugins** in the page list | Never shown |
 | `games`, `repositories` | It is told where they are | It is told of none |
 | `folder` | It is given `plugins/kept/<id>/` | It is given none |
 | `online` | Its `reads-online` reports run, while **Plugins** is on in Going online | It can have no such report |
@@ -220,20 +229,93 @@ Agents never do these: the key is a credential.
    the key's password.
 4. A change is a new `version`.
 
-## Slice 3: plugins' own pages (designed; a trial comes first)
+## Slice 3: plugins' own pages (built, 0.135.0)
 
-**A plugin's page never shares the Companion's own window code.** Agent's proposal: each runs in a frame of its own inside the
-page, with scripts allowed and nothing else: no reach into the Companion around it, no files, no network and none of the
-Companion's commands. It is handed the theme's colours, the language and the game shown, and it may ask for one thing, **its own
-plugin's tools**, through a small message door the host checks like any other press.
+A plugin's page never shares the Companion's own window code. Each runs in a frame of its own, with scripts allowed and nothing
+else. The heading and the buttons over the frame are the Companion's, so it is always said whose page it is.
 
-That is safer than the question card said, which warned that such a page could press the Companion's own buttons: in a frame of
-its own it should not be able to. **This is unproven.** The first work of slice 3 is a trial that tries to break out: calling a
-Companion command from the frame, reading the page around it, reaching the network. If the desktop framework (Tauri) cannot keep
-the frame out, own pages wait, and the owner is told.
+### The trial, and what it found
 
-Every page must also be usable by keyboard and readable in High contrast. The Companion can check some of that and say what failed;
-it cannot promise it for someone else's page.
+The design said to try to break out first, and to let own pages wait if the frame could not hold. **It holds, with every lock below
+in place.** `src-tauri/tests/frame_trial.rs` opens the real window engine (WebView2) on a hidden window, serves a hostile page through
+the very code that serves plugins' pages, and lets it attack. It runs twice: once **with no locks**, as a control, to prove the
+attacks work and would be noticed, and once with the Companion's own.
+
+| Run | What got out |
+| --- | --- |
+| **Control, no locks** | More than forty things: the Companion's commands by three ways, its page and storage, and going online by every way tried |
+| **The Companion's locks** | **Nothing**, of about sixty tries. An honest page beside them still loaded, took the theme's colours and was answered |
+
+Three things it showed that reading would not have:
+
+- **On Windows, Tauri's command door is put into every frame**, and so is the secret key that opens it, whatever the setting for "main
+  frame only" says. A plain frame would have been no protection at all.
+- **A page's policy does not stop two ways of going online**: telling the browser to connect ahead of time (`preconnect`), and WebRTC's
+  address lookups. Both were open with every other lock on. They are closed by turning off the engine's own network for the whole
+  window, which never needed it.
+- **A page that never stops working does not freeze the Companion.** The window went on answering, 63 ms late at worst.
+
+**What it cannot say:** whether an engine fault nobody knows of would let a page out. WebView2 is updated by Windows, and the trial
+runs against whichever version is there. One attack, starting another program through a link, was held when tried by hand with a
+harmless link of our own; the trial tries it too, but its control run cannot show it succeeding.
+
+### The locks
+
+| Lock | Where | What it holds |
+| --- | --- | --- |
+| `sandbox="allow-scripts"` | The frame, and again in each file's headers | No origin of its own, so Tauri refuses its commands; no storage, forms, pop-ups, downloads, or moving the window to another page |
+| The page's own policy | `plugin_frame::policy`, sent with every file | It loads its own files and the Companion's two, and nothing else. No frames or workers inside it |
+| The window's policy | `tauri.conf.json`, `frame-src` | The Companion's window shows frames from that one address only |
+| A permissions list | `plugin_frame.rs` | No camera, microphone, clipboard, screen, USB and the rest |
+| No network in the engine | `tauri.conf.json`, `additionalBrowserArgs` | No name is looked up and no WebRTC goes out, for the whole window |
+| An unguessable address | `plugin_frame::serve` | Made when a page is opened, gone when it is closed; one page at a time |
+| The door | `src/lib/plugins/door.ts`, `plugins_page::ask_for_page` | The host knows by itself whose page is open, and runs only that plugin's reports |
+
+### A page of its own
+
+Put an HTML file in `pages/`, name it under `pages` in `plugin.json`, and load the Companion's two files. They are served beside every
+page's own, and a plugin never packs them:
+
+```html
+<link rel="stylesheet" href="companion.css" />
+<script src="companion.js"></script>
+<script src="mine.js" defer></script>
+```
+
+| In the page | What it is |
+| --- | --- |
+| `await companion.ready` | What the Companion tells: `language`, `dark`, `colourAmount`, `colours`, `game` (`id` and `name`, or null) and `page` |
+| `companion.now` | The same, as it stands now |
+| `companion.onchange(hear)` | Calls `hear` when the game shown or the theme changes |
+| `companion.ask(command, { report, top, input, onprogress })` | Runs one of the plugin's own reports, and gives `{ report, data }`. `input` is any JSON up to 64 KB, given to the tool on standard input as `input` |
+| `--colour-text` and the rest | The theme's colours, set on the page before `ready` |
+
+**Gotchas for whoever writes one:**
+
+- **No scripts written in the HTML.** They must be in files. Styles may be written in it.
+- **Nothing is kept between visits.** There is no storage: keep things through a tool, in the folder the plugin asked for.
+- **Nothing from the internet**, not even a font. A tool with a `reads-online` report fetches, and only within a moment of a press
+  in the page.
+- **Four requests at once** at most, each held to the same five minutes as any other.
+- **What a tool is told by its page is not to be trusted** more than anything typed: the example looks a repository up by name among
+  those it was given, and never takes a path.
+- **Put what you show in as text, never as HTML.** A mod or a repository may be called anything.
+- **Escape gives the keyboard back** to the Companion, unless the page uses it and says so with `preventDefault()`.
+- **It must work by keyboard and be readable in High contrast.** `companion.css` starts it off; the Companion does not check.
+
+`examples/plugin-repository-sizes/pages/` is a whole working page.
+
+### Agent's choices, for the owner to revise
+
+| Choice | Why |
+| --- | --- |
+| **A page's reports only read**, as slice 2's do | A page that could write would press for the person. A write still needs the Companion's own card |
+| **A page can press none of the Companion's keys or buttons**, nor open its pages | Otherwise a page could do what only the person should |
+| **No number key for a plugin's page**; Go to anything finds it | The keys are the Companion's, and a plugin may come and go |
+| **Pages are one more thing to allow**, with a line of its own on the card | The owner's "huge warnings" belong to unsigned plugins, which nothing installs until slice 4 |
+| **Automatic checks of others' pages for accessibility are not built** | What can be checked is small, and only signed plugins install today |
+
+**What a next game needs:** nothing. A page for one game names that game's id; one for any game names none, and is told which is shown.
 
 ## Slice 4: open to everyone (designed)
 

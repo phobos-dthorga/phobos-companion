@@ -16,6 +16,7 @@ function card(allowed: boolean) {
     signed_by: "House D'thorga",
     themes: ["Storm"],
     guide: 1,
+    pages: [],
     // Two questions worded the same must never freeze the page.
     questions: [
       { question: "Is it raining?", online: true },
@@ -66,6 +67,7 @@ function installed(on: boolean) {
                 },
               ]
             : [],
+          pages: [],
         },
       ],
     },

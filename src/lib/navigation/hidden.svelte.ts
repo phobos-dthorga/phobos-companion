@@ -10,5 +10,6 @@ export const CHAT_PAGES: readonly PageName[] = ["chat"];
  * (0.133.0; 0.37.0 for agent sessions), and the Chat page until it is switched on. One place, so every list hides the same pages.
  */
 export function hiddenPages(): readonly PageName[] {
-  return [...pagesOff(), ...(chat.shown ? [] : CHAT_PAGES)];
+  // A plugin's own page is listed by its own name, never by the page that holds it (0.135.0, `pluginPages`).
+  return [...pagesOff(), ...(chat.shown ? [] : CHAT_PAGES), "plugin"];
 }

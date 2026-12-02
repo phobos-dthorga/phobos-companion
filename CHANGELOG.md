@@ -4,6 +4,32 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.135.0] - 2026-12-03
+
+### Added
+
+- **A plugin can bring pages of its own** (you, 3 Dec 2026: "Go ahead with slice 3, the plugins' own pages"). They are listed under
+  **Plugins**, at the bottom of the page list, and found by **Go to anything**. **Not tested on screen, and they still wait for your
+  plugin key.**
+  - **The plugin draws only inside a frame.** The heading and buttons above it are the Companion's, and say whose page it is.
+  - **A page can ask for its own plugin's reports, and nothing else.** It can't reach your files, the internet, the clipboard or the
+    Companion's own buttons.
+  - **It is given your theme's colours**, and told which game is shown.
+  - **Escape brings the keyboard back out.** Leaving the page ends what it was running.
+  - **Allowing a plugin now names its pages** on the list of what it asks for.
+- **A trial that tries to break out of that frame, each time the checks run.** It attacks from inside the real window engine, about sixty
+  ways. With no locks, more than forty things got out, the Companion's own commands among them; with the locks, none did.
+- **The example plugin has a page** (1.1.0): your repositories by size, and what takes the room in each.
+
+### Changed
+
+- **The Companion's window can't reach the internet at all now.** It never needed to: everything online is done by the program behind
+  it. Two ways out that a page could have used are closed by this.
+
+### Fixed
+
+- **A plugin's report that said too much** could give the wrong reason for stopping.
+
 ## [0.134.0] - 2026-12-03
 
 ### Added

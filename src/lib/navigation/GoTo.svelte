@@ -28,6 +28,7 @@
     fromMods,
     fromGuide,
     fromPages,
+    fromPluginPages,
     fromReports,
     fromTabs,
     fromWatches,
@@ -43,7 +44,7 @@
   import type { Place } from "./place";
   import { hiddenPages } from "./hidden.svelte";
   import { GUIDE_KIND_WORDS } from "../guide/entries";
-  import { guideEntries } from "../plugins/added.svelte";
+  import { guideEntries, pluginPages } from "../plugins/added.svelte";
   import { pageServes } from "../home/kinds";
 
   /**
@@ -119,6 +120,11 @@
       t("goto-look-up", { name }),
     ),
     ...fromPages(game?.id ?? null, (page) => t(`page-${page}`), hiddenPages()),
+    ...fromPluginPages(
+      game?.id ?? null,
+      pluginPages(game?.id ?? null),
+      (plugin) => t("plugin-page-from", { plugin }),
+    ),
     ...fromTabs(
       game?.id ?? null,
       (page) => t(`page-${page}`),

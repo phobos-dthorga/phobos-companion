@@ -21,8 +21,15 @@ pub const SIGNATURE: &str = "signature";
 pub const THEMES: &str = "themes/";
 pub const GUIDE: &str = "guide/";
 pub const TOOLS: &str = "tools/";
-/// A plugin's own pages come with slice 3, after a trial that tries to break out of one.
-const PAGES: &str = "pages/";
+/// A plugin's own pages (0.135.0, slice 3), each drawn in a frame of its own (`plugin_frame` in the host).
+pub const PAGES: &str = "pages/";
+/// What a page may be made of.
+const PAGE_KINDS: [&str; 18] = [
+    "html", "js", "mjs", "css", "json", "txt", "svg", "png", "jpg", "jpeg", "webp", "gif", "woff2", "ogg", "mp3",
+    "wav", "md", "csv",
+];
+/// The names the Companion serves to every page itself, so no plugin may bring its own.
+pub const DOOR_FILES: [&str; 2] = ["companion.js", "companion.css"];
 /// What may stand beside `plugin.json`, for people to read.
 const READ_BY_PEOPLE: [&str; 3] = ["README.md", "LICENSE", "CHANGELOG.md"];
 
@@ -42,6 +49,8 @@ const MAX_LINE: usize = 200;
 const MAX_COMMANDS: usize = 32;
 const MAX_REPORTS: usize = 32;
 const MAX_ASKED: usize = 16;
+const MAX_PAGES: usize = 8;
+const MAX_TITLE: usize = 32;
 
 /// What a report of a plugin may be. A plugin's tools only read: anything that writes or starts a game waits for a design of its own.
 pub const READS: &str = "reads";
@@ -65,6 +74,8 @@ pub struct Manifest {
     pub asks: Asks,
     #[serde(default)]
     pub commands: Vec<Command>,
+    #[serde(default)]
+    pub pages: Vec<Page>,
     pub files: Vec<File>,
 }
 
@@ -139,6 +150,20 @@ pub struct Report {
     pub top: bool,
 }
 
+/// One page of its own in the page list.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Page {
+    pub name: String,
+    /// What the page list calls it.
+    pub title: String,
+    /// The HTML file it starts with, in `pages/`.
+    pub file: String,
+    /// The game it is for, by its id on the games list; none for any.
+    #[serde(default)]
+    pub game: Option<String>,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct File {
@@ -153,6 +178,7 @@ impl Manifest {
         let mut needs = BTreeSet::new();
         for (asked, key) in [
             (!self.commands.is_empty(), "tools"),
+            (!self.pages.is_empty(), "pages"),
             (self.asks.games, "games"),
             (self.asks.repositories, "repositories"),
             (self.asks.folder, "folder"),
@@ -447,6 +473,7 @@ fn check(manifest: &Manifest) -> Result<(), String> {
     }
     check_files(&manifest.files)?;
     check_asks(&manifest.asks)?;
+    check_pages(manifest)?;
     check_commands(manifest)
 }
 
@@ -465,10 +492,10 @@ fn check_files(files: &[File]) -> Result<(), String> {
         let placed = READ_BY_PEOPLE.contains(&path)
             || (path.starts_with(THEMES) && depth == 1 && path.ends_with(".json"))
             || (path.starts_with(GUIDE) && depth == 1 && path.ends_with(".md"))
-            || path.starts_with(TOOLS);
-        if path.starts_with(PAGES) {
-            return Err("it has pages of its own, which this version can't show yet".into());
-        }
+            || path.starts_with(TOOLS)
+            || path.strip_prefix(PAGES).is_some_and(|own| {
+                own.rsplit_once('.').is_some_and(|(_, kind)| PAGE_KINDS.contains(&kind)) && !DOOR_FILES.contains(&own)
+            });
         if !placed {
             return Err(format!("it lists {path}, which has no place in a plugin"));
         }
@@ -503,6 +530,35 @@ fn check_asks(asks: &Asks) -> Result<(), String> {
             if !line(&each.why, MAX_LINE) {
                 return Err(format!("it doesn't say why it asks for {}", each.name));
             }
+        }
+    }
+    Ok(())
+}
+
+fn check_pages(manifest: &Manifest) -> Result<(), String> {
+    if manifest.pages.len() > MAX_PAGES {
+        return Err(format!("it has more than {MAX_PAGES} pages"));
+    }
+    if manifest.pages.is_empty() && !manifest.files_in(PAGES).is_empty() {
+        return Err("it holds files for pages, and names no page".into());
+    }
+    let mut names = BTreeSet::new();
+    for page in &manifest.pages {
+        let name = &page.name;
+        if !word(name) || !names.insert(name) {
+            return Err(format!("its page {:?} has a name it may not, or one used twice", checks::one_line(name)));
+        }
+        if !line(&page.title, MAX_TITLE) {
+            return Err(format!("its page {name} needs a title of one plain line, up to {MAX_TITLE} characters"));
+        }
+        let own = page.file.starts_with(PAGES)
+            && page.file.ends_with(".html")
+            && manifest.files.iter().any(|f| f.path == page.file);
+        if !own {
+            return Err(format!("its page {name} names no HTML file of its own in {PAGES}"));
+        }
+        if page.game.as_deref().is_some_and(|game| !crate::games::valid_id(game)) {
+            return Err(format!("its page {name} is for a game with no id there can be"));
         }
     }
     Ok(())

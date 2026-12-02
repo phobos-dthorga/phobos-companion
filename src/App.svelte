@@ -65,6 +65,8 @@
   import { agents } from "./lib/agents/state.svelte";
   import { hiddenPages } from "./lib/navigation/hidden.svelte";
   import PluginOff from "./lib/plugins/PluginOff.svelte";
+  import PluginPage from "./lib/plugins/PluginPage.svelte";
+  import { pluginPages } from "./lib/plugins/added.svelte";
   import { offForGame, offForPage } from "./lib/plugins/state.svelte";
   import ChatPage from "./lib/chat/ChatPage.svelte";
   import AboutPage from "./lib/about/AboutPage.svelte";
@@ -223,6 +225,7 @@
     "guide",
     "decisions",
     "picks",
+    "plugin",
   ];
 
   /** Moves to the game before or after the one shown, in the list's order. */
@@ -381,7 +384,12 @@
         kind={selected?.kind}
         {counts}
         {marks}
+        own={pluginPages(selected?.id ?? null)}
+        shown={page === "plugin"
+          ? { plugin: place.focus.plugin, show: place.focus.show }
+          : null}
         onchoose={(next) => goPage(next)}
+        onown={(plugin, show) => goPage("plugin", { plugin, show })}
       />
       {#if games.length === 0 && home.state !== "reading"}
         <p class="muted small">{t("games-empty")}</p>
@@ -414,6 +422,14 @@
         <AboutPage {games} {kit} />
       {:else if page === "guide"}
         <GuidePage game={selected} />
+      {:else if page === "plugin"}
+        {#key `${place.focus.plugin} ${place.focus.show}`}
+          <PluginPage
+            plugin={place.focus.plugin ?? ""}
+            show={place.focus.show ?? ""}
+            game={selected}
+          />
+        {/key}
       {:else if page === "decisions" && home.state !== "reading"}
         <DecisionsPage />
       {:else if page === "picks" && home.state !== "reading"}
@@ -559,7 +575,9 @@
                                               ? t("source-body-safecopies")
                                               : page === "explorer"
                                                 ? t("source-body-explorer")
-                                                : t("source-body")}
+                                                : page === "plugin"
+                                                  ? t("source-body-plugin")
+                                                  : t("source-body")}
       </p>
 
       <h2>{t("legend-title")}</h2>

@@ -29,7 +29,9 @@ pub const BETWEEN: char = '/';
 pub const ONLINE: &str = "plugins";
 const CONTEXT_FORMAT: u64 = 1;
 const MAX_ANSWER: u64 = 32 * 1024 * 1024;
+const TOO_MUCH: &str = "it answered with more than any report holds, so it was ended";
 const MAX_SAID: usize = 16 * 1024;
+const MAX_INPUT: usize = 64 * 1024;
 const TIME_LIMIT: Duration = Duration::from_secs(5 * 60);
 const LOOK_EVERY: Duration = Duration::from_millis(40);
 
@@ -106,9 +108,73 @@ pub fn stop_all() {
 
 /// Runs a plugin's command for the person's own store.
 pub fn run(tool: &str, arguments: &[String], listener: Option<Listener>) -> Result<Value, Failure> {
+    let (store, online) = here()?;
+    run_in(&store, online, TIME_LIMIT, tool, arguments, None, listener)
+}
+
+/// The person's own store, and whether plugins may go online now.
+fn here() -> Result<(Store, bool), Failure> {
     let store = Store::here().ok_or_else(|| Failure::refused("no plugins are read here"))?;
     let online = crate::installed().is_some_and(|installed| crate::online::is_on(&installed.data, ONLINE));
-    run_in(&store, online, TIME_LIMIT, tool, arguments, listener)
+    Ok((store, online))
+}
+
+/// What a plugin's own page asks of its tools (0.135.0, `docs/plugins.md`, slice 3).
+#[derive(Debug, Clone, serde::Deserialize)]
+pub struct Asked {
+    pub command: String,
+    #[serde(default)]
+    pub report: Option<String>,
+    #[serde(default)]
+    pub top: Option<u32>,
+    /// What the page says to its own tool, handed over as it is.
+    #[serde(default)]
+    pub input: Value,
+}
+
+/// Runs a report for the plugin's own page: of its own plugin only, at the version the page is of. `pressed` is whether the person
+/// had just pressed something in the window: a report that goes online runs for nothing less.
+pub fn run_for_page(
+    id: &str,
+    version: &str,
+    asked: &Asked,
+    pressed: bool,
+    listener: Option<Listener>,
+) -> Result<Value, Failure> {
+    let (store, online) = here()?;
+    run_for_page_in(&store, online, id, version, asked, pressed, listener)
+}
+
+pub fn run_for_page_in(
+    store: &Store,
+    online: bool,
+    id: &str,
+    version: &str,
+    asked: &Asked,
+    pressed: bool,
+    listener: Option<Listener>,
+) -> Result<Value, Failure> {
+    let held = store.working_one(id).map_err(Failure::refused)?;
+    if held.manifest.version != version {
+        return Err(Failure::refused("another version of the plugin is in use now; open the page again"));
+    }
+    if asked.input.to_string().len() > MAX_INPUT {
+        return Err(Failure::refused(format!("a page may say at most {} KB to its tool", MAX_INPUT / 1024)));
+    }
+    let command = held.manifest.commands.iter().find(|command| command.name == asked.command);
+    let report = command.and_then(|command| command.reports.iter().find(|report| report.name == asked.report));
+    let report = report.ok_or_else(|| Failure::refused("the page's plugin has no such report"))?;
+    if report.effect == READS_ONLINE && !pressed {
+        return Err(Failure::refused("that report goes online, so it runs only just after a press"));
+    }
+    let mut arguments = vec![asked.command.clone()];
+    arguments.extend(asked.report.clone());
+    arguments.push("--json".into());
+    if let Some(top) = asked.top.filter(|_| report.top) {
+        arguments.extend(["--top".into(), top.clamp(1, 10_000).to_string()]);
+    }
+    let tool = format!("{id}{BETWEEN}{}", asked.command);
+    run_in(store, online, TIME_LIMIT, &tool, &arguments, Some(&asked.input), listener)
 }
 
 /// Runs a plugin's command: only one that is on, allowed and unchanged, only a report it declares that reads, and one that goes
@@ -119,15 +185,12 @@ pub fn run_in(
     limit: Duration,
     tool: &str,
     arguments: &[String],
+    input: Option<&Value>,
     listener: Option<Listener>,
 ) -> Result<Value, Failure> {
     let refused = |why: &str| Failure::refused(format!("{tool}: {why}"));
     let (id, name) = named(tool).ok_or_else(|| refused("not a plugin's command"))?;
-    let (_, held) = store
-        .working()
-        .into_iter()
-        .find(|(_, held)| held.manifest.id == id)
-        .ok_or_else(|| refused("its plugin is not installed, not on or waits to be allowed (Settings, Plugins)"))?;
+    let held = store.working_one(id).map_err(|why| refused(&why))?;
     let held = store.held_whole(id, &held.manifest.version).map_err(|why| refused(&why))?;
     let command = held
         .manifest
@@ -142,7 +205,7 @@ pub fn run_in(
         READS_ONLINE => return Err(refused("it goes online, and Plugins is off in Settings, Going online")),
         _ => return Err(refused("a plugin's tools may only read")),
     }
-    let context = serde_json::to_vec(&context(store, &held))
+    let context = serde_json::to_vec(&context(store, &held, input))
         .map_err(|problem| Failure::new(FailureCode::ToolFailed, problem.to_string()))?;
     let started = start(&held, &command.program, arguments)?;
     let run = Run::begin(id);
@@ -155,8 +218,9 @@ fn asked_for<'a>(reports: &'a [Report], arguments: &[String]) -> Option<&'a Repo
     reports.iter().find(|report| report.name.as_ref() == word)
 }
 
-/// What a tool is told, on its standard input: who runs it, its own folder, the repositories and the games, each only when allowed.
-fn context(store: &Store, held: &Held) -> Value {
+/// What a tool is told, on its standard input: who runs it, its own folder, the repositories and the games, each only when allowed,
+/// and what its own page said to it (`input`, null from anywhere else).
+fn context(store: &Store, held: &Held, input: Option<&Value>) -> Value {
     let asks = &held.manifest.asks;
     let games = if asks.games || asks.repositories {
         crate::games::load().ok().flatten().unwrap_or_default()
@@ -186,7 +250,7 @@ fn context(store: &Store, held: &Held) -> Value {
     json!({
         "format": CONTEXT_FORMAT, "companion": store.companion(),
         "plugin": {"id": held.manifest.id, "version": held.manifest.version},
-        "folder": folder, "repositories": repositories, "games": places,
+        "folder": folder, "repositories": repositories, "games": places, "input": input,
     })
 }
 
@@ -252,7 +316,7 @@ fn follow(
             ended_for = if run.end.load(Ordering::SeqCst) {
                 Some("it was stopped".to_owned())
             } else if too_much.load(Ordering::SeqCst) {
-                Some("it answered with more than any report holds, so it was ended".to_owned())
+                Some(TOO_MUCH.to_owned())
             } else if Instant::now() >= until {
                 Some(format!("it took longer than {} seconds, so it was ended", limit.as_secs()))
             } else {
@@ -266,6 +330,8 @@ fn follow(
         };
         (status, answer.join(), said.join().unwrap_or_default())
     });
+    // One that said too much may end by itself, its answer no longer read, before this side looks again.
+    let ended_for = ended_for.or_else(|| too_much.load(Ordering::SeqCst).then(|| TOO_MUCH.to_owned()));
     if let Some(why) = ended_for {
         return Err(failed(why));
     }

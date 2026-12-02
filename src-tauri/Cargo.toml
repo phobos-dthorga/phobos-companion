@@ -1,6 +1,6 @@
 [package]
 name = "phobos-companion"
-version = "0.134.0"
+version = "0.135.0"
 description = "D'thorga Companion: one desktop program for every game you mod"
 authors = ["Phobos A. D'thorga"]
 edition = "2024"
@@ -17,6 +17,7 @@ tauri-build = { version = "~2.7.4", features = [] }
 
 [dependencies]
 companion-core = { path = "core" }
+getrandom = "0.3"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.145"
 # Tauri's command line refuses a crate and window package on different minor versions, so both stay on 2.12.
@@ -24,6 +25,11 @@ tauri = { version = "~2.12.5", features = [] }
 tauri-plugin-dialog = "~2.8.4"
 tauri-plugin-global-shortcut = "=2.4.1"
 tauri-plugin-updater = "2.14.1"
+
+# The break-out trial hears the window's engine itself; the versions are the ones Tauri uses.
+[target.'cfg(windows)'.dev-dependencies]
+webview2-com = "0.39"
+windows-core = "0.62"
 
 [workspace]
 members = [".", "core"]
@@ -33,3 +39,8 @@ default-members = [".", "core"]
 codegen-units = 1
 lto = "thin"
 strip = "symbols"
+
+# The break-out trial of a plugin's page: a program of its own, because a window needs the main thread (tests/frame_trial.rs).
+[[test]]
+name = "frame_trial"
+harness = false

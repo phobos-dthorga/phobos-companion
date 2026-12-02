@@ -274,16 +274,8 @@ const ALLOWED_EFFECTS: [&str; 2] = ["writes", "runs"];
 /// The kit's manifest still says this report writes or runs (never owner-only, never one it does not have): checked before every
 /// change the program makes for the owner. An empty `report` names a command's one unnamed report, as `cleanup` has (0.27.0).
 pub fn allowed_by_manifest(manifest: &Value, command: &str, report: &str) -> Result<(), String> {
-    let commands = manifest["data"]["commands"].as_array().map_or(&[][..], Vec::as_slice);
-    let named = |r: &Value| if report.is_empty() { r["name"].is_null() } else { r["name"].as_str() == Some(report) };
-    let found = commands
-        .iter()
-        .find(|c| c["name"].as_str() == Some(command))
-        .and_then(|c| c["reports"].as_array())
-        .and_then(|reports| reports.iter().find(|r| named(r)))
-        .ok_or_else(|| format!("the tool kit has no {command} {report}"))?;
-    let effect = found["effect"].as_str().unwrap_or_default();
-    if ALLOWED_EFFECTS.contains(&effect) {
+    let effect = effect_of(manifest, command, report)?;
+    if ALLOWED_EFFECTS.contains(&effect.as_str()) {
         Ok(())
     } else {
         Err(format!("the tool kit says {command} {report} is {effect:?}, which this program does not run"))
@@ -337,7 +329,10 @@ fn effect_of(manifest: &Value, command: &str, report: &str) -> Result<String, St
         .and_then(|c| c["reports"].as_array())
         .and_then(|reports| reports.iter().find(|r| named(r)))
         .map(|r| r["effect"].as_str().unwrap_or_default().to_owned())
-        .ok_or_else(|| format!("the tool kit has no {command} {report}"))
+        .ok_or_else(|| {
+            crate::plugins::why_missing(manifest, command)
+                .unwrap_or_else(|| format!("the tool kit has no {command} {report}"))
+        })
 }
 
 /// Where a game's tools offer a report a page needs, found by what it does (its surface), never by a tool's name (0.26.0).
@@ -381,8 +376,14 @@ pub fn offered(manifest: &Value, game: &str, surface: &str, report: &str, effect
 
 /// The kit's description of every command. Kept in memory (0.116.0) while the kit's files are as they were: asking the kit took
 /// about half a second, and almost every press asked it first. A changed, added or removed file of the kit asks it again, so
-/// every check still reads the manifest of the kit that will run.
+/// every check still reads the manifest of the kit that will run. **The commands of plugins that are off are taken out** (0.133.0,
+/// `plugins::without`), looked at afresh each time, so switching one off refuses its presses at once.
 pub fn read_manifest() -> Result<Value, Failure> {
+    Ok(crate::plugins::without(whole_manifest()?, &crate::plugins::off_now()))
+}
+
+/// The kit's manifest as it describes itself, every plugin's commands included.
+fn whole_manifest() -> Result<Value, Failure> {
     let runtime = runtime();
     let key = kit_fingerprint(&runtime.kit.join(PACKAGE))
         .map(|print| format!("{}|{}|{print}", runtime.kit.display(), runtime.python));

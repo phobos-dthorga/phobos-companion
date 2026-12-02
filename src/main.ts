@@ -6,8 +6,8 @@ import { readCodeColours, readThemes } from "./lib/theme/desktopClient";
 import { applyColourAmount, keptColourAmount } from "./lib/theme/colourAmount";
 import { useCodeColours } from "./lib/code/codeColours";
 import houseDthorga from "../themes/house-dthorga.json";
-import { loadAgents } from "./lib/agents/state.svelte";
 import { loadChat } from "./lib/chat/state.svelte";
+import { loadPlugins } from "./lib/plugins/state.svelte";
 
 const target = document.getElementById("app");
 
@@ -28,7 +28,7 @@ void readThemes().then((answer) => {
 void readCodeColours().then((answer) => {
   if (answer.state === "ready") useCodeColours(answer.status.active);
 });
-// Whether features for agent sessions show (0.37.0): hidden, or as last time, until the host answers.
-void loadAgents();
+// Which plugins are on (0.133.0): as last time until the host answers.
+void loadPlugins();
 // Whether the Chat page shows (0.74.0): hidden, or as last time, until the host answers.
 void loadChat();

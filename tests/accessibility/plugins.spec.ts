@@ -1,0 +1,117 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { healthyKit, mockHost, openTab, pluginsWith, sampleHome } from "./host";
+
+const ALL = [
+  "agent-sessions",
+  "workshop-publishing",
+  "safe-copies",
+  "rimworld",
+];
+
+/** Plugins (0.133.0): what is left with them off, and switching one. Invented data, for the audit only. */
+async function open(page: Page, off: string[], rimworld = false) {
+  const home = sampleHome();
+  if (rimworld) home.games[0].id = "rimworld";
+  await mockHost(page, {
+    home_status: { result: home },
+    kit_status: healthyKit,
+    plugins_status: pluginsWith(...off),
+    choose_plugin: pluginsWith(...off.filter((id) => id !== "safe-copies")),
+    settings_list: {
+      result: {
+        central_file: "C:\\Sample\\settings.json",
+        central_exists: false,
+        settings: [],
+      },
+    },
+  });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "First Sample today",
+  );
+}
+
+async function audit(page: Page) {
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag22aa"])
+    .analyze();
+  expect(results.violations.map((v) => v.id)).toEqual([]);
+}
+
+test.describe("Plugins", () => {
+  test("all off: the plain Companion, without their pages, keys or places to go", async ({
+    page,
+  }) => {
+    await open(page, ALL);
+    const bar = page.getByRole("navigation", { name: /pages/i });
+    for (const name of ["Publish", "Safe copies", "Decisions", "Picks"])
+      await expect(bar.getByRole("button", { name, exact: true })).toHaveCount(
+        0,
+      );
+    for (const name of ["Home", "Changes", "Timeline", "Settings", "Guide"])
+      await expect(bar.getByRole("button", { name, exact: true })).toHaveCount(
+        1,
+      );
+    await page.locator("main").click({ position: { x: 5, y: 5 } });
+    await page.keyboard.press("Shift+W");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(
+      "First Sample today",
+    );
+    await page.keyboard.press("/");
+    await page.keyboard.type("publish");
+    await expect(
+      page.getByRole("dialog").getByText("Publish › Change note"),
+    ).toHaveCount(0);
+    await audit(page);
+  });
+
+  test("an address to a page whose plugin is off says so, with the way to switch it on", async ({
+    page,
+  }) => {
+    await open(page, ["safe-copies"]);
+    await page.locator("main").click({ position: { x: 5, y: 5 } });
+    await page.keyboard.press("/");
+    await page.keyboard.type("dthorga://safecopies/first");
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(
+      "Safe copies and records backup is off",
+    );
+    await audit(page);
+    await page.getByRole("button", { name: "Choose in Settings" }).click();
+    const panel = page.locator("#settings-plugin-safe-copies");
+    await expect(panel).toContainText("Off now.");
+    await audit(page);
+    await panel.getByRole("button", { name: "Always" }).click();
+    await expect(panel.getByRole("status")).toContainText("is on now.");
+    await expect(
+      page
+        .getByRole("navigation", { name: /pages/i })
+        .getByRole("button", { name: "Safe copies", exact: true }),
+    ).toHaveCount(1);
+  });
+
+  test("Settings says when backups wait on a plugin that is off", async ({
+    page,
+  }) => {
+    await open(page, ["safe-copies"]);
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    await openTab(page, "Backups and space");
+    await expect(page.getByRole("note")).toContainText(
+      "none are made by themselves",
+    );
+    await audit(page);
+  });
+
+  test("a game whose tools are off says so over its pages, and not over Settings", async ({
+    page,
+  }) => {
+    await open(page, ["rimworld"], true);
+    const line = page.getByText("this game's own tools are missing");
+    await expect(line).toBeVisible();
+    await audit(page);
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    await expect(line).toHaveCount(0);
+  });
+});

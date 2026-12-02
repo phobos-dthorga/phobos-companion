@@ -118,7 +118,12 @@
       t("goto-look-up", { name }),
     ),
     ...fromPages(game?.id ?? null, (page) => t(`page-${page}`), hiddenPages()),
-    ...fromTabs(game?.id ?? null, (page) => t(`page-${page}`), t),
+    ...fromTabs(
+      game?.id ?? null,
+      (page) => t(`page-${page}`),
+      t,
+      hiddenPages(),
+    ),
     ...fromActions(
       game?.id ?? null,
       game && pageServes(game.kind, "explorer")

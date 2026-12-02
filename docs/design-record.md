@@ -11,7 +11,8 @@ how to use it is the Guide (F1 in the program). Planning documents of finished w
 - The research behind the program, with sources, is phobos-rimworld's
   [research record](https://github.com/phobos-dthorga/phobos-rimworld/blob/main/docs/development/tools-desktop-research.md).
 - The AI pieces (0.70.0 to 0.75.0) are recorded in [ai.md](ai.md), going online in [online.md](online.md), publishing in
-  [publishing.md](publishing.md) and reading code closer in [code-reading.md](code-reading.md); a section here points to them.
+  [publishing.md](publishing.md), reading code closer in [code-reading.md](code-reading.md) and plugins in
+  [plugins.md](plugins.md); a section here points to them.
 
 ## Read this first
 

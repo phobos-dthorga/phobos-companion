@@ -17,7 +17,7 @@ Each mod has a card, dependencies first: its item number or **Not on Steam yet**
 
 **Prepare** (**E**) writes the release notes and stages a checked copy, without reaching Steam. **Upload privately** or **Send the update** (**Shift + U**) and **Make public** (**Shift + M**) ask first; making an item public asks twice. **Update all waiting** (**Shift + A**) sends every item with a newer version. **Read Steam back** (**B**) reads your items' state from Steam's public pages.
 
-**How uploads reach Steam:** **The Steam client** (signed in, no password) or **SteamCMD** (its own window, where you type your login). Uploads can be switched off in **Settings**, on the **Publishing** tab.
+**How uploads reach Steam:** **The Steam client** (signed in, no password) or **SteamCMD** (its own window, where you type your login). Uploads can be switched off in **Settings**, on the **Publishing** tab; the whole page is the plugin **Workshop publishing**, [switched on or off](task-plugins) on the **Plugins** tab.
 
 **Ask a session**, where you work with AI agent sessions, [asks whether the mod in view is ready](task-ask-session). It never uploads anything.
 

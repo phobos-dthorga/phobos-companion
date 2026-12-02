@@ -27,7 +27,9 @@ reads them.
     and may not read English. Features for agent sessions (claims, screen notes read by sessions, decisions) and for one game's
     tools are offered where they apply, never assumed; the Guide explains everything in words for that person.
   - **What others bring is data, checked by the host** (themes, guide entries, anything a person imports or a repository
-    supplies): never markup, scripts or addresses to fetch, and refused in words when it fails a check.
+    supplies): never markup, scripts or addresses to fetch, and refused in words when it fails a check. **Installable plugins will
+    be the one exception** (the owner, 3 Dec 2026, by card): tools, and behind a full warning or our signature their own pages, only
+    as [`docs/plugins.md`](docs/plugins.md) says. None is built yet.
   - **Nothing adds to what stands between the Companion and another person**: the release audit (`docs/release-audit.md`) lists
     it, and a change that must add to it says so there.
   - **Build the general thing first.** A page reads what every repository has (a changelog, git history, a config file it opts in
@@ -252,10 +254,19 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
   between its data files and its code shows the same things in the viewer and on the map; **which text counts as such a name is
   the kit's table, never a rule written here.**
 - **Keyboard shortcuts** are written only from the Settings page's shortcuts dialog, whole and checked.
-- **Features for AI agent sessions are offered, never assumed** (0.37.0; the owner, 20 Nov 2026: "Hidden unless switched on, or
-  otherwise detected"). Something's off, the Decisions page and its note, open screen notes and the claims board show only by the
-  person's choice in Settings or, by default, when sessions are found at work. **A new feature for agent sessions joins that
-  switch**: its key carries `forAgents`, its page joins `FOR_AGENTS_PAGES` and its Guide entries `for: agents`.
+- **Plugins: groups of features a person can do without, each with its switch** (0.133.0; the owner, 3 Dec 2026, for "a more,
+  genericized, husk that is kept for mainstream, public, use"; [`docs/plugins.md`](docs/plugins.md)). Four today, rows in
+  `config/plugins.json`: Agent sessions, Workshop publishing, Safe copies and records backup, RimWorld tools. Each starts as its
+  row says, today on only where something on this PC uses it (the owner, 20 Nov 2026: "Hidden unless switched on, or otherwise
+  detected"). **Off means off in the host**: its commands leave the manifest every press is checked against
+  (`companion_core::plugins::without`). Settings → Plugins writes only the choice, and switching off deletes nothing.
+  - **Before building a feature, ask whether everyone needs it.** One that serves a way of working, one game's own tools or the
+    owner alone joins a plugin or becomes one: its page in the row's `pages`, its kit commands in `commands`, its notes on Home
+    inside `pluginOn`, and the plugin's Guide entry updated.
+  - **A feature for agent sessions joins Agent sessions**: its key carries `forAgents` and its Guide entries `for: agents`.
+  - **Anything the program does by itself for a plugin asks `plugins::is_on` first.**
+  - **Nothing is installable yet.** Slices 2 to 5 wait for the owner's word. The owner makes the plugin signing key: **agents never
+    make, see or hold it.**
 - **Every kind of call to the internet has its own switch, on for the repositories on the games list** (0.61.0; the owner, 23 Nov
   2026: "On for listed repositories with a setting to disable otherwise, with applicable warnings of severe loss of
   functionality"; `docs/online.md`). **Off means off**: no call of that kind, on a press or by itself. A report is passed the flag

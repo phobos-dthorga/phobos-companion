@@ -28,7 +28,9 @@
   import CleanupPanel from "../cleanup/CleanupPanel.svelte";
   import AddGamePanel from "../games/AddGamePanel.svelte";
   import ThemesPanel from "../theme/ThemesPanel.svelte";
-  import AgentsPanel from "../agents/AgentsPanel.svelte";
+  import PluginOff from "../plugins/PluginOff.svelte";
+  import PluginsPanel from "../plugins/PluginsPanel.svelte";
+  import { pluginOn } from "../plugins/state.svelte";
   import PublishingPanel from "../publish/PublishingPanel.svelte";
   import ReadingAheadPanel from "./ReadingAheadPanel.svelte";
   import LaunchPanel from "./LaunchPanel.svelte";
@@ -278,16 +280,24 @@
     {:else if tab === "online"}
       <OnlinePanel />
     {:else if tab === "backups"}
-      <RecordsPanel
-        {saved}
-        onbrowse={(key) => void browseKey(key)}
-        onchoose={(key) => void editKey(key)}
-      />
+      {#if pluginOn("safe-copies")}
+        <RecordsPanel
+          {saved}
+          onbrowse={(key) => void browseKey(key)}
+          onchoose={(key) => void editKey(key)}
+        />
+      {:else}
+        <PluginOff plugin="safe-copies" words="plugins-off-records" />
+      {/if}
       <CleanupPanel />
-    {:else if tab === "agents"}
-      <AgentsPanel />
+    {:else if tab === "plugins"}
+      <PluginsPanel />
     {:else if tab === "publishing"}
-      <PublishingPanel />
+      {#if pluginOn("workshop-publishing")}
+        <PublishingPanel />
+      {:else}
+        <PluginOff plugin="workshop-publishing" />
+      {/if}
     {:else if tab === "ai"}
       <AiServicesPanel />
       <AiProgramsPanel />

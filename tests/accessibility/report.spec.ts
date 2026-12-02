@@ -7,7 +7,7 @@ test.describe("Something's off without agent sessions (0.100.0)", () => {
     page,
   }) => {
     await mockHost(page, {
-      agent_features: agentsHidden,
+      plugins_status: agentsHidden,
       home_status: { result: sampleHome() },
       kit_status: healthyKit,
       report_home: { result: "C:\Users\someone" },

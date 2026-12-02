@@ -26,6 +26,53 @@
       "why": "It keeps every press out of the repositories' files, as picks and answers already are, and the question still reaches the session that can act on it.",
       "from": "docs/design-record.md",
       "asked": "2026-12-01"
+    },
+    {
+      "id": "plugins-records-backup",
+      "question": "Should backups of the Companion's own records stay part of the plain Companion?",
+      "context": "You chose Safe copies and records backup together as one plugin, and it is built so. One effect to weigh: a stranger who never chose a backup folder no longer sees Home's reminder to back up their test verdicts and notes, because the plugin starts off for them. Yours is unaffected: the plugin is on by itself on your PC.",
+      "options": [
+        {
+          "id": "with-safe-copies",
+          "label": "Keep it in the plugin, as built",
+          "detail": "The plain Companion stays barest. Someone who wants backups switches the plugin on in Settings."
+        },
+        {
+          "id": "in-the-companion",
+          "label": "Move it back into the Companion",
+          "detail": "Everyone sees the records backup and its reminder; only the Safe copies page stays in the plugin. The records are the one thing the Companion holds that a person cannot make again."
+        }
+      ],
+      "lean": "in-the-companion",
+      "why": "Losing test verdicts hurts anyone, and it is the Companion's own data. Safe copies, for trainings and models, really is special.",
+      "from": "docs/plugins.md",
+      "asked": "2026-12-03"
+    },
+    {
+      "id": "plugins-first-private",
+      "question": "Which plugin of your own should be the first one installed from a file?",
+      "context": "Slice 2 makes plugins that install from a signed file. It needs one real private plugin of yours to prove the format before anyone else's. It would live in a private repository you make.",
+      "options": [
+        {
+          "id": "small-report",
+          "label": "Something small: one report of your own",
+          "detail": "One tool and its Guide entry, such as everything waiting on you across every repository. It proves packing, signing, installing and going back with little to go wrong."
+        },
+        {
+          "id": "art-tools",
+          "label": "Your art and sound tools",
+          "detail": "Starting and following picture and sound runs from the Companion, with the results on Picks. Most useful to you, but it uses your graphics card and paid services, so it is a lot to prove a new format with."
+        },
+        {
+          "id": "radio",
+          "label": "Something for your radio side",
+          "detail": "Such as your recordings library or band conditions. Outside modding altogether, which would show how far plugins can reach."
+        }
+      ],
+      "lean": "small-report",
+      "why": "The first plugin tests the format; the second can be the one you want most.",
+      "from": "docs/plugins.md",
+      "asked": "2026-12-03"
     }
   ]
 }

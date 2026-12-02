@@ -3,8 +3,8 @@ title: Settings
 kind: page
 page: settings
 go: settings
-words: options, preferences, folders, paths, keys, theme, backup, games, agents, online, internet, workshop uploads, publishing, AI, MCP
-see: task-set-up, task-change-folder, task-change-key, task-change-theme, task-agent-features, task-going-online, task-records-backup, task-add-game, task-clean-up, task-ai-services, task-ai-programs, task-chat-agent, term-last-reading
+words: options, preferences, folders, paths, keys, theme, backup, games, plugins, agents, online, internet, workshop uploads, publishing, AI, MCP
+see: task-set-up, task-change-folder, task-change-key, task-change-theme, task-plugins, task-agent-features, task-going-online, task-records-backup, task-add-game, task-clean-up, task-ai-services, task-ai-programs, task-chat-agent, term-last-reading
 ---
 **How the Companion works for you, and where the tools keep and find things**, in nine tabs:
 
@@ -15,7 +15,7 @@ see: task-set-up, task-change-folder, task-change-key, task-change-theme, task-a
 - **Folders and files:** every folder and file the tools read, for every game, one line each with where its value comes from. Press a line to open it and [choose or type a new one](task-change-folder). The buttons above the list show every setting, one game's, or only those that **need you** (naming something not on this PC); the tab says how many need you.
 - **Going online:** [what the Companion asks the internet, and switching each kind off](task-going-online).
 - **Backups and space:** [where copies of your records go, and how fresh they are](task-records-backup), and [clean up what the tools left behind](task-clean-up).
-- **Agent sessions:** [show or hide the features for AI agent sessions](task-agent-features).
+- **Plugins:** [switch groups of features on or off](task-plugins): Agent sessions, Workshop publishing, Safe copies and records backup, and RimWorld tools. Each is on by itself where something on this PC uses it.
 - **Publishing:** **Workshop uploads**, **On** or **Off**: whether the [Publish](page-publish) page offers Upload, Make public and Update all waiting. On by default.
 - **AI:** [the AI that explains things on pages](task-ai-services): a model on this computer, a program you log in to (such as Claude Code on your plan, with no key), or a service charged per use with your key, and its model and answer length; [the lines that let an AI program you use ask the tool kit's reports](task-ai-programs), with **Copy the list** and **Copy the command**; and [the Chat page and its agent](task-chat-agent), **Off** until you turn it on.
 

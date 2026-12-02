@@ -15,6 +15,7 @@
   } from "./bindings";
   import { actionsIn, keyOf, keyWords } from "./keys";
   import { agents } from "../agents/state.svelte";
+  import { pagesOff } from "../plugins/state.svelte";
   import { keepShortcuts, shortcuts } from "./state.svelte";
 
   /**
@@ -152,11 +153,11 @@
       <p class="told refused">{t("shortcuts-off-now")}</p>
     {/if}
 
-    {#each SCOPES as { scope, words: scopeWords } (scope)}
+    {#each SCOPES.filter(({ scope }) => actionsIn(scope, agents.shown, pagesOff()).length > 0) as { scope, words: scopeWords } (scope)}
       <section aria-labelledby={`shortcuts-scope-${scope}`}>
         <h3 id={`shortcuts-scope-${scope}`}>{t(scopeWords)}</h3>
         <ul class="rows">
-          {#each actionsIn(scope, agents.shown) as item (item.id)}
+          {#each actionsIn(scope, agents.shown, pagesOff()) as item (item.id)}
             {@const key = keys.get(item.id) ?? null}
             <li class="row">
               <span class="what">{t(item.words)}</span>

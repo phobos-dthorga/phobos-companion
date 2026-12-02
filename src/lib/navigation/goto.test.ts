@@ -120,6 +120,15 @@ describe("go to anything", () => {
       tabs.find((c) => c.label === "settings › settings-tab-folders")?.place,
     ).toEqual(place("settings", "sample", { tab: "folders" }));
     expect(tabs.every((c) => c.kind === "page")).toBe(true);
+    // A page whose plugin is off offers none of its tabs either (0.133.0).
+    const without = fromTabs(
+      "sample",
+      (p) => p,
+      (key) => key,
+      ["publish"],
+    );
+    expect(without.some((c) => c.place.page === "publish")).toBe(false);
+    expect(without.length).toBeLessThan(tabs.length);
   });
 
   it("matches every word, best first, a few of each kind", () => {

@@ -1336,29 +1336,23 @@ async fn theme_status(app: tauri::AppHandle) -> Result<companion_core::themes::S
     blocking(move || Ok(companion_core::themes::status(&folder))).await
 }
 
-/// Whether features for AI agent sessions are shown (0.37.0): the person's choice, and what on this PC shows sessions at work.
+/// Every plugin that comes with the program (0.133.0): the person's choice, whether it is on, and what shows it is used.
 #[tauri::command]
-async fn agent_features(app: tauri::AppHandle) -> Result<companion_core::agents::Status, Failure> {
+async fn plugins_status(app: tauri::AppHandle) -> Result<Vec<companion_core::plugins::Status>, Failure> {
     let data = data_folder(&app)?;
-    blocking(move || {
-        let repositories = companion_core::games::listed_repository_paths().unwrap_or_default();
-        Ok(companion_core::agents::status(&data, &repositories))
-    })
-    .await
+    blocking(move || Ok(companion_core::plugins::status(&companion_core::plugins::Looked::here(&data)))).await
 }
 
-/// Keeps the person's choice of when features for agent sessions show: found, on or off.
+/// Keeps the person's choice for one plugin: found, on or off.
 #[tauri::command]
-async fn choose_agent_features(
+async fn choose_plugin(
     app: tauri::AppHandle,
+    plugin: String,
     choice: String,
-) -> Result<companion_core::agents::Status, Failure> {
+) -> Result<Vec<companion_core::plugins::Status>, Failure> {
     let data = data_folder(&app)?;
-    blocking(move || {
-        let repositories = companion_core::games::listed_repository_paths().unwrap_or_default();
-        companion_core::agents::choose(&data, &choice, &repositories)
-    })
-    .await
+    blocking(move || companion_core::plugins::choose(&companion_core::plugins::Looked::here(&data), &plugin, &choice))
+        .await
 }
 
 /// Ours, theirs or unknown for each mod the Logs page names, with its repository on GitHub (0.65.0, report links).
@@ -2362,8 +2356,8 @@ pub fn run() {
             bring_in_vscode_theme,
             bring_in_code_colours_file,
             start_games_list,
-            agent_features,
-            choose_agent_features,
+            plugins_status,
+            choose_plugin,
             online_status,
             choose_online,
             repo_status,

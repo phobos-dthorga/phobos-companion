@@ -31,6 +31,7 @@
   import PicksNote from "../picks/PicksNote.svelte";
   import PublishNote from "../publish/PublishNote.svelte";
   import { agents } from "../agents/state.svelte";
+  import { pluginOn } from "../plugins/state.svelte";
   import GateLights from "../online/GateLights.svelte";
   import UpdateReady from "../updates/UpdateReady.svelte";
   import SetupNeeded from "../setup/SetupNeeded.svelte";
@@ -266,8 +267,10 @@
         </details>
       </NoteRow>
     {/if}
-    <RecordsNote game={game.id} />
-    {#key game.id}<PublishNote game={game.id} />{/key}
+    {#if pluginOn("safe-copies")}<RecordsNote game={game.id} />{/if}
+    {#if pluginOn("workshop-publishing")}
+      {#key game.id}<PublishNote game={game.id} />{/key}
+    {/if}
     <CleanupNote game={game.id} />
   </ul>
   {#if waitingRows === 0}
@@ -373,7 +376,9 @@
 {#snippet repositories()}
   <GateLights game={game.id} />
   <TheirCodeChanged game={game.id} />
-  {#key game.id}<SafeCopiesNote game={game.id} />{/key}
+  {#if pluginOn("safe-copies")}
+    {#key game.id}<SafeCopiesNote game={game.id} />{/key}
+  {/if}
   {#if pins && pins.pins.length > 0}
     <section class="panel" aria-labelledby="pins-title">
       <h2 id="pins-title">{t("pins-title")}</h2>

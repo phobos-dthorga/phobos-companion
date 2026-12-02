@@ -126,8 +126,11 @@
               type="button"
               class="inline-link"
               onclick={() =>
-                go(place("settings", game?.id ?? null, { panel: "agents" }))}
-              >{t("guide-for-agents-switch")}</button
+                go(
+                  place("settings", game?.id ?? null, {
+                    panel: "plugin-agent-sessions",
+                  }),
+                )}>{t("guide-for-agents-switch")}</button
             >
           {/if}
         </p>

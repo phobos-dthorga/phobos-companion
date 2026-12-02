@@ -6,6 +6,7 @@ import {
   healthyKit,
   mockHost,
   openTab,
+  pluginsWith,
   sampleHome,
 } from "./host";
 
@@ -14,10 +15,8 @@ async function open(page: Page) {
   await mockHost(page, {
     home_status: { result: sampleHome() },
     kit_status: healthyKit,
-    agent_features: agentsHidden,
-    choose_agent_features: {
-      result: { choice: "on", shown: true, signs: [] },
-    },
+    plugins_status: agentsHidden,
+    choose_plugin: pluginsWith(),
     settings_list: {
       result: {
         central_file: "C:\\Sample\\settings.json",
@@ -65,18 +64,14 @@ test.describe("Features for agent sessions", () => {
   }) => {
     await open(page);
     await page.getByRole("button", { name: "Settings", exact: true }).click();
-    await openTab(page, "Agent sessions");
-    const panel = page.locator("#settings-agents");
-    await expect(panel).toContainText("Hidden now.");
-    await expect(panel).toContainText("Nothing on this PC shows");
+    await openTab(page, "Plugins");
+    const panel = page.locator("#settings-plugin-agent-sessions");
+    await expect(panel).toContainText("Off now.");
+    await expect(panel).toContainText("Nothing on this PC uses it");
     await audit(page);
     await panel.getByRole("button", { name: "Always" }).click();
     await expect(panel.getByRole("status")).toContainText(
-      "They are shown now.",
-    );
-    await expect(panel.getByRole("button", { name: "Always" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
+      "Agent sessions is on now.",
     );
     await expect(
       page.getByRole("button", { name: "Something's off" }),
@@ -94,6 +89,6 @@ test.describe("Features for agent sessions", () => {
     await article
       .getByRole("button", { name: "Show them, in Settings" })
       .click();
-    await expect(page.locator("#settings-agents")).toBeVisible();
+    await expect(page.locator("#settings-plugin-agent-sessions")).toBeVisible();
   });
 });

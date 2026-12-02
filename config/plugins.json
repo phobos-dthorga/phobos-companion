@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "description": "The plugins that come with the Companion (0.133.0, docs/plugins.md): groups of features a person can do without. Data, checked by the host: a new one is a row here and its words in locales/. id: never changes, kept in the person's choice. name: used in the host's refusals. starts: found (on where something in signs, or one of games on the games list, is found), on, or off, until the person chooses. signs.repository: files or folders in a listed repository. signs.data: folders in the Companion's own folder that hold something. signs.settings: a central setting, or its environment variable, that is set. pages: hidden while it is off. commands: the tool kit's commands it owns, refused while it is off. games: games whose own tool kit commands it owns.",
+  "plugins": [
+    {
+      "id": "agent-sessions",
+      "name": "Agent sessions",
+      "starts": "found",
+      "signs": {
+        "repository": [
+          "AGENTS.md",
+          "CLAUDE.md",
+          ".claude",
+          "config/decisions.json"
+        ],
+        "data": ["screen-notes", "decisions"],
+        "settings": []
+      },
+      "pages": ["decisions", "picks"],
+      "commands": ["claims", "decisions", "picks", "screen-notes"],
+      "games": []
+    },
+    {
+      "id": "workshop-publishing",
+      "name": "Workshop publishing",
+      "starts": "found",
+      "signs": {
+        "repository": ["config/workshop-publishing.json"],
+        "data": [],
+        "settings": []
+      },
+      "pages": ["publish"],
+      "commands": ["workshop-publishing"],
+      "games": []
+    },
+    {
+      "id": "safe-copies",
+      "name": "Safe copies and records backup",
+      "starts": "found",
+      "signs": {
+        "repository": ["config/safe-copies.json"],
+        "data": [],
+        "settings": [
+          { "key": "recordsBackupPath", "variable": "PHOBOS_RECORDS_BACKUP" }
+        ]
+      },
+      "pages": ["safecopies"],
+      "commands": ["records", "safe-copies"],
+      "games": []
+    },
+    {
+      "id": "rimworld",
+      "name": "RimWorld tools",
+      "starts": "found",
+      "signs": { "repository": [], "data": [], "settings": [] },
+      "pages": [],
+      "commands": [],
+      "games": ["rimworld"]
+    }
+  ]
+}

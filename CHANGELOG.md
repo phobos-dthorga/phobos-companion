@@ -4,6 +4,29 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.133.0] - 2026-12-03
+
+### Added
+
+- **Plugins: four groups of features can each be switched on or off** (you, 3 Dec 2026, so that what you want for yourself is kept
+  apart from a plainer Companion for everyone). They are on **Settings**, on the new **Plugins** tab, which takes the place of
+  **Agent sessions**. **Not tested on screen.**
+  - **Agent sessions**: Something's off as a note, Ask a session, Decisions, Picks and the claims board.
+  - **Workshop publishing**: the Publish page.
+  - **Safe copies and records backup**: the Safe copies page and backups of the Companion's own records.
+  - **RimWorld tools**: what only RimWorld has, such as reading its saves and its log.
+- **Each is on by itself where something on your PC uses it**, so yours keeps everything and a stranger's starts plain. **When
+  something uses it**, **Always** and **Never** change that at once, and each panel says what it found.
+- **Off means off.** A plugin's pages, keys and notes go, and the Companion refuses to run its tools. A page reached by an address
+  says its plugin is off, with a button to switch it on. Nothing a plugin kept is deleted.
+- **The design for what comes next** is in `docs/plugins.md`: plugins installed from a file, signing so that yours skip the
+  warnings, plugins with their own pages, and opening it to everyone. None of that is built.
+
+### Changed
+
+- **With Safe copies and records backup off, the Companion makes no backup by itself.** A daily run you set up in Windows keeps
+  going until you stop it on the Safe copies page.
+
 ## [0.132.0] - 2026-12-03
 
 ### Added

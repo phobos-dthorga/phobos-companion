@@ -64,6 +64,8 @@
   import PublishPage from "./lib/publish/PublishPage.svelte";
   import { agents } from "./lib/agents/state.svelte";
   import { hiddenPages } from "./lib/navigation/hidden.svelte";
+  import PluginOff from "./lib/plugins/PluginOff.svelte";
+  import { offForGame, offForPage } from "./lib/plugins/state.svelte";
   import ChatPage from "./lib/chat/ChatPage.svelte";
   import AboutPage from "./lib/about/AboutPage.svelte";
   import GameFilesPage from "./lib/gamefiles/GameFilesPage.svelte";
@@ -211,6 +213,18 @@
     ["page.guide", "guide"],
   ];
 
+  /** The plugin the page, or the game shown, waits on while it is off (0.133.0): said in words, never a blank. */
+  const pageWithout = $derived(offForPage(page));
+  const gameWithout = $derived(selected ? offForGame(selected.id) : null);
+  /** The pages that are the same whichever game is shown, so a game's missing tools are not their business. */
+  const FOR_ANY_GAME: readonly string[] = [
+    "settings",
+    "about",
+    "guide",
+    "decisions",
+    "picks",
+  ];
+
   /** Moves to the game before or after the one shown, in the list's order. */
   function stepGame(step: 1 | -1) {
     if (games.length === 0) return;
@@ -231,7 +245,7 @@
         ...Object.fromEntries(
           PAGES.map(([id, next]) => [
             id,
-            // A page for agent sessions, or the Chat page, has no key while it is hidden (0.37.0, 0.74.0).
+            // A page of a plugin that is off, or the Chat page, has no key while it is hidden (0.37.0, 0.74.0, 0.133.0).
             () => {
               if (!hiddenPages().includes(next)) goPage(next);
             },
@@ -387,7 +401,12 @@
         </p>
       {/if}
       <PageNeeds {page} game={selected?.id ?? null} />
-      {#if selected && !pageServes(selected.kind, page)}
+      {#if gameWithout && !FOR_ANY_GAME.includes(page)}
+        <PluginOff plugin={gameWithout} words="plugins-off-game" />
+      {/if}
+      {#if pageWithout}
+        <PluginOff plugin={pageWithout} page={t(`page-${page}`)} />
+      {:else if selected && !pageServes(selected.kind, page)}
         <NotForTools game={selected} {page} />
       {:else if page === "settings" && home.state !== "reading"}
         <SettingsPage {games} ongameadded={() => void refresh()} />

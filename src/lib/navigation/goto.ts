@@ -85,15 +85,18 @@ export function fromTabs(
   game: string | null,
   pageWords: (page: PageName) => string,
   words: (key: string) => string,
+  hidden: readonly PageName[] = [],
 ): Candidate[] {
-  return (Object.keys(PAGE_TABS) as PageName[]).flatMap((page) =>
-    (PAGE_TABS[page] ?? []).map((tab) => ({
-      kind: "page" as const,
-      label: `${pageWords(page)} › ${words(tab.words)}`,
-      detail: "",
-      place: place(page, game, { tab: tab.id }),
-    })),
-  );
+  return (Object.keys(PAGE_TABS) as PageName[])
+    .filter((page) => !hidden.includes(page))
+    .flatMap((page) =>
+      (PAGE_TABS[page] ?? []).map((tab) => ({
+        kind: "page" as const,
+        label: `${pageWords(page)} › ${words(tab.words)}`,
+        detail: "",
+        place: place(page, game, { tab: tab.id }),
+      })),
+    );
 }
 
 /**

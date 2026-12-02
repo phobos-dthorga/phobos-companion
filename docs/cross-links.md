@@ -39,7 +39,7 @@ An address is written `dthorga://page/game?key=value`, with `dialog=code`, `dial
 | Timeline | `day` (YYYY-MM-DD) |
 | Tests | `repository`, `row` |
 | Code health | `repository`; `tab` (`guards`, `repeats`) (0.129.0) |
-| Settings | `tab` (0.66.0): `look`, `games`, `folders`, `online`, `backups`, `agents`, `publishing` (0.69.0), `ai` (0.70.0); `key` opens that setting on `folders`; `show` (`all`, `every`, `needs` or a game's id) chooses which settings `folders` lists; `panel` still lands on the tab holding it and brings it into view: `records`, `cleanup`, `themes`, `games`, `ahead` (0.116.0), `agents`, `online` (0.37.0), `publishing` (0.69.0), `ai-programs` (0.70.0), `ai-services` (0.71.0) |
+| Settings | `tab` (0.66.0): `look`, `games`, `folders`, `online`, `backups`, `plugins` (0.133.0; `agents` before), `publishing` (0.69.0), `ai` (0.70.0); `key` opens that setting on `folders`; `show` (`all`, `every`, `needs` or a game's id) chooses which settings `folders` lists; `panel` still lands on the tab holding it and brings it into view: `records`, `cleanup`, `themes`, `games`, `ahead` (0.116.0), `plugins` and `plugin-` with a plugin's id (0.133.0), `online` (0.37.0), `publishing` (0.69.0), `ai-programs` (0.70.0), `ai-services` (0.71.0) |
 | Mods | `tab` (0.66.0): `before`, `installed`, `textures`; `repository`, and `mod` or `changelog` (on `installed`); `before` (a moment) marks the newest backup from before it; `panel=settings` lands on `before` and brings the settings to look at into view (0.21.0) |
 | Logs | `signature` |
 | Chat | `repository` (0.74.0) |

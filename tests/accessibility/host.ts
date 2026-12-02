@@ -118,9 +118,9 @@ export async function mockHost(
   page: Page,
   answers: Record<string, Answer>,
 ): Promise<void> {
-  // Features for agent sessions are shown unless a test says otherwise (0.37.0): most tests were written with them in view.
+  // Every plugin is on unless a test says otherwise (0.133.0): most tests were written with them all in view.
   const withDefaults: Record<string, Answer> = {
-    agent_features: agentsShown,
+    plugins_status: pluginsWith(),
     // Home's Workshop note (0.69.0) reads on every visit; a test that is not about it sees nothing waiting.
     publish_waiting: { result: { waiting: 0, mods: [] } },
     // Home's note after a crash (0.105.0) reads on every visit; a test that is not about it sees no crash and no look due.
@@ -258,14 +258,24 @@ export const healthyKit: Answer = {
   result: { kit_version: "1.0.0", tools: 15 },
 };
 
-/** Features for agent sessions, shown because a repository uses them (0.37.0). */
-export const agentsShown: Answer = {
-  result: {
-    choice: "found",
-    shown: true,
-    signs: [{ what: "AGENTS.md", repository: "first-mods" }],
-  },
-};
+/** Every plugin that comes with the Companion (0.133.0), on because something uses it, but the ones a test says are off. */
+export function pluginsWith(...off: string[]): Answer {
+  return {
+    result: [
+      "agent-sessions",
+      "workshop-publishing",
+      "safe-copies",
+      "rimworld",
+    ].map((id) => ({
+      id,
+      choice: "found",
+      on: !off.includes(id),
+      signs: off.includes(id)
+        ? []
+        : [{ kind: "repository", what: "AGENTS.md", repository: "first-mods" }],
+    })),
+  };
+}
 
 /**
  * AI services (0.71.0): a model on this computer chosen and ready, a program you log in to that is here and logged in with a plan
@@ -340,9 +350,7 @@ export const sampleAiStatus = {
 };
 
 /** Nothing on this PC shows agent sessions at work, so their features are hidden. */
-export const agentsHidden: Answer = {
-  result: { choice: "found", shown: false, signs: [] },
-};
+export const agentsHidden: Answer = pluginsWith("agent-sessions");
 
 /** A made-up picture 8 x 4 pixels (0.53.0), handed over wherever a page reads a picture. */
 export const SAMPLE_PNG = Array.from(

@@ -10,7 +10,6 @@
 
 pub mod acp;
 pub mod activity;
-pub mod agents;
 pub mod ai;
 pub mod ai_client;
 pub mod ai_keys;
@@ -25,6 +24,7 @@ pub mod git;
 pub mod kit;
 pub mod lanes;
 pub mod online;
+pub mod plugins;
 pub mod prefs;
 pub mod process;
 pub mod serve;

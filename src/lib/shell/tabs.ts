@@ -44,7 +44,19 @@ export const PAGE_TABS: Partial<Record<PageName, Tab[]>> = {
       words: "settings-tab-backups",
       panels: ["records", "cleanup"],
     },
-    { id: "agents", words: "settings-tab-agents", panels: ["agents"] },
+    // 0.133.0: the features for agent sessions became a plugin; an older link's `agents` still lands here.
+    {
+      id: "plugins",
+      words: "settings-tab-plugins",
+      panels: [
+        "plugins",
+        "agents",
+        "plugin-agent-sessions",
+        "plugin-workshop-publishing",
+        "plugin-safe-copies",
+        "plugin-rimworld",
+      ],
+    },
     {
       id: "publishing",
       words: "settings-tab-publishing",

@@ -68,12 +68,20 @@ export function belongsElsewhere(target: EventTarget | null): boolean {
   );
 }
 
-/** The actions in scope, ordered as listed; those for agent sessions only while they are shown (0.37.0). */
+/**
+ * The actions in scope, ordered as listed; those for agent sessions only while they are shown (0.37.0), and none of a page whose
+ * plugin is off (0.133.0): neither its moves nor the key that opens it.
+ */
 export function actionsIn(
   scope: Action["scope"],
   agentsShown = true,
+  pagesOff: readonly string[] = [],
 ): Action[] {
+  if (pagesOff.includes(scope)) return [];
   return ACTIONS.filter(
-    (a) => a.scope === scope && (agentsShown || !a.forAgents),
+    (a) =>
+      a.scope === scope &&
+      (agentsShown || !a.forAgents) &&
+      !pagesOff.some((page) => a.id === `page.${page}`),
   );
 }

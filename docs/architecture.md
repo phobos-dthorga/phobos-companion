@@ -204,7 +204,7 @@ under the same manifest check as the press.
 | `screen-notes/<id>/` | Host, `screen_notes.rs` | The Something's off key | Written whole: `picture.png`, `note.json` |
 | `screen-notes/<id>/resolved.json` | Kit, `screen-notes resolve` | A session deals with it | Not this program; never deleted |
 | `shortcuts.json` | Host, `shortcuts.rs` | Save in the shortcuts dialog | Whole and checked; `prefs` |
-| `features.json` | Core, `agents.rs` | Settings → Agents | One of the known choices; `prefs` |
+| `features.json` | Core, `plugins.rs` | Settings → Plugins | A plugin there is, one of the known choices; `prefs` |
 | `online.json` | Core, `online.rs` | Settings → Going online | A kind from `KINDS` (`updates` since 0.85.0); `prefs` |
 | `publishing.json` | Host, `publish_page.rs` | Settings → Publishing | `prefs` |
 | `reading-ahead.json` | Host, `kept_answers.rs` (0.116.0) | Settings → Games, Read the slow pages ahead | On or off (starts on); `prefs` |
@@ -358,9 +358,9 @@ The mechanism behind each page's rule in `AGENTS.md`. Every change also passes t
 - **Code map and How it connects** (`connections_page.rs`): the game (`games::valid_id`, named with every question since
   0.83.0), the repository, a thing's id (`checks::node_id`: a language's prefix, or `data:` for a thing a game's data files
   declare), a commit, and a search of one line (`checks::search_pattern`).
-- **Features for agent sessions** (`companion_core::agents`, `src/lib/agents/state.svelte.ts`): shown by the person's choice, or
-  by default when a listed repository has `AGENTS.md`, `CLAUDE.md`, `.claude` or `config/decisions.json`, or screen notes or
-  decisions are already kept.
+- **Plugins** (`companion_core::plugins`, 0.133.0): each on by the person's choice, or by default where its signs in
+  `config/plugins.json` are found. One that is off has its commands taken out of what `kit::read_manifest` gives, so every check
+  of a press refuses them and says which plugin to switch on.
 - **Report links** (`report_links.rs`): the kit's `issue-links where` names each mod's repository; our new-issue text is kept
   first in `report-drafts/report.md`; listing their issues is `issue-links issues`, keyless, with Their reports on.
 - **Records** (`records_backup.rs`): `records backup` into the folder the setting `recordsBackupPath` names.
@@ -558,9 +558,21 @@ the repository, `create_new`, the folder checked to be the repository's after it
 | Screen notes | The picture is drawn before the dialog opens, so it shows the page, not the dialog. The host writes `picture.png` and `note.json` whole, into a folder made beside its place and then moved; the id is the owner's local time (`20261119-101500`), the time inside is UTC. Sessions read them with the kit's `screen-notes list` (1.41.0); Home shows open notes and the newest five dealt with. A note may be a question (0.130.0), begun in the dialog or by a part's `AskSession.svelte`, which sends the part marked `data-ask` around it, its text too; saving copies a line naming the note's folder |
 | Claims board | The kit's `claims` (1.44.0): one file (`claimsPath`), changed under a lock file and written whole; a thing is its words, ignoring case and spacing. Home only reads it |
 | Decisions | Each repository's `config/decisions.json`, read by kit 1.45.0's `decisions list` over every repository on the list and this program's own; the last answer line decides, so an answer can change until an agent acts on it. One card a question: radio buttons (the lean chosen first), Something else with words, Decide |
-| Shown or hidden | `companion_core::agents::signs`; `features.json` holds `found` (the default), `on` or `off`; an unreadable file reads as the default. `src/lib/agents/state.svelte.ts` keeps them hidden until the host answers, then as last time at the next start, so nothing blinks |
+| Shown or hidden | The plugin `agent-sessions` (0.133.0; below). `src/lib/agents/state.svelte.ts` only asks whether it is on |
 | The Guide | `for: agents` marks an entry; it says so at its top with "Show them, in Settings" while they are hidden, and is listed last |
 | Empty pages | `GuideLink.svelte`: Changes, Mods and Tests lead to "Make a repository ready for the Companion" |
+
+### Plugins (0.133.0)
+
+The design and the owner's answers are in [plugins.md](plugins.md).
+
+| Part | How |
+| --- | --- |
+| The list | `config/plugins.json`, read by the host (`plugins::all`) and the window (`src/lib/plugins/list.ts`), so they never disagree. Its description says what each field is for |
+| On or off | `plugins::status`: the choice in `features.json` (`plugins`, by id; `agentFeatures` from before 0.133.0 until that plugin is chosen again), else the row's `starts`. `found` is on when a sign is found: a file in a listed repository, something in the program's folder, a setting, or a game on the list |
+| In the host | `kit::read_manifest` hands out the manifest without the commands of plugins that are off, worked out afresh each time, and keeps their names so a refusal says which plugin. `plugins::is_on` is asked by what runs unasked: the records backup's timer |
+| In the window | `state.svelte.ts` keeps which are off, remembered between starts so nothing blinks. `hiddenPages` takes their pages from the page list, the keys and Go to anything; Home asks `pluginOn` around their notes; the shortcuts dialog leaves out their keys |
+| Reached anyway | `PluginOff.svelte`: a page opened by its address, a Settings panel or a game whose own tools are off says which plugin, with a button to it |
 
 ### Records backup (0.22.0, 0.29.0)
 
@@ -783,7 +795,7 @@ A checklist, in the order the work usually goes. Each item is something a test o
    `on_progress: Channel<kit::Progress>` where work takes time, and each name in `generate_handler!`.
 5. **The window folder.** `src/lib/<page>/`: `desktopClient.ts` (`ask`, `progressChannel`), `presentation.ts` with its tests,
    `types.ts`, and the `.svelte` view. Look in `src/lib/shell/` and `src/app.css` before writing a helper or a style.
-6. **The page's name.** `PAGE_NAMES` (`src/lib/navigation/place.ts:5`), and `FOR_AGENTS_PAGES` if it is for agent sessions.
+6. **The page's name.** `PAGE_NAMES` (`src/lib/navigation/place.ts:5`), and its plugin's `pages` in `config/plugins.json` if not everyone needs it.
 7. **The page list.** `PageRail.svelte`: its `page-<name>` words and its group; `waiting.svelte.ts` if it counts what waits.
 8. **The App.** `src/App.svelte`: import the view, add its `page.<name>` shortcut to the page map, its branch, its
    `source-body-<name>` line.

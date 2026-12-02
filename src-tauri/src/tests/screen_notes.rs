@@ -17,6 +17,8 @@ fn request(stamp: &str, words: &str) -> NoteRequest {
         words: words.to_owned(),
         width: 1600,
         height: 900,
+        kind: Kind::Off,
+        shown: String::new(),
     }
 }
 
@@ -38,14 +40,38 @@ fn a_note_is_written_whole_and_two_in_one_second_both_keep() {
         save(&data, &request("20261119-101500", "  The legend hides a bar  "), "0.22.0", &PNG, "2026-11-18T23:15:00Z")
             .unwrap();
     let second = save(&data, &request("20261119-101500", ""), "0.22.0", &PNG, "2026-11-18T23:15:00Z").unwrap();
-    assert_eq!(first, "20261119-101500");
-    assert_eq!(second, "20261119-101500-2");
+    assert_eq!(first.id, "20261119-101500");
+    assert_eq!(second.id, "20261119-101500-2");
+    assert_eq!(PathBuf::from(&first.folder), data.join(FOLDER).join(&first.id));
     let note: Value =
-        serde_json::from_str(&fs::read_to_string(data.join(FOLDER).join(&first).join(NOTE_FILE)).unwrap()).unwrap();
+        serde_json::from_str(&fs::read_to_string(data.join(FOLDER).join(&first.id).join(NOTE_FILE)).unwrap()).unwrap();
     assert_eq!(note["words"], "The legend hides a bar");
     assert_eq!(note["window"]["width"], 1600);
     assert_eq!(note["format"], 1);
-    assert!(data.join(FOLDER).join(&first).join(PICTURE_FILE).is_file());
+    assert!(data.join(FOLDER).join(&first.id).join(PICTURE_FILE).is_file());
+    let _ = fs::remove_dir_all(&data);
+}
+
+#[test]
+fn a_question_keeps_the_text_it_is_about_and_a_note_without_a_kind_is_something_off() {
+    let data = data("question");
+    let asked = NoteRequest {
+        kind: Kind::Question,
+        shown: " 2 of 605 could not be found ".to_owned(),
+        ..request("20261203-051200", "Is this all good?")
+    };
+    let saved = save(&data, &asked, "0.130.0", &PNG, "2026-12-02T18:12:00Z").unwrap();
+    let note: Value =
+        serde_json::from_str(&fs::read_to_string(PathBuf::from(&saved.folder).join(NOTE_FILE)).unwrap()).unwrap();
+    assert_eq!(note["kind"], "question");
+    assert_eq!(note["shown"], "2 of 605 could not be found");
+    let older = data.join(FOLDER).join("20261119-090000");
+    fs::create_dir_all(&older).unwrap();
+    fs::write(older.join(NOTE_FILE), r#"{"format":1,"time":"2026-11-18T22:00:00Z","words":"Too small"}"#).unwrap();
+    let kinds: Vec<Kind> = list(&data).open.iter().map(|n| n.kind).collect();
+    assert_eq!(kinds, [Kind::Question, Kind::Off]);
+    let long = NoteRequest { shown: "x".repeat(MAX_SHOWN + 1), ..asked };
+    assert!(save(&data, &long, "0.130.0", &PNG, "t").is_err());
     let _ = fs::remove_dir_all(&data);
 }
 
@@ -65,7 +91,7 @@ fn the_list_splits_open_from_dealt_with_newest_first() {
     save(&data, &request("20261119-090000", "older"), "0.22.0", &PNG, "2026-11-18T22:00:00Z").unwrap();
     save(&data, &request("20261119-100000", "newer"), "0.22.0", &PNG, "2026-11-18T23:00:00Z").unwrap();
     let done = save(&data, &request("20261119-080000", "fixed"), "0.22.0", &PNG, "2026-11-18T21:00:00Z").unwrap();
-    fs::write(data.join(FOLDER).join(&done).join(RESOLVED_FILE), r#"{"format":1,"time":"x","how":"Moved it"}"#)
+    fs::write(data.join(FOLDER).join(&done.id).join(RESOLVED_FILE), r#"{"format":1,"time":"x","how":"Moved it"}"#)
         .unwrap();
     fs::create_dir_all(data.join(FOLDER).join("20261119-110000.partial")).unwrap();
     let notes = list(&data);

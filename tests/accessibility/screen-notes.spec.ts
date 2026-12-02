@@ -12,6 +12,7 @@ const NOTES = {
       page: "Mods",
       address: "dthorga://mods/first-sample",
       words: "The backups list runs off the right edge",
+      kind: "off",
       has_picture: true,
       resolved: null,
     },
@@ -24,11 +25,23 @@ const NOTES = {
       page: "Timeline",
       address: "dthorga://timeline/first-sample",
       words: "",
+      kind: "off",
       has_picture: true,
       resolved: { time: "2026-11-18T10:00:00Z", how: "Lanes now wrap" },
     },
+    {
+      id: "20261118-190000",
+      time: "2026-11-18T08:00:00Z",
+      game: "First Sample",
+      page: "Mods",
+      address: "dthorga://mods/first-sample",
+      words: "Is this all good?",
+      kind: "question",
+      has_picture: true,
+      resolved: { time: "2026-11-18T09:00:00Z", how: "Yes, carry on" },
+    },
   ],
-  dealt_count: 1,
+  dealt_count: 2,
 };
 
 async function open(page: Page) {
@@ -36,7 +49,12 @@ async function open(page: Page) {
     home_status: { result: sampleHome() },
     kit_status: healthyKit,
     screen_notes_list: { result: NOTES },
-    save_screen_note: { result: "20261119-101500" },
+    save_screen_note: {
+      result: {
+        id: "20261119-101500",
+        folder: "C:/Sample/screen-notes/20261119-101500",
+      },
+    },
     show_screen_note: { result: null },
   });
   // Keeps what the window sends with a note, to check it carries the picture, the words and the page's address.
@@ -78,7 +96,8 @@ test.describe("Screen notes", () => {
       "The backups list runs off the right edge",
     );
     await panel.getByText("Each note").click();
-    await expect(panel).toContainText("One dealt with");
+    await expect(panel).toContainText("2 dealt with");
+    await expect(panel).toContainText("You asked: Is this all good?");
     await expect(panel).toContainText("Lanes now wrap");
     await expect(
       panel.getByRole("button", { name: "Show the picture" }),
@@ -123,9 +142,42 @@ test.describe("Screen notes", () => {
     expect(sent).toHaveLength(1);
     expect(sent[0].signature).toEqual([0x89, 0x50, 0x4e, 0x47]);
     expect(sent[0].note.words).toBe("The chart's legend hides the last bar");
+    expect(sent[0].note.kind).toBe("off");
+    expect(sent[0].note.shown).toBe("");
     expect(sent[0].note.page).toBe("Home");
     expect(String(sent[0].note.address)).toMatch(/^dthorga:\/\/home\//);
     expect(String(sent[0].note.stamp)).toMatch(/^\d{8}-\d{6}$/);
+  });
+
+  test("A question on any page starts with words to send, and copies a line naming the note's folder", async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await open(page);
+    await page.getByRole("button", { name: "Something's off" }).click();
+    await page
+      .getByRole("dialog", { name: "A note about Home" })
+      .getByRole("button", { name: "A question" })
+      .click();
+    const dialog = page.getByRole("dialog", { name: "A question about Home" });
+    const words = dialog.getByLabel("What do you want to ask?");
+    await expect(words).toHaveValue("Is this all good?");
+    await expect(dialog).toContainText(
+      "The picture above and this page's address are saved",
+    );
+    const results = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag22aa"])
+      .analyze();
+    expect(results.violations.map((v) => v.id)).toEqual([]);
+    await words.press("Control+Enter");
+    await expect(
+      page.getByRole("status").filter({ hasText: "Paste it to your session" }),
+    ).toBeVisible();
+    const line = await page.evaluate(() => navigator.clipboard.readText());
+    expect(line).toContain("My question about Home");
+    expect(line).toContain("Is this all good?");
+    expect(line).toContain("C:/Sample/screen-notes/20261119-101500");
   });
 
   test("Cancel saves nothing", async ({ page }) => {

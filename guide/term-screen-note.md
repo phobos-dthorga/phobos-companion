@@ -2,7 +2,7 @@
 title: Screen note
 kind: term
 words: screen note, something's off, !, flag
-see: task-something-off
+see: task-something-off, task-ask-session
 for: agents
 ---
-A note you leave with **!** when a page looks wrong: a picture of the page, its address, your words if any, and the Companion's version. Agent sessions read every open note when they start, and mark it dealt with, saying how. Notes are never deleted.
+A note you leave with **!** when a page looks wrong, or when you have [a question about it](task-ask-session): a picture of the page, its address, your words if any, and the Companion's version. Agent sessions read every open note when they start, and mark it dealt with, saying how. Notes are never deleted.

@@ -493,6 +493,26 @@ goes; the 30-day window for changes; "Size as installed" left out (it needs each
 **Agent choices, owner to revise:** the ! key (Shift+1); the button's words "Something's off"; five dealt-with notes on Home; the
 folder fixed in the Companion's own folder, not a setting, because the Companion and the kit must agree on it.
 
+### Questions, and a line to paste (built 3 Dec 2026, 0.130.0, kit 1.166.0)
+
+**The owner asked for an easier way to report a check's answers back to a session** (3 Dec 2026), after sending a picture of Before
+you play by hand with "Is this all good?".
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | Ask about what a panel says in one press and a paste, with its picture and its text going along |
+| What does it stop them doing? | Taking a screenshot and attaching it; and a session running the same check again to read what the picture cut off |
+| How does it change the way they work? | A question costs no more than a press, so doubtful lines get asked about; the answer stays on Home beside the question |
+| What does it do for another game, or a person without agents? | Nothing in it names a game. It shows only where features for agent sessions do |
+
+**How:** a screen note with a `kind` (`off` or `question`) and, for a part, its text (`shown`, at most 8,000 characters, since it
+travels in the request's header). A part carries `data-ask` and holds `AskSession.svelte`; the window's one note dialog takes it
+from there. Saving copies a line with the words, the note's name and **its folder**, so a session in any repository, with any
+version of the kit, can read it.
+
+**Agent choices, owner to revise:** the button's words; "Is this all good?" as the starting question; the line copied for both kinds
+of note, replacing what was on the clipboard; only Before you play has the button so far (another panel takes two lines).
+
 ## Records backup (built 19 Nov 2026, 0.22.0)
 
 **The owner said yes to backing up the Companion's own records** (19 Nov 2026): Synology does not back up the local application data

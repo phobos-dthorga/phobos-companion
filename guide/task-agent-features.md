@@ -5,7 +5,7 @@ go: settings?panel=agents
 words: agent, AI, Claude, hide, show, decisions, claims, screen notes, something's off, optional
 see: term-agent-session, page-settings
 ---
-**Something's off** (the **!** key), the **Decisions** page and the claims board on Home serve people who work on their mods with [AI agent sessions](term-agent-session). **They show by themselves when a repository on your list uses them**, and stay hidden otherwise.
+**Something's off** (the **!** key), **Ask a session**, the **Decisions** page and the claims board on Home serve people who work on their mods with [AI agent sessions](term-agent-session). **They show by themselves when a repository on your list uses them**, and stay hidden otherwise.
 
 1. Open **Settings** (the **S** key), on the **Agent sessions** tab.
 2. Press **When a repository uses them** (the usual), **Always** or **Never**. It takes effect at once.

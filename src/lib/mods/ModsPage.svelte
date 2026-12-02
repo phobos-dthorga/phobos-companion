@@ -5,6 +5,7 @@
   import Placeholder from "../shell/Placeholder.svelte";
   import SettingsToLook from "./SettingsToLook.svelte";
   import SinceLastPlayed from "./SinceLastPlayed.svelte";
+  import AskSession from "../notes/AskSession.svelte";
   import Pager from "../shell/Pager.svelte";
   import { pageHolding, pageOf } from "../shell/paging";
   import { here, setFocus } from "../navigation/navigation.svelte";
@@ -997,7 +998,7 @@
 {/if}
 
 {#snippet beforePart()}
-  <section class="strip" aria-labelledby="before-you-play">
+  <section class="strip" aria-labelledby="before-you-play" data-ask>
     <h2 id="before-you-play">{t("mods-pre-heading")}</h2>
     <ul class="checks">
       {#each checks as check (check.words)}
@@ -1075,6 +1076,7 @@
           {busy === "build" ? t("mods-building") : t("mods-action-build")}
         </button>
       {/if}
+      <AskSession about={t("mods-pre-heading")} />
     </div>
   </section>
 

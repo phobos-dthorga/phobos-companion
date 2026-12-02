@@ -1004,6 +1004,90 @@ test.describe("Since you last played (0.28.0)", () => {
     );
   });
 
+  test("Ask a session keeps the panel's text, folded lines too, with the question, and copies a line to paste (0.130.0)", async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await mockHost(page, {
+      home_status: { result: sampleHome() },
+      kit_status: healthyKit,
+      mod_installs: sampleInstalls(["RimWorld"]),
+      texture_status: sampleTextures(["RimWorld"]),
+      mod_settings: { result: sampleLedger },
+      game_files: { result: gameFiles },
+      updates: { result: kept },
+      patch_targets: { result: targets },
+      save_screen_note: {
+        result: {
+          id: "20261203-051200",
+          folder: "C:/Sample/screen-notes/20261203-051200",
+        },
+      },
+    });
+    await page.addInitScript(() => {
+      const scope = window as unknown as {
+        __TAURI_INTERNALS__: {
+          invoke: (c: string, a: unknown, o: unknown) => Promise<unknown>;
+        };
+        sentNote: Record<string, unknown> | null;
+      };
+      scope.sentNote = null;
+      const invoke = scope.__TAURI_INTERNALS__.invoke;
+      scope.__TAURI_INTERNALS__.invoke = (command, args, options) => {
+        if (command === "save_screen_note") {
+          const { headers } = options as { headers: Record<string, string> };
+          scope.sentNote = JSON.parse(
+            decodeURIComponent(headers["x-screen-note"]),
+          );
+        }
+        return invoke(command, args, options);
+      };
+    });
+    await page.goto("/");
+    await page.getByRole("button", { name: "Mods", exact: true }).click();
+    const since = page.getByRole("group", { name: "Since you last played" });
+    await expect(since).toContainText("could not be checked: Sample Sails.");
+    await page
+      .getByRole("button", {
+        name: "Ask an agent session about Before you play",
+      })
+      .click();
+    const dialog = page.getByRole("dialog", {
+      name: "A question about Before you play",
+    });
+    const words = dialog.getByLabel("What do you want to ask?");
+    await expect(words).toHaveValue("Is this all good?");
+    await audit(page);
+    await expect(dialog).toContainText(
+      "The picture above, the panel's text and this page's address are saved",
+    );
+    // The starting words are chosen, so typing replaces them.
+    await page.keyboard.type("What is Sample Sails?");
+    await expect(words).toHaveValue("What is Sample Sails?");
+    await words.press("Control+Enter");
+    await expect(
+      page.getByRole("status").filter({ hasText: "Paste it to your session" }),
+    ).toBeVisible();
+    const note = await page.evaluate(
+      () =>
+        (window as unknown as { sentNote: Record<string, unknown> }).sentNote,
+    );
+    expect(note.kind).toBe("question");
+    expect(note.page).toBe("Mods");
+    expect(note.words).toBe("What is Sample Sails?");
+    expect(String(note.shown)).toContain("3 mods updated.");
+    // What "Which 3" folds away, which the picture leaves out.
+    const folded = since.locator("details p").first();
+    await expect(folded).toBeHidden();
+    expect(String(note.shown)).toContain(
+      String(await folded.textContent()).trim(),
+    );
+    const line = await page.evaluate(() => navigator.clipboard.readText());
+    expect(line).toContain("My question about Before you play");
+    expect(line).toContain("C:/Sample/screen-notes/20261203-051200");
+  });
+
   test("with nothing new since the last launch, the check is still offered, and it says how far back it looks (0.42.1)", async ({
     page,
   }) => {

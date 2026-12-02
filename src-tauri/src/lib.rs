@@ -767,9 +767,12 @@ async fn show_picture(app: tauri::AppHandle, path: String) -> Result<(), Failure
 }
 
 /// Saves a screen note ("something's off"): the page's PNG bytes as the request's body, what the window knows of the page as JSON
-/// (percent-encoded) in the `x-screen-note` header. The host adds the time and its own version. Returns the note's name.
+/// (percent-encoded) in the `x-screen-note` header. The host adds the time and its own version. Returns the note's name and folder.
 #[tauri::command]
-async fn save_screen_note(app: tauri::AppHandle, request: tauri::ipc::Request<'_>) -> Result<String, Failure> {
+async fn save_screen_note(
+    app: tauri::AppHandle,
+    request: tauri::ipc::Request<'_>,
+) -> Result<screen_notes::Saved, Failure> {
     let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
         return Err(Failure::refused("a note's picture is sent as its bytes"));
     };

@@ -280,7 +280,7 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
   - the owner's test verdicts (owner, 17 Nov 2026) and, since 0.9.0, their word on notes no row names ("make a row" or "no row
     needed"; owner, 18 Nov 2026, phobos-rimworld's seen-in-play checks), appended in its own folder. phobos-modkit's `test-pass`
     reads both and `apply` writes verdicts into a test list, never this program;
-  - **screen notes** (0.22.0), written whole; only the kit's `screen-notes resolve` writes beside them;
+  - **screen notes** (0.22.0; a question too since 0.130.0), written whole; only the kit's `screen-notes resolve` writes beside them;
   - **Back up now** (0.22.0): a copy of this program's records into a new dated folder in the folder the owner chose, while the
     manifest calls it `writes`; it never deletes a copy. **It also runs by itself** (0.29.0; owner, 20 Nov 2026: "every few hours
     when it's open, and if the schedule is missed, the soonest next opportunity"), under the same check, and Home says when one

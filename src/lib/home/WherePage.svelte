@@ -14,7 +14,7 @@
   import { commitRequest } from "../code/presentation";
   import { placeOf } from "../navigation/place";
   import { formatWhen } from "../shell/dates";
-  import type { Notes } from "../notes/notes";
+  import type { Note, Notes } from "../notes/notes";
   import { readScreenNotes, showScreenNote } from "../notes/desktopClient";
   import { noteSaves } from "../notes/saves.svelte";
   import RecordsNote from "../records/RecordsNote.svelte";
@@ -100,6 +100,14 @@
 
   /** The screen notes (0.22.0): read again whenever one is saved; null until read, or when the read fails. */
   let notes = $state<Notes | null>(null);
+
+  /** A note's words as Home shows them: a question says it is one, so what was done reads as its answer. */
+  function noteWords(note: Note): string {
+    if (!note.words) return t("notes-no-words");
+    return note.kind === "question"
+      ? t("notes-asked", { words: note.words })
+      : note.words;
+  }
   $effect(() => {
     void noteSaves.count;
     // Notes are for agent sessions (0.37.0): not read at all while those features are hidden.
@@ -209,7 +217,7 @@
               <li class="dated">
                 <span class="read">{formatWhen(note.time)}</span>
                 <div class="body">
-                  <div>{note.words || t("notes-no-words")}</div>
+                  <div>{noteWords(note)}</div>
                   <div class="muted small">{note.page} · {note.game}</div>
                   <div class="note-actions">
                     {#if note.has_picture}
@@ -245,7 +253,7 @@
                 <li class="dated">
                   <span class="read">{formatWhen(note.time)}</span>
                   <div class="body">
-                    <div>{note.words || t("notes-no-words")}</div>
+                    <div>{noteWords(note)}</div>
                     <div class="muted small">
                       {note.page} · {note.resolved?.how}
                     </div>

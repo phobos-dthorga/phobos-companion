@@ -4,6 +4,24 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.130.0] - 2026-12-03
+
+### Added
+
+- **Ask a session: send a panel's answers to an agent with one press** (you, 3 Dec 2026, of Before you play: "There should be an
+  easier way for me to report that back to you from Companion as well"). **Ask a session**, at the foot of **Before you play**,
+  keeps a picture of the panel and its text, folded-away lines included, with your question ("Is this all good?" to start with),
+  and puts a line on your clipboard: **paste it into the session you have open**, and it knows the rest. With none open, the next
+  one reads it when it starts. **On any other page, ! now offers A question** beside Something's off, and copies the same line.
+  Home shows the answer beside your question. It only shows where features for agent sessions do, and names no game. Tool kit
+  1.166.0. **Not tested on screen.**
+
+### Fixed
+
+- **The check after an update no longer calls a patch broken when it asks first** (your picture of 3 Dec 2026: the Chinook's and
+  the Caracal's flares, "could not be found"). The patch looks for its place and has another way when it is not there, so nothing
+  was wrong. From tool kit 1.165.1; on your mods all 605 are now found.
+
 ## [0.129.0] - 2026-12-01
 
 ### Added

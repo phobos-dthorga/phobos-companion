@@ -3,6 +3,12 @@
  * reads back. The host writes each note into its own folder; agent sessions read them with the kit's `screen-notes list`.
  */
 
+/** Something that looks wrong, or a question for a session (0.130.0). */
+export type NoteKind = "off" | "question";
+
+/** The most text of a part a question carries: it travels in the request's header, and the host refuses more. */
+export const SHOWN_MAX = 8000;
+
 /** What the window knows of the page when the note is taken; the host adds the time and the program's version. */
 export interface NoteRequest {
   /** The owner's local time, 20261119-101500: the note's name. */
@@ -13,6 +19,15 @@ export interface NoteRequest {
   words: string;
   width: number;
   height: number;
+  kind: NoteKind;
+  /** The text of the part a question is about; empty for a whole page. */
+  shown: string;
+}
+
+/** A note just saved: its name, and the folder the line for the clipboard names. */
+export interface SavedNote {
+  id: string;
+  folder: string;
 }
 
 export interface Note {
@@ -23,6 +38,7 @@ export interface Note {
   page: string;
   address: string;
   words: string;
+  kind: NoteKind;
   has_picture: boolean;
   resolved: { time: string; how: string } | null;
 }
@@ -32,6 +48,30 @@ export interface Notes {
   /** The newest few dealt with. */
   dealt: Note[];
   dealt_count: number;
+}
+
+/** A part's text as a question carries it: no empty lines, and cut short, saying so, past the most the host takes. */
+export function shownText(text: string): string {
+  const lines = text
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .join("\n");
+  const letters = Array.from(lines);
+  return letters.length <= SHOWN_MAX
+    ? lines
+    : `${letters.slice(0, SHOWN_MAX - 1).join("")}…`;
+}
+
+/** All the text of a part, the folded-away lines included: each is opened, read and folded again before anything is drawn. */
+export function textOf(element: HTMLElement): string {
+  const folded = [
+    ...element.querySelectorAll<HTMLDetailsElement>("details:not([open])"),
+  ];
+  for (const part of folded) part.open = true;
+  const text = element.innerText;
+  for (const part of folded) part.open = false;
+  return shownText(text);
 }
 
 /** A note's name from the owner's own clock: 20261119-101500, so notes sort by when they were taken. */

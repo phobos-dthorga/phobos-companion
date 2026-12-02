@@ -1,16 +1,16 @@
 import { ask } from "../shell/desktopClient";
 import type { Failed } from "../shell/types";
-import type { NoteRequest, Notes } from "./notes";
+import type { NoteRequest, Notes, SavedNote } from "./notes";
 
-/** Saves a screen note: the page's picture as the body, what the window knows of the page in a header. The note's name. */
+/** Saves a screen note: the page's picture as the body, what the window knows of the page in a header. The note's name and folder. */
 export async function saveScreenNote(
   bytes: Uint8Array,
   note: NoteRequest,
-): Promise<{ state: "ready"; id: string } | Failed> {
-  return ask<string, { state: "ready"; id: string }>(
+): Promise<{ state: "ready"; saved: SavedNote } | Failed> {
+  return ask<SavedNote, { state: "ready"; saved: SavedNote }>(
     "save_screen_note",
     bytes,
-    (id) => ({ state: "ready", id }),
+    (saved) => ({ state: "ready", saved }),
     { headers: { "x-screen-note": encodeURIComponent(JSON.stringify(note)) } },
   );
 }

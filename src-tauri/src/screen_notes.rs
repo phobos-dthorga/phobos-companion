@@ -20,6 +20,8 @@ const NOTE_FORMAT: u32 = 1;
 const MAX_WORDS: usize = 4000;
 const MAX_ADDRESS: usize = 4000;
 const MAX_SHORT: usize = 200;
+/// The most text of a part a question carries: it travels in the request's header, so it stays small.
+const MAX_SHOWN: usize = 8000;
 const MAX_SAME_SECOND: u32 = 999;
 /// How many dealt-with notes Home shows, newest first, so the owner sees what was done about them.
 pub const DEALT_SHOWN: usize = 5;
@@ -35,6 +37,28 @@ pub struct NoteRequest {
     pub words: String,
     pub width: u32,
     pub height: u32,
+    /// Something's off, or a question for a session (0.130.0).
+    #[serde(default)]
+    pub kind: Kind,
+    /// The text of the part a question is about, so a session need not read it off the picture; empty for a whole page.
+    #[serde(default)]
+    pub shown: String,
+}
+
+/// What a note is (0.130.0): something that looks wrong, or a question. The kit's `screen-notes` reads the same two words.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Kind {
+    #[default]
+    Off,
+    Question,
+}
+
+/// A note just saved: its name, and its folder, which the line for the clipboard names so that any session can read it.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Saved {
+    pub id: String,
+    pub folder: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -51,6 +75,7 @@ pub struct Note {
     pub page: String,
     pub address: String,
     pub words: String,
+    pub kind: Kind,
     pub has_picture: bool,
     pub resolved: Option<Resolved>,
 }
@@ -79,6 +104,9 @@ pub fn check(request: &NoteRequest) -> Result<(), String> {
     if request.words.chars().count() > MAX_WORDS {
         return Err(format!("keep the words under {MAX_WORDS} characters"));
     }
+    if request.shown.chars().count() > MAX_SHOWN {
+        return Err(format!("keep the text of the part asked about under {MAX_SHOWN} characters"));
+    }
     if request.address.chars().count() > MAX_ADDRESS {
         return Err("the page's address is too long".to_owned());
     }
@@ -96,8 +124,8 @@ fn free_id(folder: &Path, stamp: &str) -> Option<String> {
 }
 
 /// Writes a note's folder: the picture and `note.json`, beside its place first and then moved, so a half-written note is never
-/// read. `version` is this program's own. Returns the note's name.
-pub fn save(data: &Path, request: &NoteRequest, version: &str, picture: &[u8], time: &str) -> Result<String, Failure> {
+/// read. `version` is this program's own. Returns the note's name and folder.
+pub fn save(data: &Path, request: &NoteRequest, version: &str, picture: &[u8], time: &str) -> Result<Saved, Failure> {
     pictures::check_png(picture).map_err(Failure::refused)?;
     check(request).map_err(Failure::refused)?;
     let folder = data.join(FOLDER);
@@ -114,6 +142,8 @@ pub fn save(data: &Path, request: &NoteRequest, version: &str, picture: &[u8], t
         "page": request.page,
         "address": request.address,
         "words": request.words.trim(),
+        "kind": request.kind,
+        "shown": request.shown.trim(),
         "version": version,
         "window": {"width": request.width, "height": request.height},
     });
@@ -125,7 +155,8 @@ pub fn save(data: &Path, request: &NoteRequest, version: &str, picture: &[u8], t
         let _ = fs::remove_dir_all(&partial);
         return Err(failed(problem));
     }
-    Ok(id)
+    let folder = folder.join(&id).display().to_string();
+    Ok(Saved { id, folder })
 }
 
 fn read_json(path: &Path) -> Option<Value> {
@@ -147,6 +178,7 @@ fn read_note(where_: &Path, id: &str) -> Option<Note> {
         page: text(&note, "page"),
         address: text(&note, "address"),
         words: text(&note, "words"),
+        kind: if note["kind"] == "question" { Kind::Question } else { Kind::Off },
         has_picture: where_.join(PICTURE_FILE).is_file(),
         resolved,
     })

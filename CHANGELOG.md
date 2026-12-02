@@ -4,6 +4,16 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.131.0] - 2026-12-03
+
+### Added
+
+- **Ask a session is on Logs and Performance too** (you, 3 Dec 2026: "Add it to Logs and Performance too"). On **Logs**, beside
+  Read the log again, it asks about the whole log, and inside an opened message it asks about that one, with its stack and the
+  message as written. On **Performance**, it asks about the whole recording, naming it so a session can open the same one, and
+  about a Look closer answer. **Each starts with a question that fits**, there to send or type over. A very long part's text is
+  cut at 8,000 characters, ending in "…"; the picture has the rest. **Not tested on screen.**
+
 ## [0.130.0] - 2026-12-03
 
 ### Added

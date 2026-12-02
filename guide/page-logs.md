@@ -4,7 +4,7 @@ kind: page
 page: logs
 go: logs
 words: error, exception, log, player.log, crash, warning, stack, report, issue, github, bug, explain, AI
-see: task-log-fault, page-codemap, task-going-online, task-explain-fault
+see: task-log-fault, page-codemap, task-going-online, task-explain-fault, task-ask-session
 ---
 **What the game's log says about its last run.** Messages that differ only in names and numbers are grouped, most serious and most frequent first, with what is new since the run before and the mods each one points at.
 
@@ -18,6 +18,8 @@ Open one to see its stack: **Find in the code** opens a step found in your repos
 The Companion never posts anything: you read each form and press Submit there yourself.
 
 **Explaining a fault.** Once [an AI is chosen](task-ai-services), **Explain this fault** shows what it would send and sends it only on **Send**: see [Have a fault in the log explained](task-explain-fault).
+
+**Asking an agent session.** Where you work with them, **Ask a session** beside **Read the log again** sends the whole log's list with your question, and the one inside an opened message sends that message with its stack: see [Ask an agent session](task-ask-session).
 
 ### Keys
 - **5** opens Logs.

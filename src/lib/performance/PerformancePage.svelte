@@ -5,6 +5,8 @@
   import { t } from "../i18n/runtime";
   import { go, here, setFocus } from "../navigation/navigation.svelte";
   import { place } from "../navigation/place";
+  import AskSession from "../notes/AskSession.svelte";
+  import { nameOf } from "../notes/notes";
   import ReportView from "../reports/ReportView.svelte";
   import { refPlace } from "../reports/refs";
   import type { Ref } from "../reports/types";
@@ -468,7 +470,7 @@
         {/if}
       {/if}
       {#if lookReading}
-        <div class="look-result">
+        <div class="look-result" data-ask>
           {#if lookReading.state === "reading"}
             <ProgressBar
               progress={lookProgress}
@@ -484,6 +486,19 @@
                 void readLookFor(shown, look, focus.text ?? "")}
             />
           {:else if lookReading.state === "ready" && lookReading.reading.report}
+            {#if shown && look}
+              <AskSession
+                about={t("performance-ask-look", {
+                  look: t(LOOK_WORDS[look]),
+                  text:
+                    nameOf(lookNeedsText(look) ? (focus.text ?? "") : "") ||
+                    "none",
+                  recording: shown,
+                })}
+                question={t("performance-ask-look-question")}
+                row
+              />
+            {/if}
             <ReportView report={lookReading.reading.report} {link} />
             <p class="how muted">
               {t("performance-command-line", {
@@ -496,7 +511,7 @@
     </section>
 
     {#if shownReading}
-      <section class="report" aria-labelledby="performance-report">
+      <section class="report" aria-labelledby="performance-report" data-ask>
         <h2 id="performance-report">{t("performance-report-title")}</h2>
         {#if shownReading.state === "reading"}
           <ProgressBar
@@ -510,6 +525,11 @@
             onretry={() => shown && void readShown(shown)}
           />
         {:else if shownReading.state === "ready" && shownReading.reading.report}
+          <AskSession
+            about={t("performance-ask", { recording: shown })}
+            question={t("performance-ask-question")}
+            row
+          />
           <ReportView report={shownReading.reading.report} {link} />
           <p class="how muted">
             {t("performance-command-line", {

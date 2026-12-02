@@ -25,6 +25,8 @@
   import { readReportPlaces } from "../online/desktopClient";
   import type { ReportPlace } from "../online/types";
   import AskAi from "../ai/AskAi.svelte";
+  import AskSession from "../notes/AskSession.svelte";
+  import { nameOf } from "../notes/notes";
   import { prepareFault } from "../ai/desktopClient";
   import { ai, loadAi } from "../ai/state.svelte";
 
@@ -221,191 +223,211 @@
 {:else if !reading.reading.available}
   <p class="lead">{t("logs-none", { game: game.name })}</p>
 {:else if data}
-  <div class="summary">
-    <p>
-      <strong>{data.log.name}</strong>
-      · {t("logs-size", {
-        lines: data.log.lines,
-        messages: data.log.messages,
-      })}
-      {#if header("version")}
-        · {t("logs-version", { version: header("version") ?? "" })}{/if}
-      {#if header("started")}
-        · {t("logs-started", { when: header("started") ?? "" })}{/if}
-    </p>
-    <button type="button" class="action" onclick={read}
-      >{t("logs-read-again")}</button
-    >
-  </div>
+  <div data-ask="as-shown">
+    <div class="summary">
+      <p>
+        <strong>{data.log.name}</strong>
+        · {t("logs-size", {
+          lines: data.log.lines,
+          messages: data.log.messages,
+        })}
+        {#if header("version")}
+          · {t("logs-version", { version: header("version") ?? "" })}{/if}
+        {#if header("started")}
+          · {t("logs-started", { when: header("started") ?? "" })}{/if}
+      </p>
+      <button type="button" class="action" onclick={read}
+        >{t("logs-read-again")}</button
+      >
+      <AskSession
+        about={t("logs-ask", { game: game.name })}
+        question={t("logs-ask-question")}
+      />
+    </div>
 
-  {#if data.notices.length > 0 || data.limits.length > 0}
-    <section class="panel" aria-label={t("logs-notices-title")}>
-      <h2>{t("logs-notices-title")}</h2>
-      <ul class="notices">
-        {#each data.notices as notice, index (index)}
-          <li>{notice.text}</li>
-        {/each}
-        {#each data.limits as limit, index (index)}
-          <li class="muted">{limit}</li>
-        {/each}
-      </ul>
-    </section>
-  {/if}
+    {#if data.notices.length > 0 || data.limits.length > 0}
+      <section class="panel" aria-label={t("logs-notices-title")}>
+        <h2>{t("logs-notices-title")}</h2>
+        <ul class="notices">
+          {#each data.notices as notice, index (index)}
+            <li>{notice.text}</li>
+          {/each}
+          {#each data.limits as limit, index (index)}
+            <li class="muted">{limit}</li>
+          {/each}
+        </ul>
+      </section>
+    {/if}
 
-  {#if data.comparison && data.comparison.new.length > 0}
-    <section class="panel" aria-label={t("logs-new-title")}>
-      <h2>
-        {t("logs-new-title")}
-        <span class="muted small"
-          >{t("logs-new-count", {
-            count: data.comparison.counts?.new ?? data.comparison.new.length,
-            previous: data.comparison.previous,
-          })}</span
-        >
-      </h2>
-      <ul class="changes">
-        {#each data.comparison.new as change (change.id)}
-          <li>
-            <span class="level level-{change.level.toLowerCase()}"
-              >{change.level}</span
-            >
-            <span class="count">{change.current}×</span>
-            {#if listed.has(change.id)}
-              <button type="button" class="link" onclick={() => jump(change.id)}
-                >{change.headline}</button
+    {#if data.comparison && data.comparison.new.length > 0}
+      <section class="panel" aria-label={t("logs-new-title")}>
+        <h2>
+          {t("logs-new-title")}
+          <span class="muted small"
+            >{t("logs-new-count", {
+              count: data.comparison.counts?.new ?? data.comparison.new.length,
+              previous: data.comparison.previous,
+            })}</span
+          >
+        </h2>
+        <ul class="changes">
+          {#each data.comparison.new as change (change.id)}
+            <li>
+              <span class="level level-{change.level.toLowerCase()}"
+                >{change.level}</span
               >
-            {:else}
-              <span>{change.headline}</span>
-            {/if}
-          </li>
-        {/each}
-      </ul>
-    </section>
-  {/if}
-
-  <div class="toggles" role="group" aria-label={t("logs-levels-label")}>
-    {#each levels as [level, counts] (level)}
-      {#if listedLevels.has(level)}
-        <button
-          type="button"
-          class="toggle"
-          aria-pressed={!hidden.has(level)}
-          onclick={() => toggleLevel(level)}
-        >
-          {t("logs-level", {
-            level,
-            messages: counts.messages,
-            signatures: counts.signatures,
-          })}
-        </button>
-      {/if}
-    {/each}
-  </div>
-  {#if data.brief && data.brief.of > data.brief.shown}
-    <p class="muted small">
-      {t("logs-brief", { shown: data.brief.shown, of: data.brief.of })}
-    </p>
-  {/if}
-
-  {@render listPager()}
-  <ol class="signatures">
-    {#each paged.items as signature (signature.id)}
-      <li>
-        <details
-          id={`log-${signature.id}`}
-          open={opened.has(signature.id)}
-          ontoggle={(event) =>
-            toggleSignature(
-              signature.id,
-              (event.currentTarget as HTMLDetailsElement).open,
-            )}
-        >
-          <summary>
-            <span class="level level-{signature.level.toLowerCase()}"
-              >{signature.level}</span
-            >
-            <span class="count">{signature.count}×</span>
-            <span class="headline">{signature.signature}</span>
-          </summary>
-          <div class="detail">
-            <p class="small muted">
-              {t("logs-when", {
-                first: signature.first.time || String(signature.first.line),
-                last: signature.last.time || String(signature.last.line),
-              })}
-            </p>
-            {#if signature.evidence.length > 0}
-              <p class="small">
-                <strong>{t("logs-points-at")}</strong>
-                {clueWords(signature)}
-              </p>
-              <ReportLinks game={game.id} {signature} {places} log={data.log} />
-            {/if}
-            {#if ai.status?.ready}
-              <AskAi
-                key={`fault-${signature.id}`}
-                button={t("explain-button")}
-                prepare={() => prepareFault(game.id, signature.id)}
-              />
-            {/if}
-            {#if (signature.frames ?? []).length > 0}
-              <h3>{t("logs-stack-title")}</h3>
-              <ol class="frames">
-                {#each signature.frames ?? [] as frame, index (index)}
-                  {@const key = `${signature.id}/${index}`}
-                  {@const state = finding[key]}
-                  <li>
-                    <code class="method">{frame.method}</code>
-                    {#if where(frame)}<span class="muted small"
-                        >{where(frame)}</span
-                      >{/if}
-                    <button
-                      type="button"
-                      class="action"
-                      disabled={state === "searching"}
-                      onclick={() => findCode(key, frame)}
-                    >
-                      {state === "searching"
-                        ? t("logs-finding")
-                        : t("logs-find-code")}
-                    </button>
-                    {#if state === "outside"}
-                      <p class="small muted" role="status">
-                        {t("logs-outside")}
-                      </p>
-                    {:else if state && typeof state === "object"}
-                      <p class="small" role="status">
-                        {t("logs-find-failed", { reason: state.failed })}
-                      </p>
-                    {/if}
-                  </li>
-                {/each}
-              </ol>
-            {/if}
-            <details class="as-written">
-              <summary>{t("logs-as-written")}</summary>
-              <pre>{[
-                  signature.example.headline,
-                  ...signature.example.body,
-                ].join("\n")}</pre>
-              {#if signature.example.bodyLines > signature.example.body.length}
-                <p class="small muted">
-                  {t("logs-cut", {
-                    shown: signature.example.body.length,
-                    of: signature.example.bodyLines,
-                  })}
-                </p>
+              <span class="count">{change.current}×</span>
+              {#if listed.has(change.id)}
+                <button
+                  type="button"
+                  class="link"
+                  onclick={() => jump(change.id)}>{change.headline}</button
+                >
+              {:else}
+                <span>{change.headline}</span>
               {/if}
-            </details>
-          </div>
-        </details>
-      </li>
-    {/each}
-  </ol>
-  {@render listPager()}
-  <p class="small muted">
-    {t("logs-command", { command: reading.reading.command_line })}
-  </p>
+            </li>
+          {/each}
+        </ul>
+      </section>
+    {/if}
+
+    <div class="toggles" role="group" aria-label={t("logs-levels-label")}>
+      {#each levels as [level, counts] (level)}
+        {#if listedLevels.has(level)}
+          <button
+            type="button"
+            class="toggle"
+            aria-pressed={!hidden.has(level)}
+            onclick={() => toggleLevel(level)}
+          >
+            {t("logs-level", {
+              level,
+              messages: counts.messages,
+              signatures: counts.signatures,
+            })}
+          </button>
+        {/if}
+      {/each}
+    </div>
+    {#if data.brief && data.brief.of > data.brief.shown}
+      <p class="muted small">
+        {t("logs-brief", { shown: data.brief.shown, of: data.brief.of })}
+      </p>
+    {/if}
+
+    {@render listPager()}
+    <ol class="signatures">
+      {#each paged.items as signature (signature.id)}
+        <li data-ask>
+          <details
+            id={`log-${signature.id}`}
+            open={opened.has(signature.id)}
+            ontoggle={(event) =>
+              toggleSignature(
+                signature.id,
+                (event.currentTarget as HTMLDetailsElement).open,
+              )}
+          >
+            <summary>
+              <span class="level level-{signature.level.toLowerCase()}"
+                >{signature.level}</span
+              >
+              <span class="count">{signature.count}×</span>
+              <span class="headline">{signature.signature}</span>
+            </summary>
+            <div class="detail">
+              <p class="small muted">
+                {t("logs-when", {
+                  first: signature.first.time || String(signature.first.line),
+                  last: signature.last.time || String(signature.last.line),
+                })}
+              </p>
+              {#if signature.evidence.length > 0}
+                <p class="small">
+                  <strong>{t("logs-points-at")}</strong>
+                  {clueWords(signature)}
+                </p>
+                <ReportLinks
+                  game={game.id}
+                  {signature}
+                  {places}
+                  log={data.log}
+                />
+              {/if}
+              {#if ai.status?.ready}
+                <AskAi
+                  key={`fault-${signature.id}`}
+                  button={t("explain-button")}
+                  prepare={() => prepareFault(game.id, signature.id)}
+                />
+              {/if}
+              <AskSession
+                about={t("logs-ask-fault", {
+                  fault: nameOf(signature.signature),
+                })}
+                question={t("logs-ask-fault-question")}
+                row
+              />
+              {#if (signature.frames ?? []).length > 0}
+                <h3>{t("logs-stack-title")}</h3>
+                <ol class="frames">
+                  {#each signature.frames ?? [] as frame, index (index)}
+                    {@const key = `${signature.id}/${index}`}
+                    {@const state = finding[key]}
+                    <li>
+                      <code class="method">{frame.method}</code>
+                      {#if where(frame)}<span class="muted small"
+                          >{where(frame)}</span
+                        >{/if}
+                      <button
+                        type="button"
+                        class="action"
+                        disabled={state === "searching"}
+                        onclick={() => findCode(key, frame)}
+                      >
+                        {state === "searching"
+                          ? t("logs-finding")
+                          : t("logs-find-code")}
+                      </button>
+                      {#if state === "outside"}
+                        <p class="small muted" role="status">
+                          {t("logs-outside")}
+                        </p>
+                      {:else if state && typeof state === "object"}
+                        <p class="small" role="status">
+                          {t("logs-find-failed", { reason: state.failed })}
+                        </p>
+                      {/if}
+                    </li>
+                  {/each}
+                </ol>
+              {/if}
+              <details class="as-written">
+                <summary>{t("logs-as-written")}</summary>
+                <pre>{[
+                    signature.example.headline,
+                    ...signature.example.body,
+                  ].join("\n")}</pre>
+                {#if signature.example.bodyLines > signature.example.body.length}
+                  <p class="small muted">
+                    {t("logs-cut", {
+                      shown: signature.example.body.length,
+                      of: signature.example.bodyLines,
+                    })}
+                  </p>
+                {/if}
+              </details>
+            </div>
+          </details>
+        </li>
+      {/each}
+    </ol>
+    {@render listPager()}
+    <p class="small muted">
+      {t("logs-command", { command: reading.reading.command_line })}
+    </p>
+  </div>
 {/if}
 
 {#snippet listPager()}

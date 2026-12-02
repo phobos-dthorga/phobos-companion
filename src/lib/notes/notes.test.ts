@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { noteStamp, SHOWN_MAX, shownText } from "./notes";
+import { nameOf, noteStamp, SHOWN_MAX, shownText } from "./notes";
 
 describe("noteStamp", () => {
   it("names a note by the owner's own clock, so notes sort by when", () => {
@@ -19,5 +19,15 @@ describe("shownText", () => {
     const cut = Array.from(shownText("é".repeat(SHOWN_MAX + 5)));
     expect(cut).toHaveLength(SHOWN_MAX);
     expect(cut.at(-1)).toBe("…");
+  });
+});
+
+describe("nameOf", () => {
+  it("keeps a short name, on one line", () => {
+    expect(nameOf("  Could not find\n a Def ")).toBe("Could not find a Def");
+  });
+
+  it("cuts a long one short, saying so", () => {
+    expect(nameOf("x".repeat(200))).toBe(`${"x".repeat(79)}…`);
   });
 });

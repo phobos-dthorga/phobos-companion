@@ -511,7 +511,13 @@ from there. Saving copies a line with the words, the note's name and **its folde
 version of the kit, can read it.
 
 **Agent choices, owner to revise:** the button's words; "Is this all good?" as the starting question; the line copied for both kinds
-of note, replacing what was on the clipboard; only Before you play has the button so far (another panel takes two lines).
+of note, replacing what was on the clipboard.
+
+**Logs and Performance** (0.131.0; the owner, 3 Dec 2026: "Add it to Logs and Performance too"). Logs has it for the whole log and
+in each opened message; Performance for the whole recording and for a Look closer answer. The whole log is marked
+`data-ask="as-shown"`: its folded messages are left out, since twenty stacks would fill the 8,000 characters before the list
+ended. A recording's name goes in the title and the line, so a session can read the same one with the game's own tool. **Agent
+choices:** the four starting questions, and which parts have the button.
 
 ## Records backup (built 19 Nov 2026, 0.22.0)
 

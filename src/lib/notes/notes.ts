@@ -63,8 +63,26 @@ export function shownText(text: string): string {
     : `${letters.slice(0, SHOWN_MAX - 1).join("")}…`;
 }
 
-/** All the text of a part, the folded-away lines included: each is opened, read and folded again before anything is drawn. */
+/** The most letters a part's name takes where it is a title. */
+const NAME_MAX = 80;
+
+/** A fault's or a recording's own words as a name: one line, cut short, saying so. The whole of it goes as the part's text. */
+export function nameOf(text: string): string {
+  const letters = Array.from(text.replace(/\s+/g, " ").trim());
+  return letters.length <= NAME_MAX
+    ? letters.join("")
+    : `${letters
+        .slice(0, NAME_MAX - 1)
+        .join("")
+        .trimEnd()}…`;
+}
+
+/**
+ * All the text of a part, the folded-away lines included: each is opened, read and folded again before anything is drawn. A part
+ * marked `data-ask="as-shown"` gives only what is on screen.
+ */
 export function textOf(element: HTMLElement): string {
+  if (element.dataset.ask === "as-shown") return shownText(element.innerText);
   const folded = [
     ...element.querySelectorAll<HTMLDetailsElement>("details:not([open])"),
   ];

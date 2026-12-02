@@ -3,11 +3,14 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import {
   healthyKit,
+  keepSentNotes,
   mockHost,
   openTab,
   SAMPLE_PNG,
   sampleAiStatus,
   sampleHome,
+  savedNote,
+  sentNote,
 } from "./host";
 
 const CONTROL_MIN_PX = 44;
@@ -1018,32 +1021,9 @@ test.describe("Since you last played (0.28.0)", () => {
       game_files: { result: gameFiles },
       updates: { result: kept },
       patch_targets: { result: targets },
-      save_screen_note: {
-        result: {
-          id: "20261203-051200",
-          folder: "C:/Sample/screen-notes/20261203-051200",
-        },
-      },
+      save_screen_note: savedNote,
     });
-    await page.addInitScript(() => {
-      const scope = window as unknown as {
-        __TAURI_INTERNALS__: {
-          invoke: (c: string, a: unknown, o: unknown) => Promise<unknown>;
-        };
-        sentNote: Record<string, unknown> | null;
-      };
-      scope.sentNote = null;
-      const invoke = scope.__TAURI_INTERNALS__.invoke;
-      scope.__TAURI_INTERNALS__.invoke = (command, args, options) => {
-        if (command === "save_screen_note") {
-          const { headers } = options as { headers: Record<string, string> };
-          scope.sentNote = JSON.parse(
-            decodeURIComponent(headers["x-screen-note"]),
-          );
-        }
-        return invoke(command, args, options);
-      };
-    });
+    await keepSentNotes(page);
     await page.goto("/");
     await page.getByRole("button", { name: "Mods", exact: true }).click();
     const since = page.getByRole("group", { name: "Since you last played" });
@@ -1069,10 +1049,7 @@ test.describe("Since you last played (0.28.0)", () => {
     await expect(
       page.getByRole("status").filter({ hasText: "Paste it to your session" }),
     ).toBeVisible();
-    const note = await page.evaluate(
-      () =>
-        (window as unknown as { sentNote: Record<string, unknown> }).sentNote,
-    );
+    const note = await sentNote(page);
     expect(note.kind).toBe("question");
     expect(note.page).toBe("Mods");
     expect(note.words).toBe("What is Sample Sails?");

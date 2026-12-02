@@ -1,7 +1,15 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { healthyKit, mockHost, sampleAiStatus, sampleHome } from "./host";
+import {
+  healthyKit,
+  keepSentNotes,
+  mockHost,
+  sampleAiStatus,
+  sampleHome,
+  savedNote,
+  sentNote,
+} from "./host";
 
 const CONTROL_MIN_PX = 44;
 
@@ -155,6 +163,7 @@ async function open(
     ...more,
     home_status: { result: sampleHome() },
     kit_status: healthyKit,
+    save_screen_note: savedNote,
     read_log: { result: log },
     "connections:find": {
       result: { ok: true, refusal: null, data: { things: found } },
@@ -166,6 +175,7 @@ async function open(
       result: { ok: true, refusal: null, data: { centre: hull, groups: [] } },
     },
   });
+  await keepSentNotes(page);
   await page.goto("/");
   await page.getByRole("button", { name: "Logs", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
@@ -228,6 +238,64 @@ for (const [name, viewport] of [
           document.documentElement.clientWidth,
       );
       expect(overflow).toBeLessThanOrEqual(0);
+    });
+
+    test("Ask a session asks about one message, or about the whole log without its folded messages (0.131.0)", async ({
+      page,
+    }) => {
+      await open(page);
+      await page
+        .getByRole("button", {
+          name: "Ask an agent session about First Sample's log",
+        })
+        .click();
+      const whole = page.getByRole("dialog", {
+        name: "A question about First Sample's log",
+      });
+      await expect(whole.getByLabel("What do you want to ask?")).toHaveValue(
+        "Is there anything in this log I should worry about?",
+      );
+      await audit(page);
+      await whole.getByRole("button", { name: "Save the note" }).click();
+      const first = await sentNote(page);
+      expect(first.kind).toBe("question");
+      expect(first.shown).toContain("Could not find a Def named SampleLamp");
+      expect(first.shown).not.toContain("Hull.cs:307");
+
+      await page.locator("#log-bdd7badf > summary").click();
+      await page
+        .getByRole("button", {
+          name: "Ask an agent session about the message “Exception ticking Boat",
+        })
+        .click();
+      const one = page.getByRole("dialog", {
+        name: "A question about the message “Exception ticking Boat",
+      });
+      await expect(one.getByLabel("What do you want to ask?")).toHaveValue(
+        "What is causing this, and does it need fixing?",
+      );
+      // Something's off takes the starting question away, and A question brings the same one back.
+      await one.getByRole("button", { name: "Something's off" }).click();
+      const off = page.getByRole("dialog", {
+        name: "A note about the message",
+      });
+      await expect(off.getByLabel("What looks wrong? (optional)")).toHaveValue(
+        "",
+      );
+      await off.getByRole("button", { name: "A question" }).click();
+      await expect(one.getByLabel("What do you want to ask?")).toHaveValue(
+        "What is causing this, and does it need fixing?",
+      );
+      await audit(page);
+      await one.getByRole("button", { name: "Save the note" }).click();
+      await expect
+        .poll(async () => (await sentNote(page)).shown)
+        .toContain("Hull.cs:307");
+      const second = await sentNote(page);
+      // The message as written is folded away on the page, and still goes.
+      expect(second.shown).toContain("token 0x6000318+0x12");
+      expect(second.shown).not.toContain("SampleLamp");
+      expect(await smallControls(page)).toBe(0);
     });
 
     test("Explain this fault shows what goes first, sends on a press, and shows the answer as text", async ({

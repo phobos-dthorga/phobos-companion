@@ -389,3 +389,42 @@ export function toneWav(hz: number, amplitude: number): number[] {
     );
   return Array.from(bytes);
 }
+
+/** The host's answer to a saved screen note. */
+export const savedNote: Answer = {
+  result: {
+    id: "20261203-051200",
+    folder: "C:/Sample/screen-notes/20261203-051200",
+  },
+};
+
+/** Keeps the newest screen note the window sends, for `sentNote`. Called after `mockHost`, before the page opens. */
+export async function keepSentNotes(page: Page) {
+  await page.addInitScript(() => {
+    const scope = window as unknown as {
+      __TAURI_INTERNALS__: {
+        invoke: (c: string, a: unknown, o: unknown) => Promise<unknown>;
+      };
+      sentNote: Record<string, string> | null;
+    };
+    scope.sentNote = null;
+    const invoke = scope.__TAURI_INTERNALS__.invoke;
+    scope.__TAURI_INTERNALS__.invoke = (command, args, options) => {
+      if (command === "save_screen_note") {
+        const { headers } = options as { headers: Record<string, string> };
+        scope.sentNote = JSON.parse(
+          decodeURIComponent(headers["x-screen-note"]),
+        );
+      }
+      return invoke(command, args, options);
+    };
+  });
+}
+
+/** The newest screen note the window sent, once it has sent one. */
+export async function sentNote(page: Page): Promise<Record<string, string>> {
+  const sent = await page.waitForFunction(
+    () => (window as unknown as { sentNote: unknown }).sentNote,
+  );
+  return (await sent.jsonValue()) as Record<string, string>;
+}

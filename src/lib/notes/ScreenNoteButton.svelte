@@ -37,6 +37,7 @@
         when: Date;
         about: string;
         shown: string;
+        question: string;
       }
     | {
         state: "saved";
@@ -59,7 +60,8 @@
 
   /** The words a question starts with, there to be sent as they are or typed over; kept while the person has not changed them. */
   function choose(next: NoteKind) {
-    const starting = t("note-question-start");
+    if (note.state !== "writing") return;
+    const starting = note.question;
     if (next === "question" && words.trim() === "") words = starting;
     if (next === "off" && words === starting) words = "";
     kind = next;
@@ -78,6 +80,7 @@
     if (!(drawn instanceof HTMLElement)) return;
     const about = asking?.name ?? page;
     const shown = asking ? textOf(asking.part) : "";
+    const question = asking?.question ?? t("note-question-start");
     const address = addressOf(here());
     const when = new Date();
     note = { state: "drawing" };
@@ -87,8 +90,17 @@
         new Blob([new Uint8Array(bytes)], { type: "image/png" }),
       );
       kind = asking ? "question" : "off";
-      words = asking ? t("note-question-start") : "";
-      note = { state: "writing", bytes, preview, address, when, about, shown };
+      words = asking ? question : "";
+      note = {
+        state: "writing",
+        bytes,
+        preview,
+        address,
+        when,
+        about,
+        shown,
+        question,
+      };
     } catch (problem) {
       note = { state: "failed", reason: String(problem) };
     }

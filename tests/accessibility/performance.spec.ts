@@ -1,7 +1,14 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { healthyKit, mockHost, sampleHome } from "./host";
+import {
+  healthyKit,
+  keepSentNotes,
+  mockHost,
+  sampleHome,
+  savedNote,
+  sentNote,
+} from "./host";
 
 const CONTROL_MIN_PX = 44;
 
@@ -106,7 +113,10 @@ async function open(page: Page, available = true) {
           },
         },
     performance_report: reading({ recording: summary.recording }, report),
+    performance_look: reading({}, report),
+    save_screen_note: savedNote,
   });
+  await keepSentNotes(page);
   await page.goto("/");
   await page.keyboard.press("Shift+F");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
@@ -242,6 +252,54 @@ for (const [name, viewport] of [
       await audit(page);
       await dialog.getByRole("button", { name: "Close" }).click();
       expect(await smallControls(page)).toBe(0);
+    });
+
+    test("Ask a session asks about the recording, or a Look closer answer, by the recording's name (0.131.0)", async ({
+      page,
+    }) => {
+      await open(page);
+      await page
+        .getByRole("button", {
+          name: `Ask an agent session about recording ${summary.recording}`,
+        })
+        .click();
+      const dialog = page.getByRole("dialog", {
+        name: `A question about recording ${summary.recording}`,
+      });
+      await expect(dialog.getByLabel("What do you want to ask?")).toHaveValue(
+        "Does anything here need fixing, and whose is it?",
+      );
+      await audit(page);
+      await dialog.getByRole("button", { name: "Save the note" }).click();
+      const note = await sentNote(page);
+      expect(note.page).toBe("Performance");
+      expect(note.shown).toContain("stalled for 2,445 ms");
+      expect(note.shown).toContain("Ticking: who caused the time");
+      expect(note.shown).toContain("57.1%");
+
+      await page.getByRole("button", { name: "One mod", exact: true }).click();
+      await page.getByLabel("A mod's name").fill("Sample Boats");
+      await page.getByRole("button", { name: "Look", exact: true }).click();
+      await page
+        .getByRole("button", {
+          name: `Ask an agent session about One mod (Sample Boats), recording ${summary.recording}`,
+        })
+        .click();
+      await expect(page.getByLabel("What do you want to ask?")).toHaveValue(
+        "What does this tell us?",
+      );
+      await audit(page);
+      await page.getByRole("button", { name: "Cancel" }).click();
+      await page
+        .getByRole("button", { name: "Our mods across every recording" })
+        .click();
+      await expect(
+        page.getByRole("button", {
+          name: `Ask an agent session about Our mods across every recording, recording ${summary.recording}`,
+        }),
+      ).toBeVisible();
+      expect(await smallControls(page)).toBe(0);
+      expect(await overflow(page)).toBeLessThanOrEqual(0);
     });
 
     test("asks first before recording, every time", async ({ page }) => {

@@ -4,7 +4,6 @@ import {
   changedMods,
   docsOnly,
   encodeTargets,
-  entryParts,
   formatSize,
   groupByVersion,
   hasChanges,
@@ -39,15 +38,6 @@ describe("the Mods page's words", () => {
         ["0.2.0", "Second release", 2],
         ["0.1.0", "", 1],
       ],
-    );
-  });
-
-  it("splits an entry's bold opening from the rest", () => {
-    expect(
-      entryParts(entry("1", "**Boats float.** On water.", "Boats float.")),
-    ).toEqual({ lead: "Boats float.", rest: "On water." });
-    expect(entryParts(entry("1", "Safe with a running save.", "Safe"))).toEqual(
-      { lead: "", rest: "Safe with a running save." },
     );
   });
 

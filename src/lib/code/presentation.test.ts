@@ -222,6 +222,32 @@ describe("an entry's words", () => {
     expect(
       entryParts({ text: "**Boats float.** On water.", lead: "Boats float." }),
     ).toEqual({ lead: "Boats float.", rest: "On water." });
+    expect(
+      entryParts({ text: "Safe with a running save.", lead: "Safe" }),
+    ).toEqual({ lead: "", rest: "Safe with a running save." });
+    expect(
+      entryParts({ text: "**Boats float**", lead: "Boats float" }),
+    ).toEqual({ lead: "Boats float", rest: "" });
+  });
+
+  it("keeps the entry whole where the opening's sentence runs on, so no half sentence is shown", () => {
+    for (const more of [
+      ", with how far away it stands. The cursor says the same.",
+      "; a quiet run says nothing.",
+      " again after a load.",
+      " (it was off).",
+    ]) {
+      const text = `**An antenna says how noisy its spot is**${more}`;
+      expect(
+        entryParts({ text, lead: "An antenna says how noisy its spot is" }),
+      ).toEqual({ lead: "An antenna says how noisy its spot is", rest: text });
+    }
+    expect(
+      entryParts({
+        text: '**It says "Stop."** Then it stops.',
+        lead: 'It says "Stop."',
+      }).rest,
+    ).toBe("Then it stops.");
   });
 
   it("drops the colon or dash joining the opening to the rest, which then starts with a capital", () => {

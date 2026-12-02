@@ -4,6 +4,15 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.133.2] - 2026-12-03
+
+### Fixed
+
+- **The code behind a changelog entry no longer shows half a sentence under its heading.** You spotted it on screen, on D'thorga
+  Radio Framework 0.158.0: an entry written "**Opening**, with more" showed ", with how many cells away it stands". Where the
+  sentence runs on past the bold opening, the whole entry now stands under the heading, as it was written. Entries whose opening
+  ends its own sentence look as before. **Not tested on screen.**
+
 ## [0.133.1] - 2026-12-03
 
 ### Fixed

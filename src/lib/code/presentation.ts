@@ -228,7 +228,9 @@ export function shortHash(hash: string): string {
 
 /**
  * An entry split into its bold opening and the rest; an entry with no bold opening is all rest. A colon or a dash joining the
- * two ("**Opening**: the rest") is dropped and the rest starts with a capital, since the two are shown apart (0.128.1).
+ * two ("**Opening**: the rest") is dropped and the rest starts with a capital, since the two are shown apart (0.128.1). Where the
+ * opening's sentence runs on in any other way ("**Opening**, with more"), the rest is the whole entry as written, since the
+ * second half of a sentence reads as cut off (0.133.2).
  */
 export function entryParts(entry: { text: string; lead: string }): {
   lead: string;
@@ -238,7 +240,10 @@ export function entryParts(entry: { text: string; lead: string }): {
   if (!entry.text.startsWith(opening)) return { lead: "", rest: entry.text };
   const rest = entry.text.slice(opening.length).trim();
   const joined = /^(?::|[—–]|-(?=\s))\s*/.exec(rest);
-  if (!joined) return { lead: entry.lead, rest };
+  if (!joined) {
+    const runsOn = rest !== "" && !/[.!?:…。！？：]["'”’)]*$/.test(entry.lead);
+    return { lead: entry.lead, rest: runsOn ? entry.text : rest };
+  }
   const after = rest.slice(joined[0].length);
   return {
     lead: entry.lead,

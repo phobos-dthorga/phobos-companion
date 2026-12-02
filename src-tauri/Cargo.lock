@@ -2854,7 +2854,7 @@ dependencies = [
 
 [[package]]
 name = "phobos-companion"
-version = "0.133.1"
+version = "0.133.2"
 dependencies = [
  "companion-core",
  "serde",

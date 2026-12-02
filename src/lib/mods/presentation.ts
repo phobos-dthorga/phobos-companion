@@ -101,14 +101,6 @@ export function groupByVersion(
   return groups;
 }
 
-/** An entry split into its bold opening and the rest; an entry with no bold opening is all rest. */
-export function entryParts(entry: Entry): { lead: string; rest: string } {
-  const opening = `**${entry.lead}**`;
-  return entry.text.startsWith(opening)
-    ? { lead: entry.lead, rest: entry.text.slice(opening.length).trim() }
-    : { lead: "", rest: entry.text };
-}
-
 /** "8 MB", "1.2 GB"; empty when unknown. */
 export function formatSize(bytes: number | null | undefined): string {
   if (bytes == null) return "";

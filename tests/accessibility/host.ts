@@ -121,6 +121,8 @@ export async function mockHost(
   // Every plugin is on unless a test says otherwise (0.133.0): most tests were written with them all in view.
   const withDefaults: Record<string, Answer> = {
     plugins_status: pluginsWith(),
+    // Plugins added from a file (0.134.0): none, unless a test adds one.
+    installed_plugins: { result: { keys: true, plugins: [], problem: null } },
     // Home's Workshop note (0.69.0) reads on every visit; a test that is not about it sees nothing waiting.
     publish_waiting: { result: { waiting: 0, mods: [] } },
     // Home's note after a crash (0.105.0) reads on every visit; a test that is not about it sees no crash and no look due.

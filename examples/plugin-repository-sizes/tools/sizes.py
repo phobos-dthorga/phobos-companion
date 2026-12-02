@@ -1,0 +1,67 @@
+"""How much room each repository takes: the example plugin for D'thorga Companion (docs/plugins.md).
+
+The Companion starts this with its own Python and says, on standard input, what the person allowed it to know: here, where the
+repositories are. It answers with one report, made with the tool kit the Companion brings, and says how far it is as it works.
+"""
+import argparse
+import json
+import os
+import sys
+
+from phobos_modkit.progress import Progress
+from phobos_modkit.report import Report, Table, envelope_text
+
+MB = 1024 * 1024
+
+
+def size_of(folder):
+    """The size of everything in a folder, in bytes. Links are not followed, so nothing is counted twice or outside it."""
+    total = 0
+    for place, folders, files in os.walk(folder):
+        folders[:] = [name for name in folders if not os.path.islink(os.path.join(place, name))]
+        for name in files:
+            try:
+                total += os.lstat(os.path.join(place, name)).st_size
+            except OSError:
+                pass  # a file that went while it was being counted
+    return total
+
+
+def measured(path):
+    """A repository's whole size, and its largest part by name and size."""
+    parts = {}
+    for entry in os.scandir(path):
+        if entry.is_symlink():
+            continue
+        name = entry.name if entry.is_dir() else "files at its top"
+        parts[name] = parts.get(name, 0) + (size_of(entry.path) if entry.is_dir() else entry.stat().st_size)
+    largest = max(parts.items(), key=lambda part: part[1], default=("nothing", 0))
+    return sum(parts.values()), largest
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--json", action="store_true")
+    parser.add_argument("--top", type=int, default=50)
+    asked = parser.parse_args()
+    # Two games may share a repository; it is measured once.
+    repositories = list({told["path"]: told for told in json.load(sys.stdin)["repositories"]}.values())
+    rows, progress = [], Progress()
+    for number, repository in enumerate(repositories, start=1):
+        progress(f"Measuring {repository['name']}", number, len(repositories))
+        try:
+            whole, (part, size) = measured(repository["path"])
+        except OSError:
+            rows.append((0, [repository["name"], "can't be read", "", ""]))
+            continue
+        rows.append((whole, [repository["name"], f"{whole / MB:,.1f} MB", part, f"{size / MB:,.1f} MB"]))
+    rows.sort(key=lambda row: -row[0])
+    report = Report("How much room each repository takes")
+    report.lines.append(f"{len(rows)} repositories take {sum(size for size, _ in rows) / MB:,.1f} MB together.")
+    report.section("Largest first", Table(["Repository", "Size", "Largest part", "Its size"],
+                                          [row for _, row in rows[:asked.top]], total=len(rows)))
+    print(envelope_text("sizes", report))
+
+
+if __name__ == "__main__":
+    main()

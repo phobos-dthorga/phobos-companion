@@ -14,7 +14,7 @@
   import LookUp from "./LookUp.svelte";
   import Tabs from "../shell/Tabs.svelte";
   import { PAGE_TABS } from "../shell/tabs";
-  import { readCatalogue, runReport } from "./desktopClient";
+  import { readCatalogue, runReport, stopReport } from "./desktopClient";
   import { DEFAULT_TOP, hasMoreRows, MAX_TOP, nextTop } from "./presentation";
   import { watched } from "./watched.svelte";
   import { waitingFor } from "./watching";
@@ -116,7 +116,7 @@
     <button type="button" class="action" onclick={back}>
       {t("action-back")}
     </button>
-    {#if run?.state === "ready"}
+    {#if run?.state === "ready" && run.result.command_line}
       {@const line = run.result.command_line}
       <button type="button" class="action" onclick={() => copy(line)}>
         {t("action-copy")}
@@ -130,9 +130,23 @@
   </div>
   <div class="eyebrow accent">{t("reports-kicker")}</div>
   <h1 tabindex="-1" bind:this={heading}>{open.question}</h1>
+  {#if open.plugin}
+    <p class="muted">
+      {t("reports-from-plugin", { plugin: open.plugin })}
+      {#if open.online}{t("reports-online")}{/if}
+    </p>
+  {/if}
 
   {#if running}
     <ProgressBar {progress} fallback={t("reports-running")} />
+    {#if open.plugin}
+      {@const asked = open}
+      <button
+        type="button"
+        class="action"
+        onclick={() => void stopReport(asked)}>{t("reports-stop")}</button
+      >
+    {/if}
     <p class="muted">{t("reports-running-note")}</p>
     <Placeholder shape="rows" rows={5} />
   {/if}
@@ -189,7 +203,7 @@
     <p class="lead">{t("reports-empty", { game: game.name })}</p>
   {:else}
     {@const fitting = catalogue.entries.filter((e) =>
-      matchesFilter([e.question, e.command, e.report], filterText),
+      matchesFilter([e.question, e.command, e.report, e.plugin], filterText),
     )}
     <FilterBox
       bind:value={filterText}
@@ -210,6 +224,12 @@
             {#if waiting !== null}
               <span class="waiting"
                 >{t("reports-waiting", { count: waiting })}</span
+              >
+            {/if}
+            {#if entry.plugin}
+              <span class="from muted small"
+                >{t("reports-from-plugin", { plugin: entry.plugin })}
+                {#if entry.online}{t("reports-online")}{/if}</span
               >
             {/if}
           </button>
@@ -257,6 +277,11 @@
 
   .question:hover {
     border-color: var(--colour-comparison);
+  }
+
+  .from {
+    display: block;
+    margin-top: 6px;
   }
 
   .waiting {

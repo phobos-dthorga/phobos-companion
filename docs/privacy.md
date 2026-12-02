@@ -18,10 +18,13 @@ Settings → Going online**, and About lists them too. **Off means off**: a kind
 | Their reports | `api.github.com` | Another author's existing issues for a fault, only when you press it | On |
 | Workshop pages | `api.steampowered.com`, `steamcommunity.com`, `store.steampowered.com` | How your Steam Workshop items stand, what players say on a mod's Workshop page, and the game's and its DLCs' Steam reviews, only when you press it | On |
 | Updates | `github.com` | Whether a newer Companion is published, and the installer when there is | On |
+| Plugins | The addresses each plugin names | Reports of plugins you added, only when you press one that goes online | On |
 | AI services | The AI service you chose | Help on a page, only text you were shown, only when you press Send, with your own key | **Off** |
 
 These calls send what any web page request sends (your internet address, and which public page is asked for), and nothing about
-you, your games, your mods or your files. The AI services are the one exception, and only on your press: they send exactly the
+you, your games, your mods or your files. There are two exceptions, each only on your press. **A plugin you added** goes online by
+itself, so what it sends is its maker's promise; you allowed its addresses one by one before it was switched on. **The AI
+services**: they send exactly the
 text shown to you first, to the service you chose, under that service's own privacy terms. A model on your own computer (Ollama,
 LM Studio) sends nothing anywhere.
 

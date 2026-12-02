@@ -40,6 +40,8 @@ export type GuideEntry = {
   see: string[];
   /** About a feature for AI agent sessions (0.37.0): marked so, and grouped apart, since many people never use them. */
   forAgents: boolean;
+  /** The added plugin it came with, by name (0.134.0); null for the Companion's own. */
+  plugin: string | null;
   blocks: Block[];
   /** Everything it says, plain, for searching. */
   text: string;
@@ -111,6 +113,7 @@ export function parseEntry(id: string, raw: string): GuideEntry {
     words: list(header.words),
     see: list(header.see),
     forAgents: header.for === "agents",
+    plugin: null,
     blocks,
     text: plain,
   };

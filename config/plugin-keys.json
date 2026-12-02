@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "description": "The public halves of the keys whose signature lets a plugin be installed (docs/plugins.md, Signing). Not secret. Each is the one line the key maker wrote in its .pub file. The secret half is the owner's alone, never an agent's, and never the updater's key. Until a key is here, no plugin can be installed.",
+  "keys": []
+}

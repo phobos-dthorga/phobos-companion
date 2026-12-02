@@ -5,6 +5,10 @@
 //! beside every game's own: they need no repository, so running them with none reads the right thing. Other game-free reports stay
 //! off this page, since with no repository named they would read the kit's own folder.
 //!
+//! **Reports of plugins the person installed** (0.134.0, `docs/plugins.md`) stand beside the rest, each named with its plugin. One
+//! that goes online is offered too, unlike the kit's: its addresses were allowed one by one, and the plugin runner holds it to
+//! Going online's own switch for plugins.
+//!
 //! A report whose manifest names `waits` (0.101.0; kit 1.129.0) says which count in its data is what waits on the person, such
 //! as a save check's faults: the result carries that count, so the window's scans show it without reading the report's words.
 
@@ -14,6 +18,7 @@ use serde::Serialize;
 use serde_json::Value;
 
 const READS: &str = "reads";
+const READS_ONLINE: &str = "reads-online";
 /// A report's `scope` when it reads this PC as a whole (phobos-modkit 1.139.0).
 const MACHINE: &str = "machine";
 const TOP_OPTION: &str = "--top";
@@ -31,11 +36,16 @@ pub struct ReportEntry {
     pub surface: Option<String>,
     /// The name of the count in the report's data that waits on the person, when it has one (0.101.0).
     pub waits: Option<String>,
+    /// The installed plugin that answers it, by name (0.134.0); none for the tool kit's own.
+    pub plugin: Option<String>,
+    /// Answering it goes online.
+    pub online: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct ReportResult {
     pub report: Value,
+    /// The same as a person would run it; empty for a plugin's, which only the Companion can run.
     pub command_line: String,
     /// The count the manifest's `waits` names, read from the report's data; none when it names none or the data lacks it.
     pub waiting: Option<u64>,
@@ -100,8 +110,9 @@ fn options_of(report: &Value) -> &[Value] {
     report["options"].as_array().map_or(&[], Vec::as_slice)
 }
 
-fn runnable(report: &Value) -> bool {
-    report["effect"].as_str() == Some(READS)
+fn runnable(command: &Value, report: &Value) -> bool {
+    let effect = report["effect"].as_str();
+    (effect == Some(READS) || (effect == Some(READS_ONLINE) && command["plugin"].is_string()))
         && report["question"].is_string()
         && !options_of(report).iter().any(|option| option["required"].as_bool().unwrap_or(true))
 }
@@ -111,13 +122,15 @@ pub(crate) fn entries(manifest: &Value, game: &str) -> Vec<ReportEntry> {
         .iter()
         .filter(|command| for_game(command, game))
         .flat_map(|command| {
-            reports_of(command).iter().filter(|report| runnable(report) && offered_here(command, report)).map(
+            reports_of(command).iter().filter(|report| runnable(command, report) && offered_here(command, report)).map(
                 |report| ReportEntry {
                     command: command["name"].as_str().unwrap_or_default().to_owned(),
                     report: report["name"].as_str().map(str::to_owned),
                     question: report["question"].as_str().unwrap_or_default().to_owned(),
                     surface: report["surface"].as_str().map(str::to_owned),
                     waits: report["waits"].as_str().map(str::to_owned),
+                    plugin: command["plugin"].as_str().map(str::to_owned),
+                    online: report["effect"].as_str() == Some(READS_ONLINE),
                 },
             )
         })
@@ -136,7 +149,7 @@ pub(crate) fn find_runnable<'a>(
         .find(|c| c["name"].as_str() == Some(command) && for_game(c, game))
         .ok_or_else(refused)?;
     let found = reports_of(entry).iter().find(|r| r["name"].as_str() == report).ok_or_else(refused)?;
-    if runnable(found) && offered_here(entry, found) { Ok(options_of(found)) } else { Err(refused()) }
+    if runnable(entry, found) && offered_here(entry, found) { Ok(options_of(found)) } else { Err(refused()) }
 }
 
 pub(crate) fn option<'a>(options: &'a [Value], name: &str) -> Option<&'a Value> {
@@ -169,6 +182,9 @@ fn top_arguments(options: &[Value], top: u32) -> Vec<String> {
 
 /// The same report as a person would run it, for pasting into a console or a session.
 pub(crate) fn command_line(command: &str, report: Option<&str>, options: &[Value], top: u32) -> String {
+    if companion_core::plugin_tools::named(command).is_some() {
+        return String::new();
+    }
     let mut words = vec!["python".to_owned(), "-m".to_owned(), "phobos_modkit".to_owned()];
     words.extend(base(command, report));
     words.extend(top_arguments(options, top));

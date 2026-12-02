@@ -16,7 +16,7 @@ const PYTHON_VARIABLE: &str = "PHOBOS_COMPANION_PYTHON";
 const DEFAULT_PYTHON: &str = "python";
 const PACKAGE: &str = "phobos_modkit";
 const MANIFEST: &str = "manifest";
-const PROGRESS_VARIABLE: &str = "PHOBOS_MODKIT_PROGRESS";
+pub(crate) const PROGRESS_VARIABLE: &str = "PHOBOS_MODKIT_PROGRESS";
 const PROGRESS_OPENING: &str = "{\"progress\":";
 /// What a waiting reading's bar says, as the kit's own progress lines do (in the kit's words, not the window's).
 const WAITING_LABEL: &str = "Waiting for other readings to finish";
@@ -169,6 +169,13 @@ pub fn run_with_input(
             hear(Progress { label: Some(WAITING_LABEL.to_owned()), ..Progress::default() });
         }
     });
+    // An installed plugin's command (0.134.0): its own program answers, held to what the person allowed. None takes input yet.
+    if crate::plugin_tools::named(tool).is_some() {
+        return match input {
+            None => crate::plugin_tools::run(tool, arguments, listener),
+            Some(_) => Err(Failure::refused(format!("{tool} is a plugin's, and takes no text"))),
+        };
+    }
     let mut command = kit_command(arguments, listener.is_some())?;
     if input.is_some() {
         command.stdin(Stdio::piped());
@@ -377,9 +384,14 @@ pub fn offered(manifest: &Value, game: &str, surface: &str, report: &str, effect
 /// The kit's description of every command. Kept in memory (0.116.0) while the kit's files are as they were: asking the kit took
 /// about half a second, and almost every press asked it first. A changed, added or removed file of the kit asks it again, so
 /// every check still reads the manifest of the kit that will run. **The commands of plugins that are off are taken out** (0.133.0,
-/// `plugins::without`), looked at afresh each time, so switching one off refuses its presses at once.
+/// `plugins::without`), and **those of installed plugins that are on are added** (0.134.0, `Store::joined`), both looked at afresh
+/// each time, so switching one off refuses its presses at once.
 pub fn read_manifest() -> Result<Value, Failure> {
-    Ok(crate::plugins::without(whole_manifest()?, &crate::plugins::off_now()))
+    let manifest = crate::plugins::without(whole_manifest()?, &crate::plugins::off_now());
+    Ok(match crate::plugin_store::Store::here() {
+        Some(store) => store.joined(manifest),
+        None => manifest,
+    })
 }
 
 /// The kit's manifest as it describes itself, every plugin's commands included.
@@ -440,7 +452,7 @@ pub fn read_status() -> Result<KitStatus, Failure> {
     status_of(&read_manifest()?)
 }
 
-fn parse_envelope(stdout: &[u8], tool: &str) -> Result<Value, Failure> {
+pub(crate) fn parse_envelope(stdout: &[u8], tool: &str) -> Result<Value, Failure> {
     let unreadable = |detail: &str| Failure::new(FailureCode::Unreadable, detail);
     let value: Value = serde_json::from_slice(stdout).map_err(|problem| unreadable(&problem.to_string()))?;
     if value["envelope"].as_u64() != Some(ENVELOPE_FORMAT) {
@@ -456,7 +468,8 @@ fn status_of(value: &Value) -> Result<KitStatus, Failure> {
     let unreadable = |detail: &str| Failure::new(FailureCode::Unreadable, detail);
     let kit_version = value["kit_version"].as_str().ok_or_else(|| unreadable("the answer names no kit version"))?;
     let commands = value["data"]["commands"].as_array().ok_or_else(|| unreadable("the answer lists no commands"))?;
-    Ok(KitStatus { kit_version: kit_version.to_owned(), tools: commands.len(), source: runtime().source.to_owned() })
+    let tools = commands.iter().filter(|command| command["plugin"].is_null()).count();
+    Ok(KitStatus { kit_version: kit_version.to_owned(), tools, source: runtime().source.to_owned() })
 }
 
 #[cfg(test)]

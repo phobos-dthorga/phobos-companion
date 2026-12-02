@@ -1,8 +1,10 @@
 # Plugins: a plain Companion for everyone, and the owner's own on top (design, 3 Dec 2026)
 
-**Status (3 Dec 2026):** **slice 1 is built** (0.133.0, not tested on screen): the four groups of features that come with the
-program can each be switched on or off. **Installable plugins, signing and plugins' own pages (slices 2 to 5) are designed, not
-built**, and wait for the owner's word.
+**Status (3 Dec 2026):** **slices 1 and 2 are built, not tested on screen.** Slice 1 (0.133.0): the four groups of features that
+come with the program can each be switched on or off. Slice 2 (0.134.0; the owner: "Go ahead with slice 2, the installable
+plugins"): a plugin installs from a signed file. **Nothing installs until the owner has made the plugin key** ([the steps](#the-owners-one-time-setup)).
+Plugins' own pages, opening to everyone and the RimWorld package (slices 3 to 5) are designed, not built, and wait for the owner's
+word.
 
 **The owner's request** (3 Dec 2026): "Are you able to look back in my older, non-recently updated, GitHub repos where I've been
 programming with Rust, Svelte, TypeScript, etc. ... and was bearing through some kind of plugin system? Because I think it's time
@@ -11,8 +13,10 @@ differentiated to a more, genericized, husk that is kept for mainstream, public,
 
 ## Read this first (gotchas)
 
-- **A plugin today is a switch, not a file.** The four plugins are rows in `config/plugins.json`, inside the program. Nothing can
-  be installed from elsewhere yet.
+- **Two kinds of plugin, on one Settings tab.** The four that come with the program are rows in `config/plugins.json`. The ones a
+  person adds are files ending `.dthorgaplugin`, kept in the program's own folder.
+- **No key, no installing.** `config/plugin-keys.json` holds the public halves of the keys trusted, and starts empty: a plugin can be
+  looked at, and Install isn't offered. The key is the owner's to make, **never the updater's, and never an agent's**.
 - **Off is refused by the host, not only hidden**: the plugin's tool kit commands are taken out of the manifest that presses are
   checked against (`companion_core::plugins::without`). A page reached by an address says its plugin is off.
 - **Two things a switch does not reach**: the daily run of safe copies, which is Windows' own scheduled task, and the read-only
@@ -20,6 +24,7 @@ differentiated to a more, genericized, husk that is kept for mainstream, public,
 - **A running plugin will not be locked in.** A separate process contains a crash, not a bad intention: it can touch whatever the
   person's Windows account can. WyrmGrid's documents say the same of its own. No text here or in the program may call it a sandbox.
 - **Signed means "from whom, and unchanged"**, never "safe".
+- **A version's content never changes under one number.** A changed plugin needs a new version, even after the old one was removed.
 
 ## What the owner built before
 
@@ -90,50 +95,130 @@ How it is built is in [architecture.md](architecture.md), "Plugins".
 **What a next game needs:** a game with its own tool kit commands is one row in `config/plugins.json` with its words, and nothing
 else. A game without any needs no plugin.
 
-## Slice 2: plugins installed from a file (designed)
+## Slice 2: plugins installed from a file (built, 0.134.0)
 
-**What is in one** (agent's proposal): a ZIP named `.dthorgaplugin`.
+### What is in one
+
+A ZIP named `.dthorgaplugin`. The example, `examples/plugin-repository-sizes/`, is a whole working one.
 
 | Part | What it holds |
 | --- | --- |
-| `plugin.json` | Format version, id (`org.example.name`), name, author, version, the Companion versions it fits, what it adds, what it asks for, and every file with its size and SHA-256 |
-| `themes/`, `guide/` | Data, checked by the checks those already have |
-| `tools/` | Python programs that print the kit's envelope, with a list of commands in the kit's manifest shape (`effect`, `surface`, `game`, options) |
-| `pages/` | Slice 3 only |
-| `signature` | Signs the whole list of files, when it is signed |
+| `plugin.json` | What it is, what it adds, what it asks for, and every file with its size and SHA-256 |
+| `signature` | Signs `plugin.json`, and so every file it lists |
+| `themes/*.json` | Themes, held to the checks every theme is |
+| `guide/*.md` | Guide entries (`task` or `term`), read by the Guide's own reader |
+| `tools/` | Python programs, with any files of their own |
+| `README.md`, `LICENSE`, `CHANGELOG.md` | For people to read |
+| `pages/` | **Refused** until slice 3 |
 
-**How its tools join in.** The host adds the plugin's commands to the manifest every check reads, each remembered as that
-plugin's. So pages find them by `surface`, the report viewer draws them, and the existing gates hold them, with no second system.
-They run with the Companion's own Python, `-I`, a cleared environment, time and output limits, and the process tree ended on Stop.
+`plugin.json`, as its author writes it (the packing script adds `files`):
 
-**What it must ask for**, shown in words before approval, refused otherwise: reading a game's files, reading the listed
-repositories, writing in its own folder, going online (each address named), running other programs. **A command's `effect` is the
-author's promise, not a wall**; the approval card says so.
+| Field | Holds |
+| --- | --- |
+| `format` | 1 |
+| `id` | `org.example.name`: three parts or more, small letters, digits and dashes |
+| `name`, `author`, `summary` | One plain line each |
+| `version` | Three numbers, such as `1.0.0` |
+| `companion` | `from`, the oldest Companion it fits; `before`, if it is known not to fit one |
+| `asks` | `games`, `repositories` and `folder` (true or left out); `online` and `programs`, lists of `name` and `why` |
+| `commands` | Each `name`, `summary`, `program` (a file in `tools/`), `game` (an id, or left out for this PC as a whole) and `reports` |
+| A report | `effect` (`reads`, or `reads-online` when it asks to go online), `question`, and as needed `name`, `surface`, `waits`, `top`; `scope: "machine"` when the command is for no game |
 
-**The steps stay separate**: look at a file, install it, approve what it asks for, switch it on. A new version that asks for more
-waits for a new approval. One version back is kept. Removing it says what it kept and asks whether that goes too.
+### How its tools join in
 
-**Only ours at first**: until slice 4, only a plugin signed with our key installs.
+- **The host adds its commands to the manifest every check reads** (`Store::joined`), after the tool kit's own and named
+  `<plugin's id>/<command>`, so one can never stand in for a kit command. The Reports page lists its questions, the report viewer
+  draws the answers, and a page that finds a tool by `surface` can find a plugin's.
+- **Each runs as a process of its own** with the Companion's Python (`plugin_tools.rs`): `-I`, a cleared environment, five minutes
+  and 32 MB of answer at most, its whole process tree ended by **Stop**, by switching it off and when the program closes.
+- **Every file is compared with the signed list just before it runs**, so one changed after the install does nothing.
+- **It is told, on standard input, only what was allowed**, as JSON: `companion`, `plugin`, `folder` (its own), `repositories`
+  (`name`, `path`, `game`) and `games` (`id`, `name`, `steamAppId`, `places`). What was not asked for is empty.
+- **It answers with the kit's envelope** on standard output, and may import the kit to make it (`phobos_modkit.report`,
+  `phobos_modkit.progress`). The kit's inside is not frozen: that is part of what `companion` is for until slice 4.
 
-## Signing (slice 2, designed)
+### What it asks for, and what that does
 
-- **A key pair for plugins of its own**, made by the owner as the updater's was (`releases.md`), and **never the updater's**: losing
-  one must not lose the other. Agents never make, see or hold it. The public half is in the program.
-- **The signature covers the list of files and their hashes**, so one changed byte unsigns the plugin.
+| Asks | When allowed | When not asked |
+| --- | --- | --- |
+| Its own programs (any plugin with commands) | Its commands join the manifest | Nothing runs |
+| `games`, `repositories` | It is told where they are | It is told of none |
+| `folder` | It is given `plugins/kept/<id>/` | It is given none |
+| `online` | Its `reads-online` reports run, while **Plugins** is on in Going online | It can have no such report |
+| `programs` | It is handed the search path and the person's own folders | It is not |
+
+**None of this is a wall**, and the card says so: the program runs as the person, so it could find any of it by itself.
+
+### The steps, and what each writes
+
+| Press | What happens |
+| --- | --- |
+| **Look at a plugin file** | The system's own file dialog; the file is read whole in memory and every rule checked. A copy is kept to install from, one at a time |
+| **Install** | Its files go to `plugins/files/<id>/<version>/`, whole or not at all. Nothing runs |
+| **Allow all of this and switch it on** | What that version asks for is allowed, and it is on. Bound to the version shown |
+| **Switch off** / **on** | Off ends what runs; on needs everything allowed |
+| **Use … instead** | The other version kept; pressed again, it returns |
+| **Remove** | Both versions and what was allowed go. Its own folder goes only when asked |
+
+A new version that asks for nothing new stays on; one that asks for more does nothing until allowed.
+
+### Agent's choices, for the owner to revise
+
+| Choice | Why |
+| --- | --- |
+| **A plugin's tools may only read, or read online.** Nothing that writes or starts a game | A write needs its own card and checks, as each page's has. The first plugins don't need one |
+| **Allow and switch on are one press**; looking, installing and allowing are three | Fewer presses, with each still saying what it did |
+| **Going online has one switch for all plugins**, on from the start | Each address is already allowed one by one |
+| **Its own pages of the Guide are tasks and terms only** | F1 and each page's entry stay the Companion's |
+| **An older version may be installed over a newer one** | The file is signed, and the person chose it; the card says it is older |
+| **What a plugin keeps is not in the records backup** | Unknown sizes. Ask for it if one keeps something precious |
+| **Limits**: 32 MB a file, 64 MB unpacked, 512 files, five minutes a run | WyrmGrid's sizes, and longer than any report needs |
+
+**What a next game needs:** nothing. A plugin for one game names that game's id, and one for the whole PC names none.
+
+## Signing
+
+- **The signature covers `plugin.json`**, which holds every file's hash, so one changed byte unsigns the plugin. The same kind of
+  signature as the updater's (minisign), made by the same signer.
+- **A key of its own**, never the updater's: losing one must not lose the other. A test refuses the updater's key here.
+- **A key taken out of `config/plugin-keys.json` stops what it signed** at the next version of the program, so a lost key can be
+  withdrawn that way today.
 - **Authorised authors** (slice 4): the owner signs an author's public key with ours, and the author signs their own plugins. The
   owner never has to sign other people's files one by one, and can withdraw an author.
-- **Withdrawing** needs a list the Companion can read. It goes with the data feeds (`online.md`), and is checked when a plugin starts
-  if the list was read; offline, the last list read stands.
+- **Withdrawing one author or one version** needs a list the Companion can read. It goes with the data feeds (`online.md`), and is
+  checked when a plugin starts if the list was read; offline, the last list read stands.
 
 | Plugin | What the person sees |
 | --- | --- |
-| Signed by us, or by an author we authorised | One plain card: who made it, what it adds, what it asks for. **No wall of warnings** |
+| Signed by us, or (slice 4) by an author we authorised | One plain card: who made it, what it adds, what it asks for. **No wall of warnings** |
+| Not signed | **Today: the card, why it can't be installed, and no Install.** The rest of this table is slice 4 |
 | Not signed, data only | The same plain card, saying it is unsigned: it runs nothing |
 | Not signed, with tools | A warning card: it runs as you, and the Companion cannot stop it harming your files |
 | Not signed, with its own pages | **The full warning**, on a page of its own: what could happen, in plain words; that House D'thorga did not make or check it and is not responsible for it; a tick, then a press. Asked again for each new version |
 
 **The warning's legal words are the owner's to settle** before slice 4. The program's MIT licence already says it comes without
 warranty; whether a warning adds protection, in Australia or elsewhere, is a question for someone qualified, not for an agent.
+
+### The owner's one-time setup
+
+Agents never do these: the key is a credential.
+
+1. **Make the key**, in PowerShell in the phobos-companion folder:
+   `npx tauri signer generate -w "$env:USERPROFILE\.tauri\dthorga-plugins.key"`. It asks for a password and writes two files: the
+   private key `dthorga-plugins.key` and the public key `dthorga-plugins.key.pub`. **Not the updater's key**, which is
+   `dthorga-companion.key` in the same folder.
+2. **Keep a copy** of the private key and its password where you keep the updater's. Never in a repository, and it does **not** go
+   on GitHub: plugins are signed on your own PC.
+3. **Give an agent the public key**: `Get-Content "$env:USERPROFILE\.tauri\dthorga-plugins.key.pub" -Raw | Set-Clipboard` copies it.
+   It is one line and not secret. It goes into `config/plugin-keys.json` with the next version.
+
+### Making a plugin
+
+1. A folder with a `plugin.json` and its files, as `examples/plugin-repository-sizes/`.
+2. `python scripts/pack_plugin.py FOLDER` packs it unsigned. **Look at a plugin file** then shows its card, or what is wrong.
+3. **The owner signs it**: `python scripts/pack_plugin.py FOLDER --sign "$env:USERPROFILE\.tauri\dthorga-plugins.key"`. It asks for
+   the key's password.
+4. A change is a new `version`.
 
 ## Slice 3: plugins' own pages (designed; a trial comes first)
 

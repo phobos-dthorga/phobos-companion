@@ -24,6 +24,9 @@ pub mod git;
 pub mod kit;
 pub mod lanes;
 pub mod online;
+pub mod plugin_file;
+pub mod plugin_store;
+pub mod plugin_tools;
 pub mod plugins;
 pub mod prefs;
 pub mod process;
@@ -43,17 +46,18 @@ pub fn repository_root() -> PathBuf {
 }
 
 /// What the installer brought (0.35.0; the release audit's A1 to A3): the runtime beside the program (a portable Python and the
-/// tool kit) and this person's own data folder. Set once, when the program starts.
+/// tool kit) and this person's own data folder; and which version of the program this is. Set once, when the program starts.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Installed {
     pub runtime: PathBuf,
     pub data: PathBuf,
+    pub version: String,
 }
 
 static INSTALLED: OnceLock<Installed> = OnceLock::new();
 
-pub fn set_installed(runtime: PathBuf, data: PathBuf) {
-    let _ = INSTALLED.set(Installed { runtime, data });
+pub fn set_installed(runtime: PathBuf, data: PathBuf, version: &str) {
+    let _ = INSTALLED.set(Installed { runtime, data, version: version.to_owned() });
 }
 
 pub fn installed() -> Option<&'static Installed> {

@@ -6,8 +6,6 @@
   import { place } from "../navigation/place";
   import { agents } from "../agents/state.svelte";
   import {
-    ENTRIES,
-    entry as entryById,
     GUIDE_KIND_WORDS,
     KINDS,
     pieces,
@@ -15,6 +13,7 @@
     type GuideEntry,
     type Piece,
   } from "./entries";
+  import { guideEntries } from "../plugins/added.svelte";
 
   /**
    * The Guide (0.34.0): How do I…? answers, an entry for every page, and the Companion's own words. F1 opens it at the page shown;
@@ -31,16 +30,19 @@
     agents: "guide-group-agents",
   };
 
+  /** The Companion's own entries, and those of added plugins that are on (0.134.0). */
+  const entries = $derived(guideEntries());
+  const entryById = (id: string) => entries.find((e) => e.id === id);
   const chosenId = $derived(here().focus.entry ?? "page-guide");
   const chosen = $derived(entryById(chosenId) ?? entryById("page-guide"));
-  const found = $derived(search(query));
+  const found = $derived(search(query, entries));
   /** Entries about features for agent sessions come last, in a group of their own (0.37.0), so the rest read without them. */
   const groups = $derived([
     ...KINDS.map((kind) => ({
       kind: kind as string,
-      entries: ENTRIES.filter((e) => e.kind === kind && !e.forAgents),
+      entries: entries.filter((e) => e.kind === kind && !e.forAgents),
     })),
-    { kind: "agents", entries: ENTRIES.filter((e) => e.forAgents) },
+    { kind: "agents", entries: entries.filter((e) => e.forAgents) },
   ]);
 
   /** Each entry opened is a step of the trail, as each new thing in the middle of the Code map is, so Back returns to the last. */
@@ -116,6 +118,11 @@
     <article class="entry" aria-labelledby="guide-entry-title">
       <p class="eyebrow muted">{t(GUIDE_KIND_WORDS[chosen.kind])}</p>
       <h2 id="guide-entry-title" tabindex="-1">{chosen.title}</h2>
+      {#if chosen.plugin}
+        <p class="small muted">
+          {t("guide-from-plugin", { plugin: chosen.plugin })}
+        </p>
+      {/if}
       {#if chosen.forAgents}
         <p class="for-agents small">
           {agents.shown

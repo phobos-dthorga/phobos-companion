@@ -4,6 +4,30 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.134.0] - 2026-12-03
+
+### Added
+
+- **Plugins can be installed from a file** (you, 3 Dec 2026: "Go ahead with slice 2, the installable plugins"). On **Settings**, the
+  **Plugins** tab, **Plugins you add**. A plugin may add questions to **Reports**, entries to the **Guide** and themes. **Not tested
+  on screen, and nothing can be installed until you make the plugin key**: the three steps are in `docs/plugins.md`.
+  - **Three presses, each only its own step.** **Look at a plugin file** shows who made it, what it adds and what it asks for, and
+    installs nothing. **Install** runs nothing. **Allow all of this and switch it on** stands under the list of what is allowed.
+  - **What it may ask for:** to run its own programs, to know where your games or repositories are, a folder of its own, to go online
+    (each address named), to run other programs (each named). The Companion tells it only what you allowed.
+  - **A newer version** stays on if it asks for nothing new, and waits for you if it asks for more. **Use … instead** goes back to the
+    other version kept. **Remove** asks whether what it kept goes too.
+  - **Only signed plugins install**, and one whose files were changed afterwards does nothing.
+  - **Its tools only read**, stop after five minutes, and end on **Stop** or when you close the Companion.
+- **Plugins is a new kind under Going online, on by default.** It holds back every plugin's report that goes online.
+- **A plugin to copy from**, `examples/plugin-repository-sizes`: how much room each of your repositories takes. `python
+  scripts/pack_plugin.py` packs a plugin's folder, and signs it with your key when you ask.
+
+### Changed
+
+- **Settings, About and the privacy page say which two kinds of going online send more than a page request**: AI services, and now
+  Plugins.
+
 ## [0.133.2] - 2026-12-03
 
 ### Fixed

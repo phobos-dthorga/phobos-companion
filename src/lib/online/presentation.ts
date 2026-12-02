@@ -103,6 +103,11 @@ const KIND_WORDS: Record<string, KindWords> = {
     body: "online-updates-body",
     loss: "online-updates-loss",
   },
+  plugins: {
+    name: "online-plugins-name",
+    body: "online-plugins-body",
+    loss: "online-plugins-loss",
+  },
 };
 
 /** The locale key for one of a kind's words; null for a kind this window has no words for yet (shown by its id). */

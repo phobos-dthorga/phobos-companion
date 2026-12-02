@@ -3,7 +3,7 @@ title: Switch a plugin on or off
 kind: task
 go: settings?panel=plugins
 words: plugin, plug-in, extension, add-on, hide, show, missing page, publish, safe copies, RimWorld, agents, optional, simpler
-see: term-plugin, task-agent-features, page-settings
+see: term-plugin, task-add-plugin, task-agent-features, page-settings
 ---
 **A [plugin](term-plugin) is a group of features you can do without.** Each is on by itself where something on this PC uses it.
 
@@ -12,7 +12,9 @@ see: term-plugin, task-agent-features, page-settings
 
 Each panel says whether the plugin is on now. Open **What uses it on this PC** to see why.
 
-### The plugins
+Plugins you [added from a file](task-add-plugin) are on the same tab, under **Plugins you add**.
+
+### The plugins that come with the Companion
 - **Agent sessions**: for work with AI agent sessions. On where a repository has an `AGENTS.md`, a `CLAUDE.md`, a `.claude` folder or a `config/decisions.json`. [More about it](task-agent-features).
 - **Workshop publishing**: the [Publish](page-publish) page. On where a repository has a `config/workshop-publishing.json`.
 - **Safe copies and records backup**: the [Safe copies](page-safecopies) page and [backups of your records](task-records-backup). On where a repository has a `config/safe-copies.json`, or you chose a backup folder.

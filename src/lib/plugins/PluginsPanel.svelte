@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { t } from "../i18n/runtime";
+  import AddedPlugins from "./AddedPlugins.svelte";
   import { choosePlugin, readPlugins } from "./desktopClient";
   import { PLUGINS, PLUGIN_WORDS, type PluginId } from "./list";
   import { plugins, usePlugins } from "./state.svelte";
@@ -145,6 +146,9 @@
     </div>
   </section>
 {/each}
+
+<!-- 0.134.0: what a person adds from a file, after what comes with the Companion. -->
+<AddedPlugins />
 
 <style>
   .plugin {

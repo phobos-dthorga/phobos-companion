@@ -405,6 +405,8 @@ pub fn built_ins() -> Vec<Theme> {
 pub struct Offered {
     pub theme: Theme,
     pub built_in: bool,
+    /// The installed plugin that brought it, by name (0.134.0); the plugin takes it away again.
+    pub plugin: Option<String>,
 }
 
 /// Every theme on offer, the one in use, and why the choice was set aside when it was.
@@ -448,6 +450,11 @@ fn owners(folder: &Path) -> (Vec<Theme>, Vec<(String, String)>) {
     (found, unreadable)
 }
 
+/// The themes of installed plugins that are on.
+fn brought() -> Vec<(String, Theme)> {
+    crate::plugin_store::Store::here().map(|store| store.themes()).unwrap_or_default()
+}
+
 fn chosen_id(folder: &Path) -> String {
     let read = fs::read_to_string(folder.join(CHOICE)).ok();
     read.and_then(|text| serde_json::from_str::<Value>(&text).ok())
@@ -458,8 +465,15 @@ fn chosen_id(folder: &Path) -> String {
 /// Every theme on offer and the one in use. `folder` is the program's own themes folder; it need not exist yet.
 pub fn status(folder: &Path) -> Status {
     let (mine, unreadable) = owners(folder);
-    let mut themes: Vec<Offered> = built_ins().into_iter().map(|theme| Offered { theme, built_in: true }).collect();
-    themes.extend(mine.into_iter().map(|theme| Offered { theme, built_in: false }));
+    let mut themes: Vec<Offered> =
+        built_ins().into_iter().map(|theme| Offered { theme, built_in: true, plugin: None }).collect();
+    themes.extend(mine.into_iter().map(|theme| Offered { theme, built_in: false, plugin: None }));
+    for (plugin, theme) in brought() {
+        // The person's own theme of that id stands, as does the first plugin to bring one.
+        if !themes.iter().any(|offered| offered.theme.id == theme.id) {
+            themes.push(Offered { theme, built_in: false, plugin: Some(plugin) });
+        }
+    }
     let chosen = chosen_id(folder);
     let found = themes.iter().find(|offered| offered.theme.id == chosen).map(|offered| offered.theme.clone());
     let fallback = || {

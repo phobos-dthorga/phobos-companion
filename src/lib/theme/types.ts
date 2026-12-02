@@ -9,8 +9,12 @@ export type Theme = {
   colours: Record<string, string>;
 };
 
-/** A theme on offer: the program's own, or one of the owner's. */
-export type Offered = { theme: Theme; built_in: boolean };
+/** A theme on offer: the program's own, one of the owner's, or one an added plugin brought (by its name, 0.134.0). */
+export type Offered = {
+  theme: Theme;
+  built_in: boolean;
+  plugin?: string | null;
+};
 
 /** Every theme on offer, the one in use, and why the chosen one is set aside when it is. */
 export type ThemeStatus = {

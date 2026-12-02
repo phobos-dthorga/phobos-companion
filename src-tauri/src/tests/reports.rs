@@ -170,3 +170,20 @@ fn a_report_that_reads_the_whole_pc_is_offered_for_every_game_and_no_other_game_
         assert_eq!(code(find_runnable(&manifest, game, "zeroed", Some("restore"))), FailureCode::Refused);
     }
 }
+
+#[test]
+fn a_plugins_reports_stand_beside_the_rest_and_only_its_own_may_go_online() {
+    let report = |effect: &str| json!([{"effect": effect, "question": "Raining?", "scope": "machine", "options": []}]);
+    let manifest = json!({"data": {"commands": [
+        {"name": "kit-online", "game": null, "reports": report("reads-online")},
+        {"name": "org.example.weather/rain", "game": null, "plugin": "Weather", "reports": report("reads-online")},
+        {"name": "org.example.weather/soak", "game": null, "plugin": "Weather", "reports": report("writes")},
+    ]}});
+    let found = entries(&manifest, "g");
+    assert_eq!(found.len(), 1);
+    assert_eq!((found[0].plugin.as_deref(), found[0].online), (Some("Weather"), true));
+    assert!(find_runnable(&manifest, "g", "org.example.weather/rain", None).is_ok());
+    assert!(find_runnable(&manifest, "g", "org.example.weather/soak", None).is_err());
+    assert!(find_runnable(&manifest, "g", "kit-online", None).is_err());
+    assert_eq!(command_line("org.example.weather/rain", None, &[], 50), "");
+}

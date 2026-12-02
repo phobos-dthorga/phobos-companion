@@ -1,0 +1,220 @@
+use super::*;
+use base64::Engine as _;
+use serde_json::{Value, json};
+use std::io::Write as _;
+use std::sync::OnceLock;
+use zip::write::{SimpleFileOptions, ZipWriter};
+
+/// A key made for this run of the tests and forgotten with it; the real one is the owner's alone.
+fn test_pair() -> &'static minisign::KeyPair {
+    static MADE: OnceLock<minisign::KeyPair> = OnceLock::new();
+    MADE.get_or_init(|| minisign::KeyPair::generate_unencrypted_keypair().unwrap())
+}
+
+fn wrapped(text: &str) -> String {
+    base64::engine::general_purpose::STANDARD.encode(text)
+}
+
+fn public(pair: &minisign::KeyPair) -> String {
+    wrapped(&pair.pk.to_box().unwrap().to_string())
+}
+
+pub(crate) fn test_keys() -> Vec<Key> {
+    vec![Key { name: "Test signer".into(), public: public(test_pair()) }]
+}
+
+fn sign(bytes: &[u8]) -> String {
+    let pair = test_pair();
+    wrapped(&minisign::sign(Some(&pair.pk), &pair.sk, bytes, None, None).unwrap().to_string())
+}
+
+pub(crate) fn listing(files: &[(&str, &[u8])]) -> Value {
+    files
+        .iter()
+        .map(|(path, content)| json!({"path": path, "size": content.len(), "sha256": sha256(content)}))
+        .collect()
+}
+
+/// A plugin's `plugin.json` with one command, for tests to change.
+pub(crate) fn manifest(version: &str, files: &[(&str, &[u8])]) -> Value {
+    json!({
+        "format": 1, "id": "org.example.sizes", "name": "Sizes", "author": "A tester", "version": version,
+        "summary": "How big things are.", "companion": {"from": "0.134.0"},
+        "asks": {"repositories": true, "folder": true},
+        "commands": [{
+            "name": "sizes", "summary": "How big each thing is.", "program": "tools/sizes.py",
+            "reports": [{"effect": "reads", "question": "How big is each thing?", "scope": "machine", "top": true}],
+        }],
+        "files": listing(files),
+    })
+}
+
+pub(crate) fn zipped(files: &[(&str, &[u8])]) -> Vec<u8> {
+    let mut writer = ZipWriter::new(Cursor::new(Vec::new()));
+    for (path, content) in files {
+        writer.start_file(*path, SimpleFileOptions::default()).unwrap();
+        writer.write_all(content).unwrap();
+    }
+    writer.finish().unwrap().into_inner()
+}
+
+/// The whole file, signed with the test key.
+pub(crate) fn packed(manifest: &Value, files: &[(&str, &[u8])]) -> Vec<u8> {
+    let bytes = serde_json::to_vec_pretty(manifest).unwrap();
+    let signature = sign(&bytes);
+    let mut all = vec![(MANIFEST, bytes.as_slice()), (SIGNATURE, signature.as_bytes())];
+    all.extend_from_slice(files);
+    zipped(&all)
+}
+
+const PROGRAM: &[u8] = b"print('hello')\n";
+const FILES: &[(&str, &[u8])] = &[("tools/sizes.py", PROGRAM)];
+
+fn refused(bytes: &[u8]) -> String {
+    read(bytes, &test_keys()).map(|_| ()).expect_err("it was read")
+}
+
+/// The same plugin with its list changed: what is wrong with it.
+fn changed(change: impl FnOnce(&mut Value)) -> String {
+    let mut manifest = manifest("1.0.0", FILES);
+    change(&mut manifest);
+    refused(&packed(&manifest, FILES))
+}
+
+#[test]
+fn a_signed_plugin_is_read_whole_and_says_who_signed_it() {
+    let package = read(&packed(&manifest("1.0.0", FILES), FILES), &test_keys()).unwrap();
+    assert_eq!(package.signed_by.as_deref(), Some("Test signer"));
+    assert_eq!(package.files["tools/sizes.py"], PROGRAM);
+    let needs: Vec<String> = package.manifest.needs().into_iter().collect();
+    assert_eq!(needs, ["folder", "repositories", "tools"]);
+}
+
+#[test]
+fn a_changed_byte_another_key_or_no_signature_is_not_signed() {
+    let bytes = serde_json::to_vec(&manifest("1.0.0", FILES)).unwrap();
+    let signature = sign(&bytes);
+    assert!(signed_by(&bytes, &signature, &test_keys()).is_some());
+    let mut other = bytes.clone();
+    other.push(b' ');
+    assert_eq!(signed_by(&other, &signature, &test_keys()), None);
+    let stranger = minisign::KeyPair::generate_unencrypted_keypair().unwrap();
+    assert_eq!(signed_by(&bytes, &signature, &[Key { name: "Stranger".into(), public: public(&stranger) }]), None);
+    assert_eq!(signed_by(&bytes, &signature, &[]), None);
+    assert_eq!(signed_by(&bytes, "not a signature", &test_keys()), None);
+    let unsigned = zipped(&[(MANIFEST, &bytes), ("tools/sizes.py", PROGRAM)]);
+    assert_eq!(read(&unsigned, &test_keys()).unwrap().signed_by, None);
+}
+
+#[test]
+fn every_file_is_the_one_listed_and_no_other() {
+    let list = manifest("1.0.0", FILES);
+    assert!(
+        refused(&packed(&list, &[("tools/sizes.py", b"print('other')\n")])).contains("not the file its maker packed")
+    );
+    assert!(refused(&packed(&list, &[])).contains("is not there"));
+    assert!(
+        refused(&packed(&list, &[("tools/sizes.py", PROGRAM), ("tools/json.py", b"")])).contains("doesn't name"),
+        "a file beside the program could stand in for one of Python's own"
+    );
+}
+
+#[test]
+fn names_that_leave_the_folder_or_fool_windows_are_refused() {
+    for path in [
+        "../evil.py",
+        "/etc/evil.py",
+        "tools/../../evil.py",
+        "C:/evil.py",
+        "tools\\evil.py",
+        "tools//evil.py",
+        "tools/nul.py",
+        "tools/com1",
+        "tools/evil.py.",
+        "tools/.hidden",
+        "tools/sp ace.py",
+        "tools/evil.py:stream",
+        "tools/\u{e9}.py",
+        "",
+    ] {
+        assert!(plain_path(path).is_err(), "{path:?}");
+    }
+    assert!(plain_path("tools/parts/one_two-3.py").is_ok());
+    let list = manifest("1.0.0", FILES);
+    assert!(refused(&packed(&list, &[("tools/sizes.py", PROGRAM), ("../evil.py", b"")])).contains("may not"));
+    assert!(refused(&packed(&list, &[("tools/sizes.py", PROGRAM), ("tools/SIZES.py", b"")])).contains("capitals"));
+}
+
+#[test]
+fn an_archive_with_anything_hidden_about_it_is_refused() {
+    let good = packed(&manifest("1.0.0", FILES), FILES);
+    let before = [b"MZ", good.as_slice()].concat();
+    let after = [good.as_slice(), b"more"].concat();
+    assert!(refused(&before).contains("not a plugin"));
+    assert!(refused(&after).contains("more than its files"));
+    assert!(refused(b"hello").contains("not a plugin"));
+    assert!(refused(&good[..good.len() / 2]).contains("only part of one"));
+    // Two files of one name: the second stands in for the first in some readers, so neither is believed.
+    let twins = zipped(&[("tools/aaaa.py", b"one"), ("tools/bbbb.py", b"two")]);
+    let mut same = twins.clone();
+    for at in 0..same.len() - 13 {
+        if &same[at..at + 13] == b"tools/bbbb.py" {
+            same[at..at + 13].copy_from_slice(b"tools/aaaa.py");
+        }
+    }
+    assert_ne!(same, twins);
+    let why = refused(&same);
+    assert!(why.contains("two files of one name") || why.contains("twice"), "{why}");
+}
+
+#[test]
+fn a_file_that_grows_past_the_limit_is_stopped_whatever_it_says_of_itself() {
+    let bomb = vec![0u8; usize::try_from(MAX_FILE).unwrap() + 1];
+    let bytes = packed(&manifest("1.0.0", FILES), &[("tools/sizes.py", PROGRAM), ("tools/big.py", &bomb)]);
+    assert!(bytes.len() < 1024 * 1024, "it packs small");
+    assert!(refused(&bytes).contains("larger than a plugin may be"));
+}
+
+#[test]
+fn a_list_this_version_cannot_honour_is_refused_in_words() {
+    assert!(changed(|m| m["format"] = json!(2)).contains("plugin format 2"));
+    assert!(changed(|m| m["id"] = json!("sizes")).contains("org.example.name"));
+    assert!(changed(|m| m["id"] = json!("con.example.sizes")).contains("org.example.name"));
+    assert!(changed(|m| m["version"] = json!("1.0")).contains("three numbers"));
+    assert!(changed(|m| m["name"] = json!("Sizes\u{202E}gnp")).contains("one plain line"));
+    assert!(changed(|m| m["surprise"] = json!(true)).contains("surprise"));
+    assert!(changed(|m| m["commands"][0]["program"] = json!("tools/other.py")).contains("no Python file"));
+    assert!(changed(|m| m["commands"][0]["reports"][0]["effect"] = json!("writes")).contains("may only read"));
+    assert!(changed(|m| m["commands"][0]["reports"][0]["effect"] = json!("reads-online")).contains("no address"));
+    assert!(changed(|m| m["commands"][0]["reports"][0]["scope"] = Value::Null).contains("for no game"));
+    assert!(changed(|m| m["asks"]["online"] = json!([{"name": "https://x/y", "why": "to look"}])).contains("address"));
+    assert!(changed(|m| m["asks"]["programs"] = json!([{"name": "git", "why": ""}])).contains("why"));
+    let page: &[(&str, &[u8])] = &[("pages/index.html", b"<script>")];
+    assert!(refused(&packed(&manifest("1.0.0", page), page)).contains("pages of its own"));
+    let odd: &[(&str, &[u8])] = &[("run.exe", b"MZ")];
+    assert!(refused(&packed(&manifest("1.0.0", odd), odd)).contains("no place"));
+}
+
+#[test]
+fn its_themes_are_held_to_the_checks_every_theme_is() {
+    let theme = include_str!("../../../../themes/high-contrast.json");
+    let own = theme.replace("org.phobosdthorga.companion.", "org.example.");
+    let files: &[(&str, &[u8])] = &[("themes/night.json", own.as_bytes())];
+    let mut list = manifest("1.0.0", files);
+    list["commands"] = json!([]);
+    list["asks"] = json!({});
+    let package = read(&packed(&list, files), &test_keys()).unwrap();
+    assert!(package.manifest.needs().is_empty(), "data alone asks for nothing");
+    let reserved: &[(&str, &[u8])] = &[("themes/night.json", theme.as_bytes())];
+    list["files"] = listing(reserved);
+    assert!(refused(&packed(&list, reserved)).contains("can't be used"));
+}
+
+#[test]
+fn the_keys_trusted_can_be_read_and_none_is_the_updaters() {
+    let updater = include_str!("../../../tauri.conf.json");
+    for key in keys() {
+        assert!(unwrapped(&key.public).is_some_and(|text| PublicKey::decode(&text).is_ok()), "{}", key.name);
+        assert!(!updater.contains(&key.public), "losing one key must never lose the other");
+    }
+}

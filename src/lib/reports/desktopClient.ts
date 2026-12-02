@@ -61,3 +61,14 @@ export async function lookUp(
     (answer) => ({ state: "ready", answer }),
   );
 }
+
+/** Stops an added plugin's report while it is being read (0.134.0); the reading then says it was stopped. */
+export async function stopReport(
+  entry: ReportEntry,
+): Promise<{ state: "ready" } | Failed> {
+  return ask<null, { state: "ready" }>(
+    "stop_plugin_report",
+    { command: entry.command },
+    () => ({ state: "ready" }),
+  );
+}

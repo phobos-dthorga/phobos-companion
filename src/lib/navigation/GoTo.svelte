@@ -42,7 +42,8 @@
   } from "./goto";
   import type { Place } from "./place";
   import { hiddenPages } from "./hidden.svelte";
-  import { ENTRIES, GUIDE_KIND_WORDS } from "../guide/entries";
+  import { GUIDE_KIND_WORDS } from "../guide/entries";
+  import { guideEntries } from "../plugins/added.svelte";
   import { pageServes } from "../home/kinds";
 
   /**
@@ -137,7 +138,7 @@
           ]
         : [],
     ),
-    ...fromGuide(game?.id ?? null, ENTRIES, (kind) =>
+    ...fromGuide(game?.id ?? null, guideEntries(), (kind) =>
       t(GUIDE_KIND_WORDS[kind as keyof typeof GUIDE_KIND_WORDS]),
     ),
     ...Object.values(loaded).flatMap((v) => (Array.isArray(v) ? v : [])),

@@ -43,6 +43,7 @@ mod performance_page;
 mod pick;
 mod picks_page;
 mod pictures;
+mod plugins_page;
 mod publish_page;
 mod records_backup;
 mod repo_status;
@@ -195,6 +196,7 @@ async fn run_report(
 fn before_exit() {
     explorer_page::release_at_exit();
     let _ = chat_page::end();
+    companion_core::plugin_tools::stop_all();
 }
 
 /// Which of these programs run now (0.123.0), so a page that waits on a game closing sees it close. Only reads.
@@ -1343,6 +1345,76 @@ async fn plugins_status(app: tauri::AppHandle) -> Result<Vec<companion_core::plu
     blocking(move || Ok(companion_core::plugins::status(&companion_core::plugins::Looked::here(&data)))).await
 }
 
+/// Every plugin the person installed (0.134.0): what each is, asks for and keeps, and whether it is on.
+#[tauri::command]
+async fn installed_plugins(app: tauri::AppHandle) -> Result<companion_core::plugin_store::Status, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || Ok(plugins_page::status(&data))).await
+}
+
+/// Looks at a plugin's file the person chooses; it installs nothing.
+#[tauri::command]
+async fn look_at_plugin(
+    app: tauri::AppHandle,
+    title: String,
+) -> Result<Option<companion_core::plugin_store::Looked>, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || plugins_page::look(&app, &data, &title)).await
+}
+
+/// Installs the file last looked at, named by its hash; it runs nothing.
+#[tauri::command]
+async fn install_plugin(app: tauri::AppHandle, token: String) -> Result<companion_core::plugin_store::Status, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || plugins_page::store(&data).install(&token)).await
+}
+
+/// Allows what the version shown asks for, and switches it on.
+#[tauri::command]
+async fn allow_plugin(
+    app: tauri::AppHandle,
+    id: String,
+    version: String,
+) -> Result<companion_core::plugin_store::Status, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || plugins_page::store(&data).allow(&id, &version)).await
+}
+
+/// Switches an installed plugin on or off; off ends anything of it that runs.
+#[tauri::command]
+async fn switch_plugin(
+    app: tauri::AppHandle,
+    id: String,
+    on: bool,
+) -> Result<companion_core::plugin_store::Status, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || plugins_page::store(&data).switch(&id, on)).await
+}
+
+/// Uses the other version kept of an installed plugin.
+#[tauri::command]
+async fn go_back_plugin(app: tauri::AppHandle, id: String) -> Result<companion_core::plugin_store::Status, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || plugins_page::store(&data).go_back(&id)).await
+}
+
+/// Takes an installed plugin away; what it kept in its own folder goes only when asked.
+#[tauri::command]
+async fn remove_plugin(
+    app: tauri::AppHandle,
+    id: String,
+    with_kept: bool,
+) -> Result<companion_core::plugin_store::Status, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || plugins_page::store(&data).remove(&id, with_kept)).await
+}
+
+/// Stops a plugin's report that is being read.
+#[tauri::command]
+async fn stop_plugin_report(command: String) -> Result<(), Failure> {
+    blocking(move || plugins_page::stop(&command)).await
+}
+
 /// Keeps the person's choice for one plugin: found, on or off.
 #[tauri::command]
 async fn choose_plugin(
@@ -2358,6 +2430,14 @@ pub fn run() {
             start_games_list,
             plugins_status,
             choose_plugin,
+            installed_plugins,
+            look_at_plugin,
+            install_plugin,
+            allow_plugin,
+            switch_plugin,
+            go_back_plugin,
+            remove_plugin,
+            stop_plugin_report,
             online_status,
             choose_online,
             repo_status,
@@ -2376,7 +2456,7 @@ pub fn run() {
             // Where the installer put its own Python and tool kit, and this person's data folder (0.35.0): used where the program
             // does not run beside the repository it was built from.
             if let (Ok(resources), Ok(data)) = (app.path().resource_dir(), app.path().app_local_data_dir()) {
-                companion_core::set_installed(resources.join("runtime"), data);
+                companion_core::set_installed(resources.join("runtime"), data, env!("CARGO_PKG_VERSION"));
             }
             // The records copy themselves every few hours while the program is open (0.29.0).
             records_backup::start();

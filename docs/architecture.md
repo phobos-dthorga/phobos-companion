@@ -205,6 +205,9 @@ under the same manifest check as the press.
 | `screen-notes/<id>/resolved.json` | Kit, `screen-notes resolve` | A session deals with it | Not this program; never deleted |
 | `shortcuts.json` | Host, `shortcuts.rs` | Save in the shortcuts dialog | Whole and checked; `prefs` |
 | `features.json` | Core, `plugins.rs` | Settings → Plugins | A plugin there is, one of the known choices; `prefs` |
+| `plugins/installed.json` | Core, `plugin_store.rs` (0.134.0) | Settings → Plugins: Install, Allow, Switch, Use … instead, Remove | Ids and versions of the right shape, nothing naming a folder elsewhere; `prefs`. One that can't be read runs nothing and is not written over |
+| `plugins/files/<id>/<version>/`, `plugins/looked/` | Core, `plugin_store.rs` | Install; Look at a plugin file | Signed, every file as its signed list says, plain names only; written beside and moved into place. One other version kept |
+| `plugins/kept/<id>/` | The plugin's own tools | Its reports, when its folder was allowed | Removed only on Remove it and what it kept |
 | `online.json` | Core, `online.rs` | Settings → Going online | A kind from `KINDS` (`updates` since 0.85.0); `prefs` |
 | `publishing.json` | Host, `publish_page.rs` | Settings → Publishing | `prefs` |
 | `reading-ahead.json` | Host, `kept_answers.rs` (0.116.0) | Settings → Games, Read the slow pages ahead | On or off (starts on); `prefs` |
@@ -299,6 +302,7 @@ AI services, which starts off (`starts_on`):
 | Community lists | raw.githubusercontent.com | Small | Mod list, `mod_list_databases.rs`: `mod-list databases --fetch` (kit 1.144.0, 0.112.0), the stale ones once a run and all on **Fetch them now** |
 | Known problems | raw.githubusercontent.com | Severe | Mod list, `mod_list_page.rs`: `feeds read --from published` |
 | Their reports | api.github.com | Small | Logs, `report_links.rs`: another author's issues, on a press |
+| Plugins (0.134.0) | The addresses each plugin names | Small | Reports, `plugin_tools.rs`: an added plugin's `reads-online` report, on a press |
 | Workshop pages | api.steampowered.com, steamcommunity.com, store.steampowered.com | Small | Publish, `publish_page.rs`: **Read Steam back** (`pull --write`); Mod list, `mod_list_steam.rs`: **What players say** (`steam-workshop report`, 0.107.0; the game and its DLCs, `steam-reviews`, 0.111.0) |
 
 ### What each page's host checks
@@ -360,7 +364,9 @@ The mechanism behind each page's rule in `AGENTS.md`. Every change also passes t
   declare), a commit, and a search of one line (`checks::search_pattern`).
 - **Plugins** (`companion_core::plugins`, 0.133.0): each on by the person's choice, or by default where its signs in
   `config/plugins.json` are found. One that is off has its commands taken out of what `kit::read_manifest` gives, so every check
-  of a press refuses them and says which plugin to switch on.
+  of a press refuses them and says which plugin to switch on. **Those of plugins a person added are put in** (0.134.0,
+  `plugin_store::Store::joined`) while each is on and allowed; `kit::run_with_input` hands their commands to `plugin_tools`, which
+  checks everything again and is the only way one runs.
 - **Report links** (`report_links.rs`): the kit's `issue-links where` names each mod's repository; our new-issue text is kept
   first in `report-drafts/report.md`; listing their issues is `issue-links issues`, keyless, with Their reports on.
 - **Records** (`records_backup.rs`): `records backup` into the folder the setting `recordsBackupPath` names.
@@ -572,6 +578,8 @@ The design and the owner's answers are in [plugins.md](plugins.md).
 | On or off | `plugins::status`: the choice in `features.json` (`plugins`, by id; `agentFeatures` from before 0.133.0 until that plugin is chosen again), else the row's `starts`. `found` is on when a sign is found: a file in a listed repository, something in the program's folder, a setting, or a game on the list |
 | In the host | `kit::read_manifest` hands out the manifest without the commands of plugins that are off, worked out afresh each time, and keeps their names so a refusal says which plugin. `plugins::is_on` is asked by what runs unasked: the records backup's timer |
 | In the window | `state.svelte.ts` keeps which are off, remembered between starts so nothing blinks. `hiddenPages` takes their pages from the page list, the keys and Go to anything; Home asks `pluginOn` around their notes; the shortcuts dialog leaves out their keys |
+| **Added from a file** (0.134.0) | `plugin_file.rs` reads one whole in memory and refuses anything unusual about the archive, its names, its list or its words; `plugin_store.rs` holds each step and what was allowed; `plugin_tools.rs` runs its tools. `plugins_page.rs` in the host opens the dialog, so the window names no file: it installs by the hash of what was looked at |
+| Its card | `AddedPlugins.svelte` and `PluginCard.svelte`, one card before installing and after. Its Guide entries join in `added.ts` (`guideEntries`), with ids of their own and links only to its entries and the Companion's; its themes in `themes::status` |
 | Reached anyway | `PluginOff.svelte`: a page opened by its address, a Settings panel or a game whose own tools are off says which plugin, with a button to it |
 
 ### Records backup (0.22.0, 0.29.0)

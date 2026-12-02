@@ -1,6 +1,6 @@
 [package]
 name = "companion-core"
-version = "0.22.0"
+version = "0.23.0"
 description = "D'thorga Companion's shared core: the games list, the tool kit runner, request checks and failures, with no window"
 authors = ["Phobos A. D'thorga"]
 edition = "2024"
@@ -16,7 +16,18 @@ serde_json = { version = "1.0.145", features = ["preserve_order"] }
 # any system; and the operating system's own key store for the keys a person adds.
 ureq = { version = "3.5.2", default-features = false, features = ["rustls"] }
 keyring-core = "1.1.0"
+# Plugins a person installs from a file (0.134.0, `docs/plugins.md`): the file is a ZIP read in memory, its list signed as the
+# updater's files are. All but the last were in the program already, through the updater.
+base64 = "0.23"
+flate2 = "1.1"
+minisign-verify = "0.3"
+sha2 = "0.11"
+zip = { version = "9", default-features = false, features = ["deflate-flate2"] }
 sysinfo = { version = "=0.40.1", default-features = false, features = ["system", "disk", "network"] }
+
+[dev-dependencies]
+# Tests sign with a key made for that run and forgotten; the real one is the owner's alone.
+minisign = "0.10"
 
 [target.'cfg(windows)'.dependencies]
 windows-native-keyring-store = { version = "1.1.0", default-features = false }

@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "id": "org.phobosdthorga.repository-sizes",
+  "name": "Repository sizes",
+  "author": "House D'thorga",
+  "version": "1.0.0",
+  "summary": "How much room each repository on your list takes on the disk, and what in it takes the most.",
+  "companion": { "from": "0.134.0" },
+  "asks": { "repositories": true },
+  "commands": [
+    {
+      "name": "sizes",
+      "summary": "How much room each repository takes.",
+      "program": "tools/sizes.py",
+      "reports": [
+        {
+          "effect": "reads",
+          "question": "How much room does each of my repositories take?",
+          "scope": "machine",
+          "top": true
+        }
+      ]
+    }
+  ]
+}

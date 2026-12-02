@@ -7,6 +7,7 @@ import { applyColourAmount, keptColourAmount } from "./lib/theme/colourAmount";
 import { useCodeColours } from "./lib/code/codeColours";
 import houseDthorga from "../themes/house-dthorga.json";
 import { loadChat } from "./lib/chat/state.svelte";
+import { loadInstalled } from "./lib/plugins/added.svelte";
 import { loadPlugins } from "./lib/plugins/state.svelte";
 
 const target = document.getElementById("app");
@@ -30,5 +31,7 @@ void readCodeColours().then((answer) => {
 });
 // Which plugins are on (0.133.0): as last time until the host answers.
 void loadPlugins();
+// Plugins added from a file (0.134.0): their Guide entries join once the host answers.
+void loadInstalled();
 // Whether the Chat page shows (0.74.0): hidden, or as last time, until the host answers.
 void loadChat();

@@ -5,7 +5,7 @@ go: settings?panel=online
 words: online, internet, GitHub, network, privacy, gate lights, checks, switch off, offline, AI services, updates, updater
 see: page-settings, page-home, page-about, page-logs, page-modlist, page-publish, task-ai-services
 ---
-**The Companion asks the internet only for what Settings lists under Going online.** Every kind but one only reads public pages: nothing about you is sent. Those kinds are **on** for the repositories on your list, and you can switch any of them off. **AI services is the one exception: it starts off**, because it sends text you chose.
+**The Companion asks the internet only for what Settings lists under Going online.** Every kind but two only reads public pages: nothing about you is sent. Those kinds are **on** for the repositories on your list, and you can switch any of them off. **AI services starts off**, because it sends text you chose. **Plugins** is the other: a plugin sends what its maker wrote it to.
 
 1. Open **Settings** (the **S** key), on the **Going online** tab.
 2. Each kind says what it does and the address it contacts. Press **On** or **Off**.
@@ -14,6 +14,8 @@ see: page-settings, page-home, page-about, page-logs, page-modlist, page-publish
 **AI services**: help on pages, such as **Explain this fault** on the [Logs](page-logs) page, from an online AI service you chose, with your own key, or from a program you log in to, such as Claude Code, which sends the question to its own service on your plan ([set it up](task-ai-services)). It sends only what the page showed you, and only when you press **Send**. **Off until you turn it on.** A model on this computer, such as Ollama or LM Studio, is not going online and works either way.
 
 **Workshop pages**: on the [Publish](page-publish) page, **Read Steam back** asks Steam's public pages, without an account, how each of your Workshop items stands: whether it is public, and the day it went public, which it writes into the changelog. On the [Mod list](page-modlist), **What players say** reads a Workshop mod's public page and comments, or the game's and its DLCs' Steam reviews. Each only when you press it.
+
+**Plugins**: reports of [plugins you added](task-add-plugin), when you press one that goes online. Each plugin names its addresses, and you allowed them before it was switched on.
 
 **Their reports**: on the [Logs](page-logs) page, lists another author's existing issues for a fault in their mod, only when you press it. Opening a new-issue form is your browser's own visit, so it has no switch.
 

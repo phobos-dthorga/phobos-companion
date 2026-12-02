@@ -51,7 +51,7 @@
     {
       "id": "plugins-first-private",
       "question": "Which plugin of your own should be the first one installed from a file?",
-      "context": "Slice 2 makes plugins that install from a signed file. It needs one real private plugin of yours to prove the format before anyone else's. It would live in a private repository you make.",
+      "context": "Plugins install from a signed file now (0.134.0), and the example proves the packing. The format still needs one real private plugin of yours to prove the format before anyone else's. It would live in a private repository you make.",
       "options": [
         {
           "id": "small-report",

@@ -223,7 +223,11 @@
                 >{/if}
             </h3>
             <p class="muted small">
-              {offered.built_in ? t("themes-built-in") : t("themes-yours")}
+              {offered.built_in
+                ? t("themes-built-in")
+                : offered.plugin
+                  ? t("guide-from-plugin", { plugin: offered.plugin })
+                  : t("themes-yours")}
               <!-- A file's author is its own claim, never checked (as OnAir labels it); the program's own need none. -->
               {#if offered.theme.author && !offered.built_in}· {t(
                   "themes-author",
@@ -260,7 +264,7 @@
                 })}
                 onclick={() => saveCopy(offered)}>{t("themes-export")}</button
               >
-              {#if !offered.built_in}
+              {#if !offered.built_in && !offered.plugin}
                 {#if removing === offered.theme.id}
                   <button
                     type="button"

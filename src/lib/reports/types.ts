@@ -93,10 +93,15 @@ export type ReportEntry = {
   surface: string | null;
   /** The count in its data that waits on you, when it has one (0.101.0; kit 1.129.0's `waits`). */
   waits?: string | null;
+  /** The added plugin that answers it, by name (0.134.0); none for the tool kit's own. */
+  plugin?: string | null;
+  /** Answering it goes online. */
+  online?: boolean;
 };
 
 export type ReportResult = {
   report: Report;
+  /** Empty for a plugin's report, which only the Companion can run. */
   command_line: string;
   /** That count, read by the host from the report's data; null when the report has none (0.101.0). */
   waiting?: number | null;

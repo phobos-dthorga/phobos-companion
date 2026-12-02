@@ -27,9 +27,9 @@ reads them.
     and may not read English. Features for agent sessions (claims, screen notes read by sessions, decisions) and for one game's
     tools are offered where they apply, never assumed; the Guide explains everything in words for that person.
   - **What others bring is data, checked by the host** (themes, guide entries, anything a person imports or a repository
-    supplies): never markup, scripts or addresses to fetch, and refused in words when it fails a check. **Installable plugins will
-    be the one exception** (the owner, 3 Dec 2026, by card): tools, and behind a full warning or our signature their own pages, only
-    as [`docs/plugins.md`](docs/plugins.md) says. None is built yet.
+    supplies): never markup, scripts or addresses to fetch, and refused in words when it fails a check. **Installable plugins are
+    the one exception** (the owner, 3 Dec 2026, by card): signed tools that only read (0.134.0); their own pages, behind a full
+    warning or our signature, wait for slice 3 ([`docs/plugins.md`](docs/plugins.md)).
   - **Nothing adds to what stands between the Companion and another person**: the release audit (`docs/release-audit.md`) lists
     it, and a change that must add to it says so there.
   - **Build the general thing first.** A page reads what every repository has (a changelog, git history, a config file it opts in
@@ -265,8 +265,16 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
     inside `pluginOn`, and the plugin's Guide entry updated.
   - **A feature for agent sessions joins Agent sessions**: its key carries `forAgents` and its Guide entries `for: agents`.
   - **Anything the program does by itself for a plugin asks `plugins::is_on` first.**
-  - **Nothing is installable yet.** Slices 2 to 5 wait for the owner's word. The owner makes the plugin signing key: **agents never
-    make, see or hold it.**
+  - **Plugins a person adds from a file** (0.134.0; the owner, 3 Dec 2026: "Go ahead with slice 2, the installable plugins"), under
+    them on the same tab. **Looking at a file installs nothing, installing runs nothing, and nothing runs until the person allows
+    what it asks for**: three presses, each held by the host (`companion_core::plugin_store`). Only a file signed with a key in
+    `config/plugin-keys.json` installs. Its tools only read, run as processes of their own told only what was allowed
+    (`plugin_tools`), and are **never called sandboxed**. Never by itself: no looking for, fetching or updating plugins.
+  - **The plugin signing key is the owner's: agents never make, see or hold it**, sign a plugin with it, or add a public key the
+    owner did not give. Tests make a key for their own run and forget it.
+  - **A change to what a plugin may hold or ask for** goes in the host's reader, the card's words, the packing script, the Guide and
+    `docs/plugins.md` in one change. The format is frozen only at slice 4.
+  - **Slices 3 to 5 wait for the owner's word.**
 - **Every kind of call to the internet has its own switch, on for the repositories on the games list** (0.61.0; the owner, 23 Nov
   2026: "On for listed repositories with a setting to disable otherwise, with applicable warnings of severe loss of
   functionality"; `docs/online.md`). **Off means off**: no call of that kind, on a press or by itself. A report is passed the flag
@@ -274,8 +282,9 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
   (`--automatic`), keeping the hour's last keyless GitHub calls for a press. **Nothing is ever sent about the person by
   itself**: calls only read public pages, keyless, **except AI services** (0.71.0; the owner's choice of 23 Nov 2026), which sends
   only text the person was shown and chose to send, with their key or through a program they log in to (0.115.0), on their press; **it starts off** (`Kind::starts_on`), the
-  only kind that does. Settings → Going online and About show the same list of kinds: today six (Gate lights, Nightly watch,
-  Known problems, Their reports, Workshop pages and AI services; `docs/architecture.md` says what each contacts). **A new kind
+  only kind that does; and **except Plugins** (0.134.0), where what is sent is each plugin's maker's word, to addresses the person
+  allowed one by one. Settings → Going online and About show the same list of kinds (`docs/architecture.md` says what each
+  contacts). **A new kind
   joins `companion_core::online::KINDS`, the window's words and the Guide's Going online entry in one change.**
 - **Something's off, without agent sessions, opens a GitHub issue to send yourself, and never posts** (0.100.0; the release
   audit's C5; the owner's choices by card, 25 Nov 2026): the host builds the issue only from the person's words, the page's name

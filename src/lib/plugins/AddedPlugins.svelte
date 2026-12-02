@@ -7,18 +7,22 @@
     allowPlugin,
     goBackPlugin,
     installPlugin,
+    lookAtListed,
     lookAtPlugin,
     removePlugin,
     switchPlugin,
     type InstalledRead,
   } from "./desktopClient";
+  import { formatUnixWhen } from "../shell/dates";
+  import OwnRiskDialog from "./OwnRiskDialog.svelte";
   import PluginCard from "./PluginCard.svelte";
+  import PublicList from "./PublicList.svelte";
   import type { InstalledPlugin, LookedPlugin, Standing } from "./types";
 
   /**
-   * Plugins a person adds from a file (0.134.0, `docs/plugins.md`, slice 2), under the ones that come with the Companion. Looking
-   * at a file, installing it and allowing it are three presses: the first installs nothing, the second runs nothing, and the third
-   * stands under the list of what is allowed. The host holds each step; this only asks.
+   * Plugins a person adds (0.134.0, `docs/plugins.md`, slice 2), from a file or the public list (0.136.0), under the ones that come
+   * with the Companion. Looking at one, installing it and allowing it are three presses: the first installs nothing, the second
+   * runs nothing, and the third stands under the list of what is allowed. The host holds each step; this only asks.
    */
   const STANDING_WORDS: Record<Standing, string> = {
     new: "added-standing-new",
@@ -37,18 +41,27 @@
     words: string;
   } | null>(null);
   let lookedAt = $state<HTMLElement | undefined>();
+  /** The plugin whose warning is open (0.136.0). */
+  let warning = $state<InstalledPlugin | null>(null);
+  /** Why a newer version on the public list did not put itself in. */
+  const NEWER_WORDS = {
+    left: "added-newer-left",
+    unsigned: "added-newer-unsigned",
+    waits: "added-newer-waits",
+  };
 
-  const nameOf = (plugin: InstalledPlugin) => plugin.card?.name ?? plugin.id;
-
-  async function look() {
+  async function look(
+    asking: ReturnType<typeof lookAtPlugin>,
+    plugin: string | null = null,
+  ) {
     busy = true;
     said = null;
     looked = null;
-    const answer = await lookAtPlugin(t("added-look-title"));
+    const answer = await asking;
     busy = false;
     if (answer.state !== "ready") {
       said = {
-        plugin: null,
+        plugin,
         ok: false,
         words: t("added-look-failed", { reason: answer.failure.detail }),
       };
@@ -101,6 +114,15 @@
     );
   }
 
+  function allow(plugin: InstalledPlugin, ownRisk: boolean) {
+    warning = null;
+    void press(
+      allowPlugin(plugin.id, plugin.version, ownRisk),
+      t("plugins-kept-on", { plugin: plugin.name }),
+      plugin.id,
+    );
+  }
+
   onMount(loadInstalled);
 </script>
 
@@ -127,7 +149,8 @@
         type="button"
         class="action"
         disabled={busy}
-        onclick={() => void look()}>{t("added-look")}</button
+        onclick={() => void look(lookAtPlugin(t("added-look-title")))}
+        >{t("added-look")}</button
       >
     </div>
   {/if}
@@ -170,14 +193,22 @@
   {/if}
 </section>
 
+{#if added.status}
+  <PublicList
+    {busy}
+    onlook={(id, version) => void look(lookAtListed(id, version))}
+  />
+{/if}
+
 {#each added.status?.plugins ?? [] as plugin (plugin.id)}
-  {@const name = nameOf(plugin)}
+  {@const name = plugin.name}
   {@const broken = entriesOf(plugin).broken}
   <section class="added" aria-labelledby={`added-${plugin.id}`}>
     <h3 id={`added-${plugin.id}`}>{name}</h3>
     {#if plugin.problem}
       <p class="refused-line" role="status">
         {t("added-problem", { reason: plugin.problem })}
+        {#if plugin.withdrawn}{t("added-withdrawn-next")}{/if}
       </p>
     {/if}
     {#if plugin.card}<PluginCard card={plugin.card} />{/if}
@@ -186,6 +217,20 @@
       {:else if plugin.waits}{t("added-now-waits")}
       {:else}{t("plugins-now-off")}{/if}
     </p>
+    {#if plugin.updated}
+      <p class="small">
+        {t("added-updated", {
+          from: plugin.updated.from,
+          to: plugin.updated.to,
+          when: formatUnixWhen(plugin.updated.time),
+        })}
+      </p>
+    {/if}
+    {#if plugin.newer}
+      <p class="small">
+        {t(NEWER_WORDS[plugin.newer.why], { version: plugin.newer.version })}
+      </p>
+    {/if}
     {#each broken as file (file.name)}
       <p class="muted small">
         {t("added-guide-broken", { file: file.name, reason: file.why })}
@@ -198,11 +243,10 @@
           class="action"
           disabled={busy}
           onclick={() =>
-            void press(
-              allowPlugin(plugin.id, plugin.version),
-              t("plugins-kept-on", { plugin: name }),
-              plugin.id,
-            )}>{t("added-allow", { name })}</button
+            plugin.card?.own_risk ? (warning = plugin) : allow(plugin, false)}
+          >{t(plugin.card.own_risk ? "added-warning" : "added-allow", {
+            name,
+          })}</button
         >
       {:else if plugin.card}
         <button
@@ -220,6 +264,16 @@
           >{t(plugin.on ? "added-switch-off" : "added-switch-on", {
             name,
           })}</button
+        >
+      {/if}
+      {#if plugin.newer}
+        {@const version = plugin.newer.version}
+        <button
+          type="button"
+          class="action"
+          disabled={busy}
+          onclick={() => void look(lookAtListed(plugin.id, version), plugin.id)}
+          >{t("added-newer-look", { name, version })}</button
         >
       {/if}
       {#if plugin.previous}
@@ -286,6 +340,16 @@
     {@render outcome(plugin.id)}
   </section>
 {/each}
+
+{#if warning?.card}
+  {@const asked = warning}
+  <OwnRiskDialog
+    card={warning.card}
+    {busy}
+    onallow={() => allow(asked, true)}
+    onclose={() => (warning = null)}
+  />
+{/if}
 
 {#snippet outcome(plugin: string | null)}
   <div aria-live="polite">

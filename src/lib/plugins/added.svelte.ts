@@ -2,7 +2,7 @@ import { ENTRIES, type GuideEntry } from "../guide/entries";
 import { readThemes } from "../theme/desktopClient";
 import { useTheme } from "../theme/runtime";
 import { entriesOf } from "./added";
-import { readInstalled } from "./desktopClient";
+import { keepPluginsNew, readInstalled } from "./desktopClient";
 import type { InstalledStatus, OwnPage } from "./types";
 
 /**
@@ -30,7 +30,7 @@ export function pluginPages(
       .map((page) => ({
         ...page,
         plugin: plugin.id,
-        from: plugin.card?.name ?? plugin.id,
+        from: plugin.name,
       })),
   );
 }
@@ -45,6 +45,27 @@ export async function useInstalled(status: InstalledStatus): Promise<void> {
   added.status = status;
   const themes = await readThemes();
   if (themes.state === "ready") useTheme(themes.status.active.colours);
+}
+
+/** How long after the window starts the host is first asked to keep plugins new, and how often after that. */
+const FIRST = 15 * 1000;
+const EACH = 60 * 60 * 1000;
+
+/**
+ * Asks the host, now and then, to keep installed plugins new (0.136.0): it reads the public list about once a day, and only while one
+ * is installed. What changed shows at once; a failure is nothing to say, as what was read last stands.
+ */
+export function keepInstalledNew(): void {
+  const keep = async () => {
+    const answer = await keepPluginsNew();
+    if (
+      answer.state === "ready" &&
+      JSON.stringify(answer.status) !== JSON.stringify(added.status)
+    )
+      await useInstalled(answer.status);
+  };
+  setTimeout(() => void keep(), FIRST);
+  setInterval(() => void keep(), EACH);
 }
 
 /** Asks the host once, as the window starts. */

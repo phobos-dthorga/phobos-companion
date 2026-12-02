@@ -1,10 +1,11 @@
 use super::*;
-use crate::plugin_file::tests::{manifest, packed, test_keys, zipped};
+use crate::plugin_file::tests::{Author, manifest, packed, test_keys, unsigned};
 use std::env;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 static NEXT: AtomicUsize = AtomicUsize::new(0);
 const ID: &str = "org.example.sizes";
+const HERE: &str = "0.136.0";
 
 pub(crate) fn scratch() -> PathBuf {
     let number = NEXT.fetch_add(1, Ordering::SeqCst);
@@ -14,7 +15,7 @@ pub(crate) fn scratch() -> PathBuf {
 }
 
 pub(crate) fn store(data: &Path) -> Store {
-    Store::new(data, test_keys(), "0.135.0")
+    Store::new(data, test_keys(), HERE)
 }
 
 /// A version of the plugin whose one program is this.
@@ -59,8 +60,8 @@ fn looking_installs_nothing_installing_runs_nothing_and_allowing_is_a_step_of_it
     assert!(store.switch(ID, true).unwrap_err().detail.contains("not allowed yet"));
     assert_eq!(names(&store), ["textures"]);
 
-    assert!(store.allow(ID, "0.9.0").unwrap_err().detail.contains("read what it asks for first"));
-    let status = store.allow(ID, "1.0.0").unwrap();
+    assert!(store.allow(ID, "0.9.0", true).unwrap_err().detail.contains("read what it asks for first"));
+    let status = store.allow(ID, "1.0.0", false).unwrap();
     assert!(status.plugins[0].on && !status.plugins[0].waits);
     assert!(status.plugins[0].card.as_ref().unwrap().asks.iter().all(|ask| ask.allowed));
     assert_eq!(names(&store), ["textures", "org.example.sizes/sizes"]);
@@ -71,7 +72,7 @@ fn looking_installs_nothing_installing_runs_nothing_and_allowing_is_a_step_of_it
 }
 
 #[test]
-fn only_the_file_looked_at_installs_and_only_when_signed_with_a_trusted_key() {
+fn only_the_file_looked_at_installs() {
     let data = scratch();
     let trusting = store(&data);
     let bytes = version("1.0.0", b"pass\n");
@@ -82,18 +83,167 @@ fn only_the_file_looked_at_installs_and_only_when_signed_with_a_trusted_key() {
     fs::write(trusting.looked().join(&looked.token), version("1.0.0", b"import os\n")).unwrap();
     assert!(trusting.install(&looked.token).unwrap_err().detail.contains("changed since you looked"));
 
-    let keyless = Store::new(&data, Vec::new(), "0.135.0");
-    let looked = keyless.look(&bytes, "one").unwrap();
-    assert!(looked.refusal.as_deref().unwrap().contains("no key"));
-    assert!(keyless.install(&looked.token).is_err());
-    assert!(!keyless.status().keys);
-
-    let files: &[(&str, &[u8])] = &[("tools/sizes.py", b"pass\n")];
-    let list = serde_json::to_vec(&manifest("1.0.0", files)).unwrap();
-    let looked = trusting.look(&zipped(&[(MANIFEST, &list), files[0]]), "one").unwrap();
-    assert!(looked.refusal.as_deref().unwrap().contains("not signed"));
-    assert!(trusting.install(&looked.token).is_err());
     assert!(trusting.status().plugins.is_empty());
+    fs::remove_dir_all(&data).unwrap();
+}
+
+/// A version nobody signed, whose one program is this.
+fn unsigned_version(number: &str, program: &[u8]) -> Vec<u8> {
+    let files: &[(&str, &[u8])] = &[("tools/sizes.py", program)];
+    unsigned(&manifest(number, files), files)
+}
+
+#[test]
+fn one_nobody_signed_runs_only_at_the_persons_own_risk_and_only_that_very_file() {
+    let data = scratch();
+    let store = store(&data);
+    let looked = store.look(&unsigned_version("1.0.0", b"pass\n"), "one").unwrap();
+    assert!(looked.card.own_risk && looked.card.signed_by.is_none());
+    let status = install(&store, &unsigned_version("1.0.0", b"pass\n"));
+    assert!(status.plugins[0].waits && !status.plugins[0].on);
+    assert!(store.allow(ID, "1.0.0", false).unwrap_err().detail.contains("read the warning first"));
+    assert!(store.switch(ID, true).is_err() && store.working().is_empty());
+    assert!(store.allow(ID, "1.0.0", true).unwrap().plugins[0].on);
+    assert_eq!(names(&store), ["textures", "org.example.sizes/sizes"]);
+
+    // Another file, even of the same version and asking for the same, is another yes.
+    for next in [unsigned_version("1.0.0", b"x = 1\n"), unsigned_version("1.1.0", b"x = 2\n")] {
+        let status = install(&store, &next);
+        assert!(status.plugins[0].waits && !status.plugins[0].on);
+        let number = status.plugins[0].version.clone();
+        store.allow(ID, &number, true).unwrap();
+    }
+    let back = store.go_back(ID).unwrap();
+    assert!(back.plugins[0].waits, "each yes is for the one file");
+
+    // Its list changed on the disk is nobody's, signed or not.
+    let list = store.files(ID, "1.0.0").join(MANIFEST);
+    let text = fs::read_to_string(&list).unwrap();
+    fs::write(&list, text.replace("How big things are.", "How big they are.")).unwrap();
+    assert!(store.status().plugins[0].problem.as_deref().unwrap().contains("changed after it was installed"));
+    assert!(store.allow(ID, "1.0.0", true).is_err());
+    fs::remove_dir_all(&data).unwrap();
+}
+
+#[test]
+fn what_one_maker_was_allowed_is_never_anothers() {
+    let data = scratch();
+    let store = store(&data);
+    let files: &[(&str, &[u8])] = &[("tools/sizes.py", b"pass\n")];
+    let (ash, other) = (Author::new("Ash", "org.example"), Author::new("Other", "org.example"));
+    let status = install(&store, &ash.packed(&manifest("1.0.0", files), files));
+    let card = status.plugins[0].card.as_ref().unwrap();
+    assert_eq!((card.signed_by.as_deref(), card.vouched_by.as_deref()), (Some("Ash"), Some("Test signer")));
+    assert!(!card.own_risk);
+    for bytes in [other.packed(&manifest("1.1.0", files), files), unsigned_version("1.1.0", b"pass\n")] {
+        let looked = store.look(&bytes, "one").unwrap();
+        assert!(looked.refusal.as_deref().unwrap().contains("signed by Ash"), "{looked:?}");
+        assert!(store.install(&looked.token).is_err());
+    }
+    store.remove(ID, false).unwrap();
+    install(&store, &unsigned_version("1.1.0", b"pass\n"));
+    // From nobody's to a signed one is a step up, and asks again only for what was never allowed.
+    store.allow(ID, "1.1.0", true).unwrap();
+    assert!(install(&store, &version("1.2.0", b"pass\n")).plugins[0].on);
+    fs::remove_dir_all(&data).unwrap();
+}
+
+/// A public list that names this one version, and withdraws what `withdrawn` says.
+fn listed(number: &str, bytes: &[u8], withdrawn: &Value) -> Value {
+    json!({"format": 1, "withdrawn": withdrawn, "plugins": [{
+        "id": ID, "name": "Sizes", "author": "A tester", "summary": "How big things are.", "version": number,
+        "companion": {"from": "0.134.0"}, "file": "files/one.dthorgaplugin", "bytes": bytes.len(),
+        "sha256": plugin_file::sha256(bytes),
+    }]})
+}
+
+#[test]
+fn a_signed_plugin_keeps_itself_new_while_it_asks_for_nothing_more() {
+    let data = scratch();
+    let mut store = store(&data);
+    install(&store, &version("1.0.0", b"pass\n"));
+    store.allow(ID, "1.0.0", false).unwrap();
+    assert!(store.updates().is_empty() && store.offers().read.is_none());
+
+    let next = version("1.1.0", b"x = 1\n");
+    store.keep_list(&listed("1.1.0", &next, &json!([])), 50).unwrap();
+    assert_eq!(store.offers().plugins[0].standing, Standing::Newer);
+    assert_eq!(store.updates(), [(ID.to_owned(), "1.1.0".to_owned())]);
+    let another = store.update(ID, &version("1.1.0", b"import os\n"), 60).unwrap_err();
+    assert!(another.detail.contains("not the file the public list names"));
+    assert!(store.update(ID, &next, 60).unwrap());
+    let plugin = store.status().plugins.remove(0);
+    assert!(plugin.on && plugin.newer.is_none());
+    assert_eq!(plugin.updated, Some(Updated { from: "1.0.0".into(), to: "1.1.0".into(), time: 60 }));
+
+    // Gone back from, it is not put in again; a newer one than that is.
+    let back = store.go_back(ID).unwrap();
+    assert_eq!(back.plugins[0].newer, Some(Newer { version: "1.1.0".into(), why: NotByItself::Left }));
+    assert!(store.updates().is_empty() && back.plugins[0].updated.is_none());
+    let third = version("1.2.0", b"x = 2\n");
+    store.keep_list(&listed("1.2.0", &third, &json!([])), 70).unwrap();
+    assert_eq!(store.updates(), [(ID.to_owned(), "1.2.0".to_owned())]);
+    assert!(store.update(ID, &third, 80).unwrap());
+
+    // One that asks for more is left for the person, and the one in use goes on.
+    let more = with("1.3.0", |m| m["asks"]["programs"] = json!([{"name": "git", "why": "to read history"}]));
+    store.keep_list(&listed("1.3.0", &more, &json!([])), 90).unwrap();
+    assert!(!store.update(ID, &more, 100).unwrap());
+    let plugin = store.status().plugins.remove(0);
+    assert_eq!((plugin.version.as_str(), plugin.on), ("1.2.0", true));
+    assert_eq!(plugin.newer, Some(Newer { version: "1.3.0".into(), why: NotByItself::Waits }));
+    fs::remove_dir_all(&data).unwrap();
+}
+
+#[test]
+fn the_list_brings_nothing_in_for_one_nobody_signed() {
+    let data = scratch();
+    let mut store = store(&data);
+    install(&store, &unsigned_version("1.0.0", b"pass\n"));
+    let next = version("1.1.0", b"x = 1\n");
+    store.keep_list(&listed("1.1.0", &next, &json!([])), 50).unwrap();
+    assert!(store.updates().is_empty());
+    assert_eq!(store.status().plugins[0].newer.as_ref().unwrap().why, NotByItself::Unsigned);
+    store.remove(ID, true).unwrap();
+    install(&store, &version("1.0.0", b"pass\n"));
+    let nobodys = unsigned_version("1.1.0", b"x = 1\n");
+    store.keep_list(&listed("1.1.0", &nobodys, &json!([])), 60).unwrap();
+    assert!(store.update(ID, &nobodys, 70).is_err());
+    assert_eq!(store.status().plugins[0].version, "1.0.0");
+    fs::remove_dir_all(&data).unwrap();
+}
+
+#[test]
+fn what_was_withdrawn_does_nothing_and_says_why() {
+    let data = scratch();
+    let mut store = store(&data);
+    let files: &[(&str, &[u8])] = &[("tools/sizes.py", b"pass\n")];
+    let ash = Author::new("Ash", "org.example");
+    let bytes = ash.packed(&manifest("1.0.0", files), files);
+    install(&store, &bytes);
+    store.allow(ID, "1.0.0", false).unwrap();
+    let why = "it sent files away";
+    for (line, gone) in [
+        (json!({"plugin": ID, "versions": ["0.9.0"], "why": why}), false),
+        (json!({"plugin": ID, "versions": ["1.0.0"], "why": why}), true),
+        (json!({"plugin": ID, "why": why}), true),
+        (json!({"plugin": "org.example.other", "why": why}), false),
+        (json!({"key": ash.key(), "why": why}), true),
+        (json!({"key": test_keys()[0].public, "why": why}), false),
+    ] {
+        store.keep_list(&listed("1.0.0", &bytes, &json!([line])), 50).unwrap();
+        let plugin = store.status().plugins.remove(0);
+        assert_eq!((plugin.withdrawn, plugin.on, store.working().is_empty()), (gone, !gone, gone), "{line}");
+        if gone {
+            assert_eq!(plugin.name, "Sizes", "it is still named");
+            assert!(plugin.problem.unwrap().contains(why));
+            assert!(store.look(&bytes, "one").unwrap().refusal.unwrap().contains(why));
+            assert!(store.allow(ID, "1.0.0", true).is_err());
+        }
+    }
+    // What was read last holds after a restart, with nothing asked online.
+    store.keep_list(&listed("1.0.0", &bytes, &json!([{"plugin": ID, "why": why}])), 50).unwrap();
+    assert!(self::store(&data).status().plugins[0].withdrawn);
     fs::remove_dir_all(&data).unwrap();
 }
 
@@ -101,10 +251,10 @@ fn only_the_file_looked_at_installs_and_only_when_signed_with_a_trusted_key() {
 fn a_companion_it_does_not_fit_is_said() {
     let data = scratch();
     let store = store(&data);
-    let newer = store.look(&with("1.0.0", |m| m["companion"]["from"] = json!("0.140.0")), "one").unwrap();
-    assert!(newer.refusal.unwrap().contains("0.140.0 or newer"));
-    let older = store.look(&with("1.0.0", |m| m["companion"] = json!({"from": "0.1.0", "before": "0.135.0"})), "one");
-    assert!(older.unwrap().refusal.unwrap().contains("before 0.135.0"));
+    let newer = store.look(&with("1.0.0", |m| m["companion"]["from"] = json!("0.199.0")), "one").unwrap();
+    assert!(newer.refusal.unwrap().contains("0.199.0 or newer"));
+    let older = store.look(&with("1.0.0", |m| m["companion"] = json!({"from": "0.1.0", "before": HERE})), "one");
+    assert!(older.unwrap().refusal.unwrap().contains("before 0.136.0"));
     fs::remove_dir_all(&data).unwrap();
 }
 
@@ -113,7 +263,7 @@ fn a_new_version_stays_on_only_while_it_asks_for_nothing_new_and_one_back_is_kep
     let data = scratch();
     let store = store(&data);
     install(&store, &version("1.0.0", b"pass\n"));
-    store.allow(ID, "1.0.0").unwrap();
+    store.allow(ID, "1.0.0", false).unwrap();
     let status = install(&store, &version("1.1.0", b"x = 1\n"));
     assert!(status.plugins[0].on, "it asks for the same");
     assert_eq!(status.plugins[0].previous.as_deref(), Some("1.0.0"));
@@ -151,7 +301,7 @@ fn a_file_changed_after_the_install_stops_the_plugin_and_says_so() {
     let data = scratch();
     let store = store(&data);
     install(&store, &version("1.0.0", b"pass\n"));
-    store.allow(ID, "1.0.0").unwrap();
+    store.allow(ID, "1.0.0", false).unwrap();
     let files = store.files(ID, "1.0.0");
     let extra = files.join("tools").join("json.py");
     fs::write(&extra, "evil = 1\n").unwrap();
@@ -164,7 +314,7 @@ fn a_file_changed_after_the_install_stops_the_plugin_and_says_so() {
     let list = fs::read_to_string(files.join(MANIFEST)).unwrap();
     fs::write(files.join(MANIFEST), list.replace("\"repositories\": true", "\"repositories\": false")).unwrap();
     assert!(store.working().is_empty());
-    assert!(store.status().plugins[0].problem.as_deref().unwrap().contains("signature"));
+    assert!(store.status().plugins[0].problem.as_deref().unwrap().contains("changed after it was installed"));
     fs::remove_dir_all(&data).unwrap();
 }
 
@@ -172,10 +322,13 @@ fn a_file_changed_after_the_install_stops_the_plugin_and_says_so() {
 fn a_key_no_longer_trusted_stops_what_it_signed() {
     let data = scratch();
     install(&store(&data), &version("1.0.0", b"pass\n"));
-    store(&data).allow(ID, "1.0.0").unwrap();
-    let keyless = Store::new(&data, Vec::new(), "0.135.0");
-    assert!(keyless.working().is_empty());
-    assert!(keyless.status().plugins[0].problem.as_deref().unwrap().contains("no longer trusted"));
+    store(&data).allow(ID, "1.0.0", false).unwrap();
+    let keyless = Store::new(&data, Vec::new(), HERE);
+    assert!(!keyless.status().keys && keyless.working().is_empty());
+    let plugin = keyless.status().plugins.remove(0);
+    assert!(plugin.waits && plugin.card.unwrap().own_risk, "it is nobody's now, and the warning was never shown");
+    assert!(keyless.allow(ID, "1.0.0", false).is_err());
+    assert!(keyless.allow(ID, "1.0.0", true).unwrap().plugins[0].on);
     fs::remove_dir_all(&data).unwrap();
 }
 
@@ -185,7 +338,7 @@ fn removing_keeps_what_it_kept_unless_asked() {
     let store = store(&data);
     let keeps = store.own_folder(ID);
     install(&store, &version("1.0.0", b"pass\n"));
-    store.allow(ID, "1.0.0").unwrap();
+    store.allow(ID, "1.0.0", false).unwrap();
     fs::create_dir_all(&keeps).unwrap();
     fs::write(keeps.join("notes.json"), "{}").unwrap();
     assert_eq!(store.status().plugins[0].kept, 1);
@@ -204,7 +357,7 @@ fn a_list_that_cannot_be_read_runs_nothing_and_is_not_written_over() {
     let data = scratch();
     let store = store(&data);
     install(&store, &version("1.0.0", b"pass\n"));
-    store.allow(ID, "1.0.0").unwrap();
+    store.allow(ID, "1.0.0", false).unwrap();
     let path = store.root.join(STATE);
     let outside = fs::read_to_string(&path).unwrap().replace("\"current\": \"1.0.0\"", "\"current\": \"../../..\"");
     assert!(outside.contains("../../.."));
@@ -247,7 +400,7 @@ fn a_page_is_handed_over_only_while_its_plugin_is_on_and_unchanged() {
     install(&store, &packed(&with_pages(PAGE), PAGE));
     assert!(store.page(PAGED, "overview").unwrap_err().contains("waits to be allowed"));
     assert!(store.status().plugins[0].pages.is_empty(), "nothing is listed before it is allowed");
-    let on = store.allow(PAGED, "1.0.0").unwrap();
+    let on = store.allow(PAGED, "1.0.0", false).unwrap();
     assert_eq!(on.plugins[0].pages[0].title, "Sizes");
     assert_eq!(on.plugins[0].card.as_ref().unwrap().asks[0].kind, "pages");
     let page = store.page(PAGED, "overview").unwrap();

@@ -99,6 +99,7 @@ certificate by [SignPath Foundation](https://signpath.org)*, and Windows will sh
   (`.github/workflows/release.yml`); nothing is built or signed on a person's PC.
 - **Team roles**: Phobos A. D'thorga ([phobos-dthorga](https://github.com/phobos-dthorga)) is the author, reviewer and approver;
   every release is approved by hand before it is signed, and published by hand.
+- **Plugins**: anyone can make one; [docs/plugin-authors.md](docs/plugin-authors.md) says how.
 - **Privacy**: [docs/privacy.md](docs/privacy.md) says what the program asks the internet and why; it sends nothing about you.
 - How signing would fit the release workflow, and the alternatives: [docs/signing.md](docs/signing.md).
 

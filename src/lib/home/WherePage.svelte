@@ -30,6 +30,7 @@
   import DecisionsNote from "../decisions/DecisionsNote.svelte";
   import PicksNote from "../picks/PicksNote.svelte";
   import PublishNote from "../publish/PublishNote.svelte";
+  import PluginsNote from "../plugins/PluginsNote.svelte";
   import { agents } from "../agents/state.svelte";
   import { pluginOn } from "../plugins/state.svelte";
   import GateLights from "../online/GateLights.svelte";
@@ -271,6 +272,7 @@
     {#if pluginOn("workshop-publishing")}
       {#key game.id}<PublishNote game={game.id} />{/key}
     {/if}
+    <PluginsNote />
     <CleanupNote game={game.id} />
   </ul>
   {#if waitingRows === 0}

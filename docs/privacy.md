@@ -19,6 +19,7 @@ Settings → Going online**, and About lists them too. **Off means off**: a kind
 | Workshop pages | `api.steampowered.com`, `steamcommunity.com`, `store.steampowered.com` | How your Steam Workshop items stand, what players say on a mod's Workshop page, and the game's and its DLCs' Steam reviews, only when you press it | On |
 | Updates | `github.com` | Whether a newer Companion is published, and the installer when there is | On |
 | Plugins | The addresses each plugin names | Reports of plugins you added, only when you press one that goes online | On |
+| The public list of plugins | `raw.githubusercontent.com` | Which plugins anyone may add, which were withdrawn, and newer versions of signed ones you have: about once a day while you have a plugin installed, and when you press it | On |
 | AI services | The AI service you chose | Help on a page, only text you were shown, only when you press Send, with your own key | **Off** |
 
 These calls send what any web page request sends (your internet address, and which public page is asked for), and nothing about

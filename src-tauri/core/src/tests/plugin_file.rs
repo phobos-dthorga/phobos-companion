@@ -24,7 +24,10 @@ pub(crate) fn test_keys() -> Vec<Key> {
 }
 
 fn sign(bytes: &[u8]) -> String {
-    let pair = test_pair();
+    sign_with(test_pair(), bytes)
+}
+
+fn sign_with(pair: &minisign::KeyPair, bytes: &[u8]) -> String {
     wrapped(&minisign::sign(Some(&pair.pk), &pair.sk, bytes, None, None).unwrap().to_string())
 }
 
@@ -67,6 +70,49 @@ pub(crate) fn packed(manifest: &Value, files: &[(&str, &[u8])]) -> Vec<u8> {
     zipped(&all)
 }
 
+/// The whole file, signed by nobody.
+pub(crate) fn unsigned(manifest: &Value, files: &[(&str, &[u8])]) -> Vec<u8> {
+    let bytes = serde_json::to_vec_pretty(manifest).unwrap();
+    let mut all = vec![(MANIFEST, bytes.as_slice())];
+    all.extend_from_slice(files);
+    zipped(&all)
+}
+
+/// An author with a key of their own, whom the test key vouches for.
+pub(crate) struct Author {
+    pair: minisign::KeyPair,
+    card: String,
+}
+
+impl Author {
+    pub(crate) fn new(name: &str, ids: &str) -> Self {
+        let pair = minisign::KeyPair::generate_unencrypted_keypair().unwrap();
+        let card = json!({"format": 1, "name": name, "ids": ids, "public": public(&pair)}).to_string();
+        Self { pair, card }
+    }
+
+    pub(crate) fn key(&self) -> String {
+        public(&self.pair)
+    }
+
+    fn proof(&self, manifest: &[u8]) -> Proof {
+        Proof {
+            signature: Some(sign_with(&self.pair, manifest)),
+            author: Some(self.card.clone()),
+            author_signature: Some(sign(self.card.as_bytes())),
+        }
+    }
+
+    pub(crate) fn packed(&self, manifest: &Value, files: &[(&str, &[u8])]) -> Vec<u8> {
+        let bytes = serde_json::to_vec_pretty(manifest).unwrap();
+        let proof = self.proof(&bytes);
+        let mut all = vec![(MANIFEST, bytes.as_slice())];
+        all.extend(proof.parts().into_iter().map(|(name, part)| (name, part.as_bytes())));
+        all.extend_from_slice(files);
+        zipped(&all)
+    }
+}
+
 const PROGRAM: &[u8] = b"print('hello')\n";
 const FILES: &[(&str, &[u8])] = &[("tools/sizes.py", PROGRAM)];
 
@@ -84,7 +130,9 @@ fn changed(change: impl FnOnce(&mut Value)) -> String {
 #[test]
 fn a_signed_plugin_is_read_whole_and_says_who_signed_it() {
     let package = read(&packed(&manifest("1.0.0", FILES), FILES), &test_keys()).unwrap();
-    assert_eq!(package.signed_by.as_deref(), Some("Test signer"));
+    let signer = package.signer.unwrap();
+    assert_eq!((signer.name.as_str(), signer.vouched_by), ("Test signer", None));
+    assert_eq!(signer.key, test_keys()[0].public);
     assert_eq!(package.files["tools/sizes.py"], PROGRAM);
     let needs: Vec<String> = package.manifest.needs().into_iter().collect();
     assert_eq!(needs, ["folder", "repositories", "tools"]);
@@ -94,6 +142,10 @@ fn a_signed_plugin_is_read_whole_and_says_who_signed_it() {
 fn a_changed_byte_another_key_or_no_signature_is_not_signed() {
     let bytes = serde_json::to_vec(&manifest("1.0.0", FILES)).unwrap();
     let signature = sign(&bytes);
+    let signed_by = |bytes: &[u8], signature: &str, keys: &[Key]| {
+        let proof = Proof { signature: Some(signature.to_owned()), ..Proof::default() };
+        proof.signer(bytes, "org.example.sizes", keys).map(|signer| signer.name)
+    };
     assert!(signed_by(&bytes, &signature, &test_keys()).is_some());
     let mut other = bytes.clone();
     other.push(b' ');
@@ -102,8 +154,68 @@ fn a_changed_byte_another_key_or_no_signature_is_not_signed() {
     assert_eq!(signed_by(&bytes, &signature, &[Key { name: "Stranger".into(), public: public(&stranger) }]), None);
     assert_eq!(signed_by(&bytes, &signature, &[]), None);
     assert_eq!(signed_by(&bytes, "not a signature", &test_keys()), None);
-    let unsigned = zipped(&[(MANIFEST, &bytes), ("tools/sizes.py", PROGRAM)]);
-    assert_eq!(read(&unsigned, &test_keys()).unwrap().signed_by, None);
+    assert_eq!(read(&unsigned(&manifest("1.0.0", FILES), FILES), &test_keys()).unwrap().signer, None);
+}
+
+#[test]
+fn an_author_counts_only_when_a_trusted_key_vouches_for_them_and_only_for_their_own_ids() {
+    let author = Author::new("Ash", "org.example");
+    let list = manifest("1.0.0", FILES);
+    let signer = read(&author.packed(&list, FILES), &test_keys()).unwrap().signer.unwrap();
+    assert_eq!((signer.name.as_str(), signer.vouched_by.as_deref()), ("Ash", Some("Test signer")));
+    assert_eq!(signer.key, author.key());
+    assert_eq!(read(&author.packed(&list, FILES), &[]).unwrap().signer, None, "nobody vouches for them here");
+
+    let bytes = serde_json::to_vec(&list).unwrap();
+    let signer = |proof: &Proof, id: &str| proof.signer(&bytes, id, &test_keys());
+    let good = author.proof(&bytes);
+    assert!(signer(&good, "org.example.sizes").is_some());
+    for other in ["org.examples.sizes", "org.other.sizes", "org.example"] {
+        assert_eq!(signer(&good, other), None, "{other}");
+    }
+    let mut own_word = good.clone();
+    own_word.author_signature = Some(sign_with(&author.pair, author.card.as_bytes()));
+    assert_eq!(signer(&own_word, "org.example.sizes"), None, "nobody vouches for themselves");
+    let mut renamed = good.clone();
+    renamed.author = Some(author.card.replace("Ash", "House D'thorga"));
+    assert_eq!(signer(&renamed, "org.example.sizes"), None);
+    let mut borrowed = good.clone();
+    borrowed.signature = Some(sign_with(&Author::new("Other", "org.example").pair, &bytes));
+    assert_eq!(signer(&borrowed, "org.example.sizes"), None, "another key than the card's");
+    // A card for a whole ending such as "org" would cover everybody.
+    let wide = Author::new("Ash", "org");
+    assert_eq!(signer(&wide.proof(&bytes), "org.example.sizes"), None);
+}
+
+/// The tool kit's `plugins check` answers the same cases for a plugin's author (its `tests/test_plugins.py`).
+#[test]
+fn the_tool_kit_and_the_companion_agree_on_what_a_plugin_may_say() {
+    let shared = include_str!("../../../../external/phobos-modkit/fixtures/plugins/manifests.json");
+    let shared: Value = serde_json::from_str(shared).unwrap();
+    let cases = shared["cases"].as_array().unwrap();
+    assert!(cases.len() > 80);
+    for case in cases {
+        let mut list = shared["base"].clone();
+        for path in case["remove"].as_array().into_iter().flatten() {
+            let (parent, name) = path.as_str().unwrap().rsplit_once('/').unwrap();
+            match list.pointer_mut(parent).unwrap() {
+                Value::Object(fields) => drop(fields.remove(name)),
+                Value::Array(lines) => drop(lines.remove(name.parse().unwrap())),
+                other => panic!("{path} is inside {other}"),
+            }
+        }
+        for (path, value) in case["set"].as_object().into_iter().flatten() {
+            let (parent, name) = path.rsplit_once('/').unwrap();
+            match list.pointer_mut(parent).unwrap() {
+                Value::Object(fields) => drop(fields.insert(name.to_owned(), value.clone())),
+                Value::Array(lines) if name == "-" => lines.push(value.clone()),
+                Value::Array(lines) => lines[name.parse::<usize>().unwrap()] = value.clone(),
+                other => panic!("{path} is inside {other}"),
+            }
+        }
+        let answer = parse(&serde_json::to_vec(&list).unwrap());
+        assert_eq!(answer.is_ok(), case["ok"].as_bool().unwrap(), "{}: {:?}", case["name"], answer.err());
+    }
 }
 
 #[test]

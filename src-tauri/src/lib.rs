@@ -44,6 +44,7 @@ mod pick;
 mod picks_page;
 mod pictures;
 pub mod plugin_frame;
+mod plugin_list_page;
 mod plugins_page;
 mod publish_page;
 mod records_backup;
@@ -1370,15 +1371,41 @@ async fn install_plugin(app: tauri::AppHandle, token: String) -> Result<companio
     blocking(move || plugins_page::store(&data).install(&token)).await
 }
 
-/// Allows what the version shown asks for, and switches it on.
+/// Allows what the version shown asks for, and switches it on; `own_risk` is the person's yes to the warning about an unsigned one.
 #[tauri::command]
 async fn allow_plugin(
     app: tauri::AppHandle,
     id: String,
     version: String,
+    own_risk: bool,
 ) -> Result<companion_core::plugin_store::Status, Failure> {
     let data = data_folder(&app)?;
-    blocking(move || plugins_page::store(&data).allow(&id, &version)).await
+    blocking(move || plugins_page::store(&data).allow(&id, &version, own_risk)).await
+}
+
+/// What the program does by itself for installed plugins (0.136.0): the public list about once a day, and newer versions from it.
+#[tauri::command]
+async fn keep_plugins_new(app: tauri::AppHandle) -> Result<companion_core::plugin_store::Status, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || Ok(plugin_list_page::keep_new(&data))).await
+}
+
+/// The public list of plugins beside what is installed; with `refresh`, a press, it is read from GitHub first.
+#[tauri::command]
+async fn plugin_list(app: tauri::AppHandle, refresh: bool) -> Result<plugin_list_page::Shown, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || plugin_list_page::shown(&data, refresh)).await
+}
+
+/// Fetches a plugin the public list names and says what it is; it installs nothing.
+#[tauri::command]
+async fn look_at_listed_plugin(
+    app: tauri::AppHandle,
+    id: String,
+    version: String,
+) -> Result<companion_core::plugin_store::Looked, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || plugin_list_page::look(&data, &id, &version)).await
 }
 
 /// Switches an installed plugin on or off; off ends anything of it that runs.
@@ -2484,6 +2511,9 @@ pub fn run() {
             look_at_plugin,
             install_plugin,
             allow_plugin,
+            keep_plugins_new,
+            plugin_list,
+            look_at_listed_plugin,
             switch_plugin,
             go_back_plugin,
             remove_plugin,

@@ -23,4 +23,4 @@ see: task-add-plugin, term-plugin, page-reports
 - **Load it again** starts the page afresh.
 - **Leaving the page ends** whatever its plugin was running for it.
 - A page for one game says so while another game is shown.
-- **If the page isn't there,** its plugin is off, removed, or waits for you to allow something: press **This plugin in Settings**.
+- **If the page isn't there,** its plugin is off, removed, withdrawn, or waits for you to allow something: press **This plugin in Settings**.

@@ -93,6 +93,11 @@ pub fn stop(id: &str) {
     }
 }
 
+/// Whether anything of a plugin's runs now.
+pub fn busy(id: &str) -> bool {
+    running().get(id).is_some_and(|ends| !ends.is_empty())
+}
+
 /// Ends every plugin's runs, and waits a moment for them to go: before the program closes.
 pub fn stop_all() {
     for end in running().values().flatten() {

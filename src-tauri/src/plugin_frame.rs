@@ -40,6 +40,19 @@ fn open_page() -> MutexGuard<'static, Option<Arc<Open>>> {
     OPEN.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
+/// Whether the open page is this plugin's.
+pub fn shows(plugin: &str) -> bool {
+    open_page().as_ref().is_some_and(|open| open.plugin == plugin)
+}
+
+/// Closes the open page when it is this plugin's, so nothing more of it is served.
+pub fn close_all_of(plugin: &str) {
+    let mut open = open_page();
+    if open.as_ref().is_some_and(|open| open.plugin == plugin) {
+        *open = None;
+    }
+}
+
 /// The open page of this name; none once it was closed or another was opened.
 pub fn opened(name: &str) -> Option<Arc<Open>> {
     open_page().clone().filter(|open| open.name == name)

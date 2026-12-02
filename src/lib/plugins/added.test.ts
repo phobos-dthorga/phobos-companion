@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { entry, pieces, search } from "../guide/entries";
-import { entriesOf } from "./added";
+import { entriesOf, needing } from "./added";
 import type { InstalledPlugin } from "./types";
 
 function plugin(guide: { name: string; text: string }[]): InstalledPlugin {
   return {
     id: "org.example.sizes",
+    name: "Sizes",
     card: null,
     version: "1.0.0",
     previous: null,
@@ -15,6 +16,9 @@ function plugin(guide: { name: string; text: string }[]): InstalledPlugin {
     kept: 0,
     guide,
     pages: [],
+    withdrawn: false,
+    newer: null,
+    updated: null,
   };
 }
 
@@ -27,7 +31,7 @@ describe("an added plugin's Guide entries", () => {
   it("never take the place of the Companion's own", () => {
     const { entries } = entriesOf(plugin([file("page-home", "Words.")]));
     expect(entries[0].id).toBe("added-org-example-sizes-page-home");
-    expect(entries[0].plugin).toBe("org.example.sizes");
+    expect(entries[0].plugin).toBe("Sizes");
     expect(entry("page-home")?.plugin).toBeNull();
   });
 
@@ -68,5 +72,19 @@ describe("an added plugin's Guide entries", () => {
     expect(entries.map((e) => e.title)).toEqual(["good"]);
     expect(broken.map((b) => b.name)).toEqual(["bad", "page", "Odd Name"]);
     expect(search("gargoyles", entries)).toHaveLength(1);
+  });
+});
+
+describe("what Home says of added plugins", () => {
+  it("is only what needs the person: a withdrawn one, or a newer one that waits", () => {
+    const one = plugin([]);
+    const newer = (why: "left" | "unsigned" | "waits") => ({
+      ...one,
+      newer: { version: "2.0.0", why },
+    });
+    const gone = { ...newer("waits"), withdrawn: true };
+    const waits = newer("waits");
+    const needs = needing([one, newer("left"), newer("unsigned"), waits, gone]);
+    expect(needs).toEqual({ withdrawn: [gone], waiting: [waits] });
   });
 });

@@ -36,7 +36,7 @@ pub struct Kind {
 }
 
 /// Every kind, in the order the panel lists them. A new kind joins here, in the locale file and in the Guide in one change.
-pub const KINDS: [Kind; 9] = [
+pub const KINDS: [Kind; 10] = [
     Kind { id: "gate-lights", contacts: "api.github.com", loss: Loss::Severe, starts_on: true },
     // The nightly watch's findings, read from each repository's results branch (0.63.0, `docs/online.md` O3).
     Kind { id: "nightly-watch", contacts: "raw.githubusercontent.com", loss: Loss::Severe, starts_on: true },
@@ -64,6 +64,10 @@ pub const KINDS: [Kind; 9] = [
     // Reports of plugins the person installed and allowed, each of which names its addresses (0.134.0, `docs/plugins.md`): asked on
     // a press. It starts on because each plugin's addresses were already allowed one by one before any of it may run.
     Kind { id: "plugins", contacts: "the addresses each plugin names", loss: Loss::Small, starts_on: true },
+    // The public list of plugins in the Companion's own repository (0.136.0, the owner's card of 3 Dec 2026, "Plugins too: found,
+    // fetched, updated"): read about once a day by itself while any plugin is installed, and on a press; newer versions of signed
+    // plugins come with it. Without it a plugin found to be harmful goes on running, so switching it off asks first.
+    Kind { id: "plugin-list", contacts: "raw.githubusercontent.com", loss: Loss::Severe, starts_on: true },
     // An online AI service the person chose, asked on their press after they were shown what goes (0.71.0, `docs/ai.md`, A2;
     // the owner's choice of 23 Nov 2026: shown first, then a press, the switch off until turned on). Unlike every kind above it
     // sends the person's own text and their key, so it **starts off**. A model on this computer is not going online.

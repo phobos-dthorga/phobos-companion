@@ -26,7 +26,7 @@ fn ready(data: &Path, program: &str, change: impl FnOnce(&mut Value)) -> Ready {
     change(&mut list);
     let store = store(data);
     install(&store, &packed(&list, files));
-    store.allow(&id, "1.0.0").unwrap();
+    store.allow(&id, "1.0.0", false).unwrap();
     Ready { tool: format!("{id}/sizes"), store, id }
 }
 
@@ -146,28 +146,25 @@ fn one_that_fails_says_why_in_its_own_words_and_an_answer_for_another_is_refused
     fs::remove_dir_all(&data).unwrap();
 }
 
-/// The example plugin, packed by the script an author runs, then signed with the test key: from its folder to its report.
+/// The example plugin, packed by the tool kit as any author packs theirs, and signed by nobody: from its folder to its report.
 #[test]
 fn the_example_plugin_packs_installs_and_answers() {
     let data = scratch();
     let root = crate::repository_root();
     let packing = Command::new(kit::runtime().python)
-        .arg(root.join("scripts").join("pack_plugin.py"))
+        .current_dir(root.join("external").join("phobos-modkit").join("python"))
+        .args(["-m", "phobos_modkit", "plugins", "pack"])
         .arg(root.join("examples").join("plugin-repository-sizes"))
         .arg("--out")
         .arg(&data)
         .output()
         .unwrap();
-    assert!(packing.status.success(), "{}", String::from_utf8_lossy(&packing.stderr));
+    assert!(packing.status.success(), "{}", String::from_utf8_lossy(&packing.stdout));
     let file = data.join("org.phobosdthorga.repository-sizes-1.1.0.dthorgaplugin");
-    let unsigned = plugin_file::read(&fs::read(&file).unwrap(), &[]).unwrap();
-    assert!(unsigned.signature.is_none() && unsigned.signed_by.is_none());
-    let files: Vec<(&str, &[u8])> =
-        unsigned.files.iter().map(|(path, content)| (path.as_str(), &content[..])).collect();
     let store = store(&data);
-    install(&store, &packed(&serde_json::from_slice(&unsigned.manifest_bytes).unwrap(), &files));
+    install(&store, &fs::read(&file).unwrap());
     let id = "org.phobosdthorga.repository-sizes";
-    let on = store.allow(id, "1.1.0").unwrap().plugins.remove(0);
+    let on = store.allow(id, "1.1.0", true).unwrap().plugins.remove(0);
     assert_eq!((on.guide[0].name.as_str(), on.pages[0].title.as_str()), ("task-sizes", "Repository sizes"));
     assert_eq!(on.card.unwrap().questions.len(), 1, "the report its page alone uses is no question");
     let page = store.page(id, "overview").unwrap();
@@ -189,14 +186,14 @@ fn the_example_plugin_packs_installs_and_answers() {
     fs::remove_dir_all(&data).unwrap();
 }
 
-/// A trial by hand that the program reads what Tauri's own signer writes: `PLUGIN_TRIAL` names a file `pack_plugin.py --sign` made
+/// A trial by hand that the program reads what Tauri's own signer writes: `PLUGIN_TRIAL` names a file `plugins pack --sign` made
 /// with a throwaway key, and `PLUGIN_TRIAL_KEY` that key's `.pub` file.
 #[test]
 #[ignore = "needs a file signed by hand with a throwaway key"]
 fn a_file_signed_by_the_owners_signer_is_read_as_signed() {
     let read = |name: &str| fs::read(env::var_os(name).unwrap()).unwrap();
     let key = plugin_file::Key { name: "Trial".into(), public: String::from_utf8(read("PLUGIN_TRIAL_KEY")).unwrap() };
-    assert_eq!(plugin_file::read(&read("PLUGIN_TRIAL"), &[key]).unwrap().signed_by.as_deref(), Some("Trial"));
+    assert_eq!(plugin_file::read(&read("PLUGIN_TRIAL"), &[key]).unwrap().signer.unwrap().name, "Trial");
 }
 
 #[test]

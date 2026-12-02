@@ -17,6 +17,19 @@ export const ASK_WORDS: Record<PluginAsk["kind"], string> = {
   program: "added-ask-program",
 };
 
+/** The plugins Home speaks of (0.136.0): those withdrawn, and those with a newer version that waits for the person. */
+export function needing(plugins: InstalledPlugin[]): {
+  withdrawn: InstalledPlugin[];
+  waiting: InstalledPlugin[];
+} {
+  return {
+    withdrawn: plugins.filter((plugin) => plugin.withdrawn),
+    waiting: plugins.filter(
+      (plugin) => !plugin.withdrawn && plugin.newer?.why === "waits",
+    ),
+  };
+}
+
 /** A Guide file of a plugin's that could not be used, and why. */
 export type BrokenEntry = { name: string; why: string };
 
@@ -64,7 +77,7 @@ export function entriesOf(plugin: InstalledPlugin): {
         see: read.see.map(known).filter((id): id is string => id !== null),
         blocks: read.blocks.map(block),
         forAgents: false,
-        plugin: plugin.card?.name ?? plugin.id,
+        plugin: plugin.name,
       });
     } catch (problem) {
       broken.push({

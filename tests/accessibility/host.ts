@@ -123,6 +123,14 @@ export async function mockHost(
     plugins_status: pluginsWith(),
     // Plugins added from a file (0.134.0): none, unless a test adds one.
     installed_plugins: { result: { keys: true, plugins: [], problem: null } },
+    // The public list of plugins (0.136.0), never read yet unless a test says otherwise.
+    plugin_list: {
+      result: {
+        switched_on: true,
+        offers: { read: null, plugins: [] },
+        status: { keys: true, plugins: [], problem: null },
+      },
+    },
     // Home's Workshop note (0.69.0) reads on every visit; a test that is not about it sees nothing waiting.
     publish_waiting: { result: { waiting: 0, mods: [] } },
     // Home's note after a crash (0.105.0) reads on every visit; a test that is not about it sees no crash and no look due.

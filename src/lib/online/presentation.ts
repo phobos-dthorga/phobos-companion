@@ -98,6 +98,11 @@ const KIND_WORDS: Record<string, KindWords> = {
     body: "online-gate-lights-body",
     loss: "online-gate-lights-loss",
   },
+  "plugin-list": {
+    name: "online-plugin-list-name",
+    body: "online-plugin-list-body",
+    loss: "online-plugin-list-loss",
+  },
   updates: {
     name: "online-updates-name",
     body: "online-updates-body",

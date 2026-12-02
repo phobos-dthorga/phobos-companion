@@ -4,6 +4,38 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.136.0] - 2026-12-03
+
+### Added
+
+- **Anyone's plugin can be installed now, signed or not** (you, 3 Dec 2026: "Go ahead with slice 4, opening it to everyone"). It needs no
+  plugin key, so you can try the example today. **Not tested on screen.**
+  - **An unsigned plugin that runs anything shows the full warning first**, in the words you chose ("Plain and full"): what could
+    happen, who is responsible, a tick, then **Allow it at my own risk**. The yes is for that one file, so every new version asks again.
+  - **One with only themes and Guide entries** shows a plain card that says it is unsigned.
+- **A public list of plugins, in the Companion's own GitHub repository** (you: "automatic updates/downloads for the public, central, list
+  too, all from our GitHub repo"). On **Settings**, the **Plugins** tab, **Plugins anyone can add**. It is empty until you sign the
+  first one.
+  - **Show the list** shows what is on it, and **Look at** fetches one and shows its card. Looking still installs nothing.
+  - **Signed plugins you have keep themselves new**, about once a day, if the newer one asks for nothing more. One that asks for more
+    waits for you, and Home says so. Unsigned ones never update by themselves, and nor does one you went back from.
+  - **A plugin can be withdrawn.** It stops, its page closes, and Home and its panel say why.
+- **The public list of plugins is a new kind under Going online, on by default.** The Companion reads the list by itself only while you
+  have a plugin installed. Switching it off asks first.
+- **Authorised authors.** You can sign a small card for someone else's key. Their plugins then count as signed, and say who vouches for
+  them. They can sign only plugins whose ids are theirs.
+- **A guide for people who make plugins**, `docs/plugin-authors.md`, and commands in the tool kit (1.167.0) to start one, try it, check it
+  and pack it. The format may still change until 1.0, as you chose, and the guide says so.
+
+### Changed
+
+- **A plugin is replaced only by one from the same signer.** Someone else's of the same name is refused until you remove the one you have.
+- **Plugins are packed with the tool kit's `plugins pack`**, which checks far more. `scripts/pack_plugin.py` is gone.
+
+### Fixed
+
+- **Small dialogs are as tall as what they hold**: Something's off and the new warning no longer stretch down the whole window.
+
 ## [0.135.0] - 2026-12-03
 
 ### Added

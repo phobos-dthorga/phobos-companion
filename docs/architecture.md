@@ -206,7 +206,8 @@ under the same manifest check as the press.
 | `shortcuts.json` | Host, `shortcuts.rs` | Save in the shortcuts dialog | Whole and checked; `prefs` |
 | `features.json` | Core, `plugins.rs` | Settings → Plugins | A plugin there is, one of the known choices; `prefs` |
 | `plugins/installed.json` | Core, `plugin_store.rs` (0.134.0) | Settings → Plugins: Install, Allow, Switch, Use … instead, Remove | Ids and versions of the right shape, nothing naming a folder elsewhere; `prefs`. One that can't be read runs nothing and is not written over |
-| `plugins/files/<id>/<version>/`, `plugins/looked/` | Core, `plugin_store.rs` | Install; Look at a plugin file | Signed, every file as its signed list says, plain names only; written beside and moved into place. One other version kept |
+| `plugins/list.json` | Core, `plugin_list.rs` (0.136.0) | Show the list; about once a day by itself while a plugin is installed | The public list as GitHub gave it, of a format this version reads; each line checked by itself when read |
+| `plugins/files/<id>/<version>/`, `plugins/looked/` | Core, `plugin_store.rs` | Install; Look at; by itself for a newer version of a signed one (0.136.0) | Every file as its list says, the list signed or (0.136.0) the very one installed, plain names only; written beside and moved into place. One other version kept |
 | `plugins/kept/<id>/` | The plugin's own tools | Its reports, when its folder was allowed | Removed only on Remove it and what it kept |
 | `online.json` | Core, `online.rs` | Settings → Going online | A kind from `KINDS` (`updates` since 0.85.0); `prefs` |
 | `publishing.json` | Host, `publish_page.rs` | Settings → Publishing | `prefs` |
@@ -303,6 +304,7 @@ AI services, which starts off (`starts_on`):
 | Known problems | raw.githubusercontent.com | Severe | Mod list, `mod_list_page.rs`: `feeds read --from published` |
 | Their reports | api.github.com | Small | Logs, `report_links.rs`: another author's issues, on a press |
 | Plugins (0.134.0) | The addresses each plugin names | Small | Reports, `plugin_tools.rs`: an added plugin's `reads-online` report, on a press |
+| The public list of plugins (0.136.0) | raw.githubusercontent.com | Severe | Settings, `plugin_list_page.rs`: the kit's `plugins list` and `plugins fetch`, about once a day while a plugin is installed and on **Show the list** or **Look at** |
 | Workshop pages | api.steampowered.com, steamcommunity.com, store.steampowered.com | Small | Publish, `publish_page.rs`: **Read Steam back** (`pull --write`); Mod list, `mod_list_steam.rs`: **What players say** (`steam-workshop report`, 0.107.0; the game and its DLCs, `steam-reviews`, 0.111.0) |
 
 ### What each page's host checks
@@ -580,9 +582,11 @@ The design and the owner's answers are in [plugins.md](plugins.md).
 | In the host | `kit::read_manifest` hands out the manifest without the commands of plugins that are off, worked out afresh each time, and keeps their names so a refusal says which plugin. `plugins::is_on` is asked by what runs unasked: the records backup's timer |
 | In the window | `state.svelte.ts` keeps which are off, remembered between starts so nothing blinks. `hiddenPages` takes their pages from the page list, the keys and Go to anything; Home asks `pluginOn` around their notes; the shortcuts dialog leaves out their keys |
 | **Added from a file** (0.134.0) | `plugin_file.rs` reads one whole in memory and refuses anything unusual about the archive, its names, its list or its words; `plugin_store.rs` holds each step and what was allowed; `plugin_tools.rs` runs its tools. `plugins_page.rs` in the host opens the dialog, so the window names no file: it installs by the hash of what was looked at |
+| **Who it is from** (0.136.0) | `plugin_file::Proof::signer`: a key in `config/plugin-keys.json`, or an author whose card one of them signed. With neither, `Held::needs` holds `unsigned:` and the hash of its list, so `allow` refuses it without the person's yes to `OwnRiskDialog.svelte`, and that yes fits no other file |
+| **The public list** (0.136.0) | `plugin_list.rs` in the core reads and keeps it; `plugin_store` asks it at every step (`withdrawn`), and says what is offered and what may put itself in (`offers`, `updates`, `update`). `plugin_list_page.rs` in the host fetches through the kit. The window asks it to (`keepInstalledNew`), a little after the start and each hour, and the host decides whether anything is due |
 | **Its own pages** (0.135.0) | `plugin_store::page` reads a page's files, each checked against the signed list, while its plugin is on and allowed. `plugin_frame.rs` serves them by the scheme `plugin-page` under a name made for that opening, with the locks on every answer. `PluginPage.svelte` shows the frame under the Companion's own heading, and `door.ts` speaks with the page over a message port. What it asks goes to `plugins_page::ask_for_page` and `plugin_tools::run_for_page`, which runs only that plugin's reports. [plugins.md](plugins.md) has the locks one by one |
 | Whether the frame holds | `src-tauri/tests/frame_trial.rs`, with the gate's Rust tests: a hostile page in the real window engine, first with no locks and then with them, and an honest page beside it. About a minute and a half; Windows only |
-| Its card | `AddedPlugins.svelte` and `PluginCard.svelte`, one card before installing and after. Its Guide entries join in `added.ts` (`guideEntries`), with ids of their own and links only to its entries and the Companion's; its themes in `themes::status` |
+| Its card | `AddedPlugins.svelte`, `PublicList.svelte` (0.136.0) and `PluginCard.svelte`, one card before installing and after. On Home, `PluginsNote.svelte`. Its Guide entries join in `added.ts` (`guideEntries`), with ids of their own and links only to its entries and the Companion's; its themes in `themes::status` |
 | Reached anyway | `PluginOff.svelte`: a page opened by its address, a Settings panel or a game whose own tools are off says which plugin, with a button to it |
 
 ### Records backup (0.22.0, 0.29.0)

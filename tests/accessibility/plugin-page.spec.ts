@@ -26,6 +26,7 @@ const installed = (game: string | null = null) => ({
     plugins: [
       {
         id: ID,
+        name: "Sizes",
         card: {
           id: ID,
           name: "Sizes",
@@ -33,6 +34,8 @@ const installed = (game: string | null = null) => ({
           version: "1.1.0",
           summary: "How much room things take.",
           signed_by: "House D'thorga",
+          vouched_by: null,
+          own_risk: false,
           themes: [],
           guide: 0,
           pages: ["Room used"],
@@ -50,6 +53,9 @@ const installed = (game: string | null = null) => ({
         kept: 0,
         guide: [],
         pages: [{ name: "overview", title: "Room used", game }],
+        withdrawn: false,
+        newer: null,
+        updated: null,
       },
     ],
   },

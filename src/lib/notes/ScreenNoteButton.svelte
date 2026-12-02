@@ -232,7 +232,7 @@
     title={t("note-title", { page: note.about, kind })}
     closeLabel={t("note-cancel")}
     width={720}
-    height="auto"
+    height="fit-content"
     onclose={cancel}
   >
     <div class="body">

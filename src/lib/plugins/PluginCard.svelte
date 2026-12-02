@@ -13,10 +13,19 @@
 <p>{card.summary}</p>
 <p class="small muted">
   {t("added-by", { author: card.author, version: card.version })}
-  {#if card.signed_by}· {t("added-signed", { name: card.signed_by })}{:else}· {t(
-      "added-unsigned",
-    )}{/if}
+  · {#if card.signed_by && card.vouched_by}{t("added-signed-vouched", {
+      name: card.signed_by,
+      voucher: card.vouched_by,
+    })}{:else if card.signed_by}{t("added-signed", {
+      name: card.signed_by,
+    })}{:else}{t("added-unsigned")}{/if}
 </p>
+
+{#if !card.signed_by}
+  <p class="small nobody" role="note">
+    {t(card.own_risk ? "added-nobody-runs" : "added-nobody-data")}
+  </p>
+{/if}
 
 <h4>{t("added-adds")}</h4>
 <ul class="small">
@@ -85,6 +94,12 @@
 
   ul + p {
     margin-top: 8px;
+  }
+
+  .nobody {
+    margin-top: 8px;
+    padding-inline-start: 8px;
+    border-inline-start: 3px solid var(--colour-risk);
   }
 
   .allowed {

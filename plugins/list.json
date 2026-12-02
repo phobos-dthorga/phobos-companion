@@ -1,0 +1,6 @@
+{
+  "format": 1,
+  "description": "The public list of plugins for D'thorga Companion: what anyone may add from Settings, Plugins, and what was withdrawn. Written with the tool kit's `plugins publish` and `plugins withdraw` (docs/plugins.md), and read by every Companion that has a plugin installed.",
+  "plugins": [],
+  "withdrawn": []
+}

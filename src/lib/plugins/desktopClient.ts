@@ -11,6 +11,7 @@ import type {
   InstalledStatus,
   LookedPlugin,
   OpenedPage,
+  PluginListShown,
   PluginChoice,
   PluginStatus,
 } from "./types";
@@ -65,12 +66,47 @@ export function installPlugin(token: string): Promise<InstalledRead> {
   return changed("install_plugin", { token });
 }
 
-/** Allows what the version shown asks for, and switches it on. */
+/**
+ * Allows what the version shown asks for, and switches it on. `ownRisk` is the person's yes to the warning (0.136.0), without which
+ * the host allows no unsigned plugin that runs anything.
+ */
 export function allowPlugin(
   id: string,
   version: string,
+  ownRisk: boolean,
 ): Promise<InstalledRead> {
-  return changed("allow_plugin", { id, version });
+  return changed("allow_plugin", { id, version, ownRisk });
+}
+
+/** What the program does by itself: the public list about once a day, and newer versions from it (0.136.0). */
+export async function keepPluginsNew(): Promise<
+  InstalledRead | typeof BROWSER
+> {
+  if (inBrowser()) return BROWSER;
+  return changed("keep_plugins_new", {});
+}
+
+/** The public list beside what is installed; with `refresh`, a press, read from GitHub first (0.136.0). */
+export function readPluginList(
+  refresh: boolean,
+): Promise<{ state: "ready"; shown: PluginListShown } | Failed> {
+  return ask<PluginListShown, { state: "ready"; shown: PluginListShown }>(
+    "plugin_list",
+    { refresh },
+    (shown) => ({ state: "ready", shown }),
+  );
+}
+
+/** Fetches a plugin the public list names and says what it is. Installs nothing. */
+export function lookAtListed(
+  id: string,
+  version: string,
+): Promise<{ state: "ready"; looked: LookedPlugin | null } | Failed> {
+  return ask<LookedPlugin, { state: "ready"; looked: LookedPlugin | null }>(
+    "look_at_listed_plugin",
+    { id, version },
+    (looked) => ({ state: "ready", looked }),
+  );
 }
 
 export function switchPlugin(id: string, on: boolean): Promise<InstalledRead> {

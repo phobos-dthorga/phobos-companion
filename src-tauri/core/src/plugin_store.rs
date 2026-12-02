@@ -1,13 +1,22 @@
 //! Plugins a person installed from a file (0.134.0, `docs/plugins.md`, slice 2): where they are kept, what was allowed, and each
 //! step from a file to a plugin that is on. **Looking at a file, installing it and allowing it are separate steps**, each its own
-//! press: looking writes only a copy to read again, installing runs nothing, and what it may do is what the person allowed. Until
-//! plugins open to everyone, only one signed with a trusted key installs.
+//! press: looking writes only a copy to read again, installing runs nothing, and what it may do is what the person allowed.
+//!
+//! **One nobody the program trusts signed may be installed too** (0.136.0, slice 4), and one with a program or a page of its own does
+//! nothing until the person was shown the full warning and took it at their own risk. That yes is for one file: it names the hash of
+//! the plugin's list, so a newer version asks again, and a signed plugin whose key is no longer trusted never passes for one the
+//! person accepted unsigned.
+//!
+//! **A signed one on the public list keeps itself new** (`update`), only with a newer version by the same signer that asks for nothing
+//! more. **One withdrawn on that list does nothing** (`plugin_list`).
 //!
 //! Everything is in the program's own folder, under `plugins/`: `installed.json` (written whole, `prefs`), `files/<id>/<version>/`,
-//! `kept/<id>/` (each plugin's own folder) and `looked/` (the file last looked at). One older version is kept to go back to.
+//! `kept/<id>/` (each plugin's own folder), `looked/` (the file last looked at) and `list.json` (the public list as last read). One
+//! older version is kept to go back to.
 
 use crate::failure::{Failure, FailureCode};
-use crate::plugin_file::{self, Key, MANIFEST, Manifest, Package, SIGNATURE};
+use crate::plugin_file::{self, BESIDE, Key, MANIFEST, Manifest, Package, Proof, Signer};
+use crate::plugin_list::{List, Listed};
 use crate::{checks, prefs};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -25,15 +34,39 @@ static CHANGING: Mutex<()> = Mutex::new(());
 /// What is kept of one installed plugin.
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 pub struct Record {
+    /// What it called itself when it was installed, to name it by when its files can't be read.
+    #[serde(default)]
+    pub name: String,
     pub current: String,
     #[serde(default)]
     pub previous: Option<String>,
     /// The person's switch. It runs only while everything it needs is allowed too.
     #[serde(default)]
     pub on: bool,
-    /// What the person allowed (`Manifest::needs`).
+    /// What the person allowed (`Held::needs`).
     #[serde(default)]
     pub allowed: BTreeSet<String>,
+    /// Each version kept, with its list's hash: how one nobody signed is known to be the one that was installed.
+    #[serde(default)]
+    pub lists: BTreeMap<String, String>,
+    /// Who signed it when it was installed, by name. Only they may replace it.
+    #[serde(default)]
+    pub signer: Option<String>,
+    /// The newest version the person turned from, by going back: it never puts itself in again.
+    #[serde(default)]
+    pub left: Option<String>,
+    /// The last time it was brought up to date by itself.
+    #[serde(default)]
+    pub updated: Option<Updated>,
+}
+
+/// One update that installed itself.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Updated {
+    pub from: String,
+    pub to: String,
+    /// In Unix seconds.
+    pub time: u64,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -41,8 +74,8 @@ struct State {
     version: u64,
     #[serde(default)]
     plugins: BTreeMap<String, Record>,
-    /// Every version ever installed here, with its `plugin.json`'s hash: a version's content never changes under one number, even
-    /// after the plugin was removed.
+    /// Every signed version ever installed here, with its `plugin.json`'s hash: a version's content never changes under one number,
+    /// even after the plugin was removed. One nobody signed may: its maker is trying it, and the person's yes is for the one file.
     #[serde(default)]
     seen: BTreeMap<String, BTreeMap<String, String>>,
 }
@@ -64,6 +97,10 @@ pub struct Card {
     pub version: String,
     pub summary: String,
     pub signed_by: Option<String>,
+    /// Who vouches for them, when they are an author and not one of the program's own keys.
+    pub vouched_by: Option<String>,
+    /// Nobody the program trusts signed it and something of it runs, so it needs the full warning and the person's own yes.
+    pub own_risk: bool,
     pub themes: Vec<String>,
     pub guide: usize,
     /// Its own pages, by what the page list calls each.
@@ -119,6 +156,7 @@ pub struct GuideFile {
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Installed {
     pub id: String,
+    pub name: String,
     /// None when its files can't be read; `problem` says why.
     pub card: Option<Card>,
     pub version: String,
@@ -133,6 +171,50 @@ pub struct Installed {
     pub guide: Vec<GuideFile>,
     /// Its own pages, while it is on.
     pub pages: Vec<OwnPage>,
+    /// It was withdrawn on the public list; `problem` says why.
+    pub withdrawn: bool,
+    /// A newer version on the public list that did not put itself in, and why not.
+    pub newer: Option<Newer>,
+    pub updated: Option<Updated>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Newer {
+    pub version: String,
+    pub why: NotByItself,
+}
+
+/// Why a newer version waits for the person.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum NotByItself {
+    /// The person went back from it, or from a newer one.
+    Left,
+    /// The one installed is not signed, so nothing replaces it by itself.
+    Unsigned,
+    /// It asks for something more, or has not been fetched yet.
+    Waits,
+}
+
+/// One plugin of the public list, beside what is installed here.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Offer {
+    pub id: String,
+    pub name: String,
+    pub author: String,
+    pub summary: String,
+    pub version: String,
+    pub standing: Standing,
+    pub installed: Option<String>,
+    /// Why this Companion can't use it, when it can't.
+    pub unfit: Option<String>,
+}
+
+/// The public list as last read; `read` is when, in Unix seconds, and none before the first time.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Offers {
+    pub read: Option<u64>,
+    pub plugins: Vec<Offer>,
 }
 
 /// One page of a plugin's own, for the page list.
@@ -156,7 +238,7 @@ pub struct PageFiles {
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Status {
-    /// Whether this version trusts any key: until it does, nothing can be installed.
+    /// Whether this version trusts any key: until it does, every plugin counts as unsigned.
     pub keys: bool,
     pub plugins: Vec<Installed>,
     /// Why the list of what is installed can't be read, when it can't: nothing installed runs then.
@@ -171,6 +253,7 @@ pub struct Store {
     root: PathBuf,
     keys: Vec<Key>,
     companion: String,
+    list: List,
 }
 
 fn wrong(problem: impl std::fmt::Display, path: &Path) -> Failure {
@@ -194,7 +277,7 @@ fn clear(folder: &Path) -> Result<(), Failure> {
     }
 }
 
-fn card(manifest: &Manifest, signed_by: Option<String>, themes: Vec<String>, allowed: &BTreeSet<String>) -> Card {
+fn card(manifest: &Manifest, signer: Option<&Signer>, themes: Vec<String>, allowed: &BTreeSet<String>) -> Card {
     let ask = |kind: &str, name: Option<&plugin_file::Named>| {
         let key = name.map_or_else(|| kind.to_owned(), |named| format!("{kind}:{}", named.name));
         Ask {
@@ -234,7 +317,9 @@ fn card(manifest: &Manifest, signed_by: Option<String>, themes: Vec<String>, all
         author: manifest.author.clone(),
         version: manifest.version.clone(),
         summary: manifest.summary.clone(),
-        signed_by,
+        signed_by: signer.map(|signer| signer.name.clone()),
+        vouched_by: signer.and_then(|signer| signer.vouched_by.clone()),
+        own_risk: signer.is_none() && manifest.runs(),
         themes,
         guide: manifest.files_in(plugin_file::GUIDE).len(),
         pages: manifest.pages.iter().map(|page| page.title.clone()).collect(),
@@ -247,17 +332,48 @@ fn theme_name(text: &str) -> Option<String> {
     crate::themes::usable(text, false).ok().map(|theme| theme.name)
 }
 
-/// An installed version's own files, checked against its signed list: whose it is, and what it says.
+/// An installed version's own files, checked against its list: whose it is, and what it says.
 #[derive(Debug, Clone)]
 pub struct Held {
     pub folder: PathBuf,
     pub manifest: Manifest,
-    pub signed_by: String,
+    /// None for one nobody the program trusts signed.
+    pub signer: Option<Signer>,
+    /// Its list's hash.
+    digest: String,
+}
+
+impl Held {
+    /// Everything that must be allowed before it may run: what it asks for, and the person's own risk where nobody signed it.
+    pub fn needs(&self) -> BTreeSet<String> {
+        needs(&self.manifest, self.signer.as_ref(), &self.digest)
+    }
+}
+
+fn needs(manifest: &Manifest, signer: Option<&Signer>, digest: &str) -> BTreeSet<String> {
+    let mut needs = manifest.needs();
+    if signer.is_none() && manifest.runs() {
+        needs.insert(format!("unsigned:{digest}"));
+    }
+    needs
+}
+
+/// What every withdrawn plugin's problem begins with.
+const WITHDRAWN: &str = "it was withdrawn on the public list of plugins";
+
+fn proof_in(folder: &Path) -> Proof {
+    let words = |name: &str| fs::read_to_string(folder.join(name)).ok();
+    Proof {
+        signature: words(plugin_file::SIGNATURE),
+        author: words(plugin_file::AUTHOR),
+        author_signature: words(plugin_file::AUTHOR_SIGNATURE),
+    }
 }
 
 impl Store {
     pub fn new(data: &Path, keys: Vec<Key>, companion: &str) -> Self {
-        Self { root: data.join(FOLDER), keys, companion: companion.to_owned() }
+        let root = data.join(FOLDER);
+        Self { list: List::kept(&root), root, keys, companion: companion.to_owned() }
     }
 
     /// The person's own; none before the program has said where its folder is, as in a test.
@@ -267,6 +383,20 @@ impl Store {
 
     pub fn companion(&self) -> &str {
         &self.companion
+    }
+
+    /// Keeps the public list as it was just read, and ends what it withdraws.
+    pub fn keep_list(&mut self, list: &Value, read: u64) -> Result<(), Failure> {
+        self.list = List::keep(&self.root, list, read)?;
+        for plugin in self.status().plugins.iter().filter(|plugin| plugin.withdrawn) {
+            crate::plugin_tools::stop(&plugin.id);
+        }
+        Ok(())
+    }
+
+    /// When the public list was last read, in Unix seconds.
+    pub fn list_read(&self) -> Option<u64> {
+        self.list.read
     }
 
     fn files(&self, id: &str, version: &str) -> PathBuf {
@@ -321,14 +451,20 @@ impl Store {
         let read =
             |name: &str| fs::read(folder.join(name)).map_err(|_| format!("its {name} is missing; install it again"));
         let bytes = read(MANIFEST)?;
-        let signature = String::from_utf8(read(SIGNATURE)?).unwrap_or_default();
-        let signed_by = plugin_file::signed_by(&bytes, &signature, &self.keys)
-            .ok_or("its files no longer match their signature, or its key is no longer trusted; install it again")?;
+        let signer = proof_in(&folder).signer(&bytes, id, &self.keys);
+        let digest = plugin_file::sha256(&bytes);
+        let installed = self.state().ok().and_then(|state| state.plugins.get(id)?.lists.get(version).cloned());
+        if signer.is_none() && installed.as_ref() != Some(&digest) {
+            return Err("its list was changed after it was installed, so it does nothing; install it again".into());
+        }
         let manifest = plugin_file::parse(&bytes)?;
         if manifest.id != id || manifest.version != version {
             return Err("its files are another plugin's; install it again".into());
         }
-        Ok(Held { folder, manifest, signed_by })
+        if let Some(why) = self.list.withdrawn(id, version, signer.as_ref().map(|signer| signer.key.as_str())) {
+            return Err(format!("{WITHDRAWN}: {why}"));
+        }
+        Ok(Held { folder, manifest, signer, digest })
     }
 
     /// The same, with every file read and compared with the signed list: before anything of it runs.
@@ -341,8 +477,9 @@ impl Store {
         let held = self.held(id, version)?;
         let mut found = BTreeMap::new();
         gather(&held.folder, "", &mut found).map_err(|problem| format!("its files can't be read ({problem})"))?;
-        found.remove(MANIFEST);
-        found.remove(SIGNATURE);
+        for own in BESIDE {
+            found.remove(own);
+        }
         plugin_file::same_files(&held.manifest, &found).map_err(|why| {
             format!("{why}: its files were changed after it was installed, so it does nothing. Install it again")
         })?;
@@ -381,7 +518,7 @@ impl Store {
             .into_iter()
             .filter(|(_, record)| record.on)
             .filter_map(|(id, record)| self.held(&id, &record.current).ok().map(|held| (record, held)))
-            .filter(|(record, held)| held.manifest.needs().is_subset(&record.allowed))
+            .filter(|(record, held)| held.needs().is_subset(&record.allowed))
             .collect()
     }
 
@@ -417,6 +554,7 @@ impl Store {
         let held = self.held_whole(id, &record.current);
         let mut standing = Installed {
             id: id.to_owned(),
+            name: if record.name.is_empty() { id.to_owned() } else { record.name.clone() },
             card: None,
             version: record.current.clone(),
             previous: record.previous.clone(),
@@ -426,10 +564,14 @@ impl Store {
             kept: count_files(&self.own_folder(id)),
             guide: Vec::new(),
             pages: Vec::new(),
+            withdrawn: false,
+            newer: self.newer(id, record),
+            updated: record.updated.clone(),
         };
         let held = match held {
             Ok(held) => held,
             Err(why) => {
+                standing.withdrawn = why.starts_with(WITHDRAWN);
                 standing.problem = Some(why);
                 return standing;
             }
@@ -441,7 +583,7 @@ impl Store {
             .iter()
             .filter_map(|file| theme_name(&text(&file.path)))
             .collect();
-        standing.waits = !held.manifest.needs().is_subset(&record.allowed);
+        standing.waits = !held.needs().is_subset(&record.allowed);
         standing.on = record.on && !standing.waits;
         if standing.on {
             standing.guide = held
@@ -460,7 +602,7 @@ impl Store {
                 .map(|page| OwnPage { name: page.name.clone(), title: page.title.clone(), game: page.game.clone() })
                 .collect();
         }
-        standing.card = Some(card(&held.manifest, Some(held.signed_by.clone()), themes, &record.allowed));
+        standing.card = Some(card(&held.manifest, held.signer.as_ref(), themes, &record.allowed));
         standing
     }
 
@@ -487,7 +629,7 @@ impl Store {
             file: checks::one_line(file),
             card: card(
                 &package.manifest,
-                package.signed_by.clone(),
+                package.signer.as_ref(),
                 themes,
                 record.map_or(&none, |record| &record.allowed),
             ),
@@ -500,36 +642,26 @@ impl Store {
     /// Why a plugin's file may not be installed, in words; none when it may.
     fn refusal(&self, state: &State, package: &Package) -> Option<String> {
         let manifest = &package.manifest;
-        if self.keys.is_empty() {
-            return Some(
-                "this version of the Companion has no key to check plugins with yet, so none can be installed".into(),
-            );
+        let signer = package.signer.as_ref();
+        let key = signer.map(|signer| signer.key.as_str());
+        if let Some(why) = self.list.withdrawn(&manifest.id, &manifest.version, key) {
+            return Some(format!("{WITHDRAWN}: {why}"));
         }
-        if package.signed_by.is_none() {
-            return Some(
-                if package.signature.is_some() {
-                    "its signature is not from a key this version trusts, or the file was changed after it was signed"
-                } else {
-                    "it is not signed, and for now only plugins signed with a key the Companion trusts can be installed"
-                }
-                .into(),
-            );
-        }
-        let here = plugin_file::version(&self.companion);
-        if here < plugin_file::version(&manifest.companion.from) {
+        // What one maker's plugin was allowed, and what it keeps, is never another's to take over.
+        let maker = state.plugins.get(&manifest.id).and_then(|record| record.signer.as_ref());
+        if let Some(maker) = maker
+            && signer.map(|signer| &signer.name) != Some(maker)
+        {
             return Some(format!(
-                "it needs Companion {} or newer, and this is {}",
-                manifest.companion.from, self.companion
+                "the one you have is signed by {maker}, and this is not. If you trust this one, remove the one you have first"
             ));
         }
-        if let Some(before) = &manifest.companion.before
-            && here >= plugin_file::version(before)
-        {
-            return Some(format!("it was made for Companions before {before}, and this is {}", self.companion));
+        if let Some(why) = self.unfit(&manifest.companion) {
+            return Some(why);
         }
         let digest = plugin_file::sha256(&package.manifest_bytes);
         let seen = state.seen.get(&manifest.id).and_then(|versions| versions.get(&manifest.version));
-        if seen.is_some_and(|seen| *seen != digest) {
+        if signer.is_some() && seen.is_some_and(|seen| *seen != digest) {
             return Some(format!(
                 "it calls itself {} {}, but another file of that version was installed here before. Its maker must give it a new \
                  version",
@@ -537,6 +669,16 @@ impl Store {
             ));
         }
         None
+    }
+
+    /// Why this Companion is not one it fits; none when it is.
+    fn unfit(&self, fits: &plugin_file::Fits) -> Option<String> {
+        let here = plugin_file::version(&self.companion);
+        if here < plugin_file::version(&fits.from) {
+            return Some(format!("it needs Companion {} or newer, and this is {}", fits.from, self.companion));
+        }
+        let before = fits.before.as_ref().filter(|before| here >= plugin_file::version(before))?;
+        Some(format!("it was made for Companions before {before}, and this is {}", self.companion))
     }
 
     /// Installs the file last looked at, and nothing else: its files go in whole beside any older version, which is kept to go back
@@ -551,14 +693,29 @@ impl Store {
             return Err(Failure::refused("the file changed since you looked at it; look at it again"));
         }
         let package = plugin_file::read(&bytes, &self.keys).map_err(Failure::refused)?;
+        self.put_in(&package, None)?;
+        clear(&self.looked())?;
+        Ok(self.status())
+    }
+
+    /// Puts a package in place of the version in use, by the person's press, or by itself at a time (`update`).
+    fn put_in(&self, package: &Package, by_itself: Option<u64>) -> Result<(), Failure> {
         let (id, version) = (package.manifest.id.clone(), package.manifest.version.clone());
         crate::plugin_tools::stop(&id);
         let gone = self.change(|state| {
-            if let Some(why) = self.refusal(state, &package) {
+            if let Some(why) = self.refusal(state, package) {
                 return Err(Failure::refused(why));
             }
+            // It may have been removed, or changed by hand, while the newer one was fetched.
+            if by_itself.is_some() && standing(state.plugins.get(&id), &version) != Standing::Newer {
+                return Err(Failure::refused("it changed meanwhile, so nothing was put in"));
+            }
             let record = state.plugins.entry(id.clone()).or_default();
-            self.put(&package)?;
+            self.put(package)?;
+            record.updated = by_itself.map(|time| Updated { from: record.current.clone(), to: version.clone(), time });
+            // An older one put in by hand is the person's choice, as going back is.
+            let older = plugin_file::version(&version) < plugin_file::version(&record.current);
+            record.left = older.then(|| record.current.clone());
             let gone = if record.current.is_empty() || record.current == version {
                 None
             } else {
@@ -570,14 +727,102 @@ impl Store {
             if record.previous.as_ref() == Some(&version) {
                 record.previous = None;
             }
-            state.seen.entry(id.clone()).or_default().insert(version, plugin_file::sha256(&package.manifest_bytes));
+            let digest = plugin_file::sha256(&package.manifest_bytes);
+            record.lists.insert(version.clone(), digest.clone());
+            let kept = [Some(&record.current), record.previous.as_ref()];
+            record.lists.retain(|version, _| kept.contains(&Some(version)));
+            record.signer = package.signer.as_ref().map(|signer| signer.name.clone());
+            record.name.clone_from(&package.manifest.name);
+            if package.signer.is_some() {
+                state.seen.entry(id.clone()).or_default().insert(version, digest);
+            }
             Ok(gone)
         })?;
-        if let Some(gone) = gone {
-            clear(&self.files(&id, &gone))?;
+        gone.map_or(Ok(()), |gone| clear(&self.files(&id, &gone)))
+    }
+
+    // ------------------------------------------------------------ the public list
+
+    /// The public list as last read, beside what is installed.
+    pub fn offers(&self) -> Offers {
+        let state = self.state().unwrap_or_default();
+        let offer = |listed: &Listed| {
+            let record = state.plugins.get(&listed.id);
+            Offer {
+                id: listed.id.clone(),
+                name: listed.name.clone(),
+                author: listed.author.clone(),
+                summary: listed.summary.clone(),
+                version: listed.version.clone(),
+                standing: standing(record, &listed.version),
+                installed: record.map(|record| record.current.clone()),
+                unfit: self.unfit(&listed.companion),
+            }
+        };
+        let plugins = self.list.plugins.iter().filter(|one| self.offered(one)).map(offer).collect();
+        Offers { read: self.list.read, plugins }
+    }
+
+    fn offered(&self, listed: &Listed) -> bool {
+        self.list.withdrawn(&listed.id, &listed.version, None).is_none()
+    }
+
+    /// The list's line for a plugin that is newer than the one installed and fits this Companion.
+    fn newer_line(&self, id: &str, record: &Record) -> Option<&Listed> {
+        self.list.named(id).filter(|listed| {
+            standing(Some(record), &listed.version) == Standing::Newer
+                && self.unfit(&listed.companion).is_none()
+                && self.offered(listed)
+        })
+    }
+
+    fn newer(&self, id: &str, record: &Record) -> Option<Newer> {
+        let listed = self.newer_line(id, record)?;
+        let left = record
+            .left
+            .as_ref()
+            .is_some_and(|left| plugin_file::version(&listed.version) <= plugin_file::version(left));
+        let why = match (&record.signer, left) {
+            (None, _) => NotByItself::Unsigned,
+            (Some(_), true) => NotByItself::Left,
+            (Some(_), false) => NotByItself::Waits,
+        };
+        Some(Newer { version: listed.version.clone(), why })
+    }
+
+    /// Each installed plugin the list has a newer version of that may put itself in, with that version.
+    pub fn updates(&self) -> Vec<(String, String)> {
+        let state = self.state().unwrap_or_default();
+        let waiting = |(id, record): (&String, &Record)| {
+            let newer = self.newer(id, record).filter(|newer| newer.why == NotByItself::Waits)?;
+            Some((id.clone(), newer.version))
+        };
+        state.plugins.iter().filter_map(waiting).collect()
+    }
+
+    /// Puts a newer version in by itself: the very file the list names, by the same signer, that asks for nothing the one in use
+    /// doesn't. Whether it did; one that asks for more is left for the person, whose plugin goes on as it was.
+    pub fn update(&self, id: &str, bytes: &[u8], now: u64) -> Result<bool, Failure> {
+        let state = self.state()?;
+        let record = state.plugins.get(id).ok_or_else(|| Failure::refused("there is no such plugin installed"))?;
+        let listed = self.newer_line(id, record).ok_or_else(|| Failure::refused("the list has nothing newer of it"))?;
+        if plugin_file::sha256(bytes) != listed.sha256 {
+            return Err(Failure::refused("that is not the file the public list names"));
         }
-        clear(&self.looked())?;
-        Ok(self.status())
+        let package = plugin_file::read(bytes, &self.keys).map_err(Failure::refused)?;
+        if package.manifest.id != id || package.manifest.version != listed.version {
+            return Err(Failure::refused("that is not the plugin the public list names"));
+        }
+        if package.signer.is_none() {
+            return Err(Failure::refused("it is not signed, so it does not put itself in"));
+        }
+        let held = self.held_whole(id, &record.current).map_err(Failure::refused)?;
+        let mut had = held.needs();
+        had.extend(record.allowed.iter().cloned());
+        if !package.manifest.needs().is_subset(&had) {
+            return Ok(false);
+        }
+        self.put_in(&package, Some(now)).map(|()| true)
     }
 
     /// Writes a package's files whole: into a folder beside its place first, then moved there at once.
@@ -585,8 +830,8 @@ impl Store {
         let place = self.files(&package.manifest.id, &package.manifest.version);
         let fresh = place.with_extension("new");
         clear(&fresh)?;
-        let signature = package.signature.clone().unwrap_or_default().into_bytes();
-        let own = [(MANIFEST.to_owned(), package.manifest_bytes.clone()), (SIGNATURE.to_owned(), signature)];
+        let mut own = vec![(MANIFEST.to_owned(), package.manifest_bytes.clone())];
+        own.extend(package.proof.parts().into_iter().map(|(name, part)| (name.to_owned(), part.clone().into_bytes())));
         for (path, content) in package.files.iter().chain(own.iter().map(|(p, c)| (p, c))) {
             let file = fresh.join(path);
             let folder = file.parent().unwrap_or(&fresh);
@@ -597,8 +842,9 @@ impl Store {
     }
 
     /// Allows everything the version shown asks for, and switches it on: the person's press on the card that listed it. Refused
-    /// when another version is installed by now, so a press never allows what was not shown.
-    pub fn allow(&self, id: &str, version: &str) -> Result<Status, Failure> {
+    /// when another version is installed by now, so a press never allows what was not shown. `own_risk` is the person's yes to the
+    /// full warning, which one nobody signed needs when anything of it runs.
+    pub fn allow(&self, id: &str, version: &str, own_risk: bool) -> Result<Status, Failure> {
         self.change(|state| {
             let record = found(state, id)?;
             if record.current != version {
@@ -608,7 +854,10 @@ impl Store {
                 )));
             }
             let held = self.held_whole(id, version).map_err(Failure::refused)?;
-            record.allowed = held.manifest.needs();
+            if held.signer.is_none() && held.manifest.runs() && !own_risk {
+                return Err(Failure::refused("nobody the Companion trusts signed it; read the warning first"));
+            }
+            record.allowed = held.needs();
             record.on = true;
             Ok(())
         })?;
@@ -621,7 +870,7 @@ impl Store {
             let record = found(state, id)?;
             if on {
                 let held = self.held_whole(id, &record.current).map_err(Failure::refused)?;
-                if !held.manifest.needs().is_subset(&record.allowed) {
+                if !held.needs().is_subset(&record.allowed) {
                     return Err(Failure::refused("it asks for something you have not allowed yet"));
                 }
             }
@@ -641,7 +890,12 @@ impl Store {
             let record = found(state, id)?;
             let previous = record.previous.clone().ok_or(Failure::refused("there is no other version of it to use"))?;
             self.held_whole(id, &previous).map_err(Failure::refused)?;
-            record.previous = Some(std::mem::replace(&mut record.current, previous));
+            let from = std::mem::replace(&mut record.current, previous);
+            // Gone back from, a version never puts itself in again; gone forward to, nothing is held back.
+            let back = plugin_file::version(&record.current) < plugin_file::version(&from);
+            record.left = back.then(|| from.clone());
+            record.previous = Some(from);
+            record.updated = None;
             Ok(())
         })?;
         Ok(self.status())
@@ -723,7 +977,7 @@ fn gather(folder: &Path, under: &str, found: &mut BTreeMap<String, Vec<u8>>) -> 
             gather(&entry.path(), &format!("{path}/"), found)?;
         } else if kind.is_file()
             && entry.metadata()?.len() <= plugin_file::MAX_FILE
-            && found.len() <= plugin_file::MAX_FILES + 2
+            && found.len() <= plugin_file::MAX_FILES + BESIDE.len()
         {
             found.insert(path, fs::read(entry.path())?);
         } else {

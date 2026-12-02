@@ -23,7 +23,7 @@
     added.status?.plugins.find((one) => one.id === id) ?? null,
   );
   const page = $derived(plugin?.pages.find((one) => one.name === show) ?? null);
-  const name = $derived(plugin?.card?.name ?? id);
+  const name = $derived(plugin?.name ?? id);
   /** A page for one game says so under another, rather than showing that game's things. */
   const elsewhere = $derived(
     page !== null && page.game !== null && page.game !== game?.id,

@@ -27,7 +27,7 @@
     closeLabel: string;
     /** Its widest, in pixels; never wider than the window. */
     width?: number;
-    /** Its height: the whole window by default; "auto" for a small dialog that fits what it holds. */
+    /** Its height: most of the window by default; "fit-content" for a small dialog that is as tall as what it holds. */
     height?: string;
     /** Offers "Copy address" for the place it shows (docs/cross-links.md, N3). */
     copyable?: boolean;
@@ -89,7 +89,7 @@
     width: min(var(--window-width), 96vw);
     height: var(--window-height, 92vh);
     max-width: none;
-    max-height: none;
+    max-height: 96vh;
     padding: 20px 24px;
     color: var(--colour-text);
     background: var(--colour-surface);

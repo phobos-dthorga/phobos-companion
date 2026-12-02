@@ -17,6 +17,8 @@ see: page-settings, page-home, page-about, page-logs, page-modlist, page-publish
 
 **Plugins**: reports of [plugins you added](task-add-plugin), when you press one that goes online. Each plugin names its addresses, and you allowed them before it was switched on.
 
+**The public list of plugins**: while you have a [plugin you added](task-add-plugin) installed, the Companion reads a list in its own GitHub repository about once a day. A plugin that was withdrawn stops, and a newer version of a signed one comes in if it asks for nothing more. It is also read when you press **Show the list** in Settings. Switched off, a plugin found to be harmful would go on running.
+
 **Their reports**: on the [Logs](page-logs) page, lists another author's existing issues for a fault in their mod, only when you press it. Opening a new-issue form is your browser's own visit, so it has no switch.
 
 **Community lists**: the Mod list's sorter and What's wrong read four lists the RimWorld community keeps on GitHub: load-order rules, each Workshop item's required mods, mods known to work on a version they don't name, and replacements for old mods. The Companion fetches any older than a week when the Mod list opens, and when you press **Fetch them now** on its Sort view, without using any of GitHub's hourly calls. Whichever copy is newer is read, the Companion's or RimSort's, so it works the same while you still have RimSort.

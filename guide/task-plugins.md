@@ -12,7 +12,7 @@ see: term-plugin, task-add-plugin, task-agent-features, page-settings
 
 Each panel says whether the plugin is on now. Open **What uses it on this PC** to see why.
 
-Plugins you [added from a file](task-add-plugin) are on the same tab, under **Plugins you add**.
+Plugins you [added yourself](task-add-plugin) are on the same tab, under **Plugins you add**.
 
 ### The plugins that come with the Companion
 - **Agent sessions**: for work with AI agent sessions. On where a repository has an `AGENTS.md`, a `CLAUDE.md`, a `.claude` folder or a `config/decisions.json`. [More about it](task-agent-features).

@@ -3,7 +3,12 @@
 //! signs `plugin.json`, so one changed byte anywhere unsigns the plugin. The rules follow OnAir WyrmGrid's packages (its ADR-0021);
 //! the code and the format are this program's own.
 //!
-//! **Signed means "from whom, and unchanged", never "safe".** The public halves of the keys trusted are in `config/plugin-keys.json`.
+//! **Signed means "from whom, and unchanged", never "safe".** The public halves of the keys trusted are in `config/plugin-keys.json`. A
+//! plugin may also be signed by an author one of those keys vouches for (0.136.0, slice 4): the author's card, `author.json`, says who
+//! they are, their own key and what their plugins' ids begin with, and `author.signature` signs the card.
+//!
+//! The tool kit's `plugins check` follows these rules for authors, and its `fixtures/plugins/manifests.json` holds both to the same
+//! answers: a rule changed here is changed there.
 
 use crate::checks;
 use minisign_verify::{PublicKey, Signature};
@@ -18,6 +23,10 @@ pub const FORMAT: u64 = 1;
 pub const EXTENSION: &str = "dthorgaplugin";
 pub const MANIFEST: &str = "plugin.json";
 pub const SIGNATURE: &str = "signature";
+pub const AUTHOR: &str = "author.json";
+pub const AUTHOR_SIGNATURE: &str = "author.signature";
+/// What stands beside a plugin's own files: its list, and who signed it.
+pub const BESIDE: [&str; 4] = [MANIFEST, SIGNATURE, AUTHOR, AUTHOR_SIGNATURE];
 pub const THEMES: &str = "themes/";
 pub const GUIDE: &str = "guide/";
 pub const TOOLS: &str = "tools/";
@@ -37,6 +46,7 @@ pub const MAX_ARCHIVE: u64 = 32 * 1024 * 1024;
 pub const MAX_EXPANDED: u64 = 64 * 1024 * 1024;
 pub const MAX_FILE: u64 = 16 * 1024 * 1024;
 pub const MAX_MANIFEST: u64 = 256 * 1024;
+/// A signature, or an author's card.
 const MAX_SIGNATURE: u64 = 4 * 1024;
 pub const MAX_GUIDE: u64 = 64 * 1024;
 pub const MAX_FILES: usize = 512;
@@ -44,8 +54,8 @@ const MAX_PATH: usize = 240;
 const MAX_PARTS: usize = 8;
 const MAX_PART: usize = 80;
 const MAX_ID: usize = 80;
-const MAX_NAME: usize = 64;
-const MAX_LINE: usize = 200;
+pub const MAX_NAME: usize = 64;
+pub const MAX_LINE: usize = 200;
 const MAX_COMMANDS: usize = 32;
 const MAX_REPORTS: usize = 32;
 const MAX_ASKED: usize = 16;
@@ -192,6 +202,11 @@ impl Manifest {
         needs
     }
 
+    /// Whether anything of it runs: a program or a page. Themes and Guide entries are words and colours.
+    pub fn runs(&self) -> bool {
+        !self.commands.is_empty() || !self.pages.is_empty()
+    }
+
     pub fn files_in(&self, folder: &str) -> Vec<&File> {
         self.files.iter().filter(|file| file.path.starts_with(folder)).collect()
     }
@@ -232,16 +247,71 @@ fn unwrapped(text: &str) -> Option<String> {
     String::from_utf8(bytes).ok()
 }
 
-/// Whose key signed these bytes; none when no trusted key did.
-pub fn signed_by(bytes: &[u8], signature: &str, keys: &[Key]) -> Option<String> {
+/// Who signed a plugin.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Signer {
+    pub name: String,
+    /// Who vouches for them, for an author who is not one of the keys the program itself trusts.
+    pub vouched_by: Option<String>,
+    /// The public half that signed it, as the key maker wrote it: what the public list names to withdraw an author.
+    pub key: String,
+}
+
+/// An author's card, as one of the trusted keys signed it.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Card {
+    format: u64,
+    name: String,
+    /// What their plugins' ids begin with, so one author never stands in for another.
+    ids: String,
+    public: String,
+}
+
+/// What came with a plugin to say who it is from.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Proof {
+    pub signature: Option<String>,
+    pub author: Option<String>,
+    pub author_signature: Option<String>,
+}
+
+impl Proof {
+    /// Each part by the name it is kept under, for those that are there.
+    pub fn parts(&self) -> Vec<(&'static str, &String)> {
+        [(SIGNATURE, &self.signature), (AUTHOR, &self.author), (AUTHOR_SIGNATURE, &self.author_signature)]
+            .into_iter()
+            .filter_map(|(name, part)| part.as_ref().map(|part| (name, part)))
+            .collect()
+    }
+
+    /// Who signed this plugin's list: a trusted key, or an author one of them vouches for, for an id that is theirs. None otherwise.
+    pub fn signer(&self, manifest: &[u8], id: &str, keys: &[Key]) -> Option<Signer> {
+        let signature = self.signature.as_deref()?;
+        if let Some(key) = key_of(manifest, signature, keys) {
+            return Some(Signer { name: key.name.clone(), vouched_by: None, key: key.public.trim().to_owned() });
+        }
+        let card = self.author.as_deref()?;
+        let voucher = key_of(card.as_bytes(), self.author_signature.as_deref()?, keys)?;
+        let author: Card = serde_json::from_str(card).ok()?;
+        let theirs = id.strip_prefix(author.ids.as_str()).is_some_and(|rest| rest.starts_with('.'));
+        if author.format != FORMAT || !theirs || !author.ids.contains('.') || !line(&author.name, MAX_NAME) {
+            return None;
+        }
+        let own = Key { name: author.name, public: author.public.trim().to_owned() };
+        key_of(manifest, signature, std::slice::from_ref(&own))?;
+        Some(Signer { name: own.name, vouched_by: Some(voucher.name.clone()), key: own.public })
+    }
+}
+
+/// Which of these keys signed these bytes; none when none did.
+fn key_of<'a>(bytes: &[u8], signature: &str, keys: &'a [Key]) -> Option<&'a Key> {
     let signature = Signature::decode(&unwrapped(signature)?).ok()?;
-    keys.iter()
-        .find(|key| {
-            unwrapped(&key.public)
-                .and_then(|text| PublicKey::decode(&text).ok())
-                .is_some_and(|public| public.verify(bytes, &signature, false).is_ok())
-        })
-        .map(|key| key.name.clone())
+    keys.iter().find(|key| {
+        unwrapped(&key.public)
+            .and_then(|text| PublicKey::decode(&text).ok())
+            .is_some_and(|public| public.verify(bytes, &signature, false).is_ok())
+    })
 }
 
 // ---------------------------------------------------------------- reading one
@@ -252,8 +322,8 @@ pub struct Package {
     pub manifest: Manifest,
     /// `plugin.json` as it was signed.
     pub manifest_bytes: Vec<u8>,
-    pub signature: Option<String>,
-    pub signed_by: Option<String>,
+    pub proof: Proof,
+    pub signer: Option<Signer>,
     pub files: BTreeMap<String, Vec<u8>>,
 }
 
@@ -296,7 +366,7 @@ pub fn read(bytes: &[u8], keys: &[Key]) -> Result<Package, String> {
         }
         let most = match path.as_str() {
             MANIFEST => MAX_MANIFEST,
-            SIGNATURE => MAX_SIGNATURE,
+            SIGNATURE | AUTHOR | AUTHOR_SIGNATURE => MAX_SIGNATURE,
             _ => MAX_FILE,
         };
         let mut content = Vec::new();
@@ -313,12 +383,14 @@ pub fn read(bytes: &[u8], keys: &[Key]) -> Result<Package, String> {
         found.insert(path, content);
     }
     let manifest_bytes = found.remove(MANIFEST).ok_or(format!("it has no {MANIFEST}, so it is not a plugin"))?;
-    let signature = match found.remove(SIGNATURE) {
-        Some(bytes) => Some(String::from_utf8(bytes).map_err(|_| "its signature can't be read".to_owned())?),
-        None => None,
+    let mut words = |name: &str| match found.remove(name) {
+        Some(bytes) => String::from_utf8(bytes).map(Some).map_err(|_| format!("its {name} can't be read")),
+        None => Ok(None),
     };
-    let signed_by = signature.as_deref().and_then(|signature| signed_by(&manifest_bytes, signature, keys));
+    let proof =
+        Proof { signature: words(SIGNATURE)?, author: words(AUTHOR)?, author_signature: words(AUTHOR_SIGNATURE)? };
     let manifest = parse(&manifest_bytes)?;
+    let signer = proof.signer(&manifest_bytes, &manifest.id, keys);
     same_files(&manifest, &found)?;
     for file in manifest.files_in(THEMES) {
         crate::themes::usable(&text_of(&found, &file.path)?, false)
@@ -327,7 +399,7 @@ pub fn read(bytes: &[u8], keys: &[Key]) -> Result<Package, String> {
     for file in manifest.files_in(GUIDE) {
         text_of(&found, &file.path)?;
     }
-    Ok(Package { manifest, manifest_bytes, signature, signed_by, files: found })
+    Ok(Package { manifest, manifest_bytes, proof, signer, files: found })
 }
 
 /// How many files the archive's own list says it has, read from its last bytes. Nothing may stand before or after the archive, and
@@ -347,7 +419,7 @@ fn listed(bytes: &[u8]) -> Result<usize, String> {
     if here != count {
         return Err(not_one());
     }
-    if usize::from(count) > MAX_FILES + 2 {
+    if usize::from(count) > MAX_FILES + BESIDE.len() {
         return Err(format!("it holds {count} files; a plugin holds at most {MAX_FILES}"));
     }
     Ok(usize::from(count))
@@ -407,7 +479,7 @@ pub fn plain_path(path: &str) -> Result<(), String> {
 }
 
 /// One line a person reads: no line breaks, and nothing that hides or turns the text round.
-fn line(text: &str, longest: usize) -> bool {
+pub fn line(text: &str, longest: usize) -> bool {
     let hidden = |c: char| {
         c.is_control()
             || matches!(c, '\u{200B}'..='\u{200F}' | '\u{2028}'..='\u{202E}' | '\u{2060}'..='\u{2069}' | '\u{FEFF}')

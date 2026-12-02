@@ -13,7 +13,9 @@ function card(allowed: boolean) {
     author: "A tester",
     version: "1.1.0",
     summary: "The weather where your games are set.",
-    signed_by: "House D'thorga",
+    signed_by: "House D'thorga" as string | null,
+    vouched_by: null as string | null,
+    own_risk: false,
     themes: ["Storm"],
     guide: 1,
     pages: [],
@@ -52,6 +54,7 @@ function installed(on: boolean) {
       plugins: [
         {
           id: ID,
+          name: "Weather",
           card: card(on),
           version: "1.1.0",
           previous: "1.0.0",
@@ -68,6 +71,9 @@ function installed(on: boolean) {
               ]
             : [],
           pages: [],
+          withdrawn: false,
+          newer: null,
+          updated: null,
         },
       ],
     },
@@ -154,22 +160,186 @@ test.describe("Plugins you add", () => {
         result: {
           ...looked,
           card: { ...card(false), signed_by: null },
-          refusal: "it is not signed",
+          refusal: "it needs Companion 0.199.0 or newer",
         },
       },
     });
     await settings(page);
     const panel = page.locator("#settings-added-plugins");
     await expect(panel.getByRole("note")).toContainText(
-      "None can be installed yet",
+      "every plugin counts as unsigned",
     );
     await panel.getByRole("button", { name: "Look at a plugin file" }).click();
     await expect(panel).toContainText(
-      "It can't be installed: it is not signed.",
+      "It can't be installed: it needs Companion 0.199.0 or newer.",
     );
     await expect(
       panel.getByRole("button", { name: "Install Weather" }),
     ).toHaveCount(0);
+    await audit(page);
+  });
+
+  test("one nobody signed runs only after the whole warning, a tick and a press", async ({
+    page,
+  }) => {
+    const unsigned = installed(false);
+    unsigned.result.plugins[0].card.signed_by = null;
+    unsigned.result.plugins[0].card.own_risk = true;
+    await open(page, {
+      installed_plugins: unsigned,
+      allow_plugin: installed(true),
+    });
+    await settings(page);
+    const own = page.getByRole("region", { name: "Weather", exact: true });
+    await expect(own.getByRole("note")).toContainText(
+      "Nobody the Companion trusts signed this",
+    );
+    const read = own.getByRole("button", { name: "Read the warning" });
+    await read.click();
+    const warning = page.getByRole("dialog", {
+      name: "Before you allow Weather",
+    });
+    await expect(warning).toContainText("passwords your browser keeps");
+    await expect(warning).toContainText("at your own risk");
+    const allow = warning.getByRole("button", {
+      name: "Allow it at my own risk",
+    });
+    await expect(allow).toBeDisabled();
+    await audit(page);
+    await warning.getByRole("button", { name: "Don't allow it" }).click();
+    await expect(warning).toHaveCount(0);
+    await expect(read).toBeFocused();
+    await read.click();
+    await expect(allow).toBeDisabled();
+    await warning.getByRole("checkbox").check();
+    await allow.click();
+    await expect(own.getByRole("status")).toContainText("Weather is on now.");
+  });
+
+  test("the public list is shown on a press, and one on it is looked at first", async ({
+    page,
+  }) => {
+    const offer = {
+      id: ID,
+      name: "Weather",
+      author: "A tester",
+      summary: "The weather where your games are set.",
+      version: "1.1.0",
+      standing: "new",
+      installed: null as string | null,
+      unfit: null as string | null,
+    };
+    await open(page, {
+      plugin_list: {
+        result: {
+          switched_on: true,
+          offers: {
+            read: 1764700000,
+            plugins: [
+              offer,
+              {
+                ...offer,
+                id: "org.example.tides",
+                name: "Tides",
+                unfit:
+                  "it needs Companion 0.199.0 or newer, and this is 0.136.0",
+              },
+              {
+                ...offer,
+                id: "org.example.wind",
+                name: "Wind",
+                standing: "same",
+                installed: "1.1.0",
+              },
+            ],
+          },
+          status: none.result,
+        },
+      },
+      look_at_listed_plugin: { result: looked },
+    });
+    await settings(page);
+    const list = page.locator("#settings-plugin-list");
+    await list.getByRole("button", { name: "Read the list again" }).click();
+    await expect(list.getByRole("status")).toContainText("3 plugins");
+    await expect(list).toContainText("It can't be used here: it needs");
+    await expect(list.getByRole("button", { name: /Look at/ })).toHaveCount(1);
+    await audit(page);
+    await list.getByRole("button", { name: "Look at Weather" }).click();
+    await expect(
+      page.locator("#settings-added-plugins").getByRole("heading", {
+        name: "Weather",
+      }),
+    ).toBeFocused();
+    await audit(page);
+  });
+
+  test("switched off, the list leads to its switch", async ({ page }) => {
+    await open(page, {
+      plugin_list: {
+        result: {
+          switched_on: false,
+          offers: { read: null, plugins: [] },
+          status: none.result,
+        },
+      },
+    });
+    await settings(page);
+    const list = page.locator("#settings-plugin-list");
+    await expect(list.getByRole("note")).toContainText("switched off");
+    await list.getByRole("button", { name: "Go to Going online" }).click();
+    await expect(page.locator("#settings-online")).toBeVisible();
+  });
+
+  test("Home says when one was withdrawn, or a newer one waits", async ({
+    page,
+  }) => {
+    const answer = installed(true);
+    const [plugin] = answer.result.plugins;
+    const gone = {
+      ...plugin,
+      id: "org.example.tides",
+      name: "Tides",
+      card: null,
+      on: false,
+      withdrawn: true,
+      problem:
+        "it was withdrawn on the public list of plugins: it sent files away",
+    };
+    await open(page, {
+      installed_plugins: {
+        result: {
+          ...answer.result,
+          plugins: [
+            {
+              ...plugin,
+              newer: { version: "1.2.0", why: "waits" },
+              updated: { from: "1.0.0", to: "1.1.0", time: 1764700000 },
+            },
+            gone,
+          ],
+        },
+      },
+    });
+    const withdrawn = page.getByRole("listitem", {
+      name: "A plugin you have was withdrawn",
+    });
+    await expect(withdrawn).toContainText("it sent files away");
+    await expect(
+      page.getByRole("listitem", {
+        name: "A newer version of a plugin waits for you",
+      }),
+    ).toContainText("Weather 1.2.0");
+    await audit(page);
+    await withdrawn.getByRole("button", { name: "See your plugins" }).click();
+    const own = page.getByRole("region", { name: "Weather", exact: true });
+    await expect(own).toContainText("brought up to date by itself");
+    await expect(
+      own.getByRole("button", { name: "Look at Weather 1.2.0" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("region", { name: "Tides", exact: true }),
+    ).toContainText("Removing it is the safe choice.");
     await audit(page);
   });
 

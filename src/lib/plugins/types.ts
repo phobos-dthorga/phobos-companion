@@ -38,6 +38,10 @@ export type PluginCard = {
   version: string;
   summary: string;
   signed_by: string | null;
+  /** Who vouches for them, when the signer is an author and not one of the Companion's own keys (0.136.0). */
+  vouched_by: string | null;
+  /** Nobody trusted signed it and something of it runs, so it needs the full warning and the person's own yes. */
+  own_risk: boolean;
   themes: string[];
   guide: number;
   /** Its own pages, by what the page list calls each (0.135.0). */
@@ -61,6 +65,7 @@ export type LookedPlugin = {
 
 export type InstalledPlugin = {
   id: string;
+  name: string;
   /** Null when its files can't be read; `problem` says why. */
   card: PluginCard | null;
   version: string;
@@ -73,6 +78,35 @@ export type InstalledPlugin = {
   guide: { name: string; text: string }[];
   /** Its own pages, while it is on (0.135.0). */
   pages: OwnPage[];
+  /** It was withdrawn on the public list (0.136.0); `problem` says why. */
+  withdrawn: boolean;
+  /** A newer version on the public list that did not put itself in, and why: the person went back, it is unsigned, or it waits. */
+  newer: { version: string; why: "left" | "unsigned" | "waits" } | null;
+  /** The last time it was brought up to date by itself, in Unix seconds. */
+  updated: { from: string; to: string; time: number } | null;
+};
+
+/** One plugin of the public list, beside what is installed here (0.136.0). */
+export type PluginOffer = {
+  id: string;
+  name: string;
+  author: string;
+  summary: string;
+  version: string;
+  standing: Standing;
+  installed: string | null;
+  /** Why this Companion can't use it, when it can't. */
+  unfit: string | null;
+};
+
+/** The public list as last read; `read` is when, in Unix seconds, or null before the first time. */
+export type PluginOffers = { read: number | null; plugins: PluginOffer[] };
+
+export type PluginListShown = {
+  /** Its switch in Settings, Going online. */
+  switched_on: boolean;
+  offers: PluginOffers;
+  status: InstalledStatus;
 };
 
 /** One page of a plugin's own, for the page list; `game` is the game it is for, or null for any. */
@@ -89,7 +123,7 @@ export type OpenedPage = {
 };
 
 export type InstalledStatus = {
-  /** Whether this version trusts any key; until it does, nothing can be installed. */
+  /** Whether this version trusts any key; until it does, every plugin counts as unsigned. */
   keys: boolean;
   plugins: InstalledPlugin[];
   problem: string | null;

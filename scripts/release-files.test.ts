@@ -1,3 +1,7 @@
+import { createHash } from "node:crypto";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 // @ts-expect-error: a plain script, read by Node directly
 import * as release from "./release-files.mjs";
@@ -46,6 +50,25 @@ describe("one release's files (0.85.0)", () => {
     expect(release.versionOf("v0.85.0")).toBe("0.85.0");
     expect(() => release.versionOf("0.85.0")).toThrow();
     expect(() => release.versionOf("v1.2.3-beta")).toThrow();
+  });
+
+  it("takes a game's own tools only as the installer names them", () => {
+    const folder = mkdtempSync(join(tmpdir(), "release-files-"));
+    const file = "DthorgaRimWorldTools-1.0.0.zip";
+    const sha256 = createHash("sha256").update("one").digest("hex");
+    writeFileSync(
+      join(folder, "game-tools.json"),
+      JSON.stringify({
+        version: 1,
+        kit: "1.0.0",
+        packages: [{ file, sha256 }],
+      }),
+    );
+    writeFileSync(join(folder, file), "one");
+    expect(release.gameToolFiles(folder)).toEqual([join(folder, file)]);
+    writeFileSync(join(folder, file), "another");
+    expect(() => release.gameToolFiles(folder)).toThrow("build them together");
+    rmSync(folder, { recursive: true });
   });
 
   it("names the installer in plain letters", () => {

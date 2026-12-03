@@ -19,6 +19,7 @@ pub mod checks;
 pub mod code_colours;
 pub mod commands;
 pub mod failure;
+pub mod game_tools;
 pub mod games;
 pub mod git;
 pub mod kit;

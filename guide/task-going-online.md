@@ -17,7 +17,9 @@ see: page-settings, page-home, page-about, page-logs, page-modlist, page-publish
 
 **Plugins**: reports of [plugins you added](task-add-plugin), when you press one that goes online. Each plugin names its addresses, and you allowed them before it was switched on.
 
-**The public list of plugins**: while you have a [plugin you added](task-add-plugin) installed, the Companion reads a list in its own GitHub repository about once a day. A plugin that was withdrawn stops, and a newer version of a signed one comes in if it asks for nothing more. It is also read when you press **Show the list** in Settings. Switched off, a plugin found to be harmful would go on running.
+**A game's own tools**: the installer leaves out the tools only one game's modders use, such as RimWorld's. While [the plugin that uses them](task-plugins) is on, the Companion fetches them from its own GitHub repository: once for each new version of the Companion, and when a newer one is on the public list. Switched off, that game's pages stand without them after the next version, until you choose a file of them yourself.
+
+**The public list of plugins**: while you have a [plugin you added](task-add-plugin) installed, or a game's own tools in use, the Companion reads a list in its own GitHub repository about once a day. A plugin that was withdrawn stops, and a newer version of a signed one comes in if it asks for nothing more. It is also read when you press **Show the list** in Settings. Switched off, a plugin found to be harmful would go on running.
 
 **Their reports**: on the [Logs](page-logs) page, lists another author's existing issues for a fault in their mod, only when you press it. Opening a new-issue form is your browser's own visit, so it has no switch.
 

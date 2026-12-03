@@ -23,7 +23,7 @@ pub(crate) fn test_keys() -> Vec<Key> {
     vec![Key { name: "Test signer".into(), public: public(test_pair()) }]
 }
 
-fn sign(bytes: &[u8]) -> String {
+pub(crate) fn sign(bytes: &[u8]) -> String {
     sign_with(test_pair(), bytes)
 }
 
@@ -95,7 +95,7 @@ impl Author {
         public(&self.pair)
     }
 
-    fn proof(&self, manifest: &[u8]) -> Proof {
+    pub(crate) fn proof(&self, manifest: &[u8]) -> Proof {
         Proof {
             signature: Some(sign_with(&self.pair, manifest)),
             author: Some(self.card.clone()),

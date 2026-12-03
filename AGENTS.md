@@ -275,7 +275,7 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
     shorten or skip them, in `OwnRiskDialog.svelte` or its messages, without their word.
   - **The public list, `plugins/list.json`, is read by every Companion that has a plugin** (0.136.0; the owner: "Plugins too: found,
     fetched, updated", from "our GitHub repo"): pushing a change to it publishes it. It names only plugins signed by a trusted key,
-    and stops what is withdrawn. **Add to it or withdraw from it only on the owner's word**, with the kit's `plugins publish` and
+    and stops what is withdrawn. Newer packages of a game's own tools stand on it too (0.137.0). **Add to it or withdraw from it only on the owner's word**, with the kit's `plugins publish` and
     `plugins withdraw`. **By itself the program only reads that list and brings in a newer version of a signed plugin the person has,
     by the same signer, that asks for nothing more**: it never installs one they don't have, updates an unsigned one, or allows
     anything.
@@ -291,7 +291,12 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
     (`fixtures/plugins/manifests.json`, which both sides' tests read), the card's words, the Guide, `docs/plugins.md` and
     `docs/plugin-authors.md`. The format may change until the Companion's 1.0 (the owner: "Open now, freeze later"), and a change is
     said in the changelog, since other people's plugins now stand on it.
-  - **Slice 5 waits for the owner's word.**
+  - **A game's own tools come apart from the installer** (0.137.0; the owner's cards, 3 Dec 2026: "Fetched when wanted", and own
+    updates "Yes, on its own"). The installer carries the plain tool kit; the kit's `games/packages.json` says what leaves it. **The
+    program takes a package only as the one it was made with, by its hash, or signed by a key in `config/plugin-keys.json` itself,
+    never by an author one of them vouches for**, and joins it only to a kit it names (`companion_core::game_tools`). Beside the
+    repository the kit is whole and none of this runs, so **a page never counts on a game's tools being there**: it finds them in
+    the manifest, as always. **Signing one and putting it on the public list are the owner's**, as with plugins.
 - **Every kind of call to the internet has its own switch, on for the repositories on the games list** (0.61.0; the owner, 23 Nov
   2026: "On for listed repositories with a setting to disable otherwise, with applicable warnings of severe loss of
   functionality"; `docs/online.md`). **Off means off**: no call of that kind, on a press or by itself. A report is passed the flag
@@ -471,7 +476,7 @@ Build output stays out of the repository: `scripts/with-target.mjs` and the gate
 - The version lives in `package.json` and `src-tauri/Cargo.toml`, and a test keeps them equal.
 - **Tag each version, and never publish a release** (0.85.0; `docs/releases.md`; the owner's choice of 25 Nov 2026: "a draft; I
   press Publish"). Once a version's commit is pushed, tag it `vX.Y.Z` and push the tag: GitHub's Windows machine builds the signed
-  installer and a **draft** release. **Agents never publish a release, never make, see or hold the update key, and never change the
+  installer and a **draft** release, with the file of each game's own tools beside it (0.137.0). **Agents never publish a release, never make, see or hold the update key, and never change the
   repository's secrets**; the owner publishes, and only a published release reaches anyone's updater. The owner's one-time setup
   was done on 25 Nov 2026 (both secrets, and the public half in `tauri.conf.json`); should the secret ever go, the release build
   stops at its first step and says why. **Never change `plugins.updater.pubkey`** without the owner's word: every installed copy

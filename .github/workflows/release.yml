@@ -1,7 +1,8 @@
 # A draft release for each version tag (0.85.0; docs/releases.md, O1; the owner's choice of 25 Nov 2026: "a draft; I press
 # Publish"). GitHub's own Windows machine builds the same installer as `npm run installer` on the owner's PC, signed for the
-# updater with the owner's update key from this repository's secrets, and makes a draft release holding it, its signature and
-# latest.json. Nothing is public, and no updater sees it, until the owner presses Publish.
+# updater with the owner's update key from this repository's secrets, and makes a draft release holding it, its signature,
+# latest.json and each game's own tools (0.137.0), which installed Companions fetch from the published release.
+# Nothing is public, and no updater sees it, until the owner presses Publish.
 name: Release
 on:
   push:
@@ -55,7 +56,7 @@ jobs:
         run: npm run installer
       - name: The release's files
         shell: bash
-        run: node scripts/release-files.mjs "$LOCALAPPDATA/phobos-modkit/target/release/bundle/nsis" release "$GITHUB_REF_NAME"
+        run: node scripts/release-files.mjs "$LOCALAPPDATA/phobos-modkit/target/release/bundle/nsis" release "$GITHUB_REF_NAME" "$LOCALAPPDATA/phobos-modkit/target/companion-game-tools"
       - name: A draft release
         shell: bash
         env:
@@ -66,6 +67,7 @@ jobs:
             "release/DthorgaCompanion_${version}_x64-setup.exe" \
             "release/DthorgaCompanion_${version}_x64-setup.exe.sig" \
             release/latest.json \
+            release/Dthorga*Tools-*.zip \
             --draft --verify-tag \
             --title "D'thorga Companion ${version}" \
             --notes-file release/notes.md

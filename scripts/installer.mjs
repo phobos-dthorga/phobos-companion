@@ -31,13 +31,10 @@ const target =
   process.env.CARGO_TARGET_DIR ?? join(base, "phobos-modkit", "target");
 const cache = join(target, "companion-runtime-cache");
 const runtime = join(target, "companion-runtime");
-const kitSource = join(
-  repository,
-  "external",
-  "phobos-modkit",
-  "python",
-  "phobos_modkit",
-);
+/** Each game's own tools, apart from the installer, for the release (`release-files.mjs`) or Settings' From a file. */
+const gameTools = join(target, "companion-game-tools");
+const APART = "game-tools.json";
+const kitSource = join(repository, "external", "phobos-modkit", "python");
 
 function sha256(path) {
   return createHash("sha256").update(readFileSync(path)).digest("hex");
@@ -73,13 +70,8 @@ async function python() {
   return zip;
 }
 
-/** The runtime folder: Python unpacked, told where the kit is, and the kit beside it, without compiled caches. */
-function assemble(zip) {
-  if (!existsSync(kitSource)) {
-    throw new Error(
-      `The tool kit is not at ${kitSource}: run git submodule update --init first.`,
-    );
-  }
+/** The runtime folder, begun: Python unpacked, told where the kit is (`splitKit` puts it there). */
+function unpackPython(zip) {
   rmSync(runtime, { recursive: true, force: true });
   const pythonFolder = join(runtime, "python");
   mkdirSync(pythonFolder, { recursive: true });
@@ -95,30 +87,26 @@ function assemble(zip) {
     join(pythonFolder, `python${major}${minor}._pth`),
     `python${major}${minor}.zip\n.\n..\\kit\n`,
   );
-  cpSync(kitSource, join(runtime, "kit", "phobos_modkit"), {
-    recursive: true,
-    filter: (path) => !path.includes("__pycache__"),
-  });
 }
 
 /**
- * The kit's compiled tools, ready-built (kit 1.62.0's programs bundle): its XML indexer, so reading a save needs no Rust, and its
- * assembly reader, needing only the .NET 10 runtime. Built by the repository's own kit (the runtime's copy has no build files) with
- * this PC's cargo and .NET SDK, into the runtime's tools folder, where the installed kit looks first.
+ * The kit in two (0.137.0, `docs/plugins.md`, slice 5; kit 1.169.0's `game-tools split`): the plain kit and its ready-built compiled
+ * tools into the runtime, where the installed kit looks first, so a reader needs no Rust and no .NET SDK; and each game's own tools
+ * as a file of its own, for the release. `game-tools.json` in the runtime says what each file must be, which is how an installed
+ * Companion knows its own. The repository's own kit does it (the runtime's copy has no build files), with this PC's cargo and
+ * .NET SDK.
  */
-function bundleTools() {
+function splitKit() {
+  if (!existsSync(join(kitSource, "phobos_modkit"))) {
+    throw new Error(
+      `The tool kit is not at ${kitSource}: run git submodule update --init first.`,
+    );
+  }
   const result = spawnSync(
     process.env.PHOBOS_COMPANION_PYTHON ?? "python",
-    [
-      "-m",
-      "phobos_modkit",
-      "programs",
-      "bundle",
-      "--out",
-      join(runtime, "tools"),
-    ],
+    ["-m", "phobos_modkit", "game-tools", "split", "--out", runtime],
     {
-      cwd: join(repository, "external", "phobos-modkit", "python"),
+      cwd: kitSource,
       stdio: "inherit",
       env: { ...process.env, CARGO_TARGET_DIR: target },
     },
@@ -126,15 +114,18 @@ function bundleTools() {
   if (result.error) throw result.error;
   if (result.status !== 0) {
     console.error(
-      "The kit's compiled tools could not be built (it needs Rust's cargo and the .NET 10 SDK): nothing was built.",
+      "The kit could not be cut in two, or its compiled tools not built (they need Rust's cargo and the .NET 10 SDK): nothing was built.",
     );
     process.exit(result.status ?? 1);
   }
+  rmSync(gameTools, { recursive: true, force: true });
+  cpSync(join(runtime, "packages"), gameTools, { recursive: true });
+  cpSync(join(gameTools, APART), join(runtime, APART));
+  rmSync(join(runtime, "packages"), { recursive: true });
 }
 
-const zip = await python();
-assemble(zip);
-bundleTools();
+unpackPython(await python());
+splitKit();
 // The installer carries the runtime through its own hooks, not Tauri's resources: Tauri drops the drive letter from an absolute
 // resource path (C:\… is read as \… on the repository's drive), and the runtime must stay out of the repository's synced folder.
 // The hooks put it at <install folder>\runtime, which is where the program's resource folder is on Windows.
@@ -142,8 +133,12 @@ const hooks = join(target, "companion-runtime-hooks.nsh");
 writeFileSync(
   hooks,
   [
-    "; Written by scripts/installer.mjs: the Companion's own Python, tool kit and the kit's compiled tools.",
+    "; Written by scripts/installer.mjs: the Companion's own Python, the plain tool kit and its compiled tools.",
     "!macro NSIS_HOOK_POSTINSTALL",
+    // An update writes over the version before it. What that one had and this one hasn't must go first: a game's own tools left from
+    // a whole kit (before 0.137.0) would stand in front of the ones fetched for this version.
+    '  RMDir /r "$INSTDIR\\runtime\\kit"',
+    '  RMDir /r "$INSTDIR\\runtime\\tools"',
     '  SetOutPath "$INSTDIR\\runtime"',
     `  File /r "${runtime}\\*.*"`,
     '  SetOutPath "$INSTDIR"',
@@ -174,7 +169,9 @@ if (signs)
   console.log(
     "The update key is here: the installer is signed for the updater.",
   );
-console.log(`Runtime ready in ${runtime}; building the installer…`);
+console.log(
+  `Runtime ready in ${runtime}, games' own tools in ${gameTools}; building the installer…`,
+);
 run("npx", ["tauri", "build", "--bundles", "nsis", "--config", config], {
   ...process.env,
   CARGO_TARGET_DIR: target,

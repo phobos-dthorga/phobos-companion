@@ -16,6 +16,8 @@ const PYTHON_VARIABLE: &str = "PHOBOS_COMPANION_PYTHON";
 const DEFAULT_PYTHON: &str = "python";
 const PACKAGE: &str = "phobos_modkit";
 const MANIFEST: &str = "manifest";
+/// The kit's own words for the folders of games' tools it came without (phobos-modkit 1.169.0, `game_packages.py`).
+const GAMES_VARIABLE: &str = "PHOBOS_MODKIT_GAMES";
 pub(crate) const PROGRESS_VARIABLE: &str = "PHOBOS_MODKIT_PROGRESS";
 const PROGRESS_OPENING: &str = "{\"progress\":";
 /// What a waiting reading's bar says, as the kit's own progress lines do (in the kit's words, not the window's).
@@ -130,6 +132,7 @@ pub(crate) fn kit_command(arguments: &[String], progress: bool) -> Result<Comman
         .current_dir(&folder)
         .env("PYTHONDONTWRITEBYTECODE", "1")
         .env("PYTHONIOENCODING", "utf-8")
+        .env(GAMES_VARIABLE, env::join_paths(crate::game_tools::folders()).unwrap_or_default())
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
@@ -338,6 +341,7 @@ fn effect_of(manifest: &Value, command: &str, report: &str) -> Result<String, St
         .map(|r| r["effect"].as_str().unwrap_or_default().to_owned())
         .ok_or_else(|| {
             crate::plugins::why_missing(manifest, command)
+                .or_else(|| crate::game_tools::why_missing(command))
                 .unwrap_or_else(|| format!("the tool kit has no {command} {report}"))
         })
 }
@@ -385,7 +389,7 @@ pub fn offered(manifest: &Value, game: &str, surface: &str, report: &str, effect
 /// about half a second, and almost every press asked it first. A changed, added or removed file of the kit asks it again, so
 /// every check still reads the manifest of the kit that will run. **The commands of plugins that are off are taken out** (0.133.0,
 /// `plugins::without`), and **those of installed plugins that are on are added** (0.134.0, `Store::joined`), both looked at afresh
-/// each time, so switching one off refuses its presses at once.
+/// each time, so switching one off refuses its presses at once. A game's own tools that came in or went (0.137.0) ask it again too.
 pub fn read_manifest() -> Result<Value, Failure> {
     let manifest = crate::plugins::without(whole_manifest()?, &crate::plugins::off_now());
     Ok(match crate::plugin_store::Store::here() {
@@ -397,8 +401,9 @@ pub fn read_manifest() -> Result<Value, Failure> {
 /// The kit's manifest as it describes itself, every plugin's commands included.
 fn whole_manifest() -> Result<Value, Failure> {
     let runtime = runtime();
-    let key = kit_fingerprint(&runtime.kit.join(PACKAGE))
-        .map(|print| format!("{}|{}|{print}", runtime.kit.display(), runtime.python));
+    let key = kit_fingerprint(&runtime.kit.join(PACKAGE)).map(|print| {
+        format!("{}|{}|{print}|{:?}", runtime.kit.display(), runtime.python, crate::game_tools::folders())
+    });
     if let Some(key) = &key
         && let Some((kept_key, manifest)) =
             KEPT_MANIFEST.lock().unwrap_or_else(std::sync::PoisonError::into_inner).as_ref()

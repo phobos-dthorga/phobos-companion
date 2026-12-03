@@ -1,5 +1,6 @@
 use super::*;
 use std::env;
+use std::fs;
 
 #[test]
 fn the_kit_is_asked_for_this_repositorys_own_list() {

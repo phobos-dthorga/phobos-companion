@@ -20,6 +20,7 @@ mod decisions_page;
 mod explorer_page;
 mod game_files_page;
 mod game_key;
+mod game_tools_page;
 mod games_page;
 mod history_page;
 mod home;
@@ -1475,6 +1476,27 @@ async fn ask_for_plugin_page(
     blocking(move || plugins_page::ask_for_page(&name, &asked, pressed, Some(&hearing(on_progress)))).await
 }
 
+/// Every game whose own tools came apart from this program (0.137.0), and how they stand; none where the kit is whole.
+#[tauri::command]
+async fn game_tools(app: tauri::AppHandle) -> Result<game_tools_page::Shown, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || Ok(game_tools_page::status(&data))).await
+}
+
+/// Fetches a game's own tools where they are wanted and missing, or newer on the public list; `again` tries once more what failed.
+#[tauri::command]
+async fn keep_game_tools(app: tauri::AppHandle, again: bool) -> Result<game_tools_page::Shown, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || Ok(game_tools_page::keep(&data, again))).await
+}
+
+/// Puts in a game's own tools from a file the person chooses, held to the same checks as fetched ones.
+#[tauri::command]
+async fn game_tools_from_file(app: tauri::AppHandle, title: String) -> Result<game_tools_page::Shown, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || game_tools_page::from_file(&app, &data, &title)).await
+}
+
 /// Keeps the person's choice for one plugin: found, on or off.
 #[tauri::command]
 async fn choose_plugin(
@@ -2507,6 +2529,9 @@ pub fn run() {
             start_games_list,
             plugins_status,
             choose_plugin,
+            game_tools,
+            keep_game_tools,
+            game_tools_from_file,
             installed_plugins,
             look_at_plugin,
             install_plugin,
@@ -2540,6 +2565,8 @@ pub fn run() {
             // does not run beside the repository it was built from.
             if let (Ok(resources), Ok(data)) = (app.path().resource_dir(), app.path().app_local_data_dir()) {
                 companion_core::set_installed(resources.join("runtime"), data, env!("CARGO_PKG_VERSION"));
+                // A game's own tools that came apart from the installer (0.137.0): older ones go before anything reads them.
+                game_tools_page::start();
             }
             // The records copy themselves every few hours while the program is open (0.29.0).
             records_backup::start();

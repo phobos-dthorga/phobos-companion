@@ -3386,7 +3386,7 @@
     "plugin-safe-copies": "Safe copies and records backup",
     "plugin-safe-copies-body": "Copies of what cannot be made again: the Safe copies page, and backups of the Companion's own records, such as your test verdicts. While it is off, the Companion makes no backup by itself. Stop a daily run on the Safe copies page first, if you set one up in Windows: it keeps going otherwise.",
     "plugin-rimworld": "RimWorld tools",
-    "plugin-rimworld-body": "What only RimWorld has: reading its saves, log, Defs, patches and textures, its planet on the Atlas, and watching, recording and looking inside the running game. Without it, RimWorld keeps the pages every game has.",
+    "plugin-rimworld-body": "What only RimWorld has: reading its saves, log, Defs, patches and textures, its planet on the Atlas, and watching, recording and looking inside the running game. Without it, RimWorld keeps the pages every game has. The installer leaves these tools out, and the Companion fetches them while this is on.",
     "settings-tab-plugins": "Plugins",
     "added-title": "Plugins you add",
     "added-body": "A plugin comes from the public list below, or as a file (ending .dthorgaplugin). Look at it first: the Companion says who made it, what it adds and what it asks for. Looking installs nothing, installing runs nothing, and it does nothing until you allow what it asks for.",
@@ -3496,7 +3496,20 @@
     "plugins-note-newer": "{ $name } { $version } asks for something more, or could not be fetched by itself.",
     "plugins-note-see": "See your plugins",
     "online-plugin-list-name": "The public list of plugins",
-    "online-plugin-list-body": "While you have a plugin installed, the Companion reads the public list from its own GitHub repository about once a day: a plugin that was withdrawn stops, and a newer version of a signed plugin is fetched and installed, if it asks for nothing more. It is also read when you press Show the list. Nothing about you or your plugins is sent.",
-    "online-plugin-list-loss": "A plugin found to be harmful would go on running here, and plugins would not keep themselves new."
+    "online-plugin-list-body": "While you have a plugin installed, or a game's own tools in use, the Companion reads the public list from its own GitHub repository about once a day: a plugin that was withdrawn stops, and a newer version of a signed plugin is fetched and installed, if it asks for nothing more. It is also read when you press Show the list. Nothing about you or your plugins is sent.",
+    "online-plugin-list-loss": "A plugin found to be harmful would go on running here, and plugins would not keep themselves new.",
+    "online-game-tools-name": "A game's own tools",
+    "online-game-tools-body": "The installer leaves out the tools only one game's modders use, such as RimWorld's. While the plugin that uses them is on, the Companion fetches them from its own GitHub repository: once for each new version of the Companion, and when a newer one is on the public list. Nothing about you is sent.",
+    "online-game-tools-loss": "After the next version of the Companion, pages of games such as RimWorld would stay without their own tools until you choose a file of them yourself.",
+    "game-tools-label": "{ $game }'s own tools",
+    "game-tools-fetching": "{ $game }'s own tools are being fetched from GitHub ({ $size }). This page reads everything again once they are here.",
+    "game-tools-missing": "{ $game }'s own tools are not here yet, so parts of this game's pages stay empty.",
+    "game-tools-failed": "Why: { $reason }",
+    "game-tools-off": "Fetching them is switched off in Going online.",
+    "game-tools-file": "From a file…",
+    "game-tools-file-title": "Choose a game's tools (DthorgaRimWorldTools, a ZIP file)",
+    "game-tools-here": "{ $game }'s own tools are here: version { $version }, the one this Companion was made with.",
+    "game-tools-newer": "{ $game }'s own tools are here: version { $version }, newer than the one this Companion was made with.",
+    "game-tools-later": "{ $game }'s own tools are not here. They are fetched when this is switched on ({ $size })."
   }
 }

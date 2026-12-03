@@ -36,7 +36,7 @@ pub struct Kind {
 }
 
 /// Every kind, in the order the panel lists them. A new kind joins here, in the locale file and in the Guide in one change.
-pub const KINDS: [Kind; 10] = [
+pub const KINDS: [Kind; 11] = [
     Kind { id: "gate-lights", contacts: "api.github.com", loss: Loss::Severe, starts_on: true },
     // The nightly watch's findings, read from each repository's results branch (0.63.0, `docs/online.md` O3).
     Kind { id: "nightly-watch", contacts: "raw.githubusercontent.com", loss: Loss::Severe, starts_on: true },
@@ -68,6 +68,10 @@ pub const KINDS: [Kind; 10] = [
     // fetched, updated"): read about once a day by itself while any plugin is installed, and on a press; newer versions of signed
     // plugins come with it. Without it a plugin found to be harmful goes on running, so switching it off asks first.
     Kind { id: "plugin-list", contacts: "raw.githubusercontent.com", loss: Loss::Severe, starts_on: true },
+    // A game's own tools, which the installer leaves out (0.137.0, the owner's cards of 3 Dec 2026, "Fetched when wanted" and own
+    // updates "Yes, on its own"): fetched by itself while the plugin that uses them is on, once for each new version. Without it a
+    // game's pages stand empty after the next version, until a file is chosen, so switching it off asks first.
+    Kind { id: "game-tools", contacts: "github.com, raw.githubusercontent.com", loss: Loss::Severe, starts_on: true },
     // An online AI service the person chose, asked on their press after they were shown what goes (0.71.0, `docs/ai.md`, A2;
     // the owner's choice of 23 Nov 2026: shown first, then a press, the switch off until turned on). Unlike every kind above it
     // sends the person's own text and their key, so it **starts off**. A model on this computer is not going online.

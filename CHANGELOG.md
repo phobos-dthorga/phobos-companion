@@ -4,6 +4,32 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.137.0] - 2026-12-03
+
+### Added
+
+- **RimWorld's own tools come as a package, apart from the installer** (you, 3 Dec 2026: "Slice #5", and by card "Fetched when wanted").
+  Someone who mods another game never gets them. Someone with RimWorld on their list has them fetched by themselves. **Not tested on
+  screen.**
+  - **The game's pages say they are being fetched**, and read everything again once they are here. If they can't be fetched, the page
+    says why, with **Try again** and **From a file…** for a computer that is never online.
+  - **Only the very file this version was made with is taken**, known by its hash, so it needs no plugin key.
+  - **Your own PC is not affected**: beside its repository the Companion uses the whole tool kit there, and fetches nothing.
+- **They can be updated between versions of the Companion** (you: "Yes, on its own"). You sign a newer package with your plugin key, it
+  goes on the public list, and Companions that use it have it within about a day. Each package names the versions it was tested with,
+  and joins no other. **It waits for your plugin key.**
+- **A game's own tools is a new kind under Going online, on by default.** Switching it off asks first.
+
+### Changed
+
+- **The public list is also read while a game's own tools are in use**, about once a day, so that a withdrawn package stops.
+- **Each release has one more file**, `DthorgaRimWorldTools-<version>.zip`. **RimWorld's tools can be fetched only once you press Publish
+  on that release**; for a draft, use **From a file…**.
+
+### Fixed
+
+- **An update now clears the tool kit of the version before it**, so nothing left over from an older one is ever used.
+
 ## [0.136.0] - 2026-12-03
 
 ### Added

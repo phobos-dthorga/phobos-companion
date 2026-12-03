@@ -73,6 +73,16 @@ fn the_public_list_in_this_repository_is_sound() {
         assert_eq!(read.withdrawn(&listed.id, &listed.version, Some(&signer.key)), None, "{file}");
         names.push(file.trim_start_matches("files/").to_owned());
     }
+    let none = Vec::new();
+    let tools = list["gameTools"].as_array().unwrap_or(&none);
+    assert_eq!(read.tools.len(), tools.len(), "every line can be used");
+    for (line, listed) in tools.iter().zip(&read.tools) {
+        let file = line["file"].as_str().unwrap();
+        let bytes = fs::read(folder.join(file)).unwrap();
+        assert_eq!(Some(plugin_file::sha256(&bytes).as_str()), line["sha256"].as_str(), "{file}");
+        crate::game_tools::sound(&bytes, listed, &plugin_file::keys()).unwrap_or_else(|why| panic!("{file}: {why}"));
+        names.push(file.trim_start_matches("files/").to_owned());
+    }
     let there = fs::read_dir(folder.join("files")).into_iter().flatten().flatten();
     let there: Vec<String> = there.map(|entry| entry.file_name().to_string_lossy().into_owned()).collect();
     assert!(there.iter().all(|name| names.contains(name)), "{there:?}");

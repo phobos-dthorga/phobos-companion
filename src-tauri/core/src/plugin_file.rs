@@ -334,18 +334,21 @@ pub fn sha256(bytes: &[u8]) -> String {
     })
 }
 
-/// Reads a plugin's file and checks all of it; what is wrong, in words, when anything is.
-pub fn read(bytes: &[u8], keys: &[Key]) -> Result<Package, String> {
+/// What an archive holds: each file by its path.
+pub type Archive = BTreeMap<String, Vec<u8>>;
+
+/// Every file of an archive, read strictly: one way to read it, plain files at plain paths, and no more than a plugin may hold. `what`
+/// is what it should be, as the reader of a refusal knows it ("a plugin"); a game's own tools come this way too (0.137.0, `game_tools`).
+pub fn unzipped(bytes: &[u8], what: &str) -> Result<Archive, String> {
     if bytes.len() as u64 > MAX_ARCHIVE {
-        return Err(format!("it is larger than any plugin ({} MB at most)", MAX_ARCHIVE / 1024 / 1024));
+        return Err(format!("it is larger than {what} may be ({} MB at most)", MAX_ARCHIVE / 1024 / 1024));
     }
-    let entries = listed(bytes)?;
-    let mut archive =
-        ZipArchive::new(Cursor::new(bytes)).map_err(|problem| format!("it is not a plugin ({problem})"))?;
+    let entries = listed(bytes, what)?;
+    let mut archive = ZipArchive::new(Cursor::new(bytes)).map_err(|problem| format!("it is not {what} ({problem})"))?;
     if archive.len() != entries {
         return Err("it holds two files of one name, or a list of files that can't be trusted".into());
     }
-    let mut found: BTreeMap<String, Vec<u8>> = BTreeMap::new();
+    let mut found = Archive::new();
     let mut folded = BTreeSet::new();
     let mut expanded = 0u64;
     for index in 0..archive.len() {
@@ -378,10 +381,16 @@ pub fn read(bytes: &[u8], keys: &[Key]) -> Result<Package, String> {
             .map_err(|problem| format!("{path} can't be read ({problem})"))?;
         expanded += content.len() as u64;
         if content.len() as u64 > most || expanded > MAX_EXPANDED {
-            return Err(format!("{path} makes it larger than a plugin may be"));
+            return Err(format!("{path} makes it larger than {what} may be"));
         }
         found.insert(path, content);
     }
+    Ok(found)
+}
+
+/// Reads a plugin's file and checks all of it; what is wrong, in words, when anything is.
+pub fn read(bytes: &[u8], keys: &[Key]) -> Result<Package, String> {
+    let mut found = unzipped(bytes, "a plugin")?;
     let manifest_bytes = found.remove(MANIFEST).ok_or(format!("it has no {MANIFEST}, so it is not a plugin"))?;
     let mut words = |name: &str| match found.remove(name) {
         Some(bytes) => String::from_utf8(bytes).map(Some).map_err(|_| format!("its {name} can't be read")),
@@ -391,7 +400,7 @@ pub fn read(bytes: &[u8], keys: &[Key]) -> Result<Package, String> {
         Proof { signature: words(SIGNATURE)?, author: words(AUTHOR)?, author_signature: words(AUTHOR_SIGNATURE)? };
     let manifest = parse(&manifest_bytes)?;
     let signer = proof.signer(&manifest_bytes, &manifest.id, keys);
-    same_files(&manifest, &found)?;
+    same(&manifest.files, &found)?;
     for file in manifest.files_in(THEMES) {
         crate::themes::usable(&text_of(&found, &file.path)?, false)
             .map_err(|why| format!("its theme {} can't be used: {why}", file.path))?;
@@ -404,9 +413,9 @@ pub fn read(bytes: &[u8], keys: &[Key]) -> Result<Package, String> {
 
 /// How many files the archive's own list says it has, read from its last bytes. Nothing may stand before or after the archive, and
 /// it may not be one of several, so there is exactly one way to read it.
-fn listed(bytes: &[u8]) -> Result<usize, String> {
+fn listed(bytes: &[u8], what: &str) -> Result<usize, String> {
     const END: usize = 22;
-    let not_one = || "it is not a plugin".to_owned();
+    let not_one = || format!("it is not {what}");
     if bytes.len() < END || !bytes.starts_with(b"PK\x03\x04") {
         return Err(not_one());
     }
@@ -420,7 +429,7 @@ fn listed(bytes: &[u8]) -> Result<usize, String> {
         return Err(not_one());
     }
     if usize::from(count) > MAX_FILES + BESIDE.len() {
-        return Err(format!("it holds {count} files; a plugin holds at most {MAX_FILES}"));
+        return Err(format!("it holds {count} files, and may hold at most {MAX_FILES}"));
     }
     Ok(usize::from(count))
 }
@@ -434,14 +443,14 @@ fn text_of(files: &BTreeMap<String, Vec<u8>>, path: &str) -> Result<String, Stri
 }
 
 /// Every file listed is there, as listed, and nothing else is.
-pub fn same_files(manifest: &Manifest, found: &BTreeMap<String, Vec<u8>>) -> Result<(), String> {
-    for file in &manifest.files {
+pub fn same(files: &[File], found: &Archive) -> Result<(), String> {
+    for file in files {
         let content = found.get(&file.path).ok_or(format!("it lists {}, which is not there", file.path))?;
         if content.len() as u64 != file.size || sha256(content) != file.sha256 {
             return Err(format!("{} is not the file its maker packed", file.path));
         }
     }
-    match found.keys().find(|path| !manifest.files.iter().any(|file| &file.path == *path)) {
+    match found.keys().find(|path| !files.iter().any(|file| &file.path == *path)) {
         Some(extra) => Err(format!("it holds {extra}, which its list doesn't name")),
         None => Ok(()),
     }

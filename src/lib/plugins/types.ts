@@ -128,3 +128,28 @@ export type InstalledStatus = {
   plugins: InstalledPlugin[];
   problem: string | null;
 };
+
+/** How one game's own tools stand, where the installer left them out (0.137.0). */
+export type GameToolsStanding = {
+  game: string;
+  name: string;
+  /** The plugin that uses them, and whether it is on. */
+  plugin: string;
+  wanted: boolean;
+  /** The version in use, or null while there is none this Companion can use. */
+  version: string | null;
+  /** They came from the public list, after this version of the Companion was made. */
+  newer: boolean;
+  /** How large the file to fetch is. */
+  bytes: number;
+  problem: string | null;
+  /** Why fetching them last failed, while there are none to use. */
+  failed: string | null;
+};
+
+/** Every game whose tools came apart; none where the tool kit is whole. */
+export type GameToolsShown = {
+  /** Its switch in Settings, Going online. */
+  switched_on: boolean;
+  games: GameToolsStanding[];
+};

@@ -1,20 +1,19 @@
 //! The public list of plugins (0.136.0, `docs/plugins.md`, slice 4; the owner's card of 3 Dec 2026, "Plugins too: found, fetched,
 //! updated"): `plugins/list.json` in the Companion's own repository, read through the tool kit, which keeps its last good copy.
 //!
-//! By itself it is read about once a day, and only while a plugin is installed: that is how a withdrawn one stops, and how a newer
+//! By itself it is read about once a day, and only while a plugin is installed or a game's own tools are in use (0.137.0): that is how a withdrawn one stops, and how a newer
 //! version of a signed one comes in (`Store::update` says which may). Otherwise on a press. All of it waits for its own switch in
 //! Settings → Going online, and what was read last stands without it.
 
 use crate::plugin_frame;
-use crate::plugins_page::{look_at, store};
+use crate::plugins_page::{look_at, read_whole, store};
 use companion_core::args::Args;
 use companion_core::failure::{Failure, FailureCode};
 use companion_core::plugin_store::{Looked, Offers, Status};
-use companion_core::{kit, online, plugin_file, plugin_tools};
+use companion_core::{game_tools, kit, online, plugin_tools};
 use serde::Serialize;
 use serde_json::Value;
 use std::collections::BTreeSet;
-use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, PoisonError};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -101,21 +100,18 @@ fn bring(data: &Path, again: bool) {
         if tried.contains(&named) || plugin_tools::busy(&named.0) || plugin_frame::shows(&named.0) {
             continue;
         }
-        let brought = fetched(data, &named.0, &named.1).and_then(|file| {
-            let size = fs::metadata(&file).map(|known| known.len()).unwrap_or(u64::MAX);
-            let bytes = if size > plugin_file::MAX_ARCHIVE { Vec::new() } else { fs::read(&file).unwrap_or_default() };
-            store(data).update(&named.0, &bytes, now())
-        });
+        let brought =
+            fetched(data, &named.0, &named.1).and_then(|file| store(data).update(&named.0, &read_whole(&file)?, now()));
         if !matches!(brought, Ok(true)) {
             tried.insert(named);
         }
     }
 }
 
-/// Whether the list is read by itself now: something is installed, and it is old.
-pub fn due(installed: usize, read: Option<u64>, now: u64) -> bool {
+/// Whether the list is read by itself now: something here is on it, or may be, and it is old.
+pub fn due(used: usize, read: Option<u64>, now: u64) -> bool {
     // A time in the future is a clock set back since, and counts as old.
-    installed > 0 && read.is_none_or(|read| read > now || now - read >= OLD)
+    used > 0 && read.is_none_or(|read| read > now || now - read >= OLD)
 }
 
 /// What the program does by itself, shortly after it starts and each hour: reads the list when it is old, and brings in what may
@@ -123,10 +119,11 @@ pub fn due(installed: usize, read: Option<u64>, now: u64) -> bool {
 pub fn keep_new(data: &Path) -> Status {
     let held = store(data);
     let standing = held.status();
-    if standing.plugins.is_empty() || !online::is_on(data, KIND) {
+    let used = standing.plugins.len() + game_tools::folders().len();
+    if used == 0 || !online::is_on(data, KIND) {
         return standing;
     }
-    if due(standing.plugins.len(), held.list_read(), now()) {
+    if due(used, held.list_read(), now()) {
         let _ = read(data, false);
     }
     bring(data, false);

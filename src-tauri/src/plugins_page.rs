@@ -29,16 +29,21 @@ pub fn look(app: &tauri::AppHandle, data: &Path, title: &str) -> Result<Option<L
     look_at(data, &path).map(Some)
 }
 
-/// The same for a file already chosen, read only when it is small enough to be a plugin.
+/// The same for a file already chosen.
 pub fn look_at(data: &Path, path: &Path) -> Result<Looked, Failure> {
+    let name = path.file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default();
+    store(data).look(&read_whole(path)?, &name)
+}
+
+/// A file read only when it is small enough to be a plugin, or a game's own tools.
+pub fn read_whole(path: &Path) -> Result<Vec<u8>, Failure> {
     let unreadable =
         |problem: std::io::Error| Failure::new(FailureCode::Unreadable, format!("{}: {problem}", path.display()));
     let size = fs::metadata(path).map_err(unreadable)?.len();
     if size > plugin_file::MAX_ARCHIVE {
         return Err(Failure::refused(format!("{} is larger than any plugin, so it was not read", path.display())));
     }
-    let name = path.file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default();
-    store(data).look(&fs::read(path).map_err(unreadable)?, &name)
+    fs::read(path).map_err(unreadable)
 }
 
 /// Ends what runs of the plugin a report's command belongs to: Stop, while its report is being read.

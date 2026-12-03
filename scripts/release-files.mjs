@@ -1,8 +1,10 @@
 // The files of one release (0.85.0; docs/releases.md, O1): the installer under a plain name, its signature, and latest.json,
-// which the updater reads from the latest published release. Run by .github/workflows/release.yml after the signed build; its
-// pure parts are tested by scripts/release-files.test.ts.
+// which the updater reads from the latest published release; and each game's own tools, which an installed Companion fetches
+// from there (0.137.0, docs/plugins.md). Run by .github/workflows/release.yml after the signed build; its pure parts are tested
+// by scripts/release-files.test.ts.
 //
-//   node scripts/release-files.mjs <bundle folder> <out folder> <tag>
+//   node scripts/release-files.mjs <bundle folder> <out folder> <tag> <game tools folder>
+import { createHash } from "node:crypto";
 import {
   copyFileSync,
   existsSync,
@@ -11,7 +13,7 @@ import {
   readdirSync,
   writeFileSync,
 } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const REPOSITORY = "phobos-dthorga/phobos-companion";
@@ -53,10 +55,27 @@ export function versionOf(tag) {
   return found[1];
 }
 
-function main([bundle, out, tag]) {
-  if (!bundle || !out || !tag) {
+/** The files of games' own tools, held to what the installer just built says of them: only those are what it will take. */
+export function gameToolFiles(folder) {
+  const { packages } = JSON.parse(
+    readFileSync(join(folder, "game-tools.json"), "utf8"),
+  );
+  return packages.map(({ file, sha256 }) => {
+    const path = join(folder, file);
+    const found = createHash("sha256").update(readFileSync(path)).digest("hex");
+    if (found !== sha256) {
+      throw new Error(
+        `${file} is not the file the installer names: build them together.`,
+      );
+    }
+    return path;
+  });
+}
+
+function main([bundle, out, tag, gameTools]) {
+  if (!bundle || !out || !tag || !gameTools) {
     throw new Error(
-      "usage: node scripts/release-files.mjs <bundle folder> <out folder> <tag>",
+      "usage: node scripts/release-files.mjs <bundle folder> <out folder> <tag> <game tools folder>",
     );
   }
   const version = versionOf(tag);
@@ -83,6 +102,8 @@ function main([bundle, out, tag]) {
   mkdirSync(out, { recursive: true });
   copyFileSync(join(bundle, installer), join(out, plainName(version)));
   copyFileSync(signature, join(out, `${plainName(version)}.sig`));
+  for (const path of gameToolFiles(gameTools))
+    copyFileSync(path, join(out, basename(path)));
   const changelog = readFileSync(join(repository, "CHANGELOG.md"), "utf8");
   const notes = notesFor(changelog, version);
   writeFileSync(join(out, "notes.md"), `${notes}\n`);

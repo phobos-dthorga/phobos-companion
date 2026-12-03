@@ -30,6 +30,15 @@ pub struct Listed {
     pub sha256: String,
 }
 
+/// A newer package of a game's own tools (0.137.0, `game_tools`), signed, with the tool kits it was checked with.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct GameTools {
+    pub game: String,
+    pub name: String,
+    pub version: String,
+    pub kits: Vec<String>,
+}
+
 /// What must no longer run: a plugin, some versions of it, or everything one author's key signed.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Withdrawn {
@@ -49,6 +58,7 @@ pub struct List {
     /// When it was read, in Unix seconds.
     pub read: Option<u64>,
     pub plugins: Vec<Listed>,
+    pub tools: Vec<GameTools>,
     pub withdrawn: Vec<Withdrawn>,
 }
 
@@ -96,7 +106,9 @@ impl List {
         let mut plugins: Vec<Listed> = lines(list, "plugins");
         plugins.retain(Listed::usable);
         let withdrawn = lines::<Withdrawn>(list, "withdrawn").into_iter().filter_map(Withdrawn::usable).collect();
-        Some(Self { read, plugins, withdrawn })
+        let mut tools: Vec<GameTools> = lines(list, "gameTools");
+        tools.retain(|one| crate::games::valid_id(&one.game) && plugin_file::version(&one.version).is_some());
+        Some(Self { read, plugins, tools, withdrawn })
     }
 
     /// What was read last, from the store's folder. A file that can't be read is as if none was: it is fetched again.

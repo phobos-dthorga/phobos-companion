@@ -3,6 +3,8 @@
   import { t } from "../i18n/runtime";
   import AddedPlugins from "./AddedPlugins.svelte";
   import { choosePlugin, readPlugins } from "./desktopClient";
+  import ToolsOfGame from "./ToolsOfGame.svelte";
+  import { gameTools } from "./gameTools.svelte";
   import { PLUGINS, PLUGIN_WORDS, type PluginId } from "./list";
   import { plugins, usePlugins } from "./state.svelte";
   import type { PluginChoice, PluginSign } from "./types";
@@ -136,6 +138,10 @@
       {:else}
         <p class="muted small">{t("plugins-none-found")}</p>
       {/if}
+      <!-- 0.137.0: where the installer left out the tools this plugin uses, how they stand. -->
+      {#each (gameTools.shown?.games ?? []).filter((g) => g.plugin === plugin.id) as tools (tools.game)}
+        <ToolsOfGame {tools} settings />
+      {/each}
     {/if}
     <div aria-live="polite">
       {#if said?.plugin === plugin.id}

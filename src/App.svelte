@@ -67,7 +67,13 @@
   import PluginOff from "./lib/plugins/PluginOff.svelte";
   import PluginPage from "./lib/plugins/PluginPage.svelte";
   import { pluginPages } from "./lib/plugins/added.svelte";
-  import { offForGame, offForPage } from "./lib/plugins/state.svelte";
+  import ToolsOfGame from "./lib/plugins/ToolsOfGame.svelte";
+  import {
+    bringGameTools,
+    gameTools,
+    toolsMissing,
+  } from "./lib/plugins/gameTools.svelte";
+  import { offForGame, offForPage, plugins } from "./lib/plugins/state.svelte";
   import ChatPage from "./lib/chat/ChatPage.svelte";
   import AboutPage from "./lib/about/AboutPage.svelte";
   import GameFilesPage from "./lib/gamefiles/GameFilesPage.svelte";
@@ -227,6 +233,23 @@
     "picks",
     "plugin",
   ];
+
+  /**
+   * A game's own tools where the installer left them out (0.137.0): asked for at the start, and when the list of games or the plugins
+   * that are on change, since either may be what wants them. Once they come in, the game's pages are read again from the start.
+   */
+  const mayWant = $derived(
+    [...games.map((game) => game.id), ...plugins.off].join(),
+  );
+  $effect(() => {
+    void mayWant;
+    untrack(() => void bringGameTools());
+  });
+  $effect(() => {
+    if (gameTools.changes > 0) untrack(() => void refresh());
+  });
+  const toolsWanted = $derived(toolsMissing(selected?.id ?? null));
+  const shownFor = $derived(`${selected?.id} ${gameTools.changes}`);
 
   /** Moves to the game before or after the one shown, in the list's order. */
   function stepGame(step: 1 | -1) {
@@ -412,6 +435,9 @@
       {#if gameWithout && !FOR_ANY_GAME.includes(page)}
         <PluginOff plugin={gameWithout} words="plugins-off-game" />
       {/if}
+      {#if toolsWanted && !FOR_ANY_GAME.includes(page)}
+        <ToolsOfGame tools={toolsWanted} />
+      {/if}
       {#if pageWithout}
         <PluginOff plugin={pageWithout} page={t(`page-${page}`)} />
       {:else if selected && !pageServes(selected.kind, page)}
@@ -435,79 +461,79 @@
       {:else if page === "picks" && home.state !== "reading"}
         <PicksPage />
       {:else if selected && page === "reports"}
-        {#key selected.id}
+        {#key shownFor}
           <ReportsPage game={selected} />
         {/key}
       {:else if selected && page === "tests"}
-        {#key selected.id}
+        {#key shownFor}
           <TestsPage game={selected} />
         {/key}
       {:else if selected && page === "changes"}
-        {#key selected.id}
+        {#key shownFor}
           <ChangesPage game={selected} />
         {/key}
       {:else if selected && page === "timeline"}
-        {#key selected.id}
+        {#key shownFor}
           <TimelinePage game={selected} />
         {/key}
       {:else if selected && page === "codemap"}
-        {#key selected.id}
+        {#key shownFor}
           <CodeMapPage game={selected} />
         {/key}
       {:else if selected && page === "makeup"}
-        {#key selected.id}
+        {#key shownFor}
           <MakeupPage game={selected} />
         {/key}
       {:else if selected && page === "codehealth"}
-        {#key selected.id}
+        {#key shownFor}
           <CodeHealthPage game={selected} />
         {/key}
       {:else if selected && page === "publish"}
-        {#key selected.id}
+        {#key shownFor}
           <PublishPage game={selected} />
         {/key}
       {:else if selected && page === "modlist"}
-        {#key selected.id}
+        {#key shownFor}
           <ModListPage game={selected} />
         {/key}
       {:else if selected && page === "gamefiles"}
-        {#key selected.id}
+        {#key shownFor}
           <GameFilesPage game={selected} />
         {/key}
       {:else if selected && page === "safecopies"}
-        {#key selected.id}
+        {#key shownFor}
           <SafeCopiesPage game={selected} />
         {/key}
       {:else if selected && page === "memory"}
-        {#key selected.id}
+        {#key shownFor}
           <MemoryPage game={selected} />
         {/key}
       {:else if selected && page === "performance"}
-        {#key selected.id}
+        {#key shownFor}
           <PerformancePage game={selected} />
         {/key}
       {:else if selected && page === "saves"}
-        {#key selected.id}
+        {#key shownFor}
           <SaveExplorerPage game={selected} />
         {/key}
       {:else if selected && page === "explorer"}
-        {#key selected.id}
+        {#key shownFor}
           <ExplorerPage game={selected} />
         {/key}
       {:else if selected && page === "chat"}
-        {#key selected.id}
+        {#key shownFor}
           <ChatPage game={selected} />
         {/key}
       {:else if selected && page === "logs"}
-        {#key selected.id}
+        {#key shownFor}
           <LogsPage game={selected} />
         {/key}
       {:else if selected && page === "mods"}
-        {#key selected.id}
+        {#key shownFor}
           <ModsPage game={selected} />
         {/key}
       {:else if selected && page === "atlas"}
-        {#key selected.id}
+        {#key shownFor}
           <AtlasPage game={selected} />
         {/key}
       {:else if selected}

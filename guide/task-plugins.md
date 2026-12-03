@@ -18,7 +18,13 @@ Plugins you [added yourself](task-add-plugin) are on the same tab, under **Plugi
 - **Agent sessions**: for work with AI agent sessions. On where a repository has an `AGENTS.md`, a `CLAUDE.md`, a `.claude` folder or a `config/decisions.json`. [More about it](task-agent-features).
 - **Workshop publishing**: the [Publish](page-publish) page. On where a repository has a `config/workshop-publishing.json`.
 - **Safe copies and records backup**: the [Safe copies](page-safecopies) page and [backups of your records](task-records-backup). On where a repository has a `config/safe-copies.json`, or you chose a backup folder.
-- **RimWorld tools**: what only RimWorld has, such as reading its saves and its log. On while RimWorld is on your list of games.
+- **RimWorld tools**: what only RimWorld has, such as reading its saves and its log. On while RimWorld is on your list of games. **The installer leaves these tools out**: the Companion fetches them by itself (about 3 MB), and its panel says which version is here.
+
+### When RimWorld's tools are not here
+A line over RimWorld's pages says so, and why.
+
+1. Press **Try again** when you are online.
+2. Or, for a computer that is never online: from the project's [releases page](https://github.com/phobos-dthorga/phobos-companion/releases), take `DthorgaRimWorldTools` of **the same version of the Companion**, and press **From a file…**. Any other file is refused.
 
 **Good to know**
 - **Off means off.** Its pages, keys and notes go, and the Companion refuses to run its tools.

@@ -1,14 +1,15 @@
 # Plugins: a plain Companion for everyone, and the owner's own on top (design, 3 Dec 2026)
 
-**Status (3 Dec 2026):** **slices 1 to 4 are built, not tested on screen.** Slice 1 (0.133.0): the four groups of features that
+**Status (3 Dec 2026):** **all five slices are built, not tested on screen.** Slice 1 (0.133.0): the four groups of features that
 come with the program can each be switched on or off. Slice 2 (0.134.0; the owner: "Go ahead with slice 2, the installable
 plugins"): a plugin installs from a file.
 Slice 3 (0.135.0; the owner: "Go ahead with slice 3, the plugins' own pages"): a plugin may bring pages of its own, each held in a
 locked frame, after a trial that tried to break out. Slice 4 (0.136.0; the owner: "Go ahead with slice 4, opening it to everyone"):
 anyone's plugin installs, an unsigned one only behind the full warning; a public list finds, fetches, updates and withdraws plugins;
 and there is a [guide for authors](plugin-authors.md) with commands in the tool kit. **The owner's plugin key is still to be made**
-([the steps](#the-owners-one-time-setup)): until then every plugin counts as unsigned, and the public list stays empty. Slice 5, the
-RimWorld package, is designed, not built, and waits for the owner's word.
+([the steps](#the-owners-one-time-setup)): until then every plugin counts as unsigned, and the public list stays empty. Slice 5 (0.137.0; the
+owner: "Go ahead and fix the Linux checks while doing Slice #5"): RimWorld's own tools come apart from the installer, are fetched when
+wanted, and can be updated on their own.
 
 **The owner's request** (3 Dec 2026): "Are you able to look back in my older, non-recently updated, GitHub repos where I've been
 programming with Rust, Svelte, TypeScript, etc. ... and was bearing through some kind of plugin system? Because I think it's time
@@ -39,6 +40,8 @@ differentiated to a more, genericized, husk that is kept for mainstream, public,
   its command door, with the key to it, into every frame. The locks are all that stands between a page and the Companion's commands.
 - **The Companion's window cannot reach the internet at all**, since 0.135.0. Anything online goes through the host, as it always did.
 - **Signed means "from whom, and unchanged"**, never "safe".
+- **A game's own tools are not a plugin file.** They are part of the tool kit, so they may do what it may. That is why they are taken
+  only as the very file the program was made with, or signed by a trusted key itself ([slice 5](#slice-5-a-games-own-tools-apart-from-the-installer-built-01370)).
 - **A version's content never changes under one number.** A changed plugin needs a new version, even after the old one was removed.
 
 ## What the owner built before
@@ -341,12 +344,68 @@ reason.** A Companion that is running hears of it within about a day.
 
 **What a next game needs:** nothing.
 
-## Slice 5: RimWorld's tools as a package (designed, and last on purpose)
+## Slice 5: a game's own tools apart from the installer (built, 0.137.0)
 
-About a third of phobos-modkit's Python (17,200 of 54,700 lines on 3 Dec 2026) is for particular games, nearly all RimWorld.
-phobos-rimworld's own scripts use it too, so it stays in the kit's repository; what changes is that the installer would carry it as
-a package of its own. **It saves a stranger some download and nothing else, since slice 1 already hides it.** Do it only if the size
-matters or another game's tools arrive.
+**In short:** the installer carries a plain tool kit. RimWorld's own commands, and the two compiled tools only they use, are a file of
+about 3 MB on the same release, fetched when the RimWorld tools plugin is on. The kit's side is its `docs/game-tools.md`.
+
+### The owner's answers (3 Dec 2026, by question card)
+
+| Question | Options put | Answer |
+| --- | --- | --- |
+| How do RimWorld's tools reach someone who wants them? | **Fetched when wanted** (the lean): not in the installer; fetched from our GitHub release when the plugin comes on, checked to be exactly the one this version was built with. **Inside the installer, put in when wanted**. **A file to install by hand** | **Fetched when wanted** |
+| May they be updated without a new Companion? | **Yes, on its own**: signed with the plugin key; old and new versions must be kept working together. **Only with a new Companion** | **Yes, on its own** |
+
+### How it works
+
+```mermaid
+flowchart LR
+  K[The whole tool kit] -->|game-tools split, as the installer is built| P[The plain kit, in the installer, with the hash of each package]
+  K --> F[DthorgaRimWorldTools, on the same release]
+  P --> C[The installed Companion]
+  F -->|the plugin is on: fetched, its hash compared| C
+  N[A newer package, signed, on the public list] -->|about once a day| C
+  C -->|PHOBOS_MODKIT_GAMES| J[The kit, with the game's commands again]
+```
+
+| Part | How |
+| --- | --- |
+| What leaves the kit | The kit's `games/packages.json`. What any game needs of RimWorld's folder stays: the mod list, installs and the Workshop |
+| What the installer says | `runtime/game-tools.json`: the kit's version, and each package's file, size and hash |
+| When it is fetched | At the start, when a game is added or a plugin switched on, each hour while missing, and on **Try again**. Only while the plugin that owns the game is on, and the kind **A game's own tools** is on |
+| From where | The release of this very version, `v` and its number; or a newer one the public list names for this kit |
+| What is taken | The file with the hash the installer gave; or one whose list is signed by a key in `config/plugin-keys.json` itself. Then every file in it is compared with its list |
+| Which kit it joins | One it names. The kit's `game-tools pack` names a kit only after loading every module, comparing every command and running the kit's tests on the pair |
+| Where it is kept | `game-tools/` in the program's folder. The one before stays until the program next starts, since something may still be reading it |
+| How the kit finds it | The host names the folders in `PHOBOS_MODKIT_GAMES`; `game-tools/in-use.json` says the same to a kit started by itself, as an AI program does |
+| Withdrawn | `org.phobosdthorga.tools.rimworld` on the public list, with its version: the one made with comes back |
+
+### Read this before changing it
+
+- **Nothing of it runs beside the repository**, so the owner's own Companion never shows it. To see it, start the installed program with
+  `PHOBOS_COMPANION_BUNDLED=1`, or use a PC without the repository.
+- **A draft release can't be fetched from.** GitHub answers "404" until the owner presses Publish. Until then **From a file…** takes the
+  ZIP that `npm run installer` leaves in `companion-game-tools`, in the build folder, or the one attached to the draft.
+- **The installer and the package are one build.** Building the installer again may make another package; `release-files.mjs` refuses a
+  pair that doesn't match.
+- **A fix sent out by itself may touch only files that go into the package.** Anything else needs a new Companion.
+
+### Agent's choices, for the owner to revise
+
+| Choice | Why |
+| --- | --- |
+| **The package holds only the game's part of the kit**, not a second whole kit | Two games' packages can stand side by side, and it is 3 MB, not 20 |
+| **The one made with the Companion needs no signature** | The installer carries its hash, and the installer itself is signed. It works today, before the plugin key is made |
+| **An authorised author can't sign one** | These tools may write files and start the game, as the kit's own do. A plugin's may only read |
+| **A switch of its own in Going online**, on from the start, and asking before it goes off | It is fetched by itself, and without it a game's pages stand empty after the next version |
+| **The game's pages stay in view while it is fetched**, under a line that says so | Every page shows what any game has meanwhile, and is read again once the tools are in |
+| **Only RimWorld comes apart** | The other games have one small adapter each |
+
+**Honestly measured:** it takes about 2 MB off a 21 MB installer. What it gives is a Companion that holds nothing of a game you don't mod,
+and fixes to RimWorld's tools without a new installer.
+
+**What a next game needs:** in the kit, a row in `games/packages.json`, its `commands.py` and two lines; here, a plugin that owns the game
+in `config/plugins.json`. A test fails until it has one.
 
 ## Where the owner's own plugin lives
 

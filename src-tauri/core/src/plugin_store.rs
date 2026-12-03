@@ -256,6 +256,11 @@ pub struct Store {
     list: List,
 }
 
+/// The store's folder in the program's own: where the public list read last is kept too.
+pub(crate) fn folder(data: &Path) -> PathBuf {
+    data.join(FOLDER)
+}
+
 fn wrong(problem: impl std::fmt::Display, path: &Path) -> Failure {
     Failure::new(FailureCode::WriteFailed, format!("{}: {problem}", path.display()))
 }
@@ -372,7 +377,7 @@ fn proof_in(folder: &Path) -> Proof {
 
 impl Store {
     pub fn new(data: &Path, keys: Vec<Key>, companion: &str) -> Self {
-        let root = data.join(FOLDER);
+        let root = folder(data);
         Self { list: List::kept(&root), root, keys, companion: companion.to_owned() }
     }
 
@@ -480,7 +485,7 @@ impl Store {
         for own in BESIDE {
             found.remove(own);
         }
-        plugin_file::same_files(&held.manifest, &found).map_err(|why| {
+        plugin_file::same(&held.manifest.files, &found).map_err(|why| {
             format!("{why}: its files were changed after it was installed, so it does nothing. Install it again")
         })?;
         Ok((held, found))

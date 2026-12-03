@@ -3,6 +3,7 @@ import { readThemes } from "../theme/desktopClient";
 import { useTheme } from "../theme/runtime";
 import { entriesOf } from "./added";
 import { keepPluginsNew, readInstalled } from "./desktopClient";
+import { bringGameTools } from "./gameTools.svelte";
 import type { InstalledStatus, OwnPage } from "./types";
 
 /**
@@ -53,7 +54,8 @@ const EACH = 60 * 60 * 1000;
 
 /**
  * Asks the host, now and then, to keep installed plugins new (0.136.0): it reads the public list about once a day, and only while one
- * is installed. What changed shows at once; a failure is nothing to say, as what was read last stands.
+ * is installed, or a game's own tools are in use, which keep themselves new from it too (0.137.0). What changed shows at once; a
+ * failure is nothing to say, as what was read last stands.
  */
 export function keepInstalledNew(): void {
   const keep = async () => {
@@ -63,6 +65,7 @@ export function keepInstalledNew(): void {
       JSON.stringify(answer.status) !== JSON.stringify(added.status)
     )
       await useInstalled(answer.status);
+    await bringGameTools();
   };
   setTimeout(() => void keep(), FIRST);
   setInterval(() => void keep(), EACH);

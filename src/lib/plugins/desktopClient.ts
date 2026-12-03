@@ -8,6 +8,7 @@ import type { OnProgress } from "../shell/progress";
 import type { Failed } from "../shell/types";
 import type { AskedForPage, PageAnswer, PageAsk } from "./door";
 import type {
+  GameToolsShown,
   InstalledStatus,
   LookedPlugin,
   OpenedPage,
@@ -34,6 +35,29 @@ export async function choosePlugin(
   choice: PluginChoice,
 ): Promise<Read> {
   return ask<PluginStatus[], Read>("choose_plugin", { plugin, choice }, ready);
+}
+
+export type GameToolsRead = { state: "ready"; shown: GameToolsShown } | Failed;
+const tools = (command: string, asked: Record<string, unknown>) =>
+  ask<GameToolsShown, GameToolsRead>(command, asked, (shown) => ({
+    state: "ready",
+    shown,
+  }));
+
+/** Every game whose own tools the installer left out, and how they stand (0.137.0). */
+export async function readGameTools(): Promise<GameToolsRead | typeof BROWSER> {
+  if (inBrowser()) return BROWSER;
+  return tools("game_tools", {});
+}
+
+/** Fetches those that are wanted and missing, or newer on the public list; `again` tries once more what failed. */
+export function keepGameTools(again: boolean): Promise<GameToolsRead> {
+  return tools("keep_game_tools", { again });
+}
+
+/** Opens the system's Open dialog for a game's tools, and puts them in; nothing changes when it was closed. */
+export function gameToolsFromFile(title: string): Promise<GameToolsRead> {
+  return tools("game_tools_from_file", { title });
 }
 
 export type InstalledRead =

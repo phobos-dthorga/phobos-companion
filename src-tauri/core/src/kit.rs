@@ -7,7 +7,7 @@ use serde_json::Value;
 use std::env;
 use std::io::{BufRead, BufReader, ErrorKind, Read};
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::{Command, ExitStatus, Stdio};
 use std::thread;
 
 const ENVELOPE_FORMAT: u64 = 1;
@@ -218,10 +218,29 @@ pub fn run_with_input(
         let _ = writer.join();
     }
     let bytes = answer.join().map_err(|_| Failure::new(FailureCode::ToolFailed, "the answer could not be read"))?;
-    match parse_envelope(&bytes.map_err(failed)?, tool) {
-        Err(_) if !status.success() => Err(Failure::new(FailureCode::ToolFailed, said)),
+    let bytes = bytes.map_err(failed)?;
+    match parse_envelope(&bytes, tool) {
+        Err(_) if !status.success() => {
+            Err(Failure::new(FailureCode::ToolFailed, why_stopped(tool, &said, status, &bytes)))
+        }
         answer => answer,
     }
+}
+
+/// How much of what a silent tool printed instead of its answer is shown.
+const MAX_PRINTED: usize = 400;
+
+/// Why a tool stopped, never empty (0.137.1: a person saw an error with nothing under its technical details): what it said; else
+/// which tool it was, how it ended, and the start of what it printed instead of an answer.
+pub fn why_stopped(tool: &str, said: &str, status: ExitStatus, printed: &[u8]) -> String {
+    if !said.trim().is_empty() {
+        return said.to_owned();
+    }
+    let printed = String::from_utf8_lossy(printed);
+    let printed = printed.trim();
+    let start: String = printed.chars().take(MAX_PRINTED).collect();
+    let instead = if start.is_empty() { "It printed nothing.".to_owned() } else { format!("It printed: {start}") };
+    format!("{tool} gave no reason, and ended with {status}. {instead}")
 }
 
 /// Whether the kit did what it was asked: one rule for every answer. A tool that refuses says so with `ok: false` and its reason in
@@ -244,7 +263,10 @@ impl Outcome {
         if outcome.ok {
             Ok(())
         } else {
-            Err(Failure::new(FailureCode::ToolFailed, outcome.refusal.unwrap_or_default()))
+            Err(Failure::new(
+                FailureCode::ToolFailed,
+                outcome.refusal.unwrap_or_else(|| "the tool refused, and gave no reason".to_owned()),
+            ))
         }
     }
 }

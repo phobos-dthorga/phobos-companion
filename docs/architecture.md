@@ -31,7 +31,8 @@ process; the kit does the work and answers in one JSON shape. The window never d
   (`external/phobos-modkit/python/phobos_modkit/paths.py:24`). The table under [Where state lives](#where-state-lives) says which.
 - **On the owner's PC, the kit and games list come from the repository the program was built from** (`from_build_folder`,
   `src-tauri/core/src/lib.rs:56`): `external/phobos-modkit/python` and `.local/games.json`. An installed copy uses the Python and
-  kit the installer brought, and `games.json` in its data folder. `PHOBOS_COMPANION_BUNDLED=1` makes a build behave as installed.
+  kit the installer brought, and the games list its settings name (`companionGamesPath`, 0.137.1) or `games.json` in its data folder.
+  **A version GitHub built is an installed copy on the owner's PC too.** `PHOBOS_COMPANION_BUNDLED=1` makes a build behave as installed.
 - **The browser tests have no host.** `tests/accessibility/host.ts`'s `mockHost` answers each command by name. A new command
   needs an answer there in every spec that reaches it, or the page shows a failure.
 - **The program keeps a few things in memory for one run only**: which files a kit answer named (`viewable::remember`),
@@ -453,7 +454,7 @@ Dates read from a repository are drawn in the `observed` colour; "how long ago",
 | The runtime | `scripts/installer.mjs`: Python 3.14.10's portable build, pinned to python.org's SHA-256, unpacked with a `._pth` naming the kit beside it, and the plain kit: the submodule's without any game's own tools (0.137.0, the kit's `game-tools split`). All in the build folder, outside the repository |
 | Into the installer | NSIS installer hooks copy it to `<install folder>\runtime`, after clearing the kit and tools of the version before (0.137.0), and remove it on uninstall. Not Tauri's resources: Tauri drops the drive letter from an absolute resource path, and a copy inside the repository would be synced |
 | The compiled tools | The same `game-tools split` builds them (`programs bundle`) with this PC's cargo and .NET 10 SDK, into `<runtime>\tools`, and those only one game uses into its package; a failure stops the installer before anything is built. The installed kit's `native.bundled_dir` is `<install folder>\runtime\tools`, looked in first. The reader is framework-dependent (about 0.25 MB, needing the .NET 10 runtime) |
-| The games list | `games::list_path_from`: the same order as `kit::locate`; on another PC, `games.json` in the person's own data folder. `games::start` begins an empty one |
+| The games list | `games::list_path_from`: the same order as `kit::locate`; then the list the settings name (`companionGamesPath`), while it is there (0.137.1); else `games.json` in the person's own data folder. `games::start` begins an empty one |
 | First steps | `FirstSteps.svelte`, on Home while no game is listed: the folder projects are kept in (or none), then Add a game from Steam |
 | git | `git::available`, on Home's reading; a line above every page when it is missing |
 | What else is needed | The kit's `programs status`, a read-only report with a question, so Reports lists it; About's "Which other programs do the tools use, and are they here?" opens it |

@@ -4,6 +4,18 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.137.1] - 2026-12-03
+
+### Fixed
+
+- **Your mods, games and repositories show again in a version you published** (you, 3 Dec 2026: "Howcome I cannot see my own mods
+  anymore?"). 0.137.0 was the first version published on GitHub, and a version GitHub built doesn't know where your repositories are.
+  It looked only in its own folder, found no games list there, and started an empty one. It now uses **Your games list** from Settings,
+  as the tools always have, while that file is there. Nothing of yours was lost. **Not tested on screen.**
+- **A tool that stops with an error always says something under Technical details** (you: "It looks like their was a tool failure?").
+  One that gave no reason showed nothing there. It now names the tool, how it ended and what it printed. **What stopped the Setup tab
+  that time is not known**: the same command worked every time it was tried afterwards.
+
 ## [0.137.0] - 2026-12-03
 
 ### Added

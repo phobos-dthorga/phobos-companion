@@ -9,6 +9,8 @@ use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
 const LIST_VARIABLE: &str = "PHOBOS_COMPANION_GAMES";
+/// The kit's setting for the games list (phobos-modkit `games_list.py`), chosen in Settings.
+const LIST_SETTING: &str = "companionGamesPath";
 const SCHEMA_VERSION: u32 = 1;
 
 #[derive(Debug, Deserialize)]
@@ -72,19 +74,36 @@ pub struct Game {
 }
 
 /// The list's place: the variable if set; else `.local/games.json` in the folder the program was built from, when it runs beside
-/// it (the owner's, unchanged); else `games.json` in this person's own data folder (0.35.0, the release audit's A3).
+/// it; else the list the person's settings name, when it is there (0.137.1: the kit's tools always read it, and a version built on
+/// GitHub, which knows no repository on this PC, showed the owner an empty list instead); else `games.json` in this person's own
+/// data folder (0.35.0, the release audit's A3).
 fn list_path() -> PathBuf {
+    let data = crate::installed().map(|installed| installed.data.as_path());
     list_path_from(
         env::var_os(LIST_VARIABLE).map(PathBuf::from),
         crate::from_build_folder().then(crate::repository_root),
-        crate::installed().map(|installed| installed.data.as_path()),
+        data.filter(|_| !crate::as_a_stranger()).and_then(named_in_settings),
+        data,
     )
 }
 
+/// The games list the settings name, when there is a file there: a list that has gone is never a reason to show nothing.
+pub fn named_in_settings(data: &Path) -> Option<PathBuf> {
+    crate::plugins::central_value(LIST_SETTING, data)
+        .map(PathBuf::from)
+        .filter(|path| path.is_absolute() && path.is_file())
+}
+
 /// `list_path`, free of the environment, for its tests.
-pub fn list_path_from(variable: Option<PathBuf>, built: Option<PathBuf>, data: Option<&Path>) -> PathBuf {
+pub fn list_path_from(
+    variable: Option<PathBuf>,
+    built: Option<PathBuf>,
+    named: Option<PathBuf>,
+    data: Option<&Path>,
+) -> PathBuf {
     variable
         .or_else(|| built.map(|root| root.join(".local").join("games.json")))
+        .or(named)
         .or_else(|| data.map(|folder| folder.join("games.json")))
         .unwrap_or_else(|| crate::repository_root().join(".local").join("games.json"))
 }

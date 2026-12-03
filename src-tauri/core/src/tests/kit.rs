@@ -214,3 +214,30 @@ fn only_a_report_that_reads_is_run_by_the_program_itself() {
     assert!(reads_only(&manifest, "zeroed", "nothing").is_err());
     assert!(reads_online(&manifest, "feeds", "read").is_ok());
 }
+
+#[test]
+fn a_tool_that_stopped_always_has_a_reason() {
+    #[cfg(windows)]
+    let status = std::os::windows::process::ExitStatusExt::from_raw(2);
+    #[cfg(unix)]
+    let status = std::os::unix::process::ExitStatusExt::from_raw(2 << 8);
+    assert_eq!(
+        why_stopped(
+            "programs",
+            "Traceback: no disk
+",
+            status,
+            b"half an answer"
+        ),
+        "Traceback: no disk
+"
+    );
+    let silent = why_stopped(
+        "programs", " 
+", status, b"",
+    );
+    assert!(silent.contains("programs") && silent.contains('2') && silent.contains("printed nothing"), "{silent}");
+    let usage = why_stopped("programs", "", status, format!("usage: {}", "x".repeat(9000)).as_bytes());
+    assert!(usage.contains("usage: xxx") && usage.len() < 600, "{usage}");
+    assert!(!Outcome::required(&serde_json::json!({"data": {"ok": false}})).unwrap_err().detail.is_empty());
+}

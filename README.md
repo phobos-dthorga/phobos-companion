@@ -20,8 +20,8 @@ answers in numbered steps. **The Guide is the manual**; this page covers only wh
   installed. Run beside the repository it was built from, it uses that repository's kit and the Python on the PATH instead;
   `PHOBOS_COMPANION_KIT` and `PHOBOS_COMPANION_PYTHON` name others, and `PHOBOS_COMPANION_BUNDLED=1` tries what another PC's
   install does.
-- **It reads a list of your games**: `.local/games.json` beside the repository it was built from, or `games.json` in its own data
-  folder once installed elsewhere. **First steps makes it for you** (below), and **Add a game from Steam** adds to it; to write one
+- **It reads a list of your games**: `.local/games.json` beside the repository it was built from; else the list named in
+  Settings (**Your games list**), or `games.json` in its own data folder. **First steps makes it for you** (below), and **Add a game from Steam** adds to it; to write one
   by hand, `config/games.example.json` shows how. Each game names its repositories, and may name its folders (`places`: `data`,
   `saves`, `screenshots`) and its Steam app ID (`steam_app_id`).
   - **A game's `id` must match the tools' name for it** (`rimworld`) for its reports to appear.

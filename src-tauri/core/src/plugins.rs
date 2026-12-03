@@ -179,11 +179,15 @@ fn is_set(setting: &SettingSign, data: &Path) -> bool {
     if env::var_os(&setting.variable).is_some_and(|value| !value.is_empty()) {
         return true;
     }
+    central_value(&setting.key, data).is_some()
+}
+
+/// What the kit's central settings file says for a setting (phobos-modkit `paths.py`): the file its variable names, else
+/// `settings.json` in this person's folder. None when it says nothing, or can't be read.
+pub fn central_value(key: &str, data: &Path) -> Option<String> {
     let central = env::var_os(CENTRAL_VARIABLE).map_or_else(|| data.join(CENTRAL_FILE), PathBuf::from);
-    prefs::read_json(&central)
-        .ok()
-        .flatten()
-        .is_some_and(|value| value[&setting.key].as_str().is_some_and(|text| !text.is_empty()))
+    let value = prefs::read_json(&central).ok().flatten()?;
+    value[key].as_str().filter(|text| !text.is_empty()).map(str::to_owned)
 }
 
 /// The choices kept in the program's folder; none when none are kept, or the file can't be read (said nowhere: each plugin's own

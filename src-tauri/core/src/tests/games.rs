@@ -173,14 +173,39 @@ fn only_unlisted_git_folders_are_offered() {
 fn the_list_is_where_the_program_runs() {
     let data = Path::new("/home/someone/AppData/Local/companion");
     let named = PathBuf::from("/elsewhere/games.json");
-    assert_eq!(list_path_from(Some(named.clone()), Some(PathBuf::from("/repo")), Some(data)), named);
+    let chosen = PathBuf::from("/chosen/games.json");
+    let built = || Some(PathBuf::from("/repo"));
+    assert_eq!(list_path_from(Some(named.clone()), built(), Some(chosen.clone()), Some(data)), named);
     // Beside the repository it was built from (the owner's PC): as it always was.
     assert_eq!(
-        list_path_from(None, Some(PathBuf::from("/repo")), Some(data)),
+        list_path_from(None, built(), Some(chosen.clone()), Some(data)),
         Path::new("/repo").join(".local").join("games.json")
     );
+    // A version built on GitHub, on a PC whose settings name a list: that one, before the folder's own.
+    assert_eq!(list_path_from(None, None, Some(chosen.clone()), Some(data)), chosen);
     // A stranger's PC: in their own data folder.
-    assert_eq!(list_path_from(None, None, Some(data)), data.join("games.json"));
+    assert_eq!(list_path_from(None, None, None, Some(data)), data.join("games.json"));
+}
+
+#[test]
+fn the_list_the_settings_name_is_used_only_while_it_is_there() {
+    let folder = std::env::temp_dir().join(format!("companion-named-list-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&folder);
+    fs::create_dir_all(&folder).unwrap();
+    assert_eq!(named_in_settings(&folder), None);
+    let list = folder.join("my own games.json");
+    let says = |path: &str| {
+        fs::write(folder.join("settings.json"), serde_json::json!({ "companionGamesPath": path }).to_string()).unwrap();
+    };
+    says(&list.to_string_lossy());
+    assert_eq!(named_in_settings(&folder), None, "the file has gone, or is not made yet");
+    fs::write(&list, "{}").unwrap();
+    assert_eq!(named_in_settings(&folder), Some(list));
+    says("");
+    assert_eq!(named_in_settings(&folder), None);
+    says("my own games.json");
+    assert_eq!(named_in_settings(&folder), None, "a path that is not whole depends on where the program was started");
+    fs::remove_dir_all(&folder).unwrap();
 }
 
 #[test]

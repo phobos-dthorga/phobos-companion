@@ -344,7 +344,7 @@ fn follow(
     let bytes =
         answer.map_err(|_| failed("its answer could not be read".into()))?.map_err(|p| failed(p.to_string()))?;
     match kit::parse_envelope(&bytes, name) {
-        Err(_) if !status.success() => Err(failed(said)),
+        Err(_) if !status.success() => Err(failed(kit::why_stopped(name, &said, status, &bytes))),
         answer => answer,
     }
 }

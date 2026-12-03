@@ -72,7 +72,12 @@ pub const BUNDLED_VARIABLE: &str = "PHOBOS_COMPANION_BUNDLED";
 /// Whether the program runs beside the repository it was built from, with its tool kit there (a developer's PC, the owner's):
 /// then it reads the kit and the games list from that repository, as it always has.
 pub fn from_build_folder() -> bool {
-    std::env::var(BUNDLED_VARIABLE).map_or(true, |value| value != "1") && kit_in(&repository_root())
+    !as_a_stranger() && kit_in(&repository_root())
+}
+
+/// Whether this run tries what a stranger's PC would do (`PHOBOS_COMPANION_BUNDLED=1`).
+pub fn as_a_stranger() -> bool {
+    std::env::var(BUNDLED_VARIABLE).is_ok_and(|value| value == "1")
 }
 
 /// Whether a repository holds the tool kit where this program's build looks for it.

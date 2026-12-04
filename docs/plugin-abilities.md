@@ -341,5 +341,5 @@ flowchart TD
 ## Next: the owner's own art and sound plugin
 
 **The owner's answer (4 Dec 2026)** to "Which plugin of your own should be the first one installed from a file?": **Your art and sound tools**.
-The options put were **Something small: one report of your own** (the lean), that one, and **Something for your radio side**. Its design
-comes first.
+The options put were **Something small: one report of your own** (the lean), that one, and **Something for your radio side**. **Its design is
+[D'thorga Art and Sound](art-and-sound.md)**, which waits for the owner's go.

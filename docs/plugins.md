@@ -415,10 +415,13 @@ in `config/plugins.json`. A test fails until it has one.
 
 ## Where the owner's own plugin lives
 
+**The first one lives in the open, for any game** (the owner's answer by card, 4 Dec 2026: [art-and-sound.md](art-and-sound.md)). What follows is for
+one that should stay private.
+
 **Agent's proposal: a private repository beside the others**, built into a signed `.dthorgaplugin` the owner installs like anyone
 else. The public repository then never needs to know it exists. Agents cannot make repositories here, so the owner would make it.
 
 ## Open questions
 
 None. Which plugin of the owner's own should prove the format was answered on 4 Dec 2026: their art and sound tools
-([plugin-abilities.md](plugin-abilities.md#next-the-owners-own-art-and-sound-plugin)).
+([art-and-sound.md](art-and-sound.md)).

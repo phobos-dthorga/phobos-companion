@@ -26,6 +26,58 @@
       "why": "It keeps every press out of the repositories' files, as picks and answers already are, and the question still reaches the session that can act on it.",
       "from": "docs/design-record.md",
       "asked": "2026-12-01"
+    },
+    {
+      "id": "art-openai-model",
+      "question": "Which OpenAI model should draw your paid pictures from now on?",
+      "context": "GPT Image 2, which drew most of RimWorld's paid pictures, ends on 10 February 2027. OpenAI has two newer ones. The Companion can ask all three.",
+      "options": [
+        {
+          "id": "compare-by-eye",
+          "label": "Draw one request with all three, and pick by eye",
+          "detail": "One small paid job, with the most it can cost shown before your yes. The three pictures come to Picks side by side, cut out as they would be in the game. Your pick becomes the styles' maker."
+        },
+        {
+          "id": "keep-until-the-end",
+          "label": "Keep GPT Image 2 until it ends",
+          "detail": "Nothing changes now, and the look stays the one you know. The comparison then has to be done before 10 February 2027."
+        },
+        {
+          "id": "nano-banana",
+          "label": "Use fal's Nano Banana Pro for all of them",
+          "detail": "You have used it for 53 requests already, and it has no end date that was found. Its look is not the same as OpenAI's."
+        }
+      ],
+      "lean": "compare-by-eye",
+      "why": "The look has to be judged by your eye, and it is better done once, early, while the old one can still be drawn beside the new ones.",
+      "from": "docs/art-and-sound.md",
+      "asked": "2026-12-04"
+    },
+    {
+      "id": "art-sounds-maker",
+      "question": "Who should make the sounds for the art and sound plugin?",
+      "context": "You chose paid first, with your own card next. ElevenLabs' terms, read since then, don't allow its sounds to be offered as separate sound files, and a public repository does that. Your sounds so far were made on your own card, where that limit isn't there.",
+      "options": [
+        {
+          "id": "own-card",
+          "label": "Your own card, and no paid sounds",
+          "detail": "Runs on your graphics card come before sounds. They cost nothing, wait while you play, and their stop time is yours. ElevenLabs stays possible for other plugins."
+        },
+        {
+          "id": "elevenlabs",
+          "label": "ElevenLabs, with the sounds kept out of public repositories",
+          "detail": "Works while you play, for a paid plan. Each such sound and its original must then be kept in a private place and added when the mod is built, which is new work for every mod that has one."
+        },
+        {
+          "id": "both",
+          "label": "Both, chosen for each sound",
+          "detail": "The most freedom and the most to build, and each ElevenLabs sound must still be kept out of the public repository."
+        }
+      ],
+      "lean": "own-card",
+      "why": "It is free, already works well, and has no trouble with the terms.",
+      "from": "docs/art-and-sound.md",
+      "asked": "2026-12-04"
     }
   ]
 }

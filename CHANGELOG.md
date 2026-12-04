@@ -4,6 +4,25 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.146.1] - 2026-12-05
+
+**What a mod needs is listed on Steam from its first upload** (you, 5 Dec 2026, after your first nine uploads: "Are we able to create a fix for
+the dependencies too?"). **Not tested on screen, and nothing was sent to Steam in making it.**
+
+### Fixed
+
+- **Upload no longer leaves a mod out of Required items because it had only just gone up itself.** If a mod was prepared before one it needs had
+  its Steam number, the upload now asks you to **Prepare** again.
+- **Your own mods a mod needs are read from the mod's own file** as well as the Workshop catalogue, so one can't be forgotten. RimWorld's are read
+  today; another game's file needs one line.
+- **Update all waiting writes each mod's release notes itself.** It stopped at the first mod with a new version unless you had pressed Prepare
+  on it.
+- **If Steam turns a Required item down, Publish says which**, and how to add it by hand.
+
+### Changed
+
+- **Update all waiting builds once**, where one build makes every mod, so it is several minutes shorter for RimWorld.
+
 ## [0.146.0] - 2026-12-05
 
 **A page that checks what your players read** (you, 5 Dec 2026: "translatable strings are verified for their accuracy, notability, etc.",

@@ -17,4 +17,6 @@ see: page-publish, task-going-online
 8. When it works, press **Make public** (**Shift + M**), then **Go on**, then **Make it public for everyone**.
 9. Press **Read Steam back** (**B**) to mark the version **Released** in the changelog. Commit the catalogue, the changelog and any ID file the tools wrote.
 
+**If a mod needs another of yours, put that one up first.** Steam lists what a mod needs under **Required items**, and a mod that isn't on Steam yet can't be listed. If you did it the other way round, the missing one is added with the mod's next update.
+
 **To update an item later:** raise the mod's version and write its changelog entry, then **Prepare** and **Send the update**. The change note covers every version since the last one sent.

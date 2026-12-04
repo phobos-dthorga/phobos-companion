@@ -57,6 +57,9 @@ async function measure() {
   by("measure").disabled = false;
 }
 
+/** The repository looked into, which is the one written about. */
+let shown = null;
+
 async function lookInside({ name }) {
   by("said").textContent = `Looking inside ${name}…`;
   try {
@@ -66,6 +69,7 @@ async function lookInside({ name }) {
     });
     by("inside-title").textContent = `Inside ${data.name}`;
     draw("parts", data.parts);
+    shown = data.name;
     by("inside").hidden = false;
     by("inside-title").focus();
     by("said").textContent = "Largest first.";
@@ -74,4 +78,22 @@ async function lookInside({ name }) {
   }
 }
 
+/** Asks for the job's plan. The Companion shows it, and the answer is given there: this page only hears what it was. */
+async function writeDown() {
+  by("write").disabled = true;
+  by("said").textContent = "Planning…";
+  try {
+    const began = await companion.plan("sizes", "write", {
+      input: { repository: shown },
+    });
+    by("said").textContent = began
+      ? "It is being written. The Companion shows how far it is."
+      : "You said no, so nothing was written.";
+  } catch (problem) {
+    by("said").textContent = `That did not work: ${problem.message}`;
+  }
+  by("write").disabled = false;
+}
+
 by("measure").addEventListener("click", measure);
+by("write").addEventListener("click", writeDown);

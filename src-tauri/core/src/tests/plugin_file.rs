@@ -192,10 +192,18 @@ fn an_author_counts_only_when_a_trusted_key_vouches_for_them_and_only_for_their_
 fn the_tool_kit_and_the_companion_agree_on_what_a_plugin_may_say() {
     let shared = include_str!("../../../../external/phobos-modkit/fixtures/plugins/manifests.json");
     let shared: Value = serde_json::from_str(shared).unwrap();
-    let cases = shared["cases"].as_array().unwrap();
-    assert!(cases.len() > 80);
-    for case in cases {
-        let mut list = shared["base"].clone();
+    let cases = shared_cases(&shared["base"], &shared["cases"]);
+    assert!(cases.len() > 100);
+    for (name, list, may) in cases {
+        let answer = parse(&serde_json::to_vec(&list).unwrap());
+        assert_eq!(answer.is_ok(), may, "{name}: {:?}", answer.err());
+    }
+}
+
+/// Each shared case: its name, what it is once changed, and whether it may be used.
+pub(crate) fn shared_cases(base: &Value, cases: &Value) -> Vec<(String, Value, bool)> {
+    let changed = |case: &Value| {
+        let mut list = base.clone();
         for path in case["remove"].as_array().into_iter().flatten() {
             let (parent, name) = path.as_str().unwrap().rsplit_once('/').unwrap();
             match list.pointer_mut(parent).unwrap() {
@@ -213,9 +221,9 @@ fn the_tool_kit_and_the_companion_agree_on_what_a_plugin_may_say() {
                 other => panic!("{path} is inside {other}"),
             }
         }
-        let answer = parse(&serde_json::to_vec(&list).unwrap());
-        assert_eq!(answer.is_ok(), case["ok"].as_bool().unwrap(), "{}: {:?}", case["name"], answer.err());
-    }
+        (case["name"].as_str().unwrap().to_owned(), list, case["ok"].as_bool().unwrap())
+    };
+    cases.as_array().unwrap().iter().map(changed).collect()
 }
 
 #[test]

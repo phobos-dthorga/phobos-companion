@@ -13,6 +13,9 @@ export const ASK_WORDS: Record<PluginAsk["kind"], string> = {
   games: "added-ask-games",
   repositories: "added-ask-repositories",
   folder: "added-ask-folder",
+  jobs: "added-ask-jobs",
+  changes: "added-ask-changes",
+  money: "added-ask-money",
   online: "added-ask-online",
   program: "added-ask-program",
 };

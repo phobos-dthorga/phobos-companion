@@ -3,6 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { healthyKit, mockHost, sampleHome, useInstalledPolicy } from "./host";
+import { sampleJob, samplePlan } from "./pluginJobs";
 
 /**
  * A plugin's own page in the window (0.135.0): the example plugin's real page, behind the Companion's real door, under the installed
@@ -39,6 +40,7 @@ const installed = (game: string | null = null) => ({
           themes: [],
           guide: 0,
           pages: ["Room used"],
+          jobs: ["Write down what takes the room"],
           questions: [],
           asks: [
             { kind: "tools", name: null, why: null, allowed: true },
@@ -53,6 +55,13 @@ const installed = (game: string | null = null) => ({
         kept: 0,
         guide: [],
         pages: [{ name: "overview", title: "Room used", game }],
+        jobs: [
+          {
+            command: "sizes",
+            name: "write",
+            title: "Write down what takes the room",
+          },
+        ],
         withdrawn: false,
         newer: null,
         updated: null,
@@ -170,6 +179,49 @@ test.describe("A plugin's own page", () => {
     // Escape gives the keyboard back to the Companion.
     await page.keyboard.press("Escape");
     await expect(heading).toBeFocused();
+  });
+
+  test("has a job planned, and only hears what the person said in the Companion's own window", async ({
+    page,
+  }) => {
+    const job = sampleJob({
+      plugin: ID,
+      title: "Write down what takes the room",
+    });
+    const working = { ...job, how: "running", ended: null, undo: false };
+    await open(page, {
+      plan_for_plugin_page: { result: samplePlan({ plugin: ID }) },
+      answer_plugin_plan: { result: [working] },
+      follow_plugin_job: {
+        progress: [{ label: "Measuring first-mods", step: 1, of: 2 }],
+        pauseMs: 2500,
+        result: [job],
+      },
+    });
+    await listed(page).click();
+    const frame = page.frameLocator("iframe");
+    await frame
+      .getByRole("button", { name: "Measure my repositories" })
+      .click();
+    await frame.getByRole("button", { name: "first-mods" }).click();
+    const write = frame.getByRole("button", { name: /Write this down/ });
+    const said = frame.getByRole("status");
+    const dialog = page.getByRole("dialog", { name: job.title });
+
+    await write.click();
+    await dialog.getByRole("button", { name: "No, do nothing" }).click();
+    await expect(said).toContainText("You said no");
+
+    await write.click();
+    await dialog.getByRole("button", { name: "Yes, do this once" }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(said).toContainText("It is being written");
+    const work = page.getByRole("region", {
+      name: "This plugin's job at work",
+    });
+    await expect(work).toContainText("Measuring first-mods");
+    await audit(page);
+    await expect(work).toHaveCount(0);
   });
 
   test("is told when its report did not work", async ({ page }) => {

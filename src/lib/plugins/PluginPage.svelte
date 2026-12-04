@@ -6,6 +6,8 @@
   import { added } from "./added.svelte";
   import { askForPage, closePage, openPage } from "./desktopClient";
   import { looks, openDoor, type Door } from "./door";
+  import JobAtWork from "./JobAtWork.svelte";
+  import { jobs, planFromPage } from "./jobs.svelte";
   import type { OpenedPage } from "./types";
 
   /**
@@ -54,6 +56,13 @@
     if (page && !elsewhere && !opened && failed === null) void open();
   });
 
+  /** Its plugin's jobs, as the page is told of them, and the one at work, which is shown over the page (0.139.0). */
+  const own = $derived(jobs.list.filter((job) => job.plugin === id));
+  const atWork = $derived(own.find((job) => job.how === "running") ?? null);
+  const told = $derived(
+    own.slice(0, 20).map(({ id, title, how }) => ({ id, title, how })),
+  );
+
   const shownGame = () => (game ? { id: game.id, name: game.name } : null);
   let door: Door | null = null;
   $effect(() => {
@@ -66,8 +75,10 @@
         ...looks(),
         game: shownGame(),
         page: show,
+        jobs: $state.snapshot(told),
       }),
       ask: (asked, onProgress) => askForPage(name, asked, onProgress),
+      plan: (asked, onProgress) => planFromPage(name, asked, onProgress),
       leave: () => {
         if (document.activeElement === held) heading?.focus();
       },
@@ -79,6 +90,7 @@
   });
   $effect(() => {
     void shownGame();
+    void told;
     door?.tell();
   });
 
@@ -123,6 +135,11 @@
     >{t("plugin-page-settings")}</button
   >
 </div>
+{#if atWork}
+  <section class="at-work" aria-label={t("jobs-of-this-page")}>
+    <JobAtWork job={atWork} />
+  </section>
+{/if}
 {#if opened && page && !elsewhere}
   {#key opened.name}
     <iframe
@@ -145,6 +162,13 @@
     flex-wrap: wrap;
     gap: 8px;
     margin: 12px 0;
+  }
+
+  .at-work {
+    margin: 0 0 12px;
+    padding: 4px 16px 12px;
+    border: 1px solid var(--page-hue);
+    border-radius: 4px;
   }
 
   /* As tall as the window leaves it, with its own scrolling: a page never sets the window's size. */

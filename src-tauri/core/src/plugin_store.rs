@@ -105,6 +105,8 @@ pub struct Card {
     pub guide: usize,
     /// Its own pages, by what the page list calls each.
     pub pages: Vec<String>,
+    /// Its jobs (0.139.0), by what each one's button says.
+    pub jobs: Vec<String>,
     pub questions: Vec<Question>,
     pub asks: Vec<Ask>,
 }
@@ -116,7 +118,8 @@ pub struct Question {
     pub online: bool,
 }
 
-/// One thing it needs allowed. `kind` is tools, pages, games, repositories, folder, online or program; the last two name which, and why.
+/// One thing it needs allowed. `kind` is tools, pages, games, repositories, folder, jobs, changes, money, online or program. The last
+/// two name which, and from changes on it says why.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Ask {
     pub kind: String,
@@ -171,6 +174,8 @@ pub struct Installed {
     pub guide: Vec<GuideFile>,
     /// Its own pages, while it is on.
     pub pages: Vec<OwnPage>,
+    /// Its jobs, while it is on (0.139.0).
+    pub jobs: Vec<OwnJob>,
     /// It was withdrawn on the public list; `problem` says why.
     pub withdrawn: bool,
     /// A newer version on the public list that did not put itself in, and why not.
@@ -223,6 +228,14 @@ pub struct OwnPage {
     pub name: String,
     pub title: String,
     pub game: Option<String>,
+}
+
+/// One job of a plugin's own, as it is planned: by its command and its name.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct OwnJob {
+    pub command: String,
+    pub name: String,
+    pub title: String,
 }
 
 /// A page about to be opened: what its frame may load, every file as the signed list says it is.
@@ -283,12 +296,12 @@ fn clear(folder: &Path) -> Result<(), Failure> {
 }
 
 fn card(manifest: &Manifest, signer: Option<&Signer>, themes: Vec<String>, allowed: &BTreeSet<String>) -> Card {
-    let ask = |kind: &str, name: Option<&plugin_file::Named>| {
-        let key = name.map_or_else(|| kind.to_owned(), |named| format!("{kind}:{}", named.name));
+    let ask = |kind: &str, name: Option<&str>, why: Option<&str>| {
+        let key = name.map_or_else(|| kind.to_owned(), |name| format!("{kind}:{name}"));
         Ask {
             kind: kind.to_owned(),
-            name: name.map(|named| named.name.clone()),
-            why: name.map(|named| named.why.clone()),
+            name: name.map(str::to_owned),
+            why: why.map(str::to_owned),
             allowed: allowed.contains(&key),
         }
     };
@@ -299,13 +312,18 @@ fn card(manifest: &Manifest, signer: Option<&Signer>, themes: Vec<String>, allow
         (manifest.asks.games, "games"),
         (manifest.asks.repositories, "repositories"),
         (manifest.asks.folder, "folder"),
+        (manifest.jobs().next().is_some(), "jobs"),
     ] {
         if asked {
-            asks.push(ask(kind, None));
+            asks.push(ask(kind, None, None));
         }
     }
-    asks.extend(manifest.asks.online.iter().map(|named| ask("online", Some(named))));
-    asks.extend(manifest.asks.programs.iter().map(|named| ask("program", Some(named))));
+    for (why, kind) in [(&manifest.asks.changes, "changes"), (&manifest.asks.money, "money")] {
+        asks.extend(why.iter().map(|why| ask(kind, None, Some(why))));
+    }
+    for (named, kind) in [(&manifest.asks.online, "online"), (&manifest.asks.programs, "program")] {
+        asks.extend(named.iter().map(|named| ask(kind, Some(&named.name), Some(&named.why))));
+    }
     let questions = manifest
         .commands
         .iter()
@@ -328,6 +346,7 @@ fn card(manifest: &Manifest, signer: Option<&Signer>, themes: Vec<String>, allow
         themes,
         guide: manifest.files_in(plugin_file::GUIDE).len(),
         pages: manifest.pages.iter().map(|page| page.title.clone()).collect(),
+        jobs: manifest.jobs().map(|(_, job)| job.title.clone()).collect(),
         questions,
         asks,
     }
@@ -344,8 +363,8 @@ pub struct Held {
     pub manifest: Manifest,
     /// None for one nobody the program trusts signed.
     pub signer: Option<Signer>,
-    /// Its list's hash.
-    digest: String,
+    /// Its list's hash, which says exactly which file it is.
+    pub(crate) digest: String,
 }
 
 impl Held {
@@ -411,6 +430,11 @@ impl Store {
     /// A plugin's own folder, for what it keeps.
     pub fn own_folder(&self, id: &str) -> PathBuf {
         self.root.join("kept").join(id)
+    }
+
+    /// What jobs do and did (`plugin_jobs`).
+    pub(crate) fn jobs_folder(&self) -> PathBuf {
+        self.root.join("jobs")
     }
 
     fn looked(&self) -> PathBuf {
@@ -569,6 +593,7 @@ impl Store {
             kept: count_files(&self.own_folder(id)),
             guide: Vec::new(),
             pages: Vec::new(),
+            jobs: Vec::new(),
             withdrawn: false,
             newer: self.newer(id, record),
             updated: record.updated.clone(),
@@ -605,6 +630,15 @@ impl Store {
                 .pages
                 .iter()
                 .map(|page| OwnPage { name: page.name.clone(), title: page.title.clone(), game: page.game.clone() })
+                .collect();
+            standing.jobs = held
+                .manifest
+                .jobs()
+                .map(|(command, job)| OwnJob {
+                    command: command.name.clone(),
+                    name: job.name.clone(),
+                    title: job.title.clone(),
+                })
                 .collect();
         }
         standing.card = Some(card(&held.manifest, held.signer.as_ref(), themes, &record.allowed));
@@ -926,7 +960,9 @@ impl Store {
     pub fn joined(&self, mut manifest: Value) -> Value {
         if let Some(commands) = manifest["data"]["commands"].as_array_mut() {
             for (_, held) in self.working() {
-                commands.extend(held.manifest.commands.iter().map(|command| described(&held.manifest, command)));
+                // One with jobs alone answers no question, so there is nothing of it to run from here.
+                let answering = held.manifest.commands.iter().filter(|command| !command.reports.is_empty());
+                commands.extend(answering.map(|command| described(&held.manifest, command)));
             }
         }
         manifest

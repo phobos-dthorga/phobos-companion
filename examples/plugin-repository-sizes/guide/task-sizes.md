@@ -14,6 +14,9 @@ Or open the plugin's own page, **Repository sizes**, under **Plugins** in the pa
 
 Large repositories take a while. It says which one it is measuring. **Stop** on Reports ends it; leaving the plugin's page does too.
 
+**To keep it in the repository**: press one on the plugin's page, then **Write this down in the repository…**. You see the plan first, and nothing is written until you press **Yes, do this once**.
+
 **Good to know**
-- It only reads. Nothing is moved or deleted.
+- Measuring only reads. Nothing is moved or deleted.
+- What it writes is one file, `docs/repository-size.md`. To undo it, open **Settings**, **Plugins**, and find it under **What plugins did**.
 - A repository's `.git` folder holds its whole history, so it is often the largest part.

@@ -16,6 +16,7 @@ function plugin(guide: { name: string; text: string }[]): InstalledPlugin {
     kept: 0,
     guide,
     pages: [],
+    jobs: [],
     withdrawn: false,
     newer: null,
     updated: null,

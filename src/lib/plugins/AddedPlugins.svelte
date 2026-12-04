@@ -14,10 +14,17 @@
     type InstalledRead,
   } from "./desktopClient";
   import { formatUnixWhen } from "../shell/dates";
+  import JobsPanel from "./JobsPanel.svelte";
+  import { jobs, planFromButton } from "./jobs.svelte";
   import OwnRiskDialog from "./OwnRiskDialog.svelte";
   import PluginCard from "./PluginCard.svelte";
   import PublicList from "./PublicList.svelte";
-  import type { InstalledPlugin, LookedPlugin, Standing } from "./types";
+  import type {
+    InstalledPlugin,
+    LookedPlugin,
+    OwnJob,
+    Standing,
+  } from "./types";
 
   /**
    * Plugins a person adds (0.134.0, `docs/plugins.md`, slice 2), from a file or the public list (0.136.0), under the ones that come
@@ -121,6 +128,40 @@
       t("plugins-kept-on", { plugin: plugin.name }),
       plugin.id,
     );
+  }
+
+  /** The job being planned, before its plan is shown (0.139.0). */
+  let planning = $state<OwnJob | null>(null);
+
+  async function plan(
+    plugin: InstalledPlugin,
+    job: OwnJob,
+    button: HTMLButtonElement,
+  ) {
+    planning = job;
+    said = null;
+    const answer = await planFromButton(
+      plugin.id,
+      { command: job.command, job: job.name, input: null },
+      () => {},
+    );
+    planning = null;
+    if (answer.state !== "ready")
+      said = {
+        plugin: plugin.id,
+        ok: false,
+        words: t("jobs-not-planned", { reason: answer.why }),
+      };
+    else
+      said = {
+        plugin: plugin.id,
+        ok: true,
+        words: t(answer.began ? "jobs-began" : "jobs-refused"),
+      };
+    // A button off while it worked loses the keyboard's place: back to it, or to its heading while its job is at work.
+    await tick();
+    const heading = button.closest("section")?.querySelector("h4.its-jobs");
+    (button.disabled ? (heading as HTMLElement | null) : button)?.focus();
   }
 
   onMount(loadInstalled);
@@ -230,6 +271,26 @@
       <p class="small">
         {t(NEWER_WORDS[plugin.newer.why], { version: plugin.newer.version })}
       </p>
+    {/if}
+    {#if plugin.jobs.length > 0}
+      {@const working = jobs.list.some(
+        (job) => job.plugin === plugin.id && job.how === "running",
+      )}
+      <h4 class="its-jobs" tabindex="-1">{t("jobs-its")}</h4>
+      <p class="small">{t("jobs-its-body")}</p>
+      <div class="buttons">
+        {#each plugin.jobs as job (`${job.command} ${job.name}`)}
+          <button
+            type="button"
+            class="action"
+            disabled={busy || planning !== null || working}
+            onclick={(event) => void plan(plugin, job, event.currentTarget)}
+            >{planning === job
+              ? t("jobs-planning")
+              : t("jobs-plan", { title: job.title })}</button
+          >
+        {/each}
+      </div>
     {/if}
     {#each broken as file (file.name)}
       <p class="muted small">
@@ -341,6 +402,10 @@
   </section>
 {/each}
 
+{#if added.status && (added.status.plugins.some((plugin) => plugin.card?.jobs.length) || jobs.list.length > 0)}
+  <JobsPanel />
+{/if}
+
 {#if warning?.card}
   {@const asked = warning}
   <OwnRiskDialog
@@ -381,6 +446,10 @@
     margin: 0 0 4px;
     font-size: 1rem;
     font-weight: 600;
+  }
+
+  .its-jobs {
+    margin-top: 12px;
   }
 
   h4:focus {

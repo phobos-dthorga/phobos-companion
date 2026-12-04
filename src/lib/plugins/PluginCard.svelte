@@ -38,6 +38,9 @@
   {#each card.pages as page, index (index)}
     <li>{t("added-adds-page", { page })}</li>
   {/each}
+  {#each card.jobs as job, index (index)}
+    <li>{t("added-adds-job", { job })}</li>
+  {/each}
   {#each card.themes as theme, index (index)}
     <li>{t("added-adds-theme", { theme })}</li>
   {/each}
@@ -65,6 +68,9 @@
   </ul>
   {#if card.asks.some((asked) => asked.kind === "tools")}
     <p class="small muted">{t("added-not-locked-in")}</p>
+  {/if}
+  {#if card.jobs.length > 0}
+    <p class="small muted">{t("added-jobs-wait")}</p>
   {/if}
   {#if card.pages.length > 0}
     <p class="small muted">{t("added-pages-held")}</p>

@@ -1,0 +1,828 @@
+//! A plugin's jobs (0.139.0, `docs/plugin-abilities.md`, slice 6; the owner's cards of 4 Dec 2026): what a plugin does that changes
+//! something, takes long or costs money. **Each is planned first, shown whole, and done once, on the person's yes to that very plan.**
+//!
+//! 1. `plan` runs the job's program to plan it: it only reads, and answers with its plan (`plugin_plan`).
+//! 2. The person says yes or no, in the Companion's own words and buttons. One plan waits at a time, and runs out after `WAITS`.
+//! 3. `approve` takes the yes: the plugin must still be the very file that planned it, and each file it would replace unchanged.
+//! 4. `Approved::work` runs the program again to do it. **It never puts anything in a repository itself**: it leaves what it made in a
+//!    folder of its own, and the Companion puts in place the files the plan named, and no other, only once the whole job ended well.
+//!
+//! What was done is kept in `plugins/jobs/jobs.json`, with a copy of each file that was replaced, so it can be put back. **This is no more
+//! a sandbox than any other run of a plugin's** (`plugin_tools`): the plan holds what the Companion does for it, not what a bad program
+//! could do by itself.
+
+use crate::args::Args;
+use crate::failure::Failure;
+use crate::kit::{self, Outcome, Progress};
+use crate::plugin_file::{MAX_LINE, line, plain_path};
+use crate::plugin_plan::{self, Cost, Plan};
+use crate::plugin_store::{Held, Store};
+use crate::plugin_tools::{self, Going, Run};
+use crate::{checks, games, online, prefs};
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
+use std::collections::{BTreeSet, HashMap};
+use std::fmt::Write as _;
+use std::fs;
+use std::io::{ErrorKind, Read};
+use std::path::{Path, PathBuf};
+use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
+use std::thread;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+const STATE: &str = "jobs.json";
+const VERSION: u64 = 1;
+/// How long a plan waits for its yes, in seconds.
+pub const WAITS: u64 = 30 * 60;
+/// How many jobs are remembered, and for how many of the newest the files they replaced are kept.
+const REMEMBERED: usize = 200;
+const PUT_BACK: usize = 20;
+/// The most one file a job makes may hold.
+const MAX_MADE: u64 = 256 * 1024 * 1024;
+const MAX_SAID: usize = 20;
+
+// ---------------------------------------------------------------- what the window is told
+
+/// A plan waiting for the person's yes: all of it, in the plugin's words where they are its own.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Shown {
+    /// What names this very plan when the person answers.
+    pub token: String,
+    /// The plugin, by its id.
+    pub plugin: String,
+    pub name: String,
+    pub version: String,
+    pub title: String,
+    pub does: Vec<String>,
+    pub minutes: u64,
+    pub online: bool,
+    pub files: Vec<ShownFile>,
+    pub picks: Vec<ShownPick>,
+    pub cost: Option<Cost>,
+    /// When it runs out, in Unix seconds.
+    pub until: u64,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct ShownFile {
+    pub repository: String,
+    pub path: String,
+    /// Something is there now, and this would take its place.
+    pub replaces: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ShownPick {
+    pub repository: String,
+    pub title: String,
+}
+
+/// How a job stands.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum How {
+    Running,
+    Done,
+    Failed,
+    Stopped,
+    /// The Companion closed, or the PC went off, while it was at work.
+    CutShort,
+    PutBack,
+}
+
+/// One job the person said yes to, and what became of it.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Record {
+    pub id: String,
+    pub plugin: String,
+    pub name: String,
+    pub version: String,
+    pub title: String,
+    pub how: How,
+    /// In Unix seconds.
+    pub started: u64,
+    #[serde(default)]
+    pub ended: Option<u64>,
+    pub minutes: u64,
+    #[serde(default)]
+    pub does: Vec<String>,
+    /// Why it failed, in words.
+    #[serde(default)]
+    pub why: Option<String>,
+    /// Each file the plan named, once the job ended well.
+    #[serde(default)]
+    pub files: Vec<Placed>,
+    /// How many files it made that the plan did not name; they were left out.
+    #[serde(default)]
+    pub extra: usize,
+    #[serde(default)]
+    pub picks: Vec<ShownPick>,
+    /// Why each pick the plan named was not offered, when one was not.
+    #[serde(default)]
+    pub unpicked: Vec<String>,
+    #[serde(default)]
+    pub cost: Option<Cost>,
+    /// What it says it did cost.
+    #[serde(default)]
+    pub spent: Option<String>,
+    /// What the plugin said at the end.
+    #[serde(default)]
+    pub said: Vec<String>,
+    /// How far it is, while it is at work.
+    #[serde(default, skip_deserializing)]
+    pub progress: Option<Progress>,
+    /// Whether what it put in repositories can be put back.
+    #[serde(default, skip_deserializing)]
+    pub undo: bool,
+}
+
+/// One file of a plan, and whether it was put in place.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Placed {
+    pub repository: String,
+    pub path: String,
+    /// It took the place of another, which is kept.
+    #[serde(default)]
+    pub replaced: bool,
+    /// The hash of what was put there; none when nothing was.
+    #[serde(default)]
+    pub put: Option<String>,
+    /// Why it was not put there, or not put back.
+    #[serde(default)]
+    pub left: Option<String>,
+}
+
+// ---------------------------------------------------------------- where it works
+
+/// What a job needs of the Companion: the store, the repositories on the list, whether plugins may go online, and how a pick is offered.
+#[derive(Debug, Clone)]
+pub struct Desk {
+    pub store: Store,
+    pub online: bool,
+    pub repositories: Vec<(String, PathBuf)>,
+    /// Offers the pick in a file on the Picks page of the repository at a folder.
+    pub offer: fn(&Path, &Path) -> Result<(), String>,
+}
+
+impl Desk {
+    /// The person's own, with the program's folder.
+    pub fn new(store: Store, data: &Path) -> Result<Self, Failure> {
+        let repositories = games::every_repository()?.into_iter().map(|one| (one.name, one.path)).collect();
+        Ok(Self { store, online: online::is_on(data, plugin_tools::ONLINE), repositories, offer })
+    }
+
+    fn repository(&self, name: &str) -> Result<&Path, String> {
+        self.repositories
+            .iter()
+            .find(|(known, path)| known == name && path.is_dir())
+            .map(|(_, path)| path.as_path())
+            .ok_or_else(|| format!("there is no repository called {} on your list", checks::one_line(name)))
+    }
+
+    fn folder(&self, id: &str) -> PathBuf {
+        self.store.jobs_folder().join(id)
+    }
+}
+
+/// Offers one pick through the tool kit, as a repository's own art tools do, while the kit says that only writes.
+fn offer(root: &Path, file: &Path) -> Result<(), String> {
+    let asked = || -> Result<Value, Failure> {
+        kit::allowed_by_manifest(&kit::read_manifest()?, "picks", "offer").map_err(Failure::refused)?;
+        kit::run("picks", &Args::new("picks", "offer").root(root).path("--file", file).json())
+    };
+    let answer = asked().map_err(|failure| failure.detail)?;
+    Outcome::required(&answer).map_err(|failure| failure.detail)
+}
+
+fn now() -> u64 {
+    SystemTime::now().duration_since(UNIX_EPOCH).map(|since| since.as_secs()).unwrap_or_default()
+}
+
+// ---------------------------------------------------------------- planning one
+
+/// A plan waiting for its yes, with what it was made from.
+struct Waiting {
+    shown: Shown,
+    /// The very file of the plugin that planned it.
+    digest: String,
+    command: String,
+    job: String,
+    plan: Plan,
+    /// What each file of the plan held when it was made, by its hash; none where nothing was.
+    was: Vec<Option<String>>,
+}
+
+static WAITING: Mutex<Option<Waiting>> = Mutex::new(None);
+/// How far each job at work is.
+static NOW: LazyLock<Mutex<HashMap<String, Option<Progress>>>> = LazyLock::new(Mutex::default);
+/// One change of the record at a time.
+static KEEPING: Mutex<()> = Mutex::new(());
+
+fn lock<T>(held: &Mutex<T>) -> MutexGuard<'_, T> {
+    held.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+/// What is asked of a job, from the plugin's own page or the Companion's button.
+#[derive(Debug, Clone, Deserialize)]
+pub struct Asked {
+    pub command: String,
+    pub job: String,
+    #[serde(default)]
+    pub input: Value,
+}
+
+/// Plans a job for the plugin's own page, of its own plugin only, and only just after a press.
+pub fn plan_for_page(
+    desk: &Desk,
+    id: &str,
+    version: &str,
+    asked: &Asked,
+    pressed: bool,
+    listener: Option<kit::Listener>,
+) -> Result<Shown, Failure> {
+    plugin_tools::held_for_page(&desk.store, id, version, &asked.input)?;
+    if !pressed {
+        return Err(Failure::refused("a job is planned only just after a press"));
+    }
+    plan(desk, id, asked, listener)
+}
+
+/// Asks a plugin what one of its jobs would do, and keeps the answer until the person says yes or no. Nothing is changed.
+pub fn plan(desk: &Desk, id: &str, asked: &Asked, listener: Option<kit::Listener>) -> Result<Shown, Failure> {
+    *lock(&WAITING) = None;
+    let held = held(desk, id)?;
+    let (command, job) = held
+        .manifest
+        .jobs()
+        .find(|(command, job)| command.name == asked.command && job.name == asked.job)
+        .ok_or_else(|| Failure::refused("the plugin has no such job"))?;
+    may_start(desk, id, job.online)?;
+    let step = json!({"name": job.name, "step": "plan"});
+    let run = Run::report(id);
+    let going =
+        Going { input: Some(&asked.input), job: Some(&step), limit: plugin_tools::TIME_LIMIT, run: &run, listener };
+    let arguments = [&command.name, &job.name, "plan", "--json"].map(str::to_owned);
+    let answer = plugin_tools::run_held(&desk.store, &held, command, &arguments, &going)?;
+    Outcome::required(&answer)?;
+    let plan = plugin_plan::read(&answer["data"]["plan"], &held.manifest.asks).map_err(Failure::refused)?;
+
+    let (mut files, mut was) = (Vec::new(), Vec::new());
+    for file in &plan.files {
+        let there = desk
+            .repository(&file.repository)
+            .and_then(|root| place(root, &file.path))
+            .and_then(|target| hash_of(&target))
+            .map_err(|why| Failure::refused(format!("{}: {why}", file.path)))?;
+        files.push(ShownFile {
+            repository: file.repository.clone(),
+            path: file.path.clone(),
+            replaces: there.is_some(),
+        });
+        was.push(there);
+    }
+    for pick in &plan.picks {
+        desk.repository(&pick.repository).map_err(Failure::refused)?;
+    }
+    let until = now() + WAITS;
+    let shown = Shown {
+        token: token(id, &plan),
+        plugin: id.to_owned(),
+        name: held.manifest.name.clone(),
+        version: held.manifest.version.clone(),
+        title: job.title.clone(),
+        does: plan.does.clone(),
+        minutes: plan.minutes,
+        online: job.online,
+        files,
+        picks: plan
+            .picks
+            .iter()
+            .map(|pick| ShownPick { repository: pick.repository.clone(), title: pick.title.clone() })
+            .collect(),
+        cost: plan.cost.clone(),
+        until,
+    };
+    *lock(&WAITING) = Some(Waiting {
+        shown: shown.clone(),
+        digest: held.digest.clone(),
+        command: command.name.clone(),
+        job: job.name.clone(),
+        plan,
+        was,
+    });
+    Ok(shown)
+}
+
+fn held(desk: &Desk, id: &str) -> Result<Held, Failure> {
+    let held = desk.store.working_one(id).map_err(Failure::refused)?;
+    desk.store.held_whole(id, &held.manifest.version).map_err(Failure::refused)
+}
+
+fn may_start(desk: &Desk, id: &str, online: bool) -> Result<(), Failure> {
+    if online && !desk.online {
+        return Err(Failure::refused("the job goes online, and Plugins is off in Settings, Going online"));
+    }
+    if plugin_tools::has_job(id) {
+        return Err(Failure::refused("the plugin has a job at work already; wait for it, or stop it"));
+    }
+    Ok(())
+}
+
+/// A name for one plan, never the same for two.
+fn token(id: &str, plan: &Plan) -> String {
+    let when = SystemTime::now().duration_since(UNIX_EPOCH).map(|since| since.as_nanos()).unwrap_or_default();
+    let mut named = crate::plugin_file::sha256(format!("{id} {when} {}", json!(plan)).as_bytes());
+    named.truncate(32);
+    named
+}
+
+// ---------------------------------------------------------------- the person's answer
+
+/// The person said no: the plan is forgotten.
+pub fn refuse(token: &str) {
+    let mut waiting = lock(&WAITING);
+    if waiting.as_ref().is_some_and(|one| one.shown.token == token) {
+        *waiting = None;
+    }
+}
+
+/// A job the person said yes to, to be done once: `work` uses it up.
+pub struct Approved {
+    waiting: Waiting,
+    held: Held,
+    run: Run,
+}
+
+/// Takes the person's yes to the plan of this name. Refused when it ran out, when the plugin is another file by now, or when a file it
+/// would replace changed since: then the plan shown is no longer what would happen.
+pub fn approve(desk: &Desk, token: &str) -> Result<Approved, Failure> {
+    approve_at(desk, token, now())
+}
+
+fn approve_at(desk: &Desk, token: &str, now: u64) -> Result<Approved, Failure> {
+    let waiting = {
+        let mut held = lock(&WAITING);
+        if held.as_ref().is_none_or(|one| one.shown.token != token) {
+            return Err(Failure::refused("that plan no longer waits; ask for it again"));
+        }
+        held.take().expect("it was just looked at")
+    };
+    if now >= waiting.shown.until {
+        return Err(Failure::refused(format!("the plan ran out after {} minutes; ask for it again", WAITS / 60)));
+    }
+    let id = waiting.shown.plugin.clone();
+    let held = held(desk, &id)?;
+    if held.digest != waiting.digest {
+        return Err(Failure::refused("another version of the plugin is in use now; ask for the plan again"));
+    }
+    may_start(desk, &id, waiting.shown.online)?;
+    for (file, was) in waiting.plan.files.iter().zip(&waiting.was) {
+        let there = desk
+            .repository(&file.repository)
+            .and_then(|root| place(root, &file.path))
+            .and_then(|target| hash_of(&target))
+            .map_err(Failure::refused)?;
+        if there != *was {
+            return Err(Failure::refused(format!("{} changed since the plan was made; ask for it again", file.path)));
+        }
+    }
+    let run = Run::job(&id).ok_or_else(|| Failure::refused("the plugin has a job at work already"))?;
+    let shown = &waiting.shown;
+    let record = Record {
+        id: shown.token.clone(),
+        plugin: id,
+        name: shown.name.clone(),
+        version: shown.version.clone(),
+        title: shown.title.clone(),
+        how: How::Running,
+        started: now,
+        ended: None,
+        minutes: shown.minutes,
+        does: shown.does.clone(),
+        why: None,
+        files: Vec::new(),
+        extra: 0,
+        picks: Vec::new(),
+        unpicked: Vec::new(),
+        cost: shown.cost.clone(),
+        spent: None,
+        said: Vec::new(),
+        progress: None,
+        undo: false,
+    };
+    lock(&NOW).insert(shown.token.clone(), None);
+    let kept = keep(desk, |records| records.insert(0, record));
+    if let Err(failure) = kept {
+        // What is done is always on record, so nothing is done when that can't be written.
+        lock(&NOW).remove(&waiting.shown.token);
+        return Err(failure);
+    }
+    Ok(Approved { waiting, held, run })
+}
+
+// ---------------------------------------------------------------- doing it
+
+impl Approved {
+    /// Does the job and says on the record what became of it. It takes as long as the plan said at most, so it runs on a thread of its
+    /// own.
+    pub fn work(self, desk: &Desk) {
+        let id = self.waiting.shown.token.clone();
+        let done = self.done(desk);
+        let stopped = self.run.ended();
+        let ended = now();
+        let kept = keep(desk, |records| {
+            let Some(record) = records.iter_mut().find(|record| record.id == id) else { return };
+            record.ended = Some(ended);
+            match done {
+                Ok(done) => {
+                    record.how = How::Done;
+                    record.files = done.files;
+                    record.extra = done.extra;
+                    record.picks = done.picks;
+                    record.unpicked = done.unpicked;
+                    record.spent = done.spent;
+                    record.said = done.said;
+                }
+                Err(_) if stopped => record.how = How::Stopped,
+                Err(why) => {
+                    record.how = How::Failed;
+                    record.why = Some(why);
+                }
+            }
+        });
+        // One that can't be written stands as cut short, which is the truth of what is known of it.
+        drop(kept);
+        lock(&NOW).remove(&id);
+    }
+
+    fn done(&self, desk: &Desk) -> Result<Done, String> {
+        let Waiting { shown, plan, was, command, job, .. } = &self.waiting;
+        let folder = desk.folder(&shown.token);
+        let made = folder.join("made");
+        fs::create_dir_all(&made).map_err(|problem| format!("{}: {problem}", made.display()))?;
+        let step = json!({"name": job, "step": "do", "plan": plan, "out": made});
+        let hear = |progress: Progress| {
+            if let Some(now) = lock(&NOW).get_mut(&shown.token) {
+                *now = Some(heard(now.take(), progress));
+            }
+        };
+        let going = Going {
+            input: None,
+            job: Some(&step),
+            limit: Duration::from_secs(plan.minutes * 60),
+            run: &self.run,
+            listener: Some(&hear),
+        };
+        let arguments = [command.as_str(), job, "do", "--json"].map(str::to_owned);
+        let declared = self.held.manifest.jobs().find(|(one, two)| one.name == *command && two.name == *job);
+        let (declared, _) = declared.ok_or("the plugin has no such job")?;
+        let ended = plugin_tools::run_held(&desk.store, &self.held, declared, &arguments, &going)
+            .and_then(|answer| Outcome::required(&answer).map(|()| answer))
+            .map_err(|failure| failure.detail);
+        let answer = match ended {
+            Ok(answer) if !self.run.ended() => answer,
+            ended => {
+                // Nothing half made is put in place, or kept: a plugin keeps what is worth keeping in its own folder.
+                let _ = fs::remove_dir_all(&folder);
+                return Err(ended.err().unwrap_or_else(|| "it was stopped".to_owned()));
+            }
+        };
+        let named: BTreeSet<String> = plan.files.iter().map(|f| format!("{}/{}", f.repository, f.path)).collect();
+        let extra = made_in(&made, "").iter().filter(|path| !named.contains(*path)).count();
+        let files: Vec<Placed> = plan
+            .files
+            .iter()
+            .zip(was)
+            .map(|(file, was)| {
+                let put = put(desk, &folder, file, was.as_ref());
+                let (put, left) = match put {
+                    Ok(hash) => (Some(hash), None),
+                    Err(why) => (None, Some(why)),
+                };
+                Placed {
+                    repository: file.repository.clone(),
+                    path: file.path.clone(),
+                    replaced: was.is_some() && put.is_some(),
+                    put,
+                    left,
+                }
+            })
+            .collect();
+        let (picks, unpicked) = self.picks(desk, &folder, &answer["data"]["picks"]);
+        // What could not be put in place because the person changed it meanwhile is theirs to look at, so it stays.
+        if files.iter().all(|file| file.left.is_none() || !made.join(&file.repository).join(&file.path).exists()) {
+            let _ = fs::remove_dir_all(&made);
+        }
+        let data = &answer["data"];
+        Ok(Done {
+            files,
+            extra,
+            picks,
+            unpicked,
+            spent: data["spent"]
+                .as_str()
+                .filter(|text| plan.cost.is_some() && plugin_plan::money(text))
+                .map(str::to_owned),
+            said: data["said"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(|text| text.as_str().filter(|text| line(text, MAX_LINE)).map(str::to_owned))
+                .take(MAX_SAID)
+                .collect(),
+        })
+    }
+
+    /// Offers each pick the plan named, with the tries the job says it made: those offered, and why each other was not.
+    fn picks(&self, desk: &Desk, folder: &Path, said: &Value) -> (Vec<ShownPick>, Vec<String>) {
+        let (mut offered, mut not) = (Vec::new(), Vec::new());
+        for pick in &self.waiting.plan.picks {
+            let made = said
+                .as_array()
+                .into_iter()
+                .flatten()
+                .find(|one| one["repository"] == *pick.repository && one["id"] == *pick.id);
+            let done = made.ok_or_else(|| "the job made no tries for it".to_owned()).and_then(|made| {
+                let root = desk.repository(&pick.repository)?;
+                let offer = self.pick(desk, root, pick, made)?;
+                let file = folder.join("pick.json");
+                prefs::write_json(&file, &offer).map_err(|failure| failure.detail)?;
+                let offered = (desk.offer)(root, &file);
+                let _ = fs::remove_file(&file);
+                offered
+            });
+            match done {
+                Ok(()) => offered.push(ShownPick { repository: pick.repository.clone(), title: pick.title.clone() }),
+                Err(why) => not.push(format!("{}: {}", pick.title, checks::one_line(&why))),
+            }
+        }
+        (offered, not)
+    }
+
+    /// One pick as the tool kit takes it: its title as the person was shown it, and tries that are files of the repository or of the
+    /// plugin's own folder, and nothing elsewhere.
+    fn pick(&self, desk: &Desk, root: &Path, pick: &plugin_plan::Pick, made: &Value) -> Result<Value, String> {
+        let own = self.held.manifest.asks.folder.then(|| desk.store.own_folder(&self.waiting.shown.plugin));
+        let mut tries = Vec::new();
+        for one in made["tries"].as_array().into_iter().flatten() {
+            let path = match (one["path"].as_str(), one["own"].as_str(), &own) {
+                (Some(path), None, _) => place(root, path).map(|_| path.to_owned())?,
+                (None, Some(path), Some(own)) => place(own, path)
+                    .map(|_| path.split('/').fold(own.clone(), |place, part| place.join(part)).display().to_string())?,
+                _ => return Err("one of its tries is no file of the repository or of the plugin's own folder".into()),
+            };
+            tries.push(json!({"id": one["id"], "label": one["label"], "note": one["note"], "path": path}));
+        }
+        let inside = |key: &str| match made[key].as_str() {
+            Some(path) => place(root, path).map(|_| Value::from(path)),
+            None => Ok(Value::Null),
+        };
+        Ok(json!({
+            "id": pick.id, "title": pick.title, "kind": made["kind"], "tries": tries, "context": made["context"],
+            "inUse": inside("inUse")?, "slot": inside("slot")?,
+            "from": format!("{} {}", self.held.manifest.name, self.held.manifest.version),
+        }))
+    }
+}
+
+/// What a job that ended well left.
+struct Done {
+    files: Vec<Placed>,
+    extra: usize,
+    picks: Vec<ShownPick>,
+    unpicked: Vec<String>,
+    spent: Option<String>,
+    said: Vec<String>,
+}
+
+/// How far it is, after one more line of progress: a line with no label or count is the same stage going on.
+fn heard(before: Option<Progress>, said: Progress) -> Progress {
+    let before = before.unwrap_or_default();
+    if said.label.is_some() {
+        return said;
+    }
+    Progress {
+        label: before.label,
+        step: said.step.or(before.step),
+        of: said.of.or(before.of),
+        detail: said.detail.or(before.detail),
+    }
+}
+
+// ---------------------------------------------------------------- files, in and out
+
+/// Where a file of a repository is, when it is a plain file or nothing yet and no link on the way leads out of the repository.
+fn place(root: &Path, path: &str) -> Result<PathBuf, String> {
+    plain_path(path)?;
+    let root = root.canonicalize().map_err(|problem| format!("its folder can't be read ({problem})"))?;
+    let target = path.split('/').fold(root.clone(), |place, part| place.join(part));
+    let above = target.ancestors().skip(1).find(|folder| folder.exists()).unwrap_or(&root);
+    let inside = above.canonicalize().is_ok_and(|real| real.starts_with(&root)) && above.is_dir();
+    match fs::symlink_metadata(&target) {
+        _ if !inside => Err("a link on the way to it leads somewhere else".into()),
+        Ok(found) if !found.is_file() => Err("what is there is not a plain file".into()),
+        Err(problem) if problem.kind() != ErrorKind::NotFound => Err(problem.to_string()),
+        _ => Ok(target),
+    }
+}
+
+/// A file's hash; none when it is not there.
+fn hash_of(path: &Path) -> Result<Option<String>, String> {
+    let mut file = match fs::File::open(path) {
+        Ok(file) => file,
+        Err(problem) if problem.kind() == ErrorKind::NotFound => return Ok(None),
+        Err(problem) => return Err(problem.to_string()),
+    };
+    let (mut hasher, mut block) = (Sha256::new(), vec![0; 1 << 16]);
+    loop {
+        match file.read(&mut block) {
+            Ok(0) => break,
+            Ok(read) => hasher.update(&block[..read]),
+            Err(problem) => return Err(problem.to_string()),
+        }
+    }
+    Ok(Some(hasher.finalize().iter().fold(String::new(), |mut text, byte| {
+        let _ = write!(text, "{byte:02x}");
+        text
+    })))
+}
+
+/// Every plain file in a folder, by its path with forward slashes. Links are not followed.
+fn made_in(folder: &Path, under: &str) -> Vec<String> {
+    let mut found = Vec::new();
+    for entry in fs::read_dir(folder).into_iter().flatten().flatten() {
+        let path = format!("{under}{}", entry.file_name().to_string_lossy());
+        match entry.file_type() {
+            Ok(kind) if kind.is_dir() => found.extend(made_in(&entry.path(), &format!("{path}/"))),
+            Ok(_) => found.push(path),
+            Err(_) => {}
+        }
+    }
+    found
+}
+
+/// Puts one file the job made in its place, whole, and keeps the one it replaces; the hash of what is there now.
+fn put(desk: &Desk, folder: &Path, file: &plugin_plan::File, was: Option<&String>) -> Result<String, String> {
+    let made = folder.join("made").join(&file.repository);
+    let from = if made.is_dir() { Some(place(&made, &file.path)?).filter(|from| from.is_file()) } else { None };
+    let from = from.ok_or("the job did not make it")?;
+    let size = fs::metadata(&from).map_err(|problem| problem.to_string())?.len();
+    if size > MAX_MADE {
+        return Err(format!("it is larger than {} MB", MAX_MADE / 1024 / 1024));
+    }
+    let target = desk.repository(&file.repository).and_then(|root| place(root, &file.path))?;
+    if hash_of(&target)?.as_ref() != was {
+        return Err("it was changed while the job was at work, so it was left alone".into());
+    }
+    if was.is_some() {
+        let before = before(folder, &file.repository, &file.path);
+        fs::create_dir_all(before.parent().unwrap_or(folder))
+            .and_then(|()| fs::copy(&target, &before))
+            .map_err(|problem| format!("the one there could not be kept first ({problem})"))?;
+    }
+    copy_whole(&from, &target)?;
+    hash_of(&target)?.ok_or_else(|| "it was gone again at once".to_owned())
+}
+
+/// Where the file a job replaced is kept.
+fn before(folder: &Path, repository: &str, path: &str) -> PathBuf {
+    path.split('/').fold(folder.join("before").join(repository), |place, part| place.join(part))
+}
+
+/// Copies a file to a place, through one beside it, so half a file is never there.
+fn copy_whole(from: &Path, to: &Path) -> Result<(), String> {
+    let beside = to.with_file_name(format!(
+        "{}.dthorga-new",
+        to.file_name().map(|name| name.to_string_lossy()).unwrap_or_default()
+    ));
+    let copied = fs::create_dir_all(to.parent().unwrap_or(to))
+        .and_then(|()| fs::copy(from, &beside))
+        .and_then(|_| fs::rename(&beside, to));
+    copied.map_err(|problem| {
+        let _ = fs::remove_file(&beside);
+        problem.to_string()
+    })
+}
+
+// ---------------------------------------------------------------- what was done
+
+#[derive(Debug, Serialize, Deserialize)]
+struct State {
+    version: u64,
+    jobs: Vec<Record>,
+}
+
+fn records(desk: &Desk) -> Result<Vec<Record>, Failure> {
+    let path = desk.store.jobs_folder().join(STATE);
+    let Some(value) = prefs::read_json(&path)? else { return Ok(Vec::new()) };
+    let state: State = serde_json::from_value(value).map_err(|problem| {
+        Failure::new(crate::failure::FailureCode::Unreadable, format!("{}: {problem}", path.display()))
+    })?;
+    if state.version == VERSION {
+        Ok(state.jobs)
+    } else {
+        Err(Failure::refused(format!("{} is not a record this version reads", path.display())))
+    }
+}
+
+/// Changes the record, and lets go of what is too old to be put back.
+fn keep(desk: &Desk, change: impl FnOnce(&mut Vec<Record>)) -> Result<(), Failure> {
+    let _one = lock(&KEEPING);
+    let mut jobs = records(desk)?;
+    change(&mut jobs);
+    jobs.truncate(REMEMBERED);
+    prefs::write_json(&desk.store.jobs_folder().join(STATE), &json!(State { version: VERSION, jobs: jobs.clone() }))?;
+    let over = |job: &&Record| known(&job.id) && !lock(&NOW).contains_key(&job.id);
+    for old in jobs.iter().skip(PUT_BACK).filter(over) {
+        let _ = fs::remove_dir_all(desk.folder(&old.id));
+    }
+    Ok(())
+}
+
+/// Whether a record's name is one this program made, so the file it stands in can never name another folder.
+fn known(id: &str) -> bool {
+    id.len() == 32 && id.bytes().all(|b| b.is_ascii_hexdigit())
+}
+
+/// Every job remembered, the newest first, with how far those at work are.
+pub fn all(desk: &Desk) -> Result<Vec<Record>, Failure> {
+    let mut jobs = records(desk)?;
+    let now = lock(&NOW);
+    for (place, job) in jobs.iter_mut().enumerate() {
+        if job.how == How::Running {
+            match now.get(&job.id) {
+                Some(progress) => job.progress.clone_from(progress),
+                None => job.how = How::CutShort,
+            }
+        }
+        // One whose files could not all be put back may be tried again: one may only have been open in another program.
+        job.undo = matches!(job.how, How::Done | How::PutBack)
+            && place < PUT_BACK
+            && job.files.iter().any(|file| file.put.is_some());
+    }
+    Ok(jobs)
+}
+
+const LOOK_EVERY: Duration = Duration::from_millis(200);
+
+/// Hears how far a job is until it is over, and then how every job stands. One that is over already answers at once.
+pub fn follow(desk: &Desk, id: &str, listener: kit::Listener) -> Result<Vec<Record>, Failure> {
+    let mut last = None;
+    loop {
+        let Some(progress) = lock(&NOW).get(id).cloned() else { return all(desk) };
+        if progress != last {
+            if let Some(progress) = &progress {
+                listener(progress.clone());
+            }
+            last = progress;
+        }
+        thread::sleep(LOOK_EVERY);
+    }
+}
+
+/// Ends a job at work, by its name.
+pub fn stop(desk: &Desk, id: &str) -> Result<(), Failure> {
+    let job = all(desk)?.into_iter().find(|job| job.id == id && job.how == How::Running);
+    job.map(|job| plugin_tools::stop_job(&job.plugin)).ok_or_else(|| Failure::refused("that job is not at work"))
+}
+
+/// Puts back what a job changed: each file it replaced returns and each it added goes, and one changed since is left alone and said.
+pub fn put_back(desk: &Desk, id: &str) -> Result<(), Failure> {
+    let job = all(desk)?.into_iter().find(|job| job.id == id && job.undo && known(id));
+    let job = job.ok_or_else(|| Failure::refused("that job has nothing that can be put back"))?;
+    let folder = desk.folder(id);
+    let files: Vec<Placed> = job
+        .files
+        .into_iter()
+        .map(|mut file| {
+            if let Some(put) = file.put.take() {
+                file.left = back(desk, &folder, &file, &put).err();
+                file.put = file.left.is_some().then_some(put);
+            }
+            file
+        })
+        .collect();
+    keep(desk, |records| {
+        if let Some(record) = records.iter_mut().find(|record| record.id == id) {
+            record.how = How::PutBack;
+            record.files = files;
+        }
+    })
+}
+
+fn back(desk: &Desk, folder: &Path, file: &Placed, put: &str) -> Result<(), String> {
+    let target = desk.repository(&file.repository).and_then(|root| place(root, &file.path))?;
+    if hash_of(&target)?.as_deref() != Some(put) {
+        return Err("it was changed since, so it was left as it is".into());
+    }
+    if file.replaced {
+        copy_whole(&before(folder, &file.repository, &file.path), &target)
+    } else {
+        fs::remove_file(&target).map_err(|problem| problem.to_string())
+    }
+}
+
+#[cfg(test)]
+#[path = "tests/plugin_jobs.rs"]
+mod tests;

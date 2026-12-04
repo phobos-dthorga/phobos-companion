@@ -3,13 +3,14 @@
   "id": "org.phobosdthorga.repository-sizes",
   "name": "Repository sizes",
   "author": "House D'thorga",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "summary": "How much room each repository on your list takes on the disk, and what in it takes the most.",
   "companion": {
-    "from": "0.135.0"
+    "from": "0.139.0"
   },
   "asks": {
-    "repositories": true
+    "repositories": true,
+    "changes": "It writes a table of what takes the room into a repository, when you ask for one."
   },
   "commands": [
     {
@@ -27,6 +28,12 @@
           "name": "inside",
           "effect": "reads",
           "scope": "machine"
+        }
+      ],
+      "jobs": [
+        {
+          "name": "write",
+          "title": "Write down what takes the room"
         }
       ]
     }

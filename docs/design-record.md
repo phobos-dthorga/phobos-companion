@@ -12,7 +12,7 @@ how to use it is the Guide (F1 in the program). Planning documents of finished w
   [research record](https://github.com/phobos-dthorga/phobos-rimworld/blob/main/docs/development/tools-desktop-research.md).
 - The AI pieces (0.70.0 to 0.75.0) are recorded in [ai.md](ai.md), going online in [online.md](online.md), publishing in
   [publishing.md](publishing.md), reading code closer in [code-reading.md](code-reading.md) and plugins in
-  [plugins.md](plugins.md); a section here points to them.
+  [plugins.md](plugins.md) and [plugin-abilities.md](plugin-abilities.md); a section here points to them.
 
 ## Read this first
 

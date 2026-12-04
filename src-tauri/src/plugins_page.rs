@@ -6,12 +6,14 @@ use crate::pick::{self, Filter};
 use crate::plugin_frame::{self, Asking};
 use companion_core::failure::{Failure, FailureCode};
 use companion_core::plugin_file;
+use companion_core::plugin_jobs::{self, Desk, Record, Shown};
 use companion_core::plugin_store::{Looked, Status, Store};
 use companion_core::plugin_tools::{self, Asked};
 use serde::Serialize;
 use serde_json::Value;
 use std::fs;
 use std::path::Path;
+use std::thread;
 
 const FILTER: Filter = Filter { name: "Companion plugins", extensions: &[plugin_file::EXTENSION] };
 
@@ -50,7 +52,7 @@ pub fn read_whole(path: &Path) -> Result<Vec<u8>, Failure> {
 pub fn stop(command: &str) -> Result<(), Failure> {
     let (id, _) = companion_core::plugin_tools::named(command)
         .ok_or_else(|| Failure::refused(format!("{command} is not a plugin's, so it can't be stopped here")))?;
-    companion_core::plugin_tools::stop(id);
+    companion_core::plugin_tools::stop_reports(id);
     Ok(())
 }
 
@@ -80,10 +82,10 @@ pub fn open_page(data: &Path, id: &str, name: &str) -> Result<OpenedPage, Failur
     })
 }
 
-/// Closes a page, which ends what its plugin runs for it.
+/// Closes a page, which ends the reports its plugin runs for it. A job the person said yes to goes on (0.139.0).
 pub fn close_page(name: &str) {
     if let Some(open) = plugin_frame::close(name) {
-        plugin_tools::stop(&open.plugin);
+        plugin_tools::stop_reports(&open.plugin);
     }
 }
 
@@ -99,6 +101,40 @@ pub fn ask_for_page(
     let _asking = Asking::begin(&open)
         .ok_or_else(|| Failure::refused("the page already waits for as many answers as it may; let one come first"))?;
     plugin_tools::run_for_page(&open.plugin, &open.version, asked, pressed, listener)
+}
+
+// ---------------------------------------------------------------- jobs (0.139.0, `docs/plugin-abilities.md`)
+
+pub fn desk(data: &Path) -> Result<Desk, Failure> {
+    Desk::new(store(data), data)
+}
+
+/// Plans a job for the open page, of its own plugin only.
+pub fn plan_for_page(
+    data: &Path,
+    name: &str,
+    asked: &plugin_jobs::Asked,
+    pressed: bool,
+    listener: Option<companion_core::kit::Listener>,
+) -> Result<Shown, Failure> {
+    let open = plugin_frame::opened(name).ok_or_else(|| Failure::refused("that page is closed"))?;
+    let _asking = Asking::begin(&open)
+        .ok_or_else(|| Failure::refused("the page already waits for as many answers as it may; let one come first"))?;
+    plugin_jobs::plan_for_page(&desk(data)?, &open.plugin, &open.version, asked, pressed, listener)
+}
+
+/// Takes the person's answer to the plan they were shown, and how every job stands then. Yes starts it on a thread of its own, so it
+/// goes on whatever page is shown, and ends when the Companion closes.
+pub fn answer_plan(data: &Path, token: &str, yes: bool) -> Result<Vec<Record>, Failure> {
+    let desk = desk(data)?;
+    if yes {
+        let approved = plugin_jobs::approve(&desk, token)?;
+        let desk = desk.clone();
+        thread::spawn(move || approved.work(&desk));
+    } else {
+        plugin_jobs::refuse(token);
+    }
+    plugin_jobs::all(&desk)
 }
 
 #[cfg(test)]

@@ -6,14 +6,16 @@ import {
 } from "../shell/desktopClient";
 import type { OnProgress } from "../shell/progress";
 import type { Failed } from "../shell/types";
-import type { AskedForPage, PageAnswer, PageAsk } from "./door";
+import type { AskedForPage, PageAnswer, PageAsk, PlanAsk } from "./door";
 import type {
   GameToolsShown,
   InstalledStatus,
   LookedPlugin,
   OpenedPage,
+  PluginJob,
   PluginListShown,
   PluginChoice,
+  PluginPlan,
   PluginStatus,
 } from "./types";
 
@@ -163,6 +165,81 @@ export function openPage(
 
 export async function closePage(name: string): Promise<void> {
   await ask<null, null>("close_plugin_page", { name }, () => null);
+}
+
+export type JobsRead = { state: "ready"; jobs: PluginJob[] } | Failed;
+const listed = (jobs: PluginJob[]) => ({ state: "ready" as const, jobs });
+
+/** Every job plugins did or do now, the newest first (0.139.0). */
+export async function readJobs(): Promise<JobsRead | typeof BROWSER> {
+  if (inBrowser()) return BROWSER;
+  return ask<PluginJob[], JobsRead>("plugin_jobs", {}, listed);
+}
+
+type PlanRead = { state: "ready"; plan: PluginPlan } | Failed;
+const planned = (plan: PluginPlan) => ({ state: "ready" as const, plan });
+
+/** Asks a plugin what one of its jobs would do. It changes nothing: the plan waits for the person. */
+export function planJob(
+  id: string,
+  asked: PlanAsk,
+  onProgress: OnProgress,
+): Promise<PlanRead> {
+  return ask<PluginPlan, PlanRead>(
+    "plan_plugin_job",
+    { id, asked, onProgress: progressChannel(onProgress) },
+    planned,
+  );
+}
+
+/** The same for the plugin's own page that is open: only just after a press, as a report that goes online is. */
+export function planForPage(
+  name: string,
+  asked: PlanAsk,
+  onProgress: OnProgress,
+): Promise<PlanRead> {
+  const pressed = navigator.userActivation?.isActive ?? false;
+  return ask<PluginPlan, PlanRead>(
+    "plan_for_plugin_page",
+    { name, asked, pressed, onProgress: progressChannel(onProgress) },
+    planned,
+  );
+}
+
+/** The person's answer to the plan of this name: yes does exactly that, once. */
+export function answerPlan(token: string, yes: boolean): Promise<JobsRead> {
+  return ask<PluginJob[], JobsRead>(
+    "answer_plugin_plan",
+    { token, yes },
+    listed,
+  );
+}
+
+/** Hears how far a job is until it is over, and then how every job stands. */
+export function followJob(
+  id: string,
+  onProgress: OnProgress,
+): Promise<JobsRead> {
+  return ask<PluginJob[], JobsRead>(
+    "follow_plugin_job",
+    { id, onProgress: progressChannel(onProgress) },
+    listed,
+  );
+}
+
+/** Ends a job at work; why it could not be, or null. */
+export async function stopJob(id: string): Promise<string | null> {
+  const answer = await ask<null, { state: "ready" }>(
+    "stop_plugin_job",
+    { id },
+    () => ({ state: "ready" }),
+  );
+  return "failure" in answer ? answer.failure.detail : null;
+}
+
+/** Puts back what a job changed in repositories. */
+export function putBackJob(id: string): Promise<JobsRead> {
+  return ask<PluginJob[], JobsRead>("put_back_plugin_job", { id }, listed);
 }
 
 /**

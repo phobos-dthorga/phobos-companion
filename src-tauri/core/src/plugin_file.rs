@@ -58,11 +58,12 @@ pub const MAX_NAME: usize = 64;
 pub const MAX_LINE: usize = 200;
 const MAX_COMMANDS: usize = 32;
 const MAX_REPORTS: usize = 32;
+const MAX_JOBS: usize = 16;
 const MAX_ASKED: usize = 16;
 const MAX_PAGES: usize = 8;
 const MAX_TITLE: usize = 32;
 
-/// What a report of a plugin may be. A plugin's tools only read: anything that writes or starts a game waits for a design of its own.
+/// What a report of a plugin may be: it only reads. What changes something is a job, which waits for the person's yes (`plugin_jobs`).
 pub const READS: &str = "reads";
 pub const READS_ONLINE: &str = "reads-online";
 const MACHINE: &str = "machine";
@@ -117,6 +118,12 @@ pub struct Asks {
     /// Running other programs: each by name, with why.
     #[serde(default)]
     pub programs: Vec<Named>,
+    /// Putting files in repositories and offering picks, by a job, with why (0.139.0).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub changes: Option<String>,
+    /// Spending money, by a job, with why (0.139.0).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub money: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -137,7 +144,23 @@ pub struct Command {
     /// The game it is for, by its id on the games list; none for this PC as a whole.
     #[serde(default)]
     pub game: Option<String>,
+    #[serde(default)]
     pub reports: Vec<Report>,
+    /// What it may do once the person said yes to the whole of it (0.139.0).
+    #[serde(default)]
+    pub jobs: Vec<Job>,
+}
+
+/// One job: its program is run once to plan it, which only reads, and again to do what was planned, after the person's yes.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Job {
+    pub name: String,
+    /// What its button says.
+    pub title: String,
+    /// Whether doing it goes online. Planning it never does.
+    #[serde(default)]
+    pub online: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -192,6 +215,9 @@ impl Manifest {
             (self.asks.games, "games"),
             (self.asks.repositories, "repositories"),
             (self.asks.folder, "folder"),
+            (self.jobs().next().is_some(), "jobs"),
+            (self.asks.changes.is_some(), "changes"),
+            (self.asks.money.is_some(), "money"),
         ] {
             if asked {
                 needs.insert(key.to_owned());
@@ -200,6 +226,11 @@ impl Manifest {
         needs.extend(self.asks.online.iter().map(|asked| format!("online:{}", asked.name)));
         needs.extend(self.asks.programs.iter().map(|asked| format!("program:{}", asked.name)));
         needs
+    }
+
+    /// Every job of it, with the command it is one of.
+    pub fn jobs(&self) -> impl Iterator<Item = (&Command, &Job)> {
+        self.commands.iter().flat_map(|command| command.jobs.iter().map(move |job| (command, job)))
     }
 
     /// Whether anything of it runs: a program or a page. Themes and Guide entries are words and colours.
@@ -555,7 +586,15 @@ fn check(manifest: &Manifest) -> Result<(), String> {
     check_files(&manifest.files)?;
     check_asks(&manifest.asks)?;
     check_pages(manifest)?;
-    check_commands(manifest)
+    check_commands(manifest)?;
+    let asks = &manifest.asks;
+    if manifest.jobs().next().is_none() && (asks.changes.is_some() || asks.money.is_some()) {
+        return Err("it asks to change files or to spend money, and has no job that could".into());
+    }
+    if asks.changes.is_some() && !asks.repositories {
+        return Err("it asks to put files in repositories, and not to know where they are".into());
+    }
+    Ok(())
 }
 
 fn check_files(files: &[File]) -> Result<(), String> {
@@ -596,6 +635,9 @@ fn check_asks(asks: &Asks) -> Result<(), String> {
             })
     };
     let program = |name: &str| plain_path(name).is_ok() && !name.contains('/');
+    if [&asks.changes, &asks.money].into_iter().flatten().any(|why| !line(why, MAX_LINE)) {
+        return Err("it doesn't say why it asks to change files or to spend money".into());
+    }
     for (asked, valid, what) in [
         (&asks.online, &address as &dyn Fn(&str) -> bool, "an address to go online to"),
         (&asks.programs, &program, "a program to run"),
@@ -668,14 +710,30 @@ fn check_commands(manifest: &Manifest) -> Result<(), String> {
         if command.game.as_deref().is_some_and(|game| !crate::games::valid_id(game)) {
             return Err(format!("its command {name} is for a game with no id there can be"));
         }
-        if command.reports.is_empty() || command.reports.len() > MAX_REPORTS {
-            return Err(format!("its command {name} has no reports, or more than {MAX_REPORTS}"));
+        if command.reports.is_empty() && command.jobs.is_empty() {
+            return Err(format!("its command {name} has no reports and no jobs"));
+        }
+        if command.reports.len() > MAX_REPORTS || command.jobs.len() > MAX_JOBS {
+            return Err(format!("its command {name} has more than {MAX_REPORTS} reports or {MAX_JOBS} jobs"));
         }
         let mut reports = BTreeSet::new();
         for report in &command.reports {
             check_report(manifest, command, report)?;
             if !reports.insert(&report.name) {
                 return Err(format!("its command {name} names a report twice"));
+            }
+        }
+        let mut names: BTreeSet<&str> = command.reports.iter().filter_map(|report| report.name.as_deref()).collect();
+        for job in &command.jobs {
+            if !word(&job.name) || !names.insert(&job.name) {
+                let shown = checks::one_line(&job.name);
+                return Err(format!("its job {shown:?} has a name it may not, or one used twice"));
+            }
+            if !line(&job.title, MAX_NAME) {
+                return Err(format!("its job {} needs a title of one plain line", job.name));
+            }
+            if job.online && manifest.asks.online.is_empty() {
+                return Err(format!("its job {} goes online, and it asks for no address", job.name));
             }
         }
     }
@@ -698,7 +756,7 @@ fn check_report(manifest: &Manifest, command: &Command, report: &Report) -> Resu
         READS_ONLINE => return Err(format!("its report {name} goes online, and it asks for no address")),
         other => {
             return Err(format!(
-                "its report {name} is {:?}; in this version a plugin's tools may only read",
+                "its report {name} is {:?}; a report may only read, and what changes something is a job",
                 checks::one_line(other)
             ));
         }

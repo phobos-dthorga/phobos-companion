@@ -1,3 +1,5 @@
+import type { ProgressMessage } from "../shell/progress";
+
 /** When a plugin is on (0.133.0): only where something shows it is used, always, or never. */
 export type PluginChoice = "found" | "on" | "off";
 
@@ -15,7 +17,7 @@ export type PluginStatus = {
   signs: PluginSign[];
 };
 
-/** One thing an added plugin needs allowed (0.134.0): the last two kinds name which, and why. */
+/** One thing an added plugin needs allowed (0.134.0): the last two kinds name which, and from `changes` on each says why. */
 export type PluginAsk = {
   kind:
     | "tools"
@@ -23,6 +25,9 @@ export type PluginAsk = {
     | "games"
     | "repositories"
     | "folder"
+    | "jobs"
+    | "changes"
+    | "money"
     | "online"
     | "program";
   name: string | null;
@@ -46,6 +51,8 @@ export type PluginCard = {
   guide: number;
   /** Its own pages, by what the page list calls each (0.135.0). */
   pages: string[];
+  /** Its jobs, by what each one's button says (0.139.0). */
+  jobs: string[];
   questions: { question: string; online: boolean }[];
   asks: PluginAsk[];
 };
@@ -78,6 +85,8 @@ export type InstalledPlugin = {
   guide: { name: string; text: string }[];
   /** Its own pages, while it is on (0.135.0). */
   pages: OwnPage[];
+  /** Its jobs, while it is on (0.139.0). */
+  jobs: OwnJob[];
   /** It was withdrawn on the public list (0.136.0); `problem` says why. */
   withdrawn: boolean;
   /** A newer version on the public list that did not put itself in, and why: the person went back, it is unsigned, or it waits. */
@@ -111,6 +120,62 @@ export type PluginListShown = {
 
 /** One page of a plugin's own, for the page list; `game` is the game it is for, or null for any. */
 export type OwnPage = { name: string; title: string; game: string | null };
+
+/** One job of a plugin's own, as it is planned. */
+export type OwnJob = { command: string; name: string; title: string };
+
+/** The most a plugin says a job could cost: nothing can measure it. */
+export type JobCost = { most: string; currency: string };
+
+/** A job's plan, waiting for the person's answer (0.139.0): everything it would do, each word of the plugin's own shown as text. */
+export type PluginPlan = {
+  token: string;
+  /** The plugin's id. */
+  plugin: string;
+  name: string;
+  version: string;
+  title: string;
+  does: string[];
+  /** The longest it may take. */
+  minutes: number;
+  online: boolean;
+  files: { repository: string; path: string; replaces: boolean }[];
+  picks: { repository: string; title: string }[];
+  cost: JobCost | null;
+  /** When it runs out, in Unix seconds. */
+  until: number;
+};
+
+/** A job the person said yes to, and what became of it (0.139.0). */
+export type PluginJob = {
+  id: string;
+  plugin: string;
+  name: string;
+  version: string;
+  title: string;
+  how: "running" | "done" | "failed" | "stopped" | "cut-short" | "put-back";
+  /** In Unix seconds. */
+  started: number;
+  ended: number | null;
+  minutes: number;
+  does: string[];
+  why: string | null;
+  files: {
+    repository: string;
+    path: string;
+    replaced: boolean;
+    put: string | null;
+    left: string | null;
+  }[];
+  extra: number;
+  picks: { repository: string; title: string }[];
+  unpicked: string[];
+  cost: JobCost | null;
+  spent: string | null;
+  said: string[];
+  progress: ProgressMessage | null;
+  undo: boolean;
+};
 
 /** A plugin's own page, ready for its frame: what it is asked and closed by, and where its files are served. */
 export type OpenedPage = {

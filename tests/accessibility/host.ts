@@ -123,6 +123,8 @@ export async function mockHost(
     plugins_status: pluginsWith(),
     // Plugins added from a file (0.134.0): none, unless a test adds one.
     installed_plugins: { result: { keys: true, plugins: [], problem: null } },
+    // What plugins' jobs did (0.139.0), asked once as the window starts: nothing yet.
+    plugin_jobs: { result: [] },
     // A game's own tools (0.137.0): the kit is whole, as beside a repository, unless a test leaves some out.
     game_tools: { result: { switched_on: true, games: [] } },
     // The public list of plugins (0.136.0), never read yet unless a test says otherwise.

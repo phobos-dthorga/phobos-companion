@@ -3,7 +3,7 @@ title: Add a plugin
 kind: task
 go: settings?panel=added-plugins
 words: plugin, plug-in, extension, add-on, install, file, dthorgaplugin, permission, allow, remove, uninstall, update, signed, unsigned, warning, public list, withdrawn, author
-see: term-plugin, page-plugin, task-plugins, task-going-online, page-reports
+see: term-plugin, page-plugin, task-plugin-job, task-plugins, task-going-online, page-reports
 ---
 **A plugin comes from the public list, or as a file ending `.dthorgaplugin`.** It may add questions to [Reports](page-reports), [pages of its own](page-plugin), entries to this Guide and themes.
 
@@ -19,6 +19,7 @@ see: term-plugin, page-plugin, task-plugins, task-going-online, page-reports
 - **To keep files in a folder of its own.**
 - **To go online**, with each address named. It also waits for **Plugins** under [Going online](task-going-online).
 - **To run another program**, such as git, with each one named.
+- **To do [jobs](task-plugin-job)**: to put files in your repositories, offer picks there, or spend money. Each job still shows you its whole plan and waits for your yes.
 
 **Allow only what you trust.** The Companion tells a plugin only what you allow, but a program running as you can reach whatever you can. The list is its maker's word, not a wall.
 
@@ -38,5 +39,5 @@ see: term-plugin, page-plugin, task-plugins, task-going-online, page-reports
 - **A plugin found to be harmful can be withdrawn.** It then stops by itself, and Home and its panel say why. This needs **The public list of plugins** on under [Going online](task-going-online).
 - **A plugin is never replaced by someone else's.** Remove the one you have first, if you mean to.
 - **A plugin whose files were changed after you installed it does nothing**, and its panel says so. Install it again.
-- **A plugin only reads.** None can change a game, a save or a repository through the Companion.
+- **A plugin's questions only read.** What changes something is a [job](task-plugin-job), and each one waits for your yes.
 - **To make one yourself,** see the [guide for authors](https://github.com/phobos-dthorga/phobos-companion/blob/main/docs/plugin-authors.md) on GitHub.

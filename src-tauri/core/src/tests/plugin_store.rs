@@ -5,7 +5,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 static NEXT: AtomicUsize = AtomicUsize::new(0);
 const ID: &str = "org.example.sizes";
-const HERE: &str = "0.136.0";
+const HERE: &str = "0.139.0";
 
 pub(crate) fn scratch() -> PathBuf {
     let number = NEXT.fetch_add(1, Ordering::SeqCst);
@@ -254,7 +254,7 @@ fn a_companion_it_does_not_fit_is_said() {
     let newer = store.look(&with("1.0.0", |m| m["companion"]["from"] = json!("0.199.0")), "one").unwrap();
     assert!(newer.refusal.unwrap().contains("0.199.0 or newer"));
     let older = store.look(&with("1.0.0", |m| m["companion"] = json!({"from": "0.1.0", "before": HERE})), "one");
-    assert!(older.unwrap().refusal.unwrap().contains("before 0.136.0"));
+    assert!(older.unwrap().refusal.unwrap().contains(&format!("before {HERE}")));
     fs::remove_dir_all(&data).unwrap();
 }
 

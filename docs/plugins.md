@@ -9,7 +9,8 @@ anyone's plugin installs, an unsigned one only behind the full warning; a public
 and there is a [guide for authors](plugin-authors.md) with commands in the tool kit. **The owner's plugin key is still to be made**
 ([the steps](#the-owners-one-time-setup)): until then every plugin counts as unsigned, and the public list stays empty. Slice 5 (0.137.0; the
 owner: "Go ahead and fix the Linux checks while doing Slice #5"): RimWorld's own tools come apart from the installer, are fetched when
-wanted, and can be updated on their own.
+wanted, and can be updated on their own. **What came after is in [plugin-abilities.md](plugin-abilities.md)**: slice 6 (0.139.0), jobs
+that change something once the person said yes to their plan, and the outline of slices 7 and 8.
 
 **The owner's request** (3 Dec 2026): "Are you able to look back in my older, non-recently updated, GitHub repos where I've been
 programming with Rust, Svelte, TypeScript, etc. ... and was bearing through some kind of plugin system? Because I think it's time
@@ -158,6 +159,7 @@ authors in [plugin-authors.md](plugin-authors.md)**; the example, `examples/plug
 | `folder` | It is given `plugins/kept/<id>/` | It is given none |
 | `online` | Its `reads-online` reports run, while **Plugins** is on in Going online | It can have no such report |
 | `programs` | It is handed the search path and the person's own folders | It is not |
+| `changes`, `money` (0.139.0) | A plan of its jobs may name files and picks, or a cost, and waits for its own yes | A plan that names one is refused |
 
 **None of this is a wall**, and the card says so: the program runs as the person, so it could find any of it by itself.
 
@@ -179,7 +181,7 @@ A new version that asks for nothing new stays on; one that asks for more does no
 
 | Choice | Why |
 | --- | --- |
-| **A plugin's tools may only read, or read online.** Nothing that writes or starts a game | A write needs its own card and checks, as each page's has. The first plugins don't need one |
+| **A plugin's reports may only read, or read online.** Nothing that writes or starts a game | A write needs its own card and checks, as each page's has. Since 0.139.0 that is a [job](plugin-abilities.md), which waits for a yes every time |
 | **Allow and switch on are one press**; looking, installing and allowing are three | Fewer presses, with each still saying what it did |
 | **Going online has one switch for all plugins**, on from the start | Each address is already allowed one by one |
 | **Its own pages of the Guide are tasks and terms only** | F1 and each page's entry stay the Companion's |
@@ -286,7 +288,7 @@ How a page is written, and its gotchas, are in [plugin-authors.md](plugin-author
 
 | Choice | Why |
 | --- | --- |
-| **A page's reports only read**, as slice 2's do | A page that could write would press for the person. A write still needs the Companion's own card |
+| **A page's reports only read**, as slice 2's do | A page that could write would press for the person. Since 0.139.0 it may ask for a job's plan, which the Companion shows and the person answers there |
 | **A page can press none of the Companion's keys or buttons**, nor open its pages | Otherwise a page could do what only the person should |
 | **No number key for a plugin's page**; Go to anything finds it | The keys are the Companion's, and a plugin may come and go |
 | **Pages are one more thing to allow**, with a line of its own on the card | The owner's "huge warnings" belong to unsigned plugins |

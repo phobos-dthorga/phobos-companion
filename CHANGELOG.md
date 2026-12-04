@@ -4,6 +4,27 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.139.0] - 2026-12-04
+
+### Added
+
+- **A plugin can do jobs, and each one waits for your yes** (you, 4 Dec 2026: "I want to expand on the plugin system, especially from past
+  work in older repos", and by card: all four new abilities, "What your art plugin needs" first, and "Every time, shown whole"). A job can
+  put files in your repositories, offer tries on Picks, or use a paid service. **Not tested on screen.**
+  - **You see all of the plan first**: what it would do, every file and which of them replace one you have, the longest it may take,
+    whether it goes online, and the most it says it could cost. **Yes, do this once** is for that plan only, and runs out after 30 minutes.
+  - **The Companion puts the files in place itself**, only those in the plan, and only when the whole job ended well.
+  - **It goes on whatever page you open**, with how far it is under the top of the window. **Stop** ends it.
+  - **What plugins did**, at the bottom of Settings, Plugins, lists each job, and puts back what one of the newest 20 changed.
+  - **It can't check what a job really costs**: that is the plugin's own word, and the plan says so.
+- **For anyone who makes plugins:** `jobs`, `asks.changes` and `asks.money` in `plugin.json`, and `companion.plan` in a page. Nothing that
+  worked before changed. `docs/plugin-authors.md` says how, and the example plugin, Repository sizes 1.2.0, has a job to copy.
+- **A question for you on the Decisions page**: whether a plugin's job may use an AI key you keep in the Companion. Today it can't.
+
+### Changed
+
+- **Work that goes on for more than two minutes is shown in minutes** in the line under the top of the window.
+
 ## [0.138.0] - 2026-12-04
 
 ### Changed

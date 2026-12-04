@@ -66,6 +66,8 @@
   import { hiddenPages } from "./lib/navigation/hidden.svelte";
   import PluginOff from "./lib/plugins/PluginOff.svelte";
   import PluginPage from "./lib/plugins/PluginPage.svelte";
+  import PlanDialog from "./lib/plugins/PlanDialog.svelte";
+  import { jobs } from "./lib/plugins/jobs.svelte";
   import { pluginPages } from "./lib/plugins/added.svelte";
   import ToolsOfGame from "./lib/plugins/ToolsOfGame.svelte";
   import {
@@ -670,6 +672,11 @@
         go({ ...where, game: where.game ?? selected?.id ?? null });
       }}
     />
+  {/if}
+
+  <!-- What a plugin's job would do, whatever page asked for it (0.139.0). -->
+  {#if jobs.plan}
+    {#key jobs.plan.token}<PlanDialog plan={jobs.plan} />{/key}
   {/if}
 
   {#if helpOpen}

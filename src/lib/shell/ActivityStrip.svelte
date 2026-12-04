@@ -43,6 +43,9 @@
     memory_start: "activity-memory-start",
     memory_stop: "activity-memory-stop",
     memory_mark: "activity-memory-mark",
+    plan_plugin_job: "activity-plan-job",
+    plan_for_plugin_page: "activity-plan-job",
+    follow_plugin_job: "activity-follow-job",
   };
 
   let now = $state(Date.now());
@@ -95,6 +98,13 @@
     });
   }
 
+  /** Seconds while they mean something, and minutes for work that goes on (a plugin's job, 0.139.0). */
+  const LONG_MS = 2 * 60 * 1000;
+  const sofar = (ms: number) =>
+    ms < LONG_MS
+      ? t("activity-seconds", { seconds: seconds(ms) })
+      : t("activity-minutes", { count: Math.floor(ms / 60_000) });
+
   const share = $derived.by(() => {
     if (!job) return null;
     const counted = fraction(job.progress);
@@ -130,9 +140,7 @@
         <div class="fill moving"></div>
       {/if}
     </div>
-    <span class="time muted" aria-hidden="true"
-      >{seconds(now - job.begun)} s</span
-    >
+    <span class="time muted" aria-hidden="true">{sofar(now - job.begun)}</span>
   {/if}
 </div>
 

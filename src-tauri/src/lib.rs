@@ -1476,6 +1476,85 @@ async fn ask_for_plugin_page(
     blocking(move || plugins_page::ask_for_page(&name, &asked, pressed, Some(&hearing(on_progress)))).await
 }
 
+/// Asks an installed plugin what one of its jobs would do (0.139.0). It changes nothing: the answer waits for the person.
+#[tauri::command]
+async fn plan_plugin_job(
+    app: tauri::AppHandle,
+    id: String,
+    asked: companion_core::plugin_jobs::Asked,
+    on_progress: Channel<kit::Progress>,
+) -> Result<companion_core::plugin_jobs::Shown, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || {
+        companion_core::plugin_jobs::plan(&plugins_page::desk(&data)?, &id, &asked, Some(&hearing(on_progress)))
+    })
+    .await
+}
+
+/// The same for the plugin's own page that is open, only just after a press.
+#[tauri::command]
+async fn plan_for_plugin_page(
+    app: tauri::AppHandle,
+    name: String,
+    asked: companion_core::plugin_jobs::Asked,
+    pressed: bool,
+    on_progress: Channel<kit::Progress>,
+) -> Result<companion_core::plugin_jobs::Shown, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || plugins_page::plan_for_page(&data, &name, &asked, pressed, Some(&hearing(on_progress)))).await
+}
+
+/// The person's answer to the plan they were shown: yes does exactly that, once.
+#[tauri::command]
+async fn answer_plugin_plan(
+    app: tauri::AppHandle,
+    token: String,
+    yes: bool,
+) -> Result<Vec<companion_core::plugin_jobs::Record>, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || plugins_page::answer_plan(&data, &token, yes)).await
+}
+
+/// Every job plugins did or do now, the newest first.
+#[tauri::command]
+async fn plugin_jobs(app: tauri::AppHandle) -> Result<Vec<companion_core::plugin_jobs::Record>, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || companion_core::plugin_jobs::all(&plugins_page::desk(&data)?)).await
+}
+
+/// Hears how far a job is until it is over.
+#[tauri::command]
+async fn follow_plugin_job(
+    app: tauri::AppHandle,
+    id: String,
+    on_progress: Channel<kit::Progress>,
+) -> Result<Vec<companion_core::plugin_jobs::Record>, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || companion_core::plugin_jobs::follow(&plugins_page::desk(&data)?, &id, &hearing(on_progress))).await
+}
+
+/// Ends a job at work.
+#[tauri::command]
+async fn stop_plugin_job(app: tauri::AppHandle, id: String) -> Result<(), Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || companion_core::plugin_jobs::stop(&plugins_page::desk(&data)?, &id)).await
+}
+
+/// Puts back what a job changed in repositories.
+#[tauri::command]
+async fn put_back_plugin_job(
+    app: tauri::AppHandle,
+    id: String,
+) -> Result<Vec<companion_core::plugin_jobs::Record>, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || {
+        let desk = plugins_page::desk(&data)?;
+        companion_core::plugin_jobs::put_back(&desk, &id)?;
+        companion_core::plugin_jobs::all(&desk)
+    })
+    .await
+}
+
 /// Every game whose own tools came apart from this program (0.137.0), and how they stand; none where the kit is whole.
 #[tauri::command]
 async fn game_tools(app: tauri::AppHandle) -> Result<game_tools_page::Shown, Failure> {
@@ -2546,6 +2625,13 @@ pub fn run() {
             open_plugin_page,
             close_plugin_page,
             ask_for_plugin_page,
+            plan_plugin_job,
+            plan_for_plugin_page,
+            answer_plugin_plan,
+            plugin_jobs,
+            follow_plugin_job,
+            stop_plugin_job,
+            put_back_plugin_job,
             online_status,
             choose_online,
             repo_status,

@@ -10,7 +10,7 @@
 
 use crate::failure::{Failure, FailureCode};
 use crate::kit::{self, Listener};
-use crate::plugin_file::{READS, READS_ONLINE, Report};
+use crate::plugin_file::{Command as Declared, READS, READS_ONLINE, Report};
 use crate::plugin_store::{Held, Store};
 use crate::process::{end_tree, hide_console, own_group};
 use serde_json::{Value, json};
@@ -31,8 +31,8 @@ const CONTEXT_FORMAT: u64 = 1;
 const MAX_ANSWER: u64 = 32 * 1024 * 1024;
 const TOO_MUCH: &str = "it answered with more than any report holds, so it was ended";
 const MAX_SAID: usize = 16 * 1024;
-const MAX_INPUT: usize = 64 * 1024;
-const TIME_LIMIT: Duration = Duration::from_secs(5 * 60);
+pub(crate) const MAX_INPUT: usize = 64 * 1024;
+pub(crate) const TIME_LIMIT: Duration = Duration::from_secs(5 * 60);
 const LOOK_EVERY: Duration = Duration::from_millis(40);
 
 /// The plugin's own files come first on the path Python looks for modules on, and the tool kit's last; then its program runs as if
@@ -57,7 +57,8 @@ pub fn named(tool: &str) -> Option<(&str, &str)> {
 
 // ---------------------------------------------------------------- what runs now, to end it
 
-type Ends = HashMap<String, Vec<Arc<AtomicBool>>>;
+/// What ends each run, and whether it is a job: a job goes on when the page that asked for it is closed.
+type Ends = HashMap<String, Vec<(Arc<AtomicBool>, bool)>>;
 static RUNNING: LazyLock<Mutex<Ends>> = LazyLock::new(Mutex::default);
 
 fn running() -> std::sync::MutexGuard<'static, Ends> {
@@ -65,32 +66,67 @@ fn running() -> std::sync::MutexGuard<'static, Ends> {
 }
 
 /// One run, known by its plugin so that can be ended; forgotten by drop, however the run ends.
-struct Run {
+#[derive(Debug)]
+pub(crate) struct Run {
     id: String,
     end: Arc<AtomicBool>,
 }
 
 impl Run {
-    fn begin(id: &str) -> Self {
+    pub(crate) fn report(id: &str) -> Self {
+        Self::start(&mut running(), id, false)
+    }
+
+    /// The one job a plugin may have at work; none while it has one already.
+    pub(crate) fn job(id: &str) -> Option<Self> {
+        let mut runs = running();
+        let busy = runs.get(id).is_some_and(|ends| ends.iter().any(|(_, job)| *job));
+        (!busy).then(|| Self::start(&mut runs, id, true))
+    }
+
+    fn start(runs: &mut Ends, id: &str, job: bool) -> Self {
         let end = Arc::new(AtomicBool::new(false));
-        running().entry(id.to_owned()).or_default().push(end.clone());
+        runs.entry(id.to_owned()).or_default().push((end.clone(), job));
         Self { id: id.to_owned(), end }
+    }
+
+    pub(crate) fn ended(&self) -> bool {
+        self.end.load(Ordering::SeqCst)
     }
 }
 
 impl Drop for Run {
     fn drop(&mut self) {
         if let Some(ends) = running().get_mut(&self.id) {
-            ends.retain(|end| !Arc::ptr_eq(end, &self.end));
+            ends.retain(|(end, _)| !Arc::ptr_eq(end, &self.end));
         }
+    }
+}
+
+fn end(id: &str, which: impl Fn(bool) -> bool) {
+    for (end, _) in running().get(id).into_iter().flatten().filter(|(_, job)| which(*job)) {
+        end.store(true, Ordering::SeqCst);
     }
 }
 
 /// Ends everything of a plugin's that runs now.
 pub fn stop(id: &str) {
-    for end in running().get(id).into_iter().flatten() {
-        end.store(true, Ordering::SeqCst);
-    }
+    end(id, |_| true);
+}
+
+/// Ends a plugin's reports, and lets a job of its go on: the person said yes to that, and it has a Stop of its own.
+pub fn stop_reports(id: &str) {
+    end(id, |job| !job);
+}
+
+/// Ends a plugin's job.
+pub fn stop_job(id: &str) {
+    end(id, |job| job);
+}
+
+/// Whether a plugin has a job at work.
+pub fn has_job(id: &str) -> bool {
+    running().get(id).is_some_and(|ends| ends.iter().any(|(_, job)| *job))
 }
 
 /// Whether anything of a plugin's runs now.
@@ -100,7 +136,7 @@ pub fn busy(id: &str) -> bool {
 
 /// Ends every plugin's runs, and waits a moment for them to go: before the program closes.
 pub fn stop_all() {
-    for end in running().values().flatten() {
+    for (end, _) in running().values().flatten() {
         end.store(true, Ordering::SeqCst);
     }
     let until = Instant::now() + Duration::from_secs(3);
@@ -137,6 +173,18 @@ pub struct Asked {
     pub input: Value,
 }
 
+/// The plugin a page that is open belongs to, still on and at the page's version, with what the page said small enough to pass on.
+pub(crate) fn held_for_page(store: &Store, id: &str, version: &str, input: &Value) -> Result<Held, Failure> {
+    let held = store.working_one(id).map_err(Failure::refused)?;
+    if held.manifest.version != version {
+        return Err(Failure::refused("another version of the plugin is in use now; open the page again"));
+    }
+    if input.to_string().len() > MAX_INPUT {
+        return Err(Failure::refused(format!("a page may say at most {} KB to its tool", MAX_INPUT / 1024)));
+    }
+    Ok(held)
+}
+
 /// Runs a report for the plugin's own page: of its own plugin only, at the version the page is of. `pressed` is whether the person
 /// had just pressed something in the window: a report that goes online runs for nothing less.
 pub fn run_for_page(
@@ -159,13 +207,7 @@ pub fn run_for_page_in(
     pressed: bool,
     listener: Option<Listener>,
 ) -> Result<Value, Failure> {
-    let held = store.working_one(id).map_err(Failure::refused)?;
-    if held.manifest.version != version {
-        return Err(Failure::refused("another version of the plugin is in use now; open the page again"));
-    }
-    if asked.input.to_string().len() > MAX_INPUT {
-        return Err(Failure::refused(format!("a page may say at most {} KB to its tool", MAX_INPUT / 1024)));
-    }
+    let held = held_for_page(store, id, version, &asked.input)?;
     let command = held.manifest.commands.iter().find(|command| command.name == asked.command);
     let report = command.and_then(|command| command.reports.iter().find(|report| report.name == asked.report));
     let report = report.ok_or_else(|| Failure::refused("the page's plugin has no such report"))?;
@@ -210,11 +252,33 @@ pub fn run_in(
         READS_ONLINE => return Err(refused("it goes online, and Plugins is off in Settings, Going online")),
         _ => return Err(refused("a plugin's tools may only read")),
     }
-    let context = serde_json::to_vec(&context(store, &held, input))
-        .map_err(|problem| Failure::new(FailureCode::ToolFailed, problem.to_string()))?;
-    let started = start(&held, &command.program, arguments)?;
-    let run = Run::begin(id);
-    follow(started, &run, limit, context, name, listener)
+    run_held(store, &held, command, arguments, &Going { input, job: None, limit, run: &Run::report(id), listener })
+}
+
+/// One run: what it is told besides what the person allowed (what the plugin's own page said, and which job it is to plan or do), how
+/// long it may take, what ends it and who hears how far it is.
+pub(crate) struct Going<'a> {
+    pub input: Option<&'a Value>,
+    pub job: Option<&'a Value>,
+    pub limit: Duration,
+    pub run: &'a Run,
+    pub listener: Option<Listener<'a>>,
+}
+
+/// Runs one command of a plugin whose files were just compared with its list.
+pub(crate) fn run_held(
+    store: &Store,
+    held: &Held,
+    command: &Declared,
+    arguments: &[String],
+    going: &Going,
+) -> Result<Value, Failure> {
+    let mut context = context(store, held, going.input);
+    context["job"] = going.job.cloned().unwrap_or_default();
+    let context =
+        serde_json::to_vec(&context).map_err(|problem| Failure::new(FailureCode::ToolFailed, problem.to_string()))?;
+    let started = start(held, &command.program, arguments)?;
+    follow(started, going.run, going.limit, context, &command.name, going.listener)
 }
 
 /// The report these arguments ask for: the word after the command's name, or the command's only unnamed one.

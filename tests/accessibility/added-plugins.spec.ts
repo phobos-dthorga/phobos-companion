@@ -19,6 +19,7 @@ function card(allowed: boolean) {
     themes: ["Storm"],
     guide: 1,
     pages: [],
+    jobs: [],
     // Two questions worded the same must never freeze the page.
     questions: [
       { question: "Is it raining?", online: true },
@@ -71,6 +72,7 @@ function installed(on: boolean) {
               ]
             : [],
           pages: [],
+          jobs: [],
           withdrawn: false,
           newer: null,
           updated: null,

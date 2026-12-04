@@ -8,6 +8,7 @@ import { useCodeColours } from "./lib/code/codeColours";
 import houseDthorga from "../themes/house-dthorga.json";
 import { loadChat } from "./lib/chat/state.svelte";
 import { keepInstalledNew, loadInstalled } from "./lib/plugins/added.svelte";
+import { loadJobs } from "./lib/plugins/jobs.svelte";
 import { loadPlugins } from "./lib/plugins/state.svelte";
 
 const target = document.getElementById("app");
@@ -33,6 +34,8 @@ void readCodeColours().then((answer) => {
 void loadPlugins();
 // Plugins added from a file (0.134.0): their Guide entries join once the host answers.
 void loadInstalled();
+// What plugins' jobs did, and any still at work when only the window was loaded again (0.139.0).
+void loadJobs();
 // The public list of plugins, about once a day while one is installed (0.136.0).
 keepInstalledNew();
 // Whether the Chat page shows (0.74.0): hidden, or as last time, until the host answers.

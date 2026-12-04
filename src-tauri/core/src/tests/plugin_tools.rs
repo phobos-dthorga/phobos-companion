@@ -160,12 +160,13 @@ fn the_example_plugin_packs_installs_and_answers() {
         .output()
         .unwrap();
     assert!(packing.status.success(), "{}", String::from_utf8_lossy(&packing.stdout));
-    let file = data.join("org.phobosdthorga.repository-sizes-1.1.0.dthorgaplugin");
+    let file = data.join("org.phobosdthorga.repository-sizes-1.2.0.dthorgaplugin");
     let store = store(&data);
     install(&store, &fs::read(&file).unwrap());
     let id = "org.phobosdthorga.repository-sizes";
-    let on = store.allow(id, "1.1.0", true).unwrap().plugins.remove(0);
+    let on = store.allow(id, "1.2.0", true).unwrap().plugins.remove(0);
     assert_eq!((on.guide[0].name.as_str(), on.pages[0].title.as_str()), ("task-sizes", "Repository sizes"));
+    assert_eq!(on.jobs[0].title, "Write down what takes the room");
     assert_eq!(on.card.unwrap().questions.len(), 1, "the report its page alone uses is no question");
     let page = store.page(id, "overview").unwrap();
     assert!(page.files.contains_key(&page.start) && page.files.contains_key("sizes.js"));
@@ -181,7 +182,7 @@ fn the_example_plugin_packs_installs_and_answers() {
         top: None,
         input: json!({"repository": "../elsewhere"}),
     };
-    let refused = run_for_page_in(&store, false, id, "1.1.0", &inside, false, None).unwrap_err();
+    let refused = run_for_page_in(&store, false, id, "1.2.0", &inside, false, None).unwrap_err();
     assert!(refused.detail.contains("no repository called"), "{refused:?}");
     fs::remove_dir_all(&data).unwrap();
 }

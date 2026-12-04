@@ -7,6 +7,9 @@
 //   companion.onchange(hear)        hears it again when the game shown or the theme changes
 //   companion.ask(command, more)    runs a report of the page's own plugin; a promise of its { report, data }
 //                                   more: { report, top, input, onprogress }
+//   companion.plan(command, job, more)  plans a job of the page's own plugin, and shows the plan to the person in the Companion's own
+//                                   words; a promise of { id } once they said yes and it has begun, or of null when they said no.
+//                                   more: { input, onprogress }. `companion.now.jobs` says how each job stands, newest first
 //
 // The theme's colours are set on the page as --colour-text and the rest before `ready` is kept. Escape, unless the page uses it,
 // gives the keyboard back to the Companion.
@@ -65,6 +68,15 @@
       port?.postMessage({ kind: "leave" });
   });
 
+  async function say(kind, onprogress, asked) {
+    await ready;
+    return new Promise((done, failed) => {
+      const id = next++;
+      waiting.set(id, { done, failed, onprogress });
+      port.postMessage({ kind, id, asked });
+    });
+  }
+
   const companion = {
     ready,
     get now() {
@@ -74,23 +86,15 @@
       hearers.add(hearer);
       return () => hearers.delete(hearer);
     },
-    async ask(command, more = {}) {
-      await ready;
-      return new Promise((done, failed) => {
-        const id = next++;
-        waiting.set(id, { done, failed, onprogress: more.onprogress });
-        port.postMessage({
-          kind: "ask",
-          id,
-          asked: {
-            command,
-            report: more.report ?? null,
-            top: more.top ?? null,
-            input: more.input ?? null,
-          },
-        });
-      });
-    },
+    ask: (command, more = {}) =>
+      say("ask", more.onprogress, {
+        command,
+        report: more.report ?? null,
+        top: more.top ?? null,
+        input: more.input ?? null,
+      }),
+    plan: (command, job, more = {}) =>
+      say("plan", more.onprogress, { command, job, input: more.input ?? null }),
   };
   Object.defineProperty(window, "companion", {
     value: Object.freeze(companion),

@@ -2,6 +2,7 @@ import { LOCALE } from "../i18n/runtime";
 import type { ProgressMessage } from "../shell/progress";
 import { luminance } from "../theme/contrast";
 import { ALL_ROLES, validColour } from "../theme/presentation";
+import type { PluginJob } from "./types";
 
 /**
  * The window's side of the door to a plugin's own page (0.135.0, `docs/plugins.md`, slice 3); the page's side is
@@ -17,6 +18,8 @@ export type PageContext = {
   colours: Record<string, string>;
   game: { id: string; name: string } | null;
   page: string;
+  /** Its own plugin's jobs, the newest first, and how each stands (0.139.0). */
+  jobs: { id: string; title: string; how: PluginJob["how"] }[];
 };
 
 /** What a page asks of its own plugin's tools, as it said it: the host reads it strictly. */
@@ -26,6 +29,14 @@ export type PageAsk = {
   top: number | null;
   input: unknown;
 };
+
+/** The job a page asks its own plugin to plan (0.139.0). The person answers the plan in the Companion's window, never in the page. */
+export type PlanAsk = { command: string; job: string; input: unknown };
+
+/** What became of a plan: the job it began, or null when the person said no; or why there was none. */
+export type Planned =
+  | { state: "ready"; began: { id: string } | null }
+  | { state: "failed"; why: string };
 
 /** One of the plugin's reports, as its page is given it. */
 export type PageAnswer = { report: unknown; data: unknown };
@@ -75,6 +86,26 @@ export function asked(data: unknown): { id: number; asked: PageAsk } | null {
   };
 }
 
+/** A page's request to plan a job, as the host takes it, or null for anything that is not one. */
+export function plans(data: unknown): { id: number; asked: PlanAsk } | null {
+  const said = data as { id?: unknown; asked?: Record<string, unknown> } | null;
+  const from = said?.asked;
+  if (
+    typeof said?.id !== "number" ||
+    typeof from?.command !== "string" ||
+    typeof from.job !== "string"
+  )
+    return null;
+  return {
+    id: said.id,
+    asked: {
+      command: from.command,
+      job: from.job,
+      input: from.input ?? null,
+    },
+  };
+}
+
 /**
  * Opens the door to the page in a frame: each document that says hello from that frame, and from nowhere else, gets a line of its
  * own. `leave` is the page giving the keyboard back.
@@ -87,6 +118,10 @@ export function openDoor(
       asked: PageAsk,
       onProgress: (progress: ProgressMessage) => void,
     ) => Promise<AskedForPage>;
+    plan: (
+      asked: PlanAsk,
+      onProgress: (progress: ProgressMessage) => void,
+    ) => Promise<Planned>;
     leave: () => void;
   },
 ): Door {
@@ -97,13 +132,25 @@ export function openDoor(
   async function hear(own: MessagePort, data: unknown) {
     const kind = (data as { kind?: unknown } | null)?.kind;
     if (kind === "leave") with_.leave();
+    const progressOf = (id: number) => (progress: ProgressMessage) =>
+      own.postMessage({ kind: "progress", id, progress: { ...progress } });
+    if (kind === "plan") {
+      const request = plans(data);
+      if (!request) return;
+      const { id } = request;
+      const planned = await with_.plan(request.asked, progressOf(id));
+      own.postMessage(
+        planned.state === "ready"
+          ? { kind: "answer", id, answer: planned.began }
+          : { kind: "failed", id, why: planned.why },
+      );
+      return;
+    }
     if (kind !== "ask") return;
     const request = asked(data);
     if (!request) return;
     const { id } = request;
-    const answer = await with_.ask(request.asked, (progress) =>
-      own.postMessage({ kind: "progress", id, progress: { ...progress } }),
-    );
+    const answer = await with_.ask(request.asked, progressOf(id));
     own.postMessage(
       answer.state === "ready"
         ? { kind: "answer", id, answer: answer.answer }

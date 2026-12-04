@@ -10,7 +10,8 @@ a theme. You need to be able to write a little Python for a question, and HTML a
 
 | It can | It can't |
 | --- | --- |
-| Add questions to **Reports**, each answered by a Python program of yours | Change a game, a save or a repository through the Companion: its reports only read |
+| Add questions to **Reports**, each answered by a Python program of yours | Change anything with a report: those only read |
+| Do [jobs](#jobs-that-change-something): put files in the person's repositories, offer picks, use a paid service | Do one without the person seeing its whole plan and saying yes, every time |
 | Add pages of its own, drawn by your code in a frame | Reach the rest of the Companion, the person's files or the internet from a page |
 | Add entries to the Guide, and themes | Take the place of the Companion's own pages, keys or Guide entries |
 | Ask to know where the person's games or repositories are, to keep files in a folder of its own, to go online to addresses it names, to run programs it names | Have any of that without the person allowing it |
@@ -36,7 +37,7 @@ That folder is a plugin that already works. Then, as often as you like:
    same warning anyone else would be. You are asked again for each file you pack.
 
 `--data-only` in place of `--page` starts one with a theme and Guide entries only, which runs nothing.
-[A whole working example](../examples/plugin-repository-sizes) has a question, a page and a Guide entry. Every command and option is in
+[A whole working example](../examples/plugin-repository-sizes) has a question, a page, a job and a Guide entry. Every command and option is in
 [the tool kit's own page](https://github.com/phobos-dthorga/phobos-modkit/blob/main/docs/plugins.md).
 
 ## What is in one
@@ -66,9 +67,10 @@ Nothing else may be in it, and names are plain letters, digits, dots, dashes and
 | `name`, `author`, `summary` | One plain line each |
 | `version` | Three numbers, such as `1.0.0` |
 | `companion` | `from`, the oldest Companion it fits; `before`, if it is known not to fit one |
-| `asks` | `games`, `repositories` and `folder` (true or left out); `online` and `programs`, lists of `name` and `why` |
-| `commands` | Each `name`, `summary`, `program` (a file in `tools/`), `game` (an id, or left out for this PC as a whole) and `reports` |
+| `asks` | `games`, `repositories` and `folder` (true or left out); `online` and `programs`, lists of `name` and `why`; `changes` and `money`, one line each of why a job needs it |
+| `commands` | Each `name`, `summary`, `program` (a file in `tools/`), `game` (an id, or left out for this PC as a whole), `reports` and `jobs`. A command needs one or the other |
 | A report | `effect` (`reads`, or `reads-online` when it asks to go online), `question`, and as needed `name`, `surface`, `waits`, `top`; `scope: "machine"` when the command is for no game. One with no `question` is not listed on Reports: it is for the plugin's own page |
+| A job | `name` (small letters, digits and dashes), `title` (what its button says) and `online: true` when it goes online. Up to 16 a command |
 | `pages` | Up to eight: each `name` (small letters, digits and dashes), `title` (up to 32 characters, for the page list), `file` (an `.html` file in `pages/`) and, for one game only, `game` |
 
 **Gotchas:**
@@ -93,6 +95,44 @@ presses its question.
   at all while the person has **Plugins** switched off under Going online.
 - **Only Python's own library and the tool kit are there.** Anything else goes in `tools/` beside your program.
 
+## Jobs that change something
+
+**A job runs twice.** First your program says what it would do, and changes nothing. The Companion shows the person all of it. Once they say
+yes, your program runs again and does that.
+
+| Run | Arguments | `job` on standard input | What to answer in `data` |
+| --- | --- | --- | --- |
+| The plan | `<job> plan --json` | `name`, `step: "plan"` | `plan`, below |
+| The job | `<job> do --json` | `name`, `step: "do"`, `plan` as you gave it, and `out`, an empty folder | `said` (a few lines), `spent` (such as `"0.80"`), `picks`; each may be left out |
+
+| In the plan | What it is |
+| --- | --- |
+| `does` | What it would do: 1 to 40 plain lines |
+| `minutes` | The longest it may take, up to 1440. **It is ended then** |
+| `files` | Each file it would put in place: `repository` (its name on the list) and `path`. Needs `asks.changes` |
+| `picks` | Each question it would offer on the Picks page: `repository`, `id`, `title`. Needs `asks.changes` |
+| `cost` | The most it could cost: `most` (such as `"1.50"`) and `currency` (such as `USD`). Needs `asks.money` |
+| `own` | Anything you want handed back when it is done, up to 256 KB |
+
+**Gotchas:**
+
+- **Never write into a repository.** Make each file at `out/<repository>/<path>`, and the Companion puts it in place and keeps what it
+  replaced. A file you didn't plan is left out, and the person is told.
+- **If the job fails, nothing is put in place.** Keep costly work in your own folder (`asks.folder`) as you make it, and use it next time.
+- **A file's path is plain letters, digits, dots, dashes and underscores**, with no spaces, at most eight folders deep, and no name that
+  begins with a dot, so `.git` and `.github` can't be reached.
+- **What the plan said is what must happen.** Work everything out while planning, and put it in `own`.
+- **The yes waits 30 minutes**, is for one run, and is refused if a file it would replace changed meanwhile.
+- **Each pick you planned is named again in the job's answer**: `repository` and `id` as in the plan, `kind` (`picture` or `sound`) and
+  `tries`, each with an `id`, a `label` and either `path`, a file in the repository, or `own`, one in your own folder. `context`, `inUse`
+  and `slot` may be there too: [the kit's page on picks](https://github.com/phobos-dthorga/phobos-modkit/blob/main/docs/picks.md) says
+  what each is.
+- **You bring your own key for a paid service.** The Companion hands none out. Ask for a folder, and keep nothing in it you would not want
+  read.
+- **From your page:** `companion.plan(command, job, { input, onprogress })`. It gives `{ id }` once they said yes, and null when they said no.
+- **Try it without a repository being touched**: `plugins try C:/work/hello draw icons --repository my-mods=C:/work/my-mods` plans it. Adding
+  `--do --into made` does it, **and really spends what it spends**.
+
 ## Pages of its own
 
 Put an HTML file in `pages/`, name it under `pages` in `plugin.json`, and load the Companion's two files. They are served beside every
@@ -106,10 +146,11 @@ page's own, and a plugin never packs them:
 
 | In the page | What it is |
 | --- | --- |
-| `await companion.ready` | What the Companion tells: `language`, `dark`, `colourAmount`, `colours`, `game` (`id` and `name`, or null) and `page` |
+| `await companion.ready` | What the Companion tells: `language`, `dark`, `colourAmount`, `colours`, `game` (`id` and `name`, or null), `page`, and `jobs`: your plugin's newest, each with `id`, `title` and `how` it stands |
 | `companion.now` | The same, as it stands now |
 | `companion.onchange(hear)` | Calls `hear` when the game shown or the theme changes |
 | `companion.ask(command, { report, top, input, onprogress })` | Runs one of the plugin's own reports, and gives `{ report, data }`. `input` is any JSON up to 64 KB, given to the tool on standard input as `input` |
+| `companion.plan(command, job, { input, onprogress })` | Has one of the plugin's [jobs](#jobs-that-change-something) planned. The Companion shows the plan and takes the answer |
 | `--colour-text` and the rest | The theme's colours, set on the page before `ready` |
 
 **Gotchas for whoever writes one:**

@@ -177,7 +177,10 @@ pub fn install_now(before_exit: impl FnOnce()) -> Result<(), String> {
         return Err("no update is ready to install".to_owned());
     }
     before_exit();
-    install(true)
+    let installed = install(true);
+    // Still here, so it was not installed: the pages go on.
+    companion_core::at_work::HERE.stay();
+    installed
 }
 
 /// When the program closes: an update that is ready installs, and the program does not open again.

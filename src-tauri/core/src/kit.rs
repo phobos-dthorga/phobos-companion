@@ -184,6 +184,8 @@ pub fn run_with_input(
         command.stdin(Stdio::piped());
     }
     let mut child = command.spawn().map_err(not_started)?;
+    // One that only reads is ended as the program closes (0.142.1). Let go of before the process is, as it is the later one here.
+    let _at_work = only_reads(arguments).then(|| crate::at_work::HERE.begin(child.id()));
     let writer = match (input, child.stdin.take()) {
         (Some(bytes), Some(mut stdin)) => {
             let bytes = bytes.to_vec();
@@ -353,19 +355,38 @@ pub fn reads_only(manifest: &Value, command: &str, report: &str) -> Result<(), S
 /// A report's effect as the manifest gives it: the one place the checks above look it up (0.105.0). An empty `report` names a
 /// command's one unnamed report.
 fn effect_of(manifest: &Value, command: &str, report: &str) -> Result<String, String> {
-    let commands = manifest["data"]["commands"].as_array().map_or(&[][..], Vec::as_slice);
+    effect_in(manifest, command, report).ok_or_else(|| {
+        crate::plugins::why_missing(manifest, command)
+            .or_else(|| crate::game_tools::why_missing(command))
+            .unwrap_or_else(|| format!("the tool kit has no {command} {report}"))
+    })
+}
+
+fn effect_in(manifest: &Value, command: &str, report: &str) -> Option<String> {
     let named = |r: &Value| if report.is_empty() { r["name"].is_null() } else { r["name"].as_str() == Some(report) };
-    commands
+    manifest["data"]["commands"]
+        .as_array()?
         .iter()
         .find(|c| c["name"].as_str() == Some(command))
         .and_then(|c| c["reports"].as_array())
         .and_then(|reports| reports.iter().find(|r| named(r)))
         .map(|r| r["effect"].as_str().unwrap_or_default().to_owned())
-        .ok_or_else(|| {
-            crate::plugins::why_missing(manifest, command)
-                .or_else(|| crate::game_tools::why_missing(command))
-                .unwrap_or_else(|| format!("the tool kit has no {command} {report}"))
-        })
+}
+
+/// Whether the manifest last read says a run with these arguments only reads (0.142.1), so that ending it early costs nothing. What it
+/// doesn't know counts as more than that, and so does anything told to apply what it found.
+fn only_reads(arguments: &[String]) -> bool {
+    let kept = KEPT_MANIFEST.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    arguments.first().is_some_and(|tool| tool == MANIFEST)
+        || kept.as_ref().is_some_and(|(_, manifest)| reads_by(manifest, arguments))
+}
+
+fn reads_by(manifest: &Value, arguments: &[String]) -> bool {
+    let Some((command, rest)) = arguments.split_first() else { return false };
+    let report = rest.first().filter(|first| !first.starts_with('-')).map_or("", String::as_str);
+    let effect = effect_in(manifest, command, report).or_else(|| effect_in(manifest, command, ""));
+    effect.is_some_and(|effect| effect == "reads" || effect == "reads-online")
+        && !rest.iter().any(|argument| argument.starts_with("--apply"))
 }
 
 /// Where a game's tools offer a report a page needs, found by what it does (its surface), never by a tool's name (0.26.0).

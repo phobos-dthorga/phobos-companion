@@ -46,27 +46,35 @@ pub fn end_tree(child: &mut std::process::Child) {
     if matches!(child.try_wait(), Ok(Some(_))) {
         return;
     }
+    end_tree_of(child.id());
+    let _ = child.kill();
+    let _ = child.wait();
+}
+
+/// The same by the process's number (0.142.1), which is only its own while somebody still holds the process: make sure of that first.
+pub fn end_tree_of(id: u32) {
     #[cfg(unix)]
     {
-        let _ = Command::new("kill")
-            .args(["-TERM", &format!("-{}", child.id())])
-            .stdin(std::process::Stdio::null())
-            .stdout(std::process::Stdio::null())
-            .stderr(std::process::Stdio::null())
-            .status();
+        let kill = |whom: &str| {
+            let mut command = Command::new("kill");
+            command.args(["-TERM", whom]).stdin(std::process::Stdio::null());
+            command.stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null());
+            command.status().is_ok_and(|ended| ended.success())
+        };
+        if !kill(&format!("-{id}")) {
+            kill(&id.to_string());
+        }
     }
     #[cfg(windows)]
     {
         let system = std::env::var_os("SystemRoot").map_or_else(|| r"C:\Windows".into(), std::path::PathBuf::from);
         let mut command = Command::new(system.join("System32").join("taskkill.exe"));
         command
-            .args(["/PID", &child.id().to_string(), "/T", "/F"])
+            .args(["/PID", &id.to_string(), "/T", "/F"])
             .stdin(std::process::Stdio::null())
             .stdout(std::process::Stdio::null())
             .stderr(std::process::Stdio::null());
         hide_console(&mut command);
         let _ = command.status();
     }
-    let _ = child.kill();
-    let _ = child.wait();
 }

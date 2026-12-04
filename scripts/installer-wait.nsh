@@ -3,13 +3,18 @@
 ; Windows refuses to write over a program that is running, or a library it has loaded. The Companion closes to update, but a tool
 ; it had started works on until it is done, so the installer met "Error opening file for writing" (the owner, 4 Dec 2026). A tool
 ; may be in the middle of building or installing a mod, so none is ended without the person's word. A silent install, which can't
-; ask, ends them after the first wait.
+; ask, ends them after a minute.
+;
+; Since 0.142.1 the Companion ends what only reads as it closes, so what is left is worth asking about soon: after ten seconds (the
+; owner, 4 Dec 2026: "it needs to have a shorter timespan"). After a Yes it asks again each minute.
 ;
 ; scripts/installer.mjs puts this file in the installer's hooks. Keep it in plain ASCII.
 
 !include LogicLib.nsh
 
-; Looks before it asks, half a second apart: a minute. And once the tools were ended.
+; Looks before it first asks, half a second apart: ten seconds. Before it asks again, or when it can't ask: a minute. And once the tools
+; were ended.
+!define COMPANION_LOOKS_FIRST 20
 !define COMPANION_LOOKS 120
 !define COMPANION_LOOKS_ENDED 20
 
@@ -66,8 +71,11 @@ FunctionEnd
 
 Function CompanionWaitForTools
   DetailPrint "Waiting for the Companion's tools to finish..."
-  ${Do}
+  StrCpy $R7 ${COMPANION_LOOKS_FIRST}
+  ${If} ${Silent}
     StrCpy $R7 ${COMPANION_LOOKS}
+  ${EndIf}
+  ${Do}
     Call CompanionToolsDone
     ${If} $R9 = 0
       ${ExitDo}
@@ -78,5 +86,6 @@ Function CompanionWaitForTools
     Call CompanionToolsDone
     ${ExitDo}
     companion_wait_on:
+    StrCpy $R7 ${COMPANION_LOOKS}
   ${Loop}
 FunctionEnd

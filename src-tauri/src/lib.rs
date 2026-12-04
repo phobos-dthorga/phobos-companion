@@ -200,6 +200,8 @@ fn before_exit() {
     explorer_page::release_at_exit();
     let _ = chat_page::end();
     companion_core::plugin_tools::stop_all();
+    // The tools' readings would go on with nobody to answer, and keep an update waiting (0.142.1).
+    companion_core::at_work::HERE.end();
 }
 
 /// Which of these programs run now (0.123.0), so a page that waits on a game closing sees it close. Only reads.

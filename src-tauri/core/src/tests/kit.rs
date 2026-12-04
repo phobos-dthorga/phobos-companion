@@ -241,3 +241,26 @@ fn a_tool_that_stopped_always_has_a_reason() {
     assert!(usage.contains("usage: xxx") && usage.len() < 600, "{usage}");
     assert!(!Outcome::required(&serde_json::json!({"data": {"ok": false}})).unwrap_err().detail.is_empty());
 }
+
+#[test]
+fn only_what_the_manifest_says_reads_is_ended_as_the_program_closes() {
+    let manifest = serde_json::json!({"data": {"commands": [
+        {"name": "patches", "reports": [{"name": "targets", "effect": "reads"}, {"name": "index", "effect": "runs"}]},
+        {"name": "repos", "reports": [{"name": "status", "effect": "reads-online"}]},
+        {"name": "log", "reports": [{"name": null, "effect": "reads"}]},
+        {"name": "cleanup", "reports": [{"name": null, "effect": "writes"}]}]}});
+    let reads = |line: &str| reads_by(&manifest, &line.split(' ').map(str::to_owned).collect::<Vec<_>>());
+    for line in ["patches targets --updates --json", "repos status", "log --json", "log somewhere"] {
+        assert!(reads(line), "{line}");
+    }
+    for line in [
+        "patches index",
+        "patches --json",
+        "patches other",
+        "patches targets --apply",
+        "cleanup --json",
+        "deploy --json",
+    ] {
+        assert!(!reads(line), "{line}");
+    }
+}

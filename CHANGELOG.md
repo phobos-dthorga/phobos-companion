@@ -4,6 +4,19 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.142.1] - 2026-12-04
+
+### Fixed
+
+- **An update no longer sits waiting for a report nobody will read** (your screenshots, 4 Dec 2026). When the Companion closes, it now ends
+  its own reports that only read. Yours was working out which game methods our mods patch. A tool that builds, installs or writes is never
+  ended this way: it goes on until it is done.
+- **The installer asks sooner**: if a tool is still working, its question comes after ten seconds, where it took a minute ("it needs to have a
+  shorter timespan"). After **Yes** it asks again each minute.
+
+**The sooner question already works for the update to this version. The first needs the one after it**, since the version you have now is the one
+that closes. **Not yet seen on screen.**
+
 ## [0.142.0] - 2026-12-04
 
 **A plugin's job can use AI services, asked by the Companion** (you, 4 Dec 2026: "let's go with AI asked through the Companion"). **Not tested on

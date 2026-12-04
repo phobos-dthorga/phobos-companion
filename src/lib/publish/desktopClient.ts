@@ -127,6 +127,8 @@ export async function uploadMod(
   modName: string,
   kind: UploadKind,
   via: Sender,
+  /** The person saw what holds the mod back, and their yes was for a private upload all the same (0.144.1). */
+  pastHold: boolean,
   onProgress?: OnProgress,
 ): Promise<Ready<PressResult> | Failed> {
   return ask<PressResult, Ready<PressResult>>(
@@ -137,6 +139,7 @@ export async function uploadMod(
       modName,
       kind,
       via,
+      pastHold,
       onProgress: progressChannel(onProgress),
     },
     ready,
@@ -148,11 +151,18 @@ export async function updateAll(
   game: string,
   repository: string,
   via: Sender,
+  pastHold: boolean,
   onProgress?: OnProgress,
 ): Promise<Ready<PressResult> | Failed> {
   return ask<PressResult, Ready<PressResult>>(
     "publish_update_all",
-    { game, repository, via, onProgress: progressChannel(onProgress) },
+    {
+      game,
+      repository,
+      via,
+      pastHold,
+      onProgress: progressChannel(onProgress),
+    },
     ready,
   );
 }

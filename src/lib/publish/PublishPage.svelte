@@ -231,6 +231,13 @@
     asking = { kind: "update-all", count: waiting };
   }
 
+  /** What holds back the mods a yes would send: shown with the question, so the yes is for going past it too (0.144.1). */
+  function holding(now: NonNullable<typeof asking>): string[] {
+    const sent =
+      now.kind === "update-all" ? cards.filter((c) => c.due) : [now.card];
+    return [...new Set(sent.flatMap((c) => c.blockers))];
+  }
+
   async function confirm() {
     if (!asking || !chosenRepository) return;
     const now = asking;
@@ -241,10 +248,17 @@
     asking = null;
     busy = true;
     said = null;
+    const pastHold = holding(now).length > 0;
     if (now.kind === "update-all") {
       working = started(t("publish-updating-all"));
       told(
-        await updateAll(game.id, chosenRepository.repository, via, hear()),
+        await updateAll(
+          game.id,
+          chosenRepository.repository,
+          via,
+          pastHold,
+          hear(),
+        ),
         t("publish-updated-all"),
       );
     } else {
@@ -257,6 +271,7 @@
           now.card.mod,
           kind,
           via,
+          pastHold && kind !== "public",
           hear(),
         ),
         kind === "public"
@@ -455,11 +470,14 @@
           })}
         {/if}
       </p>
-      {#if now.kind !== "update-all" && now.card.blockers.length > 0}
+      {#if holding(now).length > 0}
         <p class="confirm-warning">
-          {t("publish-confirm-blockers", {
-            blockers: now.card.blockers.join("; "),
-          })}
+          {t(
+            now.kind === "public" || now.kind === "public-sure"
+              ? "publish-confirm-blockers"
+              : "publish-confirm-past-hold",
+            { blockers: holding(now).join("; ") },
+          )}
         </p>
       {/if}
       <div class="buttons">
@@ -532,6 +550,7 @@
           <p class="refused">
             {t("publish-not-ready", { reason: chosen.error })}
           </p>
+          <p class="small">{t("publish-not-ready-how")}</p>
         {/if}
         {#if chosen.blockers.length > 0}
           <p class="blockers-title">{t("publish-blockers")}</p>

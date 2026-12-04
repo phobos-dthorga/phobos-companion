@@ -260,8 +260,31 @@ for (const [name, viewport] of [
           modName: "SampleBase",
           kind: "update",
           via: "steam",
+          pastHold: false,
         },
       ]);
+    });
+
+    test("a held mod goes up privately on a yes that names the hold (0.144.1)", async ({
+      page,
+    }) => {
+      await open(page);
+      await page.keyboard.press("Shift+W");
+      await page.getByRole("button", { name: /SampleContent/ }).click();
+      await page.getByRole("button", { name: "Upload privately" }).click();
+      const question = page.getByRole("group", { name: "Are you sure?" });
+      await expect(question).toContainText("Held back: Held: not yet released");
+      await expect(question).toContainText("only while it is private");
+      expect(await asked(page, "publish_upload")).toEqual([]);
+      await audit(page);
+      await question.getByRole("button", { name: "Upload privately" }).click();
+      await expect
+        .poll(async () => (await asked(page, "publish_upload"))[0])
+        .toMatchObject({
+          modName: "SampleContent",
+          kind: "create",
+          pastHold: true,
+        });
     });
 
     test("making an item public asks twice, the second naming everyone", async ({

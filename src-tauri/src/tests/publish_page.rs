@@ -46,13 +46,13 @@ fn readings_and_the_page_are_asked_as_arguments_of_their_own() {
 #[test]
 fn an_upload_is_private_unless_the_owner_made_it_public_and_steamcmd_gets_its_own_window() {
     let root = Path::new("repo");
-    let create = upload_arguments(root, "Base", "create", "steam").unwrap();
+    let create = upload_arguments(root, "Base", "create", "steam", false).unwrap();
     assert_eq!(
         create,
         ["steam-publish", "upload", "--root", "repo", "Base", "--create", "--via", "steam", "--no-redact", "--json"]
     );
     assert!(!create.iter().any(|a| a.contains("public")));
-    let public = upload_arguments(root, "Base", "public", "steamcmd").unwrap();
+    let public = upload_arguments(root, "Base", "public", "steamcmd", false).unwrap();
     assert_eq!(
         public,
         [
@@ -72,12 +72,23 @@ fn an_upload_is_private_unless_the_owner_made_it_public_and_steamcmd_gets_its_ow
             "--json"
         ]
     );
-    assert!(upload_arguments(root, "Base", "delete", "steam").is_err());
-    assert!(upload_arguments(root, "Base", "create", "carrier").is_err());
+    assert!(upload_arguments(root, "Base", "delete", "steam", false).is_err());
+    assert!(upload_arguments(root, "Base", "create", "carrier", false).is_err());
     assert_eq!(
-        update_arguments(root, "steam").unwrap(),
+        update_arguments(root, "steam", false).unwrap(),
         ["steam-publish", "update", "--root", "repo", "--via", "steam", "--no-redact", "--json"]
     );
+}
+
+#[test]
+fn a_yes_past_a_hold_goes_along_for_a_private_upload_and_never_for_making_it_public() {
+    let root = Path::new("repo");
+    let says = |arguments: Vec<String>| arguments.iter().any(|a| a == "--acknowledge-hold");
+    assert!(says(upload_arguments(root, "Base", "create", "steam", true).unwrap()));
+    assert!(says(upload_arguments(root, "Base", "update", "steam", true).unwrap()));
+    assert!(says(update_arguments(root, "steam", true).unwrap()));
+    assert!(!says(upload_arguments(root, "Base", "public", "steam", true).unwrap()));
+    assert!(!says(upload_arguments(root, "Base", "create", "steam", false).unwrap()));
 }
 
 #[test]

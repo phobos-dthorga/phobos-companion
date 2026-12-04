@@ -1264,6 +1264,7 @@ async fn publish_prepare(
 
 /// Sends a mod to the Workshop, only on the owner's press and their yes, while the setting is on (0.69.0).
 #[tauri::command]
+#[allow(clippy::too_many_arguments)]
 async fn publish_upload(
     app: tauri::AppHandle,
     game: String,
@@ -1271,11 +1272,12 @@ async fn publish_upload(
     mod_name: String,
     kind: String,
     via: String,
+    past_hold: bool,
     on_progress: Channel<kit::Progress>,
 ) -> Result<publish_page::PressResult, Failure> {
     let data = data_folder(&app)?;
     blocking(move || {
-        publish_page::upload(&game, &repository, &mod_name, &kind, &via, &data, Some(&hearing(on_progress)))
+        publish_page::upload(&game, &repository, &mod_name, &kind, &via, past_hold, &data, Some(&hearing(on_progress)))
     })
     .await
 }
@@ -1287,10 +1289,12 @@ async fn publish_update_all(
     game: String,
     repository: String,
     via: String,
+    past_hold: bool,
     on_progress: Channel<kit::Progress>,
 ) -> Result<publish_page::PressResult, Failure> {
     let data = data_folder(&app)?;
-    blocking(move || publish_page::update_all(&game, &repository, &via, &data, Some(&hearing(on_progress)))).await
+    blocking(move || publish_page::update_all(&game, &repository, &via, past_hold, &data, Some(&hearing(on_progress))))
+        .await
 }
 
 /// Reads each item back from Steam's public pages and writes what they show, on the owner's press (0.69.0).

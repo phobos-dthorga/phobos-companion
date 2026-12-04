@@ -189,6 +189,9 @@ pub fn prepare_arguments(root: &Path, mod_: &str, build: bool) -> Vec<String> {
     if build { arguments.flag("--build").json() } else { arguments.json() }
 }
 
+/// The kit's word for the owner having seen what holds a mod back, and said yes to a private upload all the same.
+const PAST_HOLD: &str = "--acknowledge-hold";
+
 /// How an upload is sent: the running Steam client, or SteamCMD in a window of its own (where the owner types the login).
 pub fn sender_flags(via: &str) -> Result<Vec<String>, String> {
     match via {
@@ -199,8 +202,15 @@ pub fn sender_flags(via: &str) -> Result<Vec<String>, String> {
 }
 
 /// `upload MOD`: a new item (always private), an update keeping its visibility, or, after the owner's second yes, an update
-/// that makes it public.
-pub fn upload_arguments(root: &Path, mod_: &str, kind: &str, via: &str) -> Result<Vec<String>, String> {
+/// that makes it public. `past_hold`: the window showed what holds the mod back, and the owner's yes was for going past it
+/// (0.144.1). **The kit allows that only for a private upload**, and only past a hold or a mod not on Steam yet.
+pub fn upload_arguments(
+    root: &Path,
+    mod_: &str,
+    kind: &str,
+    via: &str,
+    past_hold: bool,
+) -> Result<Vec<String>, String> {
     let arguments = base(root, "upload").extend([mod_.to_owned()]);
     let arguments = match kind {
         "create" => arguments.flag("--create"),
@@ -208,11 +218,14 @@ pub fn upload_arguments(root: &Path, mod_: &str, kind: &str, via: &str) -> Resul
         "public" => arguments.flag("--update").pair("--visibility", "public").flag("--confirm-public"),
         _ => return Err("that is not an upload this page offers".to_owned()),
     };
+    let arguments = if past_hold && kind != "public" { arguments.flag(PAST_HOLD) } else { arguments };
     Ok(arguments.extend(sender_flags(via)?).flag("--no-redact").json())
 }
 
-pub fn update_arguments(root: &Path, via: &str) -> Result<Vec<String>, String> {
-    Ok(base(root, "update").extend(sender_flags(via)?).flag("--no-redact").json())
+pub fn update_arguments(root: &Path, via: &str, past_hold: bool) -> Result<Vec<String>, String> {
+    let arguments = base(root, "update");
+    let arguments = if past_hold { arguments.flag(PAST_HOLD) } else { arguments };
+    Ok(arguments.extend(sender_flags(via)?).flag("--no-redact").json())
 }
 
 pub fn pull_arguments(root: &Path) -> Vec<String> {
@@ -336,18 +349,21 @@ fn may_upload(data: &Path, report: &str) -> Result<(), Failure> {
     kit::allowed_on_press(&kit::read_manifest()?, TOOL, report).map_err(Failure::refused)
 }
 
-/// Sends one mod's newest candidate, on the owner's press and their yes in the window. `kind` is create, update or public.
+/// Sends one mod's newest candidate, on the owner's press and their yes in the window. `kind` is create, update or public, and
+/// `past_hold` says the yes was also for going past what holds the mod back.
+#[allow(clippy::too_many_arguments)]
 pub fn upload(
     game: &str,
     name: &str,
     mod_: &str,
     kind: &str,
     via: &str,
+    past_hold: bool,
     data: &Path,
     listener: Option<kit::Listener>,
 ) -> Result<PressResult, Failure> {
     let root = known_mod(game, name, mod_)?;
-    let arguments = upload_arguments(&root, mod_, kind, via).map_err(Failure::refused)?;
+    let arguments = upload_arguments(&root, mod_, kind, via, past_hold).map_err(Failure::refused)?;
     may_upload(data, "upload")?;
     Ok(PressResult::of(&kit::run_hearing(TOOL, &arguments, listener)?))
 }
@@ -357,11 +373,12 @@ pub fn update_all(
     game: &str,
     name: &str,
     via: &str,
+    past_hold: bool,
     data: &Path,
     listener: Option<kit::Listener>,
 ) -> Result<PressResult, Failure> {
     let root = repository(game, name)?;
-    let arguments = update_arguments(&root, via).map_err(Failure::refused)?;
+    let arguments = update_arguments(&root, via, past_hold).map_err(Failure::refused)?;
     may_upload(data, "update")?;
     Ok(PressResult::of(&kit::run_hearing(TOOL, &arguments, listener)?))
 }

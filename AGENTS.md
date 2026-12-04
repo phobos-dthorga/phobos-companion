@@ -112,7 +112,8 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
 - **Publish page: mods to the Steam Workshop, only on the owner's press and yes** (0.69.0; the owner, 23 Nov 2026, for "a visual
   way for the user to modify and upload their mods easily"; `docs/publishing.md`). Upload and update run only while the manifest
   calls them `owner-press`, only while the owner's **Workshop uploads** setting is on (Settings, Publishing; on by default), and
-  only after the owner's yes; **making an item public needs a second, stronger yes** naming item, version and everyone. **Never by
+  only after the owner's yes; **making an item public needs a second, stronger yes** naming item, version and everyone. **A held mod
+  goes up only privately**, on a yes to a question that names the hold (0.144.1; the kit's `--acknowledge-hold`). **Never by
   itself, and never in a test: agents never press it** (the Workshop rule); browser tests stand in a host. No credentials are
   held: the Steam client route speaks to the client already signed in, and SteamCMD runs in a window of its own where the owner
   types the login. **Save the page** and **Prepare** write only the page, the release notes and the kit's staging, on a press,

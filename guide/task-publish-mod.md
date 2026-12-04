@@ -10,8 +10,8 @@ see: page-publish, task-going-online
 1. Open **Publish** (**Shift + W**) and choose the mod.
 2. On **Workshop page**, read the page, change it if you like, and press **Save the page**. Commit it.
 3. Read **Change note**: that is what Steam will get.
-4. Press **Prepare** (**E**). Leave **Build first** pressed to build the mod before it is staged.
-5. Press **Upload privately** (**Shift + U**), read the question, and press **Upload privately** again.
+4. Press **Prepare** (**E**). It also puts right **Needs fixing first**, where the reason is that the release notes are stale. Leave **Build first** pressed to build the mod before it is staged.
+5. Press **Upload privately** (**Shift + U**), read the question, and press **Upload privately** again. **A mod that is Held back can still go up privately**: the question says what holds it, and your yes is for going past that. It can't be made public until the hold is lifted.
 6. Open the item (**Open in Steam**, **O**) and check the title, page, cover and visibility. Accept Steam's Workshop agreement if it asks.
 7. **Subscribe to it yourself and test it in the game.**
 8. When it works, press **Make public** (**Shift + M**), then **Go on**, then **Make it public for everyone**.

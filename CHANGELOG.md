@@ -4,6 +4,22 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.144.1] - 2026-12-05
+
+**A mod that is held back can be uploaded privately** (your screen note, 5 Dec 2026: "Why can't I upload to Steam, even privately?"). **Not
+tested on screen, and nothing was sent to Steam in making it.**
+
+### Fixed
+
+- **Upload privately works for a held mod.** The page offered it, but never told the uploader that you had seen the hold and said yes, so it was
+  always refused. The question now names what holds the mod back, and your yes goes along. **Making it public is still refused** until the hold is
+  lifted.
+- **Send the update and Update all waiting** do the same for a held mod that is already up and private.
+
+### Changed
+
+- **A mod that Needs fixing first says what to press** when it is only its release notes that are stale: **Prepare**, which writes them again.
+
 ## [0.144.0] - 2026-12-05
 
 **Ask the AI about what a page says, without saving a note** (you, 5 Dec 2026: "I had to save a note with Companion. It might be worthwhile

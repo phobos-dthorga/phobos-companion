@@ -17,6 +17,7 @@
 use crate::{ai_tools, changes_page, logs_page, other_code_page};
 use companion_core::ai::{self, Kind, Length, LoginHow};
 use companion_core::ai_client::{self, Answer, Request, Stop, Tool, ToolCall};
+use companion_core::ai_makers;
 use companion_core::failure::Failure;
 use companion_core::games;
 use serde::Serialize;
@@ -228,7 +229,7 @@ fn keep(data: &Path, what: &str, template: &str, text: String) -> Result<Prepare
     let kind = ready.service.kind();
     let charged = match kind {
         Kind::Local => false,
-        Kind::Key => true,
+        Kind::Key | Kind::Makes => true,
         Kind::Program => ai::login_of(&ready.service.id).is_some_and(|l| l.how == LoginHow::Key),
     };
     let prepared = Prepared {
@@ -383,6 +384,7 @@ pub fn drive(
             messages: &conversation.messages,
             tools: &conversation.tools,
             max_tokens: ready.length.max_tokens(),
+            held: false,
         };
         let mut answer = ask(&request, &mut |text| on_event(Event::Text { text: text.to_owned() }));
         if answer.tools_refused && !conversation.tools.is_empty() && conversation.asked == 0 {
@@ -466,14 +468,10 @@ fn go(
         Step::Answered { answer, .. } => {
             if answer.input_tokens.is_some() || answer.output_tokens.is_some() || !answer.text.is_empty() {
                 let what = &conversation.prepared.what;
-                ai::record_usage(
-                    data,
-                    &ready.service.id,
-                    &ready.model,
-                    what,
-                    answer.input_tokens,
-                    answer.output_tokens,
-                )?;
+                let (service, model) = (&ready.service.id, &ready.model);
+                let (input, output) = (answer.input_tokens, answer.output_tokens);
+                let spent = ai_makers::spent(service, model, input, output);
+                ai::record_usage(data, service, model, what, input, output, spent)?;
             }
         }
     }

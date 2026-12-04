@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "The AI services the Companion can ask for help on pages (0.71.0, docs/ai.md, A2; programs since 0.115.0, A4). Data, checked by the host: a new service is a row, in the order Settings lists them: on this computer, then programs you log in to, then services charged per use. A service at a loopback address runs on this computer and needs no key and no Going online switch; a service elsewhere must be https and needs a key. api: anthropic (Claude's own Messages API), openai (the chat completions API most others offer), or program (a program the person installed and logged in to, started for one answer with its tools off; no address and no key). streamUsage: whether the service counts tokens in a stream when asked (stream_options). A program's args may hold {instruction-file} (a file holding the instruction; otherwise the instruction heads what goes on standard input) and {model-args} (modelArgs with {model} filled in, or nothing for the program's own choice). dropVariables: taken out of the program's environment, so a key there never makes it charge per use. login: the program's own check, read by claude-auth (only loggedIn, authMethod and subscriptionType) or codex-status (its exit code and words). tried: whether it has been tried with the Companion; the window says so when not.",
+  "description": "The AI services the Companion can ask for help on pages (0.71.0, docs/ai.md, A2; programs since 0.115.0, A4). Data, checked by the host: a new service is a row, in the order Settings lists them: on this computer, then programs you log in to, then services charged per use. A service at a loopback address runs on this computer and needs no key and no Going online switch; a service elsewhere must be https and needs a key. api: anthropic (Claude's own Messages API), openai (the chat completions API most others offer), or program (a program the person installed and logged in to, started for one answer with its tools off; no address and no key). limitField: what an openai service calls the most tokens of an answer, sent only when a price must hold (0.142.0). api fal or elevenlabs: a service that makes pictures or sounds for plugins' jobs and never answers with words, so it can't be chosen for help on pages (config/ai-makers.json says what each makes). streamUsage: whether the service counts tokens in a stream when asked (stream_options). A program's args may hold {instruction-file} (a file holding the instruction; otherwise the instruction heads what goes on standard input) and {model-args} (modelArgs with {model} filled in, or nothing for the program's own choice). dropVariables: taken out of the program's environment, so a key there never makes it charge per use. login: the program's own check, read by claude-auth (only loggedIn, authMethod and subscriptionType) or codex-status (its exit code and words). tried: whether it has been tried with the Companion; the window says so when not.",
   "services": [
     {
       "id": "ollama",
@@ -127,7 +127,8 @@
       "api": "openai",
       "address": "https://api.openai.com/v1",
       "keyVariable": "OPENAI_API_KEY",
-      "streamUsage": true
+      "streamUsage": true,
+      "limitField": "max_completion_tokens"
     },
     {
       "id": "gemini",
@@ -136,6 +137,20 @@
       "address": "https://generativelanguage.googleapis.com/v1beta/openai",
       "keyVariable": "GEMINI_API_KEY",
       "streamUsage": false
+    },
+    {
+      "id": "fal",
+      "name": "fal",
+      "api": "fal",
+      "address": "https://queue.fal.run",
+      "keyVariable": "FAL_KEY"
+    },
+    {
+      "id": "elevenlabs",
+      "name": "ElevenLabs",
+      "api": "elevenlabs",
+      "address": "https://api.elevenlabs.io/v1",
+      "keyVariable": "ELEVENLABS_API_KEY"
     }
   ]
 }

@@ -2,8 +2,8 @@
 title: Let a plugin do a job
 kind: task
 go: settings?panel=added-plugins
-words: plugin, plug-in, job, plan, yes, approve, undo, put back, money, cost, files, change, stop, spend
-see: task-add-plugin, page-plugin, page-picks, term-plugin
+words: plugin, plug-in, job, plan, yes, approve, undo, put back, money, cost, AI, request, files, change, stop, spend
+see: task-plugin-ai, task-add-plugin, page-plugin, page-picks, term-plugin
 ---
 **A job is something a plugin makes or changes**, such as pictures for a mod. You always see the whole plan first, and nothing is done until you say yes.
 
@@ -13,6 +13,9 @@ see: task-add-plugin, page-plugin, page-picks, term-plugin
 4. Press **Yes, do this once**, or **No, do nothing**. Escape is no. Yes can't be pressed for the first moment, so it is never pressed by accident.
 
 **It goes on whatever page you open.** The line under the top of the window shows how far it is.
+
+### When it asks AI services
+The plan then shows **every word that would be sent**, any picture sent with it, and the most it can cost, which the Companion worked out itself. The yes says the price too: **Yes, do this once, for up to …**. [What to set up first](task-plugin-ai).
 
 ### To stop one
 Press **Stop** under **What plugins did**, at the bottom of the same tab. Nothing is put in your repositories. Money already spent is gone.
@@ -26,7 +29,7 @@ A file you changed since is left alone, and you are told which. If one was only 
 **Good to know**
 - **Your yes is for that one plan, once.** It runs out after 30 minutes, and it is refused if one of the files changed meanwhile. Plan it again.
 - **If the job fails, nothing is put in your repositories.**
-- **The Companion holds it to the files, not to the money.** It can't check what a job really costs. Set a limit with the paid service itself, if it has one.
+- **The Companion holds it to the files, and to the AI requests it showed.** It can't check anything else a job spends. Set a limit with the paid service itself, if it has one.
 - **Closing the Companion ends a job.** It is then listed as cut short.
 - **Pictures to choose between** are on [Picks](page-picks) when it is done.
 - A job never commits anything. Your repository shows its files as changes, as if you had put them there.

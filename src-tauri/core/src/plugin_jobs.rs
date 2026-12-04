@@ -4,7 +4,8 @@
 //! 1. `plan` runs the job's program to plan it: it only reads, and answers with its plan (`plugin_plan`).
 //! 2. The person says yes or no, in the Companion's own words and buttons. One plan waits at a time, and runs out after `WAITS`.
 //! 3. `approve` takes the yes: the plugin must still be the very file that planned it, and each file it would replace unchanged.
-//! 4. `Approved::work` runs the program again to do it. **It never puts anything in a repository itself**: it leaves what it made in a
+//! 4. `Approved::work` first asks the AI services what the plan said it would, when it did (0.142.0, `plugin_requests`), and keeps each
+//!    answer. Then it runs the program again to do it. **It never puts anything in a repository itself**: it leaves what it made in a
 //!    folder of its own, and the Companion puts in place the files the plan named, and no other, only once the whole job ended well.
 //!
 //! What was done is kept in `plugins/jobs/jobs.json`, with a copy of each file that was replaced, so it can be put back. **This is no more
@@ -16,10 +17,11 @@ use crate::failure::Failure;
 use crate::kit::{self, Outcome, Progress};
 use crate::plugin_file::{MAX_LINE, line, plain_path};
 use crate::plugin_plan::{self, Cost, Plan};
+use crate::plugin_requests::{self, Came, Places, Prepared, Price, Real, Round, Services};
 use crate::plugin_store::{Held, Store};
 use crate::plugin_tools::{self, Going, Run, Said};
 use crate::time::now_unix;
-use crate::{checks, games, online, prefs};
+use crate::{ai_makers, checks, games, online, prefs};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -28,7 +30,7 @@ use std::fmt::Write as _;
 use std::fs;
 use std::io::{ErrorKind, Read};
 use std::path::{Path, PathBuf};
-use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError};
 use std::thread;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -61,8 +63,33 @@ pub struct Shown {
     pub files: Vec<ShownFile>,
     pub picks: Vec<ShownPick>,
     pub cost: Option<Cost>,
+    /// What the Companion would ask AI services for it, whole (0.142.0).
+    pub requests: Vec<ShownRequest>,
+    /// What that can cost; none when nothing asked has a price.
+    pub asking: Option<Asking>,
     /// When it runs out, in Unix seconds.
     pub until: u64,
+}
+
+/// One request of a plan as the plugin wrote it, with who it goes to and what one answer costs, as the Companion worked it out.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct ShownRequest {
+    #[serde(flatten)]
+    pub request: plugin_plan::Request,
+    /// The service's name.
+    pub service: String,
+    /// The model or the maker, by its name.
+    pub model: String,
+    pub price: Price,
+}
+
+/// What a plan's requests can cost together, in millionths of a US dollar, beside what this month cost so far.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Asking {
+    pub most: u64,
+    pub month: u64,
+    /// The day the prices were read.
+    pub prices_read: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -127,6 +154,12 @@ pub struct Record {
     /// What it says it did cost.
     #[serde(default)]
     pub spent: Option<String>,
+    /// What was asked of AI services for it, and how each came out (0.142.0).
+    #[serde(default)]
+    pub asked: Vec<Came>,
+    /// Whether their answers are still kept here.
+    #[serde(default, skip_deserializing)]
+    pub answers: bool,
     /// What the plugin said at the end.
     #[serde(default)]
     pub said: Vec<String>,
@@ -156,7 +189,8 @@ pub struct Placed {
 
 // ---------------------------------------------------------------- where it works
 
-/// What a job needs of the Companion: the store, the repositories on the list, whether plugins may go online, and how a pick is offered.
+/// What a job needs of the Companion: the store, the repositories on the list, whether plugins may go online, how a pick is offered, and
+/// the AI services.
 #[derive(Debug, Clone)]
 pub struct Desk {
     pub store: Store,
@@ -164,13 +198,15 @@ pub struct Desk {
     pub repositories: Vec<(String, PathBuf)>,
     /// Offers the pick in a file on the Picks page of the repository at a folder.
     pub offer: fn(&Path, &Path) -> Result<(), String>,
+    pub services: Arc<dyn Services>,
 }
 
 impl Desk {
     /// The person's own, with the program's folder.
     pub fn new(store: Store, data: &Path) -> Result<Self, Failure> {
         let repositories = games::every_repository()?.into_iter().map(|one| (one.name, one.path)).collect();
-        Ok(Self { store, online: online::is_on(data, plugin_tools::ONLINE), repositories, offer })
+        let services = Arc::new(Real { data: data.to_owned() });
+        Ok(Self { store, online: online::is_on(data, plugin_tools::ONLINE), repositories, offer, services })
     }
 
     fn repository(&self, name: &str) -> Result<&Path, String> {
@@ -183,6 +219,29 @@ impl Desk {
 
     fn folder(&self, id: &str) -> PathBuf {
         self.store.jobs_folder().join(id)
+    }
+
+    /// Where the answers of AI services to one job are kept.
+    fn answers(&self, id: &str) -> PathBuf {
+        self.folder(id).join("answers")
+    }
+
+    /// Does something with the places a plugin's pictures may be in.
+    fn with_places<T>(&self, plugin: &str, act: impl FnOnce(&Places) -> T) -> T {
+        let repository = |name: &str| self.repository(name).map(Path::to_owned);
+        act(&Places { repository: &repository, own: self.store.own_folder(plugin) })
+    }
+
+    /// Lets go of what a job that came to nothing made, and keeps what AI services answered.
+    fn let_go(&self, id: &str) {
+        let _ = fs::remove_dir_all(self.folder(id).join("made"));
+        // Only an empty one goes.
+        let _ = fs::remove_dir(self.folder(id));
+    }
+
+    fn prepare(&self, plugin: &str, plan: &Plan) -> Result<Vec<Prepared>, Failure> {
+        self.with_places(plugin, |places| plugin_requests::prepare(&*self.services, &plan.requests, places))
+            .map_err(Failure::refused)
     }
 }
 
@@ -208,6 +267,8 @@ struct Waiting {
     plan: Plan,
     /// What each file of the plan held when it was made, by its hash; none where nothing was.
     was: Vec<Option<String>>,
+    /// Who each of its requests goes to, and what it can cost.
+    prepared: Vec<Prepared>,
 }
 
 static WAITING: Mutex<Option<Waiting>> = Mutex::new(None);
@@ -281,6 +342,7 @@ pub fn plan(desk: &Desk, id: &str, asked: &Asked, listener: Option<kit::Listener
     for pick in &plan.picks {
         desk.repository(&pick.repository).map_err(Failure::refused)?;
     }
+    let prepared = desk.prepare(id, &plan)?;
     let until = now_unix() + WAITS;
     let shown = Shown {
         token: token(id, &plan),
@@ -298,6 +360,8 @@ pub fn plan(desk: &Desk, id: &str, asked: &Asked, listener: Option<kit::Listener
             .map(|pick| ShownPick { repository: pick.repository.clone(), title: pick.title.clone() })
             .collect(),
         cost: plan.cost.clone(),
+        requests: shown_requests(&plan, &prepared),
+        asking: asking(desk, &plan, &prepared),
         until,
     };
     *lock(&WAITING) = Some(Waiting {
@@ -307,8 +371,46 @@ pub fn plan(desk: &Desk, id: &str, asked: &Asked, listener: Option<kit::Listener
         job: job.name.clone(),
         plan,
         was,
+        prepared,
     });
     Ok(shown)
+}
+
+fn shown_requests(plan: &Plan, prepared: &[Prepared]) -> Vec<ShownRequest> {
+    let one = |(request, prepared): (&plugin_plan::Request, &Prepared)| ShownRequest {
+        request: request.clone(),
+        service: prepared.service.name.clone(),
+        model: prepared.with().to_owned(),
+        price: prepared.price,
+    };
+    plan.requests.iter().zip(prepared).map(one).collect()
+}
+
+fn asking(desk: &Desk, plan: &Plan, prepared: &[Prepared]) -> Option<Asking> {
+    let most = plugin_requests::waiting(&plan.requests, prepared).iter().map(|one| one.most).sum();
+    (most > 0).then(|| Asking {
+        most,
+        month: desk.services.month(),
+        prices_read: ai_makers::table().prices_read.clone(),
+    })
+}
+
+/// One picture a request of the waiting plan goes by, as it was when the plan was made, for the window to show it.
+pub fn picture(desk: &Desk, token: &str, request: usize, picture: usize) -> Result<Vec<u8>, Failure> {
+    let gone = || Failure::refused("that plan no longer waits");
+    let (plugin, asked, seen) = {
+        let waiting = lock(&WAITING);
+        let one = waiting.as_ref().filter(|one| one.shown.token == token).ok_or_else(gone)?;
+        let asked = one.plan.requests.get(request).and_then(|request| request.go_by().get(picture)).ok_or_else(gone)?;
+        let seen = one.prepared.get(request).and_then(|prepared| prepared.pictures.get(picture)).ok_or_else(gone)?;
+        (one.shown.plugin.clone(), asked.clone(), seen.clone())
+    };
+    let (now, bytes) =
+        desk.with_places(&plugin, |places| plugin_requests::look(&asked, places)).map_err(Failure::refused)?;
+    if now != seen {
+        return Err(Failure::refused("it changed since the plan was made"));
+    }
+    Ok(bytes)
 }
 
 fn held(desk: &Desk, id: &str) -> Result<Held, Failure> {
@@ -384,6 +486,12 @@ fn approve_at(desk: &Desk, token: &str, now: u64) -> Result<Approved, Failure> {
             return Err(Failure::refused(format!("{} changed since the plan was made; ask for it again", file.path)));
         }
     }
+    if desk.prepare(&id, &waiting.plan)? != waiting.prepared {
+        return Err(Failure::refused(
+            "what it would ask an AI service is no longer what was shown: the service, its model, a price or a picture changed. Ask \
+             for the plan again",
+        ));
+    }
     let run = Run::job(&id).ok_or_else(|| Failure::refused("the plugin has a job at work already"))?;
     let shown = &waiting.shown;
     let record = Record {
@@ -404,6 +512,8 @@ fn approve_at(desk: &Desk, token: &str, now: u64) -> Result<Approved, Failure> {
         unpicked: Vec::new(),
         cost: shown.cost.clone(),
         spent: None,
+        asked: plugin_requests::waiting(&waiting.plan.requests, &waiting.prepared),
+        answers: false,
         said: Vec::new(),
         progress: None,
         undo: false,
@@ -458,12 +568,19 @@ impl Approved {
         let folder = desk.folder(&shown.token);
         let made = folder.join("made");
         fs::create_dir_all(&made).map_err(|problem| format!("{}: {problem}", made.display()))?;
-        let step = json!({"name": job, "step": "do", "plan": plan, "out": made});
         let hear = |progress: Progress| {
             if let Some(now) = lock(&NOW).get_mut(&shown.token) {
                 *now = Some(heard(now.take(), progress));
             }
         };
+        let answers = match self.ask(desk, &hear) {
+            Ok(answers) if !self.run.ended() => answers,
+            ended => {
+                desk.let_go(&shown.token);
+                return Err(ended.err().unwrap_or_else(|| "it was stopped".to_owned()));
+            }
+        };
+        let step = json!({"name": job, "step": "do", "plan": plan, "out": made, "answers": answers});
         let going = Going {
             said: Said::default(),
             job: Some(&step),
@@ -480,8 +597,9 @@ impl Approved {
         let answer = match ended {
             Ok(answer) if !self.run.ended() => answer,
             ended => {
-                // Nothing half made is put in place, or kept: a plugin keeps what is worth keeping in its own folder.
-                let _ = fs::remove_dir_all(&folder);
+                // Nothing half made is put in place, or kept: a plugin keeps what is worth keeping in its own folder. What AI services
+                // answered was paid for, so that stays.
+                desk.let_go(&shown.token);
                 return Err(ended.err().unwrap_or_else(|| "it was stopped".to_owned()));
             }
         };
@@ -528,6 +646,33 @@ impl Approved {
                 .filter_map(|text| text.as_str().filter(|text| line(text, MAX_LINE)).map(str::to_owned))
                 .take(MAX_SAID)
                 .collect(),
+        })
+    }
+
+    /// Asks the AI services what the plan said it would, when it did, and says on the record how each request came out.
+    fn ask(&self, desk: &Desk, hear: &dyn Fn(Progress)) -> Result<Vec<Value>, String> {
+        let Waiting { shown, plan, prepared, .. } = &self.waiting;
+        if plan.requests.is_empty() {
+            return Ok(Vec::new());
+        }
+        let note = |came: &[Came]| {
+            let kept = keep(desk, |records| {
+                if let Some(record) = records.iter_mut().find(|record| record.id == shown.token) {
+                    record.asked = came.to_vec();
+                }
+            });
+            // The next answer, or the end of the job, writes it again.
+            drop(kept);
+        };
+        plugin_requests::ask_all(&Round {
+            services: &*desk.services,
+            plugin: &shown.plugin,
+            requests: &plan.requests,
+            prepared,
+            folder: &desk.answers(&shown.token),
+            ended: &|| self.run.ended(),
+            hear,
+            note: &note,
         })
     }
 
@@ -610,7 +755,7 @@ fn heard(before: Option<Progress>, said: Progress) -> Progress {
 // ---------------------------------------------------------------- files, in and out
 
 /// Where a file of a repository is, when it is a plain file or nothing yet and no link on the way leads out of the repository.
-fn place(root: &Path, path: &str) -> Result<PathBuf, String> {
+pub(crate) fn place(root: &Path, path: &str) -> Result<PathBuf, String> {
     plain_path(path)?;
     let root = root.canonicalize().map_err(|problem| format!("its folder can't be read ({problem})"))?;
     let target = path.split('/').fold(root.clone(), |place, part| place.join(part));
@@ -754,6 +899,7 @@ pub fn all(desk: &Desk) -> Result<Vec<Record>, Failure> {
             }
         }
         // One whose files could not all be put back may be tried again: one may only have been open in another program.
+        job.answers = place < PUT_BACK && known(&job.id) && desk.answers(&job.id).is_dir();
         job.undo = matches!(job.how, How::Done | How::PutBack)
             && place < PUT_BACK
             && job.files.iter().any(|file| file.put.is_some());
@@ -776,6 +922,14 @@ pub fn follow(desk: &Desk, id: &str, listener: kit::Listener) -> Result<Vec<Reco
         }
         thread::sleep(LOOK_EVERY);
     }
+}
+
+/// One of the answers kept for a job, for the file manager to show with the rest.
+pub fn an_answer(desk: &Desk, id: &str) -> Result<PathBuf, Failure> {
+    let gone = || Failure::refused("that job has no answers kept");
+    let job = all(desk)?.into_iter().find(|job| job.id == id && job.answers).ok_or_else(gone)?;
+    let files = fs::read_dir(desk.answers(&job.id)).into_iter().flatten().flatten();
+    files.map(|entry| entry.path()).min().ok_or_else(gone)
 }
 
 /// Ends a job at work, by its name.

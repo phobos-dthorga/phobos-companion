@@ -3,6 +3,8 @@
   import { t } from "../i18n/runtime";
   import { goTab } from "../navigation/navigation.svelte";
   import FailurePanel from "../shell/FailurePanel.svelte";
+  import { dollars } from "../shell/money";
+  import AiKey from "./AiKey.svelte";
   import type { Failure } from "../shell/types";
   import {
     chooseAiLength,
@@ -25,6 +27,9 @@
    * Since 0.115.0 (`docs/ai.md`, A4; the owner's choices of 28 Nov 2026) the services are listed in three groups: on this
    * computer, programs the person logs in to (Claude Code, Codex, Gemini CLI: no key, nothing charged per question), and those
    * charged per use, last. A program says whether it is here, and Read the models also asks it whether the person is logged in.
+   *
+   * Since 0.142.0 (`docs/plugin-abilities.md`) there is also a place for the keys of the services a plugin's job may have the Companion ask
+   * for pictures and sounds. None of them is chosen there: each request names its own.
    */
   const GROUPS: { kind: AiKind; title: string; body: string }[] = [
     {
@@ -53,7 +58,6 @@
   let browser = $state(false);
   let busy = $state(false);
   let said = $state<{ ok: boolean; words: string } | null>(null);
-  let typedKey = $state("");
   let models = $state<{ service: string; list: string[] } | null>(null);
   let readingModels = $state(false);
 
@@ -130,20 +134,8 @@
       : model;
   }
 
-  function keyWords(service: AiServiceStatus, store: string | null): string {
-    if (service.key.from === "environment")
-      return t("ai-services-key-environment", {
-        variable: service.key.variable,
-      });
-    if (service.key.from === "store")
-      return t("ai-services-key-store", { store: store ?? "" });
-    return t("ai-services-key-none");
-  }
-
-  async function keepKey(service: AiServiceStatus) {
-    const key = typedKey;
-    typedKey = "";
-    await change(
+  const keepKey = (service: AiServiceStatus, key: string) =>
+    void change(
       () => keepAiKey(service.id, key),
       (status) =>
         t("ai-services-key-kept", {
@@ -151,7 +143,12 @@
           store: status.keyStore ?? "",
         }),
     );
-  }
+
+  const forgetKey = (service: AiServiceStatus) =>
+    void change(
+      () => forgetAiKey(service.id),
+      () => t("ai-services-key-forgotten", { service: service.name }),
+    );
 
   async function showModels(service: AiServiceStatus) {
     readingModels = true;
@@ -259,48 +256,14 @@
 
       {#if chosen.needsKey}
         <h3 id="ai-services-key-title">{t("ai-services-key-title")}</h3>
-        <p class="small now">{keyWords(chosen, status.keyStore)}</p>
-        {#if status.keyStore}
-          <form
-            class="key"
-            onsubmit={(event) => {
-              event.preventDefault();
-              void keepKey(chosen);
-            }}
-          >
-            <label for="ai-services-key"
-              >{t("ai-services-key-label", { service: chosen.name })}</label
-            >
-            <input
-              id="ai-services-key"
-              type="password"
-              autocomplete="off"
-              spellcheck="false"
-              bind:value={typedKey}
-            />
-            <button
-              type="submit"
-              class="action"
-              disabled={busy || typedKey.trim() === ""}
-              >{t("ai-services-key-keep")}</button
-            >
-          </form>
-          {#if chosen.key.from === "store"}
-            <button
-              type="button"
-              class="action"
-              disabled={busy}
-              onclick={() =>
-                void change(
-                  () => forgetAiKey(chosen.id),
-                  () =>
-                    t("ai-services-key-forgotten", { service: chosen.name }),
-                )}>{t("ai-services-key-forget")}</button
-            >
-          {/if}
-        {:else}
-          <p class="small">{t("ai-services-no-store")}</p>
-        {/if}
+        <AiKey
+          service={chosen}
+          store={status.keyStore}
+          {busy}
+          id="ai-services-key"
+          onkeep={(key) => keepKey(chosen, key)}
+          onforget={() => forgetKey(chosen)}
+        />
       {/if}
 
       <h3 id="ai-services-model-title">{t("ai-services-model-title")}</h3>
@@ -404,7 +367,39 @@
         sent: status.month.inputTokens,
         received: status.month.outputTokens,
       })}
+      {#if status.month.spent > 0}
+        {t("ai-services-month-spent", { spent: dollars(status.month.spent) })}
+      {/if}
     </p>
+
+    {@const makers = status.services.filter((s) => s.makes.length > 0)}
+    {#if makers.length > 0}
+      <h3 id="ai-makers-title">{t("ai-makers-title")}</h3>
+      <p class="small">{t("ai-makers-body")}</p>
+      {#if !status.onlineOn}
+        <p class="small">{t("ai-makers-switch-off")}</p>
+      {/if}
+      {#each makers as service (service.id)}
+        <div class="maker">
+          <h4>{service.name}</h4>
+          <p class="small">
+            {t("ai-makers-makes", { names: service.makes.join(", ") })}
+          </p>
+          {#if service.id === chosen?.id}
+            <p class="small">{t("ai-makers-key-above")}</p>
+          {:else}
+            <AiKey
+              {service}
+              store={status.keyStore}
+              {busy}
+              id={`ai-makers-key-${service.id}`}
+              onkeep={(key) => keepKey(service, key)}
+              onforget={() => forgetKey(service)}
+            />
+          {/if}
+        </div>
+      {/each}
+    {/if}
   {/if}
 
   <div aria-live="polite">
@@ -452,18 +447,16 @@
     font-weight: 600;
   }
 
-  .key {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-    margin: 6px 0;
+  .maker {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--colour-line);
   }
 
-  .key input {
-    min-width: 0;
-    flex: 1 1 16rem;
-    min-height: 44px;
+  h4 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
   }
 
   .model {

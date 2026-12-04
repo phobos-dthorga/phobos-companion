@@ -2,8 +2,9 @@
   import { t } from "../i18n/runtime";
   import { goPage } from "../navigation/navigation.svelte";
   import { formatUnixWhen } from "../shell/dates";
+  import { dollars } from "../shell/money";
   import JobAtWork from "./JobAtWork.svelte";
-  import { putBackJob } from "./desktopClient";
+  import { putBackJob, showAnswers } from "./desktopClient";
   import { HOW_WORDS, outcome, SHOWN } from "./jobs";
   import { jobs, useJobs } from "./jobs.svelte";
   import type { PluginJob } from "./types";
@@ -42,6 +43,18 @@
       words: left === 0 ? t("jobs-undone") : t("jobs-undone-some"),
     };
   }
+
+  async function show(job: PluginJob) {
+    const answer = await showAnswers(job.id);
+    said =
+      answer.state === "ready"
+        ? null
+        : {
+            job: job.id,
+            ok: false,
+            words: t("jobs-answers-failed", { reason: answer.failure.detail }),
+          };
+  }
 </script>
 
 <section id="settings-plugin-jobs" class="jobs" aria-labelledby="jobs-title">
@@ -78,6 +91,23 @@
             {#if job.extra > 0}
               <li>{t("jobs-extra", { count: job.extra })}</li>
             {/if}
+            {#each job.asked as asked (asked.id)}
+              <li>
+                {t("jobs-asked", {
+                  id: asked.id,
+                  got: asked.got,
+                  tries: asked.tries,
+                  model: asked.with,
+                  service: asked.service,
+                })}
+                {#if asked.most > 0}
+                  {t("jobs-asked-cost", { spent: dollars(asked.spent) })}
+                {/if}
+                {#if asked.trouble}
+                  {t("jobs-asked-trouble", { why: asked.trouble })}
+                {/if}
+              </li>
+            {/each}
             {#if job.spent && job.cost}
               <li>
                 {t("jobs-spent", {
@@ -108,6 +138,14 @@
             </ul>
           </details>
           <div class="buttons">
+            {#if job.answers}
+              <button
+                type="button"
+                class="action"
+                onclick={() => void show(job)}
+                >{t("jobs-answers", { title: job.title })}</button
+              >
+            {/if}
             {#if job.picks.length > 0}
               <button
                 type="button"

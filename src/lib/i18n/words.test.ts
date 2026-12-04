@@ -99,6 +99,8 @@ describe("a translation", () => {
 const ASKING = [
   "src/lib/plugins/OwnRiskDialog.svelte",
   "src/lib/plugins/PlanDialog.svelte",
+  "src/lib/plugins/PlanRequests.svelte",
+  "src/lib/plugins/jobs.ts",
   "src/lib/plugins/PluginCard.svelte",
   "src/lib/plugins/PluginItself.svelte",
   "src/lib/plugins/AddedPlugins.svelte",

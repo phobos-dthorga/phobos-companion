@@ -257,12 +257,26 @@ fn the_tool_kits_reports_start_on_and_the_choice_is_kept() {
 #[test]
 fn the_months_count_adds_only_that_month() {
     let data = scratch();
-    record_usage(&data, "ollama", "llama3.2", "explain-fault", Some(100), Some(20)).unwrap();
-    record_usage(&data, "ollama", "llama3.2", "explain-fault", None, None).unwrap();
+    record_usage(&data, "ollama", "llama3.2", "explain-fault", Some(100), Some(20), Some(4_500)).unwrap();
+    record_usage(&data, "ollama", "llama3.2", "explain-fault", None, None, None).unwrap();
     let mut file = fs::OpenOptions::new().append(true).open(data.join(USAGE)).unwrap();
     writeln!(file, "{{\"time\":\"1999-01-01T00:00:00Z\",\"input\":5000,\"output\":5000}}").unwrap();
     writeln!(file, "not json").unwrap();
     let month = month_of(&data, &time::now_utc()[..7]);
-    assert_eq!((month.answers, month.input_tokens, month.output_tokens), (2, 100, 20));
+    assert_eq!((month.answers, month.input_tokens, month.output_tokens, month.spent), (2, 100, 20, 4_500));
+    fs::remove_dir_all(&data).unwrap();
+}
+
+#[test]
+fn a_service_that_makes_pictures_or_sounds_takes_a_key_and_is_never_chosen_for_help() {
+    let data = scratch();
+    for id in ["fal", "elevenlabs"] {
+        let maker = service(id).unwrap();
+        assert_eq!((maker.kind(), maker.api.words(), maker.key_variable.is_some()), (Kind::Makes, false, true));
+        assert!(choose_service(&data, id).unwrap_err().detail.contains("answers no questions"));
+        assert!(choose_model(&data, id, "x").is_err() && models(&data, id).is_err());
+    }
+    prefs::write_json(&data.join(CHOICES), &json!({"version": 1, "service": "fal"})).unwrap();
+    assert_eq!(status_with(&data, &no_environment, &Empty).chosen, None, "not even when its name is put there by hand");
     fs::remove_dir_all(&data).unwrap();
 }

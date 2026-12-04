@@ -1638,6 +1638,29 @@ async fn put_back_plugin_job(
     .await
 }
 
+/// One picture a waiting plan's request goes by, raw, for the window to show it before the person answers (0.142.0).
+#[tauri::command]
+async fn plugin_plan_picture(
+    app: tauri::AppHandle,
+    token: String,
+    request: usize,
+    picture: usize,
+) -> Result<tauri::ipc::Response, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || {
+        companion_core::plugin_jobs::picture(&plugins_page::desk(&data)?, &token, request, picture)
+            .map(tauri::ipc::Response::new)
+    })
+    .await
+}
+
+/// Shows what AI services answered for a job in the file manager (0.142.0).
+#[tauri::command]
+async fn show_plugin_answers(app: tauri::AppHandle, id: String) -> Result<(), Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || plugins_page::show_answers(&data, &id)).await
+}
+
 /// Every game whose own tools came apart from this program (0.137.0), and how they stand; none where the kit is whole.
 #[tauri::command]
 async fn game_tools(app: tauri::AppHandle) -> Result<game_tools_page::Shown, Failure> {
@@ -2724,6 +2747,8 @@ pub fn run() {
             follow_plugin_job,
             stop_plugin_job,
             put_back_plugin_job,
+            plugin_plan_picture,
+            show_plugin_answers,
             online_status,
             choose_online,
             repo_status,

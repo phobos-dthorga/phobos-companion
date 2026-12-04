@@ -412,7 +412,8 @@ fn card(manifest: &Manifest, signer: Option<&Signer>, data: Data, allowed: &BTre
             asks.push(ask(kind, None, None));
         }
     }
-    for (why, kind) in [(&manifest.asks.changes, "changes"), (&manifest.asks.money, "money")] {
+    for (why, kind) in [(&manifest.asks.changes, "changes"), (&manifest.asks.money, "money"), (&manifest.asks.ai, "ai")]
+    {
         asks.extend(why.iter().map(|why| ask(kind, None, Some(why))));
     }
     for (named, kind) in [(&manifest.asks.online, "online"), (&manifest.asks.programs, "program")] {

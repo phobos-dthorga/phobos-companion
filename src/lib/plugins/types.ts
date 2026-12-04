@@ -28,6 +28,7 @@ export type PluginAsk = {
     | "jobs"
     | "changes"
     | "money"
+    | "ai"
     | "online"
     | "program";
   name: string | null;
@@ -215,6 +216,33 @@ export type OwnJob = { command: string; name: string; title: string };
 /** The most a plugin says a job could cost: nothing can measure it. */
 export type JobCost = { most: string; currency: string };
 
+/** One thing a plan would have the Companion ask an AI service for (0.142.0), as the plugin wrote it, with who it goes to. */
+export type PlanRequest = {
+  id: string;
+  makes: "words" | "picture" | "sound";
+  prompt: string;
+  tries: number;
+  /** For words. */
+  instruction?: string | null;
+  most_tokens?: number;
+  /** For a picture. */
+  width?: number;
+  height?: number;
+  quality?: "low" | "medium" | "high" | null;
+  go_by?: ({ own: string } | { repository: string; path: string })[];
+  /** For a sound. */
+  seconds?: number;
+  loop?: boolean;
+  /** The service's name, and the model's or the maker's. */
+  service: string;
+  model: string;
+  /** What one answer costs, as the Companion worked it out, in millionths of a US dollar. */
+  price:
+    | { kind: "free" }
+    | { kind: "plan" }
+    | { kind: "most"; each: number; measured: boolean };
+};
+
 /** A job's plan, waiting for the person's answer (0.139.0): everything it would do, each word of the plugin's own shown as text. */
 export type PluginPlan = {
   token: string;
@@ -230,6 +258,9 @@ export type PluginPlan = {
   files: { repository: string; path: string; replaces: boolean }[];
   picks: { repository: string; title: string }[];
   cost: JobCost | null;
+  requests: PlanRequest[];
+  /** What the requests can cost together, in millionths of a US dollar, and what this month cost so far. Null when none has a price. */
+  asking: { most: number; month: number; prices_read: string } | null;
   /** When it runs out, in Unix seconds. */
   until: number;
 };
@@ -260,6 +291,19 @@ export type PluginJob = {
   unpicked: string[];
   cost: JobCost | null;
   spent: string | null;
+  /** What was asked of AI services for it (0.142.0), with what it cost in millionths of a US dollar. */
+  asked: {
+    id: string;
+    service: string;
+    with: string;
+    tries: number;
+    got: number;
+    most: number;
+    spent: number;
+    trouble: string | null;
+  }[];
+  /** Whether their answers are still kept. */
+  answers: boolean;
   said: string[];
   progress: ProgressMessage | null;
   undo: boolean;

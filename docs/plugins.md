@@ -134,7 +134,7 @@ else. A game without any needs no plugin.
 ### What is in one
 
 A ZIP named `.dthorgaplugin`: `plugin.json`, its signature, and the files it lists. **What each part and field holds is written for
-authors in [plugin-authors.md](plugin-authors.md)**; the examples, `examples/plugin-repository-sizes/` and (0.141.0) `examples/plugin-without-code/`, are whole working ones.
+authors in [plugin-authors.md](plugin-authors.md)**; the examples, `examples/plugin-repository-sizes/`, (0.141.0) `examples/plugin-without-code/` and (0.142.0) `examples/plugin-asks-ai/`, are whole working ones.
 
 ### How its tools join in
 
@@ -420,4 +420,5 @@ else. The public repository then never needs to know it exists. Agents cannot ma
 
 ## Open questions
 
-On the Decisions page (`config/decisions.json`): which plugin of the owner's own should prove the format.
+None. Which plugin of the owner's own should prove the format was answered on 4 Dec 2026: their art and sound tools
+([plugin-abilities.md](plugin-abilities.md#next-the-owners-own-art-and-sound-plugin)).

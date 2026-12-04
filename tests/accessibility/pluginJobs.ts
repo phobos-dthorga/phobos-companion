@@ -1,6 +1,56 @@
 /** A plugin's job as the host tells of it (0.139.0). Invented. */
 const now = () => Math.floor(Date.now() / 1000);
 
+/** What a plan would ask AI services for (0.142.0): words of a local model, a picture that goes by two, and a sound. Invented. */
+export const sampleRequests = () => [
+  {
+    id: "names",
+    makes: "words",
+    instruction: "Answer with one name a line.",
+    prompt: "Name four kinds of rain.\n\tShort, please.",
+    most_tokens: 200,
+    tries: 1,
+    service: "Ollama",
+    model: "sample-model:8b",
+    price: { kind: "free" },
+  },
+  {
+    id: "rain",
+    makes: "picture",
+    with: "openai/sample-picture",
+    prompt: "Rain on a tin roof.",
+    width: 1024,
+    height: 1024,
+    quality: "medium",
+    go_by: [
+      { repository: "first-mods", path: "art/roof.png" },
+      { own: "style.png" },
+    ],
+    tries: 2,
+    service: "OpenAI",
+    model: "Sample Picture",
+    price: { kind: "most", each: 60_000, measured: false },
+  },
+  {
+    id: "patter",
+    makes: "sound",
+    with: "elevenlabs/sample-sounds",
+    prompt: "Rain patters.",
+    seconds: 2.5,
+    loop: true,
+    tries: 1,
+    service: "ElevenLabs",
+    model: "Sample Sounds",
+    price: { kind: "most", each: 6_250, measured: true },
+  },
+];
+
+export const sampleAsking = () => ({
+  most: 126_250,
+  month: 480_000,
+  prices_read: "2026-12-04",
+});
+
 export const samplePlan = (change: Record<string, unknown> = {}) => ({
   token: "b".repeat(32),
   plugin: "org.example.weather",
@@ -16,6 +66,8 @@ export const samplePlan = (change: Record<string, unknown> = {}) => ({
   ],
   picks: [{ repository: "first-mods", title: "Which rain?" }],
   cost: { most: "1.50", currency: "USD" },
+  requests: [] as ReturnType<typeof sampleRequests>,
+  asking: null as ReturnType<typeof sampleAsking> | null,
   until: now() + 1800,
   ...change,
 });
@@ -53,6 +105,8 @@ export const sampleJob = (change: Record<string, unknown> = {}) => ({
   unpicked: [] as string[],
   cost: { most: "1.50", currency: "USD" },
   spent: "0.80" as string | null,
+  asked: [] as Record<string, unknown>[],
+  answers: false,
   said: ["Four pictures of rain."],
   progress: null,
   undo: true,

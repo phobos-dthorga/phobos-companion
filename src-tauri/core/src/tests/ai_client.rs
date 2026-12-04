@@ -10,6 +10,7 @@ fn service(api: Api, address: &str, key: Option<&str>, stream_usage: bool) -> Se
         address: address.into(),
         key_variable: key.map(str::to_owned),
         stream_usage,
+        limit_field: None,
         program: None,
     }
 }
@@ -23,6 +24,7 @@ fn request<'a>(service: &'a Service, messages: &'a [Value], tools: &'a [Tool]) -
         messages,
         tools,
         max_tokens: 4000,
+        held: false,
     }
 }
 
@@ -292,4 +294,19 @@ fn a_real_ollama_lists_its_models() {
     let models = list_models(ollama, None).unwrap();
     assert!(!models.is_empty());
     println!("{} models, the first {:?}", models.len(), &models[..models.len().min(3)]);
+}
+
+#[test]
+fn an_answer_held_to_a_price_carries_its_longest_and_one_without_an_instruction_has_no_empty_one() {
+    let mut openai = service(Api::Openai, "https://api.openai.com/v1", Some("OPENAI_API_KEY"), true);
+    let asked = first_messages("Why?");
+    let held = |service: &Service| {
+        let body = body(&Request { held: true, system: "", ..request(service, &asked, &[]) });
+        (body["max_tokens"].clone(), body["max_completion_tokens"].clone(), body["messages"].as_array().unwrap().len())
+    };
+    assert_eq!(held(&openai), (serde_json::json!(4000), Value::Null, 1));
+    openai.limit_field = Some("max_completion_tokens".into());
+    assert_eq!(held(&openai), (Value::Null, serde_json::json!(4000), 1));
+    let claude = service(Api::Anthropic, "https://api.anthropic.com/v1", Some("ANTHROPIC_API_KEY"), true);
+    assert!(body(&Request { system: "", ..request(&claude, &asked, &[]) }).get("system").is_none());
 }

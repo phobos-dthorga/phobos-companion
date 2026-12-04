@@ -224,6 +224,11 @@ pub fn answer_plan(data: &Path, token: &str, yes: bool) -> Result<Vec<Record>, F
     plugin_jobs::all(&desk)
 }
 
+/// Shows one job's kept answers of AI services in the system's file manager.
+pub fn show_answers(data: &Path, id: &str) -> Result<(), Failure> {
+    crate::pictures::select_in_file_manager(&plugin_jobs::an_answer(&desk(data)?, id)?)
+}
+
 #[cfg(test)]
 #[path = "tests/plugins_page.rs"]
 mod tests;

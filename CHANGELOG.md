@@ -4,6 +4,38 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.142.0] - 2026-12-04
+
+**A plugin's job can use AI services, asked by the Companion** (you, 4 Dec 2026: "let's go with AI asked through the Companion"). **Not tested on
+screen, and no real request was ever sent or paid for.** The plugin never sees a key. `docs/plugin-abilities.md` has the design, with the
+choices that are mine for you to revise.
+
+### Added
+
+- **A plugin's plan may ask for words, pictures and sounds.** The plan shows every word, every picture sent with it, and who it goes to. Once you
+  say yes, the Companion asks, and hands the plugin only the answers.
+- **The most it can cost, worked out by the Companion itself** from each service's own price list, and shown in the yes: **Yes, do this once, for
+  up to …**. What it knows no price for is refused before you are asked.
+- **Pictures and sounds for plugins**, a new part in Settings, **AI**: OpenAI, fal and ElevenLabs, what each makes, and its key. Words go to the
+  service you already chose there, so a model on your own computer does them for nothing.
+- **What came is kept**, even when the job then fails or is stopped: **Show the answers**, under **What plugins did**. Each request says what came
+  and about what it cost.
+- **This month**, in Settings, AI, now adds up what your answers came to, for help on pages too.
+- **An example plugin that asks AI services**, `examples/plugin-asks-ai`: ten names, and three pictures to pick from.
+- **The guide for authors** has a part on it, and the Guide has **Let a plugin's job use AI services**.
+
+### Changed
+
+- **The tool kit is 1.175.0**, whose `plugins check` and `plugins try` know such requests. Trying one asks nobody and costs nothing.
+
+### Good to know
+
+- **Only GPT Image 2's price was compared with real pictures**, from your own records. The others are worked out from the price lists as read on
+  4 Dec 2026, and say so in the plan.
+- **OpenAI's newer picture models show a higher "most" than they will often cost**: OpenAI doesn't say how much each quality writes, so the
+  highest is counted.
+- **AI services in Going online must be on** for anything but a model on your own computer. It starts off, as before.
+
 ## [0.141.0] - 2026-12-04
 
 **Slice 8 of the plugins: plugins without code** (you, 4 Dec 2026: "Go ahead with slice 8, please ^ ^"). **Not tested on screen.** Nothing of

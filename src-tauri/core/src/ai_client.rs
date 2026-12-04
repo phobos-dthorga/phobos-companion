@@ -54,6 +54,8 @@ pub struct Request<'a> {
     pub messages: &'a [Value],
     pub tools: &'a [Tool],
     pub max_tokens: u32,
+    /// Whether the answer must end at `max_tokens` whatever the service (0.142.0): a price that was shown has to hold.
+    pub held: bool,
 }
 
 /// How an answer ended.
@@ -87,6 +89,9 @@ pub struct Answer {
     /// The model's own message, to send back with the tools' results.
     #[serde(skip)]
     pub assistant: Value,
+    /// What the service answered instead of an answer, as HTTP says it (0.142.0).
+    #[serde(skip)]
+    pub status: Option<u16>,
     /// The service refused the request because of its tools: this model cannot use them.
     #[serde(skip)]
     pub tools_refused: bool,
@@ -102,6 +107,7 @@ impl Answer {
             output_tokens: None,
             calls: Vec::new(),
             assistant: Value::Null,
+            status: None,
             tools_refused: false,
         }
     }
@@ -131,7 +137,7 @@ pub fn tool_results(api: Api, results: &[(String, String, bool)]) -> Vec<Value> 
             })
             .collect(),
         // A program reads the conversation as text (`ai_programs::prompt`): each answer is the person's next message, marked.
-        Api::Program => results
+        Api::Program | Api::Fal | Api::Elevenlabs => results
             .iter()
             .map(|(_, text, failed)| json!({"role": "user", "report": true, "failed": failed, "content": text}))
             .collect(),
@@ -146,9 +152,11 @@ pub fn body(request: &Request) -> Value {
                 "model": request.model,
                 "max_tokens": request.max_tokens,
                 "stream": true,
-                "system": request.system,
                 "messages": request.messages,
             });
+            if !request.system.is_empty() {
+                body["system"] = json!(request.system);
+            }
             if !request.tools.is_empty() {
                 body["tools"] = request
                     .tools
@@ -159,9 +167,15 @@ pub fn body(request: &Request) -> Value {
             body
         }
         Api::Openai => {
-            let mut messages = vec![json!({"role": "system", "content": request.system})];
+            let mut messages = Vec::new();
+            if !request.system.is_empty() {
+                messages.push(json!({"role": "system", "content": request.system}));
+            }
             messages.extend(request.messages.iter().cloned());
             let mut body = json!({"model": request.model, "stream": true, "messages": messages});
+            if request.held {
+                body[request.service.limit_field.as_deref().unwrap_or("max_tokens")] = json!(request.max_tokens);
+            }
             if request.service.stream_usage {
                 body["stream_options"] = json!({"include_usage": true});
             }
@@ -177,7 +191,7 @@ pub fn body(request: &Request) -> Value {
             }
             body
         }
-        Api::Program => Value::Null,
+        Api::Program | Api::Fal | Api::Elevenlabs => Value::Null,
     }
 }
 
@@ -192,12 +206,14 @@ pub fn headers(service: &Service, key: Option<&str>) -> Vec<(&'static str, Strin
             }
         }
         (Api::Openai, Some(key)) => found.push(("authorization", format!("Bearer {key}"))),
-        (Api::Openai, None) | (Api::Program, _) => {}
+        (Api::Fal, Some(key)) => found.push(("authorization", format!("Key {key}"))),
+        (Api::Elevenlabs, Some(key)) => found.push(("xi-api-key", key.to_owned())),
+        (Api::Openai | Api::Fal | Api::Elevenlabs, None) | (Api::Program, _) => {}
     }
     found
 }
 
-fn endpoint(service: &Service, path: &str) -> String {
+pub(crate) fn endpoint(service: &Service, path: &str) -> String {
     format!("{}/{path}", service.address.trim_end_matches('/'))
 }
 
@@ -422,6 +438,7 @@ pub fn read_stream(api: Api, reader: impl BufRead, on_text: &mut dyn FnMut(&str)
         Api::Anthropic => read_anthropic(reader, on_text),
         Api::Openai => read_openai(reader, on_text),
         Api::Program => Answer::failed("a program's answer is read by the program's own reader"),
+        Api::Fal | Api::Elevenlabs => Answer::failed("this service answers no questions in words"),
     }
 }
 
@@ -483,7 +500,7 @@ pub fn ask(request: &Request, on_text: &mut dyn FnMut(&str)) -> Answer {
         request.service,
         match request.service.api {
             Api::Anthropic => "messages",
-            Api::Openai | Api::Program => "chat/completions",
+            _ => "chat/completions",
         },
     ));
     for (name, value) in headers(request.service, request.key) {
@@ -498,7 +515,7 @@ pub fn ask(request: &Request, on_text: &mut dyn FnMut(&str)) -> Answer {
     if status >= 400 {
         let problem = status_words(status, reader);
         let tools_refused = !request.tools.is_empty() && refuses_tools(status, &problem);
-        return Answer { tools_refused, ..Answer::failed(problem) };
+        return Answer { tools_refused, status: Some(status), ..Answer::failed(problem) };
     }
     read_stream(request.service.api, BufReader::new(reader), on_text)
 }
@@ -526,7 +543,7 @@ pub fn list_models(service: &Service, key: Option<&str>) -> Result<Vec<String>, 
     }
     let path = match service.api {
         Api::Anthropic => "models?limit=1000",
-        Api::Openai | Api::Program => "models",
+        _ => "models",
     };
     let mut call = agent().get(endpoint(service, path));
     for (name, value) in headers(service, key) {

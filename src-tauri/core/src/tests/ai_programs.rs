@@ -19,6 +19,7 @@ fn request<'a>(messages: &'a [Value], tools: &'a [Tool]) -> Request<'a> {
         messages,
         tools,
         max_tokens: 4_000,
+        held: false,
     }
 }
 

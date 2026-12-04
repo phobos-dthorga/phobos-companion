@@ -293,6 +293,30 @@ export function putBackJob(id: string): Promise<JobsRead> {
   return ask<PluginJob[], JobsRead>("put_back_plugin_job", { id }, listed);
 }
 
+/** One picture a waiting plan's request goes by (0.142.0): the host hands over only those of the plan shown. */
+export function planPicture(
+  token: string,
+  request: number,
+  picture: number,
+): Promise<{ state: "ready"; bytes: Uint8Array } | Failed> {
+  return ask<ArrayBuffer | number[], { state: "ready"; bytes: Uint8Array }>(
+    "plugin_plan_picture",
+    { token, request, picture },
+    (raw) => ({
+      state: "ready",
+      bytes:
+        raw instanceof ArrayBuffer ? new Uint8Array(raw) : Uint8Array.from(raw),
+    }),
+  );
+}
+
+/** Shows what AI services answered for a job in the file manager. */
+export function showAnswers(id: string): Promise<{ state: "ready" } | Failed> {
+  return ask<null, { state: "ready" }>("show_plugin_answers", { id }, () => ({
+    state: "ready",
+  }));
+}
+
 /**
  * Runs a report of the open page's own plugin, for the page. Whether something was pressed just now goes with it: the engine counts
  * a press inside the frame as the window's too, and a report that goes online runs for nothing less.

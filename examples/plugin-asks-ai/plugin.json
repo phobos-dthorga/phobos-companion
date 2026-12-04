@@ -1,0 +1,54 @@
+{
+  "format": 1,
+  "id": "org.phobosdthorga.asks-ai",
+  "name": "Names and pictures",
+  "author": "House D'thorga",
+  "version": "1.0.0",
+  "summary": "Thinks of names for something of yours, and draws pictures of it to pick from, by asking AI services through the Companion.",
+  "companion": {
+    "from": "0.142.0"
+  },
+  "asks": {
+    "repositories": true,
+    "folder": true,
+    "changes": "It offers the pictures on the Picks page of the repository you name.",
+    "ai": "It asks for names, and for the pictures."
+  },
+  "settings": [
+    {
+      "name": "about",
+      "title": "What it should be about",
+      "help": "Every word of it goes to the AI service. You see it all first.",
+      "kind": "text",
+      "default": "a small radio station in the hills"
+    },
+    {
+      "name": "with",
+      "title": "Who draws the pictures",
+      "kind": "choice",
+      "default": "banana",
+      "choices": [
+        { "name": "banana", "title": "fal (Nano Banana 2)" },
+        { "name": "flare", "title": "OpenAI (gpt-image-2.6-flare)" }
+      ]
+    },
+    {
+      "name": "repository",
+      "title": "The repository to offer the pictures for",
+      "help": "Its name on your list. Only the pictures need it.",
+      "kind": "text",
+      "default": ""
+    }
+  ],
+  "commands": [
+    {
+      "name": "make",
+      "summary": "Names and pictures, made by the AI services you use.",
+      "program": "tools/make.py",
+      "jobs": [
+        { "name": "names", "title": "Think of ten names" },
+        { "name": "pictures", "title": "Draw three pictures to pick from" }
+      ]
+    }
+  ]
+}

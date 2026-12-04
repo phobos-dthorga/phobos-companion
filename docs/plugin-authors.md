@@ -16,6 +16,7 @@ a game keeps its files](#without-code-charts-languages-and-games) need no progra
 | Have [settings](#settings), drawn and kept by the Companion | Keep a password in one |
 | Have reports [run by themselves](#working-by-itself) | Do it before the person said how often, change anything that way or spend money |
 | Do [jobs](#jobs-that-change-something): put files in the person's repositories, offer picks, use a paid service | Do one without the person seeing its whole plan and saying yes, every time |
+| [Have AI services asked](#asking-ai-services) for a job's words, pictures and sounds, with the person's own keys | See a key, or have anything asked that the plan didn't show |
 | Add pages of its own, drawn by your code in a frame | Reach the rest of the Companion, the person's files or the internet from a page |
 | Add [charts, languages, and where a game keeps its files](#without-code-charts-languages-and-games), with no code | Have any of those run something, or name a full path on a PC |
 | Add entries to the Guide, and themes | Take the place of the Companion's own pages, keys or Guide entries |
@@ -43,7 +44,7 @@ That folder is a plugin that already works. Then, as often as you like:
 
 `--data-only` in place of `--page` starts one with a theme and Guide entries only, which runs nothing.
 [A whole working example](../examples/plugin-repository-sizes) has questions, a page, a job, settings, a note for Home and a
-Guide entry. [Another](../examples/plugin-without-code) has two charts, a language and a game's places, and no code. Every command and option is in [the tool kit's own page](https://github.com/phobos-dthorga/phobos-modkit/blob/main/docs/plugins.md).
+Guide entry. [Another](../examples/plugin-without-code) has two charts, a language and a game's places, and no code. [A third](../examples/plugin-asks-ai) asks AI services. Every command and option is in [the tool kit's own page](https://github.com/phobos-dthorga/phobos-modkit/blob/main/docs/plugins.md).
 
 ## What is in one
 
@@ -73,7 +74,7 @@ Nothing else may be in it, and names are plain letters, digits, dots, dashes and
 | `name`, `author`, `summary` | One plain line each |
 | `version` | Three numbers, such as `1.0.0` |
 | `companion` | `from`, the oldest Companion it fits; `before`, if it is known not to fit one |
-| `asks` | `games`, `repositories` and `folder` (true or left out); `online` and `programs`, lists of `name` and `why`; `changes` and `money`, one line each of why a job needs it |
+| `asks` | `games`, `repositories` and `folder` (true or left out); `online` and `programs`, lists of `name` and `why`; `changes`, `money` and `ai`, one line each of why a job needs it |
 | `commands` | Each `name`, `summary`, `program` (a file in `tools/`), `game` (an id, or left out for this PC as a whole), `reports` and `jobs`. A command needs one or the other |
 | A report | `effect` (`reads`, or `reads-online` when it asks to go online), `question`, and as needed `name`, `surface`, `waits`, `top`; `scope: "machine"` when the command is for no game; `itself: true` when it may run by itself. One with no `question` is not listed on Reports: it is for the plugin's own page |
 | A job | `name` (small letters, digits and dashes), `title` (what its button says) and `online: true` when it goes online. Up to 16 a command |
@@ -161,7 +162,7 @@ yes, your program runs again and does that.
 | Run | Arguments | `job` on standard input | What to answer in `data` |
 | --- | --- | --- | --- |
 | The plan | `<job> plan --json` | `name`, `step: "plan"` | `plan`, below |
-| The job | `<job> do --json` | `name`, `step: "do"`, `plan` as you gave it, and `out`, an empty folder | `said` (a few lines), `spent` (such as `"0.80"`), `picks`; each may be left out |
+| The job | `<job> do --json` | `name`, `step: "do"`, `plan` as you gave it, `out`, an empty folder, and `answers`, what [AI services](#asking-ai-services) answered | `said` (a few lines), `spent` (such as `"0.80"`), `picks`; each may be left out |
 
 | In the plan | What it is |
 | --- | --- |
@@ -170,6 +171,7 @@ yes, your program runs again and does that.
 | `files` | Each file it would put in place: `repository` (its name on the list) and `path`. Needs `asks.changes` |
 | `picks` | Each question it would offer on the Picks page: `repository`, `id`, `title`. Needs `asks.changes` |
 | `cost` | The most it could cost: `most` (such as `"1.50"`) and `currency` (such as `USD`). Needs `asks.money` |
+| `requests` | What to ask AI services for. Needs `asks.ai`. [Each kind](#asking-ai-services) |
 | `own` | Anything you want handed back when it is done, up to 256 KB |
 
 **Gotchas:**
@@ -185,11 +187,71 @@ yes, your program runs again and does that.
   `tries`, each with an `id`, a `label` and either `path`, a file in the repository, or `own`, one in your own folder. `context`, `inUse`
   and `slot` may be there too: [the kit's page on picks](https://github.com/phobos-dthorga/phobos-modkit/blob/main/docs/picks.md) says
   what each is.
-- **You bring your own key for a paid service.** The Companion hands none out. Ask for a folder, and keep nothing in it you would not want
-  read.
+- **For an AI service, let the Companion ask**: [below](#asking-ai-services). For any other paid service you bring your own key, under
+  `asks.money`. Keep nothing in your folder you would not want read.
 - **From your page:** `companion.plan(command, job, { input, onprogress })`. It gives `{ id }` once they said yes, and null when they said no.
 - **Try it without a repository being touched**: `plugins try C:/work/hello draw icons --repository my-mods=C:/work/my-mods` plans it. Adding
   `--do --into made` does it, **and really spends what it spends**.
+
+## Asking AI services
+
+**List what to ask in the plan, and the Companion asks it for you**, with the person's own keys. They see every word, every picture sent and
+the most it can cost before they say yes. Then your program starts, with the answers as files. **You never see a key, and need none.**
+
+Say why under `asks.ai` in `plugin.json`, and put `requests` in the plan:
+
+```python
+"requests": [
+    {"id": "names", "makes": "words", "prompt": "Name ten kettles.", "instruction": "One name on each line.", "most_tokens": 2000},
+    {"id": "kettle", "makes": "picture", "with": "fal/nano-banana-2", "prompt": "A copper kettle.", "width": 1024, "height": 1024, "tries": 3},
+    {"id": "whistle", "makes": "sound", "with": "elevenlabs/sound-effects", "prompt": "A kettle starts to whistle.", "seconds": 4},
+]
+```
+
+| Field | For | What it is |
+| --- | --- | --- |
+| `id` | All | Its name in the answers: small letters, digits, dots, dashes and underscores. Each once |
+| `makes` | All | `words`, `picture` or `sound` |
+| `prompt` | All | What is asked, up to 32 KB. Lines and tabs may be in it |
+| `tries` | All | How often it is asked, 1 to 8. It is 1 when left out. **Each is paid for** |
+| `instruction` | Words | How to answer, up to 8 KB, or left out |
+| `most_tokens` | Words | The longest answer, 1 to 16,000. **Some models think first, and that counts too**: give a short answer 2,000 |
+| `with` | Pictures and sounds | Who makes it, from the table below |
+| `width`, `height` | Pictures | 64 to 4096. **What comes may be larger**, so shrink it yourself. A shape or size the maker doesn't offer is refused when the job is planned |
+| `quality` | Pictures | `low`, `medium` or `high`, or left out. OpenAI's alone have it |
+| `go_by` | Pictures | Up to 16 pictures sent with it: `{"repository", "path"}`, which needs `asks.repositories`, or `{"own"}`, one in your own folder. PNG, JPEG or WebP, and 20 MB together |
+| `seconds`, `loop` | Sounds | 0.5 to 30, and true for one that can go round and round |
+
+| `with` | Makes | Good to know |
+| --- | --- | --- |
+| `openai/gpt-image-2.6-sunburst`, `openai/gpt-image-2.6-flare` | Pictures | Up to 16 to go by. Sides that divide by 16, and at least 655,360 pixels in all. The price shown is the same at each quality |
+| `openai/gpt-image-2` | Pictures | The same sizes. **OpenAI ends it on 10 February 2027** |
+| `fal/nano-banana-2`, `fal/nano-banana-pro` | Pictures | Up to 14 to go by. A set price for each size |
+| `fal/flux-3-edit` | Pictures | Needs 1 to 10 to go by |
+| `elevenlabs/sound-effects` | Sounds | An MP3 |
+
+**Words go to whichever service the person chose**, which may be a model on their own computer. So ask plainly, and count on no one model.
+
+When your program runs to do the job, `job.answers` on standard input has one line for each try, in the plan's order:
+
+| Came | It holds |
+| --- | --- |
+| A picture or a sound | `id`, `try` (from 1) and `path`, the file. Its ending says its kind |
+| Words | The same, with `text`, and `cut: true` when it was ended at its longest |
+| Nothing | `id`, `try` and `problem`, why in words |
+
+**Gotchas:**
+
+- **Look for `problem` in each one.** The job starts if anything at all came. If nothing did, it never starts.
+- **All of it is asked before your program runs**, so one answer can't decide the next question. Use a second job for that.
+- **An answer is a stranger's words.** Never run it, and check it before it goes in a file that something else reads.
+- **Copy what you want to keep** into your own folder or `out`. The answers are the Companion's, and go in time.
+- **The job's `minutes` are for your program alone.** Asking takes its own time.
+- **Nothing that can't be seen may be in a request**: no control marks, and no joined emoji.
+- **At most 50 requests, 100 answers and 128 KB of words in a plan.** The person has to read it.
+- **The Companion says a service or a maker can't be used** (no key, switched off, no price) when the job is planned, in its own words.
+- **Trying it is free.** `plugins try … --do` asks nobody: it hands your program a plain picture, silence or a line of words.
+  `--answer kettle=my-kettle.png` hands it a file of yours instead.
 
 ## Pages of its own
 

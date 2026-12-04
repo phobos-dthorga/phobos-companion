@@ -1,8 +1,9 @@
 # What plugins can do next: four more abilities (design, 4 Dec 2026)
 
 **Status (4 Dec 2026):** all three slices are built, **not tested on screen**: slice 6, **jobs that wait for the person's yes** (0.139.0);
-slice 7, **part of the Companion, and at work by itself** (0.140.0); and slice 8, **plugins without code** (0.141.0). What plugins are, how they are signed
-and how their pages are held is in [plugins.md](plugins.md).
+slice 7, **part of the Companion, and at work by itself** (0.140.0); and slice 8, **plugins without code** (0.141.0). After them,
+**[an AI service asked through the Companion](#an-ai-service-asked-through-the-companion-built-01420)** (0.142.0), built too and not tested on
+screen. What plugins are, how they are signed and how their pages are held is in [plugins.md](plugins.md).
 
 **The owner's request** (4 Dec 2026): "I want to expand on the plugin system, especially from past work in older repos where we have done
 likewise."
@@ -21,6 +22,9 @@ likewise."
 - **The plan's form is read in two places**: `plugin_plan.rs` here and `check_plan` in the kit's `plugins/form.py`, held together by the
   kit's `fixtures/plugins/plans.json`. Change both.
 
+- **Only `plugin_requests.rs` asks an AI service for a plugin**, only what the plan showed, and only after the yes. No key reaches a plugin or
+  the window, and no text may call the price anything but the most the Companion can work out.
+- **Prices are data with the day they were read** (`config/ai-makers.json`). Read the services' own pages again before changing that day.
 - **What a plugin does by itself only reads**, and only once the person said how often. That choice is for what the plugin was when it was
   made: one that would need or run more stands still until the person chooses again.
 - **The kit's `facts.py` and `form.py` read what slice 7 adds too**, held to the Companion by `facts.json` and `manifests.json` there.
@@ -115,7 +119,7 @@ flowchart TD
 | **256 MB for one file** | Larger than any picture or sound a mod carries |
 | **Yes can't be pressed for 1.2 seconds** | A press meant for the page under the dialog must never be a yes |
 | **A plan said no to is not recorded** | Nothing was done |
-| **The Companion hands a plugin no AI keys** | It never has handed one to anything but the service itself. The owner's answer is [below](#after-slice-8-an-ai-service-asked-through-the-companion) |
+| **The Companion hands a plugin no AI keys** | It never has handed one to anything but the service itself. Since 0.142.0 it [asks the service itself](#an-ai-service-asked-through-the-companion-built-01420) |
 | **No new setting** | Each job already asks, and a plugin that asks for neither changes nor money has no such job |
 
 **What a next game needs:** nothing. A job names repositories, whichever game they are for.
@@ -255,22 +259,87 @@ someone trusted signed the plugin.
 Holding English to its own check found two messages that had never been readable, and showed as code: the line under the places on Game files,
 and the one said after a change to **How much colour**.
 
-## After slice 8: an AI service asked through the Companion
+## An AI service asked through the Companion (built, 0.142.0)
 
 **The owner's answer (4 Dec 2026, on the Decisions page)** to "May a plugin's job use an AI service key you keep in the Companion?":
 **The Companion asks the service for it.** The options put were **No, a plugin brings its own key** (the lean), **Yes, named in each plan**,
-and that one.
+and that one. Then: "let's go with AI asked through the Companion".
 
-**In outline, the agent's proposal:**
+### The four questions, and the risk (`rules/designs.md`)
 
-- **The job's plan lists each request**: which service, what kind (words, a picture, a sound), the whole of what is asked, its size and how
-  many, and any pictures to go by.
-- **The person sees all of it, with a price the Companion worked out itself**, so here it can really be held.
-- **After the yes, the Companion sends them**, before the job's program runs, and hands it the answers as files. The plugin never sees a key.
-- **A request that isn't in the plan is never sent.**
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | Use any plugin's AI work with the keys they already gave the Companion, seeing every word that is sent and the most it can cost |
+| What does it stop them doing? | Nothing. A plugin may still bring a key of its own, under `asks.money` |
+| How does it change the way they work? | A price is read before the press, not on a bill afterwards. A model on their own computer does a plugin's words for nothing |
+| What outside itself notices? | The plan's window, **What plugins did**, the month's count in Settings, and **AI services** in Going online |
 
-It comes before the owner's own art plugin, which is the first to need it.
+**Risk: high**, the agent's proposal: it spends money and sends things online. By the shared rule it starts off, three times over: AI services
+is off in Going online until switched on, a plugin must be allowed to ask by name with its reason, and each job waits for its own yes.
 
-**The owner's answer the same day** to "Which plugin of your own should be the first one installed from a file?": **Your art and sound tools**.
+### From the plan to the answers
+
+```mermaid
+flowchart TD
+    plan["The plugin's plan lists each request"] --> read["The host reads it strictly"]
+    read --> who["For each: who it goes to, the pictures sent, the most it can cost"]
+    who -->|"No price, no key, or switched off"| refused["Refused, before there is anything to say yes to"]
+    who --> shown["The Companion shows every word, picture and price"]
+    shown -->|"No"| nothing["Nothing was asked"]
+    shown -->|"Yes, for up to so much"| again{"Worked out again: still the same?"}
+    again -->|"No"| changed["Refused; plan it again"]
+    again -->|"Yes"| ask["The Companion asks, one at a time, and keeps each answer at once"]
+    ask -->|"Nothing came"| none["The plugin is not started"]
+    ask -->|"Something came"| work["The plugin's program runs, told where the answers are"]
+    work --> rest["Its files and picks, as in any job"]
+```
+
+### What each part is
+
+| Part | What it is |
+| --- | --- |
+| In `plugin.json` | `asks.ai`, one line of why |
+| In the plan | `requests`: **words** (an instruction and what is asked), **a picture** (what is asked, its size, its quality, pictures to go by) or **a sound** (what is asked, its length). Each with how often it is asked. [plugin-authors.md](plugin-authors.md#asking-ai-services) has the form |
+| Who answers | **Words: the service and model the person chose** in Settings, so a free one on their own computer does. **Pictures and sounds: the maker the plan names**, such as `fal/nano-banana-2`, from `config/ai-makers.json` |
+| The price | Worked out here from that file's prices, for the longest answer there can be, and rounded up. The file says the day they were read |
+| The asking | `plugin_requests.rs` settles and asks; `ai_make.rs` knows how OpenAI, fal and ElevenLabs are spoken to; `ai_client.rs` asks for words, as it does for help on pages |
+| The answers | Files in the job's own folder. The program is told each one's place, or why it didn't come |
+| In the window | `PlanRequests.svelte` in the plan, and what each request came to under **What plugins did** |
+| In Settings, AI | A new part, **Pictures and sounds for plugins**: each service, what it makes, and its key. The month's count now has a sum |
+
+### What can and can't be held
+
+- **What is sent is held.** Only the requests shown go, each once for each answer, and the pictures sent are the very ones shown.
+- **The key is held.** It goes to the address in the service's own row, never follows it elsewhere, and never reaches the plugin or the window.
+- **The price is worked out, not held by the service.** It is the most the Companion can make of the service's own price list. If a service
+  changed its prices since the day shown, the bill is the service's.
+- **What the plugin does besides is still its own word**, as in any job: its program runs as the person.
+
+### Agent's choices, for the owner to revise
+
+| Choice | Why |
+| --- | --- |
+| **All requests are asked before the plugin's program starts** | Everything can then be shown beforehand. The other side: an answer can't decide the next question. That takes a second job |
+| **What has no price here is refused** | A yes to an unknown sum is no yes. Adding a maker or a model is one row in `config/ai-makers.json` |
+| **A maker not yet compared with a real bill says so**, on every plan | Only GPT Image 2 was, with the owner's own records of real pictures |
+| **The highest figure where a price list leaves room** | OpenAI doesn't say how much each quality of its 2.6 models writes, so the top one is counted for all three. Real pictures will often cost less |
+| **A picture or sound is never asked of a model on this computer** | There is no one way to ask one yet. A plugin can still run such a program itself |
+| **A busy service is asked twice more**, after 15 seconds and a minute; anything that may have been charged is never asked again | No one pays twice for one answer |
+| **What came is kept when the rest didn't**, and the job goes on if anything came | It was paid for, and the plugin is told what is missing |
+| **Answers stay when the job fails or is stopped**, with **Show the answers** beside it | The same reason. They go when the job falls out of the newest 20 |
+| **An answer that came is counted at its full price unless the service said less** | The month's sum should never be too low |
+| **At most 50 requests and 100 answers in a plan, and 128 KB of words** | More than that nobody reads |
+| **Nothing that can't be seen may be in a request** | What is read must be what is sent. Some joined emoji are refused with it |
+| **US dollars, without tax** | It is how every one of these services lists its prices |
+| **Three services for pictures and sounds**: OpenAI, fal, ElevenLabs | The ones the owner's own art and sound tools use |
+
+**No real request was ever sent in making this**: the tests stand in for every service.
+
+**What a next game needs:** nothing. **What a next service needs:** a row in `config/ai-services.json` and its makers in
+`config/ai-makers.json`; one spoken to in a new way needs its own few functions in `ai_make.rs`.
+
+## Next: the owner's own art and sound plugin
+
+**The owner's answer (4 Dec 2026)** to "Which plugin of your own should be the first one installed from a file?": **Your art and sound tools**.
 The options put were **Something small: one report of your own** (the lean), that one, and **Something for your radio side**. Its design
 comes first.

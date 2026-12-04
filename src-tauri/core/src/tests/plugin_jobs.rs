@@ -1,5 +1,6 @@
 use super::*;
 use crate::plugin_file::tests::{manifest, packed};
+use crate::plugin_requests::tests::{Pretend, got, of};
 use crate::plugin_store::tests::{install, scratch, store};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Instant;
@@ -19,7 +20,7 @@ said = told['input'] or {}
 if job['step'] == 'plan':
     data = {'plan': {'does': ['Writes it down.'], 'minutes': said.get('minutes', 1), 'own': said, 'cost': said.get('cost'),
                      'files': [{'repository': 'mods', 'path': path} for path in said.get('files', ['old.txt', 'art/new.txt'])],
-                     'picks': said.get('picks', [])}}
+                     'picks': said.get('picks', []), 'requests': said.get('requests', [])}}
     data = said.get('answer', data)
 else:
     said = job['plan']['own']
@@ -35,6 +36,9 @@ else:
     if told['folder']:
         Path(told['folder'], 'try.png').write_bytes(b'a try')
     data = {'picks': said.get('made', []), 'spent': '0.80', 'said': ['All written.', 'two\\nlines']}
+    if job['answers']:
+        data['said'] = [f'{one[\"id\"]} {one[\"try\"]} {one.get(\"text\") or one.get(\"problem\") or Path(one[\"path\"]).name}'
+                        for one in job['answers']]
 print(envelope_text('sizes', Report('Written'), data=data))
 ";
 
@@ -43,6 +47,7 @@ struct Ready {
     id: String,
     mods: PathBuf,
     data: PathBuf,
+    services: Arc<Pretend>,
     _turn: MutexGuard<'static, ()>,
 }
 
@@ -57,6 +62,7 @@ impl Ready {
         list["id"] = json!(id);
         list["asks"]["changes"] = json!("It writes things down.");
         list["asks"]["money"] = json!("Ink is dear.");
+        list["asks"]["ai"] = json!("It asks for names.");
         list["commands"][0]["jobs"] = json!([{"name": "write", "title": "Write it down"}]);
         change(&mut list);
         let store = store(&data);
@@ -65,8 +71,15 @@ impl Ready {
         let mods = data.join("repository");
         fs::create_dir_all(&mods).unwrap();
         fs::write(mods.join("old.txt"), "before").unwrap();
-        let desk = Desk { store, online: true, repositories: vec![("mods".into(), mods.clone())], offer: offered };
-        Self { desk, id, mods, data, _turn: turn }
+        let services = Arc::new(Pretend::new());
+        let desk = Desk {
+            store,
+            online: true,
+            repositories: vec![("mods".into(), mods.clone())],
+            offer: offered,
+            services: services.clone(),
+        };
+        Self { desk, id, mods, data, services, _turn: turn }
     }
 
     fn plan(&self, input: Value) -> Result<Shown, Failure> {
@@ -350,4 +363,150 @@ fn only_the_newest_jobs_can_be_put_back_and_the_record_has_an_end() {
     let jobs = all(&ready.desk).unwrap();
     assert_eq!((jobs.len(), jobs.iter().filter(|job| job.undo).count()), (REMEMBERED, PUT_BACK));
     assert!(!ready.desk.folder(&job.id).exists() || jobs.iter().all(|one| one.id != job.id));
+}
+
+// ---------------------------------------------------------------- asking AI services
+
+const PNG: &[u8] = b"\x89PNG\r\n\x1a\nthe pot";
+
+fn asking_for(more: Value) -> Value {
+    let mut said = json!({"files": [], "requests": [
+        {"id": "name", "makes": "words", "prompt": "Name a kettle.", "most_tokens": 100},
+        {"id": "kettle", "makes": "picture", "with": "fal/nano-banana-2", "prompt": "A kettle.", "width": 1024, "height": 1024,
+         "go_by": [{"repository": "mods", "path": "pot.png"}], "tries": 2}]});
+    said.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+    said
+}
+
+#[test]
+fn a_plan_that_asks_ai_services_is_shown_whole_with_the_companions_own_price_and_asks_only_after_the_yes() {
+    let ready = Ready::new(|_| {});
+    fs::write(ready.mods.join("pot.png"), PNG).unwrap();
+    let shown = ready.plan(asking_for(json!({}))).unwrap();
+    let asking = shown.asking.clone().unwrap();
+    assert_eq!((asking.most, asking.month, shown.cost.is_none()), (160_000, 0, true));
+    let window = json!(shown);
+    assert_eq!(window["requests"][0]["price"], json!({"kind": "free"}));
+    assert_eq!(window["requests"][1]["price"], json!({"kind": "most", "each": 80_000, "measured": false}));
+    for (field, value) in
+        [("makes", json!("picture")), ("prompt", json!("A kettle.")), ("model", json!("Nano Banana 2 (Google)"))]
+    {
+        assert_eq!(window["requests"][1][field], value);
+    }
+    assert_eq!(picture(&ready.desk, &shown.token, 1, 0).unwrap(), PNG);
+    assert!(picture(&ready.desk, &shown.token, 1, 1).is_err() && picture(&ready.desk, "", 1, 0).is_err());
+    assert!(of(&ready.services.asked).is_empty(), "showing a plan asks nobody");
+
+    approve(&ready.desk, &shown.token).unwrap().work(&ready.desk);
+    let job = ready.newest();
+    assert_eq!((job.how, job.why.as_deref()), (How::Done, None));
+    assert_eq!(job.said, ["name 1 Whistler", "kettle 1 kettle-1.png", "kettle 2 kettle-2.png"]);
+    assert_eq!(job.asked.iter().map(|one| (one.got, one.spent)).collect::<Vec<_>>(), [(1, 0), (2, 160_000)]);
+    assert!(job.answers && an_answer(&ready.desk, &job.id).unwrap().ends_with("kettle-1.png"));
+    assert!(picture(&ready.desk, &shown.token, 1, 0).is_err(), "its plan waits no longer");
+}
+
+#[test]
+fn paid_answers_stay_when_the_job_fails_after_them_and_it_never_starts_without_any() {
+    let ready = Ready::new(|_| {});
+    fs::write(ready.mods.join("pot.png"), PNG).unwrap();
+    let job = ready.done(asking_for(json!({"fails": true})));
+    assert!(job.how == How::Failed && job.why.unwrap().contains("the paint ran out"));
+    assert!(job.answers && !ready.desk.folder(&job.id).join("made").exists());
+
+    let no = || Err(crate::ai_make::Trouble::new("not today"));
+    of(&ready.services.answers).extend([no(), no(), no()]);
+    let job = ready.done(asking_for(json!({})));
+    assert!(job.how == How::Failed && job.why.unwrap().contains("the job itself was not started: not today"));
+    assert!(!job.answers && !ready.desk.folder(&job.id).exists(), "nothing is left of what came to nothing");
+
+    of(&ready.services.answers).extend([no(), Ok(got(PNG, "png", Some(70_000))), no()]);
+    let job = ready.done(asking_for(json!({})));
+    assert_eq!(
+        (job.how, job.said.as_slice()),
+        (How::Done, &["name 1 not today", "kettle 1 kettle-1.png", "kettle 2 not today"].map(str::to_owned)[..])
+    );
+    assert_eq!(job.asked[1].spent, 70_000);
+}
+
+#[test]
+fn a_yes_is_refused_when_what_would_be_asked_is_no_longer_what_was_shown() {
+    let ready = Ready::new(|_| {});
+    let changed = |change: &dyn Fn()| {
+        fs::write(ready.mods.join("pot.png"), PNG).unwrap();
+        *of(&ready.services.chosen) = ("ollama", "llama3.2");
+        let token = ready.plan(asking_for(json!({}))).unwrap().token;
+        change();
+        approve(&ready.desk, &token).map(|_| ()).expect_err("it was taken").detail
+    };
+    assert!(
+        changed(&|| fs::write(ready.mods.join("pot.png"), [PNG, b"!"].concat()).unwrap())
+            .contains("no longer what was shown")
+    );
+    assert!(
+        changed(&|| *of(&ready.services.chosen) = ("anthropic", "claude-opus-5-5"))
+            .contains("no longer what was shown")
+    );
+    assert!(
+        changed(&|| *of(&ready.services.off) = Some("AI services is switched off".into())).contains("switched off")
+    );
+    assert!(ready.refused(asking_for(json!({}))).contains("switched off"), "nor is it planned");
+    assert!(of(&ready.services.asked).is_empty() && all(&ready.desk).unwrap().is_empty());
+}
+
+/// The example plugin whose jobs ask AI services, packed and tried by the tool kit as any author does theirs. Nobody is asked anything.
+#[test]
+fn the_example_that_asks_ai_services_packs_installs_and_makes_both() {
+    let mut ready = Ready::new(|_| {});
+    ready.desk.store = Store::new(&ready.data, Vec::new(), "0.142.0");
+    let root = crate::repository_root();
+    let example = root.join("examples").join("plugin-asks-ai");
+    let kit = |does: &str, more: &[&std::ffi::OsStr]| {
+        let ran = std::process::Command::new(crate::kit::runtime().python)
+            .current_dir(root.join("external").join("phobos-modkit").join("python"))
+            .args(["-m", "phobos_modkit", "plugins", does])
+            .arg(&example)
+            .args(more)
+            .output()
+            .unwrap();
+        let said = String::from_utf8_lossy(&ran.stdout).into_owned();
+        assert!(ran.status.success(), "{said}");
+        said
+    };
+    kit("pack", &["--out".as_ref(), ready.data.as_os_str()]);
+    let (desk, id) = (&ready.desk, "org.phobosdthorga.asks-ai");
+    install(&desk.store, &fs::read(ready.data.join(format!("{id}-1.0.0.dthorgaplugin"))).unwrap());
+    desk.store.allow(id, "1.0.0", true).unwrap();
+    let asked = |job: &str| Asked { command: "make".into(), job: job.into(), input: Value::Null };
+
+    let shown = plan(desk, id, &asked("names"), None).unwrap();
+    assert!(shown.asking.is_none() && shown.requests.len() == 1, "a model on this computer costs nothing");
+    let words = "1. Ridge Post\n\n- Night Ear";
+    of(&ready.services.answers).push_back(Ok(got(words.as_bytes(), "txt", None)));
+    approve(desk, &shown.token).unwrap().work(desk);
+    assert_eq!(all(desk).unwrap().remove(0).said, ["Ridge Post", "Night Ear"]);
+
+    // The pictures are for a repository on the person's own list, which a test has none of: the tool kit stands in for it.
+    let refused = plan(desk, id, &asked("pictures"), None).unwrap_err();
+    assert!(refused.detail.contains("say which repository"), "{refused:?}");
+    let (own, made) = (ready.data.join("kept"), ready.data.join("made"));
+    fs::create_dir_all(&own).unwrap();
+    let mods = format!("mods={}", ready.mods.display());
+    let said = kit(
+        "try",
+        &[
+            "make".as_ref(),
+            "pictures".as_ref(),
+            "--repository".as_ref(),
+            mods.as_ref(),
+            "--setting".as_ref(),
+            "repository=mods".as_ref(),
+            "--keep-in".as_ref(),
+            own.as_os_str(),
+            "--do".as_ref(),
+            "--into".as_ref(),
+            made.as_os_str(),
+        ],
+    );
+    assert!(said.contains("3 of 3 pictures came") && own.join("asks-ai-picture/3.png").is_file(), "{said}");
 }

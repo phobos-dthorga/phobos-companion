@@ -20,6 +20,7 @@ see: term-plugin, task-change-language, page-plugin, task-plugin-settings, task-
 - **To go online**, with each address named. It also waits for **Plugins** under [Going online](task-going-online).
 - **To run another program**, such as git, with each one named.
 - **To do [jobs](task-plugin-job)**: to put files in your repositories, offer picks there, or spend money. Each job still shows you its whole plan and waits for your yes.
+- **To have [AI services asked](task-plugin-ai)** for a job. The Companion asks, as the plan shows. The plugin never sees your keys.
 
 **Allow only what you trust.** The Companion tells a plugin only what you allow, but a program running as you can reach whatever you can. The list is its maker's word, not a wall.
 

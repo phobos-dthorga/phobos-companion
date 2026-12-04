@@ -130,6 +130,10 @@ pub struct Asks {
     /// Spending money, by a job, with why (0.139.0).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub money: Option<String>,
+    /// Having the Companion ask an AI service for it, by a job, with why (0.142.0). It covers what that costs, which the Companion
+    /// works out itself; `money` is for what the plugin spends by itself.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ai: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -228,6 +232,7 @@ impl Manifest {
             (self.jobs().next().is_some(), "jobs"),
             (self.asks.changes.is_some(), "changes"),
             (self.asks.money.is_some(), "money"),
+            (self.asks.ai.is_some(), "ai"),
         ] {
             if asked {
                 needs.insert(key.to_owned());
@@ -605,8 +610,8 @@ fn check(manifest: &Manifest) -> Result<(), String> {
     check_commands(manifest)?;
     plugin_settings::check(&manifest.settings)?;
     let asks = &manifest.asks;
-    if manifest.jobs().next().is_none() && (asks.changes.is_some() || asks.money.is_some()) {
-        return Err("it asks to change files or to spend money, and has no job that could".into());
+    if manifest.jobs().next().is_none() && (asks.changes.is_some() || asks.money.is_some() || asks.ai.is_some()) {
+        return Err("it asks to change files, to spend money or to ask an AI service, and has no job that could".into());
     }
     if asks.changes.is_some() && !asks.repositories {
         return Err("it asks to put files in repositories, and not to know where they are".into());
@@ -660,8 +665,8 @@ fn check_asks(asks: &Asks) -> Result<(), String> {
             })
     };
     let program = |name: &str| plain_path(name).is_ok() && !name.contains('/');
-    if [&asks.changes, &asks.money].into_iter().flatten().any(|why| !line(why, MAX_LINE)) {
-        return Err("it doesn't say why it asks to change files or to spend money".into());
+    if [&asks.changes, &asks.money, &asks.ai].into_iter().flatten().any(|why| !line(why, MAX_LINE)) {
+        return Err("it doesn't say why it asks to change files, to spend money or to ask an AI service".into());
     }
     for (asked, valid, what) in [
         (&asks.online, &address as &dyn Fn(&str) -> bool, "an address to go online to"),

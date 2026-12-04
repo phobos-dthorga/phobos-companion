@@ -27,7 +27,8 @@ export type AiKeySource =
 export type AiLength = "short" | "medium" | "long";
 
 /** Settings' three groups, in order (0.115.0): on this computer, a program the person logs in to, a service charged per use. */
-export type AiKind = "local" | "program" | "key";
+/** `makes` is a service only plugins' jobs ask, for pictures or sounds (0.142.0): it has a key, and answers no question. */
+export type AiKind = "local" | "program" | "key" | "makes";
 
 /** What a program's own login check said (0.115.0): only these three facts are read from it. */
 export type AiLogin = {
@@ -40,7 +41,7 @@ export type AiLogin = {
 export type AiServiceStatus = {
   id: string;
   name: string;
-  api: "anthropic" | "openai" | "program";
+  api: "anthropic" | "openai" | "program" | "fal" | "elevenlabs";
   /** It runs on this computer: nothing leaves it, and it needs no key. */
   local: boolean;
   kind: AiKind;
@@ -55,6 +56,8 @@ export type AiServiceStatus = {
   tried: boolean;
   /** For a program: what its login check said, once looked at in this run. */
   login: AiLogin | null;
+  /** The pictures and sounds a plugin's job may ask it for, by name (0.142.0). */
+  makes: string[];
 };
 
 export type AiMonth = {
@@ -62,6 +65,8 @@ export type AiMonth = {
   answers: number;
   inputTokens: number;
   outputTokens: number;
+  /** What the services charged, as far as the Companion knows their prices, in millionths of a US dollar (0.142.0). */
+  spent: number;
 };
 
 /** AI services for help on pages (0.71.0, `docs/ai.md`, A2), as the host keeps them. */

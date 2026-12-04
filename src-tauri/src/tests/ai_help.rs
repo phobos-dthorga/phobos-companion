@@ -181,6 +181,7 @@ fn calling(text: &str, ids: &[&str]) -> Answer {
             .map(|id| ToolCall { id: (*id).into(), name: "find_reports".into(), input: json!({"words": "log"}) })
             .collect(),
         assistant: json!({"role": "assistant", "content": [{"type": "text", "text": text}]}),
+        status: None,
         tools_refused: false,
     }
 }

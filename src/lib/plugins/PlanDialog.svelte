@@ -3,7 +3,9 @@
   import { t } from "../i18n/runtime";
   import { formatTime } from "../shell/dates";
   import WindowDialog from "../shell/WindowDialog.svelte";
-  import { byRepository } from "./jobs";
+  import PlanRequests from "./PlanRequests.svelte";
+  import { dollars } from "../shell/money";
+  import { asksOnline, byRepository } from "./jobs";
   import { sayNo, sayYes } from "./jobs.svelte";
   import type { PluginPlan } from "./types";
 
@@ -58,11 +60,21 @@
               most: plan.cost.most,
               currency: plan.cost.currency,
             })
-          : t("jobs-plan-free")}
+          : t(plan.asking ? "jobs-plan-free-besides" : "jobs-plan-free")}
       </li>
       <li>{t("jobs-plan-minutes", { count: plan.minutes })}</li>
-      <li>{t(plan.online ? "jobs-plan-online" : "jobs-plan-offline")}</li>
+      <li>
+        {t(
+          plan.online
+            ? "jobs-plan-online"
+            : asksOnline(plan)
+              ? "jobs-plan-offline-besides"
+              : "jobs-plan-offline",
+        )}
+      </li>
     </ul>
+
+    {#if plan.requests.length > 0}<PlanRequests {plan} />{/if}
 
     <h3>{t("jobs-plan-files")}</h3>
     {#if plan.files.length === 0}
@@ -128,7 +140,10 @@
         type="button"
         class="action"
         disabled={busy || held}
-        onclick={() => void yes()}>{t("jobs-plan-yes")}</button
+        onclick={() => void yes()}
+        >{plan.asking
+          ? t("jobs-plan-yes-cost", { most: dollars(plan.asking.most) })
+          : t("jobs-plan-yes")}</button
       >
     {/if}
     <button type="button" class="action" disabled={busy} onclick={close}

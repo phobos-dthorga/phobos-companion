@@ -282,6 +282,32 @@ for (const [name, viewport] of [
       await audit(page);
     });
 
+    test("the services plugins' jobs ask for pictures and sounds take a key and can't be chosen (0.142.0)", async ({
+      page,
+    }) => {
+      await open(page);
+      await openTab(page, "AI");
+      const panel = page.locator("#settings-ai-services");
+      for (const words of [
+        "Pictures and sounds for plugins",
+        "AI services is switched off in Going online, so none of these is asked anything.",
+        "Makes: Sample Banana, Sample Flux.",
+        "Key: read from the environment variable SAMPLE_API_KEY.",
+        "About USD\u00a00.16 in all",
+      ])
+        await expect(panel).toContainText(words);
+      await expect(panel.getByRole("button", { name: /^fal/ })).toHaveCount(0);
+      await expect(panel.getByLabel("A key for fal")).toHaveAttribute(
+        "type",
+        "password",
+      );
+      await panel.getByLabel("A key for fal").fill("sample-key");
+      await expect(
+        panel.getByRole("button", { name: "Keep this key for fal" }),
+      ).toBeEnabled();
+      await audit(page);
+    });
+
     test("a program you log in to shows what its login check said and asks for no key (0.115.0)", async ({
       page,
     }) => {
@@ -302,7 +328,7 @@ for (const [name, viewport] of [
       await expect(
         panel.getByRole("button", { name: "Check the login and models" }),
       ).toBeEnabled();
-      await expect(panel.getByLabel(/A key for/)).toHaveCount(0);
+      await expect(panel.getByLabel("A key for Claude Code")).toHaveCount(0);
       await audit(page);
     });
 

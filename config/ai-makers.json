@@ -1,0 +1,510 @@
+{
+  "version": 1,
+  "description": "What AI services charge, and the pictures and sounds a plugin's job may ask for (0.142.0, docs/ai.md, Asked by a plugin). Data, checked by the host. Every price is in US dollars without tax, as each service's own page said on pricesRead: read them again before changing that date. words: what one model charges for a million tokens, read and written; a model not here has no price, so a plugin is refused it on a service charged per use. A name with a date after it counts as the same model. makers: each thing that makes a picture or a sound, by the id a plugin's plan names. measured: false where the price was worked out from a page and no request was ever compared with it; the window says so. openai-picture: dollars for a million tokens, grid is the side of the square of tokens a picture is written in at each quality, pictureTokens the most one picture sent counts for. fal-picture: dollars for one picture of each size, the smallest that holds what is asked; withPictures is the model asked when pictures are sent. eleven-sound: dollars for a second.",
+  "pricesRead": "2026-12-04",
+  "words": [
+    {
+      "service": "anthropic",
+      "model": "claude-fable-5-2",
+      "input": 8,
+      "output": 40
+    },
+    {
+      "service": "anthropic",
+      "model": "claude-fable-5-1",
+      "input": 10,
+      "output": 50
+    },
+    {
+      "service": "anthropic",
+      "model": "claude-fable-5",
+      "input": 10,
+      "output": 50
+    },
+    {
+      "service": "anthropic",
+      "model": "claude-opus-5-5",
+      "input": 4,
+      "output": 20
+    },
+    {
+      "service": "anthropic",
+      "model": "claude-opus-5",
+      "input": 5,
+      "output": 25
+    },
+    {
+      "service": "anthropic",
+      "model": "claude-opus-4-8",
+      "input": 5,
+      "output": 25
+    },
+    {
+      "service": "anthropic",
+      "model": "claude-opus-4-7",
+      "input": 5,
+      "output": 25
+    },
+    {
+      "service": "anthropic",
+      "model": "claude-opus-4-6",
+      "input": 5,
+      "output": 25
+    },
+    {
+      "service": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "input": 2,
+      "output": 10
+    },
+    {
+      "service": "anthropic",
+      "model": "claude-sonnet-5",
+      "input": 2,
+      "output": 10
+    },
+    {
+      "service": "anthropic",
+      "model": "claude-sonnet-4-6",
+      "input": 3,
+      "output": 15
+    },
+    {
+      "service": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input": 0.1,
+      "output": 0.5
+    },
+    {
+      "service": "anthropic",
+      "model": "claude-haiku-4-5",
+      "input": 1,
+      "output": 5
+    },
+    {
+      "service": "openai",
+      "model": "gpt-6.2-astra",
+      "input": 8,
+      "output": 40
+    },
+    {
+      "service": "openai",
+      "model": "gpt-6.2-sol",
+      "input": 2,
+      "output": 10
+    },
+    {
+      "service": "openai",
+      "model": "gpt-6.1-sol",
+      "input": 2,
+      "output": 10
+    },
+    {
+      "service": "openai",
+      "model": "gpt-6-sol",
+      "input": 2,
+      "output": 10
+    },
+    {
+      "service": "openai",
+      "model": "gpt-6-astra",
+      "input": 10,
+      "output": 50
+    },
+    {
+      "service": "openai",
+      "model": "gpt-6.1-terra",
+      "input": 1,
+      "output": 5
+    },
+    {
+      "service": "openai",
+      "model": "gpt-6-luna",
+      "input": 0.1,
+      "output": 0.5
+    },
+    {
+      "service": "openai",
+      "model": "gpt-5.6-sol",
+      "input": 5,
+      "output": 30
+    },
+    {
+      "service": "openai",
+      "model": "gpt-5.6-terra",
+      "input": 2,
+      "output": 12
+    },
+    {
+      "service": "openai",
+      "model": "gpt-5.6-luna",
+      "input": 0.2,
+      "output": 1.2
+    },
+    {
+      "service": "openai",
+      "model": "gpt-5.5",
+      "input": 5,
+      "output": 30
+    },
+    {
+      "service": "openai",
+      "model": "gpt-5.4",
+      "input": 2.5,
+      "output": 15
+    },
+    {
+      "service": "openai",
+      "model": "gpt-5.4-mini",
+      "input": 0.75,
+      "output": 4.5
+    },
+    {
+      "service": "openai",
+      "model": "gpt-5.4-nano",
+      "input": 0.2,
+      "output": 1.25
+    },
+    {
+      "service": "openai",
+      "model": "gpt-5.2",
+      "input": 1.75,
+      "output": 14
+    },
+    {
+      "service": "openai",
+      "model": "gpt-5.1",
+      "input": 1.25,
+      "output": 10
+    },
+    {
+      "service": "openai",
+      "model": "gpt-5",
+      "input": 1.25,
+      "output": 10
+    },
+    {
+      "service": "openai",
+      "model": "gpt-5-mini",
+      "input": 0.25,
+      "output": 2
+    },
+    {
+      "service": "openai",
+      "model": "gpt-5-nano",
+      "input": 0.05,
+      "output": 0.4
+    },
+    {
+      "service": "openai",
+      "model": "gpt-4.1",
+      "input": 2,
+      "output": 8
+    },
+    {
+      "service": "openai",
+      "model": "gpt-4.1-mini",
+      "input": 0.4,
+      "output": 1.6
+    },
+    {
+      "service": "openai",
+      "model": "gpt-4o",
+      "input": 2.5,
+      "output": 10
+    },
+    {
+      "service": "openai",
+      "model": "gpt-4o-mini",
+      "input": 0.15,
+      "output": 0.6
+    },
+    {
+      "service": "openai",
+      "model": "o3",
+      "input": 2,
+      "output": 8
+    },
+    {
+      "service": "gemini",
+      "model": "gemini-4-carbon",
+      "input": 4,
+      "output": 20
+    },
+    {
+      "service": "gemini",
+      "model": "gemini-4-neon",
+      "input": 3,
+      "output": 15
+    },
+    {
+      "service": "gemini",
+      "model": "gemini-4-hydrogen",
+      "input": 1.5,
+      "output": 7.5
+    },
+    {
+      "service": "gemini",
+      "model": "gemini-3.8-flash",
+      "input": 1.5,
+      "output": 7.5
+    },
+    {
+      "service": "gemini",
+      "model": "gemini-3.6-flash",
+      "input": 1.5,
+      "output": 7.5
+    },
+    {
+      "service": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "input": 0.3,
+      "output": 2.5
+    },
+    {
+      "service": "gemini",
+      "model": "gemini-3.1-pro-preview",
+      "input": 2,
+      "output": 12
+    },
+    {
+      "service": "gemini",
+      "model": "gemini-3.1-flash-lite",
+      "input": 0.25,
+      "output": 1.5
+    },
+    {
+      "service": "gemini",
+      "model": "gemini-3-flash-preview",
+      "input": 0.5,
+      "output": 3
+    },
+    {
+      "service": "gemini",
+      "model": "gemini-2.5-flash-lite",
+      "input": 0.1,
+      "output": 0.4
+    }
+  ],
+  "makers": [
+    {
+      "id": "openai/gpt-image-2.6-sunburst",
+      "name": "GPT Image 2.6 Sunburst",
+      "service": "openai",
+      "model": "gpt-image-2.6-sunburst",
+      "measured": false,
+      "by": {
+        "shape": "openai-picture",
+        "textIn": 5,
+        "pictureIn": 8,
+        "pictureOut": 30,
+        "grid": {
+          "low": 96,
+          "medium": 96,
+          "high": 96
+        },
+        "pictureTokens": 1536,
+        "mostPictures": 16
+      }
+    },
+    {
+      "id": "openai/gpt-image-2.6-flare",
+      "name": "GPT Image 2.6 Flare",
+      "service": "openai",
+      "model": "gpt-image-2.6-flare",
+      "measured": false,
+      "by": {
+        "shape": "openai-picture",
+        "textIn": 5,
+        "pictureIn": 8,
+        "pictureOut": 30,
+        "grid": {
+          "low": 96,
+          "medium": 96,
+          "high": 96
+        },
+        "pictureTokens": 1536,
+        "mostPictures": 16
+      }
+    },
+    {
+      "id": "openai/gpt-image-2",
+      "name": "GPT Image 2",
+      "service": "openai",
+      "model": "gpt-image-2",
+      "measured": true,
+      "by": {
+        "shape": "openai-picture",
+        "textIn": 5,
+        "pictureIn": 8,
+        "pictureOut": 30,
+        "grid": {
+          "low": 16,
+          "medium": 48,
+          "high": 96
+        },
+        "pictureTokens": 1536,
+        "mostPictures": 16
+      }
+    },
+    {
+      "id": "fal/nano-banana-2",
+      "name": "Nano Banana 2 (Google)",
+      "service": "fal",
+      "model": "fal-ai/nano-banana-2",
+      "measured": false,
+      "by": {
+        "shape": "fal-picture",
+        "withPictures": "fal-ai/nano-banana-2/edit",
+        "sizes": [
+          {
+            "name": "0.5K",
+            "side": 512,
+            "dollars": 0.06
+          },
+          {
+            "name": "1K",
+            "side": 1024,
+            "dollars": 0.08
+          },
+          {
+            "name": "2K",
+            "side": 2048,
+            "dollars": 0.12
+          },
+          {
+            "name": "4K",
+            "side": 4096,
+            "dollars": 0.16
+          }
+        ],
+        "shapes": [
+          "21:9",
+          "16:9",
+          "3:2",
+          "4:3",
+          "5:4",
+          "1:1",
+          "4:5",
+          "3:4",
+          "2:3",
+          "9:16",
+          "4:1",
+          "1:4",
+          "8:1",
+          "1:8"
+        ],
+        "mostPictures": 14,
+        "needsPicture": false
+      }
+    },
+    {
+      "id": "fal/nano-banana-pro",
+      "name": "Nano Banana Pro (Google)",
+      "service": "fal",
+      "model": "fal-ai/nano-banana-pro",
+      "measured": false,
+      "by": {
+        "shape": "fal-picture",
+        "withPictures": "fal-ai/nano-banana-pro/edit",
+        "sizes": [
+          {
+            "name": "1K",
+            "side": 1024,
+            "dollars": 0.15
+          },
+          {
+            "name": "2K",
+            "side": 2048,
+            "dollars": 0.15
+          },
+          {
+            "name": "4K",
+            "side": 4096,
+            "dollars": 0.3
+          }
+        ],
+        "shapes": [
+          "21:9",
+          "16:9",
+          "3:2",
+          "4:3",
+          "5:4",
+          "1:1",
+          "4:5",
+          "3:4",
+          "2:3",
+          "9:16",
+          "4:1",
+          "1:4",
+          "8:1",
+          "1:8"
+        ],
+        "mostPictures": 14,
+        "needsPicture": false
+      }
+    },
+    {
+      "id": "fal/flux-3-edit",
+      "name": "FLUX 3, with pictures to go by (Black Forest Labs)",
+      "service": "fal",
+      "model": "blackforestlabs/flux-3/edit-image",
+      "measured": false,
+      "by": {
+        "shape": "fal-picture",
+        "withPictures": null,
+        "sizes": [
+          {
+            "name": "1k",
+            "side": 1024,
+            "dollars": 0.048
+          },
+          {
+            "name": "1.5k",
+            "side": 1536,
+            "dollars": 0.07
+          },
+          {
+            "name": "2k",
+            "side": 2048,
+            "dollars": 0.1
+          },
+          {
+            "name": "4k",
+            "side": 4096,
+            "dollars": 0.607
+          }
+        ],
+        "shapes": [
+          "21:9",
+          "2:1",
+          "16:9",
+          "3:2",
+          "7:5",
+          "4:3",
+          "5:4",
+          "1:1",
+          "4:5",
+          "3:4",
+          "5:7",
+          "2:3",
+          "9:16",
+          "1:2"
+        ],
+        "mostPictures": 10,
+        "needsPicture": true
+      }
+    },
+    {
+      "id": "elevenlabs/sound-effects",
+      "name": "Sound effects (ElevenLabs)",
+      "service": "elevenlabs",
+      "model": "eleven_text_to_sound_v2",
+      "measured": false,
+      "by": {
+        "shape": "eleven-sound",
+        "perSecond": 0.0025
+      }
+    }
+  ]
+}

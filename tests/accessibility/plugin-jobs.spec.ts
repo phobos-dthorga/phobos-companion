@@ -1,8 +1,13 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { healthyKit, mockHost, openTab, sampleHome } from "./host";
-import { sampleJob, samplePlan } from "./pluginJobs";
+import { healthyKit, mockHost, openTab, SAMPLE_PNG, sampleHome } from "./host";
+import {
+  sampleAsking,
+  sampleJob,
+  samplePlan,
+  sampleRequests,
+} from "./pluginJobs";
 
 /** A plugin's job (0.139.0, `docs/plugin-abilities.md`): its plan, the person's yes or no, and what it did. Invented data. */
 const TITLE = "Draw the rain";
@@ -262,5 +267,100 @@ test.describe("A plugin's job", () => {
     );
     await expect(did(page)).toContainText("Done, and put back since");
     await audit(page);
+  });
+
+  test("that asks AI services shows every word, every picture and the Companion's own price (0.142.0)", async ({
+    page,
+  }) => {
+    await open(page, {
+      plan_plugin_job: {
+        result: samplePlan({
+          title: TITLE,
+          online: false,
+          cost: null,
+          requests: sampleRequests(),
+          asking: sampleAsking(),
+        }),
+      },
+      plugin_plan_picture: { result: SAMPLE_PNG },
+    });
+    await plan(page).click();
+    for (const words of [
+      "At most USD\u00a00.1263 in all.",
+      "read on 4 Dec 2026",
+      "about USD\u00a00.48 this month",
+      "Money besides that: none, it says.",
+      "The internet: only the Companion",
+      "Answer with one name a line.",
+      "Name four kinds of rain.",
+      "Free: it runs on this computer",
+      "Sample Picture, from OpenAI",
+      "A picture, 1024 \u00d7 1024",
+      "Medium quality",
+      "Asked 2 times, for 2 answers",
+      "At most USD\u00a00.06 each time, USD\u00a00.12 in all",
+      "not yet compared with a real request",
+      "2 pictures are sent with it",
+      "the plugin\u2019s own folder: style.png",
+      "A sound that can go round and round, 2.5 seconds long",
+    ])
+      await expect(dialog(page)).toContainText(words);
+    await expect(
+      dialog(page).getByRole("img", { name: "first-mods: art/roof.png" }),
+    ).toBeVisible();
+    await expect(
+      dialog(page).getByRole("button", {
+        name: "Yes, do this once, for up to USD\u00a00.1263",
+      }),
+    ).toBeEnabled();
+    await audit(page);
+    await page.screenshot({ path: "artifacts/plugin-plan-ai.png" });
+  });
+
+  test("keeps what AI services answered, and says what each request came to (0.142.0)", async ({
+    page,
+  }) => {
+    await open(page, {
+      plugin_jobs: {
+        result: [
+          sampleJob({
+            how: "failed",
+            why: "the paint ran out",
+            files: [],
+            undo: false,
+            cost: null,
+            answers: true,
+            asked: [
+              {
+                id: "rain",
+                service: "OpenAI",
+                with: "Sample Picture",
+                tries: 2,
+                got: 1,
+                most: 120_000,
+                spent: 61_000,
+                trouble: "OpenAI answered 400: no such size",
+              },
+            ],
+          }),
+        ],
+      },
+      show_plugin_answers: {
+        failure: { code: "plugin", detail: "no file manager" },
+      },
+    });
+    for (const words of [
+      "rain: 1 of 2 answers from Sample Picture (OpenAI).",
+      "It cost about USD\u00a00.061.",
+      "What didn\u2019t come: OpenAI answered 400: no such size.",
+    ])
+      await expect(did(page)).toContainText(words);
+    await audit(page);
+    await did(page)
+      .getByRole("button", { name: /^Show the answers/ })
+      .click();
+    await expect(did(page).getByRole("status")).toContainText(
+      "The folder could not be shown: no file manager",
+    );
   });
 });

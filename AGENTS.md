@@ -294,6 +294,12 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
     starts switched off, and never spends money** (the owner: "Off until you switch it on"): only `plugin_itself.rs` starts it, so never
     add a plugin's report to a scan, or run one because a page was opened. Nothing here can measure what a job costs,
     so no text may say it is held to its price.
+  - **The Companion asks AI services for a plugin, and only as its plan showed** (0.142.0; the owner, 4 Dec 2026: "The Companion asks the
+    service for it."; [`docs/plugin-abilities.md`](docs/plugin-abilities.md)). Only `plugin_requests.rs` does: after the yes, with each
+    request's words, pictures and price as shown, and settled again first. **No plugin is ever handed a key, and nothing without a price in
+    `config/ai-makers.json` is asked.** Those prices are data with the day they were read: change a price or that day only after reading the
+    service's own page, and call a maker `measured` only after comparing it with a real bill. **Agents and tests never send a real
+    request**: it spends the owner's money.
   - **What a plugin adds as data runs nothing** (0.141.0; the owner, 4 Dec 2026: "Go ahead with slice 8"): its charts are worked out by the
     tool kit from the kit's own reports, the places it names of a game are only ever read from, and a translation changes words alone.
     **A new window whose yes can cost the person something joins `src/lib/i18n/protected.ts` and its test**, so no unsigned translation
@@ -316,7 +322,7 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
   that takes it online only while the manifest calls it `reads-online`; a look the program makes by itself says so
   (`--automatic`), keeping the hour's last keyless GitHub calls for a press. **Nothing is ever sent about the person by
   itself**: calls only read public pages, keyless, **except AI services** (0.71.0; the owner's choice of 23 Nov 2026), which sends
-  only text the person was shown and chose to send, with their key or through a program they log in to (0.115.0), on their press; **it starts off** (`Kind::starts_on`), the
+  only text the person was shown and chose to send, with their key or through a program they log in to (0.115.0), on their press, or what a plugin's plan showed them, on their yes (0.142.0); **it starts off** (`Kind::starts_on`), the
   only kind that does; and **except Plugins** (0.134.0), where what is sent is each plugin's maker's word, to addresses the person
   allowed one by one. Settings → Going online and About show the same list of kinds (`docs/architecture.md` says what each
   contacts). **A new kind

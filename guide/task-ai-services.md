@@ -3,7 +3,7 @@ title: Choose the AI that explains things
 kind: task
 go: settings?panel=ai-services
 words: AI, model, Ollama, LM Studio, Claude, Claude Code, Anthropic, ChatGPT, OpenAI, Codex, Gemini, Gemini CLI, Google, key, API key, subscription, plan, Claude plan, login, no key, free, local, explain
-see: task-explain-fault, task-going-online, task-ai-programs, task-chat-agent, page-settings
+see: task-plugin-ai, task-explain-fault, task-going-online, task-ai-programs, task-chat-agent, page-settings
 ---
 **Help on pages, such as Explain this fault on the Logs page, comes from a model you choose.** It shows only once a service and its model are ready.
 
@@ -38,5 +38,6 @@ When it says **Ready**, three buttons appear, each showing what it would send be
 - **A program never uses a key from your environment.** The Companion takes variables such as `ANTHROPIC_API_KEY` out of the program's environment, so a key set there never makes it charge per use. A program logged in with a key of its own still charges: the panel and the question's card say so.
 - **Forget this key** removes a kept key from the key store.
 - For a service charged per use, a key in its environment variable (such as `ANTHROPIC_API_KEY`) is used first, and the panel says so.
-- **This month** counts your answers and the tokens counted, so you can see what you have used.
+- **This month** counts your answers and the tokens counted, and about what they came to where the Companion knows the price.
+- **A plugin's job may ask the service you chose for words**, and others for [pictures and sounds](task-plugin-ai), each time only after your yes. Their keys are under **Pictures and sounds for plugins**.
 - To work with a whole agent instead, which can also change files, see [the Chat page](task-chat-agent).

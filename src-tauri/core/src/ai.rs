@@ -11,10 +11,13 @@
 //! (`ai_programs`). It needs no key and charges nothing per question, but it goes online, so it runs only while AI services is
 //! on, and only when it is found on this computer. **The Companion never holds, reads or passes its login**; its own login check
 //! is read for three facts only, and kept in memory for this run.
+//!
+//! **A service that makes pictures or sounds** (0.142.0; `docs/plugin-abilities.md`) answers no question in words: only a plugin's job
+//! asks it, through the Companion (`ai_make`, `plugin_requests`), so it has a key here and can't be chosen for help on pages.
 
 use crate::ai_keys::{self, KeySource, Secrets};
 use crate::failure::Failure;
-use crate::{online, prefs, time};
+use crate::{ai_makers, online, prefs, time};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
@@ -37,6 +40,17 @@ pub enum Api {
     Openai,
     /// A program the person logs in to (0.115.0), started for one answer (`ai_programs`).
     Program,
+    /// fal's queue, for pictures (0.142.0, `ai_make`).
+    Fal,
+    /// ElevenLabs, for sounds (0.142.0, `ai_make`).
+    Elevenlabs,
+}
+
+impl Api {
+    /// Whether it answers in words, so it can be chosen for help on pages.
+    pub fn words(self) -> bool {
+        matches!(self, Api::Anthropic | Api::Openai | Api::Program)
+    }
 }
 
 /// How a program's answer is read (0.115.0): Claude Code's `stream-json`, Codex's `exec --json`, Gemini CLI's `stream-json`.
@@ -98,13 +112,15 @@ pub const MODEL: &str = "{model}";
 /// The model a program chooses for itself.
 pub const OWN_CHOICE: &str = "default";
 
-/// The three kinds Settings lists, in its order: on this computer, a program the person logs in to, a service charged per use.
+/// The kinds Settings lists, in its order: on this computer, a program the person logs in to, a service charged per use, and one
+/// that makes pictures or sounds for plugins' jobs (0.142.0).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Kind {
     Local,
     Program,
     Key,
+    Makes,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -118,6 +134,9 @@ pub struct Service {
     pub key_variable: Option<String>,
     #[serde(default)]
     pub stream_usage: bool,
+    /// What it calls the most tokens of an answer; `max_tokens` where the row says nothing (0.142.0).
+    #[serde(default)]
+    pub limit_field: Option<String>,
     #[serde(default)]
     pub program: Option<Program>,
 }
@@ -131,6 +150,8 @@ impl Service {
     pub fn kind(&self) -> Kind {
         if self.program.is_some() {
             Kind::Program
+        } else if !self.api.words() {
+            Kind::Makes
         } else if self.local() {
             Kind::Local
         } else {
@@ -329,7 +350,10 @@ struct Choices {
 fn read_choices(data: &Path) -> Choices {
     let Ok(Some(file)) = prefs::read_json(&data.join(CHOICES)) else { return Choices::default() };
     Choices {
-        service: file["service"].as_str().filter(|id| services().iter().any(|s| s.id == *id)).map(str::to_owned),
+        service: file["service"]
+            .as_str()
+            .filter(|id| services().iter().any(|s| s.id == *id && s.api.words()))
+            .map(str::to_owned),
         models: file["models"]
             .as_object()
             .map(|m| m.iter().filter_map(|(k, v)| Some((k.clone(), v.as_str()?.to_owned()))).collect())
@@ -362,6 +386,8 @@ pub struct Month {
     pub answers: u64,
     pub input_tokens: u64,
     pub output_tokens: u64,
+    /// What the services charged, as far as the Companion knows their prices, in millionths of a US dollar (0.142.0).
+    pub spent: u64,
 }
 
 pub fn month_of(data: &Path, month: &str) -> Month {
@@ -373,12 +399,14 @@ pub fn month_of(data: &Path, month: &str) -> Month {
             found.answers += 1;
             found.input_tokens += record["input"].as_u64().unwrap_or(0);
             found.output_tokens += record["output"].as_u64().unwrap_or(0);
+            found.spent += record["spent"].as_u64().unwrap_or(0);
         }
     }
     found
 }
 
-/// Appends one answer's count: when, which service and model, what it was for, and the tokens the service counted.
+/// Appends one answer's count: when, which service and model, what it was for, the tokens the service counted, and what it charged in
+/// millionths of a US dollar where its price is known. Never what was asked or answered.
 pub fn record_usage(
     data: &Path,
     service: &str,
@@ -386,8 +414,10 @@ pub fn record_usage(
     what: &str,
     input: Option<u64>,
     output: Option<u64>,
+    spent: Option<u64>,
 ) -> Result<(), Failure> {
-    let line = json!({"time": time::now_utc(), "service": service, "model": model, "what": what, "input": input, "output": output});
+    let line = json!({"time": time::now_utc(), "service": service, "model": model, "what": what, "input": input, "output": output,
+                      "spent": spent});
     std::fs::create_dir_all(data).map_err(|e| Failure::refused(format!("the count could not be kept: {e}")))?;
     let mut file = std::fs::OpenOptions::new()
         .create(true)
@@ -417,6 +447,8 @@ pub struct ServiceStatus {
     pub tried: bool,
     /// For a program: what its own login check said, when it was last looked at in this run.
     pub login: Option<Login>,
+    /// The pictures and sounds a plugin's job may ask it for, by their makers' names (0.142.0).
+    pub makes: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -436,7 +468,7 @@ pub struct Status {
     pub month: Month,
 }
 
-fn environment(variable: &str) -> Option<String> {
+pub(crate) fn environment(variable: &str) -> Option<String> {
     std::env::var(variable).ok()
 }
 
@@ -463,6 +495,12 @@ pub fn status_with(data: &Path, env: &dyn Fn(&str) -> Option<String>, secrets: &
             get: s.program.as_ref().map(|p| p.get.clone()),
             tried: s.program.as_ref().is_none_or(|p| p.tried),
             login: s.program.as_ref().and_then(|_| login_of(&s.id)),
+            makes: ai_makers::table()
+                .makers
+                .iter()
+                .filter(|maker| maker.service == s.id)
+                .map(|maker| maker.name.clone())
+                .collect(),
         })
         .collect();
     let ready = choices.service.as_ref().and_then(|id| found.iter().find(|s| &s.id == id)).is_some_and(|s| {
@@ -471,6 +509,7 @@ pub fn status_with(data: &Path, env: &dyn Fn(&str) -> Option<String>, secrets: &
                 Kind::Local => true,
                 Kind::Program => online_on && s.found,
                 Kind::Key => online_on && s.key != KeySource::None,
+                Kind::Makes => false,
             }
     });
     Status {
@@ -486,11 +525,18 @@ pub fn status_with(data: &Path, env: &dyn Fn(&str) -> Option<String>, secrets: &
 }
 
 pub fn choose_service(data: &Path, id: &str) -> Result<Status, Failure> {
-    service(id)?;
+    answers_in_words(service(id)?)?;
     let mut choices = read_choices(data);
     choices.service = Some(id.to_owned());
     write_choices(data, &choices)?;
     Ok(status(data))
+}
+
+fn answers_in_words(service: &Service) -> Result<(), Failure> {
+    if service.api.words() {
+        return Ok(());
+    }
+    Err(Failure::refused(format!("{} makes pictures or sounds for plugins, and answers no questions", service.name)))
 }
 
 /// A program (0.115.0) is asked only for a model its row names: the name goes on its command line.
@@ -505,6 +551,7 @@ fn offered(service: &Service, model: &str) -> Result<(), Failure> {
 
 pub fn choose_model(data: &Path, id: &str, model: &str) -> Result<Status, Failure> {
     let service = service(id)?;
+    answers_in_words(service)?;
     let model = checked_model(model)?;
     offered(service, &model)?;
     let mut choices = read_choices(data);
@@ -589,6 +636,7 @@ pub fn ready(data: &Path) -> Result<Ready, Failure> {
 /// after its own login check, where it has one: what that said is kept for this run, so Settings can show it.
 pub fn models(data: &Path, id: &str) -> Result<Vec<String>, Failure> {
     let service = service(id)?;
+    answers_in_words(service)?;
     if let Some(program) = &service.program {
         if !program_found(program) {
             return Err(Failure::refused(format!("{} is not on this computer. {}", service.name, program.get)));

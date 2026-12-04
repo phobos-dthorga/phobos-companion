@@ -17,7 +17,7 @@ see: task-set-up, task-change-folder, task-change-key, task-change-theme, task-c
 - **Backups and space:** [where copies of your records go, and how fresh they are](task-records-backup), and [clean up what the tools left behind](task-clean-up).
 - **Plugins:** [switch groups of features on or off](task-plugins): Agent sessions, Workshop publishing, Safe copies, and RimWorld tools. Each is on by itself where something on this PC uses it. [Plugins you add from a file](task-add-plugin) are there too.
 - **Publishing:** **Workshop uploads**, **On** or **Off**: whether the [Publish](page-publish) page offers Upload, Make public and Update all waiting. On by default.
-- **AI:** [the AI that explains things on pages](task-ai-services): a model on this computer, a program you log in to (such as Claude Code on your plan, with no key), or a service charged per use with your key, and its model and answer length; [the lines that let an AI program you use ask the tool kit's reports](task-ai-programs), with **Copy the list** and **Copy the command**; and [the Chat page and its agent](task-chat-agent), **Off** until you turn it on.
+- **AI:** [the AI that explains things on pages](task-ai-services): a model on this computer, a program you log in to (such as Claude Code on your plan, with no key), or a service charged per use with your key, and its model and answer length; [keys for the pictures and sounds](task-plugin-ai) plugins may have made; [the lines that let an AI program you use ask the tool kit's reports](task-ai-programs), with **Copy the list** and **Copy the command**; and [the Chat page and its agent](task-chat-agent), **Off** until you turn it on.
 
 ### Keys
 - **S** opens Settings.

@@ -324,6 +324,26 @@ login the row may not work. Antigravity CLI is a row to add once its one-shot mo
 
 **What a next game would need: nothing.** A program row is game-free, as the services are.
 
+## Asked by a plugin
+
+**Since 0.142.0 a plugin's job may have AI services asked for words, pictures and sounds**, on the owner's answer of 4 Dec 2026: "The Companion
+asks the service for it." The design, its choices and what can be held are in
+[plugin-abilities.md](plugin-abilities.md#an-ai-service-asked-through-the-companion-built-01420). What it adds here:
+
+- **Services that only make things**: fal and ElevenLabs join `config/ai-services.json` with `"api": "fal"` and `"api": "elevenlabs"`. They
+  answer no questions on pages, so they can't be chosen there. Their keys are kept as every other, under **Pictures and sounds for plugins** in
+  Settings, AI. OpenAI makes pictures too, with the key it already has.
+- **Prices, as data**: `config/ai-makers.json`. For words, dollars for a million tokens read and written, by service and model. For each maker of
+  pictures or sounds, how its price is worked out. **`pricesRead` is the day every one of them was read**, and the window shows it.
+- **A question's longest answer is set** when a plugin asks, by the field each service's row names (`limitField`). Help on pages still sets none
+  where it didn't.
+- **`ai-usage.jsonl` has what each answer came to** (`spent`, in millionths of a US dollar), for plugins and for help on pages alike, where the
+  model has a price.
+
+**To read the prices again:** open each page under [Sources](#sources), correct the file, and change `pricesRead` last. A price that goes up
+matters most: the person is shown a "most" that is too low until it is corrected. **To mark a maker `measured`**, compare a real answer's bill
+with what `Maker::most` says for it, and only with the owner's word to spend.
+
 ## Every operating system
 
 | Part | Windows | Linux | macOS | Note |
@@ -417,6 +437,14 @@ starting off; local models listed first; a month's token total kept.
 calls an hour to 5,000 (`docs/online.md`). The kit's own rule ("never logs in or holds a token") would need the owner's word.
 
 ## Sources
+
+Prices for plugins' requests, read on 4 Dec 2026: [OpenAI](https://developers.openai.com/api/docs/pricing),
+[Gemini](https://aistudio.google.com/docs/pricing), each model's own page on [fal](https://fal.ai/models), and
+[ElevenLabs](https://elevenlabs.io/pricing/api). Claude's came from Anthropic's own reference for its API, as Claude Code carries it, and not
+from [its page](https://platform.claude.com/docs/en/about-claude/pricing); read that one first next time. How OpenAI counts a picture's tokens
+is from two posts on its forum, held against the owner's own records of real pictures
+([1](https://community.openai.com/t/gpt-image-2-output-pricing-calculator-online-and-in-your-code/1382699),
+[2](https://community.openai.com/t/openai-must-document-the-input-image-pricing-of-gpt-image-2-so-i-did/1382940)).
 
 Read on 23 Nov 2026. Versions are what the pages showed that day; pin from crates.io when building.
 

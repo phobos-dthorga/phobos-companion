@@ -4,6 +4,29 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.145.0] - 2026-12-05
+
+**What the pages say of a mod is true first**: the first slice of joined statements (you, 5 Dec 2026, by card: "Build slice 1 whole").
+`docs/joined-statements.md` has the whole design; its other slices wait for your word. **Not tested on screen.**
+
+### Changed
+
+- **Changes lists each test under the mod it is for** (tool kit 1.177.0). 423 waiting tests of the radio's were listed under versions of
+  D'thorga Framework they never name. Radio Framework, Vehicles, Patches and Chemistry now show theirs, and 304 waiting tests that could
+  never be listed under a version are.
+- **A verdict keeps the versions it was given on.** Pass or fail a test, and which version of each of your mods is installed is kept beside it,
+  so a later page can say whether you passed it on the version you have now. Nothing shows it yet. If the versions cannot be read, your
+  verdict is kept without them. Verdicts you have already given have none.
+
+### Added
+
+- **This program and its plugin have one fixed ID each** (you, 5 Dec 2026, by card: "Yes, a fixed ID each"), in `config/products.json`, and the gate
+  checks the list. You never see an ID: pages show the newest name.
+
+### Fixed
+
+- **D'thorga Art and Sound has its name on Changes.** It was listed as "art-and-sound", as its changelog's title did not name it.
+
 ## [0.144.1] - 2026-12-05
 
 **A mod that is held back can be uploaded privately** (your screen note, 5 Dec 2026: "Why can't I upload to Steam, even privately?"). **Not

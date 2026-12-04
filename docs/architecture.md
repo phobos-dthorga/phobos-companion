@@ -447,9 +447,9 @@ Dates read from a repository are drawn in the `observed` colour; "how long ago",
 | --- | --- |
 | Reading | `test-pass report --all --json` (kit 1.9.0) for every repository of the game with `config/test-evidence.json`: the rows, the game's seen-in-play notes and the verdicts so far |
 | Shelves | Seen working first (a note, no verdict), then waiting, your verdicts not yet in the list, and done; preset buttons with counts |
-| Verdicts | Passed, Failed (with an optional note under 300 characters) and Take it back; one JSON line appended to `test-verdicts/<repository>.jsonl` |
+| Verdicts | Passed, Failed (with an optional note under 300 characters) and Take it back; one JSON line appended to `test-verdicts/<repository>.jsonl`. It keeps `versions`, `{product ID: version}` as installed then (0.145.0, the kit's `products installed`); left out when nothing can be read, and never a reason to refuse the verdict |
 | Into the test list | Not by this program: the kit's `test-pass apply --apply`, run by an agent session or the owner |
-| Joined to code (0.19.0, L3) | A row's code comes from kit 1.36.0's `test-pass code`: every string in the code that is a mapped key, or starts with a mapped prefix, placed in the thing holding it; a type watches what its members note. Waiting rows are shown by version (a row names the versions it covers), for the products the test list's `versionNames` names |
+| Joined to code (0.19.0, L3) | A row's code comes from kit 1.36.0's `test-pass code`: every string in the code that is a mapped key, or starts with a mapped prefix, placed in the thing holding it; a type watches what its members note. Waiting rows are shown by version (a row names the versions it covers), for the products `config/products.json` says how the rows write (kit 1.177.0; `versionNames` before) |
 
 ### Installer (0.8.0, 0.36.0, 0.38.0)
 

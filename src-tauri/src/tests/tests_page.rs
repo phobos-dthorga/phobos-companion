@@ -8,7 +8,7 @@ fn where_the_code_notes_rows_is_one_read_only_run() {
 
 #[test]
 fn a_verdict_is_one_json_line_the_kit_reads() {
-    let line = verdict_line("127", "passed", "re-fitted on the M1A2", "2026-11-17T12:05:00Z").unwrap();
+    let line = verdict_line("127", "passed", "re-fitted on the M1A2", "2026-11-17T12:05:00Z", Map::new()).unwrap();
     let value: Value = serde_json::from_str(&line).unwrap();
     assert_eq!(value["row"], "127");
     assert_eq!(value["verdict"], "passed");
@@ -19,19 +19,40 @@ fn a_verdict_is_one_json_line_the_kit_reads() {
 }
 
 #[test]
+fn a_verdict_keeps_the_versions_it_was_given_on() {
+    let answer = serde_json::json!({"data": {"versions": {"rimworld-vehicles": "0.250.0"}}});
+    let line = verdict_line("127", "passed", "", "t", versions_of(&answer)).unwrap();
+    let value: Value = serde_json::from_str(&line).unwrap();
+    assert_eq!(value["versions"]["rimworld-vehicles"], "0.250.0");
+}
+
+#[test]
+fn a_verdict_with_no_versions_known_is_the_line_it_always_was() {
+    for answer in [Value::Null, serde_json::json!({"data": {"versions": {}}}), serde_json::json!({"data": {}})] {
+        let line = verdict_line("127", "failed", "", "t", versions_of(&answer)).unwrap();
+        assert!(!line.contains("versions"));
+    }
+}
+
+#[test]
+fn the_installed_versions_are_one_read_only_run() {
+    assert_eq!(installed_arguments(Path::new("repo")), ["products", "installed", "--root", "repo", "--json"]);
+}
+
+#[test]
 fn a_note_is_folded_onto_one_line() {
-    let line = verdict_line("P1", "failed", "  stuck\n on the\tramp ", "t").unwrap();
+    let line = verdict_line("P1", "failed", "  stuck\n on the\tramp ", "t", Map::new()).unwrap();
     let value: Value = serde_json::from_str(&line).unwrap();
     assert_eq!(value["note"], "stuck on the ramp");
 }
 
 #[test]
 fn rows_and_verdicts_the_kit_would_not_read_are_refused() {
-    assert!(verdict_line("", "passed", "", "t").is_err());
-    assert!(verdict_line("1 | 2", "passed", "", "t").is_err());
-    assert!(verdict_line("31a", "maybe", "", "t").is_err());
-    assert!(verdict_line("31a", "cleared", "", "t").is_ok());
-    assert!(verdict_line("1", "passed", &"x".repeat(MAX_NOTE + 1), "t").is_err());
+    assert!(verdict_line("", "passed", "", "t", Map::new()).is_err());
+    assert!(verdict_line("1 | 2", "passed", "", "t", Map::new()).is_err());
+    assert!(verdict_line("31a", "maybe", "", "t", Map::new()).is_err());
+    assert!(verdict_line("31a", "cleared", "", "t", Map::new()).is_ok());
+    assert!(verdict_line("1", "passed", &"x".repeat(MAX_NOTE + 1), "t", Map::new()).is_err());
 }
 
 #[test]

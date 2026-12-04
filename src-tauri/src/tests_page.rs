@@ -5,6 +5,9 @@
 //! to a file in its own data folder, one per repository (`test-verdicts/<repository>.jsonl` and
 //! `test-key-decisions/<repository>.jsonl`). The kit's `test-pass` reads both; `apply` later writes verdicts into the test list
 //! when an agent session or the owner runs it. Nothing here touches a game, a save or a repository.
+//!
+//! A verdict keeps the versions installed when it was given (0.145.0, `docs/joined-statements.md`), by each product's fixed ID, so
+//! a later page can say whether a pass was given on the version you have now.
 
 use companion_core::args::Args;
 use companion_core::checks;
@@ -12,22 +15,28 @@ use companion_core::failure::{Failure, FailureCode};
 use companion_core::games::{self, Repository};
 use companion_core::kit;
 use serde::Serialize;
-use serde_json::Value;
+use serde_json::{Map, Value};
 use std::fs::{self, OpenOptions};
 use std::io::Write;
 use std::path::{Path, PathBuf};
+use std::sync::{Mutex, PoisonError};
 
 const TOOL: &str = "test-pass";
+const PRODUCTS_TOOL: &str = "products";
 const EVIDENCE_MAP: [&str; 2] = ["config", "test-evidence.json"];
 const VERDICTS_FOLDER: &str = "test-verdicts";
 const DECISIONS_FOLDER: &str = "test-key-decisions";
 const LINE_FORMAT: u32 = 1;
-const VERDICTS: [&str; 3] = ["passed", "failed", "cleared"];
-const DECISIONS: [&str; 3] = ["make-row", "no-row", "cleared"];
+const CLEARED: &str = "cleared";
+const VERDICTS: [&str; 3] = ["passed", "failed", CLEARED];
+const DECISIONS: [&str; 3] = ["make-row", "no-row", CLEARED];
 const MAX_ROW_ID: usize = 16;
 const MAX_KEY: usize = 160;
 const MAX_NOTE: usize = 300;
 const MAX_ROWS: &str = "5000";
+
+/// One verdict at a time: reading the versions takes a moment, and a Take it back pressed in it must be written after the verdict.
+static RECORDING: Mutex<()> = Mutex::new(());
 
 /// One repository's test list, as the kit reads it.
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -131,9 +140,28 @@ pub fn record(
     note: &str,
     data: &Path,
 ) -> Result<Recorded, Failure> {
-    let line = verdict_line(row, verdict, note, &now_utc());
-    let time = write_line(game, repository, line, &verdicts_file(data, repository))?;
+    let time = now_utc();
+    let _one_at_a_time = RECORDING.lock().unwrap_or_else(PoisonError::into_inner);
+    let root = listed(game, repository)?.path;
+    let versions = if verdict == CLEARED { Map::new() } else { installed_versions(&root) };
+    write_line(verdict_line(row, verdict, note, &time, versions), &verdicts_file(data, repository))?;
     Ok(Recorded { row: row.to_owned(), verdict: verdict.to_owned(), time })
+}
+
+/// The arguments that ask which version of each of a repository's products is installed in its game (kit 1.177.0).
+pub fn installed_arguments(root: &Path) -> Vec<String> {
+    Args::new(PRODUCTS_TOOL, "installed").root(root).json()
+}
+
+/// The version of each of a repository's products installed now, by product ID. Nothing when it cannot be read, or where the
+/// repository lists no products: the verdict is the owner's, and is never lost over what would have been kept beside it.
+fn installed_versions(root: &Path) -> Map<String, Value> {
+    kit::run(PRODUCTS_TOOL, &installed_arguments(root)).map(|answer| versions_of(&answer)).unwrap_or_default()
+}
+
+/// The versions in the kit's answer, or none when it holds no such list.
+pub fn versions_of(answer: &Value) -> Map<String, Value> {
+    answer["data"]["versions"].as_object().cloned().unwrap_or_default()
 }
 
 /// Records one decision on a note no row names, with the same checks.
@@ -145,20 +173,23 @@ pub fn record_decision(
     note: &str,
     data: &Path,
 ) -> Result<RecordedDecision, Failure> {
-    let line = decision_line(key, decision, note, &now_utc());
-    let time = write_line(game, repository, line, &decisions_file(data, repository))?;
+    let time = now_utc();
+    listed(game, repository)?;
+    write_line(decision_line(key, decision, note, &time), &decisions_file(data, repository))?;
     Ok(RecordedDecision { key: key.to_owned(), decision: decision.to_owned(), time })
 }
 
-/// Appends a checked line to a file of this program's own, once the repository is known to keep a test list.
-fn write_line(game: &str, repository: &str, line: Result<String, String>, file: &Path) -> Result<String, Failure> {
-    if !with_test_lists(game)?.iter().any(|r| r.name == repository) {
-        return Err(Failure::refused("that repository keeps no test list"));
-    }
+/// The game's repository of this name, once it is known to keep a test list.
+fn listed(game: &str, repository: &str) -> Result<Repository, Failure> {
+    let mut lists = with_test_lists(game)?.into_iter();
+    lists.find(|r| r.name == repository).ok_or_else(|| Failure::refused("that repository keeps no test list"))
+}
+
+/// Appends a checked line to a file of this program's own.
+fn write_line(line: Result<String, String>, file: &Path) -> Result<(), Failure> {
     let line = line.map_err(Failure::refused)?;
     append(file, &line)
-        .map_err(|problem| Failure::new(FailureCode::WriteFailed, format!("{}: {problem}", file.display())))?;
-    Ok(now_utc())
+        .map_err(|problem| Failure::new(FailureCode::WriteFailed, format!("{}: {problem}", file.display())))
 }
 
 fn append(file: &Path, line: &str) -> std::io::Result<()> {
@@ -179,8 +210,14 @@ fn one_line_note(note: &str) -> Result<String, String> {
     Ok(note)
 }
 
-/// The verdict as one JSON line, or why it is refused.
-pub fn verdict_line(row: &str, verdict: &str, note: &str, time: &str) -> Result<String, String> {
+/// The verdict as one JSON line, with the versions it was given on where any are known, or why it is refused.
+pub fn verdict_line(
+    row: &str,
+    verdict: &str,
+    note: &str,
+    time: &str,
+    versions: Map<String, Value>,
+) -> Result<String, String> {
     if row.is_empty() || row.len() > MAX_ROW_ID || !row.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') {
         return Err(format!("{row:?} is not a test row's number"));
     }
@@ -188,7 +225,11 @@ pub fn verdict_line(row: &str, verdict: &str, note: &str, time: &str) -> Result<
         return Err(format!("{verdict:?} is not a verdict"));
     }
     let note = one_line_note(note)?;
-    let value = serde_json::json!({"format": LINE_FORMAT, "time": time, "row": row, "verdict": verdict, "note": note});
+    let mut value =
+        serde_json::json!({"format": LINE_FORMAT, "time": time, "row": row, "verdict": verdict, "note": note});
+    if !versions.is_empty() {
+        value["versions"] = Value::Object(versions);
+    }
     Ok(value.to_string())
 }
 

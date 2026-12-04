@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "description": "What this repository makes, each under one fixed ID that never changes and is never shown to a person (phobos-modkit docs/products.md). A new name goes first in names; the old one stays after it.",
+  "products": [
+    {
+      "id": "tools-companion",
+      "kind": "program",
+      "names": ["D'thorga Companion"],
+      "changelog": "CHANGELOG.md"
+    },
+    {
+      "id": "tools-companion-art-and-sound",
+      "kind": "plugin",
+      "names": ["D'thorga Art and Sound"],
+      "changelog": "own-plugins/art-and-sound/CHANGELOG.md"
+    }
+  ]
+}

@@ -3,7 +3,8 @@
 **Status (24 Nov 2026):** reference, kept current. Every place in the Companion has an address, and every move goes through the
 window's trail (`AGENTS.md`). **A new page lists here the focus keys it reads, and any `tab` values.** The proposal these came
 from (N1 to N3, L1 to L5, S1 to S5, 19 Nov 2026), and how each was built, is history:
-[history/cross-links-proposal.md](history/cross-links-proposal.md).
+[history/cross-links-proposal.md](history/cross-links-proposal.md). The second round, which says on one page what several know
+together, is designed, with its first slice built: [joined-statements.md](joined-statements.md).
 
 ## The items, by id
 

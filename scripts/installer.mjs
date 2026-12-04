@@ -134,7 +134,11 @@ writeFileSync(
   hooks,
   [
     "; Written by scripts/installer.mjs: the Companion's own Python, the plain tool kit and its compiled tools.",
+    // Windows won't write over a tool still at work from before the Companion closed (0.140.1). Here the Companion itself is closed
+    // already, so it starts no more.
+    readFileSync(join(repository, "scripts", "installer-wait.nsh"), "utf8"),
     "!macro NSIS_HOOK_POSTINSTALL",
+    "  Call CompanionWaitForTools",
     // An update writes over the version before it. What that one had and this one hasn't must go first: a game's own tools left from
     // a whole kit (before 0.137.0) would stand in front of the ones fetched for this version.
     '  RMDir /r "$INSTDIR\\runtime\\kit"',

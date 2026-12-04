@@ -4,6 +4,16 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.140.1] - 2026-12-04
+
+### Fixed
+
+- **An update no longer stops at "Error opening file for writing"** (your screenshot, 4 Dec 2026). When the Companion closes to update, a
+  tool it had started may still be working, and Windows won't write over a program that is running. The installer now waits for it, and
+  says so. After a minute it asks whether to keep waiting or to end the tool. It never ends one without asking, as it may be building or
+  installing a mod. (An install run with no windows can't ask, so it ends the tool after that minute.) The fix is in the installer, so it
+  already works for the update to this version. Tried with a small test installer; **the question itself is not yet seen on screen**.
+
 ## [0.140.0] - 2026-12-04
 
 **Slice 7 of the plugins: part of the Companion, and at work by itself** (you, 4 Dec 2026: "you are welcome to go ahead with slice 7 as

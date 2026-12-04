@@ -179,7 +179,8 @@ fn the_example_plugin_packs_installs_and_answers() {
     let answer =
         run_in(&store, false, LONG, &format!("{id}/sizes"), &arguments, Said::default(), Some(&listen)).unwrap();
     assert_eq!(answer["report"]["title"], "How much room each repository takes");
-    // Its report for Home has nothing to say here, and says so.
+    // Its report for Home has nothing to say under a limit no repository of this PC reaches, and says so.
+    store.set(id, "1.3.0", "limit", Some(json!(1_000_000))).unwrap();
     let large = ["sizes", "large", "--json"].map(str::to_owned);
     let answer = run_in(&store, false, LONG, &format!("{id}/sizes"), &large, Said::default(), None).unwrap();
     assert_eq!(answer["data"]["home"], json!([]));

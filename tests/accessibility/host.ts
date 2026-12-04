@@ -105,7 +105,7 @@ export function sampleHome() {
 
 /** What the stand-in host answers: a result or a failure, after any progress messages, each sent a pause apart. `events` go to
  *  the last event channel a request handed over (0.74.0: the Chat page's agent speaks through the channel its start gave). */
-type Answer = {
+export type Answer = {
   result?: unknown;
   failure?: unknown;
   progress?: unknown[];

@@ -6,7 +6,7 @@
   import WindowDialog from "../shell/WindowDialog.svelte";
   import { addressOf } from "../navigation/place";
   import { here } from "../navigation/navigation.svelte";
-  import { noteStamp, textOf, type NoteKind } from "./notes";
+  import { noteStamp, shownText, textOf, type NoteKind } from "./notes";
   import {
     askedAbout,
     noteSaves,
@@ -14,6 +14,9 @@
     type AskedAbout,
   } from "./saves.svelte";
   import { saveScreenNote } from "./desktopClient";
+  import AskAi from "../ai/AskAi.svelte";
+  import { prepareQuestion } from "../ai/desktopClient";
+  import { ai, loadAi } from "../ai/state.svelte";
 
   /**
    * Something's off (0.22.0; docs/later.md, item 1): one key or this button draws the page as it is, then asks for a few words (or
@@ -23,20 +26,32 @@
    * A note may also be a question (0.130.0): chosen in the dialog on any page, or begun by a part's own Ask a session button, when
    * the picture is of that part and its text goes too. Saving either kind puts a line on the clipboard naming the note's folder, to
    * paste to a session already open.
+   *
+   * **A question can be answered here by the AI service the person chose** (0.144.0; the owner, 5 Dec 2026, having had to save a
+   * note to ask about a report: "It might be worthwhile providing AI integration there too"). It gets the words and the part's text,
+   * never the picture, through the same card as every other help on pages: all of it shown first, then Send. No note is kept unless
+   * the person also saves one. Where agent sessions are not in use (`sessions` false) there is no button in the bar, no picture and
+   * no note: only the parts' own Ask the AI buttons, and the question.
    */
-  let { game, page }: { game: string; page: string } = $props();
+  let {
+    game,
+    page,
+    sessions = true,
+  }: { game: string; page: string; sessions?: boolean } = $props();
 
   type State =
     | { state: "idle" }
     | { state: "drawing" }
     | {
         state: "writing" | "sending";
-        bytes: Uint8Array;
-        preview: string;
+        /** Null where no note can be saved: the AI is never sent the picture. */
+        drawn: { bytes: Uint8Array; preview: string } | null;
         address: string;
         when: Date;
         about: string;
         shown: string;
+        /** What an AI service is given: the part's text, or the whole page's as it stands on screen. */
+        read: string;
         question: string;
       }
     | {
@@ -69,36 +84,42 @@
   }
 
   function letGo() {
-    if (note.state === "writing" || note.state === "sending")
-      URL.revokeObjectURL(note.preview);
+    if ((note.state === "writing" || note.state === "sending") && note.drawn)
+      URL.revokeObjectURL(note.drawn.preview);
+  }
+
+  async function draw(part: HTMLElement) {
+    const bytes = await capture(part);
+    const preview = URL.createObjectURL(
+      new Blob([new Uint8Array(bytes)], { type: "image/png" }),
+    );
+    return { bytes, preview };
   }
 
   async function begin(asking: AskedAbout | null = null) {
     if (note.state === "drawing" || note.state === "writing") return;
     if (note.state === "sending") return;
-    const drawn = asking?.part ?? document.querySelector("main");
-    if (!(drawn instanceof HTMLElement)) return;
+    const part = asking?.part ?? document.querySelector("main");
+    if (!(part instanceof HTMLElement)) return;
     const about = asking?.name ?? page;
     const shown = asking ? textOf(asking.part) : "";
+    const read = asking ? shown : shownText(part.innerText);
     const question = asking?.question ?? t("note-question-start");
     const address = addressOf(here());
     const when = new Date();
     note = { state: "drawing" };
     try {
-      const bytes = await capture(drawn);
-      const preview = URL.createObjectURL(
-        new Blob([new Uint8Array(bytes)], { type: "image/png" }),
-      );
+      const drawn = sessions ? await draw(part) : null;
       kind = asking ? "question" : "off";
       words = asking ? question : "";
       note = {
         state: "writing",
-        bytes,
-        preview,
+        drawn,
         address,
         when,
         about,
         shown,
+        read,
         question,
       };
     } catch (problem) {
@@ -107,29 +128,30 @@
   }
 
   async function send() {
-    if (note.state !== "writing") return;
-    const drawn = note;
-    note = { ...drawn, state: "sending" };
+    if (note.state !== "writing" || !note.drawn) return;
+    const asked = note;
+    const { bytes, preview } = note.drawn;
+    note = { ...asked, state: "sending" };
     const sent = { kind, words: words.trim() };
-    const answer = await saveScreenNote(drawn.bytes, {
-      stamp: noteStamp(drawn.when),
+    const answer = await saveScreenNote(bytes, {
+      stamp: noteStamp(asked.when),
       game,
       page,
-      address: drawn.address,
+      address: asked.address,
       words: sent.words,
       width: window.innerWidth,
       height: window.innerHeight,
       kind: sent.kind,
-      shown: drawn.shown,
+      shown: asked.shown,
     });
-    URL.revokeObjectURL(drawn.preview);
+    URL.revokeObjectURL(preview);
     if (answer.state === "ready") {
       noteSaves.count += 1;
       const { id, folder } = answer.saved;
       const line = t("note-line", {
         id,
         folder,
-        about: drawn.about,
+        about: asked.about,
         kind: sent.kind,
         words: sent.words.replace(/\s+/g, " ") || t("notes-no-words"),
       });
@@ -183,24 +205,28 @@
     if (note.state === "writing" && box) untrack(() => box?.select());
   });
 
-  onMount(() =>
-    register({
+  onMount(() => {
+    void loadAi();
+    if (!sessions) return;
+    return register({
       scope: "everywhere",
       inDialog: false,
       run: { "screen-note": () => void begin() },
-    }),
-  );
+    });
+  });
   onDestroy(letGo);
 </script>
 
 <span class="screen-note" data-no-picture>
-  <button
-    type="button"
-    class="action"
-    disabled={note.state === "drawing"}
-    onclick={() => void begin()}
-    >{note.state === "drawing" ? t("note-drawing") : t("note-take")}</button
-  >
+  {#if sessions}
+    <button
+      type="button"
+      class="action"
+      disabled={note.state === "drawing"}
+      onclick={() => void begin()}
+      >{note.state === "drawing" ? t("note-drawing") : t("note-take")}</button
+    >
+  {/if}
   {#if note.state === "saved" || note.state === "failed"}
     <span class="notice" class:failed={note.state === "failed"} role="status">
       <span
@@ -227,6 +253,7 @@
 </span>
 
 {#if note.state === "writing" || note.state === "sending"}
+  {@const asked = note}
   <WindowDialog
     kicker={t(kind === "question" ? "note-kicker-question" : "note-kicker")}
     title={t("note-title", { page: note.about, kind })}
@@ -236,22 +263,25 @@
     onclose={cancel}
   >
     <div class="body">
-      <img
-        class="preview"
-        src={note.preview}
-        alt={t("note-preview", { page: note.about })}
-      />
-      <div class="kinds" role="group" aria-label={t("note-kind-label")}>
-        {#each KINDS as option (option.kind)}
-          <button
-            type="button"
-            class="toggle"
-            aria-pressed={kind === option.kind}
-            disabled={note.state === "sending"}
-            onclick={() => choose(option.kind)}>{t(option.key)}</button
-          >
-        {/each}
-      </div>
+      {#if note.drawn}
+        <img
+          class="preview"
+          class:low={kind === "question"}
+          src={note.drawn.preview}
+          alt={t("note-preview", { page: note.about })}
+        />
+        <div class="kinds" role="group" aria-label={t("note-kind-label")}>
+          {#each KINDS as option (option.kind)}
+            <button
+              type="button"
+              class="toggle"
+              aria-pressed={kind === option.kind}
+              disabled={note.state === "sending"}
+              onclick={() => choose(option.kind)}>{t(option.key)}</button
+            >
+          {/each}
+        </div>
+      {/if}
       <label for="screen-note-words"
         >{t(
           kind === "question" ? "note-question-label" : "note-words-label",
@@ -266,21 +296,49 @@
         bind:this={box}
         onkeydown={wordsKey}
         autofocus
-        aria-describedby="screen-note-how"></textarea>
-      <p id="screen-note-how" class="muted small">
-        {t("note-how", { text: note.shown ? "yes" : "no" })}
-      </p>
-      <div class="buttons">
-        <button
-          type="button"
-          class="action"
-          disabled={note.state === "sending"}
-          onclick={send}
-          >{note.state === "sending"
-            ? t("note-sending")
-            : t("note-save")}</button
-        >
-      </div>
+        aria-describedby={note.drawn ? "screen-note-how" : undefined}
+      ></textarea>
+      {#if kind === "question"}
+        {#if ai.status?.ready}
+          <div class="way">
+            <p class="muted small">{t("note-ai-how")}</p>
+            <AskAi
+              key="note"
+              button={t("note-ai-ask")}
+              {words}
+              prepare={() =>
+                prepareQuestion({
+                  game,
+                  page,
+                  about: asked.about,
+                  address: asked.address,
+                  words,
+                  shown: asked.read,
+                })}
+            />
+          </div>
+        {:else if ai.status}
+          <p class="muted small">{t("note-ai-choose")}</p>
+        {/if}
+      {/if}
+      {#if note.drawn}
+        <div class="way">
+          <p id="screen-note-how" class="muted small">
+            {t("note-how", { text: note.shown ? "yes" : "no" })}
+          </p>
+          <div class="buttons">
+            <button
+              type="button"
+              class="action"
+              disabled={note.state === "sending"}
+              onclick={send}
+              >{note.state === "sending"
+                ? t("note-sending")
+                : t("note-save")}</button
+            >
+          </div>
+        </div>
+      {/if}
     </div>
   </WindowDialog>
 {/if}
@@ -315,6 +373,11 @@
     flex-direction: column;
     gap: 8px;
     min-height: 0;
+    overflow-y: auto;
+  }
+
+  .body > :global(*) {
+    flex: none;
   }
 
   .preview {
@@ -326,6 +389,11 @@
     background: var(--colour-surface-raised);
     border: 1px solid var(--colour-line);
     border-radius: 4px;
+  }
+
+  /* A question's answer is read in this dialog, so its picture leaves room. */
+  .preview.low {
+    max-height: 20vh;
   }
 
   .kinds {
@@ -349,8 +417,14 @@
     resize: vertical;
   }
 
+  .way {
+    padding-top: 8px;
+    border-top: 1px solid var(--colour-line);
+  }
+
   .buttons {
     display: flex;
     justify-content: flex-end;
+    margin-top: 8px;
   }
 </style>

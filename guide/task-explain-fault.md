@@ -3,7 +3,7 @@ title: Have a fault in the log explained
 kind: task
 go: logs
 words: explain, AI, error, exception, what does this mean, help, model, Claude, Ollama
-see: task-ai-services, page-logs, task-log-fault
+see: task-ai-services, task-ask-ai, page-logs, task-log-fault
 ---
 **Explain this fault asks the AI you chose what a fault in the game's log means**, in plain words: what went wrong, which mod is most likely involved, whether it matters, and what to try first. **It shows you everything it would send before anything goes.**
 

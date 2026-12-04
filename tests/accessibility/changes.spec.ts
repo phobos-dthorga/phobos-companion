@@ -806,9 +806,7 @@ for (const [name, viewport] of [
       await version
         .getByRole("button", { name: "Summarise this version" })
         .click();
-      await expect(version).toContainText(
-        "What is sent, from the page as last read (60 characters):",
-      );
+      await expect(version).toContainText("What is sent (60 characters):");
       await expect(version).toContainText("- Sample boats float.");
       await audit(page);
       await version.getByRole("button", { name: "Send", exact: true }).click();

@@ -44,7 +44,7 @@ fn the_instruction_takes_the_chosen_length() {
 
 #[test]
 fn every_instruction_takes_a_length_and_names_none_of_its_own() {
-    for template in [EXPLAIN_FAULT, SUMMARISE_VERSION, UPDATE_MEANING] {
+    for template in [EXPLAIN_FAULT, SUMMARISE_VERSION, UPDATE_MEANING, ANSWER_QUESTION] {
         assert!(template.contains("{length}"));
         assert!(!instruction(template, Length::Short).contains('{'));
     }
@@ -132,6 +132,41 @@ fn only_a_fault_the_last_reading_named_can_be_asked_about() {
     assert!(logs_page::remembered("other-game", "s1").is_err());
     logs_page::remember("sample-game", &json!({"groups": []}));
     assert!(logs_page::remembered("sample-game", "s1").is_err());
+}
+
+fn question() -> Question {
+    Question {
+        game: "Sample Game".into(),
+        page: "Reports".into(),
+        about: "the answer to Checks".into(),
+        address: "dthorga://reports/sample?report=checks".into(),
+        words: "  Is there anything to do? ".into(),
+        shown: "22 checks: 0 faults\nRead from C:\\Users\\Someone\\Saves\\One.sav".into(),
+    }
+}
+
+#[test]
+fn a_question_of_the_persons_own_goes_with_the_part_it_is_about_and_no_home_folder() {
+    let text = question_text(&question(), Some("C:\\Users\\someone")).unwrap();
+    assert_eq!(
+        text,
+        "Game: Sample Game\nPage: Reports\nThe part of it asked about: the answer to Checks\nIts address in the Companion: \
+         dthorga://reports/sample?report=checks\n\nThe question:\nIs there anything to do?\n\nWhat it shows:\n22 checks: 0 \
+         faults\nRead from ~\\Saves\\One.sav"
+    );
+    let whole = Question { about: "Reports".into(), shown: String::new(), ..question() };
+    let text = question_text(&whole, None).unwrap();
+    assert!(!text.contains("The part of it asked about"));
+    assert!(text.ends_with("What it shows:\n(no text)"));
+}
+
+#[test]
+fn a_question_with_no_words_or_too_much_text_is_refused() {
+    let refused = |question: Question| question_text(&question, None).unwrap_err().detail;
+    assert!(refused(Question { words: " \n ".into(), ..question() }).contains("type your question first"));
+    assert!(refused(Question { words: "w".repeat(4001), ..question() }).contains("under 4000"));
+    assert!(refused(Question { shown: "s".repeat(8001), ..question() }).contains("under 8000"));
+    assert!(refused(Question { page: "p".repeat(201), ..question() }).contains("too long"));
 }
 
 // The conversation with the tool kit's reports (0.73.0): a stand-in service and kit, so no question is sent and no report runs.

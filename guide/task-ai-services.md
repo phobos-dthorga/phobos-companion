@@ -3,7 +3,7 @@ title: Choose the AI that explains things
 kind: task
 go: settings?panel=ai-services
 words: AI, model, Ollama, LM Studio, Claude, Claude Code, Anthropic, ChatGPT, OpenAI, Codex, Gemini, Gemini CLI, Google, key, API key, subscription, plan, Claude plan, login, no key, free, local, explain
-see: task-plugin-ai, task-explain-fault, task-going-online, task-ai-programs, task-chat-agent, page-settings
+see: task-plugin-ai, task-ask-ai, task-explain-fault, task-going-online, task-ai-programs, task-chat-agent, page-settings
 ---
 **Help on pages, such as Explain this fault on the Logs page, comes from a model you choose.** It shows only once a service and its model are ready.
 
@@ -26,11 +26,12 @@ see: task-plugin-ai, task-explain-fault, task-going-online, task-ai-programs, ta
 6. Choose an **Answer length**: **Short**, **Medium** or **Long**.
 7. **Let the AI ask the tool kit's reports**: **On** (the usual) or **Off**. On, the AI may ask the tool kit's read-only reports for more facts while it answers, at most six a question. With a model on this computer each one runs and is listed. **With a program or an online service each one runs on your computer first, and waits for you**: read its answer, then press **Send this report** or **Don't send**.
 
-When it says **Ready**, three buttons appear, each showing what it would send before **Send**:
+When it says **Ready**, these buttons appear, each showing what it would send before **Send**:
 
 - **Explain this fault**, on a fault on the [Logs](page-logs) page ([more](task-explain-fault));
 - **Summarise this version**, on each version on the [Changes](page-changes) page;
-- **What does this mean for my mods?**, under a finished update check on the [Mods](page-mods) page ([more](task-what-updated)).
+- **What does this mean for my mods?**, under a finished update check on the [Mods](page-mods) page ([more](task-what-updated));
+- **Ask the AI**, with a question of your own, about a part of almost any page ([more](task-ask-ai)).
 
 **Good to know:**
 

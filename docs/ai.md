@@ -204,6 +204,29 @@ the owner to revise):
 - **A question to a model on the owner's computer loads their graphics card**, so no agent sends one without the owner's word;
   only the model list (which loads nothing) was read for real.
 
+**A question of the person's own, built in 0.144.0** (the owner, 5 Dec 2026, after saving a screen note to ask what a save check's
+answer meant: "I had to save a note with Companion. It might be worthwhile providing AI integration there too"). Not tested on screen,
+and no real question sent. Agent choices, to revise:
+
+- **In the same window**: the one that **Ask a session** and **Something's off** open. With **A question** chosen, **Ask the AI** stands
+  above **Save the note**; either can be pressed, in any order, and saving does not need an answer.
+- **Not only where agent sessions are in use**: the parts' buttons also show once an AI service is ready, named **Ask the AI**, with no
+  picture and no note. A person with neither sees nothing new.
+- **What goes**: the game, page, part and address, the person's words first, then the part's text (at most 8,000 characters, folded lines
+  included; for a whole page, what stands on screen). **Never the picture**: local models often can't read one, and it would show more
+  than the person was asked to read through.
+- **The window sends this text, which no other button does.** Those rebuild their question from the host's own last reading; a part may be
+  anything any page shows, so there is no one reading to rebuild it from. What holds it: the host checks its size, writes the home folder
+  as `~` (`report_page::hide_home`; a page can show paths the tool kit did not redact), and shows it whole before **Send**.
+- **Changing the words takes a question back** that was put together and not yet sent, so what is sent is always what is in the box.
+- **Each question starts afresh.** A conversation that goes on is the Chat page's work.
+- **Copy the answer**, on every card of help on pages: an answer goes when its window closes.
+
+**The four questions (`rules/designs.md`):** it lets the person have an answer where they already are, in seconds; it stops them
+nothing, as the note stays beside it; it changes when a session is needed (looking into files, or changing something, not "what does this
+mean?"); outside, the chosen service notices, as with the other buttons. **Risk: moderate, as A2**, under the same **AI services** switch.
+**What a next game would need: nothing.**
+
 ## A3: a chat page (ACP)
 
 **As built (0.74.0; the owner, 23 Nov 2026: "go ahead with A3")**, where it differs from the table below (agent choices, to
@@ -381,6 +404,7 @@ Each slice is a working thing by itself, with its own version and commit.
 | 5 | **A3 with the kit's tools**, and changes through the Companion with a yes on each (built, 0.75.0; the kit's tools came in 0.74.0) | phobos-companion | None |
 | 6 | **Commands**, sorted, in three modes (built, 0.84.0; the owner's decision `chat-commands`, answered by card 25 Nov 2026) | phobos-companion | The Chat page's rule in `AGENTS.md` |
 | 7 | **A4: programs you log in to** for help on pages, with reports a press each (built, 0.115.0; the owner's choices by card, 28 Nov 2026) | phobos-companion | AI services' rule in `AGENTS.md` (a third kind) |
+| 8 | **A question of the person's own**, in the window Ask a session opens (built, 0.144.0) | phobos-companion | Help on pages' rule in `AGENTS.md`: where the question is the person's own, its words and text come from the window |
 
 **Slice 5 as built (0.75.0)** (agent choices, to revise): the Companion now offers `fs.writeTextFile`. Each `fs/write_text_file`
 is checked first (an absolute path inside the repository, its nearest existing folder followed through links, never inside

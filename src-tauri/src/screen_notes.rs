@@ -19,7 +19,7 @@ const PICTURE_FILE: &str = "picture.png";
 const NOTE_FORMAT: u32 = 1;
 const MAX_WORDS: usize = 4000;
 const MAX_ADDRESS: usize = 4000;
-const MAX_SHORT: usize = 200;
+pub const MAX_SHORT: usize = 200;
 /// The most text of a part a question carries: it travels in the request's header, so it stays small.
 const MAX_SHOWN: usize = 8000;
 const MAX_SAME_SECOND: u32 = 999;
@@ -101,16 +101,21 @@ pub fn check(request: &NoteRequest) -> Result<(), String> {
     if !is_note_id(&request.stamp) || request.stamp.len() != 15 {
         return Err("a note's time must look like 20261119-101500".to_owned());
     }
-    if request.words.chars().count() > MAX_WORDS {
+    check_words(&request.words, &request.shown, &request.address, &[&request.game, &request.page])
+}
+
+/// The limits on what the window says of a page, the same for a note and for a question to an AI service (0.144.0).
+pub fn check_words(words: &str, shown: &str, address: &str, names: &[&str]) -> Result<(), String> {
+    if words.chars().count() > MAX_WORDS {
         return Err(format!("keep the words under {MAX_WORDS} characters"));
     }
-    if request.shown.chars().count() > MAX_SHOWN {
+    if shown.chars().count() > MAX_SHOWN {
         return Err(format!("keep the text of the part asked about under {MAX_SHOWN} characters"));
     }
-    if request.address.chars().count() > MAX_ADDRESS {
+    if address.chars().count() > MAX_ADDRESS {
         return Err("the page's address is too long".to_owned());
     }
-    if [&request.game, &request.page].iter().any(|text| text.chars().count() > MAX_SHORT) {
+    if names.iter().any(|text| text.chars().count() > MAX_SHORT) {
         return Err("the game or page is too long".to_owned());
     }
     Ok(())

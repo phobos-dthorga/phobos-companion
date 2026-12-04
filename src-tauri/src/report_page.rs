@@ -94,6 +94,31 @@ pub fn home() -> Option<String> {
     std::env::var("USERPROFILE").or_else(|_| std::env::var("HOME")).ok().filter(|h| h.len() > 3)
 }
 
+/// The text with the person's home folder written `~`, however its slashes and letter case are written (0.144.0). The window does
+/// the same to a report's picture (`hideHome`).
+pub fn hide_home(text: &str, home: Option<&str>) -> String {
+    let Some(home) = home else { return text.to_owned() };
+    let home = home.trim_end_matches(['\\', '/']);
+    let mut hidden = text.to_owned();
+    for form in [home.to_owned(), home.replace('\\', "/"), home.replace('\\', "\\\\")] {
+        // Lowering ASCII alone keeps every byte in its place, so a place found in one is the same place in the other.
+        let (form, lowered) = (form.to_ascii_lowercase(), hidden.to_ascii_lowercase());
+        if form.is_empty() || !lowered.contains(&form) {
+            continue;
+        }
+        let mut kept = String::with_capacity(hidden.len());
+        let mut from = 0;
+        for (at, found) in lowered.match_indices(&form) {
+            kept.push_str(&hidden[from..at]);
+            kept.push('~');
+            from = at + found.len();
+        }
+        kept.push_str(&hidden[from..]);
+        hidden = kept;
+    }
+    hidden
+}
+
 /// Saves the picture for the person to drag into the issue, and opens the issue in their browser. Returns the picture's file name.
 pub fn open(pictures_folder: &Path, report: &Report, picture: &[u8], picture_name: &str) -> Result<String, Failure> {
     let name = if picture.is_empty() {

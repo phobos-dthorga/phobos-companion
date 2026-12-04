@@ -3,12 +3,14 @@ title: Ask an agent session about what a page says
 kind: task
 go: mods
 words: ask, question, is this good, check, answer, report back, paste, clipboard, agent, session, AI, Claude
-see: task-something-off, term-screen-note, term-agent-session
+see: task-ask-ai, task-something-off, term-screen-note, term-agent-session
 for: agents
 ---
 1. Press **Ask a session** on the part you want to ask about (below).
-2. A question that fits is already there. Send it as it is, or type your own over it. **Ctrl+Enter** saves.
+2. A question that fits is already there. Keep it as it is, or type your own over it. **Save the note** (**Ctrl+Enter**) keeps it for the session.
 3. **Paste (Ctrl+V) into the session you have open**, and send. The line is already on your clipboard, with your question in it.
+
+**Want the answer now, without a session?** Press **Ask the AI** in the same window ([how](task-ask-ai)).
 
 ### Where the button is
 - **Mods**: at the foot of **Before you play**.

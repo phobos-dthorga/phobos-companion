@@ -186,7 +186,10 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
   **What does this mean for my mods?** under the Mods page's update check, all through `src/lib/ai/AskAi.svelte`. The host builds
   each question from what that page's last reading named (a fault by its id; a repository's changelog and version; a
   repository's update check from this run) and an instruction file kept with the program (`prompts/`); the window never adds
-  words. **A new button adds its instruction file, a `prepare_` function in `ai_help.rs` that reads only what the host itself
+  words, **except where the question is the person's own** (0.144.0; the owner, 5 Dec 2026, of having to save a note to ask about a
+  report: "It might be worthwhile providing AI integration there too"): **Ask the AI**, in the window a part's Ask a session or
+  Something's off opens, sends their words and that part's text as it stood on screen, never the picture, with the home folder
+  written `~`, checked by the host (`ai_help::question_text`) and shown whole first like every other. **A new button adds its instruction file, a `prepare_` function in `ai_help.rs` that reads only what the host itself
   read, and its Guide words, in one change.** **Send** sends that question
   and nothing else, only the one last prepared, after `companion_core::ai::ready` checks the service, its key and, for an online
   one, AI services in Going online. **The model's only tools are the kit's three read-only ones** (0.73.0; the owner, 23 Nov 2026:

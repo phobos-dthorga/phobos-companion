@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { t } from "../i18n/runtime";
   import ProgressBar from "../shell/ProgressBar.svelte";
   import { started } from "../shell/progress";
@@ -22,15 +23,20 @@
    *
    * Since 0.73.0 the model may ask the tool kit's read-only reports while it answers. For a model on this computer each report it
    * asks for is listed as it runs; **for an online one each waits here, shown whole, until Send this report or Don't send.**
+   *
+   * `words` (0.144.0) is what the person is typing, where the question is their own: once it changes, a question already put
+   * together is no longer theirs, so the card goes back to its button. An answer stays, and Copy the answer keeps it.
    */
   let {
     key,
     button,
     prepare: build,
+    words = "",
   }: {
     key: string;
     button: string;
     prepare: () => Promise<{ state: "ready"; prepared: AiPrepared } | Failed>;
+    words?: string;
   } = $props();
 
   type Step =
@@ -60,10 +66,33 @@
     | { step: "failed"; reason: string };
 
   let now = $state<Step>({ step: "idle" });
+  let copied = $state<"yes" | "no" | null>(null);
+
+  $effect(() => {
+    void words;
+    untrack(() => {
+      if (now.step === "shown" || now.step === "failed") now = { step: "idle" };
+    });
+  });
+
+  async function copy(text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      copied = "yes";
+    } catch {
+      copied = "no";
+    }
+  }
 
   async function prepare() {
     now = { step: "preparing" };
+    copied = null;
+    const asked = words;
     const answer = await build();
+    if (asked !== words) {
+      now = { step: "idle" };
+      return;
+    }
     now =
       answer.state === "ready"
         ? { step: "shown", prepared: answer.prepared }
@@ -209,7 +238,7 @@
         {t("ask-text-title", { count: prepared.characters })}
       </p>
       <pre class="lines">{prepared.text}</pre>
-      <div class="buttons">
+      <div class="buttons staying">
         <button type="button" class="action" onclick={() => void send(prepared)}
           >{t("ask-send")}</button
         >
@@ -242,7 +271,7 @@
           : t("ask-wait-text", { count: call.characters })}
       </p>
       <pre class="lines">{call.text}</pre>
-      <div class="buttons">
+      <div class="buttons staying">
         <button type="button" class="action" onclick={() => void decide(true)}
           >{t("ask-send-call")}</button
         >
@@ -279,9 +308,23 @@
       {/if}
       {@render called(now.calls)}
       <p class="muted small">{countWords(answer)} {t("ask-not-checked")}</p>
-      <button type="button" class="action" onclick={() => void prepare()}
-        >{t("ask-again")}</button
-      >
+      <div class="buttons">
+        {#if answer.text}
+          <button
+            type="button"
+            class="action"
+            onclick={() => void copy(answer.text)}>{t("ask-copy")}</button
+          >
+        {/if}
+        <button type="button" class="action" onclick={() => void prepare()}
+          >{t("ask-again")}</button
+        >
+      </div>
+      {#if copied}
+        <p class="muted small" role="status">
+          {t(copied === "yes" ? "ask-copied" : "ask-copy-failed")}
+        </p>
+      {/if}
     </section>
   {/if}
 </div>
@@ -348,6 +391,14 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
+  }
+
+  /* What goes is shown whole, so it can be long: the yes and the no stay in view while it is read. */
+  .staying {
+    position: sticky;
+    bottom: 0;
+    padding-block: 8px;
+    background: var(--colour-surface-raised);
   }
 
   .told {

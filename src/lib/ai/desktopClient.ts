@@ -7,6 +7,7 @@ import type {
   AiPrepared,
   AiProgramsReading,
   AiProgramsSetup,
+  AiQuestion,
   AiStatus,
   AiStatusReading,
   AiStep,
@@ -105,6 +106,11 @@ export async function prepareUpdateCheck(
     { game, repository },
     shown,
   );
+}
+
+/** What a question of the person's own about a part of a page would send (0.144.0). Nothing is sent. */
+export async function prepareQuestion(question: AiQuestion): Promise<Prepared> {
+  return ask<AiPrepared, Prepared>("ai_prepare_question", { question }, shown);
 }
 
 type Stepped = { state: "ready"; step: AiStep } | Failed;

@@ -90,6 +90,17 @@ export type AiStatusReading =
   | { state: "ready"; status: AiStatus }
   | Failed;
 
+/** A question of the person's own about a part of a page (0.144.0): their words, and that part's text as it stood on screen. */
+export type AiQuestion = {
+  game: string;
+  page: string;
+  /** The part's name in words; the page's own where the question is about all of it. */
+  about: string;
+  address: string;
+  words: string;
+  shown: string;
+};
+
 /** What a press of Send would send, built and shown by the host first. */
 export type AiPrepared = {
   id: number;

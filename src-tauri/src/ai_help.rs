@@ -2,8 +2,8 @@
 //!
 //! A question is asked in two steps. **Prepare** builds exactly what would be sent, from what the host itself read (a fault the Logs
 //! page's last reading named, by its id; since 0.72.0 also a version of a changelog the Changes page last read, and a repository's
-//! last update check) and an instruction file kept with the program (`prompts/`), and shows it whole, with the service and model it
-//! would go to. **Send** sends that and nothing else, only for the question last prepared, and checks the
+//! last update check; since 0.144.0 a question of the person's own, with the text of the part of the page it is about) and an
+//! instruction file kept with the program (`prompts/`), and shows it whole, with the service and model it would go to. **Send** sends that and nothing else, only for the question last prepared, and checks the
 //! service's gate again (`companion_core::ai::ready`). Its answer is text to show.
 //!
 //! **The tool kit's reports** (0.73.0, slice 3b): unless the person switched it off, the model may ask the kit's three read-only
@@ -14,13 +14,13 @@
 //! **A program the person logs in to** (0.115.0, `docs/ai.md`, A4) is asked the same way: `ai_client::ask` starts it for each
 //! turn. It is not on this computer in the sense that matters (it sends the question online), so each report waits for a yes.
 
-use crate::{ai_tools, changes_page, logs_page, other_code_page};
+use crate::{ai_tools, changes_page, logs_page, other_code_page, report_page, screen_notes};
 use companion_core::ai::{self, Kind, Length, LoginHow};
 use companion_core::ai_client::{self, Answer, Request, Stop, Tool, ToolCall};
 use companion_core::ai_makers;
 use companion_core::failure::Failure;
 use companion_core::games;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::path::Path;
 use std::sync::Mutex;
@@ -32,6 +32,8 @@ const SUMMARISE_VERSION: &str = include_str!("../../prompts/summarise-version.md
 const SUMMARISE_VERSION_WHAT: &str = "summarise-version";
 const UPDATE_MEANING: &str = include_str!("../../prompts/update-meaning.md");
 const UPDATE_MEANING_WHAT: &str = "update-meaning";
+const ANSWER_QUESTION: &str = include_str!("../../prompts/answer-question.md");
+const ANSWER_QUESTION_WHAT: &str = "answer-question";
 const TOOLS: &str = include_str!("../../prompts/tools.md");
 /// The most reports the model may ask for in one question (agent default).
 pub const MAX_CALLS: usize = 6;
@@ -78,7 +80,7 @@ fn cut(text: String) -> String {
         return text;
     }
     let kept: String = text.chars().take(MAX_TEXT).collect();
-    format!("{kept}\n[The rest is left out: the fault is longer than {MAX_TEXT} characters.]")
+    format!("{kept}\n[The rest is left out: it is longer than {MAX_TEXT} characters.]")
 }
 
 /// One fault as words for a model: the game, how often, the message, the stack and what points at a mod. Only the fields the log
@@ -273,6 +275,48 @@ pub fn prepare_version(
 pub fn prepare_update_check(data: &Path, game: &str, repository: &str) -> Result<Prepared, Failure> {
     let report = other_code_page::remembered_check(game, repository)?;
     keep(data, UPDATE_MEANING_WHAT, UPDATE_MEANING, report_text(&report))
+}
+
+/// A question of the person's own about a part of a page (0.144.0): their words, and the text of that part as it stood on screen.
+/// **The one question whose text comes from the window**: a part may be anything any page shows, so the host has no one reading to
+/// build it from. What holds it is what holds every question: it is checked, and shown whole, before the person's Send.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+pub struct Question {
+    pub game: String,
+    pub page: String,
+    /// The part's name in words; the page's own where the question is about all of it.
+    pub about: String,
+    pub address: String,
+    pub words: String,
+    pub shown: String,
+}
+
+/// The question as words for a model, the person's own first, so a long part is what gets cut. Their home folder reads `~`: the
+/// tool kit hides it in its answers, and a page may show more than those.
+pub fn question_text(question: &Question, home: Option<&str>) -> Result<String, Failure> {
+    let words = question.words.trim();
+    if words.is_empty() {
+        return Err(Failure::refused("type your question first"));
+    }
+    screen_notes::check_words(&question.words, &question.shown, &question.address, &[&question.game, &question.page])
+        .map_err(Failure::refused)?;
+    let mut lines = vec![format!("Game: {}", question.game), format!("Page: {}", question.page)];
+    if question.about != question.page {
+        let about: String = question.about.chars().take(screen_notes::MAX_SHORT).collect();
+        lines.push(format!("The part of it asked about: {about}"));
+    }
+    lines.push(format!("Its address in the Companion: {}", question.address));
+    lines.extend([String::new(), "The question:".to_owned(), words.to_owned(), String::new()]);
+    lines.push("What it shows:".to_owned());
+    let shown = question.shown.trim();
+    lines.push(if shown.is_empty() { "(no text)".to_owned() } else { shown.to_owned() });
+    Ok(cut(report_page::hide_home(&lines.join("\n"), home)))
+}
+
+/// Builds the person's own question about a part of a page, and keeps it for Send (0.144.0).
+pub fn prepare_question(data: &Path, question: &Question) -> Result<Prepared, Failure> {
+    let text = question_text(question, report_page::home().as_deref())?;
+    keep(data, ANSWER_QUESTION_WHAT, ANSWER_QUESTION, text)
 }
 
 /// A report the model asked for, as the person sees it: what it asked in a few words, the kit's answer, and whether it was sent.

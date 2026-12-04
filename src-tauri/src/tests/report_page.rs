@@ -35,3 +35,13 @@ fn the_address_is_github_s_own_new_issue_page_filled_in_and_short_enough() {
     assert!(address(&long).len() <= MAX_ADDRESS + 100);
     assert!(address(&long).contains(&encoded("(cut to fit)")));
 }
+
+#[test]
+fn the_home_folder_is_hidden_however_it_is_written() {
+    let home = Some("C:\\Users\\Someone");
+    assert_eq!(hide_home("é C:\\Users\\someone\\a and c:/users/SOMEONE/b", home), "é ~\\a and ~/b");
+    assert_eq!(hide_home(r#"{"path": "C:\\Users\\Someone\\a"}"#, home), r#"{"path": "~\\a"}"#);
+    assert_eq!(hide_home("/home/someone/x", Some("/home/someone/")), "~/x");
+    assert_eq!(hide_home("nothing of yours", home), "nothing of yours");
+    assert_eq!(hide_home("C:\\Users\\Someone", None), "C:\\Users\\Someone");
+}

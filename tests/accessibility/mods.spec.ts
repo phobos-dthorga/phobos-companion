@@ -1051,7 +1051,7 @@ test.describe("Since you last played (0.28.0)", () => {
     await expect(words).toHaveValue("Is this all good?");
     await audit(page);
     await expect(dialog).toContainText(
-      "The picture above, the panel's text and this page's address are saved",
+      "For an agent session: the picture above, the panel's text and this page's address are saved",
     );
     // The starting words are chosen, so typing replaces them.
     await page.keyboard.type("What is Sample Sails?");

@@ -381,6 +381,11 @@
         <ScreenNoteButton game={selected.name} page={t(`page-${page}`)} />
       {:else}
         <ReportButton page={t(`page-${page}`)} />
+        <ScreenNoteButton
+          game={selected.name}
+          page={t(`page-${page}`)}
+          sessions={false}
+        />
       {/if}
     {/if}
     <span class="look-again">

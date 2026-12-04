@@ -2,6 +2,8 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import {
+  type Answer,
+  agentsHidden,
   healthyKit,
   keepSentNotes,
   mockHost,
@@ -157,7 +159,7 @@ async function open(
   page: Page,
   log: object = sampleLog,
   found: object[] = [hull],
-  more: Record<string, { result: unknown }> = {},
+  more: Record<string, Answer> = {},
 ) {
   await mockHost(page, {
     ...more,
@@ -181,6 +183,64 @@ async function open(
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "What First Sample's log says",
   );
+}
+
+/** A question of the person's own, put together and answered by a stand-in service. */
+const askedAi = {
+  ai_prepare_question: {
+    result: {
+      id: 9,
+      what: "answer-question",
+      service: "Ollama",
+      model: "sample-model:8b",
+      local: true,
+      kind: "local",
+      charged: false,
+      tools: true,
+      instruction: "You help a person with a question about a page.",
+      text: "Page: Logs\nThe question: anything to do?",
+      characters: 40,
+    },
+  },
+  ai_send: {
+    result: {
+      step: "answered",
+      answer: {
+        text: "Nothing to do. <b>Play on.</b>",
+        stop: "finished",
+        problem: null,
+        inputTokens: 300,
+        outputTokens: 60,
+      },
+      calls: [],
+      toolsUnavailable: false,
+    },
+  },
+};
+
+/** Keeps the newest question the window has put together, for `sentQuestion`. Called once the page is open. */
+async function keepQuestion(page: Page) {
+  await page.evaluate(() => {
+    const scope = window as unknown as {
+      __TAURI_INTERNALS__: {
+        invoke: (c: string, a: unknown, o: unknown) => Promise<unknown>;
+      };
+      sentQuestion: unknown;
+    };
+    const invoke = scope.__TAURI_INTERNALS__.invoke;
+    scope.__TAURI_INTERNALS__.invoke = (command, args, options) => {
+      if (command === "ai_prepare_question")
+        scope.sentQuestion = (args as { question: unknown }).question;
+      return invoke(command, args, options);
+    };
+  });
+}
+
+async function sentQuestion(page: Page): Promise<Record<string, string>> {
+  const sent = await page.waitForFunction(
+    () => (window as unknown as { sentQuestion: unknown }).sentQuestion,
+  );
+  return (await sent.jsonValue()) as Record<string, string>;
 }
 
 async function audit(page: Page) {
@@ -296,6 +356,105 @@ for (const [name, viewport] of [
       expect(second.shown).toContain("token 0x6000318+0x12");
       expect(second.shown).not.toContain("SampleLamp");
       expect(await smallControls(page)).toBe(0);
+    });
+
+    test("a question is answered by the AI in the same dialog, and the note can still be saved (0.144.0)", async ({
+      page,
+    }) => {
+      await page
+        .context()
+        .grantPermissions(["clipboard-read", "clipboard-write"]);
+      await open(page, sampleLog, [hull], {
+        ai_status: { result: sampleAiStatus },
+        ...askedAi,
+      });
+      await keepQuestion(page);
+      await page
+        .getByRole("button", {
+          name: "Ask an agent session about First Sample's log",
+        })
+        .click();
+      const dialog = page.getByRole("dialog", {
+        name: "A question about First Sample's log",
+      });
+      await dialog
+        .getByLabel("What do you want to ask?")
+        .fill("Is there anything to do?");
+      await dialog.getByRole("button", { name: "Ask the AI" }).click();
+      await expect(dialog).toContainText("This is what would be sent");
+      await expect(dialog).toContainText("The question: anything to do?");
+      const asked = await sentQuestion(page);
+      expect(asked.words).toBe("Is there anything to do?");
+      expect(asked.about).toBe("First Sample's log");
+      expect(asked.page).toBe("Logs");
+      expect(asked.address).toContain("dthorga://logs");
+      expect(asked.shown).toContain("Could not find a Def named SampleLamp");
+      await audit(page);
+
+      // Other words are another question: what was put together for the first is no longer offered to send.
+      await dialog
+        .getByLabel("What do you want to ask?")
+        .fill("What should I do first?");
+      await expect(dialog.getByRole("button", { name: "Send" })).toHaveCount(0);
+      await dialog.getByRole("button", { name: "Ask the AI" }).click();
+      await dialog.getByRole("button", { name: "Send" }).click();
+      await expect(dialog).toContainText("Nothing to do. <b>Play on.</b>");
+      await audit(page);
+      await dialog.getByRole("button", { name: "Copy the answer" }).click();
+      await expect(dialog).toContainText("The answer is on your clipboard.");
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+        "Nothing to do. <b>Play on.</b>",
+      );
+
+      await dialog.getByRole("button", { name: "Save the note" }).click();
+      expect((await sentNote(page)).words).toBe("What should I do first?");
+    });
+
+    test("without agent sessions, the same buttons ask the AI alone: no picture and no note (0.144.0)", async ({
+      page,
+    }) => {
+      await open(page, sampleLog, [hull], {
+        plugins_status: agentsHidden,
+        ai_status: { result: sampleAiStatus },
+        ...askedAi,
+      });
+      await expect(
+        page.getByRole("button", { name: /^Ask an agent session/ }),
+      ).toHaveCount(0);
+      await page
+        .getByRole("button", { name: "Ask the AI about First Sample's log" })
+        .click();
+      const dialog = page.getByRole("dialog", {
+        name: "A question about First Sample's log",
+      });
+      await expect(dialog.getByRole("img")).toHaveCount(0);
+      await expect(
+        dialog.getByRole("button", { name: "Save the note" }),
+      ).toHaveCount(0);
+      await dialog.getByRole("button", { name: "Ask the AI" }).click();
+      await dialog.getByRole("button", { name: "Send" }).click();
+      await expect(dialog).toContainText("Nothing to do.");
+      await audit(page);
+    });
+
+    test("with no AI chosen, the question's dialog says where to choose one (0.144.0)", async ({
+      page,
+    }) => {
+      await open(page, sampleLog, [hull], {
+        ai_status: { result: { ...sampleAiStatus, ready: false } },
+      });
+      await page
+        .getByRole("button", {
+          name: "Ask an agent session about First Sample's log",
+        })
+        .click();
+      const dialog = page.getByRole("dialog");
+      await expect(dialog).toContainText(
+        "An AI can answer here too, once you choose one in Settings → AI.",
+      );
+      await expect(
+        dialog.getByRole("button", { name: "Ask the AI" }),
+      ).toHaveCount(0);
     });
 
     test("Explain this fault shows what goes first, sends on a press, and shows the answer as text", async ({

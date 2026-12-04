@@ -4,6 +4,28 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.144.0] - 2026-12-05
+
+**Ask the AI about what a page says, without saving a note** (you, 5 Dec 2026: "I had to save a note with Companion. It might be worthwhile
+providing AI integration there too"). It uses the AI you chose in Settings → AI. **Not tested on screen, and no real question was sent in making
+it.** [How it works](docs/ai.md).
+
+### Added
+
+- **Ask the AI**, in the window **Ask a session** opens, and under **A question** in **Something's off**. It answers there, from your question and
+  the text of that part. You see all of it, where it goes and whether it is charged before **Send**. The picture never goes.
+- **The same buttons without agent sessions**, named **Ask the AI**, once an AI is chosen.
+- **Copy the answer**, on every answer an AI gives on a page.
+
+### Changed
+
+- **Send stays in view** while you read what would be sent, however long it is.
+- **A question's picture is smaller in that window**, to leave room for the answer.
+
+### Fixed
+
+- **The check on GitHub that kept 0.143.0 from coming out**: one of the art plugin's tests counted on a folder only this computer had.
+
 ## [0.143.0] - 2026-12-04
 
 **Your art and sound plugin: steps 1 to 3** (you, 4 Dec 2026: "Let's go ahead with Steps #1 through #3"). **Not tested on screen, and no paid

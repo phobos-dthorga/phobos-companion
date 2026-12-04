@@ -164,7 +164,7 @@ test.describe("Screen notes", () => {
     const words = dialog.getByLabel("What do you want to ask?");
     await expect(words).toHaveValue("Is this all good?");
     await expect(dialog).toContainText(
-      "The picture above and this page's address are saved",
+      "For an agent session: the picture above and this page's address are saved",
     );
     const results = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag22aa"])

@@ -1058,6 +1058,13 @@ async fn ai_prepare_update_check(
     blocking(move || ai_help::prepare_update_check(&data, &game, &repository)).await
 }
 
+/// What a question of the person's own about a part of a page would send (0.144.0): checked, and shown whole; nothing is sent.
+#[tauri::command]
+async fn ai_prepare_question(app: tauri::AppHandle, question: ai_help::Question) -> Result<ai_help::Prepared, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || ai_help::prepare_question(&data, &question)).await
+}
+
 /// Sends the question last prepared, on the person's press, streaming the answer's text and each report the model asks for
 /// through the window's channel; it answers, or waits on the person's yes for a report an online model asked for (0.73.0).
 #[tauri::command]
@@ -2634,6 +2641,7 @@ pub fn run() {
             ai_prepare_fault,
             ai_prepare_version,
             ai_prepare_update_check,
+            ai_prepare_question,
             ai_send,
             ai_answer_call,
             ai_choose_tools,

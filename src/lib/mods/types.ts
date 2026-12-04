@@ -97,6 +97,8 @@ export type BuildState = {
   needsBuild: boolean;
   projects: {
     project: string;
+    /** The DLL it builds, without its ending. */
+    assembly?: string;
     needsBuild: boolean;
     built: string | null;
     newest: string | null;

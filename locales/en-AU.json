@@ -398,6 +398,7 @@
     "mods-needs-build": "Needs a build",
     "mods-unlogged": "Files differ, but the changelog lists nothing new: a change nobody has written up yet, or code still to be built.",
     "mods-files": "{ $count ->\n    [one] One file would change\n   *[other] { $count } files would change\n  }",
+    "mods-files-unbuilt": "{ $count ->\n    [one] One DLL would change too. It is not counted above, because its code has not been built yet: { $names }.\n   *[other] { $count } DLLs would change too. They are not counted above, because their code has not been built yet: { $names }.\n  }",
     "mods-files-code": "code: { $count }",
     "mods-files-defs": "Defs: { $count }",
     "mods-files-patches": "patches: { $count }",

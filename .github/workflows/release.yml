@@ -2,7 +2,7 @@
 # Publish"). GitHub's own Windows machine builds the same installer as `npm run installer` on the owner's PC, signed for the
 # updater with the owner's update key from this repository's secrets, and makes a draft release holding it, its signature,
 # latest.json and each game's own tools (0.137.0), which installed Companions fetch from the published release.
-# Nothing is public, and no updater sees it, until it is published, on the owner's word.
+# Nothing is public, and no updater sees it, until it is published (docs/releases.md, "Publishing a version").
 name: Release
 on:
   push:

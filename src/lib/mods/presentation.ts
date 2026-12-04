@@ -385,3 +385,17 @@ export const CHECK_ACTION_WORDS: Record<
   "install-new": "mods-pre-action-install-new",
   encode: "mods-pre-action-encode",
 };
+
+/**
+ * The DLLs a build would change that the files listed don't name (0.139.1; the owner's note of 4 Dec 2026): until the code is built, the
+ * repository's DLLs are still the ones installed, so a comparison of files can't see them.
+ */
+export function waitingForBuild(mod: ModInstall): string[] {
+  const listed = new Set(
+    mod.files?.paths.map((file) => file.path.split("/").at(-1)) ?? [],
+  );
+  return mod.build.projects
+    .filter((project) => project.needsBuild)
+    .map((project) => `${project.assembly ?? project.project}.dll`)
+    .filter((name) => !listed.has(name));
+}

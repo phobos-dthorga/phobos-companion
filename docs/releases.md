@@ -8,7 +8,7 @@ answered five questions by card the same day. Agent choices are labelled so the 
 
 ## Read this first (gotchas)
 
-- **Nothing goes public until the owner says to publish that version** (3 Dec 2026), or presses Publish on GitHub themselves. Each version tag builds a **draft** release; the updater reads
+- **An agent publishes each version once every check on GitHub passed** (the owner, 4 Dec 2026; [the steps](#publishing-a-version)). Each version tag builds a **draft** release; the updater reads
   only the latest *published* release, so a draft reaches no one.
 - **The updater installs only what the owner's update key signed.** The key is made once, by the owner, and held as a GitHub
   secret with the owner's own copy; **agents never see, make or hold it**. If it is lost, installed copies cannot take updates
@@ -25,7 +25,7 @@ answered five questions by card the same day. Agent choices are labelled so the 
 
 | Question | Answer |
 | --- | --- |
-| What happens with a version built on GitHub? | **A draft; the owner presses Publish**. Since 3 Dec 2026: a draft; **an agent publishes it when the owner says to publish that version** |
+| What happens with a version built on GitHub? | **A draft; the owner presses Publish**. Since 4 Dec 2026: a draft, which **an agent publishes once every check passed** |
 | How does the Companion learn of a newer version? | "**I think we should integrate an auto-updater**", then: **fetch it in the background, install it when the Companion closes**, with **Install now** to do it at once |
 | Where is the key that signs update files kept? | **A GitHub secret, and a copy the owner keeps** |
 | Which systems? | **Windows now, others later** |
@@ -37,7 +37,7 @@ answered five questions by card the same day. Agent choices are labelled so the 
 | --- | --- |
 | What does it let the person do? | Get each new version without building it or being told where an installer is: it arrives while they work and is in place the next time they open the Companion |
 | What does it stop them doing? | Running an old version without knowing; hunting for an installer; asking an agent to build one |
-| How does it change the way they work? | Versions are published, not handed over: the owner says to publish a draft, and every copy, theirs included, follows |
+| How does it change the way they work? | Versions are published, not handed over: an agent publishes each one that passed every check, and every copy, the owner's included, follows |
 | What outside it notices? | GitHub (a draft release per version, built by GitHub's own Windows machine), About's Version tab and Home, Settings → Going online (a switch), the Guide |
 
 **Risk grade: low** (agent's grading, for the owner to confirm): an update replaces the program, never the person's data, games,
@@ -51,7 +51,7 @@ on**, with the switch in Settings → Going online.
 flowchart LR
   T[A version tag vX.Y.Z, pushed with its commit] --> B[GitHub's Windows machine: the installer, signed with the update key]
   B --> D[A draft release: installer, its signature, latest.json, the changelog's section as notes]
-  D -->|the owner says to publish this version| P[The latest published release]
+  D -->|every check passed: an agent publishes it| P[The latest published release]
   P -->|at start: latest.json| C[The Companion: newer? fetch it, check its signature]
   C -->|the Companion closes, or Install now| I[The installer runs, the new version is in place]
 ```
@@ -60,7 +60,7 @@ flowchart LR
 | --- | --- | --- |
 | The build | `.github/workflows/release.yml`, on a tag `v*`: the same `npm run installer` as on the owner's PC (pinned Python, the kit, its compiled tools), with the key from the secrets, so the build also writes the installer's `.sig` | Agent |
 | The release | A draft named after the version, holding the installer under a plain name (`DthorgaCompanion_X.Y.Z_x64-setup.exe`), its signature, and `latest.json` (`scripts/release-files.mjs`: version, the changelog's section as notes, the date, the installer's address, the signature); and, since 0.137.0, the file of each game's own tools, which installed Companions fetch from the **published** release ([plugins.md](plugins.md), slice 5) | Owner: a draft. Agent: the files and names |
-| Which tags | An agent tags each Companion version after its commit (the kit already does), so every version builds a draft; the owner says which ones to publish | Agent, under the owner's choice of a draft |
+| Which tags | An agent tags each Companion version after its commit (the kit already does), so every version builds a draft, and publishes it once every check passed | Owner, 4 Dec 2026 |
 | Checking | Once, a few seconds after the Companion starts, when the `updates` kind is on and the key is set: `latest.json` from the latest published release (`github.com/phobos-dthorga/phobos-companion/releases/latest/download/latest.json`), compared with the running version (only newer) | Owner: auto-updater. Agent: once a start, a minute's timeout |
 | Fetching | At once, in the background; the file is checked against the key before it is kept, and kept in memory | Owner |
 | Installing | When the Companion closes (after a snapshot is released and an agent ended), the installer runs with its progress window and the program does not reopen; **Install now** runs it at once and opens the new version | Owner |
@@ -75,8 +75,9 @@ signed by an older Tauri command line; worth turning on once a release built wit
 ## Publishing a version
 
 The owner, 3 Dec 2026, of three ways offered (press it themselves each time; an agent publishes when they say so; an agent publishes
-by itself once the checks pass): "make it the rule for the future", of the second. That same day, 0.137.0 had passed every
-check, and its fault showed only when the owner looked at the screen. An agent does this **only on the owner's word for that version**:
+by itself once the checks pass): "make it the rule for the future". An agent wrote that down as the second. The owner, 4 Dec 2026: "I
+thought I gave you authorization to self-publish with regards to GitHub?" **So it is the third.** Checks can't see everything: 0.137.0
+passed them all, and its fault showed only when the owner looked at the screen. So an agent says plainly what nobody has seen yet.
 
 1. **The draft is whole, and built from the tagged commit**: `gh run list --commit <the tag's commit>` shows both **Release** and
    **Verify** succeeded, and `gh release view vX.Y.Z --json isDraft,assets` shows a draft with the installer, its `.sig`, `latest.json`

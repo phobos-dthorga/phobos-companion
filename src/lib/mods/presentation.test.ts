@@ -14,6 +14,7 @@ import {
   rebuiltCount,
   shortCommit,
   unlogged,
+  waitingForBuild,
 } from "./presentation";
 import type {
   Entry,
@@ -322,6 +323,41 @@ describe("what counts as a change", () => {
     expect(unlogged(mod({ state: "unlogged" }))).toBe(true);
     expect(unlogged(mod({ state: "rebuilt" }))).toBe(false);
     expect(unlogged(mod())).toBe(false);
+  });
+
+  it("names the DLLs a build would change that no listed file does", () => {
+    const project = (name: string, needsBuild: boolean, assembly?: string) => ({
+      project: name,
+      assembly,
+      needsBuild,
+      built: null,
+      newest: null,
+      newestFile: null,
+    });
+    const build = {
+      needsBuild: true,
+      projects: [
+        project("A", true, "A"),
+        project("src/B", true, "B"),
+        project("C", false, "C"),
+      ],
+    };
+    expect(waitingForBuild(mod({ build, files: null }))).toEqual([
+      "A.dll",
+      "B.dll",
+    ]);
+    const files = {
+      total: 1,
+      counts: { code: 1 },
+      paths: [
+        {
+          path: "1.7/Assemblies/A.dll",
+          change: "changed" as const,
+          category: "code",
+        },
+      ],
+    };
+    expect(waitingForBuild(mod({ build, files }))).toEqual(["B.dll"]);
   });
 
   it("names the sources that changed under a mod's code, each once", () => {

@@ -74,6 +74,7 @@
     changedSources,
     rebuiltCount,
     unlogged,
+    waitingForBuild,
     type Check,
   } from "./presentation";
   import type {
@@ -827,6 +828,7 @@
 {/snippet}
 
 {#snippet afterColumn(mod: ModInstall, key: string, source: Source)}
+  {@const unbuilt = waitingForBuild(mod)}
   <section class="column" aria-label={t("mods-after")}>
     <h4>{t("mods-after")}</h4>
     <p class="column-version">{mod.repository.version || "?"}</p>
@@ -879,6 +881,17 @@
           )
           .join(" · ")}
       </p>
+    {/if}
+    {#if unbuilt.length > 0}
+      <p class="small needs-build">
+        <span aria-hidden="true">⚙</span>
+        {t("mods-files-unbuilt", {
+          count: unbuilt.length,
+          names: unbuilt.join(", "),
+        })}
+      </p>
+    {/if}
+    {#if mod.files && mod.files.total > 0}
       <button
         type="button"
         class="action"
@@ -1641,6 +1654,8 @@
     margin-inline-end: 6px;
     padding-inline: 6px;
     font-size: var(--type-caption);
+    /* One word or two: never broken by the long paths beside it. */
+    white-space: nowrap;
     color: var(--colour-text-muted);
     border: 1px solid var(--colour-line);
     border-radius: 3px;

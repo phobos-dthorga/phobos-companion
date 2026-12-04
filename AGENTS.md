@@ -480,14 +480,14 @@ Build output stays out of the repository: `scripts/with-target.mjs` and the gate
 
 - **Public, MIT** (agent default, matching its siblings). Never change the repository's visibility.
 - The version lives in `package.json` and `src-tauri/Cargo.toml`, and a test keeps them equal.
-- **Tag each version, and publish a release only when the owner says to publish that version** (0.85.0; `docs/releases.md`; the
-  owner, 3 Dec 2026, in place of "a draft; I press Publish": "make it the rule for the future"). Once a version's commit is pushed, tag it `vX.Y.Z` and push the tag: GitHub's Windows machine builds the signed
-  installer and a **draft** release, with the file of each game's own tools beside it (0.137.0). **Only a published release reaches anyone's updater, and it
-  can't be taken back from those who have it**, so:
-  - **The owner's word names the version** ("publish 0.137.1"), after they have tried it. "Go ahead", "finish it", a test that passed
-    or a word given for an earlier version is never that word. If it isn't clear which version they mean, ask.
-  - **Tell the owner when a draft is ready**, and that nobody gets it until they say to publish it.
-  - **How**: the steps under "Publishing a version" in `docs/releases.md`.
+- **Tag each version, and publish its release yourself once every check on GitHub passed** (0.85.0; `docs/releases.md`; the owner, 4 Dec
+  2026: "I thought I gave you authorization to self-publish with regards to GitHub?", of their "make it the rule for the future" the day
+  before, which an agent had read as a word needed for each version). Once a version's commit is pushed, tag it `vX.Y.Z` and push the
+  tag: GitHub's Windows machine builds the signed installer and a **draft** release, with the file of each game's own tools beside it
+  (0.137.0). **A published release reaches everyone's updater, and can't be taken back from those who have it**, so:
+  - **Follow every step under "Publishing a version" in `docs/releases.md`**, and publish nothing when one of them fails: say so.
+  - **Tell the owner which version is out**, and what of it nobody has yet seen on screen.
+  - **The owner may hold one back**: a version they asked to see first waits for them.
   - **This covers the Companion's own releases on GitHub, and nothing else**: not the Steam Workshop, not a plugin or the public list.
 
   **Agents never make, see or hold the update key, and never change the repository's secrets.** The owner's one-time setup

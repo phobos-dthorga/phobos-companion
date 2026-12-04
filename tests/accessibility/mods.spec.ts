@@ -131,6 +131,14 @@ function sampleInstalls(running: string[]) {
                     newest: null,
                     newestFile: "src/Sample/Boat.cs",
                   },
+                  {
+                    project: "Sample.Sails",
+                    assembly: "Sample.Sails",
+                    needsBuild: true,
+                    built: null,
+                    newest: null,
+                    newestFile: "src/Sample.Sails/Sail.cs",
+                  },
                 ],
               },
               settings: [
@@ -477,6 +485,9 @@ for (const [name, viewport] of [
       await expect(card).toContainText("One thing to look out for in play");
       await card.getByRole("button", { name: "Show the files" }).click();
       await expect(card).toContainText("Common/Defs/Boats.xml");
+      await expect(card).toContainText(
+        "One DLL would change too. It is not counted above, because its code has not been built yet: Sample.Sails.dll.",
+      );
       await audit(page);
       const overflow = await page.evaluate(
         () =>

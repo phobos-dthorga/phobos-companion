@@ -4,6 +4,22 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.139.1] - 2026-12-04
+
+### Fixed
+
+- **The Mods page says which DLLs would change, even before they are built** (your note, 4 Dec 2026: "I'm quite sure that there are DLL
+  file changes involved with Radio Framework yet it doesn't mention such in the files sub-menu?"). You were right. The list compares
+  files, and until a mod's code is built its DLL is still the old one, so there was nothing to see. Under the count of files there is now
+  a line such as "One DLL would change too", with its name and why it isn't counted. **Not tested on screen.**
+- **The small "new" beside a file's kind no longer breaks in half** at the end of a line.
+
+### Changed
+
+- **Each version is published as soon as every check on GitHub has passed, without asking you** (you, 4 Dec 2026: "I thought I gave you
+  authorization to self-publish with regards to GitHub?"). You had; an agent wrote it down as needing your word for each version. This is
+  only for the Companion's own versions on GitHub. `docs/releases.md` has the steps.
+
 ## [0.139.0] - 2026-12-04
 
 ### Added

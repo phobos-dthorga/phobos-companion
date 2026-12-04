@@ -280,15 +280,11 @@
     {:else if tab === "online"}
       <OnlinePanel />
     {:else if tab === "backups"}
-      {#if pluginOn("safe-copies")}
-        <RecordsPanel
-          {saved}
-          onbrowse={(key) => void browseKey(key)}
-          onchoose={(key) => void editKey(key)}
-        />
-      {:else}
-        <PluginOff plugin="safe-copies" words="plugins-off-records" />
-      {/if}
+      <RecordsPanel
+        {saved}
+        onbrowse={(key) => void browseKey(key)}
+        onchoose={(key) => void editKey(key)}
+      />
       <CleanupPanel />
     {:else if tab === "plugins"}
       <PluginsPanel />

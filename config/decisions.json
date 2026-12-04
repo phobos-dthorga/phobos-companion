@@ -28,27 +28,6 @@
       "asked": "2026-12-01"
     },
     {
-      "id": "plugins-records-backup",
-      "question": "Should backups of the Companion's own records stay part of the plain Companion?",
-      "context": "You chose Safe copies and records backup together as one plugin, and it is built so. One effect to weigh: a stranger who never chose a backup folder no longer sees Home's reminder to back up their test verdicts and notes, because the plugin starts off for them. Yours is unaffected: the plugin is on by itself on your PC.",
-      "options": [
-        {
-          "id": "with-safe-copies",
-          "label": "Keep it in the plugin, as built",
-          "detail": "The plain Companion stays barest. Someone who wants backups switches the plugin on in Settings."
-        },
-        {
-          "id": "in-the-companion",
-          "label": "Move it back into the Companion",
-          "detail": "Everyone sees the records backup and its reminder; only the Safe copies page stays in the plugin. The records are the one thing the Companion holds that a person cannot make again."
-        }
-      ],
-      "lean": "in-the-companion",
-      "why": "Losing test verdicts hurts anyone, and it is the Companion's own data. Safe copies, for trainings and models, really is special.",
-      "from": "docs/plugins.md",
-      "asked": "2026-12-03"
-    },
-    {
       "id": "plugins-first-private",
       "question": "Which plugin of your own should be the first one installed from a file?",
       "context": "Plugins install from a signed file now (0.134.0), and the example proves the packing. The format still needs one real private plugin of yours to prove the format before anyone else's. It would live in a private repository you make.",

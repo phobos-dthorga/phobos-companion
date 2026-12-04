@@ -27,7 +27,6 @@ const CENTRAL_FILE: &str = "settings.json";
 const PLUGINS: &str = include_str!("../../../config/plugins.json");
 
 pub const AGENT_SESSIONS: &str = "agent-sessions";
-pub const SAFE_COPIES: &str = "safe-copies";
 
 /// On where something shows it is used (found), always, or never.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -68,14 +67,6 @@ pub struct Plugin {
 pub struct Signs {
     pub repository: Vec<String>,
     pub data: Vec<String>,
-    pub settings: Vec<SettingSign>,
-}
-
-#[derive(Debug, Clone, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct SettingSign {
-    pub key: String,
-    pub variable: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -122,7 +113,6 @@ impl Looked {
 pub enum SignKind {
     Repository,
     Data,
-    Setting,
     Game,
 }
 
@@ -159,11 +149,6 @@ pub fn signs(plugin: &Plugin, looked: &Looked) -> Vec<Sign> {
             found.push(Sign { kind: SignKind::Data, what: what.clone(), repository: None });
         }
     }
-    for setting in &plugin.signs.settings {
-        if is_set(setting, &looked.data) {
-            found.push(Sign { kind: SignKind::Setting, what: setting.key.clone(), repository: None });
-        }
-    }
     for game in plugin.games.iter().filter(|game| looked.games.contains(game)) {
         found.push(Sign { kind: SignKind::Game, what: game.clone(), repository: None });
     }
@@ -172,14 +157,6 @@ pub fn signs(plugin: &Plugin, looked: &Looked) -> Vec<Sign> {
 
 fn has_anything(folder: &Path) -> bool {
     fs::read_dir(folder).map(|mut entries| entries.next().is_some()).unwrap_or(false)
-}
-
-/// Whether a setting has a value, where the kit looks for it (phobos-modkit `paths.py`): its variable, then the central file.
-fn is_set(setting: &SettingSign, data: &Path) -> bool {
-    if env::var_os(&setting.variable).is_some_and(|value| !value.is_empty()) {
-        return true;
-    }
-    central_value(&setting.key, data).is_some()
 }
 
 /// What the kit's central settings file says for a setting (phobos-modkit `paths.py`): the file its variable names, else

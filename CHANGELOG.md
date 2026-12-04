@@ -4,8 +4,17 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.138.0] - 2026-12-04
+
 ### Changed
 
+- **Backups of the Companion's own records are part of the plain Companion again** (you, 3 Dec 2026, on the Decisions page: "Move it back
+  into the Companion"). **Back up your records** in Settings, its reminder on Home and the copy every 6 hours are always there, whichever
+  plugins are on. Nothing is copied until a folder is chosen; yours stays as it was. **Not tested on screen.**
+- **The plugin is called Safe copies now**, and holds only the Safe copies page and its note. Anyone who had switched the old plugin off
+  with a backup folder chosen gets their backups back by themselves.
+- **Safe copies is also on by itself where a repository has a `config/safe-copies` folder**, which holds a game's own lists. A backup
+  folder for the records no longer switches it on.
 - **An agent can publish a version for you, when you say to publish that version** (you, 3 Dec 2026: "make it the rule for the future").
   Each version is still a draft first, and nobody gets it until you say so or press Publish yourself. `docs/releases.md` has the steps.
 

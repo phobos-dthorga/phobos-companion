@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "The plugins that come with the Companion (0.133.0, docs/plugins.md): groups of features a person can do without. Data, checked by the host: a new one is a row here and its words in locales/. id: never changes, kept in the person's choice. name: used in the host's refusals. starts: found (on where something in signs, or one of games on the games list, is found), on, or off, until the person chooses. signs.repository: files or folders in a listed repository. signs.data: folders in the Companion's own folder that hold something. signs.settings: a central setting, or its environment variable, that is set. pages: hidden while it is off. commands: the tool kit's commands it owns, refused while it is off. games: games whose own tool kit commands it owns.",
+  "description": "The plugins that come with the Companion (0.133.0, docs/plugins.md): groups of features a person can do without. Data, checked by the host: a new one is a row here and its words in locales/. id: never changes, kept in the person's choice. name: used in the host's refusals. starts: found (on where something in signs, or one of games on the games list, is found), on, or off, until the person chooses. signs.repository: files or folders in a listed repository. signs.data: folders in the Companion's own folder that hold something. pages: hidden while it is off. commands: the tool kit's commands it owns, refused while it is off. games: games whose own tool kit commands it owns.",
   "plugins": [
     {
       "id": "agent-sessions",
@@ -13,8 +13,7 @@
           ".claude",
           "config/decisions.json"
         ],
-        "data": ["screen-notes", "decisions"],
-        "settings": []
+        "data": ["screen-notes", "decisions"]
       },
       "pages": ["decisions", "picks"],
       "commands": ["claims", "decisions", "picks", "screen-notes"],
@@ -26,8 +25,7 @@
       "starts": "found",
       "signs": {
         "repository": ["config/workshop-publishing.json"],
-        "data": [],
-        "settings": []
+        "data": []
       },
       "pages": ["publish"],
       "commands": ["workshop-publishing"],
@@ -35,24 +33,21 @@
     },
     {
       "id": "safe-copies",
-      "name": "Safe copies and records backup",
+      "name": "Safe copies",
       "starts": "found",
       "signs": {
-        "repository": ["config/safe-copies.json"],
-        "data": [],
-        "settings": [
-          { "key": "recordsBackupPath", "variable": "PHOBOS_RECORDS_BACKUP" }
-        ]
+        "repository": ["config/safe-copies.json", "config/safe-copies"],
+        "data": []
       },
       "pages": ["safecopies"],
-      "commands": ["records", "safe-copies"],
+      "commands": ["safe-copies"],
       "games": []
     },
     {
       "id": "rimworld",
       "name": "RimWorld tools",
       "starts": "found",
-      "signs": { "repository": [], "data": [], "settings": [] },
+      "signs": { "repository": [], "data": [] },
       "pages": [],
       "commands": [],
       "games": ["rimworld"]

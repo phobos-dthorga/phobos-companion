@@ -17,7 +17,7 @@ Plugins you [added yourself](task-add-plugin) are on the same tab, under **Plugi
 ### The plugins that come with the Companion
 - **Agent sessions**: for work with AI agent sessions. On where a repository has an `AGENTS.md`, a `CLAUDE.md`, a `.claude` folder or a `config/decisions.json`. [More about it](task-agent-features).
 - **Workshop publishing**: the [Publish](page-publish) page. On where a repository has a `config/workshop-publishing.json`.
-- **Safe copies and records backup**: the [Safe copies](page-safecopies) page and [backups of your records](task-records-backup). On where a repository has a `config/safe-copies.json`, or you chose a backup folder.
+- **Safe copies**: the [Safe copies](page-safecopies) page. On where a repository has a `config/safe-copies.json` or a `config/safe-copies` folder.
 - **RimWorld tools**: what only RimWorld has, such as reading its saves and its log. On while RimWorld is on your list of games. **The installer leaves these tools out**: the Companion fetches them by itself (about 3 MB), and its panel says which version is here.
 
 ### When RimWorld's tools are not here
@@ -29,4 +29,5 @@ A line over RimWorld's pages says so, and why.
 **Good to know**
 - **Off means off.** Its pages, keys and notes go, and the Companion refuses to run its tools.
 - **Nothing is deleted.** Switch it on again and everything it kept is there.
-- **With Safe copies and records backup off, no backup is made by itself.** A daily run you set up in Windows keeps going: stop it on the Safe copies page first if you don't want it.
+- **With Safe copies off, a daily run you set up in Windows keeps going**: stop it on the Safe copies page first if you don't want it.
+- **No plugin touches [backups of your records](task-records-backup)**: once you choose a folder, the Companion always makes them.

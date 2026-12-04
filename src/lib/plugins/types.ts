@@ -3,7 +3,7 @@ export type PluginChoice = "found" | "on" | "off";
 
 /** One thing that showed a plugin is used: what it is, and the repository it is in (null elsewhere). */
 export type PluginSign = {
-  kind: "repository" | "data" | "setting" | "game";
+  kind: "repository" | "data" | "game";
   what: string;
   repository: string | null;
 };

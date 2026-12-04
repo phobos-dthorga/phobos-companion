@@ -18,6 +18,19 @@ async function open(page: Page, off: string[], rimworld = false) {
     home_status: { result: home },
     kit_status: healthyKit,
     plugins_status: pluginsWith(...off),
+    records_automatic: { result: null },
+    records_status: {
+      result: {
+        folder: null,
+        folderExists: false,
+        records: [],
+        copies: [],
+        newest: null,
+        ageDays: null,
+        staleDays: 7,
+        stale: true,
+      },
+    },
     choose_plugin: pluginsWith(...off.filter((id) => id !== "safe-copies")),
     settings_list: {
       result: {
@@ -76,7 +89,7 @@ test.describe("Plugins", () => {
     await page.keyboard.type("dthorga://safecopies/first");
     await page.keyboard.press("Enter");
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      "Safe copies and records backup is off",
+      "Safe copies is off",
     );
     await audit(page);
     await page.getByRole("button", { name: "Choose in Settings" }).click();
@@ -92,15 +105,18 @@ test.describe("Plugins", () => {
     ).toHaveCount(1);
   });
 
-  test("Settings says when backups wait on a plugin that is off", async ({
+  test("with every plugin off, the records still want a copy and can have one", async ({
     page,
   }) => {
-    await open(page, ["safe-copies"]);
-    await page.getByRole("button", { name: "Settings", exact: true }).click();
-    await openTab(page, "Backups and space");
-    await expect(page.getByRole("note")).toContainText(
-      "none are made by themselves",
-    );
+    await open(page, ALL);
+    await page
+      .getByRole("listitem", { name: "Your records want a copy" })
+      .getByRole("button", { name: "Back them up" })
+      .click();
+    const panel = page.getByRole("region", { name: "Back up your records" });
+    await expect(
+      panel.getByRole("button", { name: "Choose the folder" }),
+    ).toBeEnabled();
     await audit(page);
   });
 

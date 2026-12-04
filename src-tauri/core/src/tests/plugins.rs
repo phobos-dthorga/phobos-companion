@@ -1,6 +1,8 @@
 use super::*;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+const SAFE_COPIES: &str = "safe-copies";
+
 static NEXT: AtomicUsize = AtomicUsize::new(0);
 
 fn scratch() -> PathBuf {
@@ -85,20 +87,23 @@ fn each_is_on_where_it_is_used_and_says_what_showed_it() {
 }
 
 #[test]
-fn a_chosen_backup_folder_keeps_the_records_backup_on() {
-    // A person who chose a backup folder and nothing else must never lose their copies by updating.
-    if env::var_os(CENTRAL_VARIABLE).is_some() {
-        return;
-    }
+fn the_records_backup_belongs_to_no_plugin() {
+    // The records are the one thing here nobody can make again, so the plain Companion copies them (the owner, 3 Dec 2026).
+    assert!(all().iter().all(|plugin| !plugin.commands.iter().any(|command| command == "records")));
     let root = scratch();
-    let setting = SettingSign { key: "recordsBackupPath".into(), variable: "COMPANION_TEST_UNSET_VARIABLE".into() };
-    assert!(!is_set(&setting, &root));
-    fs::write(root.join(CENTRAL_FILE), "{\"recordsBackupPath\": \"\"}").unwrap();
-    assert!(!is_set(&setting, &root), "an empty value is no choice");
     fs::write(root.join(CENTRAL_FILE), "{\"recordsBackupPath\": \"D:/Copies\"}").unwrap();
-    assert!(is_set(&setting, &root));
     let standing = status(&Looked { data: root.clone(), ..Looked::default() });
-    assert!(of(&standing, SAFE_COPIES).on);
+    assert!(!of(&standing, SAFE_COPIES).on, "a folder for the records asks for no Safe copies page");
+    fs::remove_dir_all(&root).unwrap();
+}
+
+#[test]
+fn a_game_s_own_list_is_a_sign_of_safe_copies() {
+    let root = scratch();
+    let repository = root.join("tools");
+    fs::create_dir_all(repository.join("config").join("safe-copies")).unwrap();
+    let looked = Looked { data: root.join("data"), repositories: vec![repository], ..Looked::default() };
+    assert!(of(&status(&looked), SAFE_COPIES).on);
     fs::remove_dir_all(&root).unwrap();
 }
 
@@ -170,7 +175,7 @@ fn a_plugin_that_is_off_takes_its_commands_with_it_and_says_so() {
         less["data"]["commands"].as_array().unwrap().iter().map(|c| c["name"].as_str().unwrap()).collect();
     assert_eq!(left, vec!["changes"]);
     let refused = crate::kit::allowed_by_manifest(&less, "safe-copies", "run").unwrap_err();
-    assert!(refused.contains("Safe copies and records backup") && refused.contains("which is off"), "{refused}");
+    assert!(refused.contains("the plugin Safe copies, which is off"), "{refused}");
     assert!(crate::kit::reads_only(&less, "rimworld-save", "run").unwrap_err().contains("RimWorld tools"));
     assert!(crate::kit::allowed_by_manifest(&less, "changes", "run").is_ok());
     assert!(crate::kit::allowed_by_manifest(&less, "nothing", "run").unwrap_err().contains("has no nothing"));

@@ -268,7 +268,7 @@
         </details>
       </NoteRow>
     {/if}
-    {#if pluginOn("safe-copies")}<RecordsNote game={game.id} />{/if}
+    <RecordsNote game={game.id} />
     {#if pluginOn("workshop-publishing")}
       {#key game.id}<PublishNote game={game.id} />{/key}
     {/if}

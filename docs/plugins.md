@@ -73,7 +73,7 @@ simpler one: a tool runs as a process, prints one JSON envelope, and its manifes
 | Question | Options put | Answer |
 | --- | --- | --- |
 | What may a plugin contain? | **Data and tools** (the lean): themes, Guide entries and game details, and Python tools run as separate processes after approval. **Data only**. **Data, tools and own pages**, with their own window code | "**Data and tools by default, with own pages been provided for when a mod is loaded with such capability, behind huge warnings about possible consequences and how we are not to be held liable ... (unless we provide secure signing capabilities for authorized mods (maybe for even our own?) to skip that part?)**" |
-| Which parts leave the plain Companion? | AI agent session features; RimWorld tools; Safe copies and records backup; Workshop publishing | **All four** |
+| Which parts leave the plain Companion? | AI agent session features; RimWorld tools; Safe copies and records backup; Workshop publishing | **All four**. Later the same day, on the Decisions page: the records backup **moves back into the Companion** (0.138.0) |
 | Where does a feature's page live? | **In the program, off by default** (the lean). Rebuilt inside the plugin from data. Two editions | "**In the program, and we choose whether to enable or disable by default, plugin-by-plugin.**" |
 | Who makes plugins at first? | **Only us, then everyone** (the lean). Everyone from the start. Only ever us | **Only us, then everyone** |
 
@@ -99,8 +99,8 @@ slice 3 its own pages, as built below. Themes, Guide entries and everything else
 | How does it change the way they work? | Personal and special tools stop having to suit everyone, so they can be built for the owner without making the public program heavier |
 | What outside itself notices? | Home, the page list, Go to anything, the shortcuts, Settings and the host's own checks all follow the switches |
 
-**Risk:** slice 1, low, with one thing worth knowing: switching off Safe copies and records backup stops the automatic backup, and
-the panel says so. Slices 2 and 3, **high** (other people's code on the person's PC), so by the shared rule installable plugins
+**Risk:** slice 1, low, with one thing worth knowing: switching off Safe copies and records backup stopped the automatic backup,
+though the panel said so. Since 0.138.0 no plugin touches it. Slices 2 and 3, **high** (other people's code on the person's PC), so by the shared rule installable plugins
 start off: nothing is installed, approved or started except by the person. Slice 4, **high** for the same reason: an unsigned plugin
 runs only after the whole warning, a tick and a press, and what comes in by itself is only a newer version of a plugin the person
 already has, by the same signer, that asks for nothing more.
@@ -111,12 +111,14 @@ already has, by the same signer, that asks for nothing more.
 | --- | --- | --- |
 | **Agent sessions** | Something's off as a note, Ask a session, Decisions, Picks, the claims board | A repository has `AGENTS.md`, `CLAUDE.md`, `.claude` or `config/decisions.json`, or notes or answers are kept |
 | **Workshop publishing** | The Publish page, its note and its setting | A repository has `config/workshop-publishing.json` |
-| **Safe copies and records backup** | The Safe copies page, the records backup and their notes | A repository has `config/safe-copies.json`, or a records backup folder is chosen |
+| **Safe copies** (with the records backup until 0.138.0) | The Safe copies page and its note | A repository has `config/safe-copies.json` or a `config/safe-copies` folder |
 | **RimWorld tools** | The tool kit's RimWorld commands | RimWorld is on the games list |
 
 - **Agent's choice: all four start on "When something uses it".** The owner's PC keeps everything, with nothing to press; a
   stranger's starts plain. Each plugin's own default is its `starts` value (`found`, `on` or `off`), changed on one line.
-- **Someone who chose a backup folder keeps their backups through the update**: the chosen folder is itself a sign.
+- **The records backup belongs to no plugin** (0.138.0; the owner's answer on the Decisions page, "Move it back into the Companion"):
+  its panel, its note on Home and its timer are always there. The records are the one thing the Companion holds that a person cannot
+  make again, so a stranger is reminded too. It copies nothing until they choose a folder.
 - **The choice made before plugins still stands**: `features.json`'s `agentFeatures` is read until that plugin is chosen again.
 - **Switching off deletes nothing.**
 
@@ -414,5 +416,4 @@ else. The public repository then never needs to know it exists. Agents cannot ma
 
 ## Open questions
 
-On the Decisions page (`config/decisions.json`): which plugin of the owner's own should prove the format, and whether the records
-backup should stay part of the plain Companion.
+On the Decisions page (`config/decisions.json`): which plugin of the owner's own should prove the format.

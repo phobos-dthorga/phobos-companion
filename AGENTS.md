@@ -257,7 +257,7 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
 - **Keyboard shortcuts** are written only from the Settings page's shortcuts dialog, whole and checked.
 - **Plugins: groups of features a person can do without, each with its switch** (0.133.0; the owner, 3 Dec 2026, for "a more,
   genericized, husk that is kept for mainstream, public, use"; [`docs/plugins.md`](docs/plugins.md)). Four today, rows in
-  `config/plugins.json`: Agent sessions, Workshop publishing, Safe copies and records backup, RimWorld tools. Each starts as its
+  `config/plugins.json`: Agent sessions, Workshop publishing, Safe copies, RimWorld tools. Each starts as its
   row says, today on only where something on this PC uses it (the owner, 20 Nov 2026: "Hidden unless switched on, or otherwise
   detected"). **Off means off in the host**: its commands leave the manifest every press is checked against
   (`companion_core::plugins::without`). Settings → Plugins writes only the choice, and switching off deletes nothing.
@@ -326,7 +326,7 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
   - **Back up now** (0.22.0): a copy of this program's records into a new dated folder in the folder the owner chose, while the
     manifest calls it `writes`; it never deletes a copy. **It also runs by itself** (0.29.0; owner, 20 Nov 2026: "every few hours
     when it's open, and if the schedule is missed, the soonest next opportunity"), under the same check, and Home says when one
-    failed and why. **It is the one record this program writes without a press;**
+    failed and why. **It belongs to no plugin** (0.138.0; the owner, 3 Dec 2026), so nothing switches it off. **It is the one record this program writes without a press;**
   - **Kept answers** (0.116.0; the owner's choices of 28 Nov 2026, `docs/design-record.md`, "Speed"): after each of the slow
     readings `kept_answers::KEPT` names, its answer is written whole into `answers/` in this program's folder, without a press, so
     the page shows it at once next time while it reads again. **Never a record**: the kit's `records` leaves the folder out. A page

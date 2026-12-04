@@ -123,10 +123,7 @@ pub fn start() {
     std::thread::spawn(|| {
         std::thread::sleep(FIRST_LOOK);
         loop {
-            // Off means off (0.133.0): nothing is copied by itself while the plugin that owns the records backup is off.
-            if companion_core::plugins::is_on(companion_core::plugins::SAFE_COPIES) {
-                look();
-            }
+            look();
             std::thread::sleep(LOOK_EVERY);
         }
     });

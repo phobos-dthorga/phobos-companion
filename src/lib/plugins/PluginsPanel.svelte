@@ -69,7 +69,6 @@
         repository: sign.repository ?? "",
       });
     if (sign.kind === "game") return t("plugins-sign-game");
-    if (sign.kind === "setting") return t("plugins-sign-setting");
     return t(DATA_WORDS[sign.what] ?? "plugins-sign-data");
   }
 

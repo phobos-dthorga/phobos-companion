@@ -581,8 +581,8 @@ The design and the owner's answers are in [plugins.md](plugins.md).
 | Part | How |
 | --- | --- |
 | The list | `config/plugins.json`, read by the host (`plugins::all`) and the window (`src/lib/plugins/list.ts`), so they never disagree. Its description says what each field is for |
-| On or off | `plugins::status`: the choice in `features.json` (`plugins`, by id; `agentFeatures` from before 0.133.0 until that plugin is chosen again), else the row's `starts`. `found` is on when a sign is found: a file in a listed repository, something in the program's folder, a setting, or a game on the list |
-| In the host | `kit::read_manifest` hands out the manifest without the commands of plugins that are off, worked out afresh each time, and keeps their names so a refusal says which plugin. `plugins::is_on` is asked by what runs unasked: the records backup's timer |
+| On or off | `plugins::status`: the choice in `features.json` (`plugins`, by id; `agentFeatures` from before 0.133.0 until that plugin is chosen again), else the row's `starts`. `found` is on when a sign is found: a file in a listed repository, something in the program's folder, or a game on the list |
+| In the host | `kit::read_manifest` hands out the manifest without the commands of plugins that are off, worked out afresh each time, and keeps their names so a refusal says which plugin. `plugins::is_on` is asked by what runs unasked for a plugin, as a game's own tools are fetched |
 | In the window | `state.svelte.ts` keeps which are off, remembered between starts so nothing blinks. `hiddenPages` takes their pages from the page list, the keys and Go to anything; Home asks `pluginOn` around their notes; the shortcuts dialog leaves out their keys |
 | **Added from a file** (0.134.0) | `plugin_file.rs` reads one whole in memory and refuses anything unusual about the archive, its names, its list or its words; `plugin_store.rs` holds each step and what was allowed; `plugin_tools.rs` runs its tools. `plugins_page.rs` in the host opens the dialog, so the window names no file: it installs by the hash of what was looked at |
 | **Who it is from** (0.136.0) | `plugin_file::Proof::signer`: a key in `config/plugin-keys.json`, or an author whose card one of them signed. With neither, `Held::needs` holds `unsigned:` and the hash of its list, so `allow` refuses it without the person's yes to `OwnRiskDialog.svelte`, and that yes fits no other file |
@@ -601,6 +601,7 @@ The design and the owner's answers are in [plugins.md](plugins.md).
 | Where | A new folder named for the local time, inside `recordsBackupPath`, written whole with a `backup.json`; a folder inside the records is refused |
 | By itself | `records_backup::start` looks every 10 minutes (20 s after start); `records_automatic` is the last attempt this run, which the Settings panel asks each minute while on screen and Home's note shows when it failed |
 | Home | A note when there is no copy, or the newest is at least seven days old |
+| Whose | The plain Companion's: no plugin switches it off (0.138.0; from 0.133.0 it was part of Safe copies) |
 
 ### Game files (0.22.0, 0.28.0, 0.31.0)
 

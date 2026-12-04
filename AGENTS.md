@@ -364,6 +364,9 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
     after the owner's yes on the card, while the manifest calls it `writes`. Restore never replaces a different file unless the
     owner then presses Replace older files, and never a newer one; Let go never touches the file the copy was made from;
   - **Decide** (0.22.0): the owner's answer, appended in this program's folder;
+  - **Keep and open the next**, **Nothing wrong with it** and **Take my answer back** on the Texts page (0.146.0; the owner's card of
+    5 Dec 2026, "A page in Companion"; `docs/texts.md`): the kit's `words judge`, one line appended per repository in this program's
+    folder, only while the manifest calls it `writes`; nothing in a repository changes;
   - **Looked at** on a setting the Mods page lists as new (Settings to look at): the mark, appended per repository in this
     program's folder; nothing in a repository or a game changes;
   - **I've read it** and its **Undo** on a temporary patch the update check asked about (0.104.0; the owner's choice of 27 Nov

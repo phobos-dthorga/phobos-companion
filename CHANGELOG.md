@@ -4,6 +4,27 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.146.0] - 2026-12-05
+
+**A page that checks what your players read** (you, 5 Dec 2026: "translatable strings are verified for their accuracy, notability, etc.",
+and by card: "A page in Companion"). `docs/texts.md` has the whole design. **Not tested on screen.**
+
+### Added
+
+- **Texts** (**Shift + T**), under Code: every text your mods show, the ones most likely to be wrong first. Each stands beside the code or
+  data that decides it, and you say whether it is **true**, **worth saying** and **plain**. It works for RimWorld (about 13,200 texts) and
+  Ostranauts (about 5,000) today; for another game, the page says what is missing.
+- **It points at what looks wrong by itself**: a text nothing uses, a button or setting that has another name now, a figure nothing beside
+  it has, a promise, the same words twice. That is a reason to look, never a verdict.
+- **Nothing wrong? One press** (**Y**), and the next one opens. Say what is wrong instead, and a session can put it right. Nothing in your
+  mods changes on a press, and you are asked again once the text, or the code that decides it, has changed.
+- **Sessions read the texts about what they change** from now on (your card: "Sessions, as they touch them"), and keep their answers here too.
+
+### Fixed
+
+- **Prepare no longer stops on a version that was renumbered** (your screen note: "It's still not working :("). The old version's change
+  note was left behind, and Publish refused the mod every time. Prepare now clears it.
+
 ## [0.145.0] - 2026-12-05
 
 **What the pages say of a mod is true first**: the first slice of joined statements (you, 5 Dec 2026, by card: "Build slice 1 whole").

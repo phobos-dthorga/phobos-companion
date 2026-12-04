@@ -54,6 +54,7 @@
     codemap: "page-codemap",
     makeup: "page-makeup",
     codehealth: "page-codehealth",
+    texts: "page-texts",
     reports: "page-reports",
     chat: "page-chat",
     settings: "page-settings",

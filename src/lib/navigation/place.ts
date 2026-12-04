@@ -20,6 +20,7 @@ export const PAGE_NAMES = [
   "codemap",
   "makeup",
   "codehealth",
+  "texts",
   "reports",
   "chat",
   "settings",

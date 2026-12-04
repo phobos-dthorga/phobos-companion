@@ -19,6 +19,8 @@ export type Scope =
   | "publish"
   /** The Code health page (0.129.0). */
   | "codehealth"
+  /** The Texts page (0.146.0). */
+  | "texts"
   /** The Mod list's Edit the list (0.108.0). */
   | "modlist";
 
@@ -119,6 +121,13 @@ export const ACTIONS: Action[] = [
     scope: "everywhere",
     defaultKey: "Shift+h",
     words: "shortcut-page-codehealth",
+  },
+  /** Texts (0.146.0; agent's choice of Shift+T, every single letter being taken). */
+  {
+    id: "page.texts",
+    scope: "everywhere",
+    defaultKey: "Shift+t",
+    words: "shortcut-page-texts",
   },
   {
     id: "page.decisions",
@@ -644,6 +653,25 @@ export const ACTIONS: Action[] = [
     defaultKey: "Shift+d",
     words: "shortcut-codehealth-drifted",
   },
+  // 0.146.0: Texts. J and K step as they do elsewhere; Y says yes to all three questions of the text open, and opens the next.
+  {
+    id: "texts.next",
+    scope: "texts",
+    defaultKey: "j",
+    words: "shortcut-texts-next",
+  },
+  {
+    id: "texts.previous",
+    scope: "texts",
+    defaultKey: "k",
+    words: "shortcut-texts-previous",
+  },
+  {
+    id: "texts.well",
+    scope: "texts",
+    defaultKey: "y",
+    words: "shortcut-texts-well",
+  },
 ];
 
 export const SCOPES: { scope: Scope; words: string }[] = [
@@ -658,6 +686,7 @@ export const SCOPES: { scope: Scope; words: string }[] = [
   { scope: "publish", words: "shortcut-scope-publish" },
   { scope: "modlist", words: "shortcut-scope-modlist" },
   { scope: "codehealth", words: "shortcut-scope-codehealth" },
+  { scope: "texts", words: "shortcut-scope-texts" },
 ];
 
 /**
@@ -678,6 +707,7 @@ const TOGETHER: Record<Scope, Scope[]> = {
     "publish",
     "modlist",
     "codehealth",
+    "texts",
   ],
   code: ["everywhere", "code", "connections", "media"],
   connections: ["everywhere", "code", "connections"],
@@ -689,6 +719,7 @@ const TOGETHER: Record<Scope, Scope[]> = {
   publish: ["everywhere", "publish"],
   modlist: ["everywhere", "modlist"],
   codehealth: ["everywhere", "codehealth"],
+  texts: ["everywhere", "texts"],
 };
 
 /** Whether two scopes' keys can work at the same moment, so may not share a key. */

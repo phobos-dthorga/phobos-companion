@@ -25,6 +25,7 @@ for: agents
 - **Reports**, **Save explorer** and **Explorer**: at the top of each answer, and of one thing opened in full.
 - **Changes**: on each version. **Code map**: beside the thing in the middle, and on what an update changed in other authors' code.
 - **Code health**: on each new copy, and in an opened family of repeated code.
+- **Texts**: on the text that is open.
 - **Publish**: beside the buttons of the mod in view. **Safe copies**: at the top.
 
 ### What the session gets

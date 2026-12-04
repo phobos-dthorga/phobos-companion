@@ -61,6 +61,7 @@ mod settings_page;
 mod setup_page;
 mod shortcuts;
 mod tests_page;
+mod texts_page;
 mod themes_page;
 mod updates;
 mod viewable;
@@ -630,6 +631,27 @@ async fn code_repeats(
         code_health_page::repeats(&game, &repository, Some(&hearing(on_progress)))
     })
     .await
+}
+
+/// The texts one of a game's repositories shows its players, the ones most worth looking at first (0.146.0): only reads.
+#[tauri::command]
+async fn texts_list(
+    game: String,
+    repository: String,
+    wanted: texts_page::Wanted,
+    on_progress: Channel<kit::Progress>,
+) -> Result<texts_page::TextsReading, Failure> {
+    blocking(move || texts_page::list(&game, &repository, &wanted, Some(&hearing(on_progress)))).await
+}
+
+/// Keeps the owner's answer about one text in this program's folder, or takes it back, once they press.
+#[tauri::command]
+async fn judge_text(
+    game: String,
+    repository: String,
+    judged: texts_page::Judged,
+) -> Result<texts_page::JudgeResult, Failure> {
+    blocking(move || texts_page::judge(&game, &repository, &judged)).await
 }
 
 /// The methods a repository patches, the other mods on each and what the last update changed (cross-links L5).
@@ -2613,6 +2635,8 @@ pub fn run() {
             test_code,
             code_guards,
             code_repeats,
+            texts_list,
+            judge_text,
             patch_targets,
             kit_pins,
             makeup,

@@ -16,7 +16,7 @@ In four tabs:
 - **Built with:** the libraries it uses, and their licences.
 
 ### What the Companion changes
-Only when you ask: your test verdicts, picks and decisions, in its own folder; your installed mods and their textures, from [Mods](page-mods); the repository's build output when you press Build; a game's list of active mods, one change at a time with a backup and an undo, from [Mod list](page-modlist); your Workshop items, only on your press and yes, from [Publish](page-publish); and the central settings file, from [Settings](page-settings).
+Only when you ask: your test verdicts, picks, decisions and answers about texts, in its own folder; your installed mods and their textures, from [Mods](page-mods); the repository's build output when you press Build; a game's list of active mods, one change at a time with a backup and an undo, from [Mod list](page-modlist); your Workshop items, only on your press and yes, from [Publish](page-publish); and the central settings file, from [Settings](page-settings).
 
 **It never changes a save.** It deletes only what you choose and confirm on [Clean up](task-clean-up), and repeated backups when you press **Remove repeated backups**. **Backing up your records** is the one thing it does by itself, every few hours while it is open. Each page's entry says exactly what it writes.
 

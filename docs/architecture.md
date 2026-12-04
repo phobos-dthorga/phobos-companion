@@ -232,6 +232,7 @@ under the same manifest check as the press.
 | `games.json` (installed) | Core, `games.rs` | First steps; **Add** a game | Every field checked; `games.json.before-add` kept |
 | `picks/<repo>.jsonl` | Kit, `picks answer` | **Pick**, **None of these** | Repo listed; ids; manifest `writes` |
 | `decisions/<repo>.jsonl` | Kit, `decisions answer` | **Decide** | Manifest `writes` |
+| `words/<repo>.jsonl` | Kit, `words judge` | **Keep and open the next**, **Nothing wrong with it**, **Take my answer back** (0.146.0) | Repo the game's; id, answers and the hash of the words; manifest `writes` |
 | `settings.json` (central) | Kit, `settings set` | Save, Use the default, a picker | A listed setting; manifest `writes` |
 | `mod-list/<game>/` | Kit, `mod-list` | Each Mod list change; saved lists | Backup before each change; manifest `writes` |
 | `history/` | The kit's tools as they work | Any tool run | Never written by this program |
@@ -568,6 +569,13 @@ the repository, `create_new`, the folder checked to be the repository's after it
 | --- | --- |
 | The facts | The kit's `code guards --all` and `code repeats --top 0 --all` (1.164.0), by `code_health_page.rs`, each only while the manifest calls it `reads`; guards only where `config/code-guards.json` is |
 | Speed | Both answers kept (`kept_answers::KEPT`) by game and repository; the repeat finder keeps each file's reading in the kit's cache |
+
+### Texts (0.146.0)
+
+| Part | How |
+| --- | --- |
+| The facts | The kit's `words list` (1.179.2) by `texts_page.rs`, only while the manifest calls it `reads`: each text with its proof, what was said of it, and how all of them stand. A game with no table is told so in the kit's words |
+| The window | `src/lib/texts/`: each reading has a number and only the newest is shown; an answer kept is shown in place, without another reading. Whole design: [texts.md](texts.md) |
 
 ### Features for agent sessions (0.22.0, 0.37.0)
 

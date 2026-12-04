@@ -474,10 +474,17 @@ Build output stays out of the repository: `scripts/with-target.mjs` and the gate
 
 - **Public, MIT** (agent default, matching its siblings). Never change the repository's visibility.
 - The version lives in `package.json` and `src-tauri/Cargo.toml`, and a test keeps them equal.
-- **Tag each version, and never publish a release** (0.85.0; `docs/releases.md`; the owner's choice of 25 Nov 2026: "a draft; I
-  press Publish"). Once a version's commit is pushed, tag it `vX.Y.Z` and push the tag: GitHub's Windows machine builds the signed
-  installer and a **draft** release, with the file of each game's own tools beside it (0.137.0). **Agents never publish a release, never make, see or hold the update key, and never change the
-  repository's secrets**; the owner publishes, and only a published release reaches anyone's updater. The owner's one-time setup
+- **Tag each version, and publish a release only when the owner says to publish that version** (0.85.0; `docs/releases.md`; the
+  owner, 3 Dec 2026, in place of "a draft; I press Publish": "make it the rule for the future"). Once a version's commit is pushed, tag it `vX.Y.Z` and push the tag: GitHub's Windows machine builds the signed
+  installer and a **draft** release, with the file of each game's own tools beside it (0.137.0). **Only a published release reaches anyone's updater, and it
+  can't be taken back from those who have it**, so:
+  - **The owner's word names the version** ("publish 0.137.1"), after they have tried it. "Go ahead", "finish it", a test that passed
+    or a word given for an earlier version is never that word. If it isn't clear which version they mean, ask.
+  - **Tell the owner when a draft is ready**, and that nobody gets it until they say to publish it.
+  - **How**: the steps under "Publishing a version" in `docs/releases.md`.
+  - **This covers the Companion's own releases on GitHub, and nothing else**: not the Steam Workshop, not a plugin or the public list.
+
+  **Agents never make, see or hold the update key, and never change the repository's secrets.** The owner's one-time setup
   was done on 25 Nov 2026 (both secrets, and the public half in `tauri.conf.json`); should the secret ever go, the release build
   stops at its first step and says why. **Never change `plugins.updater.pubkey`** without the owner's word: every installed copy
   takes only updates signed by the key it carries.

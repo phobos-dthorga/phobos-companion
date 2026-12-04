@@ -384,7 +384,7 @@ flowchart LR
 
 - **Nothing of it runs beside the repository**, so the owner's own Companion never shows it. To see it, start the installed program with
   `PHOBOS_COMPANION_BUNDLED=1`, or use a PC without the repository.
-- **A draft release can't be fetched from.** GitHub answers "404" until the owner presses Publish. Until then **From a file…** takes the
+- **A draft release can't be fetched from.** GitHub answers "404" until the release is published. Until then **From a file…** takes the
   ZIP that `npm run installer` leaves in `companion-game-tools`, in the build folder, or the one attached to the draft.
 - **The installer and the package are one build.** Building the installer again may make another package; `release-files.mjs` refuses a
   pair that doesn't match.

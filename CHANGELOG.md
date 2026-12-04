@@ -4,6 +4,11 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+### Changed
+
+- **An agent can publish a version for you, when you say to publish that version** (you, 3 Dec 2026: "make it the rule for the future").
+  Each version is still a draft first, and nobody gets it until you say so or press Publish yourself. `docs/releases.md` has the steps.
+
 ## [0.137.1] - 2026-12-03
 
 ### Fixed

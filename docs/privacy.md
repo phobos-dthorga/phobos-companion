@@ -19,14 +19,15 @@ Settings → Going online**, and About lists them too. **Off means off**: a kind
 | Workshop pages | `api.steampowered.com`, `steamcommunity.com`, `store.steampowered.com` | How your Steam Workshop items stand, what players say on a mod's Workshop page, and the game's and its DLCs' Steam reviews, only when you press it | On |
 | Updates | `github.com` | Whether a newer Companion is published, and the installer when there is | On |
 | A game's own tools | `github.com`, `raw.githubusercontent.com` | The tools only one game's modders use, such as RimWorld's, which the installer leaves out: once for each new version while that game's plugin is on, and when a newer one is on the public list | On |
-| Plugins | The addresses each plugin names | Reports of plugins you added, only when you press one that goes online | On |
+| Plugins | The addresses each plugin names | Reports of plugins you added: when you press one that goes online, or as often as you let a plugin work by itself, which starts off | On |
 | The public list of plugins | `raw.githubusercontent.com` | Which plugins anyone may add, which were withdrawn, and newer versions of signed ones you have: about once a day while you have a plugin installed or a game's own tools in use, and when you press it | On |
 | AI services | The AI service you chose | Help on a page, only text you were shown, only when you press Send, with your own key | **Off** |
 
 These calls send what any web page request sends (your internet address, and which public page is asked for), and nothing about
-you, your games, your mods or your files. There are two exceptions, each only on your press. **A plugin you added** goes online by
-itself, so what it sends is its maker's promise; you allowed its addresses one by one before it was switched on. **The AI
-services**: they send exactly the
+you, your games, your mods or your files. There are two exceptions. **A plugin you added** goes online with
+its own program, so what it sends is its maker's promise; you allowed its addresses one by one before it was switched on, and it does so
+only on your press, or as often as you said. **The AI
+services**, only on your press: they send exactly the
 text shown to you first, to the service you chose, under that service's own privacy terms. A model on your own computer (Ollama,
 LM Studio) sends nothing anywhere.
 

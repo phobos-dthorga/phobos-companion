@@ -62,7 +62,7 @@ pub const KINDS: [Kind; 11] = [
     // release's latest.json, and a newer version's installer, fetched in the background and installed when the program closes.
     Kind { id: "updates", contacts: "github.com", loss: Loss::Small, starts_on: true },
     // Reports of plugins the person installed and allowed, each of which names its addresses (0.134.0, `docs/plugins.md`): asked on
-    // a press. It starts on because each plugin's addresses were already allowed one by one before any of it may run.
+    // a press, or as often as the person let the plugin work by itself (0.140.0). It starts on because each plugin's addresses were already allowed one by one before any of it may run.
     Kind { id: "plugins", contacts: "the addresses each plugin names", loss: Loss::Small, starts_on: true },
     // The public list of plugins in the Companion's own repository (0.136.0, the owner's card of 3 Dec 2026, "Plugins too: found,
     // fetched, updated"): read about once a day by itself while any plugin is installed, and on a press; newer versions of signed

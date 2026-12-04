@@ -18,6 +18,9 @@
   import { jobs, planFromButton } from "./jobs.svelte";
   import OwnRiskDialog from "./OwnRiskDialog.svelte";
   import PluginCard from "./PluginCard.svelte";
+  import PluginItself from "./PluginItself.svelte";
+  import PluginSettings from "./PluginSettings.svelte";
+  import PluginsGlance from "./PluginsGlance.svelte";
   import PublicList from "./PublicList.svelte";
   import type {
     InstalledPlugin,
@@ -106,6 +109,34 @@
     await useInstalled(answer.status);
     busy = false;
     said = { plugin, ok: true, words };
+  }
+
+  /** The choices being kept, one after another, so the last answer taken is the newest (0.140.0). */
+  let keeping: Promise<void> = Promise.resolve();
+
+  /** Keeps a plugin's setting or how often it works. Nothing is switched off meanwhile, so the keyboard keeps its place. */
+  function keep(
+    plugin: string,
+    ask: () => Promise<InstalledRead>,
+    words: string,
+  ): Promise<void> {
+    keeping = keeping.then(() => take(plugin, ask, words));
+    return keeping;
+  }
+
+  async function take(
+    plugin: string,
+    ask: () => Promise<InstalledRead>,
+    words: string,
+  ) {
+    const answer = await ask();
+    const ok = answer.state === "ready";
+    if (ok) await useInstalled(answer.status);
+    said = {
+      plugin,
+      ok,
+      words: ok ? words : t("added-failed", { reason: answer.failure.detail }),
+    };
   }
 
   function install(from: LookedPlugin) {
@@ -292,6 +323,20 @@
         {/each}
       </div>
     {/if}
+    {#if plugin.itself && !plugin.waits}
+      <PluginItself
+        {plugin}
+        itself={plugin.itself}
+        onkeep={(ask, words) => keep(plugin.id, ask, words)}
+        ondo={(ask, words) => take(plugin.id, ask, words)}
+      />
+    {/if}
+    {#if plugin.settings.length > 0}
+      <PluginSettings
+        {plugin}
+        onkeep={(ask, words) => keep(plugin.id, ask, words)}
+      />
+    {/if}
     {#each broken as file (file.name)}
       <p class="muted small">
         {t("added-guide-broken", { file: file.name, reason: file.why })}
@@ -402,6 +447,7 @@
   </section>
 {/each}
 
+{#if added.status}<PluginsGlance />{/if}
 {#if added.status && (added.status.plugins.some((plugin) => plugin.card?.jobs.length) || jobs.list.length > 0)}
   <JobsPanel />
 {/if}

@@ -29,7 +29,8 @@ reads them.
   - **What others bring is data, checked by the host** (themes, guide entries, anything a person imports or a repository
     supplies): never markup, scripts or addresses to fetch, and refused in words when it fails a check. **Installable plugins are
     the one exception** (the owner, 3 Dec 2026, by card): tools that only read (0.134.0), pages of their own in a locked frame
-    (0.135.0), and jobs that change something once the person said yes to that very plan (0.139.0), from anyone, with a full warning
+    (0.135.0), jobs that change something once the person said yes to that very plan (0.139.0), and facts for Home and the Atlas,
+    which the Companion draws itself (0.140.0), from anyone, with a full warning
     before an unsigned one that runs anything (0.136.0; [`docs/plugins.md`](docs/plugins.md)).
   - **Nothing adds to what stands between the Companion and another person**: the release audit (`docs/release-audit.md`) lists
     it, and a change that must add to it says so there.
@@ -289,12 +290,14 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
   - **A plugin changes something only as a job, and every job waits for its own yes** (0.139.0; the owner's cards, 4 Dec 2026: "Every
     time, shown whole"; [`docs/plugin-abilities.md`](docs/plugin-abilities.md)). The plan is shown whole by the Companion's window,
     the yes is for that plan once, and **the host puts the planned files in place itself**, keeping what they replace. Never let a yes
-    be given ahead, for a plugin as a whole or by anything but the person's press. **What a plugin does by itself (slice 7) only reads,
-    starts switched off, and never spends money** (the owner: "Off until you switch it on"). Nothing here can measure what a job costs,
+    be given ahead, for a plugin as a whole or by anything but the person's press. **What a plugin does by itself (0.140.0) only reads,
+    starts switched off, and never spends money** (the owner: "Off until you switch it on"): only `plugin_itself.rs` starts it, so never
+    add a plugin's report to a scan, or run one because a page was opened. Nothing here can measure what a job costs,
     so no text may say it is held to its price.
   - **The window itself never goes online**: its engine's network is off. Everything online is the host's or the kit's.
   - **A change to what a plugin may hold or ask for** goes in the host's reader, the kit's `plugins` command with its shared cases
-    (`fixtures/plugins/manifests.json`, and `plans.json` for a job's plan, which both sides' tests read), the card's words, the Guide,
+    (`fixtures/plugins/manifests.json`, and `plans.json` for a job's plan and `facts.json` for Home and the
+    Atlas, which both sides' tests read), the card's words, the Guide,
     `docs/plugins.md` and `docs/plugin-authors.md`. The format may change until the Companion's 1.0 (the owner: "Open now, freeze later"), and a change is
     said in the changelog, since other people's plugins now stand on it.
   - **A game's own tools come apart from the installer** (0.137.0; the owner's cards, 3 Dec 2026: "Fetched when wanted", and own

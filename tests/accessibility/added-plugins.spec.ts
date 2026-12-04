@@ -21,6 +21,10 @@ function card(allowed: boolean) {
     pages: [],
     jobs: [],
     // Two questions worded the same must never freeze the page.
+    home: false,
+    atlas: false,
+    settings: 0,
+    itself: false,
     questions: [
       { question: "Is it raining?", online: true },
       { question: "Is it raining?", online: false },
@@ -76,6 +80,9 @@ function installed(on: boolean) {
           withdrawn: false,
           newer: null,
           updated: null,
+          settings: [],
+          itself: null,
+          home: [],
         },
       ],
     },

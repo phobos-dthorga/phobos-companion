@@ -32,7 +32,7 @@ fn ready(data: &Path, program: &str, change: impl FnOnce(&mut Value)) -> Ready {
 
 fn asked(ready: &Ready, limit: Duration) -> Result<Value, Failure> {
     let arguments = ["sizes", "--json", "--top", "5"].map(str::to_owned);
-    run_in(&ready.store, false, limit, &ready.tool, &arguments, None, None)
+    run_in(&ready.store, false, limit, &ready.tool, &arguments, Said::default(), None)
 }
 
 #[test]
@@ -82,7 +82,7 @@ fn only_what_is_on_declared_and_unchanged_runs() {
     let plugin = ready(&data, "raise SystemExit('it ran')\n", |_| {});
     let refused = |tool: &str, arguments: &[&str]| {
         let arguments: Vec<String> = arguments.iter().map(|&argument| argument.to_owned()).collect();
-        run_in(&plugin.store, true, LONG, tool, &arguments, None, None).unwrap_err().detail
+        run_in(&plugin.store, true, LONG, tool, &arguments, Said::default(), None).unwrap_err().detail
     };
     assert!(refused(&plugin.tool, &["sizes", "other"]).contains("no such report"));
     assert!(refused(&format!("{}/other", plugin.id), &["other"]).contains("no such command"));
@@ -103,7 +103,8 @@ fn a_report_that_goes_online_waits_for_its_switch() {
         m["commands"][0]["reports"][0]["effect"] = json!("reads-online");
     });
     assert!(asked(&plugin, LONG).unwrap_err().detail.contains("Going online"));
-    let ran = run_in(&plugin.store, true, LONG, &plugin.tool, &["sizes".to_owned()], None, None).unwrap_err();
+    let ran =
+        run_in(&plugin.store, true, LONG, &plugin.tool, &["sizes".to_owned()], Said::default(), None).unwrap_err();
     assert!(ran.detail.contains("it ran"), "{}", ran.detail);
     fs::remove_dir_all(&data).unwrap();
 }
@@ -160,21 +161,28 @@ fn the_example_plugin_packs_installs_and_answers() {
         .output()
         .unwrap();
     assert!(packing.status.success(), "{}", String::from_utf8_lossy(&packing.stdout));
-    let file = data.join("org.phobosdthorga.repository-sizes-1.2.0.dthorgaplugin");
+    let file = data.join("org.phobosdthorga.repository-sizes-1.3.0.dthorgaplugin");
     let store = store(&data);
     install(&store, &fs::read(&file).unwrap());
     let id = "org.phobosdthorga.repository-sizes";
-    let on = store.allow(id, "1.2.0", true).unwrap().plugins.remove(0);
+    let on = store.allow(id, "1.3.0", true).unwrap().plugins.remove(0);
     assert_eq!((on.guide[0].name.as_str(), on.pages[0].title.as_str()), ("task-sizes", "Repository sizes"));
     assert_eq!(on.jobs[0].title, "Write down what takes the room");
-    assert_eq!(on.card.unwrap().questions.len(), 1, "the report its page alone uses is no question");
+    let card = on.card.unwrap();
+    assert_eq!(card.questions.len(), 2, "the report its page alone uses is no question");
+    assert!(card.home && card.itself && !card.atlas && card.settings == 2 && on.home.is_empty());
     let page = store.page(id, "overview").unwrap();
     assert!(page.files.contains_key(&page.start) && page.files.contains_key("sizes.js"));
     let heard = Mutex::new(Vec::new());
     let listen = |progress: kit::Progress| heard.lock().unwrap().push(progress);
     let arguments = ["sizes", "--json", "--top", "5"].map(str::to_owned);
-    let answer = run_in(&store, false, LONG, &format!("{id}/sizes"), &arguments, None, Some(&listen)).unwrap();
+    let answer =
+        run_in(&store, false, LONG, &format!("{id}/sizes"), &arguments, Said::default(), Some(&listen)).unwrap();
     assert_eq!(answer["report"]["title"], "How much room each repository takes");
+    // Its report for Home has nothing to say here, and says so.
+    let large = ["sizes", "large", "--json"].map(str::to_owned);
+    let answer = run_in(&store, false, LONG, &format!("{id}/sizes"), &large, Said::default(), None).unwrap();
+    assert_eq!(answer["data"]["home"], json!([]));
     // Its page names a repository, and only one it was told of is looked into.
     let inside = Asked {
         command: "sizes".into(),
@@ -182,7 +190,7 @@ fn the_example_plugin_packs_installs_and_answers() {
         top: None,
         input: json!({"repository": "../elsewhere"}),
     };
-    let refused = run_for_page_in(&store, false, id, "1.2.0", &inside, false, None).unwrap_err();
+    let refused = run_for_page_in(&store, false, id, "1.3.0", &inside, false, None).unwrap_err();
     assert!(refused.detail.contains("no repository called"), "{refused:?}");
     fs::remove_dir_all(&data).unwrap();
 }

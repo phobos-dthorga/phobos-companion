@@ -15,8 +15,12 @@
 //! older version is kept to go back to.
 
 use crate::failure::{Failure, FailureCode};
+use crate::plugin_diary::{self, Entry, What};
+use crate::plugin_facts::{ATLAS, HOME, Note};
 use crate::plugin_file::{self, BESIDE, Key, MANIFEST, Manifest, Package, Proof, Signer};
+use crate::plugin_itself;
 use crate::plugin_list::{List, Listed};
+use crate::plugin_settings::{self, Chosen, Setting};
 use crate::{checks, prefs};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -58,6 +62,23 @@ pub struct Record {
     /// The last time it was brought up to date by itself.
     #[serde(default)]
     pub updated: Option<Updated>,
+    /// What the person set of its settings (0.140.0).
+    #[serde(default)]
+    pub settings: Chosen,
+    /// Whether it works by itself, and how that last went (0.140.0).
+    #[serde(default)]
+    pub itself: Option<plugin_itself::Choice>,
+    /// What each of its reports last put on Home, by its command and name (0.140.0).
+    #[serde(default)]
+    pub home: BTreeMap<String, Notes>,
+}
+
+/// What one report put on Home.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Notes {
+    /// In Unix seconds.
+    pub time: u64,
+    pub notes: Vec<Note>,
 }
 
 /// One update that installed itself.
@@ -108,6 +129,12 @@ pub struct Card {
     /// Its jobs (0.139.0), by what each one's button says.
     pub jobs: Vec<String>,
     pub questions: Vec<Question>,
+    /// Whether a report of its joins Home, or the Atlas, and whether any may run by itself once the person lets it (0.140.0).
+    pub home: bool,
+    pub atlas: bool,
+    pub itself: bool,
+    /// How many settings it has.
+    pub settings: usize,
     pub asks: Vec<Ask>,
 }
 
@@ -181,6 +208,27 @@ pub struct Installed {
     /// A newer version on the public list that did not put itself in, and why not.
     pub newer: Option<Newer>,
     pub updated: Option<Updated>,
+    /// Its settings as they stand (0.140.0).
+    pub settings: Vec<plugin_settings::Shown>,
+    /// How it works by itself, when it has anything to do so (0.140.0).
+    pub itself: Option<plugin_itself::Shown>,
+    /// Its notes on Home, while it is on (0.140.0).
+    pub home: Vec<OnHome>,
+}
+
+/// One note a plugin has on Home, and the report it is from.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct OnHome {
+    #[serde(flatten)]
+    pub note: Note,
+    /// When it was said, in Unix seconds.
+    pub time: u64,
+    /// The game it is about, by its id on the games list; none for any.
+    pub game: Option<String>,
+    /// The report, as the Reports page names it; none when it has no question, and so is not there.
+    pub command: String,
+    pub report: Option<String>,
+    pub listed: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -324,10 +372,9 @@ fn card(manifest: &Manifest, signer: Option<&Signer>, themes: Vec<String>, allow
     for (named, kind) in [(&manifest.asks.online, "online"), (&manifest.asks.programs, "program")] {
         asks.extend(named.iter().map(|named| ask(kind, Some(&named.name), Some(&named.why))));
     }
-    let questions = manifest
-        .commands
-        .iter()
-        .flat_map(|command| &command.reports)
+    let reports = || manifest.commands.iter().flat_map(|command| &command.reports);
+    let joins = |page: &str| reports().any(|report| report.surface.as_deref() == Some(page));
+    let questions = reports()
         // One without a question is for the plugin's own page, and is not listed on Reports.
         .filter_map(|report| {
             let question = report.question.clone()?;
@@ -348,6 +395,10 @@ fn card(manifest: &Manifest, signer: Option<&Signer>, themes: Vec<String>, allow
         pages: manifest.pages.iter().map(|page| page.title.clone()).collect(),
         jobs: manifest.jobs().map(|(_, job)| job.title.clone()).collect(),
         questions,
+        home: joins(HOME),
+        atlas: joins(ATLAS),
+        itself: reports().any(|report| report.itself),
+        settings: manifest.settings.len(),
         asks,
     }
 }
@@ -427,6 +478,22 @@ impl Store {
         self.root.join("files").join(id).join(version)
     }
 
+    /// Writes down what happened to a plugin (`plugin_diary`).
+    pub(crate) fn tell(&self, entry: Entry) {
+        plugin_diary::write(&self.root, entry);
+    }
+
+    /// The same for one installed plugin, by the name and version it has now.
+    fn tell_of(&self, id: &str, what: What, detail: Option<String>) {
+        let record = self.state().ok().and_then(|state| state.plugins.get(id).cloned()).unwrap_or_default();
+        self.tell(Entry::now(id, &record.name, &record.current, what, detail));
+    }
+
+    /// Everything that happened to plugins, the newest first.
+    pub fn diary(&self) -> Vec<Entry> {
+        plugin_diary::all(&self.root)
+    }
+
     /// A plugin's own folder, for what it keeps.
     pub fn own_folder(&self, id: &str) -> PathBuf {
         self.root.join("kept").join(id)
@@ -470,6 +537,58 @@ impl Store {
         let answer = change(&mut state)?;
         self.write(&state)?;
         Ok(answer)
+    }
+
+    /// Changes what is kept of one plugin, while the version named is the one in use.
+    pub(crate) fn record<T>(
+        &self,
+        id: &str,
+        version: &str,
+        change: impl FnOnce(&mut Record) -> Result<T, Failure>,
+    ) -> Result<T, Failure> {
+        self.change(|state| change(at_version(state, id, version)?))
+    }
+
+    // ------------------------------------------------------------ settings, and what it put on Home (0.140.0)
+
+    /// What the person set of a plugin's settings.
+    pub(crate) fn chosen(&self, id: &str) -> Chosen {
+        self.state()
+            .ok()
+            .and_then(|mut state| state.plugins.remove(id))
+            .map(|record| record.settings)
+            .unwrap_or_default()
+    }
+
+    /// One setting of the version in use, as its list has it.
+    pub fn setting(&self, id: &str, version: &str, name: &str) -> Result<Setting, Failure> {
+        let held = self.held(id, version).map_err(Failure::refused)?;
+        let found = held.manifest.settings.into_iter().find(|setting| setting.name() == name);
+        found.ok_or_else(|| Failure::refused("it has no such setting"))
+    }
+
+    /// Keeps what the person set, or with none goes back to the default.
+    pub fn set(&self, id: &str, version: &str, name: &str, value: Option<Value>) -> Result<Status, Failure> {
+        let held = self.held(id, version).map_err(Failure::refused)?;
+        self.record(id, version, |record| {
+            plugin_settings::choose(&held.manifest.settings, &mut record.settings, name, value)
+                .map_err(Failure::refused)
+        })?;
+        Ok(self.status())
+    }
+
+    /// Keeps what a report said for Home, in place of what it said before.
+    pub(crate) fn keep_notes(
+        &self,
+        held: &Held,
+        command: &plugin_file::Command,
+        report: &plugin_file::Report,
+        notes: Vec<Note>,
+    ) -> Result<(), Failure> {
+        self.record(&held.manifest.id, &held.manifest.version, |record| {
+            record.home.insert(named(command, report), Notes { time: crate::time::now_unix(), notes });
+            Ok(())
+        })
     }
 
     // ------------------------------------------------------------ reading what is installed
@@ -597,6 +716,9 @@ impl Store {
             withdrawn: false,
             newer: self.newer(id, record),
             updated: record.updated.clone(),
+            settings: Vec::new(),
+            itself: None,
+            home: Vec::new(),
         };
         let held = match held {
             Ok(held) => held,
@@ -615,7 +737,10 @@ impl Store {
             .collect();
         standing.waits = !held.needs().is_subset(&record.allowed);
         standing.on = record.on && !standing.waits;
+        standing.settings = plugin_settings::standing(&held.manifest.settings, &record.settings);
+        standing.itself = plugin_itself::shown(&held, record.itself.as_ref());
         if standing.on {
+            standing.home = on_home(&held.manifest, &record.home);
             standing.guide = held
                 .manifest
                 .files_in(plugin_file::GUIDE)
@@ -733,6 +858,7 @@ impl Store {
         }
         let package = plugin_file::read(&bytes, &self.keys).map_err(Failure::refused)?;
         self.put_in(&package, None)?;
+        self.tell_of(&package.manifest.id, What::Installed, None);
         clear(&self.looked())?;
         Ok(self.status())
     }
@@ -861,7 +987,10 @@ impl Store {
         if !package.manifest.needs().is_subset(&had) {
             return Ok(false);
         }
-        self.put_in(&package, Some(now)).map(|()| true)
+        let from = record.current.clone();
+        self.put_in(&package, Some(now))?;
+        self.tell_of(id, What::Updated, Some(from));
+        Ok(true)
     }
 
     /// Writes a package's files whole: into a folder beside its place first, then moved there at once.
@@ -885,13 +1014,7 @@ impl Store {
     /// full warning, which one nobody signed needs when anything of it runs.
     pub fn allow(&self, id: &str, version: &str, own_risk: bool) -> Result<Status, Failure> {
         self.change(|state| {
-            let record = found(state, id)?;
-            if record.current != version {
-                return Err(Failure::refused(format!(
-                    "version {} is installed now; read what it asks for first",
-                    record.current
-                )));
-            }
+            let record = at_version(state, id, version)?;
             let held = self.held_whole(id, version).map_err(Failure::refused)?;
             if held.signer.is_none() && held.manifest.runs() && !own_risk {
                 return Err(Failure::refused("nobody the Companion trusts signed it; read the warning first"));
@@ -900,6 +1023,7 @@ impl Store {
             record.on = true;
             Ok(())
         })?;
+        self.tell_of(id, What::Allowed, None);
         Ok(self.status())
     }
 
@@ -916,6 +1040,7 @@ impl Store {
             record.on = on;
             Ok(())
         })?;
+        self.tell_of(id, if on { What::On } else { What::Off }, None);
         if !on {
             crate::plugin_tools::stop(id);
         }
@@ -937,17 +1062,18 @@ impl Store {
             record.updated = None;
             Ok(())
         })?;
+        self.tell_of(id, What::WentBack, None);
         Ok(self.status())
     }
 
-    /// Takes a plugin away with both its versions and what was allowed; what it kept in its own folder goes only when asked.
+    /// Takes a plugin away with both its versions, its settings and what was allowed; what it kept in its own folder goes only when asked.
     pub fn remove(&self, id: &str, with_kept: bool) -> Result<Status, Failure> {
         crate::plugin_tools::stop(id);
-        self.change(|state| {
+        let gone = self.change(|state| {
             found(state, id)?;
-            state.plugins.remove(id);
-            Ok(())
+            Ok(state.plugins.remove(id).unwrap_or_default())
         })?;
+        self.tell(Entry::now(id, &gone.name, &gone.current, What::Removed, None));
         clear(&self.root.join("files").join(id))?;
         if with_kept {
             clear(&self.own_folder(id))?;
@@ -971,6 +1097,40 @@ impl Store {
 
 fn found<'a>(state: &'a mut State, id: &str) -> Result<&'a mut Record, Failure> {
     state.plugins.get_mut(id).ok_or_else(|| Failure::refused("there is no such plugin installed"))
+}
+
+/// What is kept of a plugin, while the version the person was shown is the one in use.
+fn at_version<'a>(state: &'a mut State, id: &str, version: &str) -> Result<&'a mut Record, Failure> {
+    let record = found(state, id)?;
+    if record.current == version {
+        Ok(record)
+    } else {
+        Err(Failure::refused(format!("version {} is installed now; read what it asks for first", record.current)))
+    }
+}
+
+/// A report by its command and name, as what it put on Home is kept.
+fn named(command: &plugin_file::Command, report: &plugin_file::Report) -> String {
+    format!("{} {}", command.name, report.name.as_deref().unwrap_or_default()).trim_end().to_owned()
+}
+
+/// What the reports this version has for Home said last.
+fn on_home(manifest: &Manifest, kept: &BTreeMap<String, Notes>) -> Vec<OnHome> {
+    let mut found = Vec::new();
+    for command in &manifest.commands {
+        for report in command.reports.iter().filter(|report| report.surface.as_deref() == Some(HOME)) {
+            let Some(said) = kept.get(&named(command, report)) else { continue };
+            found.extend(said.notes.iter().map(|note| OnHome {
+                note: note.clone(),
+                time: said.time,
+                game: command.game.clone(),
+                command: format!("{}{}{}", manifest.id, crate::plugin_tools::BETWEEN, command.name),
+                report: report.name.clone(),
+                listed: report.question.is_some(),
+            }));
+        }
+    }
+    found
 }
 
 fn standing(record: Option<&Record>, version: &str) -> Standing {

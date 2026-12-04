@@ -4,6 +4,38 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.140.0] - 2026-12-04
+
+**Slice 7 of the plugins: part of the Companion, and at work by itself** (you, 4 Dec 2026: "you are welcome to go ahead with slice 7 as
+well"). **Not tested on screen.** `docs/plugin-abilities.md` has the design, with the choices that are mine for you to revise.
+
+### Added
+
+- **A plugin you added may put notes on Home.** They are on **Needs you**, with the plugin's name and when it looked, and a button to its
+  report.
+- **A plugin may put places and lines on the Atlas.** Each has a button over the map, under **From your plugins**. Nothing is read until you
+  press it.
+- **A plugin may have settings**, on its own panel in Settings, Plugins. The Companion draws, checks and keeps them. Each is kept as you
+  change it.
+- **A plugin may look again by itself, once you say how often**: **Never** (how each starts), **Each hour**, **Every 6 hours** or **Once a
+  day**, under **By itself** on its panel. It only reads, and never changes a file or spends money that way. If a new version would do more,
+  it stops until you choose again. **Do it now** has it look at once.
+- **Your plugins at a glance**, under the plugins' panels: what each is allowed, whether it works by itself, and what happened.
+- **The example plugin, Repository sizes, is 1.3.0**: two settings, and a note on Home when a repository takes more room than you want.
+- **The guide for authors** has Home and the Atlas, settings, and working by itself. The Guide has **Choose what a plugin does, and whether by
+  itself**.
+
+### Changed
+
+- **The tool kit is 1.172.0**, whose `plugins` commands know all of this.
+- **Your two answers on the Decisions page are recorded** in `docs/plugin-abilities.md`: the Companion asks an AI service for a plugin, so
+  your key never leaves it, and your art and sound tools are your first own plugin. Both come after slice 8.
+
+### Fixed
+
+- **An added plugin's report that counts what waits ran by itself** whenever the Companion looked again, since 0.134.0. You had said "Off
+  until you switch it on". It no longer does.
+
 ## [0.139.1] - 2026-12-04
 
 ### Fixed

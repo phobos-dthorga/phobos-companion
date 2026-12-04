@@ -10,7 +10,9 @@
 
 use crate::failure::{Failure, FailureCode};
 use crate::kit::{self, Listener};
+use crate::plugin_facts;
 use crate::plugin_file::{Command as Declared, READS, READS_ONLINE, Report};
+use crate::plugin_settings;
 use crate::plugin_store::{Held, Store};
 use crate::process::{end_tree, hide_console, own_group};
 use serde_json::{Value, json};
@@ -29,6 +31,8 @@ pub const BETWEEN: char = '/';
 pub const ONLINE: &str = "plugins";
 const CONTEXT_FORMAT: u64 = 1;
 const MAX_ANSWER: u64 = 32 * 1024 * 1024;
+/// What an ended run says, so one that was stopped is not taken for one that failed.
+pub(crate) const STOPPED: &str = "it was stopped";
 const TOO_MUCH: &str = "it answered with more than any report holds, so it was ended";
 const MAX_SAID: usize = 16 * 1024;
 pub(crate) const MAX_INPUT: usize = 64 * 1024;
@@ -150,7 +154,7 @@ pub fn stop_all() {
 /// Runs a plugin's command for the person's own store.
 pub fn run(tool: &str, arguments: &[String], listener: Option<Listener>) -> Result<Value, Failure> {
     let (store, online) = here()?;
-    run_in(&store, online, TIME_LIMIT, tool, arguments, None, listener)
+    run_in(&store, online, TIME_LIMIT, tool, arguments, Said::default(), listener)
 }
 
 /// The person's own store, and whether plugins may go online now.
@@ -221,18 +225,26 @@ pub fn run_for_page_in(
         arguments.extend(["--top".into(), top.clamp(1, 10_000).to_string()]);
     }
     let tool = format!("{id}{BETWEEN}{}", asked.command);
-    run_in(store, online, TIME_LIMIT, &tool, &arguments, Some(&asked.input), listener)
+    let said = Said { input: Some(&asked.input), by_itself: false };
+    run_in(store, online, TIME_LIMIT, &tool, &arguments, said, listener)
+}
+
+/// What a tool is told of this one run: what its own page said to it, and whether anyone pressed anything.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct Said<'a> {
+    pub input: Option<&'a Value>,
+    pub by_itself: bool,
 }
 
 /// Runs a plugin's command: only one that is on, allowed and unchanged, only a report it declares that reads, and one that goes
-/// online only while that is switched on. Nothing the window says decides any of it.
+/// online only while that is switched on. Nothing the window says decides any of it. What one for Home answered is kept for Home.
 pub fn run_in(
     store: &Store,
     online: bool,
     limit: Duration,
     tool: &str,
     arguments: &[String],
-    input: Option<&Value>,
+    said: Said,
     listener: Option<Listener>,
 ) -> Result<Value, Failure> {
     let refused = |why: &str| Failure::refused(format!("{tool}: {why}"));
@@ -252,13 +264,20 @@ pub fn run_in(
         READS_ONLINE => return Err(refused("it goes online, and Plugins is off in Settings, Going online")),
         _ => return Err(refused("a plugin's tools may only read")),
     }
-    run_held(store, &held, command, arguments, &Going { input, job: None, limit, run: &Run::report(id), listener })
+    let going = Going { said, job: None, limit, run: &Run::report(id), listener };
+    let answer = run_held(store, &held, command, arguments, &going)?;
+    if report.surface.as_deref() == Some(plugin_facts::HOME) {
+        let notes = plugin_facts::home(&answer["data"]).map_err(|why| refused(&why))?;
+        // Its notes are only a help: a report that answered is never failed for them.
+        let _ = store.keep_notes(&held, command, report, notes);
+    }
+    Ok(answer)
 }
 
-/// One run: what it is told besides what the person allowed (what the plugin's own page said, and which job it is to plan or do), how
+/// One run: what it is told besides what the person allowed (`Said`, and which job it is to plan or do), how
 /// long it may take, what ends it and who hears how far it is.
 pub(crate) struct Going<'a> {
-    pub input: Option<&'a Value>,
+    pub said: Said<'a>,
     pub job: Option<&'a Value>,
     pub limit: Duration,
     pub run: &'a Run,
@@ -273,7 +292,7 @@ pub(crate) fn run_held(
     arguments: &[String],
     going: &Going,
 ) -> Result<Value, Failure> {
-    let mut context = context(store, held, going.input);
+    let mut context = context(store, held, going.said);
     context["job"] = going.job.cloned().unwrap_or_default();
     let context =
         serde_json::to_vec(&context).map_err(|problem| Failure::new(FailureCode::ToolFailed, problem.to_string()))?;
@@ -288,8 +307,8 @@ fn asked_for<'a>(reports: &'a [Report], arguments: &[String]) -> Option<&'a Repo
 }
 
 /// What a tool is told, on its standard input: who runs it, its own folder, the repositories and the games, each only when allowed,
-/// and what its own page said to it (`input`, null from anywhere else).
-fn context(store: &Store, held: &Held, input: Option<&Value>) -> Value {
+/// and what its own page said to it (`input`, null from anywhere else). Its settings as they stand are its own (0.140.0).
+fn context(store: &Store, held: &Held, said: Said) -> Value {
     let asks = &held.manifest.asks;
     let games = if asks.games || asks.repositories {
         crate::games::load().ok().flatten().unwrap_or_default()
@@ -319,7 +338,8 @@ fn context(store: &Store, held: &Held, input: Option<&Value>) -> Value {
     json!({
         "format": CONTEXT_FORMAT, "companion": store.companion(),
         "plugin": {"id": held.manifest.id, "version": held.manifest.version},
-        "folder": folder, "repositories": repositories, "games": places, "input": input,
+        "folder": folder, "repositories": repositories, "games": places, "input": said.input,
+        "settings": plugin_settings::told(&held.manifest.settings, &store.chosen(&held.manifest.id)), "by_itself": said.by_itself,
     })
 }
 
@@ -383,7 +403,7 @@ fn follow(
                 Err(problem) => break Err(problem),
             }
             ended_for = if run.end.load(Ordering::SeqCst) {
-                Some("it was stopped".to_owned())
+                Some(STOPPED.to_owned())
             } else if too_much.load(Ordering::SeqCst) {
                 Some(TOO_MUCH.to_owned())
             } else if Instant::now() >= until {

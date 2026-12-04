@@ -10,7 +10,8 @@ and there is a [guide for authors](plugin-authors.md) with commands in the tool 
 ([the steps](#the-owners-one-time-setup)): until then every plugin counts as unsigned, and the public list stays empty. Slice 5 (0.137.0; the
 owner: "Go ahead and fix the Linux checks while doing Slice #5"): RimWorld's own tools come apart from the installer, are fetched when
 wanted, and can be updated on their own. **What came after is in [plugin-abilities.md](plugin-abilities.md)**: slice 6 (0.139.0), jobs
-that change something once the person said yes to their plan, and the outline of slices 7 and 8.
+that change something once the person said yes to their plan; slice 7 (0.140.0), a plugin's part in Home and the Atlas, its settings, and
+working by itself; and the outline of slice 8.
 
 **The owner's request** (3 Dec 2026): "Are you able to look back in my older, non-recently updated, GitHub repos where I've been
 programming with Rust, Svelte, TypeScript, etc. ... and was bearing through some kind of plugin system? Because I think it's time
@@ -159,6 +160,7 @@ authors in [plugin-authors.md](plugin-authors.md)**; the example, `examples/plug
 | `folder` | It is given `plugins/kept/<id>/` | It is given none |
 | `online` | Its `reads-online` reports run, while **Plugins** is on in Going online | It can have no such report |
 | `programs` | It is handed the search path and the person's own folders | It is not |
+| To work by itself (0.140.0): not an ask, as it starts off | Its reports marked `itself` run as often as the person chose, and only read | They run on a press |
 | `changes`, `money` (0.139.0) | A plan of its jobs may name files and picks, or a cost, and waits for its own yes | A plan that names one is refused |
 
 **None of this is a wall**, and the card says so: the program runs as the person, so it could find any of it by itself.

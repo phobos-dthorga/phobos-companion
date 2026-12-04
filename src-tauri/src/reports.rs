@@ -11,9 +11,11 @@
 //!
 //! A report whose manifest names `waits` (0.101.0; kit 1.129.0) says which count in its data is what waits on the person, such
 //! as a save check's faults: the result carries that count, so the window's scans show it without reading the report's words.
+//!
+//! A plugin's report whose `surface` is `atlas` (0.140.0) gives places and lines for that page beside its answer, read strictly here.
 
 use companion_core::failure::Failure;
-use companion_core::kit;
+use companion_core::{kit, plugin_facts, plugin_tools};
 use serde::Serialize;
 use serde_json::Value;
 
@@ -49,6 +51,8 @@ pub struct ReportResult {
     pub command_line: String,
     /// The count the manifest's `waits` names, read from the report's data; none when it names none or the data lacks it.
     pub waiting: Option<u64>,
+    /// What a plugin's report has for the Atlas (0.140.0); none for any other.
+    pub atlas: Option<plugin_facts::Atlas>,
 }
 
 /// The reports on offer for one game.
@@ -70,11 +74,30 @@ pub fn run(
     let answer = kit::run_hearing(command, &arguments, listener)?;
     crate::viewable::remember(crate::viewable::in_globes(&answer["report"]));
     let waiting = waits_of(&manifest, game, command, report).and_then(|name| answer["data"][name.as_str()].as_u64());
+    let atlas = atlas_of(&manifest, game, command, report, &answer["data"])?;
     Ok(ReportResult {
         report: answer["report"].clone(),
         command_line: command_line(command, report, options, top),
         waiting,
+        atlas,
     })
+}
+
+/// What a plugin's report gives for the Atlas, when it is for that page.
+pub(crate) fn atlas_of(
+    manifest: &Value,
+    game: &str,
+    command: &str,
+    report: Option<&str>,
+    data: &Value,
+) -> Result<Option<plugin_facts::Atlas>, Failure> {
+    let its =
+        |entry: &ReportEntry| entry.command == command && entry.report.as_deref() == report && entry.plugin.is_some();
+    let surface = entries(manifest, game).into_iter().find(its).and_then(|entry| entry.surface);
+    if surface.as_deref() != Some(plugin_facts::ATLAS) {
+        return Ok(None);
+    }
+    plugin_facts::atlas(data).map(Some).map_err(|why| Failure::refused(format!("{command}: {why}")))
 }
 
 /// The name of the count a report's data holds of what waits on the person, as its manifest says.
@@ -182,7 +205,7 @@ fn top_arguments(options: &[Value], top: u32) -> Vec<String> {
 
 /// The same report as a person would run it, for pasting into a console or a session.
 pub(crate) fn command_line(command: &str, report: Option<&str>, options: &[Value], top: u32) -> String {
-    if companion_core::plugin_tools::named(command).is_some() {
+    if plugin_tools::named(command).is_some() {
         return String::new();
     }
     let mut words = vec!["python".to_owned(), "-m".to_owned(), "phobos_modkit".to_owned()];

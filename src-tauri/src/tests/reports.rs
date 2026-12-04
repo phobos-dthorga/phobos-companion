@@ -187,3 +187,19 @@ fn a_plugins_reports_stand_beside_the_rest_and_only_its_own_may_go_online() {
     assert!(find_runnable(&manifest, "g", "kit-online", None).is_err());
     assert_eq!(command_line("org.example.weather/rain", None, &[], 50), "");
 }
+
+#[test]
+fn only_a_plugins_report_for_the_atlas_puts_anything_on_it_and_only_what_can_be_used() {
+    let report = |surface: &str| json!([{"effect": "reads", "question": "Where?", "surface": surface, "options": []}]);
+    let manifest = json!({"data": {"commands": [
+        {"name": "kit-map", "game": "g", "reports": report("atlas")},
+        {"name": "org.example.maps/towns", "game": "g", "plugin": "Towns", "reports": report("atlas")},
+        {"name": "org.example.maps/list", "game": "g", "plugin": "Towns", "reports": report("globe")},
+    ]}});
+    let data = json!({"atlas": {"places": [{"title": "Here", "at": 7}]}});
+    let read = |command: &str, data: &Value| atlas_of(&manifest, "g", command, None, data);
+    assert_eq!(read("org.example.maps/towns", &data).unwrap().unwrap().places.len(), 1);
+    assert!(read("kit-map", &data).unwrap().is_none());
+    assert!(read("org.example.maps/list", &data).unwrap().is_none());
+    assert!(read("org.example.maps/towns", &json!({})).unwrap_err().detail.contains("no data.atlas"));
+}

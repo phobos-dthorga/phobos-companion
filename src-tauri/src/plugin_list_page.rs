@@ -10,13 +10,13 @@ use crate::plugins_page::{look_at, read_whole, store};
 use companion_core::args::Args;
 use companion_core::failure::{Failure, FailureCode};
 use companion_core::plugin_store::{Looked, Offers, Status};
+use companion_core::time::now_unix;
 use companion_core::{game_tools, kit, online, plugin_tools};
 use serde::Serialize;
 use serde_json::Value;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, PoisonError};
-use std::time::{SystemTime, UNIX_EPOCH};
 
 const TOOL: &str = "plugins";
 const LIST: &str = "list";
@@ -38,10 +38,6 @@ pub struct Shown {
     pub switched_on: bool,
     pub offers: Offers,
     pub status: Status,
-}
-
-fn now() -> u64 {
-    SystemTime::now().duration_since(UNIX_EPOCH).map(|since| since.as_secs()).unwrap_or_default()
 }
 
 /// The arguments for one read. The kit keeps an answer for most of a day, and `refresh` asks GitHub all the same.
@@ -74,7 +70,7 @@ fn read(data: &Path, refresh: bool) -> Result<(), Failure> {
         ));
     }
     let mut store = store(data);
-    store.keep_list(&answer["list"], now())?;
+    store.keep_list(&answer["list"], now_unix())?;
     for plugin in store.status().plugins.iter().filter(|plugin| plugin.withdrawn) {
         plugin_frame::close_all_of(&plugin.id);
     }
@@ -100,8 +96,8 @@ fn bring(data: &Path, again: bool) {
         if tried.contains(&named) || plugin_tools::busy(&named.0) || plugin_frame::shows(&named.0) {
             continue;
         }
-        let brought =
-            fetched(data, &named.0, &named.1).and_then(|file| store(data).update(&named.0, &read_whole(&file)?, now()));
+        let brought = fetched(data, &named.0, &named.1)
+            .and_then(|file| store(data).update(&named.0, &read_whole(&file)?, now_unix()));
         if !matches!(brought, Ok(true)) {
             tried.insert(named);
         }
@@ -123,7 +119,7 @@ pub fn keep_new(data: &Path) -> Status {
     if used == 0 || !online::is_on(data, KIND) {
         return standing;
     }
-    if due(used, held.list_read(), now()) {
+    if due(used, held.list_read(), now_unix()) {
         let _ = read(data, false);
     }
     bring(data, false);

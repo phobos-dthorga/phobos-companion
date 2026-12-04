@@ -2,8 +2,13 @@ import { ENTRIES, type GuideEntry } from "../guide/entries";
 import { readThemes } from "../theme/desktopClient";
 import { useTheme } from "../theme/runtime";
 import { entriesOf } from "./added";
-import { keepPluginsNew, readInstalled } from "./desktopClient";
+import {
+  keepPluginsNew,
+  readInstalled,
+  workByThemselves,
+} from "./desktopClient";
 import { bringGameTools } from "./gameTools.svelte";
+import type { InstalledRead } from "./desktopClient";
 import type { InstalledStatus, OwnPage } from "./types";
 
 /**
@@ -51,6 +56,8 @@ export async function useInstalled(status: InstalledStatus): Promise<void> {
 /** How long after the window starts the host is first asked to keep plugins new, and how often after that. */
 const FIRST = 15 * 1000;
 const EACH = 60 * 60 * 1000;
+/** How often the host is asked whether it is time for a plugin to work by itself (0.140.0). */
+const LOOK = 5 * 60 * 1000;
 
 /**
  * Asks the host, now and then, to keep installed plugins new (0.136.0): it reads the public list about once a day, and only while one
@@ -59,16 +66,35 @@ const EACH = 60 * 60 * 1000;
  */
 export function keepInstalledNew(): void {
   const keep = async () => {
-    const answer = await keepPluginsNew();
-    if (
-      answer.state === "ready" &&
-      JSON.stringify(answer.status) !== JSON.stringify(added.status)
-    )
-      await useInstalled(answer.status);
+    await useChanged(await keepPluginsNew());
     await bringGameTools();
+    await work();
   };
   setTimeout(() => void keep(), FIRST);
   setInterval(() => void keep(), EACH);
+  setInterval(() => void work(), LOOK);
+}
+
+/** Takes an answer nobody pressed for, only when it says something new: what is on screen is not drawn again for nothing. */
+async function useChanged(
+  answer: InstalledRead | { state: "browser" },
+): Promise<void> {
+  if (
+    answer.state === "ready" &&
+    JSON.stringify(answer.status) !== JSON.stringify(added.status)
+  )
+    await useInstalled(answer.status);
+}
+
+/**
+ * Asks the host to run the plugins whose time it is (0.140.0): those the person let work by themselves, which it alone decides.
+ * Nothing is asked while none was let.
+ */
+async function work(): Promise<void> {
+  const any = added.status?.plugins.some(
+    (plugin) => plugin.on && (plugin.itself?.every ?? null) !== null,
+  );
+  if (any) await useChanged(await workByThemselves());
 }
 
 /** Asks the host once, as the window starts. */

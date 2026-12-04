@@ -18,3 +18,14 @@ fn only_a_plugins_report_can_be_stopped() {
     assert!(stop("textures").is_err());
     assert!(stop("org.example.sizes/sizes").is_ok());
 }
+
+#[test]
+fn a_setting_or_a_turn_for_no_plugin_is_refused_and_the_diary_begins_empty() {
+    let data = env::temp_dir().join(format!("companion-plugins-none-{}", std::process::id()));
+    let id = "org.example.none";
+    assert!(set(&data, id, "1.0.0", "folder", Some(Value::String("C:/Windows".into()))).is_err());
+    assert!(let_by_itself(&data, id, "1.0.0", Some(1)).is_err());
+    assert!(run_now(&data, id).is_err());
+    assert!(by_themselves(&data).plugins.is_empty() && diary(&data).is_empty());
+    assert!(!data.exists());
+}

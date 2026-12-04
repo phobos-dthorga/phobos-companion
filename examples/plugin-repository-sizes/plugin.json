@@ -3,15 +3,33 @@
   "id": "org.phobosdthorga.repository-sizes",
   "name": "Repository sizes",
   "author": "House D'thorga",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "summary": "How much room each repository on your list takes on the disk, and what in it takes the most.",
   "companion": {
-    "from": "0.139.0"
+    "from": "0.140.0"
   },
   "asks": {
     "repositories": true,
     "changes": "It writes a table of what takes the room into a repository, when you ask for one."
   },
+  "settings": [
+    {
+      "name": "limit",
+      "title": "Say so on Home when a repository takes more than",
+      "kind": "number",
+      "default": 5000,
+      "least": 1,
+      "most": 1000000,
+      "unit": "MB"
+    },
+    {
+      "name": "history",
+      "title": "Count the .git folder",
+      "help": "It holds a repository's whole history, and is often the largest part.",
+      "kind": "switch",
+      "default": true
+    }
+  ],
   "commands": [
     {
       "name": "sizes",
@@ -23,6 +41,14 @@
           "question": "How much room does each of my repositories take?",
           "scope": "machine",
           "top": true
+        },
+        {
+          "name": "large",
+          "effect": "reads",
+          "question": "Does any of my repositories take more room than I want?",
+          "surface": "home",
+          "scope": "machine",
+          "itself": true
         },
         {
           "name": "inside",

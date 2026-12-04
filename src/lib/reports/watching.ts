@@ -8,9 +8,12 @@ import type { ReportEntry } from "./types";
  */
 export type Watched = { entry: ReportEntry; waiting: number };
 
-/** The reports on offer that count what waits on you. */
+/**
+ * The reports on offer that count what waits on you. Never an added plugin's (0.140.0): nothing of one runs by itself unless the
+ * person let it, and that has a place of its own (`plugin_itself`).
+ */
 export function watchable(entries: ReportEntry[]): ReportEntry[] {
-  return entries.filter((entry) => !!entry.waits);
+  return entries.filter((entry) => !!entry.waits && !entry.plugin);
 }
 
 /** What they found together; null when none could be read, so a number never stands for "unknown". */

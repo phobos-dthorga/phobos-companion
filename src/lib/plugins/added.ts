@@ -4,7 +4,12 @@ import {
   type Block,
   type GuideEntry,
 } from "../guide/entries";
-import type { InstalledPlugin, PluginAsk } from "./types";
+import type {
+  DiaryEntry,
+  InstalledPlugin,
+  PluginAsk,
+  PluginNote,
+} from "./types";
 
 /** What each thing a plugin may ask for is called, as message keys (written out, so the catalogue check finds each). */
 export const ASK_WORDS: Record<PluginAsk["kind"], string> = {
@@ -19,6 +24,68 @@ export const ASK_WORDS: Record<PluginAsk["kind"], string> = {
   online: "added-ask-online",
   program: "added-ask-program",
 };
+
+/** How often a plugin works by itself (0.140.0), by its hours; 0 is never. */
+export const EVERY_WORDS: Record<number, string> = {
+  0: "plugin-itself-never",
+  1: "plugin-itself-hour",
+  6: "plugin-itself-six",
+  24: "plugin-itself-day",
+};
+
+/** Said with how often, in hours, which is the entry's detail. */
+const LET_WORDS: Record<string, string> = {
+  "1": "plugins-diary-hour",
+  "6": "plugins-diary-six",
+  "24": "plugins-diary-day",
+};
+
+const DIARY_WORDS: Record<Exclude<DiaryEntry["what"], "by-itself">, string> = {
+  installed: "plugins-diary-installed",
+  updated: "plugins-diary-updated",
+  allowed: "plugins-diary-allowed",
+  on: "plugins-diary-on",
+  off: "plugins-diary-off",
+  "went-back": "plugins-diary-went-back",
+  removed: "plugins-diary-removed",
+  "not-by-itself": "plugins-diary-not-by-itself",
+  worked: "plugins-diary-worked",
+  failed: "plugins-diary-failed",
+};
+
+/** One line of the diary, as a message key and what goes in it. */
+export function diaryWords(entry: DiaryEntry): {
+  key: string;
+  args: { name: string; version: string; detail: string };
+} {
+  return {
+    key:
+      entry.what === "by-itself"
+        ? (LET_WORDS[entry.detail ?? ""] ?? "plugins-diary-day")
+        : DIARY_WORDS[entry.what],
+    args: {
+      name: entry.name || entry.plugin,
+      version: entry.version,
+      detail: entry.detail ?? "",
+    },
+  };
+}
+
+/** What plugins put on Home for a game (0.140.0): the notes that need the person first. */
+export function notesFor(
+  plugins: InstalledPlugin[],
+  game: string,
+): { plugin: InstalledPlugin; note: PluginNote }[] {
+  return plugins
+    .flatMap((plugin) => plugin.home.map((note) => ({ plugin, note })))
+    .filter(({ note }) => note.game === null || note.game === game)
+    .sort((a, b) => Number(b.note.attention) - Number(a.note.attention));
+}
+
+/** A whole number as it was typed, or null for anything else. */
+export function wholeNumber(text: string): number | null {
+  return /^\s*-?\d{1,10}\s*$/.test(text) ? Number(text) : null;
+}
 
 /** The plugins Home speaks of (0.136.0): those withdrawn, and those with a newer version that waits for the person. */
 export function needing(plugins: InstalledPlugin[]): {

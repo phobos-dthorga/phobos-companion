@@ -8,6 +8,7 @@ import type { OnProgress } from "../shell/progress";
 import type { Failed } from "../shell/types";
 import type { AskedForPage, PageAnswer, PageAsk, PlanAsk } from "./door";
 import type {
+  DiaryEntry,
   GameToolsShown,
   InstalledStatus,
   LookedPlugin,
@@ -149,6 +150,56 @@ export function removePlugin(
   withKept: boolean,
 ): Promise<InstalledRead> {
   return changed("remove_plugin", { id, withKept });
+}
+
+/** Keeps one of a plugin's settings (0.140.0); null goes back to its default. */
+export function setPluginSetting(
+  id: string,
+  version: string,
+  name: string,
+  value: unknown,
+): Promise<InstalledRead> {
+  return changed("set_plugin_setting", { id, version, name, value });
+}
+
+/** Opens the system's folder dialog for one of them; nothing changes when it was closed. */
+export function pickPluginFolder(
+  id: string,
+  version: string,
+  name: string,
+  title: string,
+): Promise<InstalledRead> {
+  return changed("pick_plugin_folder", { id, version, name, title });
+}
+
+/** Lets a plugin work by itself this often, in hours, or no longer (0.140.0). */
+export function letPluginByItself(
+  id: string,
+  version: string,
+  every: number | null,
+): Promise<InstalledRead> {
+  return changed("let_plugin_by_itself", { id, version, every });
+}
+
+/** Runs now what it would by itself. */
+export function runPluginNow(id: string): Promise<InstalledRead> {
+  return changed("run_plugin_now", { id });
+}
+
+/** Runs every plugin whose time it is; the host decides which. */
+export function workByThemselves(): Promise<InstalledRead> {
+  return changed("plugins_by_themselves", {});
+}
+
+/** What happened to plugins, the newest first (0.140.0). */
+export function readDiary(): Promise<
+  { state: "ready"; diary: DiaryEntry[] } | Failed
+> {
+  return ask<DiaryEntry[], { state: "ready"; diary: DiaryEntry[] }>(
+    "plugin_diary",
+    {},
+    (diary) => ({ state: "ready", diary }),
+  );
 }
 
 /** Opens one of a plugin's own pages for its frame (0.135.0); opening one closes any other. */

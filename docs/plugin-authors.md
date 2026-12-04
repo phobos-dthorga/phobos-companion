@@ -11,6 +11,9 @@ a theme. You need to be able to write a little Python for a question, and HTML a
 | It can | It can't |
 | --- | --- |
 | Add questions to **Reports**, each answered by a Python program of yours | Change anything with a report: those only read |
+| [Join Home and the Atlas](#home-and-the-atlas): say something there, which the Companion draws | Choose how it looks, or say it where nobody would see whose it is |
+| Have [settings](#settings), drawn and kept by the Companion | Keep a password in one |
+| Have reports [run by themselves](#working-by-itself) | Do it before the person said how often, change anything that way or spend money |
 | Do [jobs](#jobs-that-change-something): put files in the person's repositories, offer picks, use a paid service | Do one without the person seeing its whole plan and saying yes, every time |
 | Add pages of its own, drawn by your code in a frame | Reach the rest of the Companion, the person's files or the internet from a page |
 | Add entries to the Guide, and themes | Take the place of the Companion's own pages, keys or Guide entries |
@@ -37,8 +40,8 @@ That folder is a plugin that already works. Then, as often as you like:
    same warning anyone else would be. You are asked again for each file you pack.
 
 `--data-only` in place of `--page` starts one with a theme and Guide entries only, which runs nothing.
-[A whole working example](../examples/plugin-repository-sizes) has a question, a page, a job and a Guide entry. Every command and option is in
-[the tool kit's own page](https://github.com/phobos-dthorga/phobos-modkit/blob/main/docs/plugins.md).
+[A whole working example](../examples/plugin-repository-sizes) has questions, a page, a job, settings, a note for Home and a
+Guide entry. Every command and option is in [the tool kit's own page](https://github.com/phobos-dthorga/phobos-modkit/blob/main/docs/plugins.md).
 
 ## What is in one
 
@@ -69,8 +72,9 @@ Nothing else may be in it, and names are plain letters, digits, dots, dashes and
 | `companion` | `from`, the oldest Companion it fits; `before`, if it is known not to fit one |
 | `asks` | `games`, `repositories` and `folder` (true or left out); `online` and `programs`, lists of `name` and `why`; `changes` and `money`, one line each of why a job needs it |
 | `commands` | Each `name`, `summary`, `program` (a file in `tools/`), `game` (an id, or left out for this PC as a whole), `reports` and `jobs`. A command needs one or the other |
-| A report | `effect` (`reads`, or `reads-online` when it asks to go online), `question`, and as needed `name`, `surface`, `waits`, `top`; `scope: "machine"` when the command is for no game. One with no `question` is not listed on Reports: it is for the plugin's own page |
+| A report | `effect` (`reads`, or `reads-online` when it asks to go online), `question`, and as needed `name`, `surface`, `waits`, `top`; `scope: "machine"` when the command is for no game; `itself: true` when it may run by itself. One with no `question` is not listed on Reports: it is for the plugin's own page |
 | A job | `name` (small letters, digits and dashes), `title` (what its button says) and `online: true` when it goes online. Up to 16 a command |
+| `settings` | Up to 24. [Each kind](#settings) |
 | `pages` | Up to eight: each `name` (small letters, digits and dashes), `title` (up to 32 characters, for the page list), `file` (an `.html` file in `pages/`) and, for one game only, `game` |
 
 **Gotchas:**
@@ -85,7 +89,8 @@ Each of your commands is a Python file in `tools/`. The Companion runs it with i
 presses its question.
 
 - **It is told what was allowed, on standard input**, as JSON: `companion`, `plugin`, `folder` (your own, to keep files in),
-  `repositories` (`name`, `path`, `game`), `games` (`id`, `name`, `steamAppId`, `places`) and `input` (what your page sent, or null).
+  `repositories` (`name`, `path`, `game`), `games` (`id`, `name`, `steamAppId`, `places`), `input` (what your page sent, or null), `settings`
+  (each by its name, as it stands) and `by_itself` (true when nobody pressed anything).
   What you did not ask for is empty.
 - **It answers on standard output** with a report. `plugins new` writes one to copy: it uses `phobos_modkit.report`, which comes with the
   Companion.
@@ -94,6 +99,56 @@ presses its question.
 - **A report that goes online** says `reads-online`, and you name each address under `asks`. It runs only just after a press, and not
   at all while the person has **Plugins** switched off under Going online.
 - **Only Python's own library and the tool kit are there.** Anything else goes in `tools/` beside your program.
+
+## Home and the Atlas
+
+**Your report says what is so, and the Companion draws it**, so it stays readable and works by keyboard. Name the page in the report's
+`surface` in `plugin.json`, and put the facts in `data` beside the report:
+
+```python
+print(envelope_text("relays", report, data={"home": [{"title": "A relay is weak", "text": "North ridge is at 12 %."}]}))
+```
+
+| `surface` | `data` | When it shows |
+| --- | --- | --- |
+| `home` | `home`: up to 3 notes, each a `title`, and as needed a `text` of one line and `attention: true` for one that comes first | Whenever the report has run, until it runs again. Your plugin's name and the time stand under it |
+| `atlas` | `atlas`: `places`, each a `title` and `at`, and as needed `kind`, `detail` and `role`; and `lines`, each a `title` and `through` (2 to 500 points), and as needed `kind` and `role` | While its button over the map is pressed in |
+
+`at`, and each point in `through`, is a tile's number as the game's save has it, or `[longitude, latitude]` in degrees. `role` says what a
+thing means, and the theme has its colour: `accent`, `observed`, `comparison`, `risk`, `success` or `neutral`.
+
+**Gotchas:**
+
+- **A note on Home is for something that waits for the person.** Home counts it. **Give an empty list when nothing waits**, which takes your
+  last notes away.
+- **An Atlas report needs a `game` and a `question`**: the question is what its button says.
+- **At most 2,000 places and 200 lines.**
+- **Facts that don't fit the form fail the report**, with the reason. `plugins try` checks them first.
+
+## Settings
+
+**List them in `plugin.json`, and the Companion draws, checks and keeps them.** Each has a `name` (small letters, digits and dashes), a
+`title` and, if it needs one, a `help` line.
+
+| `kind` | Also needs | Your program is told |
+| --- | --- | --- |
+| `switch` | `default`, true or false | true or false |
+| `choice` | `default`, and 2 to 12 `choices`, each a `name` and a `title` | The name chosen |
+| `number` | `default`, `least` and `most`, all whole, and `unit` if it has one | The number |
+| `text` | `default`, which may be `""` | Up to 200 characters on one line |
+| `folder` | Nothing | The folder the person picked, or null |
+
+**Never ask for a password or a key in one**: they are kept as plain text. Try them with `--setting limit=200`.
+
+## Working by itself
+
+**Mark a report `itself: true`, and the person may let it run each hour, every 6 hours or once a day.** It starts off, and your plugin can't
+switch it on.
+
+- **It suits a report for Home.** Nobody sees any other kind's answer until they ask.
+- **It only runs while the Companion is open**, about when its time comes.
+- **A `reads-online` one also needs Plugins on** under Going online.
+- **If a new version asks for more, or would run more by itself, it stops** until the person chooses again.
 
 ## Jobs that change something
 
@@ -146,9 +201,9 @@ page's own, and a plugin never packs them:
 
 | In the page | What it is |
 | --- | --- |
-| `await companion.ready` | What the Companion tells: `language`, `dark`, `colourAmount`, `colours`, `game` (`id` and `name`, or null), `page`, and `jobs`: your plugin's newest, each with `id`, `title` and `how` it stands |
+| `await companion.ready` | What the Companion tells: `language`, `dark`, `colourAmount`, `colours`, `game` (`id` and `name`, or null), `page`, `settings` by name, and `jobs`: your plugin's newest, each with `id`, `title` and `how` it stands |
 | `companion.now` | The same, as it stands now |
-| `companion.onchange(hear)` | Calls `hear` when the game shown or the theme changes |
+| `companion.onchange(hear)` | Calls `hear` when the game shown, the theme or a setting changes |
 | `companion.ask(command, { report, top, input, onprogress })` | Runs one of the plugin's own reports, and gives `{ report, data }`. `input` is any JSON up to 64 KB, given to the tool on standard input as `input` |
 | `companion.plan(command, job, { input, onprogress })` | Has one of the plugin's [jobs](#jobs-that-change-something) planned. The Companion shows the plan and takes the answer |
 | `--colour-text` and the rest | The theme's colours, set on the page before `ready` |

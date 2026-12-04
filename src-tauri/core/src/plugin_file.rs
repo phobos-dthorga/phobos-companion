@@ -11,6 +11,8 @@
 //! answers: a rule changed here is changed there.
 
 use crate::checks;
+use crate::plugin_facts::ATLAS;
+use crate::plugin_settings::{self, Setting};
 use minisign_verify::{PublicKey, Signature};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -87,6 +89,9 @@ pub struct Manifest {
     pub commands: Vec<Command>,
     #[serde(default)]
     pub pages: Vec<Page>,
+    /// What the person may set (0.140.0): the Companion draws and keeps it.
+    #[serde(default)]
+    pub settings: Vec<Setting>,
     pub files: Vec<File>,
 }
 
@@ -172,6 +177,7 @@ pub struct Report {
     /// The question it answers, as the Reports page lists it.
     #[serde(default)]
     pub question: Option<String>,
+    /// The page of the Companion it joins, by the facts beside its answer (`plugin_facts`); any other word joins none.
     #[serde(default)]
     pub surface: Option<String>,
     #[serde(default)]
@@ -181,6 +187,9 @@ pub struct Report {
     /// Whether it takes `--top`, how many rows to show.
     #[serde(default)]
     pub top: bool,
+    /// Whether it may run by itself, once the person lets its plugin (0.140.0, `plugin_itself`).
+    #[serde(default)]
+    pub itself: bool,
 }
 
 /// One page of its own in the page list.
@@ -527,7 +536,7 @@ pub fn line(text: &str, longest: usize) -> bool {
     !text.trim().is_empty() && text.chars().count() <= longest && !text.chars().any(hidden)
 }
 
-fn word(text: &str) -> bool {
+pub(crate) fn word(text: &str) -> bool {
     (1..=48).contains(&text.len())
         && text.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
         && text.starts_with(|c: char| c.is_ascii_lowercase())
@@ -587,6 +596,7 @@ fn check(manifest: &Manifest) -> Result<(), String> {
     check_asks(&manifest.asks)?;
     check_pages(manifest)?;
     check_commands(manifest)?;
+    plugin_settings::check(&manifest.settings)?;
     let asks = &manifest.asks;
     if manifest.jobs().next().is_none() && (asks.changes.is_some() || asks.money.is_some()) {
         return Err("it asks to change files or to spend money, and has no job that could".into());
@@ -763,6 +773,9 @@ fn check_report(manifest: &Manifest, command: &Command, report: &Report) -> Resu
     }
     if report.question.as_deref().is_some_and(|text| !line(text, MAX_LINE)) {
         return Err(format!("its report {name} asks no plain question"));
+    }
+    if report.surface.as_deref() == Some(ATLAS) && (command.game.is_none() || report.question.is_none()) {
+        return Err(format!("its report {name} is for the Atlas, so its command names the game and it has a question"));
     }
     match (&command.game, report.scope.as_deref()) {
         (Some(_), None) | (None, Some(MACHINE)) => Ok(()),

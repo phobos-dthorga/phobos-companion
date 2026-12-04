@@ -1,3 +1,4 @@
+import type { AtlasFacts } from "../atlas/layers";
 import type { GlobeBlockData } from "../atlas/types";
 import type { Place } from "../navigation/place";
 import type { Failure, Waiting } from "../shell/types";
@@ -105,6 +106,8 @@ export type ReportResult = {
   command_line: string;
   /** That count, read by the host from the report's data; null when the report has none (0.101.0). */
   waiting?: number | null;
+  /** What a plugin's report has for the atlas (0.140.0). */
+  atlas?: AtlasFacts | null;
 };
 
 export type CatalogueReading =

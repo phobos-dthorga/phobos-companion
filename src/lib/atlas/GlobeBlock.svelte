@@ -7,6 +7,7 @@
   import { t } from "../i18n/runtime";
   import { countValues, keyEntries, RAMPS } from "./colours";
   import GlobeView from "./GlobeView.svelte";
+  import { withLayers, type MapLayer } from "./layers";
   import {
     firstView,
     homePlace,
@@ -18,11 +19,24 @@
   } from "./presentation";
   import type { GlobeBlockData, GlobePlaceData } from "./types";
 
-  /** `caption` is false where the page already says what the globe shows under its title (the Atlas page, 0.24.0). */
-  let { globe, caption = true }: { globe: GlobeBlockData; caption?: boolean } =
-    $props();
+  /**
+   * `caption` is false where the page already says what the globe shows under its title (the Atlas page, 0.24.0). `layers` is what
+   * added plugins put on it (0.140.0): places and lines beside the kit's own, drawn the same way.
+   */
+  let {
+    globe,
+    caption = true,
+    layers = [],
+  }: {
+    globe: GlobeBlockData;
+    caption?: boolean;
+    layers?: MapLayer[];
+  } = $props();
 
-  const atlas = $derived(readAtlas(globe));
+  const read = $derived(readAtlas(globe));
+  const added = $derived(withLayers(read, layers));
+  const atlas = $derived(added.atlas);
+  const places = $derived(atlas.globe.places);
   const views = $derived(viewsOf(globe));
   const overlays = $derived(overlaysOf(globe));
 
@@ -58,7 +72,7 @@
   const placesHere = $derived(
     selected === null ? [] : (atlas.placesAt.get(selected) ?? []),
   );
-  const groups = $derived(placeGroups(globe.places, filter));
+  const groups = $derived(placeGroups(places, filter));
   const home = $derived(homePlace(globe.places));
   const gradient = $derived(
     viewLayer?.kind === "measure"
@@ -174,6 +188,7 @@
       {:else}
         <GlobeView
           {atlas}
+          lines={added.lines}
           {view}
           {overlay}
           {shown}
@@ -258,13 +273,27 @@
             {/each}
           </ul>
         {/if}
+        <!-- The same line of two plugins' words may be the same, so these are keyed by place. -->
+        {#each added.meanings as meaning, index (index)}
+          <h4>{t("atlas-lines-of", { plugin: meaning.plugin })}</h4>
+          <ul class="key">
+            {#each meaning.lines as line, at (at)}
+              <li>
+                <span
+                  class="stroke"
+                  style:background={`var(--colour-${line.role === "neutral" ? "text-muted" : line.role})`}
+                ></span>{line.label}
+              </li>
+            {/each}
+          </ul>
+        {/each}
       </section>
     </div>
   </div>
 
   <section class="panel places" aria-labelledby="atlas-places-heading">
     <h3 id="atlas-places-heading">
-      {t("atlas-places", { count: globe.places.length })}
+      {t("atlas-places", { count: places.length })}
     </h3>
     <label class="filter">
       <span>{t("atlas-filter")}</span>
@@ -290,6 +319,11 @@
         </ul>
       </details>
     {/each}
+    {#if added.nowhere > 0}
+      <p class="small muted">
+        {t("atlas-layer-nowhere", { count: added.nowhere })}
+      </p>
+    {/if}
     {#if groups.length === 0}
       <p class="muted">{t("atlas-places-none")}</p>
     {/if}

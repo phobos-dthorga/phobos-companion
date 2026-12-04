@@ -3,9 +3,9 @@ title: Add a plugin
 kind: task
 go: settings?panel=added-plugins
 words: plugin, plug-in, extension, add-on, install, file, dthorgaplugin, permission, allow, remove, uninstall, update, signed, unsigned, warning, public list, withdrawn, author
-see: term-plugin, page-plugin, task-plugin-job, task-plugins, task-going-online, page-reports
+see: term-plugin, page-plugin, task-plugin-settings, task-plugin-job, task-plugins, task-going-online, page-reports
 ---
-**A plugin comes from the public list, or as a file ending `.dthorgaplugin`.** It may add questions to [Reports](page-reports), [pages of its own](page-plugin), entries to this Guide and themes.
+**A plugin comes from the public list, or as a file ending `.dthorgaplugin`.** It may add questions to [Reports](page-reports), [pages of its own](page-plugin), notes on [Home](page-home), places on the [Atlas](page-atlas), entries to this Guide and themes.
 
 1. Open **Settings** (the **S** key), on the **Plugins** tab, and go to **Plugins you add** at the bottom.
 2. Press **Look at a plugin file…** and choose it. Or, under **Plugins anyone can add**, press **Show the list**, then **Look at** beside one. The Companion says who made it, what it adds and what it asks for. **Nothing is installed yet.**
@@ -29,6 +29,7 @@ see: term-plugin, page-plugin, task-plugin-job, task-plugins, task-going-online,
 - **If you are not sure, press Don't allow it.** Nothing of it runs, and you can remove it.
 
 ### Afterwards
+- **To set it up, or have it look by itself,** see [choose what a plugin does](task-plugin-settings).
 - **A signed plugin keeps itself new** from the public list, about once a day, and its panel says when it did. If a newer version asks for more, it waits for you, and [Home](page-home) says so. An unsigned one never updates by itself.
 - **A newer version from a file:** look at it and install it the same way. If it asks for more, it does nothing until you allow that.
 - **To go back,** press **Use … instead**. One other version is kept, and the one you left won't come back by itself.
@@ -36,6 +37,7 @@ see: term-plugin, page-plugin, task-plugin-job, task-plugins, task-going-online,
 - **To take one away,** press **Remove**. If it kept files of its own, it asks whether those go too.
 
 **Good to know**
+- **Your plugins at a glance**, under their panels, says what each is allowed, whether it works by itself, and what happened.
 - **A plugin found to be harmful can be withdrawn.** It then stops by itself, and Home and its panel say why. This needs **The public list of plugins** on under [Going online](task-going-online).
 - **A plugin is never replaced by someone else's.** Remove the one you have first, if you mean to.
 - **A plugin whose files were changed after you installed it does nothing**, and its panel says so. Install it again.

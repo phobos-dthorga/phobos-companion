@@ -18,6 +18,8 @@ export type PageContext = {
   colours: Record<string, string>;
   game: { id: string; name: string } | null;
   page: string;
+  /** Its own plugin's settings as they stand, by name (0.140.0). */
+  settings: Record<string, unknown>;
   /** Its own plugin's jobs, the newest first, and how each stands (0.139.0). */
   jobs: { id: string; title: string; how: PluginJob["how"] }[];
 };

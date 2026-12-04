@@ -6,6 +6,7 @@
   import type { GameHome } from "../home/types";
   import { t } from "../i18n/runtime";
   import AskSession from "../notes/AskSession.svelte";
+  import { loadInstalled } from "../plugins/added.svelte";
   import FailurePanel from "../shell/FailurePanel.svelte";
   import Placeholder from "../shell/Placeholder.svelte";
   import ProgressBar from "../shell/ProgressBar.svelte";
@@ -59,6 +60,8 @@
     if (mine !== request) return;
     run = answer;
     running = false;
+    // What a plugin's report says for Home stands there at once (0.140.0).
+    if (entry.plugin && entry.surface === "home") void loadInstalled();
     if (opening) {
       await tick();
       heading?.focus();

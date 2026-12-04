@@ -4,6 +4,7 @@
    * the kit's manifest says which report it is.
    */
   import { onMount } from "svelte";
+  import { untrack } from "svelte";
   import type { GameHome } from "../home/types";
   import { t } from "../i18n/runtime";
   import ReportView from "../reports/ReportView.svelte";
@@ -14,6 +15,8 @@
   import Placeholder from "../shell/Placeholder.svelte";
   import ProgressBar from "../shell/ProgressBar.svelte";
   import { heard, started } from "../shell/progress";
+  import { hideLayer, layerKey, layersOf, showLayer } from "./layers.svelte";
+  import MapLayers from "./MapLayers.svelte";
 
   const GLOBE = "globe";
   /** About the globe's own height on a large window, so the page does not jump when it arrives. */
@@ -29,6 +32,10 @@
     | { state: "running"; entry: ReportEntry }
     | { state: "ran"; entry: ReportEntry; run: RunReading };
 
+  /** The layers added plugins have for this game's planet (0.140.0). */
+  const ATLAS = "atlas";
+  let own = $state<ReportEntry[]>([]);
+
   let page = $state<State>({ state: "reading" });
   let progress = $state(started());
 
@@ -41,6 +48,7 @@
       return (page = { state: "catalogue-failed", failure: catalogue.failure });
     if (catalogue.state !== "ready") return;
     const entry = catalogue.entries.find((e) => e.surface === GLOBE);
+    own = catalogue.entries.filter((e) => e.plugin && e.surface === ATLAS);
     if (!entry) return (page = { state: "none" });
     page = { state: "running", entry };
     const run = await runReport(game.id, entry, DEFAULT_TOP, (message) => {
@@ -48,6 +56,24 @@
     });
     page = { state: "ran", entry, run };
   }
+
+  /** Read again reads what plugins put on it again too. */
+  function again() {
+    const on = untrack(() =>
+      own.filter(
+        (entry) => layersOf(game.id)[layerKey(entry)]?.state === "ready",
+      ),
+    );
+    void load();
+    for (const entry of on) void showLayer(game.id, entry);
+  }
+
+  const layers = $derived(
+    own.flatMap((entry) => {
+      const now = layersOf(game.id)[layerKey(entry)];
+      return now?.state === "ready" ? [now.layer] : [];
+    }),
+  );
 
   /** What the map shows, in the tools' own words, from the globe once it has been read. */
   const lead = $derived.by(() => {
@@ -75,7 +101,7 @@
     type="button"
     class="action"
     disabled={page.state === "reading" || page.state === "running"}
-    onclick={load}
+    onclick={again}
     >{page.state === "reading" || page.state === "running"
       ? t("atlas-reading-button")
       : t("atlas-read-again")}</button
@@ -96,8 +122,10 @@
   {#if page.run.state === "failed"}
     <FailurePanel failure={page.run.failure} onretry={load} />
   {:else}
+    {#if own.length > 0}<MapLayers game={game.id} entries={own} />{/if}
     <ReportView
       report={page.run.result.report}
+      {layers}
       globeCaption={false}
       quietLines
     />

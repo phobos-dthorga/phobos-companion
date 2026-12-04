@@ -1,7 +1,8 @@
 # What plugins can do next: four more abilities (design, 4 Dec 2026)
 
-**Status (4 Dec 2026):** slice 6, **jobs that wait for the person's yes**, is built (0.139.0), **not tested on screen**. Slices 7 and 8
-are designed only in outline, below. What plugins are, how they are signed and how their pages are held is in [plugins.md](plugins.md).
+**Status (4 Dec 2026):** slice 6, **jobs that wait for the person's yes** (0.139.0), and slice 7, **part of the Companion, and at work by
+itself** (0.140.0), are built, **not tested on screen**. Slice 8 is designed only in outline, below. What plugins are, how they are signed
+and how their pages are held is in [plugins.md](plugins.md).
 
 **The owner's request** (4 Dec 2026): "I want to expand on the plugin system, especially from past work in older repos where we have done
 likewise."
@@ -19,6 +20,10 @@ likewise."
   a page draw over it, press it, or learn more than yes or no.
 - **The plan's form is read in two places**: `plugin_plan.rs` here and `check_plan` in the kit's `plugins/form.py`, held together by the
   kit's `fixtures/plugins/plans.json`. Change both.
+
+- **What a plugin does by itself only reads**, and only once the person said how often. That choice is for what the plugin was when it was
+  made: one that would need or run more stands still until the person chooses again.
+- **The kit's `facts.py` and `form.py` read what slice 7 adds too**, held to the Companion by `facts.json` and `manifests.json` there.
 
 ## What the older work had, and the Companion did not
 
@@ -45,7 +50,7 @@ Read on 4 Dec 2026 from the repositories' own documents; nothing was run.
 | Slice | Holds | State |
 | --- | --- | --- |
 | **6** | Jobs that wait for a yes: files in repositories, picks, money | **Built, 0.139.0** |
-| **7** | A plugin joins Home, the Atlas, charts and Picks; works by itself, with settings the Companion draws; and one place shows what each is allowed and what it did | Outline below |
+| **7** | A plugin joins Home, the Atlas, charts and Picks; works by itself, with settings the Companion draws; and one place shows what each is allowed and what it did | **Built, 0.140.0** |
 | **8** | Plugins without code: sums and charts, translations, and details of a game | Outline below |
 
 ## Slice 6: jobs that wait for a yes (built, 0.139.0)
@@ -105,19 +110,77 @@ flowchart TD
 | **256 MB for one file** | Larger than any picture or sound a mod carries |
 | **Yes can't be pressed for 1.2 seconds** | A press meant for the page under the dialog must never be a yes |
 | **A plan said no to is not recorded** | Nothing was done |
-| **The Companion hands a plugin no AI keys** | It never has handed one to anything but the service itself. A question on the Decisions page |
+| **The Companion hands a plugin no AI keys** | It never has handed one to anything but the service itself. The owner's answer is [below](#after-slice-8-an-ai-service-asked-through-the-companion) |
 | **No new setting** | Each job already asks, and a plugin that asks for neither changes nor money has no such job |
 
 **What a next game needs:** nothing. A job names repositories, whichever game they are for.
 
-## Slice 7, in outline: part of the Companion, and at work by itself
+## Slice 7: part of the Companion, and at work by itself (built, 0.140.0)
 
-- **Facts in, the Companion draws.** A plugin's report may say it is for Home (a note), the Atlas (places and lines), a chart, or the
-  picks it makes. The Companion draws each in its own way, so it stays readable and works by keyboard.
-- **By itself only when switched on**, for each plugin, with how often chosen from a few buttons. Then it **may only read, or go online to
-  the places allowed. It never changes a file or spends money by itself.** A version that asks for more turns the switch off again.
-- **Settings are a list in `plugin.json`**, drawn, kept and checked by the Companion: a choice, a number, a folder, on or off.
-- **One place** lists what each plugin is allowed, what it did by itself, and the jobs of slice 6.
+The owner, 4 Dec 2026: "you are welcome to go ahead with slice 7 as well".
+
+### The four questions, and the risk (`rules/designs.md`)
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | Have a plugin's findings where they already look: a line on Home, places and lines on the Atlas. Set it up with the Companion's own controls, and have it look again without a press |
+| What does it stop them doing? | Nothing. Until a press, a plugin does exactly what it did before |
+| How does it change the way they work? | What had to be asked for on Reports comes to Home by itself, once they said how often |
+| What outside itself notices? | Home and its count of what needs you, the Atlas, the plugin's card, and **Your plugins at a glance** in Settings |
+
+**Risk: medium**, the agent's proposal: other people's code may run with nobody pressing. By the shared rule, and the owner's card, it starts
+off. What it can reach by itself is less than what a press reaches: never a job, so never a file in a repository, and never money.
+
+### What each part is
+
+| Part | What it is |
+| --- | --- |
+| Home | A report with `surface: "home"` gives up to three notes in `data.home`. They stand on **Needs you** with the plugin's name and when they were read, and an empty list takes them away |
+| The Atlas | A report with `surface: "atlas"` gives places and lines in `data.atlas`. It is a button over the map: a press reads it, another takes it away |
+| Charts and Picks | Nothing new was needed. Reports already draws a plugin's charts, and a [job](#slice-6-jobs-that-wait-for-a-yes-built-01390) already offers picks |
+| Settings | A list in `plugin.json`: a switch, a choice, a number, a text or a folder. The Companion draws, checks and keeps them, and tells the plugin's programs and pages how they stand |
+| By itself | Reports marked `itself`. On the plugin's panel, under the list of what would be read: **Never**, **Each hour**, **Every 6 hours** or **Once a day**, and **Do it now** |
+| One place | **Your plugins at a glance**, in Settings: what each is allowed, whether it works by itself, and what happened. What jobs did stays in the panel under it, where it can be put back |
+
+```mermaid
+flowchart TD
+    window["The window asks about every 5 minutes"] --> due{"Is a plugin on, let, and its time come?"}
+    due -->|"No"| nothing["Nothing runs"]
+    due -->|"Yes"| same{"Does it need and run no more than when it was let?"}
+    same -->|"No"| still["It stands still until the person chooses again"]
+    same -->|"Yes"| run["Its reports marked itself run, one plugin at a time"]
+    run --> home["Its notes on Home are replaced"]
+    run --> diary["The diary says it worked, or why it didn't"]
+```
+
+### Agent's choices, for the owner to revise
+
+| Choice | Why |
+| --- | --- |
+| **`surface` says where a report goes**, as it already did for a globe | A Companion that doesn't know the page lists the report on Reports, and loses nothing |
+| **A note on Home counts as something that needs you** | Every line there does. The guide for authors says: give none when nothing waits |
+| **At most 3 notes for each report** | Home is for what matters most |
+| **An Atlas layer is asked for with a press**, and stays until the Companion closes | Nothing of a plugin's runs because a page was opened |
+| **A line goes from tile to tile** between the points it names | It lies on the planet, and can be read in **The tile you picked** |
+| **A place or line on a tile the planet hasn't is left out, and counted** | The plugin may have read another world |
+| **The window names no folder**: it is picked in the system's own dialog | As everywhere in the Companion |
+| **No setting is a place for a password**, and the panel says so | They are plain text, and every program of the plugin's is told all of them |
+| **A setting a newer version can't have goes back to its default** | Better than a program told something it doesn't know |
+| **Each hour, every 6 hours or once a day** | Round choices that suit a person's day. No report needs to be asked more often without a press |
+| **One plugin at a time, and 5 minutes for each report** | As for a press. The PC is the person's |
+| **One that goes online waits for Plugins in Going online** | The switch that already is for that |
+| **Settings, the choice and the notes go when the plugin is removed** | They are its own |
+| **The diary keeps 300 lines**, and the same work again is one line with how many times | Some months of a few plugins |
+
+**It does not wait while a game runs.** Nothing here tells cheaply which program is a game. A plugin that should wait for one can say so in
+its own words, and the person can choose **Once a day** or **Never**.
+
+### A fault it mended
+
+Since 0.134.0 an added plugin's report with a count of what waits (`waits`) was run by itself at every scan of the Companion's, as the kit's
+own are. The card said "Off until you switch it on". Now nothing of a plugin's runs in those scans.
+
+**What a next game needs:** for Home, settings and working by itself, nothing. For the Atlas, a map of its own there.
 
 ## Slice 8, in outline: plugins without code
 
@@ -126,3 +189,23 @@ flowchart TD
 - **Details of a game**, such as where it keeps its saves and logs. The owner accepted this on the first plugin card (3 Dec 2026), and it was
   never built.
 - **They run nothing**, so they need no warning, and an unsigned one is as easy to add as a theme.
+
+## After slice 8: an AI service asked through the Companion
+
+**The owner's answer (4 Dec 2026, on the Decisions page)** to "May a plugin's job use an AI service key you keep in the Companion?":
+**The Companion asks the service for it.** The options put were **No, a plugin brings its own key** (the lean), **Yes, named in each plan**,
+and that one.
+
+**In outline, the agent's proposal:**
+
+- **The job's plan lists each request**: which service, what kind (words, a picture, a sound), the whole of what is asked, its size and how
+  many, and any pictures to go by.
+- **The person sees all of it, with a price the Companion worked out itself**, so here it can really be held.
+- **After the yes, the Companion sends them**, before the job's program runs, and hands it the answers as files. The plugin never sees a key.
+- **A request that isn't in the plan is never sent.**
+
+It comes before the owner's own art plugin, which is the first to need it.
+
+**The owner's answer the same day** to "Which plugin of your own should be the first one installed from a file?": **Your art and sound tools**.
+The options put were **Something small: one report of your own** (the lean), that one, and **Something for your radio side**. Its design
+comes first.

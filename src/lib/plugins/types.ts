@@ -54,6 +54,11 @@ export type PluginCard = {
   /** Its jobs, by what each one's button says (0.139.0). */
   jobs: string[];
   questions: { question: string; online: boolean }[];
+  /** Where its reports join the Companion's own pages, how many settings it has, and whether any may run by itself (0.140.0). */
+  home: boolean;
+  atlas: boolean;
+  settings: number;
+  itself: boolean;
   asks: PluginAsk[];
 };
 
@@ -93,6 +98,85 @@ export type InstalledPlugin = {
   newer: { version: string; why: "left" | "unsigned" | "waits" } | null;
   /** The last time it was brought up to date by itself, in Unix seconds. */
   updated: { from: string; to: string; time: number } | null;
+  /** Its settings as they stand (0.140.0). */
+  settings: PluginSetting[];
+  /** How it works by itself; null when it has nothing to do so (0.140.0). */
+  itself: PluginItself | null;
+  /** Its notes on Home, while it is on (0.140.0). */
+  home: PluginNote[];
+};
+
+/** One setting of a plugin's, as the host checked it (0.140.0); `chosen` is whether the person set it, rather than its default. */
+export type PluginSetting = {
+  name: string;
+  title: string;
+  help: string | null;
+  chosen: boolean;
+} & (
+  | { kind: "switch"; default: boolean; value: boolean }
+  | {
+      kind: "choice";
+      default: string;
+      value: string;
+      choices: { name: string; title: string }[];
+    }
+  | {
+      kind: "number";
+      default: number;
+      value: number;
+      least: number;
+      most: number;
+      unit: string | null;
+    }
+  | { kind: "text"; default: string; value: string }
+  | { kind: "folder"; value: string | null }
+);
+
+/** Whether a plugin works by itself (0.140.0): how often in hours, and how it last went, in Unix seconds. */
+export type PluginItself = {
+  every: number | null;
+  last: number | null;
+  failed: string | null;
+  /** It was let, and changed since, so the person chooses again. */
+  changed: boolean;
+  reads: { what: string; online: boolean }[];
+};
+
+/** A note one of a plugin's reports put on Home (0.140.0). */
+export type PluginNote = {
+  title: string;
+  text: string | null;
+  attention: boolean;
+  time: number;
+  /** The game it is about, or null for any. */
+  game: string | null;
+  command: string;
+  report: string | null;
+  /** Whether that report is on the Reports page. */
+  listed: boolean;
+};
+
+/** One thing that happened to a plugin, or that it did by itself (0.140.0). */
+export type DiaryEntry = {
+  time: number;
+  plugin: string;
+  name: string;
+  version: string;
+  what:
+    | "installed"
+    | "updated"
+    | "allowed"
+    | "on"
+    | "off"
+    | "went-back"
+    | "removed"
+    | "by-itself"
+    | "not-by-itself"
+    | "worked"
+    | "failed";
+  detail: string | null;
+  times: number;
+  since: number | null;
 };
 
 /** One plugin of the public list, beside what is installed here (0.136.0). */

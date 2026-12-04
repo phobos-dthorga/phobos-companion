@@ -3,7 +3,7 @@
   import type { GameHome } from "../home/types";
   import { t } from "../i18n/runtime";
   import { goPage, here } from "../navigation/navigation.svelte";
-  import { added } from "./added.svelte";
+  import { added, loadInstalled } from "./added.svelte";
   import { askForPage, closePage, openPage } from "./desktopClient";
   import { looks, openDoor, type Door } from "./door";
   import JobAtWork from "./JobAtWork.svelte";
@@ -63,6 +63,13 @@
     own.slice(0, 20).map(({ id, title, how }) => ({ id, title, how })),
   );
 
+  /** Its plugin's settings as they stand, which its page is told again when one changes (0.140.0). */
+  const chosen = $derived(
+    Object.fromEntries(
+      (plugin?.settings ?? []).map(({ name, value }) => [name, value]),
+    ),
+  );
+
   const shownGame = () => (game ? { id: game.id, name: game.name } : null);
   let door: Door | null = null;
   $effect(() => {
@@ -75,6 +82,7 @@
         ...looks(),
         game: shownGame(),
         page: show,
+        settings: $state.snapshot(chosen),
         jobs: $state.snapshot(told),
       }),
       ask: (asked, onProgress) => askForPage(name, asked, onProgress),
@@ -91,6 +99,7 @@
   $effect(() => {
     void shownGame();
     void told;
+    void chosen;
     door?.tell();
   });
 
@@ -104,6 +113,8 @@
       gone = true;
       watch.disconnect();
       if (opened) void closePage(opened.name);
+      // A report it asked for may have said something for Home (0.140.0).
+      void loadInstalled();
     };
   });
 </script>

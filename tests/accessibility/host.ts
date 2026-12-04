@@ -125,6 +125,8 @@ export async function mockHost(
     installed_plugins: { result: { keys: true, plugins: [], problem: null } },
     // What plugins' jobs did (0.139.0), asked once as the window starts: nothing yet.
     plugin_jobs: { result: [] },
+    // What happened to plugins (0.140.0): nothing yet.
+    plugin_diary: { result: [] },
     // A game's own tools (0.137.0): the kit is whole, as beside a repository, unless a test leaves some out.
     game_tools: { result: { switched_on: true, games: [] } },
     // The public list of plugins (0.136.0), never read yet unless a test says otherwise.
@@ -240,12 +242,15 @@ export async function mockHost(
             }
           | undefined;
         // The code viewer's two sides of a changed file (0.50.0) are told apart by their side.
-        // A kept answer (0.116.0) is told apart by the reading it is for: "kept_answer:test_lists".
+        // A kept answer (0.116.0) is told apart by the reading it is for: "kept_answer:test_lists", and a report by its command
+        // where a test has more than one (0.140.0).
         const kind =
           asked?.kind ??
           asked?.request?.op ??
           asked?.side ??
-          (command === "kept_answer" ? asked?.command : undefined);
+          (command === "kept_answer" || command === "run_report"
+            ? asked?.command
+            : undefined);
         // One kind asked of several things (a file's names, 0.81.0) may have an answer for each: "command:kind:value".
         const answer =
           (kind && asked?.value

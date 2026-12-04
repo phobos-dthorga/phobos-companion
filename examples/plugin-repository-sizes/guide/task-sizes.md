@@ -16,7 +16,10 @@ Large repositories take a while. It says which one it is measuring. **Stop** on 
 
 **To keep it in the repository**: press one on the plugin's page, then **Write this down in the repository…**. You see the plan first, and nothing is written until you press **Yes, do this once**.
 
+**To be told on Home when one grows too large**: open **Settings**, **Plugins**, and find **Repository sizes**. Under **Its settings**, say how many MB is too many. Under **By itself**, choose how often it should look.
+
 **Good to know**
+- It looks by itself only once you chose how often, and only while the Companion is open.
 - Measuring only reads. Nothing is moved or deleted.
 - What it writes is one file, `docs/repository-size.md`. To undo it, open **Settings**, **Plugins**, and find it under **What plugins did**.
 - A repository's `.git` folder holds its whole history, so it is often the largest part.

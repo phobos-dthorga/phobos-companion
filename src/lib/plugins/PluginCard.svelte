@@ -44,6 +44,12 @@
   {#each card.themes as theme, index (index)}
     <li>{t("added-adds-theme", { theme })}</li>
   {/each}
+  {#if card.home}<li>{t("added-adds-home")}</li>{/if}
+  {#if card.atlas}<li>{t("added-adds-atlas")}</li>{/if}
+  {#if card.settings > 0}<li>
+      {t("added-adds-settings", { count: card.settings })}
+    </li>{/if}
+  {#if card.itself}<li>{t("added-adds-itself")}</li>{/if}
   {#if card.guide > 0}<li>
       {t("added-adds-guide", { count: card.guide })}
     </li>{/if}

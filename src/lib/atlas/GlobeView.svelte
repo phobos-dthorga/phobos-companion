@@ -27,6 +27,7 @@
     type Pictures,
   } from "./art";
   import type { GlobeScene } from "./globeScene";
+  import { lineStyles, type LayerLines } from "./layers";
   import {
     placeLabels,
     regionLook,
@@ -46,6 +47,8 @@
 
   type Props = {
     atlas: Atlas;
+    /** Lines added plugins put on it (0.140.0); they come and go while the globe is drawn. */
+    lines?: LayerLines[];
     view: string;
     overlay: string | null;
     shown: Record<string, boolean>;
@@ -57,6 +60,7 @@
 
   let {
     atlas,
+    lines: addedLines = [],
     view,
     overlay,
     shown,
@@ -75,6 +79,9 @@
   const REGION_UNTIL_PX = 900;
   /** How far above the ground rivers and roads lie, in planet radii: roads over rivers, as the game draws them. */
   const LIFT = { river: 0.0004, road: 0.0006 };
+  /** What a plugin put on it lies over both. */
+  const ADDED_LIFT = 0.0008;
+  const ADDED_ORDER = 40;
   /** Noise seeds: the game's own first seed for each, so they bend apart from each other. */
   const SEEDS = { river: 84905524, road: 74173887 };
 
@@ -428,6 +435,31 @@
     scene.setEdges(shown.edges ?? false);
     scene.setSun(atlas.globe.light?.sun ?? null, shown.daynight ?? false);
     relabel();
+  });
+
+  // What plugins put on it comes and goes under the same camera (0.140.0).
+  $effect(() => {
+    if (!scene) return;
+    const made = scene;
+    const styles = lineStyles(readChartTheme().roles);
+    const none = new Uint8Array(atlas.planet.tiles);
+    const keys = addedLines.map((lines) => `added ${lines.key}`);
+    addedLines.forEach((lines, index) =>
+      made.setRibbons(
+        keys[index],
+        buildRibbons({
+          planet: atlas.planet,
+          pairs: lines.pairs,
+          kinds: lines.kinds,
+          styles,
+          water: none,
+          lift: ADDED_LIFT,
+          seed: 0,
+        }),
+        ADDED_ORDER + index,
+      ),
+    );
+    return () => keys.forEach((key) => made.removeLines(key));
   });
 
   $effect(() => {

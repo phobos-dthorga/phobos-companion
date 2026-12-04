@@ -1,5 +1,6 @@
 <script lang="ts">
   import GlobeBlock from "../atlas/GlobeBlock.svelte";
+  import type { MapLayer } from "../atlas/layers";
   import ChartBlock from "../charts/ChartBlock.svelte";
   import { t } from "../i18n/runtime";
   import { go } from "../navigation/navigation.svelte";
@@ -13,16 +14,19 @@
    * `globeCaption` is false where the page already says what its globe shows (the Atlas page puts the globe's description under
    * its title, 0.24.0). `quietLines` sets the opening lines small and muted where they are notes on the picture below, not the
    * answer (the Atlas page's). `link` (0.118.0) says where what a row or a finding is about opens (phobos-modkit 1.152.0's refs).
+   * `layers` is what added plugins put on a globe (0.140.0).
    */
   let {
     report,
     globeCaption = true,
     quietLines = false,
+    layers = [],
     link,
   }: {
     report: Report;
     globeCaption?: boolean;
     quietLines?: boolean;
+    layers?: MapLayer[];
     link?: RefLink;
   } = $props();
 
@@ -72,7 +76,7 @@
   {:else if block.type === "chart"}
     <ChartBlock chart={block} />
   {:else if block.type === "globe"}
-    <GlobeBlock globe={block} caption={globeCaption} />
+    <GlobeBlock globe={block} caption={globeCaption} {layers} />
   {:else if block.language === "diff"}
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
     <pre

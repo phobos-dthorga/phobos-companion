@@ -1438,6 +1438,65 @@ async fn remove_plugin(
     blocking(move || plugins_page::store(&data).remove(&id, with_kept)).await
 }
 
+/// Keeps one of a plugin's settings (0.140.0); none goes back to its default, and a folder can only be taken away here.
+#[tauri::command]
+async fn set_plugin_setting(
+    app: tauri::AppHandle,
+    id: String,
+    version: String,
+    name: String,
+    value: Option<serde_json::Value>,
+) -> Result<companion_core::plugin_store::Status, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || plugins_page::set(&data, &id, &version, &name, value)).await
+}
+
+/// Opens the system's folder dialog for one of them.
+#[tauri::command]
+async fn pick_plugin_folder(
+    app: tauri::AppHandle,
+    id: String,
+    version: String,
+    name: String,
+    title: String,
+) -> Result<companion_core::plugin_store::Status, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || plugins_page::pick_folder(&app, &data, &id, &version, &name, &title)).await
+}
+
+/// Lets a plugin work by itself this often, in hours, or with none no longer (0.140.0).
+#[tauri::command]
+async fn let_plugin_by_itself(
+    app: tauri::AppHandle,
+    id: String,
+    version: String,
+    every: Option<u64>,
+) -> Result<companion_core::plugin_store::Status, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || plugins_page::let_by_itself(&data, &id, &version, every)).await
+}
+
+/// Runs now what a plugin would do by itself.
+#[tauri::command]
+async fn run_plugin_now(app: tauri::AppHandle, id: String) -> Result<companion_core::plugin_store::Status, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || plugins_page::run_now(&data, &id)).await
+}
+
+/// Runs each plugin that was let work by itself and whose time it is; the window asks now and then, and decides nothing.
+#[tauri::command]
+async fn plugins_by_themselves(app: tauri::AppHandle) -> Result<companion_core::plugin_store::Status, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || Ok(plugins_page::by_themselves(&data))).await
+}
+
+/// What happened to plugins, the newest first (0.140.0).
+#[tauri::command]
+async fn plugin_diary(app: tauri::AppHandle) -> Result<Vec<companion_core::plugin_diary::Entry>, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || Ok(plugins_page::diary(&data))).await
+}
+
 /// Stops a plugin's report that is being read.
 #[tauri::command]
 async fn stop_plugin_report(command: String) -> Result<(), Failure> {
@@ -2621,6 +2680,12 @@ pub fn run() {
             switch_plugin,
             go_back_plugin,
             remove_plugin,
+            set_plugin_setting,
+            pick_plugin_folder,
+            let_plugin_by_itself,
+            run_plugin_now,
+            plugins_by_themselves,
+            plugin_diary,
             stop_plugin_report,
             open_plugin_page,
             close_plugin_page,

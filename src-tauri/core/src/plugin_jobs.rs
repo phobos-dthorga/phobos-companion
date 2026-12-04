@@ -17,7 +17,8 @@ use crate::kit::{self, Outcome, Progress};
 use crate::plugin_file::{MAX_LINE, line, plain_path};
 use crate::plugin_plan::{self, Cost, Plan};
 use crate::plugin_store::{Held, Store};
-use crate::plugin_tools::{self, Going, Run};
+use crate::plugin_tools::{self, Going, Run, Said};
+use crate::time::now_unix;
 use crate::{checks, games, online, prefs};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -195,10 +196,6 @@ fn offer(root: &Path, file: &Path) -> Result<(), String> {
     Outcome::required(&answer).map_err(|failure| failure.detail)
 }
 
-fn now() -> u64 {
-    SystemTime::now().duration_since(UNIX_EPOCH).map(|since| since.as_secs()).unwrap_or_default()
-}
-
 // ---------------------------------------------------------------- planning one
 
 /// A plan waiting for its yes, with what it was made from.
@@ -260,8 +257,8 @@ pub fn plan(desk: &Desk, id: &str, asked: &Asked, listener: Option<kit::Listener
     may_start(desk, id, job.online)?;
     let step = json!({"name": job.name, "step": "plan"});
     let run = Run::report(id);
-    let going =
-        Going { input: Some(&asked.input), job: Some(&step), limit: plugin_tools::TIME_LIMIT, run: &run, listener };
+    let said = Said { input: Some(&asked.input), by_itself: false };
+    let going = Going { said, job: Some(&step), limit: plugin_tools::TIME_LIMIT, run: &run, listener };
     let arguments = [&command.name, &job.name, "plan", "--json"].map(str::to_owned);
     let answer = plugin_tools::run_held(&desk.store, &held, command, &arguments, &going)?;
     Outcome::required(&answer)?;
@@ -284,7 +281,7 @@ pub fn plan(desk: &Desk, id: &str, asked: &Asked, listener: Option<kit::Listener
     for pick in &plan.picks {
         desk.repository(&pick.repository).map_err(Failure::refused)?;
     }
-    let until = now() + WAITS;
+    let until = now_unix() + WAITS;
     let shown = Shown {
         token: token(id, &plan),
         plugin: id.to_owned(),
@@ -357,7 +354,7 @@ pub struct Approved {
 /// Takes the person's yes to the plan of this name. Refused when it ran out, when the plugin is another file by now, or when a file it
 /// would replace changed since: then the plan shown is no longer what would happen.
 pub fn approve(desk: &Desk, token: &str) -> Result<Approved, Failure> {
-    approve_at(desk, token, now())
+    approve_at(desk, token, now_unix())
 }
 
 fn approve_at(desk: &Desk, token: &str, now: u64) -> Result<Approved, Failure> {
@@ -430,7 +427,7 @@ impl Approved {
         let id = self.waiting.shown.token.clone();
         let done = self.done(desk);
         let stopped = self.run.ended();
-        let ended = now();
+        let ended = now_unix();
         let kept = keep(desk, |records| {
             let Some(record) = records.iter_mut().find(|record| record.id == id) else { return };
             record.ended = Some(ended);
@@ -468,7 +465,7 @@ impl Approved {
             }
         };
         let going = Going {
-            input: None,
+            said: Said::default(),
             job: Some(&step),
             limit: Duration::from_secs(plan.minutes * 60),
             run: &self.run,

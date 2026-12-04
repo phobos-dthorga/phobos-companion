@@ -15,7 +15,7 @@ see: page-settings, page-home, page-about, page-logs, page-modlist, page-publish
 
 **Workshop pages**: on the [Publish](page-publish) page, **Read Steam back** asks Steam's public pages, without an account, how each of your Workshop items stands: whether it is public, and the day it went public, which it writes into the changelog. On the [Mod list](page-modlist), **What players say** reads a Workshop mod's public page and comments, or the game's and its DLCs' Steam reviews. Each only when you press it.
 
-**Plugins**: reports of [plugins you added](task-add-plugin), when you press one that goes online. Each plugin names its addresses, and you allowed them before it was switched on.
+**Plugins**: reports of [plugins you added](task-add-plugin), when you press one that goes online, or as often as you [let a plugin work by itself](task-plugin-settings). Each plugin names its addresses, and you allowed them before it was switched on.
 
 **A game's own tools**: the installer leaves out the tools only one game's modders use, such as RimWorld's. While [the plugin that uses them](task-plugins) is on, the Companion fetches them from its own GitHub repository: once for each new version of the Companion, and when a newer one is on the public list. Switched off, that game's pages stand without them after the next version, until you choose a file of them yourself.
 

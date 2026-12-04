@@ -2,13 +2,16 @@
 //! everything; this module only finds the program's own folder and opens the system's own Open dialog, so the window never names a
 //! file to read: it can only install the one the person chose and looked at.
 
-use crate::pick::{self, Filter};
+use crate::pick::{self, Filter, Kind};
 use crate::plugin_frame::{self, Asking};
 use companion_core::failure::{Failure, FailureCode};
-use companion_core::plugin_file;
+use companion_core::plugin_diary::Entry;
 use companion_core::plugin_jobs::{self, Desk, Record, Shown};
+use companion_core::plugin_settings::Setting;
 use companion_core::plugin_store::{Looked, Status, Store};
 use companion_core::plugin_tools::{self, Asked};
+use companion_core::time::now_unix;
+use companion_core::{online, plugin_file, plugin_itself};
 use serde::Serialize;
 use serde_json::Value;
 use std::fs;
@@ -101,6 +104,67 @@ pub fn ask_for_page(
     let _asking = Asking::begin(&open)
         .ok_or_else(|| Failure::refused("the page already waits for as many answers as it may; let one come first"))?;
     plugin_tools::run_for_page(&open.plugin, &open.version, asked, pressed, listener)
+}
+
+// ---------------------------------------------------------------- settings, and working by itself (0.140.0, the same page)
+
+/// Keeps one setting, or with none goes back to its default. **The window never names a folder**: the person picks it in the system's
+/// own dialog (`pick_folder`), and here it can only be taken away.
+pub fn set(data: &Path, id: &str, version: &str, name: &str, value: Option<Value>) -> Result<Status, Failure> {
+    let store = store(data);
+    let folder = matches!(store.setting(id, version, name)?, Setting::Folder { .. });
+    if folder && value.is_some() {
+        return Err(Failure::refused("a folder is picked in the system's own dialog"));
+    }
+    store.set(id, version, name, value)
+}
+
+/// Lets the person pick the folder one setting is for; nothing changes when the dialog was closed.
+pub fn pick_folder(
+    app: &tauri::AppHandle,
+    data: &Path,
+    id: &str,
+    version: &str,
+    name: &str,
+    title: &str,
+) -> Result<Status, Failure> {
+    let store = store(data);
+    if !matches!(store.setting(id, version, name)?, Setting::Folder { .. }) {
+        return Err(Failure::refused("that setting is no folder"));
+    }
+    match pick::pick(app, Kind::Folder, title, None)? {
+        Some(folder) => store.set(id, version, name, Some(Value::String(folder))),
+        None => Ok(store.status()),
+    }
+}
+
+/// Lets a plugin work by itself this often, in hours, or with none no longer.
+pub fn let_by_itself(data: &Path, id: &str, version: &str, every: Option<u64>) -> Result<Status, Failure> {
+    let store = store(data);
+    plugin_itself::choose(&store, id, version, every)?;
+    Ok(store.status())
+}
+
+/// Runs now what one plugin would do by itself, on the person's press.
+pub fn run_now(data: &Path, id: &str) -> Result<Status, Failure> {
+    let store = store(data);
+    plugin_itself::work_now(&store, id, may_go_online(data), now_unix())?;
+    Ok(store.status())
+}
+
+/// Runs each plugin that was let work by itself and whose time it is.
+pub fn by_themselves(data: &Path) -> Status {
+    let store = store(data);
+    plugin_itself::work(&store, may_go_online(data), now_unix);
+    store.status()
+}
+
+fn may_go_online(data: &Path) -> bool {
+    online::is_on(data, plugin_tools::ONLINE)
+}
+
+pub fn diary(data: &Path) -> Vec<Entry> {
+    store(data).diary()
 }
 
 // ---------------------------------------------------------------- jobs (0.139.0, `docs/plugin-abilities.md`)

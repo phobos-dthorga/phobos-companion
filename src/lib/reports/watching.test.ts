@@ -26,6 +26,10 @@ const summary = entry("summary");
 describe("reports that count what waits on you", () => {
   it("are the ones the manifest marks", () => {
     expect(watchable([summary, checks, rules])).toEqual([checks, rules]);
+    // Nothing of an added plugin runs by itself unless the person let it (0.140.0).
+    expect(watchable([checks, { ...rules, plugin: "Weather" }])).toEqual([
+      checks,
+    ]);
   });
 
   it("add up, and say nothing when none was read", () => {

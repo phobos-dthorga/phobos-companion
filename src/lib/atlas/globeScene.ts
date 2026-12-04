@@ -903,7 +903,9 @@ export class GlobeScene {
     this.sprites.delete(key);
   }
 
-  private removeLines(key: string): void {
+  /** Takes a set of lines away; one that isn't there is already away. */
+  removeLines(key: string): void {
+    if (this.disposed) return;
     for (const lines of this.lines.get(key) ?? []) {
       this.world.remove(lines);
       lines.geometry.dispose();

@@ -26,58 +26,6 @@
       "why": "It keeps every press out of the repositories' files, as picks and answers already are, and the question still reaches the session that can act on it.",
       "from": "docs/design-record.md",
       "asked": "2026-12-01"
-    },
-    {
-      "id": "plugins-first-private",
-      "question": "Which plugin of your own should be the first one installed from a file?",
-      "context": "Plugins install from a signed file now (0.134.0), and the example proves the packing. The format still needs one real private plugin of yours to prove the format before anyone else's. It would live in a private repository you make.",
-      "options": [
-        {
-          "id": "small-report",
-          "label": "Something small: one report of your own",
-          "detail": "One tool and its Guide entry, such as everything waiting on you across every repository. It proves packing, signing, installing and going back with little to go wrong."
-        },
-        {
-          "id": "art-tools",
-          "label": "Your art and sound tools",
-          "detail": "Starting and following picture and sound runs from the Companion, with the results on Picks. Most useful to you, but it uses your graphics card and paid services, so it is a lot to prove a new format with."
-        },
-        {
-          "id": "radio",
-          "label": "Something for your radio side",
-          "detail": "Such as your recordings library or band conditions. Outside modding altogether, which would show how far plugins can reach."
-        }
-      ],
-      "lean": "small-report",
-      "why": "The first plugin tests the format; the second can be the one you want most.",
-      "from": "docs/plugins.md",
-      "asked": "2026-12-03"
-    },
-    {
-      "id": "plugin-jobs-ai-keys",
-      "question": "May a plugin's job use an AI service key you keep in the Companion?",
-      "context": "Jobs can use a paid service since 0.139.0, each after your yes to its plan. Today the Companion hands a plugin no keys, so your art plugin would bring its own, as your picture tools do now.",
-      "options": [
-        {
-          "id": "bring-its-own",
-          "label": "No, a plugin brings its own key",
-          "detail": "As built. The keys in Settings, AI go only to the service itself. A plugin reads its own key from wherever you put it, such as its own folder."
-        },
-        {
-          "id": "with-each-yes",
-          "label": "Yes, named in each plan",
-          "detail": "A plugin asks for one service by name, the plan says it would use your key, and the key is handed over for that one job. Less to set up, but the plugin's program then holds your key and could keep it."
-        },
-        {
-          "id": "companion-asks",
-          "label": "The Companion asks the service for it",
-          "detail": "The plugin says what to ask, and the Companion sends it, counts the cost and hands back the answer. The key never leaves the Companion, and the price could really be held. The most work: pictures and sounds each need building."
-        }
-      ],
-      "lean": "bring-its-own",
-      "why": "It is safest and works today. If setting a key up for each plugin becomes a nuisance, the third is the one worth building.",
-      "from": "docs/plugin-abilities.md",
-      "asked": "2026-12-04"
     }
   ]
 }

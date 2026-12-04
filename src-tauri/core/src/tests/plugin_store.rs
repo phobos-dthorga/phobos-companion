@@ -5,7 +5,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 static NEXT: AtomicUsize = AtomicUsize::new(0);
 const ID: &str = "org.example.sizes";
-const HERE: &str = "0.139.0";
+const HERE: &str = "0.140.0";
 
 pub(crate) fn scratch() -> PathBuf {
     let number = NEXT.fetch_add(1, Ordering::SeqCst);

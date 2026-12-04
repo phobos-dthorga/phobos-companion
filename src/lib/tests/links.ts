@@ -52,7 +52,7 @@ export function rowsWatching(places: CodePlace[], id: string): string[] {
 
 /**
  * The rows still waiting on a version of a product: rows whose newest version of that product is this one, with no verdict yet
- * (waiting, seen working, or to look into). Rows name versions by product as the test list's `versionNames` say, so a product the list does not name has none.
+ * (waiting, seen working, or to look into). Rows name versions by product as `config/products.json` says they write it, so a product with no `inRows` has none.
  */
 export function waitingOn(
   lists: TestList[],

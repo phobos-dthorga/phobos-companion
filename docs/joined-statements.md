@@ -253,14 +253,14 @@ word.
 | --- | --- | --- |
 | W1 | "(Radio Framework 0.97.0" is read as Radio Framework. Read again over the real test list, none of the 540 rows is misread | Kit 1.177.0, `testpass.py` |
 | W2, W4 | **Each product has one fixed ID**, in its repository's `config/products.json`, with every name it goes by. The kit's `products` reads it, and Changes, Mods and the timeline are sent the ID beside the name. The test list's `versionNames` gives way to it | Kit 1.177.0, `docs/products.md`; this repository's own list |
-| W3 | The kit says when two rows share a number, or the evidence map names a row twice | Kit 1.177.0, `test-pass` |
+| W3 | **Each row has a number of its own**: the later of each pair is now 1721 (Names), 1722 (A tune's figures), 1723 (The long wire) and 1724 (The SWR meter), and the last two have their evidence back. The kit says when two rows share a number, or the evidence map names a row twice, and phobos-rimworld's tests refuse both | Kit 1.177.0, `test-pass`; phobos-rimworld, 5 Dec 2026 |
 | W5 | **A verdict keeps the versions installed when it was given**, by product ID. One that cannot be read is left out, and the verdict is kept all the same | The Companion 0.145.0, `tests_page.rs` |
 | W6 | The log reader gives the version of each mod a run loaded, from the mod's own line | Kit 1.177.0, `log.versions` |
 | W9 | Every row is sent with its versions, with or without evidence | Kit 1.177.0 |
 
-**What phobos-rimworld still has to do before the pages show it** (its test list was in another session's hands when this was built): its
-product list, the new kit, and new numbers for the second of each pair of rows. Until then its rows are read by `versionNames` as before,
-and its verdicts keep no versions. **The other games' repositories** get their lists when each is next worked on.
+**phobos-rimworld's half went in the same day**: its product list (nine mods, and the six that were merged), the new kit, and the numbers
+above. Read with this repository's kit that day, 539 waiting rows name a Radio Framework version and 124 a Vehicles one. **The other games'
+repositories** get their lists when each is next worked on; until then their verdicts keep no versions.
 
 **The new check found one more fault here:** the changelog of D'thorga Art and Sound had no name in its title, so Changes listed the plugin
 as "art-and-sound". It has its name now.

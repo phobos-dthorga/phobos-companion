@@ -338,8 +338,8 @@ flowchart TD
 **What a next game needs:** nothing. **What a next service needs:** a row in `config/ai-services.json` and its makers in
 `config/ai-makers.json`; one spoken to in a new way needs its own few functions in `ai_make.rs`.
 
-## Next: the owner's own art and sound plugin
+## The owner's own art and sound plugin
 
 **The owner's answer (4 Dec 2026)** to "Which plugin of your own should be the first one installed from a file?": **Your art and sound tools**.
 The options put were **Something small: one report of your own** (the lean), that one, and **Something for your radio side**. **Its design is
-[D'thorga Art and Sound](art-and-sound.md)**, which waits for the owner's go.
+[D'thorga Art and Sound](art-and-sound.md)**, with its first three slices built in 0.143.0.

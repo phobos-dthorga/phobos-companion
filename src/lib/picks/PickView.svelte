@@ -9,6 +9,7 @@
   import { formatWhen } from "../shell/dates";
   import type { Placed } from "./presentation";
   import { NONE, type PickTry } from "./types";
+  import TryBeside from "./TryBeside.svelte";
 
   /**
    * One pick (0.55.0): what it is, every try at a glance, the try in focus against the picture or sound in use, with the code viewer's
@@ -207,6 +208,11 @@
     </div>
   {:else}
     <p class="missing">{t("picks-nothing-to-show")}</p>
+  {/if}
+  {#if focus.also?.length}
+    {#key `${placed.repository}/${pick.id}/${focus.id}`}
+      <TryBeside label={focus.label} files={focus.also} />
+    {/key}
   {/if}
 
   <div class="decide">

@@ -17,6 +17,11 @@
             "--root",
             "../../.."
           ]
+        },
+        {
+          "name": "own plugins",
+          "cwd": "own-plugins/tests",
+          "run": ["{python}", "-m", "unittest"]
         }
       ]
     },

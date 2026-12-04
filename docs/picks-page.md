@@ -5,6 +5,9 @@ phobos-rimworld's art tools offering picks. What was built is in [design-record.
 "design first" on 23 Nov 2026, when asked where else the code viewer's pictures and sounds could go, and answered its three
 questions the same day (below).
 
+**Since 0.143.0** a try may have other files beside it (a sound's copy with the high notes moved down, its picture), a pick offered again waits for a
+new answer, and the owner's art and sound plugin puts a pick in its mod on a press ([art-and-sound.md](art-and-sound.md)). A session still applies the rest.
+
 ## Why
 
 Picks today happen in chat. An agent session draws review cards (phobos-rimworld's `scripts/art/review_cards.py`: every try of

@@ -159,6 +159,8 @@ export type PluginNote = {
   report: string | null;
   /** Whether that report is on the Reports page. */
   listed: boolean;
+  /** One of the plugin's own pages, which the note opens (0.143.0). */
+  page?: string | null;
 };
 
 /** One thing that happened to a plugin, or that it did by itself (0.140.0). */

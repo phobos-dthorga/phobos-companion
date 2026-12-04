@@ -254,6 +254,7 @@ export async function mockHost(
               value?: string | null;
               request?: { op?: string };
               command?: string;
+              asked?: { report?: string | null };
             }
           | undefined;
         // The code viewer's two sides of a changed file (0.50.0) are told apart by their side.
@@ -263,6 +264,8 @@ export async function mockHost(
           asked?.kind ??
           asked?.request?.op ??
           asked?.side ??
+          // A plugin's own page asks several reports of one command (0.143.0): "ask_for_plugin_page:keep".
+          asked?.asked?.report ??
           (command === "kept_answer" || command === "run_report"
             ? asked?.command
             : undefined);

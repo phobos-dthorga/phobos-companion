@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "program": "tools/art.py",
+  "send": ["mods"],
+  "waiting": ["art/waiting/kettle.json"],
+  "sets": [
+    { "id": "kettle", "title": "Kettle", "textures": "mods/kettle/textures" }
+  ],
+  "styles": [
+    {
+      "id": "thing",
+      "title": "A thing in the game",
+      "help": "Seen from above.",
+      "kind": "picture",
+      "with": "openai/gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "width": 1024,
+      "height": 1024,
+      "tries": 2,
+      "before": "Seen straight from above, a game sprite of: ",
+      "after": "\n\nPlain white background. No text, and no shadow on the ground.",
+      "go_by": []
+    }
+  ]
+}

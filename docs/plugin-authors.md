@@ -44,7 +44,7 @@ That folder is a plugin that already works. Then, as often as you like:
 
 `--data-only` in place of `--page` starts one with a theme and Guide entries only, which runs nothing.
 [A whole working example](../examples/plugin-repository-sizes) has questions, a page, a job, settings, a note for Home and a
-Guide entry. [Another](../examples/plugin-without-code) has two charts, a language and a game's places, and no code. [A third](../examples/plugin-asks-ai) asks AI services. Every command and option is in [the tool kit's own page](https://github.com/phobos-dthorga/phobos-modkit/blob/main/docs/plugins.md).
+Guide entry. [Another](../examples/plugin-without-code) has two charts, a language and a game's places, and no code. [A third](../examples/plugin-asks-ai) asks AI services. [A real one](../own-plugins/art-and-sound) does nearly all of it: pictures and sounds, from asking to the file in the mod. Every command and option is in [the tool kit's own page](https://github.com/phobos-dthorga/phobos-modkit/blob/main/docs/plugins.md).
 
 ## What is in one
 
@@ -123,6 +123,7 @@ thing means, and the theme has its colour: `accent`, `observed`, `comparison`, `
 
 **Gotchas:**
 
+- **A note may open one of your own pages** (0.143.0): `"page": "overview"`, the page's `name`. Home then has **Open its page** beside it.
 - **A note on Home is for something that waits for the person.** Home counts it. **Give an empty list when nothing waits**, which takes your
   last notes away.
 - **An Atlas report needs a `game` and a `question`**: the question is what its button says.
@@ -179,12 +180,13 @@ yes, your program runs again and does that.
 - **Never write into a repository.** Make each file at `out/<repository>/<path>`, and the Companion puts it in place and keeps what it
   replaced. A file you didn't plan is left out, and the person is told.
 - **If the job fails, nothing is put in place.** Keep costly work in your own folder (`asks.folder`) as you make it, and use it next time.
-- **A file's path is plain letters, digits, dots, dashes and underscores**, with no spaces, at most eight folders deep, and no name that
+- **A file's path is plain letters, digits, dots, dashes and underscores**, with no spaces, at most 15 folders deep, and no name that
   begins with a dot, so `.git` and `.github` can't be reached.
 - **What the plan said is what must happen.** Work everything out while planning, and put it in `own`.
 - **The yes waits 30 minutes**, is for one run, and is refused if a file it would replace changed meanwhile.
 - **Each pick you planned is named again in the job's answer**: `repository` and `id` as in the plan, `kind` (`picture` or `sound`) and
-  `tries`, each with an `id`, a `label` and either `path`, a file in the repository, or `own`, one in your own folder. `context`, `inUse`
+  `tries`, each with an `id`, a `label` and either `path`, a file in the repository, or `own`, one in your own folder. A try may have
+  `also` (0.143.0): up to four more files to look at or hear beside it, each with a `label` and `path` or `own`. `context`, `inUse`
   and `slot` may be there too: [the kit's page on picks](https://github.com/phobos-dthorga/phobos-modkit/blob/main/docs/picks.md) says
   what each is.
 - **For an AI service, let the Companion ask**: [below](#asking-ai-services). For any other paid service you bring your own key, under

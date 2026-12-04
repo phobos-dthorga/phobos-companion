@@ -58,6 +58,72 @@ async function open(page: Page) {
   await page.goto("/");
 }
 
+test("what stands beside a try is shown and played with it", async ({
+  page,
+}) => {
+  const sound = pick("kettle-sings", "The kettle singing", ["1", "2"]);
+  const beside = (n: string) => [
+    {
+      label: "Highs moved down",
+      path: `K:/art/kettle-${n}.lowered.wav`,
+      there: true,
+    },
+    { label: "Its picture", path: `K:/art/kettle-${n}.png`, there: true },
+    {
+      label: "Played twice",
+      path: `K:/art/kettle-${n}.twice.png`,
+      there: false,
+    },
+  ];
+  await mockHost(page, {
+    home_status: { result: sampleHome() },
+    kit_status: healthyKit,
+    picks_list: {
+      result: {
+        waiting: 1,
+        repositories: [
+          {
+            ...list.repositories[0],
+            picks: [
+              {
+                ...sound,
+                kind: "sound",
+                inUse: null,
+                inUseThere: false,
+                tries: sound.tries.map((found) => ({
+                  ...found,
+                  path: `K:/art/kettle-${found.id}.wav`,
+                  also: beside(found.id),
+                })),
+              },
+            ],
+          },
+        ],
+      },
+    },
+    viewable_file: { result: SAMPLE_PNG },
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Go to Picks" }).click();
+  const first = page.getByRole("region", { name: "Beside Try 1" });
+  await expect(first.getByLabel("Highs moved down of Try 1")).toBeVisible();
+  await expect(
+    first.getByRole("img", { name: "Its picture of Try 1" }),
+  ).toBeVisible();
+  await expect(first).toContainText("never go into the game");
+  await page
+    .getByRole("button", { name: /^Try 2/ })
+    .first()
+    .click();
+  await expect(
+    page
+      .getByRole("region", { name: "Beside Try 2" })
+      .getByRole("img", { name: "Its picture of Try 2" }),
+  ).toBeVisible();
+  const results = await new AxeBuilder({ page }).analyze();
+  expect(results.violations).toEqual([]);
+});
+
 test.describe("a picture of the Picks page", () => {
   async function saveUnder(page: Page, change?: (csp: string) => string) {
     await useInstalledPolicy(page, change);

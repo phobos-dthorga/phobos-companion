@@ -1,0 +1,12 @@
+{
+  "name": "kettle",
+  "title": "The kettle",
+  "why": "The stove has nothing to boil water in.",
+  "with": "openai/gpt-image-2.6-sunburst",
+  "quality": "medium",
+  "width": 1024,
+  "height": 1024,
+  "tries": 2,
+  "prompt": "Seen straight from above, a game sprite of: a round copper kettle with one spout. Plain white background.",
+  "goes": "mods/kettle/textures/Kettle.png"
+}

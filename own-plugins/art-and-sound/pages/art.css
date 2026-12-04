@@ -1,0 +1,179 @@
+section {
+  margin: 0 0 28px;
+}
+
+h3 {
+  margin-top: 16px;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.cards li {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  overflow-wrap: anywhere;
+  background: var(--colour-surface-raised);
+  border: 1px solid var(--colour-line);
+  border-radius: 4px;
+}
+
+.cards p,
+.lines p {
+  margin: 0;
+}
+
+.cards .row {
+  margin-top: auto;
+}
+
+.lines li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  padding: 8px 0;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--colour-line);
+}
+
+.lines li > p {
+  flex: 1 1 24ch;
+}
+
+/* A sprite is seen at its own pixels, on a ground that shows a clear edge. */
+img {
+  max-width: 100%;
+  max-height: 192px;
+  object-fit: contain;
+  align-self: flex-start;
+  padding: 8px;
+  background: #5c4c3a;
+  border-radius: 4px;
+}
+
+figure {
+  margin: 8px 0;
+}
+
+#own > *,
+#asking > * {
+  margin: 0 0 16px;
+}
+
+fieldset {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--colour-line);
+  border-radius: 4px;
+}
+
+.wide {
+  display: grid;
+  gap: 4px;
+  max-width: 90ch;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: end;
+}
+
+.row > label {
+  display: grid;
+  gap: 4px;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 8px;
+}
+
+.choices label {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 12px;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  cursor: pointer;
+  border: 1px solid var(--colour-line);
+  border-radius: 4px;
+}
+
+.choices label:has(input:checked) {
+  border-color: var(--colour-accent);
+  outline: 1px solid var(--colour-accent);
+}
+
+.choices label > span.muted {
+  grid-column: 2;
+}
+
+input[type="radio"],
+input[type="checkbox"] {
+  width: 20px;
+  min-height: 20px;
+  height: 20px;
+  accent-color: var(--colour-accent);
+}
+
+#send-label {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 44px;
+}
+
+textarea {
+  width: 100%;
+  padding: 8px 12px;
+  font: inherit;
+  color: var(--colour-text);
+  background: var(--colour-surface-raised);
+  border: 1px solid var(--colour-line);
+  border-radius: 4px;
+}
+
+input[type="number"] {
+  width: 12ch;
+}
+
+summary {
+  min-height: 44px;
+  padding: 8px 0;
+  cursor: pointer;
+}
+
+.note {
+  padding: 8px 12px;
+  border-inline-start: 3px solid var(--colour-accent);
+}
+
+h2:focus {
+  outline: none;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+#place-part,
+#new-part {
+  margin-top: 12px;
+}

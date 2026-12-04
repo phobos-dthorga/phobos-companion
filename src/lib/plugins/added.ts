@@ -83,6 +83,13 @@ export function notesFor(
     .sort((a, b) => Number(b.note.attention) - Number(a.note.attention));
 }
 
+/** The page a note opens (0.143.0), when its plugin has that page as it stands now. */
+export const pageOf = (
+  plugin: InstalledPlugin,
+  note: PluginNote,
+): InstalledPlugin["pages"][number] | null =>
+  plugin.pages.find((page) => page.name === note.page) ?? null;
+
 /** A whole number as it was typed, or null for anything else. */
 export function wholeNumber(text: string): number | null {
   return /^\s*-?\d{1,10}\s*$/.test(text) ? Number(text) : null;

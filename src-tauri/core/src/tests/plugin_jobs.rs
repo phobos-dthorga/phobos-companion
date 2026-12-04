@@ -330,16 +330,18 @@ fn picks_are_offered_as_they_were_shown_with_tries_of_its_own() {
     let planned = |id: &str, title: &str| json!({"repository": "mods", "id": id, "title": title});
     let made = |id: &str, tries: Value| json!({"repository": "mods", "id": id, "title": "Other words", "kind": "picture", "tries": tries});
     let job = ready.done(json!({
-        "picks": [planned("kettle", "The kettle"), planned("cup", "The cup"), planned("pan", "refuse me"), planned("pot", "The pot")],
+        "picks": [planned("kettle", "The kettle"), planned("cup", "The cup"), planned("pan", "refuse me"), planned("pot", "The pot"), planned("lid", "The lid")],
         "made": [
-            made("kettle", json!([{"id": "1", "path": "art/new.txt"}, {"id": "2", "own": "try.png", "note": "warmer"}])),
+            made("kettle", json!([{"id": "1", "path": "art/new.txt"}, {"id": "2", "own": "try.png", "note": "warmer",
+                                    "also": [{"label": "From the side", "own": "try.png"}]}])),
             made("cup", json!([{"id": "1", "path": "C:/Users/secret.png"}])),
             made("pan", json!([{"id": "1", "path": "art/new.txt"}])),
             made("plate", json!([{"id": "1", "path": "art/new.txt"}])),
+            made("lid", json!([{"id": "1", "path": "art/new.txt", "also": [{"label": "x", "path": "C:/Users/secret.png"}]}])),
         ],
     }));
     assert_eq!(job.picks.iter().map(|pick| pick.title.as_str()).collect::<Vec<_>>(), ["The kettle"]);
-    assert_eq!(job.unpicked.len(), 3);
+    assert_eq!(job.unpicked.len(), 4, "what stands beside a try is held to the same places: {:?}", job.unpicked);
     assert!(job.unpicked[1].contains("already waiting as a sound") && job.unpicked[2].contains("made no tries"));
     let offered = fs::read_to_string(ready.data.join("offered.json")).unwrap();
     let offered: Value = serde_json::from_str(&offered).unwrap();
@@ -347,6 +349,7 @@ fn picks_are_offered_as_they_were_shown_with_tries_of_its_own() {
     let own = PathBuf::from(offered["tries"][1]["path"].as_str().unwrap());
     assert!(own.is_absolute() && own.is_file());
     assert_eq!(offered["tries"][0]["path"], "art/new.txt");
+    assert_eq!(offered["tries"][1]["also"], json!([{"label": "From the side", "path": offered["tries"][1]["path"]}]));
 }
 
 #[test]

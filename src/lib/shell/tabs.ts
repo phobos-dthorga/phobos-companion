@@ -56,6 +56,7 @@ export const PAGE_TABS: Partial<Record<PageName, Tab[]>> = {
         "plugin-safe-copies",
         "plugin-rimworld",
         "added-plugins",
+        "plugin-jobs",
         "plugin-list",
       ],
     },

@@ -1,24 +1,16 @@
-import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { healthyKit, mockHost, sampleHome, useInstalledPolicy } from "./host";
+import type { mockHost } from "./host";
 import { sampleJob, samplePlan } from "./pluginJobs";
+import { FRAMES, openWithPluginPage } from "./pluginPages";
 
 /**
  * A plugin's own page in the window (0.135.0): the example plugin's real page, behind the Companion's real door, under the installed
  * program's policy. Whether the frame holds is `src-tauri/tests/frame_trial.rs`'s to try, in the real window engine.
  */
 const ID = "org.example.sizes";
-const FRAMES = "http://plugin-page.localhost";
 const EXAMPLE = "examples/plugin-repository-sizes/pages";
-const FILES: Record<string, [string, string]> = {
-  "index.html": [`${EXAMPLE}/index.html`, "text/html"],
-  "sizes.css": [`${EXAMPLE}/sizes.css`, "text/css"],
-  "sizes.js": [`${EXAMPLE}/sizes.js`, "text/javascript"],
-  "companion.js": ["src-tauri/src/plugin_frame_door.js", "text/javascript"],
-  "companion.css": ["src-tauri/src/plugin_frame_looks.css", "text/css"],
-};
 
 const installed = (game: string | null = null) => ({
   result: {
@@ -111,31 +103,8 @@ const answers: Parameters<typeof mockHost>[1] = {
   },
 };
 
-async function open(page: Page, more: Parameters<typeof mockHost>[1] = {}) {
-  await useInstalledPolicy(page);
-  await page.route(`${FRAMES}/**`, async (route) => {
-    const found = FILES[route.request().url().split("/").at(-1) ?? ""];
-    if (!found) return route.fulfill({ status: 404 });
-    const own = `${FRAMES}/0123/`;
-    await route.fulfill({
-      body: readFileSync(found[0]),
-      contentType: `${found[1]}; charset=utf-8`,
-      headers: {
-        "content-security-policy": `default-src 'none'; script-src ${own}; style-src ${own} 'unsafe-inline'; sandbox allow-scripts`,
-      },
-    });
-  });
-  await mockHost(page, {
-    home_status: { result: sampleHome() },
-    kit_status: healthyKit,
-    ...answers,
-    ...more,
-  });
-  await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "First Sample today",
-  );
-}
+const open = (page: Page, more: Parameters<typeof mockHost>[1] = {}) =>
+  openWithPluginPage(page, EXAMPLE, { ...answers, ...more });
 
 const listed = (page: Page) =>
   page.getByRole("button", { name: "Room used", exact: true });
@@ -232,6 +201,19 @@ test.describe("A plugin's own page", () => {
     await expect(work).toContainText("Measuring first-mods");
     await audit(page);
     await expect(work).toHaveCount(0);
+    // What it came to, with the way to what it offered (0.143.0).
+    const last = page.getByRole("region", {
+      name: "What this plugin’s last job came to",
+    });
+    await expect(last).toContainText(job.title);
+    await expect(
+      last.getByRole("button", { name: /Choose on Picks/ }),
+    ).toBeVisible();
+    await audit(page);
+    await last.getByRole("button", { name: /See all it did/ }).click();
+    await expect(
+      page.getByRole("heading", { name: "What plugins did" }),
+    ).toBeVisible();
   });
 
   test("is told when its report did not work", async ({ page }) => {

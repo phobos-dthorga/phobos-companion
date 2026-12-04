@@ -1,8 +1,8 @@
-# D'thorga Art and Sound: pictures and sounds, asked for and put in from the Companion (design, 4 Dec 2026)
+# D'thorga Art and Sound: pictures and sounds, asked for and put in from the Companion
 
-**Status (4 Dec 2026):** a design. Nothing of it is built. It is the first plugin of the owner's own, and stands on jobs
-([plugin-abilities.md](plugin-abilities.md)) and on [an AI service asked through the Companion](plugin-abilities.md#an-ai-service-asked-through-the-companion-built-01420)
-(0.142.0). "Let's design the art and sound plugin next" (the owner, 4 Dec 2026).
+**Status (4 Dec 2026):** slices 1 to 3 are built (Companion 0.143.0, the tool kit 1.176.0, the plugin's own 1.0.0, and phobos-rimworld's art
+program). **Not tested on screen, and no paid request was ever sent in making it.** Slices 4 and 5 wait for the owner's go. The plugin is
+[`own-plugins/art-and-sound`](../own-plugins/art-and-sound). "Let's go ahead with Steps #1 through #3" (the owner, 4 Dec 2026).
 
 ## In four lines
 
@@ -17,7 +17,10 @@
 - **Only pictures from folders the repository names are ever sent to a service.** The game's own pictures and other authors' must never be in one.
 - **It commits nothing.** Files it adds are changes in your repository, as if you had put them there. A session commits them, and takes the
   originals to the art branches as now.
-- **The repository's own programs do the cutting, the checks and the record.** The plugin never has a second way of exporting.
+- **The repository's own program does the cutting, the checks and the record.** The plugin never has a second way of exporting. **You let each
+  repository's program run once**, on the page, before it ever does.
+- **Something new shows nowhere in the game until a session uses it.** A picture or sound in place of one that is there shows after your next
+  build and install.
 - **Nothing made today stops working.** Sessions can go on running requests as they do.
 
 ## Owner's answers (4 Dec 2026, by question card)
@@ -28,6 +31,8 @@
 | Who makes them, in the first version? | **Paid first, your card next** (the lean). **Both from the start**. **Your own card first** | **Paid first, your card next** |
 | What happens after a pick? | **A press puts it in the mod** (the lean). **It waits for a session, as now** | **A press puts it in the mod** |
 | Where does it live, and for whom? | **In the open, for any game** (the lean). **Private, only yours**. **Private first, open later** | **In the open, for any game** |
+| Which OpenAI model draws from now on? (asked on the Decisions page, answered in the session) | **One request drawn by all three, and picked by eye** (the lean). **GPT Image 2 until it ends**. **fal's Nano Banana Pro for all** | "Whichever one you suggest we should migrate towards, after deducing that it's a good fit, of course": **GPT Image 2.6 Sunburst** ([why](#why-gpt-image-26-sunburst)) |
+| Who makes the sounds? (the same) | **Your own card** (the lean). **ElevenLabs, kept out of public repositories**. **Both** | "My own system, it's cheap and easy enough to do": **their own computer, on the processor** |
 
 ## The four questions, and the risk (`rules/designs.md`)
 
@@ -63,29 +68,67 @@ One page, **Art and sound**, under **Plugins** in the page list. Four parts, top
 
 | Part | What is there |
 | --- | --- |
-| **Ready to go in** | Each answered pick: its picture, the file it would become, and **Put it in…**. Shown only when there are any, and Home says so too |
+| **Ready to go in** | Each answered pick: its picture, the file it would become, and **Put it in…**, or why a session must do it. Shown only when there are any, and Home says so too |
 | **Waiting to be made** | Requests sessions wrote that nobody has run: what it is, what it is for, the style, how many tries. **Plan it…**, or **Change it first** |
-| **Ask for your own** | What it is, in your words; which style, as large buttons; its name; which mod it goes in. Then the whole request as it would be sent, in a box you can edit. **Plan it…** |
-| **What was made** | The newest, with what each cost, and **Ask again** with a place to say what was wrong |
+| **Ask for your own** | Its name; which style, as large buttons; what it is, in your words; in place of one that is there, or new for a mod. Then the whole request as it would be sent, in a box you can edit. **Plan it…**, or **Keep it for later** |
+| **What was made** | The newest, and **Ask again** with a place to say what was wrong. What each cost is in Settings, under What plugins did |
 
 **Your own words become a full request without any AI**: the style's opening (how the camera looks), then what you wrote, then the style's
 ending (the look, and what must not be in it). It is the wording your sessions learnt over hundreds of pictures, kept once in the repository.
 
 ## What a repository keeps: `config/art.json`
 
+The smallest whole one, for pictures, is [`examples/repository-with-art`](../examples/repository-with-art). phobos-rimworld's is the full one.
+
 | Field | What it is |
 | --- | --- |
-| `send` | Folders whose pictures may be sent to a service. **Nothing else ever is** |
-| `waiting` | Request files a session wrote for you to run. One is no longer shown once its tries are there |
-| `styles` | Each a `title` (A thing in the game world; A button; A vehicle seen from above), what makes it (`with`), its size and quality, how many tries, the words before and after yours, the pictures to go by with what each is for, and where such a picture goes |
-| `sounds` | The same for sounds: their longest length, whether they go round and round, and the sound of the game's they sit beside |
-| `commands` | Two programs of the repository's own: **show** (from an original to a try as it would ship) and **put in** (from a picked try to the files it becomes, with the record) |
+| `schemaVersion` | 1 |
+| `program` | One Python program of the repository's own, by its path in it. **It runs only once you let it**, and another program in its place asks again |
+| `send` | Folders whose pictures may be sent to a service. **Nothing else ever is**: the plugin holds to it whatever the program says |
+| `sets` | The mods a new one may be for, each an `id` and a `title`; the rest of each is the program's own |
+| `styles` | What can be asked for, below |
+| `waiting` | Requests a session left for you. The program reads them, so their form is the repository's own |
 
-A command gets a JSON question on standard input and an empty folder, and leaves its files there. **It never writes into the repository
-itself**: the Companion puts the planned files in place, keeps what they replace, and can put them back.
+A style has an `id`, a `title`, a `help` line and a `kind` (`picture` or `sound`). **A picture's**: `with` (who draws it, as [plugin-authors.md](plugin-authors.md#asking-ai-services)
+names them), `quality`, `width` and `height` as it is asked for, `pixels` as it would be in the game, `tries`, and `go_by`, each a `path` and its `role`. **A
+sound's**: `seconds`, `tries` and `loop`. Both: `before` and `after`, the words round yours (`{seconds}` becomes the length). **One with `waits`** can't be asked for yet, and
+says those words.
 
-For phobos-rimworld both commands are thin: `show` is what `review_cards.py` does (the background AI's look on the processor, `export_sprite.py`, the
-edge check), and `put in` is what `ship_picks.py` does, each taught to write where it is told.
+### The program's six verbs
+
+It is started as `python <program> <verb>` in the repository, with a question as JSON on standard input, and answers in JSON on standard output.
+`{"problem": "…"}` refuses, in words for the person. It may say how far it is, as [a plugin does](plugin-authors.md). **It never writes into the
+repository**: what belongs there goes under `out`, at its own path, and the Companion puts it in place and can put it back.
+
+| Verb | Asked with | Answers |
+| --- | --- | --- |
+| `look` | nothing | `waiting`, the requests left; `places`, what a new one could take the place of (`kind`, `id`, `path`, `title`, a picture's `width` and `height`); `makers`, who can draw (`id`, `title`) |
+| `plan` | `ask`: what the page was told, with `key` for one left waiting or `again` for one asked before | `does`, `minutes`, `files` (every file it would add), `tries` (their numbers), `pick` (`id`, `title`), `ask` (what is sent: `with`, `quality`, `prompt`, `width`, `height`, `go_by`) and `own`, given back to it later. **It changes nothing** |
+| `made` | `plan` (that `own`), `answers` (each `try` with a `path` or a `problem`), `out`, `show` | The originals and records under `out`; each try as it would ship under `show`. Answers `said`, `tries` (`id`, `label`, `note`, `file` and `also`, each in `show`), `inUse`, `slot`, `context` |
+| `sounds` | `plan`, `out`, `show` | The same for sounds, which it makes itself |
+| `ready` | `picks`: those you answered (`id`, `kind`, `title`, `try`, `path`, `slot`, `from`) | For each, `can`, `why_not`, `files` (exactly those it becomes) and `goes` (the one that counts) |
+| `put` | those `picks`, `out` | Those files under `out`, and `said` |
+
+**What phobos-rimworld's does** (`scripts/art/bench.py`), each with the tools a session uses:
+
+- **A picture**: the background AI's look, on the processor; the cut-out at its game size; the count of loose specks; the original as it was
+  drawn beside it. Put in, it must come out as the very picture you picked, pixel by pixel, or it is refused.
+- **A sound**: made by the small model on the processor, beside the game, in about half a minute each; every try at one loudness, with **a copy
+  whose high notes are moved down**, its picture, and a note of any whine. Put in, it is levelled against the game's own sounds and refused for what the
+  export always refused.
+- **What a press can't put in says so**: a vehicle's sides, what needs paint, one whose original isn't on this PC.
+
+## Why GPT Image 2.6 Sunburst
+
+The agent's pick, 4 Dec 2026, which the owner asked for. **The owner's eye on the first picture decides.**
+
+| | |
+| --- | --- |
+| **GPT Image 2 ends** | 10 February 2027 |
+| **Same way of asking** | The same sizes, qualities and pictures to go by, so the wording learnt over 395 requests carries over |
+| **Over Flare** | OpenAI names both as replacements, at the same prices, and Sunburst for "where editing precision matters most". Yours are nearly always drawn after pictures to go by. Flare is a press away |
+| **Over Nano Banana Pro** | It stays a press away. Its look is not the one most of your art has |
+| **What isn't known** | Its look beside your art, and what it really costs: nothing was drawn. OpenAI doesn't say how much each quality writes, so the plan's "most" is high |
 
 ## Your art rules, and where each is kept
 
@@ -103,27 +146,27 @@ edge check), and `put in` is what `ship_picks.py` does, each taught to write whe
 
 ## Slices
 
-Each is a version of its own that works by itself, and waits for the owner's go.
-
-| Slice | Holds |
-| --- | --- |
-| **1. Pictures** | The page, the waiting requests, your own words, the plan, and the tries on Picks. `config/art.json` and the **show** command in phobos-rimworld |
-| **2. Put it in** | **Ready to go in**, its note on Home, the **put in** command and the record. Then the whole way works for pictures |
-| **3. Sounds** | The same for sounds, with what your listening page gives: each copy at one loudness, the **lowered copy** with the high notes moved down, the picture of the sound, and the flags for what an ear may miss |
-| **4. Your own card** | Requests for your graphics card, run by `art-run.py` with its stop time and its watch for the game, for icons and sounds. Off until a time is chosen |
-| **5. Help with the words** | **Word it for me**: a model you chose turns your line into the request, by the rules sessions learnt (plain shapes, not the machine's name). Free with a model on your own computer |
+| Slice | Holds | State |
+| --- | --- | --- |
+| **1. Pictures** | The page, the waiting requests, your own words, the plan, and the tries on Picks. `config/art.json` and the program in phobos-rimworld | Built, 0.143.0 |
+| **2. Put it in** | **Ready to go in**, its note on Home, and the record. Then the whole way works for pictures | Built, 0.143.0 |
+| **3. Sounds** | The same for sounds, with what your listening page gives: each copy at one loudness, the **lowered copy** with the high notes moved down, the picture of the sound, and the flags for what an ear may miss | Built, 0.143.0 |
+| **4. Your own card** | Requests for your graphics card, run by `art-run.py` with its stop time and its watch for the game, for icons and longer sounds. Off until a time is chosen | Waits |
+| **5. Help with the words** | **Word it for me**: a model you chose turns your line into the request, by the rules sessions learnt (plain shapes, not the machine's name). Free with a model on your own computer | Waits |
 
 **Not in any slice:** vehicles' other sides, their paint, and parts laid on them. Those need a session's eye at each step.
 
-## What the Companion needs for it
-
-| What | Slice |
-| --- | --- |
-| A note on Home that opens the plugin's own page. Today it opens nothing | 2 |
-| A way for a plugin's page to open **Picks** | 1 |
-| Sounds' extra copies (lowered, its picture) beside a try on Picks | 3 |
+## What the Companion gained for it (0.143.0)
 
 Each is game-free and for any plugin.
+
+| What | Where |
+| --- | --- |
+| A note on Home may open one of the plugin's own pages | `page` in a note |
+| What a plugin's last job came to stands on its page, with **Choose on Picks** | Every plugin's page |
+| A try may have other files beside it, to look at or hear: a lowered copy, a sound's picture, the original | `also` in a try, on Picks |
+| A pick offered again waits for a new answer | The tool kit's `picks offer` |
+| A file a plugin puts in a repository may be 15 folders deep | It was 7 |
 
 ## Agent's choices, for the owner to revise
 
@@ -132,19 +175,15 @@ Each is game-free and for any plugin.
 | **The name: D'thorga Art and Sound** | The brand's rule: D'thorga and a plain word for what it does |
 | **It lives in phobos-companion, in a folder of its own**, beside the examples | Agents can't create a repository. It can move to one of its own later |
 | **The styles, wording and reference pictures stay in each repository** | They are that game's, and already there |
-| **The plan names the repository's two programs**, and the plugin runs no other, and only after a yes | They are your repository's own, as when a session runs them |
+| **One program for each repository, with six verbs**, where the design had two commands. You let it run once, and the plugin runs no other | One place to look at, and to say yes to. It has to run before a plan too, to say what waits and what a pick becomes |
+| **What something cost is in Settings**, not in the plugin's own list | Only the Companion knows it |
 | **Your drafts are kept in the plugin's own folder**, never in a repository | A half-written idea is no change to a mod |
 | **Two tries for a picture unless the style says otherwise** | What phobos-rimworld's rule for paid pictures says |
 | **It asks to: know your repositories, change them, keep a folder, ask AI services, and run Python** | Nothing else. It never goes online itself |
 
-## Open, for the owner
+## Open
 
-Both are on the Decisions page (`config/decisions.json`).
-
-- **Which OpenAI model draws from now on?** (`art-openai-model`) GPT Image 2 ends on 10 February 2027, and 395 of phobos-rimworld's requests were
-  for OpenAI. The lean: have one request drawn by the two newer models and by GPT Image 2, side by side on Picks, and pick by eye. It spends a
-  little, with the most shown in the plan before the yes.
-- **Who makes the sounds?** (`art-sounds-maker`) The lean: your own card, so slice 4 comes before slice 3, and ElevenLabs is left out. See below.
+Nothing waits for an answer.
 
 ### ElevenLabs' terms, as read on 4 Dec 2026
 
@@ -161,4 +200,5 @@ Its [sound effects terms](https://elevenlabs.io/sound-effects-terms) and [terms 
 **So a public repository is the trouble**: it offers each sound as a file of its own, and the art branches offer the originals too. Sounds made on
 your own card have no such limit ([phobos-rimworld's record](https://github.com/phobos-dthorga/phobos-rimworld/blob/main/docs/development/sound-generation.md)).
 
-**What a next game needs:** a `config/art.json` and the two commands. Ostranauts has its own export programs already; Kenshi has none yet.
+**What a next game needs:** a `config/art.json` and a program with the six verbs; [the example](../examples/repository-with-art) is about 120 lines. Ostranauts has
+its own export programs already, so its program is a thin one; Kenshi has none yet.

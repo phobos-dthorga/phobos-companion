@@ -706,15 +706,24 @@ impl Approved {
     /// plugin's own folder, and nothing elsewhere.
     fn pick(&self, desk: &Desk, root: &Path, pick: &plugin_plan::Pick, made: &Value) -> Result<Value, String> {
         let own = self.held.manifest.asks.folder.then(|| desk.store.own_folder(&self.waiting.shown.plugin));
+        let path = |one: &Value| match (one["path"].as_str(), one["own"].as_str(), &own) {
+            (Some(path), None, _) => place(root, path).map(|_| path.to_owned()),
+            (None, Some(path), Some(own)) => place(own, path)
+                .map(|_| path.split('/').fold(own.clone(), |place, part| place.join(part)).display().to_string()),
+            _ => Err("one of its tries is no file of the repository or of the plugin's own folder".to_owned()),
+        };
         let mut tries = Vec::new();
         for one in made["tries"].as_array().into_iter().flatten() {
-            let path = match (one["path"].as_str(), one["own"].as_str(), &own) {
-                (Some(path), None, _) => place(root, path).map(|_| path.to_owned())?,
-                (None, Some(path), Some(own)) => place(own, path)
-                    .map(|_| path.split('/').fold(own.clone(), |place, part| place.join(part)).display().to_string())?,
-                _ => return Err("one of its tries is no file of the repository or of the plugin's own folder".into()),
-            };
-            tries.push(json!({"id": one["id"], "label": one["label"], "note": one["note"], "path": path}));
+            // What stands beside a try to help the person judge it (0.143.0): files of the same two places.
+            let also: Vec<Value> = one["also"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .map(|more| Ok(json!({"label": more["label"], "path": path(more)?})))
+                .collect::<Result<_, String>>()?;
+            tries.push(json!({
+                "id": one["id"], "label": one["label"], "note": one["note"], "path": path(one)?, "also": also,
+            }));
         }
         let inside = |key: &str| match made[key].as_str() {
             Some(path) => place(root, path).map(|_| Value::from(path)),

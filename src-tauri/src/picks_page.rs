@@ -78,7 +78,8 @@ pub fn answer_arguments(root: &Path, id: &str, pick: &str, words: &str) -> Resul
     Ok(if words.is_empty() { arguments.json() } else { arguments.given("--words", &words).json() })
 }
 
-/// Every file the list names: each pick's file in use and each try's, for the window to draw or play.
+/// Every file the list names: each pick's file in use, each try's and what stands beside a try (0.143.0), for the window to draw or
+/// play.
 pub fn files_named(data: &Value) -> Vec<PathBuf> {
     let list = |value: &Value| value.as_array().cloned().unwrap_or_default();
     list(&data["repositories"])
@@ -86,8 +87,13 @@ pub fn files_named(data: &Value) -> Vec<PathBuf> {
         .flat_map(|repository| list(&repository["picks"]))
         .flat_map(|pick| {
             let in_use = pick["inUse"].as_str().map(PathBuf::from);
-            let tries: Vec<PathBuf> =
-                list(&pick["tries"]).iter().filter_map(|t| t["path"].as_str().map(PathBuf::from)).collect();
+            let path = |one: &Value| one["path"].as_str().map(PathBuf::from);
+            let tries: Vec<PathBuf> = list(&pick["tries"])
+                .iter()
+                .flat_map(|one| {
+                    path(one).into_iter().chain(list(&one["also"]).iter().filter_map(path)).collect::<Vec<_>>()
+                })
+                .collect();
             in_use.into_iter().chain(tries)
         })
         .collect()

@@ -7,6 +7,7 @@
   import { askForPage, closePage, openPage } from "./desktopClient";
   import { looks, openDoor, type Door } from "./door";
   import JobAtWork from "./JobAtWork.svelte";
+  import JobLast from "./JobLast.svelte";
   import { jobs, planFromPage } from "./jobs.svelte";
   import type { OpenedPage } from "./types";
 
@@ -149,6 +150,10 @@
 {#if atWork}
   <section class="at-work" aria-label={t("jobs-of-this-page")}>
     <JobAtWork job={atWork} />
+  </section>
+{:else if own[0]}
+  <section class="at-work" aria-label={t("jobs-last-of-this-page")}>
+    <JobLast job={own[0]} />
   </section>
 {/if}
 {#if opened && page && !elsewhere}

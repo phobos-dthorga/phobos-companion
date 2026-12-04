@@ -4,7 +4,7 @@
 //!
 //! The kit's `plugins/facts.py` reads the same form, and its `fixtures/plugins/facts.json` holds both to the same answers.
 
-use crate::plugin_file::{MAX_LINE, MAX_NAME, line};
+use crate::plugin_file::{MAX_LINE, MAX_NAME, line, word};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -29,6 +29,9 @@ pub struct Note {
     /// It needs the person before the rest.
     #[serde(default)]
     pub attention: bool,
+    /// One of the plugin's own pages, by its name, which the note then opens (0.143.0).
+    #[serde(default)]
+    pub page: Option<String>,
 }
 
 /// How a thing is coloured, by what it means: the same words the kit's charts use.
@@ -115,6 +118,9 @@ pub fn home(data: &Value) -> Result<Vec<Note>, String> {
     for note in &notes {
         if !line(&note.title, MAX_NAME) || note.text.as_ref().is_some_and(|text| !line(text, MAX_LINE)) {
             return Err("a note for Home is a title and a text of one plain line each".into());
+        }
+        if note.page.as_ref().is_some_and(|page| !word(page)) {
+            return Err("the page of a note for Home is the name of one of the plugin's own".into());
         }
     }
     Ok(notes)

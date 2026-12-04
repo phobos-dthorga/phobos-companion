@@ -34,10 +34,11 @@ fn the_list_is_asked_unredacted_for_the_files_it_names() {
 fn every_file_in_use_and_every_try_is_named() {
     let data = json!({"repositories": [{"picks": [
         {"inUse": "C:/repo/Kettle.png", "tries": [{"path": "K:/art/kettle-3.png"}, {"path": "K:/art/kettle-4.png"}]},
-        {"inUse": null, "tries": [{"path": "K:/art/heater-11.review.ogg"}]}
+        {"inUse": null, "tries": [{"path": "K:/art/heater-11.review.ogg", "also": [{"label": "Its picture", "path": "K:/art/heater-11.png"}]}]}
     ]}]});
     let found = files_named(&data);
-    assert_eq!(found.len(), 4);
+    assert_eq!(found.len(), 5);
+    assert!(found.contains(&PathBuf::from("K:/art/heater-11.png")));
     assert!(found.contains(&PathBuf::from("K:/art/heater-11.review.ogg")));
 }
 

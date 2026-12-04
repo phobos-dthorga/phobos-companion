@@ -4,6 +4,43 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.143.0] - 2026-12-04
+
+**Your art and sound plugin: steps 1 to 3** (you, 4 Dec 2026: "Let's go ahead with Steps #1 through #3"). **Not tested on screen, and no paid
+picture was asked for in making it.** It is a plugin of its own, **D'thorga Art and Sound 1.0.0**, in `own-plugins/art-and-sound`, which you add from a
+file. `docs/art-and-sound.md` has the design and what each repository needs.
+
+### Added
+
+- **Ask for a picture or a sound without a session.** Say what it is in your own words and choose what kind it is, or press one a session left
+  waiting. You see the whole request and the most it can cost before your yes.
+- **The tries come to Picks as they would be in the game**: pictures cut out, with how it was drawn beside each; sounds at one loudness, with **a copy
+  whose high notes are moved down** and a picture of each.
+- **A press puts your pick in its mod**, with its record. Home says when one is ready, with a button to the page. **Put back** undoes it.
+- **Sounds are made on your own computer, on the processor**, and cost nothing ("My own system").
+- **An example repository**, `examples/repository-with-art`: the least a game's repository needs for the plugin.
+
+### Added, for any plugin
+
+- **A note on Home can open one of the plugin's own pages.**
+- **What a plugin's last job came to stands on its page**, with **Choose on Picks** when it offered something, and the way to all it did.
+- **Picks shows other files beside a try**, to look at or hear: they never go into the game.
+
+### Changed
+
+- **A plugin may put a file up to 15 folders deep in a repository**, where it was 7: RimWorld's own folders are deeper than that.
+- **The tool kit is 1.176.0.**
+
+### Fixed
+
+- **A pick offered again waits again.** It came back with the answer you gave to its earlier tries.
+
+### Good to know
+
+- **Your pictures are drawn by OpenAI's GPT Image 2.6 Sunburst from now on**, as you left to me: the one you use ends on 10 February 2027. Ask for one
+  small picture first and judge its look. The old one and fal's stay a press away, on the same page.
+- **Buttons wait for step 4**, the night runs on your graphics card, and say so.
+
 ## [0.142.2] - 2026-12-04
 
 **The check after an update works while other tools read too, and an update shows how far it has come.** The tool kit is 1.175.1. The clash was

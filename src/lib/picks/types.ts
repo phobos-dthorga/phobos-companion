@@ -5,6 +5,8 @@ export type PickTry = {
   path: string;
   note: string;
   there: boolean;
+  /** Up to four other files to look at or hear beside it, never shipped (kit 1.176.0, shown since 0.143.0). */
+  also?: { label: string; path: string; there: boolean }[];
   /** For a try shown in a slot's one pick (0.96.0): the card it belongs to, and its id there. */
   card?: string;
   cardTry?: string;

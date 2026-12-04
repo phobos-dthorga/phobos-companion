@@ -1,0 +1,77 @@
+{
+  "format": 1,
+  "id": "org.phobosdthorga.art-and-sound",
+  "name": "D'thorga Art and Sound",
+  "author": "House D'thorga",
+  "version": "1.0.0",
+  "summary": "Have pictures and sounds made for your mods, pick the best on Picks, and put it in with a press.",
+  "companion": {
+    "from": "0.143.0"
+  },
+  "asks": {
+    "repositories": true,
+    "folder": true,
+    "changes": "It keeps what was made in your repository, offers the tries on Picks, and puts the one you pick in your mod.",
+    "ai": "It has your pictures drawn by the service you choose.",
+    "programs": [
+      {
+        "name": "python",
+        "why": "Each repository has an art program of its own, which cuts pictures out, makes sounds and prepares the files. You allow each one."
+      }
+    ]
+  },
+  "commands": [
+    {
+      "name": "art",
+      "summary": "Pictures and sounds for your mods.",
+      "program": "tools/art.py",
+      "reports": [
+        {
+          "name": "bench",
+          "effect": "reads",
+          "scope": "machine"
+        },
+        {
+          "name": "allow",
+          "effect": "reads",
+          "scope": "machine"
+        },
+        {
+          "name": "picture",
+          "effect": "reads",
+          "scope": "machine"
+        },
+        {
+          "name": "keep",
+          "effect": "reads",
+          "scope": "machine"
+        },
+        {
+          "name": "ready",
+          "effect": "reads",
+          "question": "Which pictures and sounds I picked can go in my mods now?",
+          "surface": "home",
+          "scope": "machine",
+          "itself": true
+        }
+      ],
+      "jobs": [
+        {
+          "name": "make",
+          "title": "Have it made"
+        },
+        {
+          "name": "put-in",
+          "title": "Put every pick that is ready in its mod"
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "bench",
+      "title": "Art and sound",
+      "file": "pages/index.html"
+    }
+  ]
+}

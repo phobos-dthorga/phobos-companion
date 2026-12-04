@@ -4,7 +4,7 @@
   import { goPage } from "../navigation/navigation.svelte";
   import { formatUnixWhen } from "../shell/dates";
   import { added } from "./added.svelte";
-  import { notesFor } from "./added";
+  import { notesFor, pageOf } from "./added";
 
   /**
    * On Home (0.140.0, `docs/plugin-abilities.md`): what the reports of added plugins last said for it. The plugin gives the words and
@@ -16,6 +16,7 @@
 </script>
 
 {#each notes as { plugin, note }, index (index)}
+  {@const page = pageOf(plugin, note)}
   <NoteRow title={note.title} attention={note.attention}>
     {#if note.text}<p>{note.text}</p>{/if}
     <p class="muted">
@@ -25,7 +26,16 @@
       })}
     </p>
     {#snippet actions()}
-      {#if note.listed}
+      {#if page}
+        <button
+          type="button"
+          class="action"
+          aria-label={t("plugins-home-page-label", { title: page.title })}
+          onclick={() =>
+            goPage("plugin", { plugin: plugin.id, show: page.name })}
+          >{t("plugins-home-page")}</button
+        >
+      {:else if note.listed}
         <button
           type="button"
           class="action"

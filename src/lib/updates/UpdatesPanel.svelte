@@ -3,6 +3,8 @@
   import { t } from "../i18n/runtime";
   import { goPage } from "../navigation/navigation.svelte";
   import FailurePanel from "../shell/FailurePanel.svelte";
+  import ProgressBar from "../shell/ProgressBar.svelte";
+  import { started } from "../shell/progress";
   import { formatUnixWhen } from "../shell/dates";
   import { checkUpdates, installUpdate, readUpdates } from "./desktopClient";
   import { busy, megabytes, percent, releaseDay } from "./presentation";
@@ -21,7 +23,10 @@
     clearTimeout(again);
     reading = await readUpdates();
     if (reading.state === "ready" && busy(reading.status))
-      again = setTimeout(() => void load(), 1000);
+      again = setTimeout(
+        () => void load(),
+        reading.status.state === "fetching" ? 400 : 1000,
+      );
   }
 
   async function check() {
@@ -83,17 +88,28 @@
       >
     {:else if status.state === "fetching"}
       {@const done = percent(status.got, status.total)}
-      <p role="status">
-        {done === null
-          ? t("app-update-fetching", {
-              version: status.version,
-              got: megabytes(status.got),
-            })
-          : t("app-update-fetching-percent", {
-              version: status.version,
-              percent: done,
-            })}
-      </p>
+      <!-- 0.142.2: a bar, at the owner's word (screen note, 4 Dec 2026). -->
+      <ProgressBar
+        progress={{
+          ...started(t("app-update-fetching", { version: status.version })),
+          detail:
+            done === null
+              ? t("app-update-fetching-got", { got: megabytes(status.got) })
+              : "",
+        }}
+        fallback={t("app-update-fetching-any")}
+        holdsPicture={false}
+        amount={done === null
+          ? null
+          : {
+              share: done / 100,
+              words: t("app-update-fetching-amount", {
+                got: megabytes(status.got),
+                total: megabytes(status.total ?? 0),
+                percent: done,
+              }),
+            }}
+      />
     {:else if status.state === "ready"}
       {@const day = releaseDay(status.date)}
       <div class="ready">

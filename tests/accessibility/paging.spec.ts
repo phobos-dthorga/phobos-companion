@@ -99,6 +99,11 @@ test.describe("Paging further back", () => {
     await expect(pager).toContainText("Page 1 of 3 · 1 to 6 of 14");
     await expect(page.getByRole("region", { name: "0.14.0" })).toBeVisible();
     await audit(page);
+    // Each button keeps its word on one line (0.142.2).
+    for (const name of ["Newest", "Newer", "Older", "Oldest"]) {
+      const button = pager.getByRole("button", { name });
+      await expect(button).toHaveCSS("white-space", "nowrap");
+    }
     await pager.getByRole("button", { name: "Older" }).click();
     await expect(pager).toContainText("Page 2 of 3 · 7 to 12 of 14");
     await expect(page.getByRole("region", { name: "0.8.0" })).toBeVisible();

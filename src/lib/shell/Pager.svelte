@@ -85,6 +85,12 @@
     margin-block: 10px;
   }
 
+  /* A button keeps its word whole, however wide the words beside it (0.142.2). */
+  .pager button {
+    flex: none;
+    white-space: nowrap;
+  }
+
   .where {
     flex: 1 1 12em;
     text-align: center;

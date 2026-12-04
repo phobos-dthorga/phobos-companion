@@ -4,6 +4,27 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.142.2] - 2026-12-04
+
+**The check after an update works while other tools read too, and an update shows how far it has come.** The tool kit is 1.175.1. The clash was
+made again with the real RimPacts build and is gone. **Not yet seen on screen.**
+
+### Fixed
+
+- **Check what they mean for ours no longer stops with "being used by another process"** (your screen note, 4 Dec 2026: "Another problem with
+  file-locking"). Two tools were turning the same mod's new build back into readable code in one folder, and the second deleted it under the
+  first. Now one does it and the other waits for it (tool kit 1.175.1).
+- **An update is no longer said to have removed code that is still there.** After such a clash the tools could keep a copy with files missing and
+  take it for whole: yours of RimPacts lacked 38 of 1,196. **Each kept copy is made again once, so the first check takes longer.**
+- **Closing the Companion while it reads no longer holds up the next reading.** What the closed one was making is cleared at once.
+- **Newest, Newer, Older and Oldest** under a long list keep their words whole.
+
+### Added
+
+- **A progress bar while a newer version is fetched**, on About ("There should be (a) progress bar(s) offered here when it comes to the download"),
+  with how many megabytes have come, of how many. It fetches by itself a few seconds after the Companion starts, so open About then, or press
+  **Check now**, to see it.
+
 ## [0.142.1] - 2026-12-04
 
 ### Fixed

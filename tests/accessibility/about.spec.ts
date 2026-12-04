@@ -140,6 +140,33 @@ test.describe("About", () => {
     await expect(panel).toContainText("the Companion closes and opens again");
   });
 
+  test("a newer version being fetched fills a bar, in megabytes (0.142.2)", async ({
+    page,
+  }) => {
+    await mockHost(page, {
+      home_status: { result: sampleHome() },
+      kit_status: healthyKit,
+      about: { result: about(false) },
+      updates_status: {
+        result: {
+          state: "fetching",
+          version: "0.143.0",
+          got: 10 * 1024 * 1024,
+          total: 40 * 1024 * 1024,
+        },
+      },
+    });
+    await page.goto("/");
+    await page.keyboard.press("i");
+    const bar = page.getByRole("progressbar", {
+      name: "Fetching version 0.143.0",
+    });
+    await expect(bar).toHaveAttribute("aria-valuenow", "25");
+    await expect(bar).toHaveAttribute("aria-valuetext", "10.0 of 40.0 MB, 25%");
+    await expect(page.getByText("10.0 of 40.0 MB, 25%")).toBeVisible();
+    await audit(page);
+  });
+
   test("with nothing published on GitHub yet, updates say so calmly, not as a failure (0.86.1)", async ({
     page,
   }) => {

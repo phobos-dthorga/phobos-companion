@@ -12,15 +12,19 @@
    *
    * While a bar is on screen, Save a picture waits for it to go (0.24.0), so a picture shows the page and not its loading.
    * `holdsPicture` is false for a bar that stays up for minutes while the page is already there to see (a memory watch).
+   *
+   * `amount` fills it by a measure other than steps (0.142.2: a download's megabytes): how full, from 0 to 1, and the words for it.
    */
   let {
     progress,
     fallback,
     holdsPicture = true,
+    amount = null,
   }: {
     progress: ProgressState;
     fallback: string;
     holdsPicture?: boolean;
+    amount?: { share: number; words: string } | null;
   } = $props();
 
   const TICK_MS = 250;
@@ -66,7 +70,10 @@
   {/if}
   <p class="label" role="status">
     {label}
-    {#if progress.step !== null && progress.of !== null}
+    {#if amount}
+      <!-- The bar itself says it to a screen reader, so a download does not speak at every change. -->
+      <span class="count" aria-hidden="true">{amount.words}</span>
+    {:else if progress.step !== null && progress.of !== null}
       <span class="count"
         >{t("progress-count", { step: progress.step, of: progress.of })}</span
       >
@@ -78,7 +85,19 @@
       >
     {/if}
   </p>
-  {#if share !== null}
+  {#if amount}
+    <div
+      class="track"
+      role="progressbar"
+      aria-label={label}
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow={Math.round(amount.share * 100)}
+      aria-valuetext={amount.words}
+    >
+      <div class="fill" style:width="{Math.max(2, amount.share * 100)}%"></div>
+    </div>
+  {:else if share !== null}
     <div
       class="track"
       role="progressbar"

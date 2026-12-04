@@ -134,6 +134,7 @@ class ArtAndSoundTests(unittest.TestCase):
 
     def test_a_picture_outside_the_named_folders_is_never_sent_whatever_the_program_says(self):
         (self.repository / "secret.png").write_bytes(b"mine")
+        (self.repository / "mods").mkdir(exist_ok=True)  # git keeps no empty folder, so a fresh copy has none
         (self.repository / "mods/pot.png").write_bytes(b"ours")
         ask = self.waiting()
         sent = self.plan("make", {"repository": "first-mods", "ask": {**ask, "go_by": [{"path": "mods/pot.png", "role": "a pot"}]}})

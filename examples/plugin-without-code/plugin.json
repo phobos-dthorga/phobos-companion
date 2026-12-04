@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "id": "org.phobosdthorga.without-code",
+  "name": "Example without code",
+  "author": "House D'thorga",
+  "version": "1.0.0",
+  "summary": "Two charts of how RimWorld starts, the Companion's first words in German, and where Barotrauma keeps its files.",
+  "companion": {
+    "from": "0.141.0"
+  }
+}

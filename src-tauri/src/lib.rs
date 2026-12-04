@@ -1497,6 +1497,30 @@ async fn plugin_diary(app: tauri::AppHandle) -> Result<Vec<companion_core::plugi
     blocking(move || Ok(plugins_page::diary(&data))).await
 }
 
+/// Every language the plugins that are on bring, and the one chosen (0.141.0).
+#[tauri::command]
+async fn languages(app: tauri::AppHandle) -> Result<plugins_page::Languages, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || Ok(plugins_page::languages(&data))).await
+}
+
+/// The words the window opens in, when the person chose another language than English.
+#[tauri::command]
+async fn words(app: tauri::AppHandle) -> Result<Option<companion_core::plugin_adds::Language>, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || Ok(plugins_page::words(&data))).await
+}
+
+/// Keeps the language chosen, or with none goes back to English; the window loads itself again for it.
+#[tauri::command]
+async fn choose_language(
+    app: tauri::AppHandle,
+    choice: Option<companion_core::plugin_adds::Choice>,
+) -> Result<(), Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || plugins_page::choose_language(&data, choice.as_ref())).await
+}
+
 /// Stops a plugin's report that is being read.
 #[tauri::command]
 async fn stop_plugin_report(command: String) -> Result<(), Failure> {
@@ -2687,6 +2711,9 @@ pub fn run() {
             plugins_by_themselves,
             plugin_diary,
             stop_plugin_report,
+            languages,
+            words,
+            choose_language,
             open_plugin_page,
             close_plugin_page,
             ask_for_plugin_page,

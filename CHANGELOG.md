@@ -4,6 +4,35 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.141.0] - 2026-12-04
+
+**Slice 8 of the plugins: plugins without code** (you, 4 Dec 2026: "Go ahead with slice 8, please ^ ^"). **Not tested on screen.** Nothing of
+such a plugin runs, so there is nothing to allow and no warning to read. `docs/plugin-abilities.md` has the design, with the choices that are
+mine for you to revise.
+
+### Added
+
+- **A plugin may bring charts**, each a question on Reports. The Companion works them out from its own reports, with the plugin's sums.
+- **The Companion can be used in another language**, when a plugin brings one. **A new setting: Language**, in Settings, Look and keys. It starts
+  as **English**. What a language lacks shows in English, and its line says how much it has. Warnings, and questions whose answer can cost you
+  something, stay in English unless somebody trusted signed the plugin.
+- **A plugin may say where a game keeps its files**, for Game files, Logs and Add a game. Your own games list always comes first, and nothing is
+  ever written there.
+- **Logs reads any game's log it can find.** Before, only a game with tools of its own had one. It finds levels, times and errors, and says that
+  it can't tell which mod a message is about.
+- **Charts can be areas**, for shares that add up over time.
+- **An example plugin with no code**, `examples/plugin-without-code`: two charts of how RimWorld starts, the first words in German, and where
+  Barotrauma keeps its files.
+- **The guide for authors** has a part on all three, and the Guide has **Use the Companion in another language**.
+
+### Changed
+
+- **The tool kit is 1.173.0**, whose `plugins chart` works out a chart, and whose `game-files log` reads any game's log.
+
+### Fixed
+
+- **Two lines that showed as code now read as words**: the one under the folders on Game files, and the one after you change **How much colour**.
+
 ## [0.140.1] - 2026-12-04
 
 ### Fixed

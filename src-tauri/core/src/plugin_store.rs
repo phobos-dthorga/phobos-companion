@@ -15,6 +15,8 @@
 //! older version is kept to go back to.
 
 use crate::failure::{Failure, FailureCode};
+use crate::plugin_adds;
+use crate::plugin_data::{self, Part};
 use crate::plugin_diary::{self, Entry, What};
 use crate::plugin_facts::{ATLAS, HOME, Note};
 use crate::plugin_file::{self, BESIDE, Key, MANIFEST, Manifest, Package, Proof, Signer};
@@ -122,7 +124,8 @@ pub struct Card {
     pub vouched_by: Option<String>,
     /// Nobody the program trusts signed it and something of it runs, so it needs the full warning and the person's own yes.
     pub own_risk: bool,
-    pub themes: Vec<String>,
+    #[serde(flatten)]
+    pub data: Data,
     pub guide: usize,
     /// Its own pages, by what the page list calls each.
     pub pages: Vec<String>,
@@ -136,6 +139,49 @@ pub struct Card {
     /// How many settings it has.
     pub settings: usize,
     pub asks: Vec<Ask>,
+}
+
+/// What it adds as data, read from its files (0.141.0 but for the themes), each by name.
+#[derive(Debug, Clone, PartialEq, Default, Serialize)]
+pub struct Data {
+    pub themes: Vec<String>,
+    /// The questions its charts answer.
+    pub charts: Vec<String>,
+    pub languages: Vec<Brought>,
+    /// The games it knows the places of.
+    pub games: Vec<String>,
+}
+
+impl Data {
+    fn of(manifest: &Manifest, content: impl Fn(&str) -> Vec<u8>) -> Self {
+        let mut data = Self::default();
+        for file in &manifest.files {
+            if file.path.starts_with(plugin_file::THEMES) {
+                let text = String::from_utf8_lossy(&content(&file.path)).into_owned();
+                data.themes.extend(crate::themes::usable(&text, false).ok().map(|theme| theme.name));
+            } else if plugin_data::FOLDERS.iter().any(|folder| file.path.starts_with(folder)) {
+                match plugin_data::read(&file.path, &content(&file.path)) {
+                    Some(Ok(Part::Charts(charts))) => data.charts.push(charts.question),
+                    Some(Ok(Part::Words(words))) => data.languages.push(Brought {
+                        name: words.name,
+                        locale: words.locale,
+                        messages: words.messages.len(),
+                    }),
+                    Some(Ok(Part::Game(game))) => data.games.push(game.name),
+                    Some(Err(_)) | None => {}
+                }
+            }
+        }
+        data
+    }
+}
+
+/// One language it brings, and how many of the Companion's messages it has.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Brought {
+    pub name: String,
+    pub locale: String,
+    pub messages: usize,
 }
 
 /// One question its tools answer, and whether answering goes online.
@@ -343,7 +389,7 @@ fn clear(folder: &Path) -> Result<(), Failure> {
     }
 }
 
-fn card(manifest: &Manifest, signer: Option<&Signer>, themes: Vec<String>, allowed: &BTreeSet<String>) -> Card {
+fn card(manifest: &Manifest, signer: Option<&Signer>, data: Data, allowed: &BTreeSet<String>) -> Card {
     let ask = |kind: &str, name: Option<&str>, why: Option<&str>| {
         let key = name.map_or_else(|| kind.to_owned(), |name| format!("{kind}:{name}"));
         Ask {
@@ -390,7 +436,7 @@ fn card(manifest: &Manifest, signer: Option<&Signer>, themes: Vec<String>, allow
         signed_by: signer.map(|signer| signer.name.clone()),
         vouched_by: signer.and_then(|signer| signer.vouched_by.clone()),
         own_risk: signer.is_none() && manifest.runs(),
-        themes,
+        data,
         guide: manifest.files_in(plugin_file::GUIDE).len(),
         pages: manifest.pages.iter().map(|page| page.title.clone()).collect(),
         jobs: manifest.jobs().map(|(_, job)| job.title.clone()).collect(),
@@ -401,10 +447,6 @@ fn card(manifest: &Manifest, signer: Option<&Signer>, themes: Vec<String>, allow
         settings: manifest.settings.len(),
         asks,
     }
-}
-
-fn theme_name(text: &str) -> Option<String> {
-    crate::themes::usable(text, false).ok().map(|theme| theme.name)
 }
 
 /// An installed version's own files, checked against its list: whose it is, and what it says.
@@ -729,12 +771,7 @@ impl Store {
             }
         };
         let text = |path: &str| fs::read_to_string(held.folder.join(path)).unwrap_or_default();
-        let themes = held
-            .manifest
-            .files_in(plugin_file::THEMES)
-            .iter()
-            .filter_map(|file| theme_name(&text(&file.path)))
-            .collect();
+        let adds = Data::of(&held.manifest, |path| fs::read(held.folder.join(path)).unwrap_or_default());
         standing.waits = !held.needs().is_subset(&record.allowed);
         standing.on = record.on && !standing.waits;
         standing.settings = plugin_settings::standing(&held.manifest.settings, &record.settings);
@@ -766,7 +803,7 @@ impl Store {
                 })
                 .collect();
         }
-        standing.card = Some(card(&held.manifest, held.signer.as_ref(), themes, &record.allowed));
+        standing.card = Some(card(&held.manifest, held.signer.as_ref(), adds, &record.allowed));
         standing
     }
 
@@ -781,12 +818,7 @@ impl Store {
         clear(&self.looked())?;
         let copy = self.looked().join(&token);
         fs::create_dir_all(self.looked()).and_then(|()| fs::write(&copy, bytes)).map_err(|p| wrong(p, &copy))?;
-        let themes = package
-            .manifest
-            .files_in(plugin_file::THEMES)
-            .iter()
-            .filter_map(|file| theme_name(&String::from_utf8_lossy(&package.files[&file.path])))
-            .collect();
+        let adds = Data::of(&package.manifest, |path| package.files[path].clone());
         let none = BTreeSet::new();
         Ok(Looked {
             token,
@@ -794,7 +826,7 @@ impl Store {
             card: card(
                 &package.manifest,
                 package.signer.as_ref(),
-                themes,
+                adds,
                 record.map_or(&none, |record| &record.allowed),
             ),
             standing: standing(record, &package.manifest.version),
@@ -1082,13 +1114,15 @@ impl Store {
     }
 
     /// The manifest with the commands of every plugin that is on, after the tool kit's own, so a plugin never stands in for one of
-    /// them. Each is named `<plugin's id>/<command>`, which no kit command is, and says whose it is.
+    /// them. Each is named `<plugin's id>/<command>`, which no kit command is, and says whose it is. Its charts come after its commands
+    /// (0.141.0, `plugin_adds`).
     pub fn joined(&self, mut manifest: Value) -> Value {
         if let Some(commands) = manifest["data"]["commands"].as_array_mut() {
             for (_, held) in self.working() {
                 // One with jobs alone answers no question, so there is nothing of it to run from here.
                 let answering = held.manifest.commands.iter().filter(|command| !command.reports.is_empty());
                 commands.extend(answering.map(|command| described(&held.manifest, command)));
+                commands.extend(plugin_adds::charts_of(&held));
             }
         }
         manifest

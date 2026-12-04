@@ -1,7 +1,8 @@
 # Making a plugin for D'thorga Companion
 
-For anyone who wants to add something of their own to D'thorga Companion: a question it can answer, a page, an entry in its Guide, or
-a theme. You need to be able to write a little Python for a question, and HTML and JavaScript for a page.
+For anyone who wants to add something of their own to D'thorga Companion: a question it can answer, a page, an entry in its Guide, a
+theme, a chart, a language. You need a little Python for a question, and HTML and JavaScript for a page. **[Charts, languages and where
+a game keeps its files](#without-code-charts-languages-and-games) need no programming at all.**
 
 **The format may still change until the Companion's first full release (1.0).** A change is said in
 [the changelog](../CHANGELOG.md). Say which Companion you tried yours with, in `companion.from`.
@@ -16,6 +17,7 @@ a theme. You need to be able to write a little Python for a question, and HTML a
 | Have reports [run by themselves](#working-by-itself) | Do it before the person said how often, change anything that way or spend money |
 | Do [jobs](#jobs-that-change-something): put files in the person's repositories, offer picks, use a paid service | Do one without the person seeing its whole plan and saying yes, every time |
 | Add pages of its own, drawn by your code in a frame | Reach the rest of the Companion, the person's files or the internet from a page |
+| Add [charts, languages, and where a game keeps its files](#without-code-charts-languages-and-games), with no code | Have any of those run something, or name a full path on a PC |
 | Add entries to the Guide, and themes | Take the place of the Companion's own pages, keys or Guide entries |
 | Ask to know where the person's games or repositories are, to keep files in a folder of its own, to go online to addresses it names, to run programs it names | Have any of that without the person allowing it |
 
@@ -41,7 +43,7 @@ That folder is a plugin that already works. Then, as often as you like:
 
 `--data-only` in place of `--page` starts one with a theme and Guide entries only, which runs nothing.
 [A whole working example](../examples/plugin-repository-sizes) has questions, a page, a job, settings, a note for Home and a
-Guide entry. Every command and option is in [the tool kit's own page](https://github.com/phobos-dthorga/phobos-modkit/blob/main/docs/plugins.md).
+Guide entry. [Another](../examples/plugin-without-code) has two charts, a language and a game's places, and no code. Every command and option is in [the tool kit's own page](https://github.com/phobos-dthorga/phobos-modkit/blob/main/docs/plugins.md).
 
 ## What is in one
 
@@ -53,6 +55,7 @@ A ZIP named `.dthorgaplugin`, made by `plugins pack` from a folder with these in
 | `signature` | Signs `plugin.json`, and so every file it lists |
 | `themes/*.json` | Themes, held to the checks every theme is |
 | `guide/*.md` | Guide entries (`task` or `term`), read by the Guide's own reader |
+| `charts/*.json`, `words/*.json`, `games/*.json` | [Charts, languages and games](#without-code-charts-languages-and-games): up to 32 of each |
 | `tools/` | Python programs, with any files of their own |
 | `README.md`, `LICENSE`, `CHANGELOG.md` | For people to read |
 | `pages/` | HTML, scripts, styles, pictures, fonts, sounds. [Pages of its own](#pages-of-its-own) |
@@ -222,6 +225,92 @@ page's own, and a plugin never packs them:
 - **It must work by keyboard and be readable in High contrast.** `companion.css` starts it off; the Companion does not check.
 
 `examples/plugin-repository-sizes/pages/` is a whole working page.
+
+## Without code: charts, languages and games
+
+**A plugin of these alone runs nothing**, so there is nothing to allow and no warning to read. They need Companion 0.141.0 or newer: say so in
+`companion.from`.
+
+### A chart from a report there is
+
+One file in `charts/` is one question on Reports. The Companion's tool kit runs one of its own reports, takes a table from it and does your
+sums:
+
+```json
+{
+  "question": "How much of the start is each mod's doing?",
+  "game": "rimworld",
+  "reads": { "command": "rimworld-startup", "report": "summary" },
+  "label": "Mod",
+  "columns": [{ "name": "seconds", "heading": "Median (s)" }],
+  "sums": [
+    { "name": "all", "title": "All mods together", "unit": "s", "do": "total", "of": ["seconds"] },
+    { "name": "share", "title": "Share", "unit": "%", "do": "divide", "of": ["seconds", "all"], "times": 100 }
+  ],
+  "by": "seconds",
+  "first": 20,
+  "charts": [
+    {
+      "title": "The slowest mods to load",
+      "description": "Each mod's share of the time all mods took together, the largest first.",
+      "kind": "bar",
+      "unit": "%",
+      "shows": [{ "of": "share", "title": "Share of the time", "role": "accent" }]
+    }
+  ]
+}
+```
+
+| Part | What it is |
+| --- | --- |
+| `reads` | The tool kit's `command` and `report`. `python -m phobos_modkit manifest` lists them. It must be one Reports lists for the same `game`; leave `game` out for one about this PC as a whole |
+| `table` | The heading its table stands under, when more than one has your columns |
+| `label` | The heading of the column that names each row |
+| `columns` | Each column you take, by its `heading` in the table, and the `name` you give it |
+| `sums` | Each a `name`, a `title`, a `unit` if any, what it does and what it is `of`: columns, or sums that stand before it |
+| `do` | `add` or `multiply` (2 to 8), `subtract` or `divide` (2, in order), `scale` (1, by `times`), or `total` (the whole column's, on every row). `divide` may have `times` too |
+| `by`, `first`, `backwards` | What to sort by, the largest first; how many rows to keep (30 if left out, at most 100); `true` for a report that lists the newest first |
+| `charts` | Up to 8: `kind` (`bar`, `line` or `area`), `title`, `description` (read aloud in its place), `stacked`, `unit`, and what it `shows`, each with a `role` as [on the Atlas](#home-and-the-atlas) |
+
+**Try it:** `python -m phobos_modkit plugins chart C:/work/hello/charts/share.json`. **A missing number is never counted as 0**, and neither is one
+divided by 0: those rows have a gap.
+
+### The Companion in another language
+
+One file in `words/`: `locale` (`de`, `pt-BR`), `name` (as its speakers write it) and `messages`. The person chooses it under **Settings**,
+**Look and keys**, **Language**.
+
+1. In the Companion, go there and press **Copy every message, to translate**, or take `messages` from
+   [locales/en-AU.json](../locales/en-AU.json).
+2. Translate the words, and nothing in `{ }`. **You need not do all of them**: those you leave out show in English.
+3. **Check it:** `python -m phobos_modkit plugins check C:/work/hello --english en-AU.json`.
+
+- **Keep every blank**, such as `{ $count }`, and add none. A message whose blanks differ shows in English.
+- **Counts follow your language**: give `[one]`, `[few]`, `[many]` and `*[other]` as it needs them. Choices that aren't counts, such as `[yes]`,
+  keep their names.
+- **A line after the first begins with a space.**
+- **Until someone the Companion trusts signs your plugin, every warning, and every question whose answer can cost the person something, stays in
+  English.**
+- The Guide, and what the tools and the program answer, can't be translated yet.
+
+### Where a game keeps its files
+
+One file in `games/`, for **Game files**, **Logs** and **Add a game**:
+
+```json
+{
+  "id": "barotrauma",
+  "name": "Barotrauma",
+  "steam_app_id": 602960,
+  "places": { "saves": { "in": "local", "path": "Daedalic Entertainment GmbH/Barotrauma" } }
+}
+```
+
+- **The places** are `data`, `saves`, `screenshots` (folders) and `log` (a file ending `.log` or `.txt`). Name at least one.
+- **`in` is** `locallow`, `local` or `roaming` (the three in `AppData`), `documents`, `saved-games`, `home` (the person's own folder) or `install`
+  (the game's).
+- **Give the Steam number**: it is how the Companion knows the game, whatever id the person gave it.
+- **The person's own list comes first**, and the Companion never writes where you say.
 
 ## Guide entries and themes
 

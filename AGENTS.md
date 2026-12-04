@@ -294,10 +294,14 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
     starts switched off, and never spends money** (the owner: "Off until you switch it on"): only `plugin_itself.rs` starts it, so never
     add a plugin's report to a scan, or run one because a page was opened. Nothing here can measure what a job costs,
     so no text may say it is held to its price.
+  - **What a plugin adds as data runs nothing** (0.141.0; the owner, 4 Dec 2026: "Go ahead with slice 8"): its charts are worked out by the
+    tool kit from the kit's own reports, the places it names of a game are only ever read from, and a translation changes words alone.
+    **A new window whose yes can cost the person something joins `src/lib/i18n/protected.ts` and its test**, so no unsigned translation
+    can word it.
   - **The window itself never goes online**: its engine's network is off. Everything online is the host's or the kit's.
   - **A change to what a plugin may hold or ask for** goes in the host's reader, the kit's `plugins` command with its shared cases
-    (`fixtures/plugins/manifests.json`, and `plans.json` for a job's plan and `facts.json` for Home and the
-    Atlas, which both sides' tests read), the card's words, the Guide,
+    (`fixtures/plugins/manifests.json`, `plans.json` for a job's plan, `facts.json` for Home and the
+    Atlas, and `parts.json` for charts, languages and games, which both sides' tests read), the card's words, the Guide,
     `docs/plugins.md` and `docs/plugin-authors.md`. The format may change until the Companion's 1.0 (the owner: "Open now, freeze later"), and a change is
     said in the changelog, since other people's plugins now stand on it.
   - **A game's own tools come apart from the installer** (0.137.0; the owner's cards, 3 Dec 2026: "Fetched when wanted", and own
@@ -398,7 +402,8 @@ The layers, the folder map, a page's parts, how the kit runs and how to add a pa
   answer through `Outcome`, every change through `allowed_by_manifest`, the window's text to the kit always as one argument
   (`args::Args::given`), every date through `dates.ts`, and every dialog over the window through `WindowDialog.svelte`. **Before
   writing a helper or a style, look there first.**
-- **Words live in `locales/en-AU.json`**, never in a component; a test holds every key to it. Fluent, with named variables.
+- **Words live in `locales/en-AU.json`**, never in a component; a test holds every key to it. Fluent, with named variables. Each can be
+  translated by a plugin (0.141.0), so it holds words, blanks and choices only, and a changed blank is a new key.
 - **Colours come from the theme in use**, by role, never a literal colour in a component. A test holds the program's own themes
   (`themes/*.json`) to the contrast rules. Colour never carries a meaning alone.
 - **How much colour is the owner's choice** (0.126.0; the owner, 29 Nov 2026: Gentle, Medium or Bold, "with Medium as the

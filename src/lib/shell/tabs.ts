@@ -26,7 +26,7 @@ export const MOST_TABS = 9;
  */
 export const PAGE_TABS: Partial<Record<PageName, Tab[]>> = {
   settings: [
-    { id: "look", words: "settings-tab-look", panels: ["themes"] },
+    { id: "look", words: "settings-tab-look", panels: ["themes", "language"] },
     {
       id: "games",
       words: "settings-tab-games",

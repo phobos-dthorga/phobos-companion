@@ -41,6 +41,21 @@
   {#each card.jobs as job, index (index)}
     <li>{t("added-adds-job", { job })}</li>
   {/each}
+  {#each card.charts as question, index (index)}
+    <li>{t("added-adds-chart", { question })}</li>
+  {/each}
+  {#each card.languages as language, index (index)}
+    <li>
+      {t("added-adds-language", {
+        name: language.name,
+        locale: language.locale,
+        count: language.messages,
+      })}
+    </li>
+  {/each}
+  {#each card.games as game, index (index)}
+    <li>{t("added-adds-game", { game })}</li>
+  {/each}
   {#each card.themes as theme, index (index)}
     <li>{t("added-adds-theme", { theme })}</li>
   {/each}

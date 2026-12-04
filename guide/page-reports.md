@@ -13,7 +13,7 @@ as written, or as patched (see [look up one definition by name](task-look-up-def
 
 **Ask a session** at the top of an answer, where you work with AI agent sessions, sends that answer [with your question](task-ask-session).
 
-**A plugin you added** puts its questions here too, named with the plugin ([add one](task-add-plugin)). **Stop** ends one that takes too long.
+**A plugin you added** puts its questions here too, named with the plugin ([add one](task-add-plugin)). **Stop** ends one that takes too long. Some are charts the Companion works out from its own reports, the way the plugin says: nothing of the plugin runs for those.
 
 Other reports that need something typed or chosen first, read online or change anything are not offered here yet.
 

@@ -11,7 +11,7 @@ and there is a [guide for authors](plugin-authors.md) with commands in the tool 
 owner: "Go ahead and fix the Linux checks while doing Slice #5"): RimWorld's own tools come apart from the installer, are fetched when
 wanted, and can be updated on their own. **What came after is in [plugin-abilities.md](plugin-abilities.md)**: slice 6 (0.139.0), jobs
 that change something once the person said yes to their plan; slice 7 (0.140.0), a plugin's part in Home and the Atlas, its settings, and
-working by itself; and the outline of slice 8.
+working by itself; and slice 8 (0.141.0), charts, languages and details of games, which run nothing.
 
 **The owner's request** (3 Dec 2026): "Are you able to look back in my older, non-recently updated, GitHub repos where I've been
 programming with Rust, Svelte, TypeScript, etc. ... and was bearing through some kind of plugin system? Because I think it's time
@@ -134,7 +134,7 @@ else. A game without any needs no plugin.
 ### What is in one
 
 A ZIP named `.dthorgaplugin`: `plugin.json`, its signature, and the files it lists. **What each part and field holds is written for
-authors in [plugin-authors.md](plugin-authors.md)**; the example, `examples/plugin-repository-sizes/`, is a whole working one.
+authors in [plugin-authors.md](plugin-authors.md)**; the examples, `examples/plugin-repository-sizes/` and (0.141.0) `examples/plugin-without-code/`, are whole working ones.
 
 ### How its tools join in
 

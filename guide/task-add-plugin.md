@@ -3,9 +3,9 @@ title: Add a plugin
 kind: task
 go: settings?panel=added-plugins
 words: plugin, plug-in, extension, add-on, install, file, dthorgaplugin, permission, allow, remove, uninstall, update, signed, unsigned, warning, public list, withdrawn, author
-see: term-plugin, page-plugin, task-plugin-settings, task-plugin-job, task-plugins, task-going-online, page-reports
+see: term-plugin, task-change-language, page-plugin, task-plugin-settings, task-plugin-job, task-plugins, task-going-online, page-reports
 ---
-**A plugin comes from the public list, or as a file ending `.dthorgaplugin`.** It may add questions to [Reports](page-reports), [pages of its own](page-plugin), notes on [Home](page-home), places on the [Atlas](page-atlas), entries to this Guide and themes.
+**A plugin comes from the public list, or as a file ending `.dthorgaplugin`.** It may add questions to [Reports](page-reports), [pages of its own](page-plugin), notes on [Home](page-home), places on the [Atlas](page-atlas), entries to this Guide, themes, charts, [another language](task-change-language), and where a game keeps its files.
 
 1. Open **Settings** (the **S** key), on the **Plugins** tab, and go to **Plugins you add** at the bottom.
 2. Press **Look at a plugin file…** and choose it. Or, under **Plugins anyone can add**, press **Show the list**, then **Look at** beside one. The Companion says who made it, what it adds and what it asks for. **Nothing is installed yet.**
@@ -26,6 +26,7 @@ see: term-plugin, page-plugin, task-plugin-settings, task-plugin-job, task-plugi
 ### Signed or not
 - **Signed** means you know who it is from and that nobody changed it. It does not mean safe. Every plugin on the public list is signed.
 - **Unsigned** means nobody the Companion trusts says who made it. If it runs anything, you are shown a full warning: read it, tick **I understand, and I trust whoever made this**, then press **Allow it at my own risk**. You are asked again for every new version.
+- **One with only words, colours and charts asks for nothing.** Nothing of it runs, so there is no warning: press the **Switch … on** button, with its name in it.
 - **If you are not sure, press Don't allow it.** Nothing of it runs, and you can remove it.
 
 ### Afterwards

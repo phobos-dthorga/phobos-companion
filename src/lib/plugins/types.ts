@@ -48,6 +48,10 @@ export type PluginCard = {
   /** Nobody trusted signed it and something of it runs, so it needs the full warning and the person's own yes. */
   own_risk: boolean;
   themes: string[];
+  /** What it adds as data (0.141.0): the questions its charts answer, its languages, and the games it knows the places of. */
+  charts: string[];
+  languages: { name: string; locale: string; messages: number }[];
+  games: string[];
   guide: number;
   /** Its own pages, by what the page list calls each (0.135.0). */
   pages: string[];

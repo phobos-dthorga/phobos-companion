@@ -1,0 +1,37 @@
+{
+  "question": "How much of my game's start is the slowest mods' doing?",
+  "game": "rimworld",
+  "reads": { "command": "rimworld-startup", "report": "summary" },
+  "label": "Mod",
+  "columns": [{ "name": "seconds", "heading": "Median (s)" }],
+  "sums": [
+    {
+      "name": "all",
+      "title": "All mods together",
+      "unit": "s",
+      "do": "total",
+      "of": ["seconds"]
+    },
+    {
+      "name": "share",
+      "title": "Share",
+      "unit": "%",
+      "do": "divide",
+      "of": ["seconds", "all"],
+      "times": 100
+    }
+  ],
+  "by": "seconds",
+  "first": 20,
+  "charts": [
+    {
+      "title": "The twenty slowest mods to load",
+      "description": "Each mod's share of the time all mods took together, the largest first.",
+      "kind": "bar",
+      "unit": "%",
+      "shows": [
+        { "of": "share", "title": "Share of the time", "role": "accent" }
+      ]
+    }
+  ]
+}

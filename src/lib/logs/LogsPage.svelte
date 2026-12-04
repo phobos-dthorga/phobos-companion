@@ -36,8 +36,8 @@
   /**
    * The Logs page (cross-links L1): the game's log as its tools group it, compared with the run before, and each message's stack
    * leading into the code. A frame found in one of the game's repositories opens on the Code map, where its history (L2) shows
-   * the changes that touched it, and from there the Mods page's backup from before the change. Any game whose tools mark a log
-   * reader gets this page; the rest are told so in words.
+   * the changes that touched it, and from there the Mods page's backup from before the change. A game whose tools have no log
+   * reader is read by the signs most logs share (0.141.0), when its log is found.
    */
   let { game }: { game: GameHome } = $props();
 
@@ -245,6 +245,15 @@
       />
     </div>
 
+    {#if reading.reading.plain}
+      <p class="muted small">
+        {t("logs-plain", {
+          game: game.name,
+          place: reading.reading.place ?? "",
+        })}
+      </p>
+    {/if}
+
     {#if data.notices.length > 0 || data.limits.length > 0}
       <section class="panel" aria-label={t("logs-notices-title")}>
         <h2>{t("logs-notices-title")}</h2>
@@ -425,7 +434,9 @@
     </ol>
     {@render listPager()}
     <p class="small muted">
-      {t("logs-command", { command: reading.reading.command_line })}
+      {#if reading.reading.command_line}{t("logs-command", {
+          command: reading.reading.command_line,
+        })}{/if}
     </p>
   </div>
 {/if}

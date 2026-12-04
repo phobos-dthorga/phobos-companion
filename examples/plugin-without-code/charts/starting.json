@@ -1,0 +1,50 @@
+{
+  "question": "Is my game getting slower to start?",
+  "game": "rimworld",
+  "reads": { "command": "rimworld-startup", "report": "summary" },
+  "label": "Launch",
+  "columns": [
+    { "name": "menu", "heading": "To menu (s)" },
+    { "name": "loading", "heading": "Loading (s)" },
+    { "name": "mods", "heading": "Mods" }
+  ],
+  "sums": [
+    {
+      "name": "after",
+      "title": "After loading",
+      "unit": "s",
+      "do": "subtract",
+      "of": ["menu", "loading"]
+    },
+    {
+      "name": "each",
+      "title": "For each mod",
+      "unit": "ms",
+      "do": "divide",
+      "of": ["menu", "mods"],
+      "times": 1000
+    }
+  ],
+  "first": 30,
+  "backwards": true,
+  "charts": [
+    {
+      "title": "From pressing Play to the menu",
+      "description": "Each launch from the oldest to the newest: the seconds spent loading, and those after it.",
+      "kind": "area",
+      "stacked": true,
+      "unit": "s",
+      "shows": [
+        { "of": "loading", "title": "Loading", "role": "comparison" },
+        { "of": "after", "title": "After loading", "role": "accent" }
+      ]
+    },
+    {
+      "title": "The time each mod takes",
+      "description": "The same launches, by the time to the menu shared among the mods that were on.",
+      "kind": "line",
+      "unit": "ms",
+      "shows": [{ "of": "each", "title": "For each mod", "role": "observed" }]
+    }
+  ]
+}

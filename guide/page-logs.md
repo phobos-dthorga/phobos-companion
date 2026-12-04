@@ -4,9 +4,11 @@ kind: page
 page: logs
 go: logs
 words: error, exception, log, player.log, crash, warning, stack, report, issue, github, bug, explain, AI
-see: task-log-fault, page-codemap, task-going-online, task-explain-fault, task-ask-session
+see: task-add-plugin, task-log-fault, page-codemap, task-going-online, task-explain-fault, task-ask-session
 ---
 **What the game's log says about its last run.** Messages that differ only in names and numbers are grouped, most serious and most frequent first, with what is new since the run before and the mods each one points at.
+
+**For a game with no tools of its own**, the log is read by the signs most logs share. Its levels, times and errors are found; which mod a message is about is not. If it isn't found, [a plugin that knows the game](task-add-plugin) can say where it is.
 
 Open one to see its stack: **Find in the code** opens a step found in your repositories on the [Code map](page-codemap), where **Show its history** lists the changes that touched it, and **backups from before this** leads to the Mods page's backup from before a change.
 

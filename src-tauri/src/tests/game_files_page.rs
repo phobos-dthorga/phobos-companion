@@ -11,7 +11,7 @@ fn zed() -> GamePlaces {
 #[test]
 fn the_report_passes_the_name_the_id_the_places_and_the_moment() {
     assert_eq!(
-        arguments(&zed(), Some("2026-11-18")),
+        arguments(&zed(), &[], Some("2026-11-18")),
         [
             "game-files",
             "report",
@@ -25,7 +25,16 @@ fn the_report_passes_the_name_the_id_the_places_and_the_moment() {
         ]
     );
     let bare = GamePlaces { name: "Ar".to_owned(), ..GamePlaces::default() };
-    assert_eq!(arguments(&bare, None), ["game-files", "report", "--name=Ar", "--no-redact", "--json"]);
+    assert_eq!(arguments(&bare, &[], None), ["game-files", "report", "--name=Ar", "--no-redact", "--json"]);
+}
+
+#[test]
+fn what_a_plugin_knows_is_said_after_what_the_persons_own_list_says() {
+    let known = ["saves=locallow:Maker/Zed/Saves".to_owned()];
+    let said = arguments(&zed(), &known, None);
+    assert!(said.contains(&"--known=saves=locallow:Maker/Zed/Saves".to_owned()));
+    assert!(said.iter().position(|one| one == "--data") < said.iter().position(|one| one.starts_with("--known")));
+    assert!(shot_arguments(&zed(), &known).contains(&"--known=saves=locallow:Maker/Zed/Saves".to_owned()));
 }
 
 #[test]
@@ -42,7 +51,7 @@ fn a_file_is_shown_only_from_a_folder_the_report_named() {
 
 #[test]
 fn the_launch_before_the_last_passes_as_previous_and_other_words_are_refused() {
-    assert!(arguments(&zed(), Some(PREVIOUS)).contains(&"--since=previous".to_owned()));
+    assert!(arguments(&zed(), &[], Some(PREVIOUS)).contains(&"--since=previous".to_owned()));
     assert!(read("zed", Some("--evil".to_owned())).is_err());
 }
 
@@ -54,7 +63,7 @@ fn the_screenshots_list_passes_only_the_places_it_reads() {
     places.insert("saves".to_owned(), PathBuf::from("/games/zed/saves"));
     let game = GamePlaces { places, ..zed() };
     assert_eq!(
-        shot_arguments(&game),
+        shot_arguments(&game, &[]),
         [
             "game-files",
             "screenshots",

@@ -128,6 +128,23 @@ describe("chart options", () => {
     expect(chartHeight(line)).toBe(320);
   });
 
+  it("fills the room under each line of an area, and is a line otherwise", () => {
+    const area = { ...mood(), kind: "area" as const };
+    const options = chartOptions(area, theme, false);
+    expect((options.xAxis as Axis).type).toBe("category");
+    expect(chartHeight(area)).toBe(320);
+    const drawn = options.series as (Series & {
+      type: string;
+      areaStyle?: { color: string; opacity: number };
+    })[];
+    expect(drawn.map((s) => s.type)).toEqual(["line", "line", "line"]);
+    expect(drawn[0].areaStyle?.color).toBe(colours.risk);
+    expect(drawn[0].areaStyle?.opacity).toBeLessThan(1);
+    const line = chartOptions({ ...area, kind: "line" }, theme, false)
+      .series as typeof drawn;
+    expect(line[0].areaStyle).toBeUndefined();
+  });
+
   it("grows with the bars it holds", () => {
     expect(chartHeight(mood())).toBe(3 * 28 + 96);
     expect(chartHeight({ ...mood(), categories: ["One"] })).toBe(160);

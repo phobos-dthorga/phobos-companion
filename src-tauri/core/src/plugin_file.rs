@@ -11,6 +11,7 @@
 //! answers: a rule changed here is changed there.
 
 use crate::checks;
+use crate::plugin_data;
 use crate::plugin_facts::ATLAS;
 use crate::plugin_settings::{self, Setting};
 use minisign_verify::{PublicKey, Signature};
@@ -68,7 +69,7 @@ const MAX_TITLE: usize = 32;
 /// What a report of a plugin may be: it only reads. What changes something is a job, which waits for the person's yes (`plugin_jobs`).
 pub const READS: &str = "reads";
 pub const READS_ONLINE: &str = "reads-online";
-const MACHINE: &str = "machine";
+pub const MACHINE: &str = "machine";
 
 // ---------------------------------------------------------------- what plugin.json says
 
@@ -242,7 +243,8 @@ impl Manifest {
         self.commands.iter().flat_map(|command| command.jobs.iter().map(move |job| (command, job)))
     }
 
-    /// Whether anything of it runs: a program or a page. Themes and Guide entries are words and colours.
+    /// Whether anything of it runs: a program or a page. Everything else is read as data: themes, Guide entries, charts, languages and
+    /// where games keep their files.
     pub fn runs(&self) -> bool {
         !self.commands.is_empty() || !self.pages.is_empty()
     }
@@ -448,6 +450,9 @@ pub fn read(bytes: &[u8], keys: &[Key]) -> Result<Package, String> {
     for file in manifest.files_in(GUIDE) {
         text_of(&found, &file.path)?;
     }
+    for (path, content) in &found {
+        plugin_data::read(path, content).transpose()?;
+    }
     Ok(Package { manifest, manifest_bytes, proof, signer, files: found })
 }
 
@@ -504,7 +509,7 @@ const DEVICES: [&str; 22] = [
     "lpt3", "lpt4", "lpt5", "lpt6", "lpt7", "lpt8", "lpt9",
 ];
 
-fn device(part: &str) -> bool {
+pub(crate) fn device(part: &str) -> bool {
     let first = part.split('.').next().unwrap_or_default().to_ascii_lowercase();
     DEVICES.contains(&first.as_str())
 }
@@ -527,13 +532,15 @@ pub fn plain_path(path: &str) -> Result<(), String> {
     }
 }
 
+/// Whether a character hides, breaks or turns the text round.
+pub(crate) fn hides(c: char) -> bool {
+    c.is_control()
+        || matches!(c, '\u{200B}'..='\u{200F}' | '\u{2028}'..='\u{202E}' | '\u{2060}'..='\u{2069}' | '\u{FEFF}')
+}
+
 /// One line a person reads: no line breaks, and nothing that hides or turns the text round.
 pub fn line(text: &str, longest: usize) -> bool {
-    let hidden = |c: char| {
-        c.is_control()
-            || matches!(c, '\u{200B}'..='\u{200F}' | '\u{2028}'..='\u{202E}' | '\u{2060}'..='\u{2069}' | '\u{FEFF}')
-    };
-    !text.trim().is_empty() && text.chars().count() <= longest && !text.chars().any(hidden)
+    !text.trim().is_empty() && text.chars().count() <= longest && !text.chars().any(hides)
 }
 
 pub(crate) fn word(text: &str) -> bool {
@@ -611,6 +618,11 @@ fn check_files(files: &[File]) -> Result<(), String> {
     if files.is_empty() || files.len() > MAX_FILES {
         return Err(format!("it lists {} files; a plugin has from 1 to {MAX_FILES}", files.len()));
     }
+    for folder in plugin_data::FOLDERS {
+        if files.iter().filter(|file| file.path.starts_with(folder)).count() > plugin_data::MAX_OF_A_KIND {
+            return Err(format!("it has more than {} files in {folder}", plugin_data::MAX_OF_A_KIND));
+        }
+    }
     let mut seen = BTreeSet::new();
     for file in files {
         let path = file.path.as_str();
@@ -621,6 +633,9 @@ fn check_files(files: &[File]) -> Result<(), String> {
         let depth = path.matches('/').count();
         let placed = READ_BY_PEOPLE.contains(&path)
             || (path.starts_with(THEMES) && depth == 1 && path.ends_with(".json"))
+            || (plugin_data::FOLDERS.iter().any(|folder| path.starts_with(folder))
+                && depth == 1
+                && path.ends_with(".json"))
             || (path.starts_with(GUIDE) && depth == 1 && path.ends_with(".md"))
             || path.starts_with(TOOLS)
             || path.strip_prefix(PAGES).is_some_and(|own| {

@@ -12,10 +12,15 @@
 //! A report whose manifest names `waits` (0.101.0; kit 1.129.0) says which count in its data is what waits on the person, such
 //! as a save check's faults: the result carries that count, so the window's scans show it without reading the report's words.
 //!
+//! **A plugin's chart** (0.141.0, `plugin_adds`) is listed the same way, and is worked out by the tool kit from one of its own reports,
+//! which must be one this page may run for the same game. Nothing of the plugin's runs.
+//!
 //! A plugin's report whose `surface` is `atlas` (0.140.0) gives places and lines for that page beside its answer, read strictly here.
 
+use companion_core::args::Args;
 use companion_core::failure::Failure;
-use companion_core::{kit, plugin_facts, plugin_tools};
+use companion_core::plugin_store::Store;
+use companion_core::{kit, plugin_adds, plugin_facts, plugin_tools};
 use serde::Serialize;
 use serde_json::Value;
 
@@ -42,6 +47,8 @@ pub struct ReportEntry {
     pub plugin: Option<String>,
     /// Answering it goes online.
     pub online: bool,
+    /// The tool kit works it out from a report of its own, so nothing of the plugin's runs (0.141.0).
+    pub works_out: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -70,6 +77,10 @@ pub fn run(
 ) -> Result<ReportResult, Failure> {
     let manifest = kit::read_manifest()?;
     let options = find_runnable(&manifest, game, command, report)?;
+    if plugin_adds::is_chart(command) {
+        let store = Store::here().ok_or_else(|| Failure::refused("no plugins are read here"))?;
+        return worked_out(&manifest, game, &store.chart(command)?, listener);
+    }
     let arguments = arguments(command, report, options, top);
     let answer = kit::run_hearing(command, &arguments, listener)?;
     crate::viewable::remember(crate::viewable::in_globes(&answer["report"]));
@@ -81,6 +92,38 @@ pub fn run(
         waiting,
         atlas,
     })
+}
+
+/// A plugin's chart, worked out by the tool kit from one of its own reports: one this page may run for the game itself.
+fn worked_out(
+    manifest: &Value,
+    game: &str,
+    chart: &plugin_adds::Chart,
+    listener: Option<kit::Listener>,
+) -> Result<ReportResult, Failure> {
+    let arguments = chart_arguments(manifest, game, chart)?;
+    let answer = kit::run_hearing(&arguments[0], &arguments, listener)?;
+    kit::Outcome::required(&answer)?;
+    Ok(ReportResult { report: answer["report"].clone(), command_line: String::new(), waiting: None, atlas: None })
+}
+
+pub(crate) fn chart_arguments(
+    manifest: &Value,
+    game: &str,
+    chart: &plugin_adds::Chart,
+) -> Result<Vec<String>, Failure> {
+    const TOOL: &str = "plugins";
+    const CHART: &str = "chart";
+    let reads = &chart.charts.reads;
+    find_runnable(manifest, game, &reads.command, reads.report.as_deref()).map_err(|_| {
+        Failure::refused(format!(
+            "it is worked out from the report {} {}, which the tools here don't have for this game",
+            reads.command,
+            reads.report.as_deref().unwrap_or_default()
+        ))
+    })?;
+    kit::reads_only(manifest, TOOL, CHART).map_err(Failure::refused)?;
+    Ok(Args::new(TOOL, CHART).extend([chart.file.display().to_string()]).json())
 }
 
 /// What a plugin's report gives for the Atlas, when it is for that page.
@@ -154,6 +197,7 @@ pub(crate) fn entries(manifest: &Value, game: &str) -> Vec<ReportEntry> {
                     waits: report["waits"].as_str().map(str::to_owned),
                     plugin: command["plugin"].as_str().map(str::to_owned),
                     online: report["effect"].as_str() == Some(READS_ONLINE),
+                    works_out: command["works_out"] == Value::Bool(true),
                 },
             )
         })

@@ -1,6 +1,6 @@
 //! The Game files page (the owner's go-ahead, 19 Nov 2026; `docs/later.md`, item 5): what a game itself writes and what Steam
 //! records about it, from the kit's `game-files report`, for any Steam game. The game's places and Steam app ID come from its entry
-//! in the owner's list when given, else the kit guesses them from its name. The page only reads; it can show a save or a screenshot
+//! in the owner's list when given, else from a plugin that knows the game (0.141.0), else the kit guesses them from its name. The page only reads; it can show a save or a screenshot
 //! in the file manager, and only one inside a folder the last report named.
 
 use crate::pictures;
@@ -9,6 +9,8 @@ use companion_core::checks;
 use companion_core::failure::Failure;
 use companion_core::games::{self, GamePlaces};
 use companion_core::kit;
+use companion_core::plugin_data::PlaceKind;
+use companion_core::plugin_store::Store;
 use serde_json::Value;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -22,15 +24,29 @@ const DEPTH: usize = 2;
 /// The folders the last report named, which the page may show files from.
 static SHOWN_FROM: Mutex<Vec<PathBuf>> = Mutex::new(Vec::new());
 
-pub fn arguments(game: &GamePlaces, since: Option<&str>) -> Vec<String> {
-    let mut arguments = Args::new(TOOL, REPORT).given("--name", &game.name);
+/// One of the tool's reports for a game: its name, Steam's number for it and the places the person's own list gives of these kinds.
+pub(crate) fn named(report: &str, game: &GamePlaces, kinds: &[&str]) -> Args {
+    let mut arguments = Args::new(TOOL, report).given("--name", &game.name);
     if let Some(app_id) = game.steam_app_id {
         arguments = arguments.given("--app-id", &app_id.to_string());
     }
-    for kind in games::PLACE_KINDS {
-        if let Some(place) = game.places.get(kind) {
+    for kind in kinds {
+        if let Some(place) = game.places.get(*kind) {
             arguments = arguments.path(&format!("--{kind}"), place);
         }
+    }
+    arguments
+}
+
+/// What plugins that are on know of where a game keeps these (0.141.0): the tool looks there when the person's list says nothing.
+pub(crate) fn known(id: &str, game: &GamePlaces, kinds: &[PlaceKind]) -> Vec<String> {
+    Store::here().map(|store| store.known_places(id, game, kinds)).unwrap_or_default()
+}
+
+pub fn arguments(game: &GamePlaces, known: &[String], since: Option<&str>) -> Vec<String> {
+    let mut arguments = named(REPORT, game, &games::PLACE_KINDS);
+    for place in known {
+        arguments = arguments.given("--known", place);
     }
     if let Some(since) = since {
         arguments = arguments.given("--since", since);
@@ -82,7 +98,8 @@ pub fn read(game: &str, since: Option<String>) -> Result<Value, Failure> {
         return Err(Failure::refused("that is not a moment"));
     }
     let places = games::places_of(game)?.ok_or_else(|| Failure::refused(format!("{game} is not on the list")))?;
-    let data = kit::run(TOOL, &arguments(&places, since.as_deref()))?["data"].clone();
+    let known = known(game, &places, &[PlaceKind::Data, PlaceKind::Saves, PlaceKind::Screenshots]);
+    let data = kit::run(TOOL, &arguments(&places, &known, since.as_deref()))?["data"].clone();
     if let Ok(mut shown) = SHOWN_FROM.lock() {
         *shown = named_folders(&data);
     }
@@ -111,15 +128,10 @@ pub const MAX_SHOT_BYTES: u64 = 64 * 1024 * 1024;
 /// Every screenshot a report or a screenshots list named in this run: the only files `shot` hands over.
 static SHOT_FILES: Mutex<BTreeSet<PathBuf>> = Mutex::new(BTreeSet::new());
 
-pub fn shot_arguments(game: &GamePlaces) -> Vec<String> {
-    let mut arguments = Args::new(TOOL, SCREENSHOTS).given("--name", &game.name);
-    if let Some(app_id) = game.steam_app_id {
-        arguments = arguments.given("--app-id", &app_id.to_string());
-    }
-    for kind in ["data", "screenshots"] {
-        if let Some(place) = game.places.get(kind) {
-            arguments = arguments.path(&format!("--{kind}"), place);
-        }
+pub fn shot_arguments(game: &GamePlaces, known: &[String]) -> Vec<String> {
+    let mut arguments = named(SCREENSHOTS, game, &["data", "screenshots"]);
+    for place in known {
+        arguments = arguments.given("--known", place);
     }
     arguments.flag("--no-redact").json()
 }
@@ -153,7 +165,8 @@ pub fn screenshots(game: &str) -> Result<Value, Failure> {
         return Err(Failure::refused("that is not a game's id"));
     }
     let places = games::places_of(game)?.ok_or_else(|| Failure::refused(format!("{game} is not on the list")))?;
-    let data = kit::run(TOOL, &shot_arguments(&places))?["data"].clone();
+    let known = known(game, &places, &[PlaceKind::Data, PlaceKind::Screenshots]);
+    let data = kit::run(TOOL, &shot_arguments(&places, &known))?["data"].clone();
     let folders =
         data["folders"].as_array().map_or(&[][..], Vec::as_slice).iter().filter_map(Value::as_str).map(PathBuf::from);
     remember_shots(listed_shots(&data["list"]), folders.collect());

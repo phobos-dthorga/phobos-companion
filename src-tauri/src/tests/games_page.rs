@@ -10,7 +10,9 @@ fn listed() -> Vec<Listed> {
 
 #[test]
 fn the_kit_is_asked_for_steams_games_with_full_paths() {
-    assert_eq!(steam_arguments(), ["game-files", "steam-games", "--no-redact", "--json"]);
+    assert_eq!(steam_arguments(&[]), ["game-files", "steam-games", "--no-redact", "--json"]);
+    let known = ["602960=local:Maker/Game".to_owned()];
+    assert_eq!(steam_arguments(&known)[2], "--known-data=602960=local:Maker/Game");
 }
 
 #[test]

@@ -1,0 +1,9 @@
+{
+  "id": "barotrauma",
+  "name": "Barotrauma",
+  "steam_app_id": 602960,
+  "places": {
+    "data": { "in": "local", "path": "Daedalic Entertainment GmbH/Barotrauma" },
+    "saves": { "in": "local", "path": "Daedalic Entertainment GmbH/Barotrauma" }
+  }
+}

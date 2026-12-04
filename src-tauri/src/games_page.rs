@@ -6,6 +6,7 @@ use companion_core::args::Args;
 use companion_core::failure::Failure;
 use companion_core::games::{self, Listed, NewGame};
 use companion_core::kit;
+use companion_core::plugin_store::Store;
 use serde::Serialize;
 use serde_json::Value;
 
@@ -33,9 +34,14 @@ pub struct Added {
     pub before: String,
 }
 
-pub fn steam_arguments() -> Vec<String> {
+/// `known` is where plugins that are on say games keep their data (0.141.0): those are offered first, when they are there.
+pub fn steam_arguments(known: &[String]) -> Vec<String> {
+    let mut arguments = Args::new(TOOL, STEAM_GAMES);
+    for place in known {
+        arguments = arguments.given("--known-data", place);
+    }
     // Full paths: the owner picks a data folder from them, and they are written into the list as shown.
-    Args::new(TOOL, STEAM_GAMES).flag("--no-redact").json()
+    arguments.flag("--no-redact").json()
 }
 
 /// The id a Steam game already has on the list: by its app ID, else by its name (the list's older entries have no app ID).
@@ -50,7 +56,8 @@ pub fn listed_as(game: &Value, listed: &[Listed]) -> Option<String> {
 }
 
 pub fn steam_games(listener: Option<kit::Listener>) -> Result<SteamGames, Failure> {
-    let answer = kit::run_hearing(TOOL, &steam_arguments(), listener)?;
+    let known = Store::here().map(|store| store.known_data()).unwrap_or_default();
+    let answer = kit::run_hearing(TOOL, &steam_arguments(&known), listener)?;
     let (listed, root) = games::listed()?.unwrap_or_default();
     let games = answer["data"]["games"]
         .as_array()

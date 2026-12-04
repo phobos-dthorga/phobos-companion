@@ -113,16 +113,31 @@ type Answer = {
   pauseMs?: number;
 };
 
+/** The window settles its language before it draws (0.141.0), so a page has loaded a moment before it can hear a key: waits until it is drawn. */
+function openDrawn(page: Page) {
+  const goto = page.goto.bind(page);
+  page.goto = async (...where) => {
+    const response = await goto(...where);
+    await page.locator("#app > *").first().waitFor({ state: "attached" });
+    return response;
+  };
+}
+
 /** Stands in for the desktop host, through the same hooks Tauri provides. */
 export async function mockHost(
   page: Page,
   answers: Record<string, Answer>,
 ): Promise<void> {
+  openDrawn(page);
   // Every plugin is on unless a test says otherwise (0.133.0): most tests were written with them all in view.
   const withDefaults: Record<string, Answer> = {
     plugins_status: pluginsWith(),
     // Plugins added from a file (0.134.0): none, unless a test adds one.
     installed_plugins: { result: { keys: true, plugins: [], problem: null } },
+    // Languages plugins bring (0.141.0): none, and the window in English.
+    languages: { result: { languages: [], chosen: null } },
+    words: { result: null },
+    choose_language: { result: null },
     // What plugins' jobs did (0.139.0), asked once as the window starts: nothing yet.
     plugin_jobs: { result: [] },
     // What happened to plugins (0.140.0): nothing yet.

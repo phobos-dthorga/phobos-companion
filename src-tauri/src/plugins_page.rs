@@ -5,6 +5,7 @@
 use crate::pick::{self, Filter, Kind};
 use crate::plugin_frame::{self, Asking};
 use companion_core::failure::{Failure, FailureCode};
+use companion_core::plugin_adds::{self, Choice, Language};
 use companion_core::plugin_diary::Entry;
 use companion_core::plugin_jobs::{self, Desk, Record, Shown};
 use companion_core::plugin_settings::Setting;
@@ -161,6 +162,28 @@ pub fn by_themselves(data: &Path) -> Status {
 
 fn may_go_online(data: &Path) -> bool {
     online::is_on(data, plugin_tools::ONLINE)
+}
+
+// ---------------------------------------------------------------- languages (0.141.0, `docs/plugin-abilities.md`, slice 8)
+
+/// Every language a plugin that is on brings, and the one chosen; none of it for the Companion's own English.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Languages {
+    pub languages: Vec<Language>,
+    pub chosen: Option<Choice>,
+}
+
+pub fn languages(data: &Path) -> Languages {
+    Languages { languages: store(data).languages(), chosen: plugin_adds::chosen(data) }
+}
+
+/// The words the window opens in; none for English.
+pub fn words(data: &Path) -> Option<Language> {
+    plugin_adds::in_use(&store(data), data)
+}
+
+pub fn choose_language(data: &Path, choice: Option<&Choice>) -> Result<(), Failure> {
+    plugin_adds::choose(&store(data), data, choice)
 }
 
 pub fn diary(data: &Path) -> Vec<Entry> {

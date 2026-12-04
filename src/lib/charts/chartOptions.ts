@@ -22,10 +22,12 @@ const BAR_HEIGHT_PX = 28;
 const CHART_FRAME_PX = 96;
 const LINE_CHART_PX = 320;
 const MOTION_MS = 400;
+/** How much of its colour the room under a line has: the line itself still reads, and so do the ones behind it. */
+const AREA_OPACITY = 0.35;
 
 /** How tall a chart needs to be: bars running sideways take one row each. */
 export function chartHeight(chart: ChartBlockData): number {
-  if (chart.kind === "line") return LINE_CHART_PX;
+  if (chart.kind !== "bar") return LINE_CHART_PX;
   return Math.max(
     160,
     chart.categories.length * BAR_HEIGHT_PX + CHART_FRAME_PX,
@@ -175,7 +177,11 @@ export function chartOptions(
     yAxis: sideways ? categoryAxis : valueAxis,
     series: chart.series.map((series, index) => ({
       name: series.label,
-      type: chart.kind,
+      type: sideways ? "bar" : "line",
+      areaStyle:
+        chart.kind === "area"
+          ? { color: theme.roles[series.role], opacity: AREA_OPACITY }
+          : undefined,
       data: series.values,
       stack: chart.stacked ? "all" : undefined,
       barMaxWidth: 22,

@@ -40,7 +40,8 @@ export type ChartRole =
 
 export type ChartBlockData = {
   type: "chart";
-  kind: "bar" | "line";
+  /** An area (phobos-modkit 1.173.0) is a line with the room under it filled. */
+  kind: "bar" | "line" | "area";
   title: string;
   description: string;
   unit: string;
@@ -98,6 +99,8 @@ export type ReportEntry = {
   plugin?: string | null;
   /** Answering it goes online. */
   online?: boolean;
+  /** The tool kit works it out from a report of its own for an added plugin, whose nothing runs (0.141.0). */
+  works_out?: boolean;
 };
 
 export type ReportResult = {

@@ -203,3 +203,57 @@ fn only_a_plugins_report_for_the_atlas_puts_anything_on_it_and_only_what_can_be_
     assert!(read("org.example.maps/list", &data).unwrap().is_none());
     assert!(read("org.example.maps/towns", &json!({})).unwrap_err().detail.contains("no data.atlas"));
 }
+
+// ---------------------------------------------------------------- a plugin's chart (0.141.0)
+
+fn chart(command: &str, report: &str) -> companion_core::plugin_adds::Chart {
+    let charts = json!({
+        "question": "A?", "game": "g", "reads": {"command": command, "report": report}, "label": "Mod",
+        "columns": [{"name": "size", "heading": "MB"}],
+        "charts": [{"title": "T", "description": "D", "kind": "bar", "shows": [{"of": "size", "title": "S"}]}],
+    });
+    companion_core::plugin_adds::Chart {
+        file: "/p/charts/a.json".into(),
+        charts: serde_json::from_value(charts).unwrap(),
+    }
+}
+
+fn with_chart() -> Value {
+    let mut manifest = manifest();
+    let commands = manifest["data"]["commands"].as_array_mut().unwrap();
+    commands.push(json!({"name": "plugins", "game": null, "reports": [
+        {"name": "chart", "effect": "reads", "question": null, "options": [{"name": "file", "required": true}]},
+    ]}));
+    commands.push(
+        json!({"name": "org.example.sizes/=a", "game": "g", "plugin": "Sizes", "works_out": true, "reports": [
+            {"name": null, "effect": "reads", "question": "A?", "options": []},
+        ]}),
+    );
+    manifest
+}
+
+#[test]
+fn a_plugins_chart_is_listed_as_worked_out_and_the_rest_are_not() {
+    let found = entries(&with_chart(), "g");
+    let marked: Vec<_> = found.iter().filter(|entry| entry.works_out).collect();
+    assert_eq!(marked.len(), 1);
+    assert_eq!((marked[0].plugin.as_deref(), marked[0].online), (Some("Sizes"), false));
+    assert!(entries(&with_chart(), "other").iter().all(|entry| !entry.works_out));
+}
+
+#[test]
+fn a_chart_is_worked_out_only_from_a_report_this_page_may_run_for_the_game() {
+    let manifest = with_chart();
+    let arguments = chart_arguments(&manifest, "g", &chart("game-save", "summary")).unwrap();
+    assert_eq!(arguments, ["plugins", "chart", "/p/charts/a.json", "--json"]);
+    for (command, report) in [
+        ("game-save", "schema"),
+        ("game-save", "snapshot"),
+        ("game-save", "online"),
+        ("other-save", "summary"),
+        ("gone", "x"),
+    ] {
+        let refused = chart_arguments(&manifest, "g", &chart(command, report)).unwrap_err();
+        assert!(refused.detail.contains("worked out from"), "{command} {report}: {}", refused.detail);
+    }
+}

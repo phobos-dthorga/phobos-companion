@@ -478,12 +478,10 @@ for (const [name, viewport] of [
       await audit(page);
     });
 
-    test("a game whose tools cannot read its log is told so", async ({
-      page,
-    }) => {
+    test("a game whose log was not found is told so", async ({ page }) => {
       await open(page, { available: false, data: null, command_line: "" });
       await expect(page.locator("main")).toContainText(
-        "The tools cannot read First Sample's log yet.",
+        "No log of First Sample's was found.",
       );
       await audit(page);
     });

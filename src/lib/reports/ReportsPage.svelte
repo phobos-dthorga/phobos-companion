@@ -135,14 +135,16 @@
   <h1 tabindex="-1" bind:this={heading}>{open.question}</h1>
   {#if open.plugin}
     <p class="muted">
-      {t("reports-from-plugin", { plugin: open.plugin })}
+      {t(open.works_out ? "reports-worked-out" : "reports-from-plugin", {
+        plugin: open.plugin,
+      })}
       {#if open.online}{t("reports-online")}{/if}
     </p>
   {/if}
 
   {#if running}
     <ProgressBar {progress} fallback={t("reports-running")} />
-    {#if open.plugin}
+    {#if open.plugin && !open.works_out}
       {@const asked = open}
       <button
         type="button"

@@ -67,6 +67,9 @@ export type LogReading = {
   available: boolean;
   data: LogData | null;
   command_line: string;
+  /** Read by the signs most logs share, for want of a reader made for this game (0.141.0); `place` is the log's file. */
+  plain?: boolean;
+  place?: string | null;
 };
 
 export type LogPageReading = Pending | { state: "ready"; reading: LogReading };

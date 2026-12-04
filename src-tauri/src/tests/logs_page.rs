@@ -50,3 +50,23 @@ fn a_log_reader_that_needs_typing_never_runs() {
     ]);
     assert!(plan(&manifest(typed), "g").unwrap().is_none());
 }
+
+#[test]
+fn a_game_with_no_reader_is_read_by_the_signs_most_logs_share() {
+    let mut game = GamePlaces { name: "Zed Game".to_owned(), steam_app_id: Some(108600), ..GamePlaces::default() };
+    game.places.insert("saves".to_owned(), "/zed/Saves".into());
+    assert_eq!(
+        plain_arguments(&game, &["log=home:Zomboid/console.txt".to_owned()]),
+        [
+            "game-files",
+            "log",
+            "--name=Zed Game",
+            "--app-id=108600",
+            "--known=log=home:Zomboid/console.txt",
+            "--top",
+            "500",
+            "--brief",
+            "--json"
+        ]
+    );
+}

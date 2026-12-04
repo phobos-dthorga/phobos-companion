@@ -1,7 +1,7 @@
 # What plugins can do next: four more abilities (design, 4 Dec 2026)
 
-**Status (4 Dec 2026):** slice 6, **jobs that wait for the person's yes** (0.139.0), and slice 7, **part of the Companion, and at work by
-itself** (0.140.0), are built, **not tested on screen**. Slice 8 is designed only in outline, below. What plugins are, how they are signed
+**Status (4 Dec 2026):** all three slices are built, **not tested on screen**: slice 6, **jobs that wait for the person's yes** (0.139.0);
+slice 7, **part of the Companion, and at work by itself** (0.140.0); and slice 8, **plugins without code** (0.141.0). What plugins are, how they are signed
 and how their pages are held is in [plugins.md](plugins.md).
 
 **The owner's request** (4 Dec 2026): "I want to expand on the plugin system, especially from past work in older repos where we have done
@@ -24,6 +24,11 @@ likewise."
 - **What a plugin does by itself only reads**, and only once the person said how often. That choice is for what the plugin was when it was
   made: one that would need or run more stands still until the person chooses again.
 - **The kit's `facts.py` and `form.py` read what slice 7 adds too**, held to the Companion by `facts.json` and `manifests.json` there.
+- **A plugin's chart is worked out by the kit, never by the plugin**, and only from a report of the kit's that the Reports page offers for
+  the same game. `plugin_data.rs` here and the kit's `plugins/parts.py` read its form, held together by `parts.json`.
+- **A translation nobody signed leaves the words a person decides by in English** (`src/lib/i18n/protected.ts`). A new window that asks for
+  a yes belongs in that list, and a test holds the windows it names to it.
+- **Where a plugin says a game keeps its files is only ever read from.** The mod list pages write, so they go by the person's own list alone.
 
 ## What the older work had, and the Companion did not
 
@@ -51,7 +56,7 @@ Read on 4 Dec 2026 from the repositories' own documents; nothing was run.
 | --- | --- | --- |
 | **6** | Jobs that wait for a yes: files in repositories, picks, money | **Built, 0.139.0** |
 | **7** | A plugin joins Home, the Atlas, charts and Picks; works by itself, with settings the Companion draws; and one place shows what each is allowed and what it did | **Built, 0.140.0** |
-| **8** | Plugins without code: sums and charts, translations, and details of a game | Outline below |
+| **8** | Plugins without code: sums and charts, translations, and details of a game | **Built, 0.141.0** |
 
 ## Slice 6: jobs that wait for a yes (built, 0.139.0)
 
@@ -182,13 +187,73 @@ own are. The card said "Off until you switch it on". Now nothing of a plugin's r
 
 **What a next game needs:** for Home, settings and working by itself, nothing. For the Atlas, a map of its own there.
 
-## Slice 8, in outline: plugins without code
+## Slice 8: plugins without code (built, 0.141.0)
 
-- **Sums and charts** from reports there are: add, take away, multiply, divide safely and scale, drawn as lines, areas or bars.
-- **Translations** of the Companion's words, held to the same check as English: every message there, with the same blanks.
-- **Details of a game**, such as where it keeps its saves and logs. The owner accepted this on the first plugin card (3 Dec 2026), and it was
-  never built.
-- **They run nothing**, so they need no warning, and an unsigned one is as easy to add as a theme.
+The owner, 4 Dec 2026: "Go ahead with slice 8, please ^ ^".
+
+### The four questions, and the risk (`rules/designs.md`)
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | Ask something new of the reports there are, use the Companion in another language, and have it find a game's files, each from a plugin anyone can write with no programming |
+| What does it stop them doing? | Nothing |
+| How does it change the way they work? | A log of a game with no tools of its own can be read. Someone who reads no English can be given most of the window in their own language |
+| What outside itself notices? | Reports, Settings' **Look and keys**, every page's words, Game files, Logs, and Add a game |
+
+**Risk: low**, the agent's proposal: nothing of such a plugin runs. The one way it could harm is by words, and the words that matter are held
+([below](#translations)). It is on while its plugin is, with no warning, as a theme is.
+
+### What each part is
+
+| Part | What it is |
+| --- | --- |
+| `charts/*.json` | One question, the kit's report it reads, the table's columns it takes, sums on them, and up to 8 charts: bars, lines or areas. The six sums are add, take away, multiply, divide, scale, and the total of a whole column |
+| `words/*.json` | A language's short name, its own name, and messages by the keys of `locales/en-AU.json` |
+| `games/*.json` | A game's id, name and Steam number, and where it keeps its data, saves, screenshots and log: each a home every PC has (`locallow`, `documents`, the game's own folder) and a path inside it |
+
+```mermaid
+flowchart LR
+    plugin["A plugin that is on"] --> charts["charts/"] --> kit["The kit runs its own report, takes the table, does the sums"] --> reports["Reports"]
+    plugin --> words["words/"] --> window["The window checks each message beside English"] --> look["Settings, Look and keys"]
+    plugin --> games["games/"] --> looked["The kit looks there"] --> pages["Game files, Logs, Add a game"]
+```
+
+### Translations
+
+**Each message is held to the English one** (`src/lib/i18n/words.ts`): it is one message of that name, with the same blanks, the same kinds of
+yes and no, and nothing else in it: no other message, no function, nothing hidden. One that fails, or isn't there, shows in English.
+
+**The outline said every message had to be there.** It doesn't: each version adds some, so every translation would stop at every update.
+Settings says how many it has, and copies the ones it lacks.
+
+**Nobody's unsigned words ask for a yes.** About a fifth of the messages are those a person decides by: allowing a plugin, a job's plan, going
+online, AI services and their money, the chat's agent, publishing, updates, clearing space, and the language itself. They stay in English until
+someone trusted signed the plugin.
+
+### Agent's choices, for the owner to revise
+
+| Choice | Why |
+| --- | --- |
+| **The kit works a chart out**, not the window | An author can try one with `plugins chart`, and its numbers are the same there |
+| **Only the kit's reports, never a plugin's** | Nothing of any plugin's runs for a chart |
+| **A number that is missing is never counted as nothing**, and neither is one divided by nothing | A gap is honest; a 0 is not |
+| **A chart is read on a press**, never in a scan | As everything of a plugin's |
+| **Choosing a language loads the window again** | What is drawn stays as it was written. The host, and whatever it is doing, goes on |
+| **The window waits 3 seconds for its words**, then opens in English | It must always open. One in English waits for nothing |
+| **The Guide, the tools' reports and the host's refusals stay in English** | They are not in the catalogue. Settings says so |
+| **The person's own games list always comes first**, then plugins, then guesses | It is their PC |
+| **Two plugins may know one game**: the first place that is there is used | Either may be right on this PC |
+| **A log with no reader is read by what most logs share** (`game-files log`): levels, times and errors, and never which mod | The second needs tools made for that game |
+| **32 files of each kind, 64 KB each, and 2 MB for a language** | Far above what any needs |
+
+**Not tried: a language written from right to left.** The window is turned round for one, and nobody has looked at it.
+
+**What a next game needs:** for charts, a report of its own in the kit. For its files and log, only a `games/` file, which anyone can write.
+
+### Faults it mended
+
+Holding English to its own check found two messages that had never been readable, and showed as code: the line under the places on Game files,
+and the one said after a change to **How much colour**.
 
 ## After slice 8: an AI service asked through the Companion
 

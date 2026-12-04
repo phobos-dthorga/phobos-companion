@@ -28,6 +28,7 @@
   import CleanupPanel from "../cleanup/CleanupPanel.svelte";
   import AddGamePanel from "../games/AddGamePanel.svelte";
   import ThemesPanel from "../theme/ThemesPanel.svelte";
+  import LanguagePanel from "../i18n/LanguagePanel.svelte";
   import PluginOff from "../plugins/PluginOff.svelte";
   import PluginsPanel from "../plugins/PluginsPanel.svelte";
   import { pluginOn } from "../plugins/state.svelte";
@@ -255,6 +256,7 @@
   {#snippet children(tab)}
     {#if tab === "look"}
       <ThemesPanel />
+      <LanguagePanel />
       <section class="keyboard" aria-labelledby="settings-keyboard-title">
         <h2 id="settings-keyboard-title">{t("settings-keyboard-title")}</h2>
         <p class="small">{t("settings-keyboard-body")}</p>

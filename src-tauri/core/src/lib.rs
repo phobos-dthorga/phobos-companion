@@ -25,6 +25,8 @@ pub mod git;
 pub mod kit;
 pub mod lanes;
 pub mod online;
+pub mod plugin_adds;
+pub mod plugin_data;
 pub mod plugin_diary;
 pub mod plugin_facts;
 pub mod plugin_file;

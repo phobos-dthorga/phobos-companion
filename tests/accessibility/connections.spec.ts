@@ -550,3 +550,47 @@ test.describe("Other authors' code on the Code map", () => {
     );
   });
 });
+
+test.describe("Follow along on the Code map", () => {
+  const editorAt = {
+    editor: "vscode",
+    at: "2026-12-05T10:00:03Z",
+    seq: 4,
+    repository: "first-mods",
+    game: "first",
+    file: "src/Sample/Boat.cs",
+    line: 14,
+    column: 9,
+    thing: { id: "cs:Sample.Boat.Tick", name: "Boat.Tick", kind: "method" },
+  };
+
+  test("shows where the editor is, then what holds the line once it stays, and pauses", async ({
+    page,
+  }) => {
+    await openCodeMap(page, {
+      watch_editors: { result: editorAt },
+    });
+    const panel = page.getByRole("region", { name: "Follow along" });
+    await expect(panel).toContainText(
+      "Your editor is at Boat.cs, line 14, in first-mods.",
+    );
+    await expect(panel).toContainText("Boat.Tick");
+    // Once the editor has stayed on it, its connections are counted and its history read.
+    await expect(panel).toContainText("Boats 0.2.0: boats tick faster", {
+      timeout: 10_000,
+    });
+    await audit(page);
+    const pause = panel.getByRole("button", { name: "Pause" });
+    await pause.click();
+    await expect(pause).toHaveAttribute("aria-pressed", "true");
+    await panel
+      .getByRole("button", { name: "Show it on the Code map" })
+      .click();
+    await expect(
+      page.getByRole("group", {
+        name: "How Boat.Tick connects, drawn around it",
+      }),
+    ).toBeVisible();
+    await audit(page);
+  });
+});

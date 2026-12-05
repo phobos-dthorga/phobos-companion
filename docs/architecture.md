@@ -206,6 +206,8 @@ under the same manifest check as the press.
 | `screen-notes/<id>/resolved.json` | Kit, `screen-notes resolve` | A session deals with it | Not this program; never deleted |
 | `shortcuts.json` | Host, `shortcuts.rs` | Save in the shortcuts dialog | Whole and checked; `prefs` |
 | `editor.json` | Core, `editors.rs` (0.147.0) | Settings → Look and keys → **Your code editor** | An editor `config/editors.json` names, or none (the first found); `prefs` |
+| `follow-along.json` | Core, `follow.rs` (0.147.0) | Settings → Look and keys → **Follow along** | On or off (starts on); `prefs` |
+| `editors/following.json`, `editors/open.json` | Kit, `lsp serve` (1.182.0), started by the person's editor | As the editor moves; **Open in D'thorga Companion** | Written whole and swapped in by the kit; this program only reads them, at most 64 KB, of schema 1, every field checked (`companion_core::follow`) |
 | `features.json` | Core, `plugins.rs` | Settings → Plugins | A plugin there is, one of the known choices; `prefs` |
 | `plugins/installed.json` | Core, `plugin_store.rs` (0.134.0) | Settings → Plugins: Install, Allow, Switch, Use … instead, Remove | Ids and versions of the right shape, nothing naming a folder elsewhere; `prefs`. One that can't be read runs nothing and is not written over |
 | `plugins/list.json` | Core, `plugin_list.rs` (0.136.0) | Show the list; about once a day by itself while a plugin is installed | The public list as GitHub gave it, of a format this version reads; each line checked by itself when read |
@@ -581,12 +583,13 @@ the repository, `create_new`, the folder checked to be the repository's after it
 | The facts | The kit's `words list` (1.179.2) by `texts_page.rs`, only while the manifest calls it `reads`: each text with its proof, what was said of it, and how all of them stand. A game with no table is told so in the kit's words |
 | The window | `src/lib/texts/`: each reading has a number and only the newest is shown; an answer kept is shown in place, without another reading. Whole design: [texts.md](texts.md) |
 
-### Open in your editor (0.147.0)
+### Open in your editor and Follow along (0.147.0)
 
 | Part | How |
 | --- | --- |
 | The editors | `config/editors.json`, read by `companion_core::editors`: how each is found on Windows, Linux and macOS (whole paths with `%NAME%` and one `*` for a version folder; names on the search path, and the program a launcher starts; Visual Studio's `vswhere`), and its arguments with `{file}`, `{line}` and `{column}` |
 | The press | `open_in_editor` (`lib.rs`) → `editors::open`: the line and column from 1; the repository from the games list (`games::named_repository`); the file a plain relative path, still inside the repository once every link is followed (`editors::inside`); the choice in `editor.json`, else the first found. Started directly, from the repository's folder, never through a shell; on Windows only a `.exe`. The system's own choice goes through `process::open_address`, only for `textKinds` |
+| Follow along | `follow_along.rs`: a thread looks at `editors/following.json` and `open.json` every 750 ms by time and length, reads one only when it changed (`companion_core::follow`), and tells the window through the channel `watch_editors` gave: the place while Follow along is on, each new open request (never one there at the start). The window reads the address with `placeOf`, goes there, then asks `editor_come_forward`. `FollowAlong.svelte`, on the Code map, asks `connections around` and `history` once the editor has stayed on one thing 1.5 s |
 | The window | `src/lib/editors/`: `OpenInEditor.svelte` is the one button, placed wherever a file and line are shown; `keyed` offers **Shift + E** (`editor.open`) for the one place a view is about. `EditorPanel.svelte` is the setting. Whole design: phobos-modkit `docs/editors.md`; [design record](design-record.md), "Open in your editor" |
 
 ### Features for agent sessions (0.22.0, 0.37.0)

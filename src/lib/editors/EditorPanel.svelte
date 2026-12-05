@@ -2,7 +2,12 @@
   import { onMount } from "svelte";
   import { t } from "../i18n/runtime";
   import FailurePanel from "../shell/FailurePanel.svelte";
-  import { chooseEditor, readEditors } from "./desktopClient";
+  import {
+    chooseEditor,
+    chooseFollowAlong,
+    readEditors,
+  } from "./desktopClient";
+  import { followChosen, following } from "./follow.svelte";
   import { editorName } from "./presentation";
   import type { EditorsReading } from "./types";
 
@@ -39,6 +44,29 @@
       words: row
         ? t("editors-choice-kept", { editor: editorName(row) })
         : t("editors-choice-first"),
+    };
+  }
+
+  /** Follow along (0.147.0): whether the window follows the editor; on by default. */
+  let followSaid = $state<{ ok: boolean; words: string } | null>(null);
+  async function chooseFollow(on: boolean) {
+    busy = true;
+    followSaid = null;
+    const answer = await chooseFollowAlong(on);
+    busy = false;
+    if (answer.state !== "ready") {
+      followSaid = {
+        ok: false,
+        words: t("follow-setting-failed", { reason: answer.failure.detail }),
+      };
+      return;
+    }
+    followChosen(answer.on);
+    followSaid = {
+      ok: true,
+      words: answer.on
+        ? t("follow-setting-kept-on")
+        : t("follow-setting-kept-off"),
     };
   }
 
@@ -109,6 +137,34 @@
       </p>
     {/if}
   </div>
+  {#if reading.state === "ready"}
+    <h3 id="follow-setting-title">{t("follow-setting-title")}</h3>
+    <p class="small">{t("follow-setting-body")}</p>
+    <div class="toggles" role="group" aria-labelledby="follow-setting-title">
+      <button
+        type="button"
+        class="toggle"
+        aria-pressed={following.on}
+        disabled={busy}
+        onclick={() => void chooseFollow(true)}>{t("follow-setting-on")}</button
+      >
+      <button
+        type="button"
+        class="toggle"
+        aria-pressed={!following.on}
+        disabled={busy}
+        onclick={() => void chooseFollow(false)}
+        >{t("follow-setting-off")}</button
+      >
+    </div>
+    <div aria-live="polite">
+      {#if followSaid}
+        <p class={followSaid.ok ? "said" : "said refused"} role="status">
+          {followSaid.words}
+        </p>
+      {/if}
+    </div>
+  {/if}
 </section>
 
 <style>
@@ -133,6 +189,12 @@
     flex-wrap: wrap;
     gap: 6px;
     margin-bottom: 8px;
+  }
+
+  h3 {
+    margin-block: 12px 4px;
+    font-size: 1.1rem;
+    font-weight: 600;
   }
 
   .said {

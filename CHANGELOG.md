@@ -18,6 +18,10 @@ its informational services with everything else", and by card, all four parts). 
 - **A new setting: Your code editor**, in Settings, Look and keys: VS Code, its Insiders build, VSCodium, Cursor, Visual Studio, Rider,
   Zed, Sublime Text, Notepad++ or your system's own choice. Until you choose, the first one found is used, VS Code first. **Visual Studio
   opens the file at its top**: it can't be sent to a line from outside, so the button says which line.
+- **Follow along**: with the D'thorga add-on in VS Code or Visual Studio, the Code map shows the place your editor is at, with what
+  holds the line, its connections, the test rows that name it and its history. **Pause** keeps it still. From the editor, **Open in
+  D'thorga Companion** brings the Companion to that place. **A new setting: Follow along**, in Settings, Look and keys, **On** by
+  default; it only reads.
 
 ## [0.146.1] - 2026-12-05
 

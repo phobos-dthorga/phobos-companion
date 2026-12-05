@@ -220,6 +220,10 @@ export async function mockHost(
         inUse: "vscode",
       },
     },
+    // Follow along (0.147.0) starts with the window: a test that is not about it has no editor, and follows by default.
+    watch_editors: { result: null },
+    follow_along_on: { result: true },
+    editor_come_forward: { result: null },
     // The updater is read on About and Home (0.85.0); a test that is not about it sees this version as the newest.
     updates_status: { result: { state: "current", checked: 1_795_000_000 } },
     // The code colours in use are read at every start (0.77.0); a test that is not about them sees the theme's own.

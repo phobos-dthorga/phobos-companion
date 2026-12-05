@@ -23,6 +23,7 @@ pub mod code_colours;
 pub mod commands;
 pub mod editors;
 pub mod failure;
+pub mod follow;
 pub mod game_tools;
 pub mod games;
 pub mod git;

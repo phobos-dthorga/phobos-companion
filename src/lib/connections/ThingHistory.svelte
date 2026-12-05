@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { t } from "../i18n/runtime";
   import FailurePanel from "../shell/FailurePanel.svelte";
   import ProgressBar from "../shell/ProgressBar.svelte";
@@ -23,8 +24,15 @@
     repository,
     node,
     name,
-  }: { game: string; repository: string; node: string; name: string } =
-    $props();
+    auto = false,
+  }: {
+    game: string;
+    repository: string;
+    node: string;
+    name: string;
+    /** Read at once rather than on a press (0.147.0, Follow along, which shows it only once the editor has settled). */
+    auto?: boolean;
+  } = $props();
 
   type Reading =
     | { state: "idle" }
@@ -50,6 +58,7 @@
     void node;
     reading = { state: "idle" };
     historyPage = 1;
+    if (auto) untrack(() => void read());
   });
 
   async function read() {

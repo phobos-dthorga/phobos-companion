@@ -40,3 +40,24 @@ export type EditorPlace = {
 };
 
 export type OpenResult = { state: "opened"; opened: Opened } | Failed;
+
+/** Where the person's editor is (0.147.0), as the kit's language server writes it in `editors/following.json`. */
+export type FollowPlace = {
+  editor: string;
+  at: string;
+  seq: number;
+  /** The repository's name as the games list holds it, and the game's id. */
+  repository: string;
+  game: string;
+  /** Relative to the repository, with forward slashes; the line and column count from 1. */
+  file: string;
+  line: number;
+  column: number;
+  /** The thing of the Code map that holds the line, or null where none does. */
+  thing: { id: string; name: string; kind: string } | null;
+};
+
+/** What the host tells the window as the editor moves, or asks for a place. */
+export type EditorNews =
+  | { kind: "following"; place: FollowPlace | null }
+  | { kind: "open"; address: string };

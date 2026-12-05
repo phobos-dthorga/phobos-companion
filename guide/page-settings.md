@@ -8,7 +8,7 @@ see: task-set-up, task-change-folder, task-change-key, task-change-theme, task-c
 ---
 **How the Companion works for you, and where the tools keep and find things**, in nine tabs:
 
-- **Look and keys:** [choose or make a theme](task-change-theme), [choose the Companion's language](task-change-language), [change any key, or turn one off](task-change-key), and **Your code editor**: [which editor Open in your editor uses](task-open-in-editor), or the first one found.
+- **Look and keys:** [choose or make a theme](task-change-theme), [choose the Companion's language](task-change-language), [change any key, or turn one off](task-change-key), and **Your code editor**: [which editor Open in your editor uses](task-open-in-editor), or the first one found, and **Follow along**, **On** or **Off**: [whether the Code map follows your editor](task-follow-along). On by default.
 - **Games:** **Read the slow pages ahead**, **On** or **Off**: whether the Companion [reads the slow pages by itself](term-last-reading), one at a time, so they open at once. On by default. And [add a game Steam has installed](task-add-game).
 - **Setup:** every program the pages use beyond the Companion, whether each is here, and [a way to fetch a missing one](task-set-up):
   the command is shown first and runs only when you press **Run it**.

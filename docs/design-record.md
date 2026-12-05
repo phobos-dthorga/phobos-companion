@@ -1985,6 +1985,41 @@ list. Its checks were run by tests on stand-in folders, not on the owner's repos
 next editor is a row in `config/editors.json`.
 **Not yet tested on screen, and no editor has been opened by it on the owner's computer.**
 
+## Follow along (built 5 Dec 2026, 0.147.0)
+
+**Asked:** the same request as [Open in your editor](#open-in-your-editor-built-5-dec-2026-01470); the owner chose this part by card
+("Companion shows the history, tests and patches of whatever file is open in the editor"). **The kit's language server, the
+editors' add-ons and the file contract are in phobos-modkit
+[`docs/editors.md`](https://github.com/phobos-dthorga/phobos-modkit/blob/main/docs/editors.md)**; this is what the Companion does
+with the two files the server writes.
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | See, on the Code map, what the Companion knows of the place their editor is at: the file and line, the thing that holds the line, its connections counted, the test rows that name it and its history with the changelog entries that changed it; and open a place in the Companion from the editor |
+| What does it stop them doing? | Switching to the Companion and finding the same place again by hand |
+| How does it change the way they work? | The editor and the window move together: the window keeps the history and the tests of whatever they are writing in view |
+| What outside the thing itself notices? | Nothing: the Companion only reads the two files the kit's server writes in its own folder |
+
+**How:** `companion_core::follow` reads `editors/following.json` and `editors/open.json` (at most 64 KB each, schema 1, every field
+of the contract's shape, anything else unused). `follow_along.rs` looks at both every 750 ms by their time and length and reads one
+only when it changed, and tells the window through the channel it gave at its start (`watch_editors`): the place, while **Follow
+along** is on, and each new request to open one. A request already there when the program started is never acted on. The window
+reads the address with its own `placeOf` (cross-links N3), refuses one it does not know, goes there, and only then asks the host to
+bring the window to the front (`editor_come_forward`). **The Follow along panel** sits at the top of the Code map: the connections
+(`connections around`) and the history (`connections history`) are asked once the editor has stayed on one thing for 1.5 seconds,
+connections once a run for each thing; the test rows come from the Code map's own cheap join (cross-links L3, `WatchingRows`).
+
+**Owner's choice:** Follow along on by default (by card). **Agent choices, owner to revise:** the panel's home on the Code map,
+where the same knowledge already lives, rather than a strip on every page; looking every 750 ms (no new library to watch files);
+1.5 seconds on one thing before anything slow is asked; **Pause** as the panel's own switch for one run, beside the setting that
+keeps; Follow along off stops only following, not opening a place the editor asks for, since that is a press of the person's own;
+the patches a thing makes or receives are shown as its connections counted (patches and patched by), not the Code map's fuller
+patch badges, which read the game's tools.
+
+**What a next game needs:** nothing here; the server answers for any game the games list names. **Not built:** a strip on every
+page; showing a place the window refused anywhere but the Code map's panel; following a file with no thing of the tools' graph
+beyond its name and line. **Not yet tested on screen, and the server has not yet written a file the window read.**
+
 Everything proposed and agreed but not yet built is in [later.md](later.md), with each item's status.
 
 ## Limits

@@ -18,6 +18,7 @@ mod connections_page;
 mod crash_look;
 mod decisions_page;
 mod explorer_page;
+mod follow_along;
 mod game_files_page;
 mod game_key;
 mod game_tools_page;
@@ -181,6 +182,37 @@ async fn open_in_editor(
 ) -> Result<companion_core::editors::Opened, Failure> {
     let data = data_folder(&app)?;
     blocking(move || companion_core::editors::open(&data, &game, &repository, &file, line, column.unwrap_or(1))).await
+}
+
+/// Follows the person's editor (0.147.0): starts looking at the two files the kit's language server writes, once a run, and
+/// answers with where the editor is now; what changes after comes through `on_event`. Only reads.
+#[tauri::command]
+async fn watch_editors(
+    app: tauri::AppHandle,
+    on_event: Channel<follow_along::News>,
+) -> Result<Option<companion_core::follow::Place>, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || follow_along::watch(data, on_event)).await
+}
+
+/// Brings the window to the front, once it has read a place the editor asked for as one of its own (0.147.0).
+#[tauri::command]
+async fn editor_come_forward(app: tauri::AppHandle) -> Result<(), Failure> {
+    blocking(move || follow_along::come_forward(&app)).await
+}
+
+/// Whether the window follows the person's editor (0.147.0; Settings, on by default).
+#[tauri::command]
+async fn follow_along_on(app: tauri::AppHandle) -> Result<bool, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || Ok(companion_core::follow::on(&data))).await
+}
+
+/// Keeps the person's choice of following their editor.
+#[tauri::command]
+async fn choose_follow_along(app: tauri::AppHandle, on: bool) -> Result<bool, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || companion_core::follow::choose(&data, on)).await
 }
 
 /// Sends each progress line of a working tool to the window, through the channel the window gave with its request. A window that
@@ -2587,6 +2619,10 @@ pub fn run() {
             editors_status,
             choose_editor,
             open_in_editor,
+            watch_editors,
+            editor_come_forward,
+            follow_along_on,
+            choose_follow_along,
             activity,
             updates_status,
             updates_check,

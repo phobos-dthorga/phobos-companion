@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { startFollowing } from "./lib/editors/follow.svelte";
   import { focusPageFilter } from "./lib/shell/filter";
   import ActivityMeters from "./lib/activity/ActivityMeters.svelte";
   import { onMount, untrack } from "svelte";
@@ -268,6 +269,8 @@
   onMount(() => {
     void refresh();
     void loadShortcuts();
+    // Follow along (0.147.0): where the person's editor is, and places it asks to open, for as long as the window is open.
+    void startFollowing();
     const unregister = register({
       scope: "everywhere",
       inDialog: false,

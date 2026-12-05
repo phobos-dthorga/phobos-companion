@@ -161,3 +161,37 @@ test("Open in your editor sends the file and line, and says where it went", asyn
   ]);
   await audit(page);
 });
+
+test("An editor's request to open a place goes there and brings the window forward", async ({
+  page,
+}) => {
+  await mockHost(page, {
+    home_status: { result: sampleHome() },
+    kit_status: healthyKit,
+    // The request comes a moment after the window starts, as the add-on's would.
+    watch_editors: {
+      result: null,
+      pauseMs: 600,
+      events: [
+        { kind: "following", place: null },
+        { kind: "open", address: "dthorga://settings" },
+        { kind: "open", address: "dthorga://nowhere/first" },
+      ],
+    },
+  });
+  await keepSent(page, ["editor_come_forward"]);
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "Where the tools keep and find things",
+  );
+  // The second request, to a place the window does not know, is not opened and does not come forward.
+  // The stand-in sends its three messages 600 ms apart; wait for all of them.
+  await page.waitForTimeout(2_000);
+  expect(await sent(page)).toEqual([
+    { command: "editor_come_forward", args: {} },
+  ]);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "Where the tools keep and find things",
+  );
+  await audit(page);
+});

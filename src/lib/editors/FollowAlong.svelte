@@ -1,0 +1,190 @@
+<script lang="ts">
+  import { t } from "../i18n/runtime";
+  import { go, setFocus } from "../navigation/navigation.svelte";
+  import { askConnections } from "../connections/desktopClient";
+  import { RELATION_KEYS } from "../connections/presentation";
+  import ThingHistory from "../connections/ThingHistory.svelte";
+  import WatchingRows from "../connections/WatchingRows.svelte";
+  import type { Around } from "../connections/types";
+  import { following, pauseFollowing } from "./follow.svelte";
+  import { fileName } from "./presentation";
+
+  /**
+   * Follow along (0.147.0; the owner, 5 Dec 2026, by card): on the Code map, what the Companion knows of the place the person's
+   * editor is at. The file and line; the thing of the code that holds the line, its connections counted, the test rows that name
+   * it and its history (the commits that changed its lines and the changelog entries they wrote). What takes time is asked once the
+   * editor has stayed on one thing a moment, so moving the cursor never asks. It never takes the keyboard or the window's focus.
+   */
+  let { game }: { game: string } = $props();
+
+  /** How long the editor stays on one thing before its connections and history are asked (agent default). */
+  const SETTLE_MS = 1500;
+
+  const place = $derived(following.place);
+  const here = $derived(place?.game === game);
+  const thingId = $derived(place?.thing?.id ?? null);
+  const repository = $derived(place?.repository ?? null);
+
+  /** The thing the editor has stayed on, once it has settled. */
+  let settled = $state<string | null>(null);
+  $effect(() => {
+    const id = thingId;
+    if (!id) {
+      settled = null;
+      return;
+    }
+    const timer = setTimeout(() => (settled = id), SETTLE_MS);
+    return () => clearTimeout(timer);
+  });
+
+  type Counted = { relation: keyof typeof RELATION_KEYS; count: number };
+  /** Each thing's connections, counted, asked once a window's run. */
+  const counted = new Map<string, Promise<Counted[] | null>>();
+  let counts = $state<Counted[] | null>(null);
+  $effect(() => {
+    const id = settled;
+    const from = repository;
+    counts = null;
+    if (!id || !from || !here) return;
+    const key = `${from}/${id}`;
+    if (!counted.has(key))
+      counted.set(
+        key,
+        askConnections<Around>(game, from, "around", id).then((asked) =>
+          asked.state === "ready" && asked.answer.ok
+            ? asked.answer.data.groups.map((group) => ({
+                relation: group.relation,
+                count: group.count,
+              }))
+            : null,
+        ),
+      );
+    void counted.get(key)!.then((found) => {
+      if (settled === id) counts = found;
+    });
+  });
+
+  function onTheMap() {
+    if (!place) return;
+    const focus = { repository: place.repository, node: place.thing?.id ?? "" };
+    if (here) setFocus(focus);
+    else go({ page: "codemap", game: place.game, focus, dialog: null });
+  }
+</script>
+
+{#if following.on && (place || following.refused)}
+  <section class="follow" aria-labelledby="follow-title">
+    <div class="top">
+      <h2 id="follow-title">{t("follow-title")}</h2>
+      <button
+        type="button"
+        class="toggle"
+        aria-pressed={following.paused}
+        onclick={() => pauseFollowing(!following.paused)}
+        >{t("follow-pause")}</button
+      >
+    </div>
+    {#if following.refused}
+      <p class="small refused" role="status">
+        {t("follow-refused", { address: following.refused })}
+      </p>
+    {/if}
+    {#if place}
+      <p class="where">
+        {t("follow-where", {
+          file: fileName(place.file),
+          line: place.line,
+          repository: place.repository,
+        })}
+        <span class="muted small">{place.file}</span>
+      </p>
+      {#if place.thing}
+        <p>
+          <strong>{place.thing.name}</strong>
+          <span class="muted small">{place.thing.kind}</span>
+        </p>
+      {:else}
+        <p class="muted small">{t("follow-no-thing")}</p>
+      {/if}
+      {#if !here}
+        <p class="small">{t("follow-other-game", { game: place.game })}</p>
+      {/if}
+      <button type="button" class="action" onclick={onTheMap}
+        >{place.thing
+          ? t("follow-on-map")
+          : t("follow-on-map-repository")}</button
+      >
+      {#if here && place.thing && settled === place.thing.id}
+        {#if counts && counts.length > 0}
+          <p class="small">
+            {counts
+              .map((c) =>
+                t("follow-count", {
+                  relation: t(RELATION_KEYS[c.relation]),
+                  count: c.count,
+                }),
+              )
+              .join(" · ")}
+          </p>
+        {:else if counts}
+          <p class="muted small">{t("follow-no-connections")}</p>
+        {/if}
+        {#key `${place.repository}/${place.thing.id}`}
+          <WatchingRows
+            {game}
+            repository={place.repository}
+            node={place.thing.id}
+            name={place.thing.name}
+          />
+          <ThingHistory
+            {game}
+            repository={place.repository}
+            node={place.thing.id}
+            name={place.thing.name}
+            auto
+          />
+        {/key}
+      {:else if here && place.thing}
+        <p class="muted small">{t("follow-settling")}</p>
+      {/if}
+    {/if}
+  </section>
+{/if}
+
+<style>
+  .follow {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-block: 12px;
+    padding: 12px;
+    background: var(--colour-surface-raised);
+    border: 1px solid var(--colour-line);
+    border-inline-start: 3px solid var(--colour-accent);
+    border-radius: 4px;
+    overflow-wrap: anywhere;
+  }
+
+  .follow p {
+    margin: 0;
+  }
+
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  .refused {
+    color: var(--colour-risk);
+  }
+</style>

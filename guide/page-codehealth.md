@@ -30,6 +30,8 @@ time (the buttons at the top choose which), from the tool kit. It only reads: no
 
 **Ask a session**, where you work with AI agent sessions, sends a new copy or an opened family [with your question](task-ask-session).
 
+**Open in your editor** beside each new copy, and each place a repeat is found, [opens that file at its line](task-open-in-editor).
+
 ### Keys
 - **Shift + H** opens Code health.
 - **J** and **K** step through the families listed.

@@ -205,6 +205,7 @@ under the same manifest check as the press.
 | `screen-notes/<id>/` | Host, `screen_notes.rs` | The Something's off key | Written whole: `picture.png`, `note.json` |
 | `screen-notes/<id>/resolved.json` | Kit, `screen-notes resolve` | A session deals with it | Not this program; never deleted |
 | `shortcuts.json` | Host, `shortcuts.rs` | Save in the shortcuts dialog | Whole and checked; `prefs` |
+| `editor.json` | Core, `editors.rs` (0.147.0) | Settings → Look and keys → **Your code editor** | An editor `config/editors.json` names, or none (the first found); `prefs` |
 | `features.json` | Core, `plugins.rs` | Settings → Plugins | A plugin there is, one of the known choices; `prefs` |
 | `plugins/installed.json` | Core, `plugin_store.rs` (0.134.0) | Settings → Plugins: Install, Allow, Switch, Use … instead, Remove | Ids and versions of the right shape, nothing naming a folder elsewhere; `prefs`. One that can't be read runs nothing and is not written over |
 | `plugins/list.json` | Core, `plugin_list.rs` (0.136.0) | Show the list; about once a day by itself while a plugin is installed | The public list as GitHub gave it, of a format this version reads; each line checked by itself when read |
@@ -278,7 +279,10 @@ Each change passes every gate below that applies to it, in the host, at the mome
   press or by itself. Calls the program makes by itself pass `--automatic`, so the kit keeps the hour's last keyless GitHub
   calls for a press.
 - **One way to hand out an address**: `process::open_address` (`src-tauri/core/src/process.rs:19`). Callers build the address
-  from what a tool named.
+  from what a tool named. **Opening a copy with its own program** (`changed_files.rs`) goes through it too since 0.147.0.
+- **Open in your editor** (0.147.0, `companion_core::editors`): only a file inside a listed repository once every link is
+  followed, an editor `config/editors.json` names started directly with its arguments (on Windows only a `.exe`), and the system's
+  own choice only for a text kind the table names.
 - **The owner's press and yes.** The window shows the confirm card; the host takes only what a reading named.
 - **The Workshop uploads setting** (`publishing.json`, `uploads_on` in `publish_page.rs:70`) is read before `upload` and
   `update`.
@@ -576,6 +580,14 @@ the repository, `create_new`, the folder checked to be the repository's after it
 | --- | --- |
 | The facts | The kit's `words list` (1.179.2) by `texts_page.rs`, only while the manifest calls it `reads`: each text with its proof, what was said of it, and how all of them stand. A game with no table is told so in the kit's words |
 | The window | `src/lib/texts/`: each reading has a number and only the newest is shown; an answer kept is shown in place, without another reading. Whole design: [texts.md](texts.md) |
+
+### Open in your editor (0.147.0)
+
+| Part | How |
+| --- | --- |
+| The editors | `config/editors.json`, read by `companion_core::editors`: how each is found on Windows, Linux and macOS (whole paths with `%NAME%` and one `*` for a version folder; names on the search path, and the program a launcher starts; Visual Studio's `vswhere`), and its arguments with `{file}`, `{line}` and `{column}` |
+| The press | `open_in_editor` (`lib.rs`) → `editors::open`: the line and column from 1; the repository from the games list (`games::named_repository`); the file a plain relative path, still inside the repository once every link is followed (`editors::inside`); the choice in `editor.json`, else the first found. Started directly, from the repository's folder, never through a shell; on Windows only a `.exe`. The system's own choice goes through `process::open_address`, only for `textKinds` |
+| The window | `src/lib/editors/`: `OpenInEditor.svelte` is the one button, placed wherever a file and line are shown; `keyed` offers **Shift + E** (`editor.open`) for the one place a view is about. `EditorPanel.svelte` is the setting. Whole design: phobos-modkit `docs/editors.md`; [design record](design-record.md), "Open in your editor" |
 
 ### Features for agent sessions (0.22.0, 0.37.0)
 

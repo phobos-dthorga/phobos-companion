@@ -1942,6 +1942,49 @@ place is shown as `path:start–end` for an editor's Go to line.
 through families and **Shift + D** for drifted only; 25 families a page; folders grouped by their first two folders.
 **Not yet tested on screen.**
 
+## Open in your editor (built 5 Dec 2026, 0.147.0)
+
+**Asked:** the owner, 5 Dec 2026: "I really like how VS Code and I guess, by extension, Visual Studio, outlines your code and
+symbollically ties-in its informational services with everything else", for integration between the Companion and VS Code, Visual
+Studio "or maybe even other IDEs". **The whole design, the owner's four cards and the kit's language server are in phobos-modkit
+[`docs/editors.md`](https://github.com/phobos-dthorga/phobos-modkit/blob/main/docs/editors.md)**; this section is the Companion's
+first half. The owner chose all four parts by card; this part was the agent's recommendation, as "a button and key everywhere
+Companion shows a file and line; editors as a data table, every OS".
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | Open any file and line the Companion shows (the code viewer's file and a name's declaration, the Code map's thing, Code health's copies and repeats, Texts and the code beside a text, the code a test row's notes are in, a step of a fault's stack that is their own code) in their own editor, at that line, with one press or **Shift + E** |
+| What does it stop them doing? | Finding the same file again by hand in the editor. It stops nothing else: it only opens, never writes |
+| How does it change the way they work? | The Companion becomes a way into the code, not only a view of it: read why something matters here, then change it there |
+| What outside the thing itself notices? | The editor, which opens; nothing in a repository or a game changes |
+
+**How:** the editors are data, `config/editors.json`: for each, how it is found on Windows, Linux and macOS (whole paths with
+environment variables and one `*` for a version folder, names on the search path and the real program a launcher starts, and
+Visual Studio's own finder, `vswhere`), and the arguments that open a file at a line. `companion_core::editors` finds them, keeps
+the person's choice in `editor.json` and opens a file: **only a file inside one of the games list's repositories**, checked as a
+plain relative path and again once every link is followed, **started directly with its arguments and never through a shell**. On
+Windows only a `.exe` is started: a `.cmd` launcher, such as VS Code's `code.cmd`, is followed to the program beside it, since
+Windows would run a `.cmd` through its command prompt. **Your system's own choice** opens only the text kinds the table names, so a
+press never runs a file. Settings → Look and keys → **Your code editor** chooses; the first found is used until then, VS Code first.
+
+**Agent choices, owner to revise:** the name Open in your editor and **Shift + E** (every single letter is taken; E for editor),
+offered only for the one place a view is about (the code viewer's file, the Code map's thing in the middle, the text open), so the
+key always means one place; the panel on Look and keys, since Settings already has nine tabs, the most a row may hold; the order
+of the table (VS Code, its Insiders build, VSCodium, Cursor, Visual Studio, Rider, Zed, Sublime Text, Notepad++, the system's own
+choice); the file opened as it now stands, at the line the Companion knows, even in the code viewer at an older commit, where the
+line may have moved; in the code viewer, the name pressed, else the thing lit, else the first line the change added; on Logs, the
+stack's own line when its file name matches the method's file, else the method's first line.
+
+**Visual Studio opens the file at its top.** Microsoft documents `devenv /Edit` as opening a file in the running Visual Studio, and
+`/Command` as running a command "after launching the Visual Studio IDE"; neither page says the two can be joined to send a running
+one to a line, so this uses `/Edit` alone and the button says which line to go to (**Ctrl + G**). Rider's `--line` and `--column`,
+Zed's, Sublime Text's and Notepad++'s arguments are from each maker's own documentation; **none was tried on this computer**.
+
+**On more than one game:** no kit tool stands behind it, and nothing is a game's own: it opens a file of any repository on the games
+list. Its checks were run by tests on stand-in folders, not on the owner's repositories. **What a next game needs:** nothing; a
+next editor is a row in `config/editors.json`.
+**Not yet tested on screen, and no editor has been opened by it on the owner's computer.**
+
 Everything proposed and agreed but not yet built is in [later.md](later.md), with each item's status.
 
 ## Limits

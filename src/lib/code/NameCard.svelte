@@ -2,6 +2,8 @@
   import { t } from "../i18n/runtime";
   import type { CodeName, Snippet } from "../connections/types";
   import CodeLines from "./CodeLines.svelte";
+  import OpenInEditor from "../editors/OpenInEditor.svelte";
+  import type { EditorPlace } from "../editors/types";
   import { languageOf } from "./names";
 
   /**
@@ -32,6 +34,7 @@
     onchoose,
     onalso = () => {},
     onalsoconnect = () => {},
+    declaredAt = null,
   }: {
     name: CodeName;
     pressed: CodeName;
@@ -54,6 +57,8 @@
     ontheir: () => void;
     onletgo: () => void;
     onchoose: (index: number) => void;
+    /** Where it is declared, for Open in your editor (0.147.0), when it is this repository's. */
+    declaredAt?: EditorPlace | null;
   } = $props();
 
   const candidates = $derived(pressed.candidates ?? []);
@@ -131,6 +136,9 @@
       <button type="button" class="action" onclick={ongo}
         >{snippetOpen ? t("code-name-hide") : t("code-name-go")}</button
       >
+    {/if}
+    {#if declaredAt && !name.here}
+      <OpenInEditor place={declaredAt} />
     {/if}
     {#if canConnect}
       <button type="button" class="action" onclick={onconnect}

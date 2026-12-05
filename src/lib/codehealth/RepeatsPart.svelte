@@ -23,6 +23,7 @@
     reading,
     busy,
     progress,
+    game,
     repository,
     driftedOnly = $bindable(false),
     onretry,
@@ -30,6 +31,7 @@
     reading: Held<RepeatsData>;
     busy: boolean;
     progress: ProgressState;
+    game: string;
     repository: string;
     driftedOnly?: boolean;
     onretry: () => void;
@@ -148,7 +150,7 @@
       {:else}
         <ol class="families" aria-label={t("codehealth-families-label")}>
           {#each paged.items as family (family.shape)}
-            <li><FamilyCard {family} /></li>
+            <li><FamilyCard {family} {game} {repository} /></li>
           {/each}
         </ol>
         <Pager

@@ -31,6 +31,7 @@
     recordVerdict,
   } from "./desktopClient";
   import { codeOfRow, type CodePlace } from "./links";
+  import OpenInEditor from "../editors/OpenInEditor.svelte";
   import {
     concerns,
     DECISION_WORDS,
@@ -410,6 +411,14 @@
                         line: where.line,
                       })}</button
                     >
+                    <OpenInEditor
+                      place={{
+                        game: game.id,
+                        repository: list.repository,
+                        file: where.file,
+                        line: where.line,
+                      }}
+                    />
                   {/each}
                 </div>
               {/if}

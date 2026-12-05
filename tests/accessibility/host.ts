@@ -197,6 +197,29 @@ export async function mockHost(
         fetching: null,
       },
     },
+    // Your code editor on Settings → Look and keys (0.147.0): a test that is not about it sees VS Code found and in use.
+    editors_status: {
+      result: {
+        editors: [
+          {
+            id: "vscode",
+            label: "Visual Studio Code",
+            found: "C:/Sample/Code.exe",
+            goesToLine: true,
+            system: false,
+          },
+          {
+            id: "system",
+            label: "Your system's own choice",
+            found: "",
+            goesToLine: false,
+            system: true,
+          },
+        ],
+        chosen: null,
+        inUse: "vscode",
+      },
+    },
     // The updater is read on About and Home (0.85.0); a test that is not about it sees this version as the newest.
     updates_status: { result: { state: "current", checked: 1_795_000_000 } },
     // The code colours in use are read at every start (0.77.0); a test that is not about them sees the theme's own.

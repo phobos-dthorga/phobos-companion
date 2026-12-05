@@ -1,5 +1,6 @@
 <script lang="ts">
   import { t } from "../i18n/runtime";
+  import OpenInEditor from "../editors/OpenInEditor.svelte";
   import { nameOf } from "../notes/notes";
   import AskSession from "../notes/AskSession.svelte";
   import FailurePanel from "../shell/FailurePanel.svelte";
@@ -18,12 +19,14 @@
     reading,
     busy,
     progress,
+    game,
     repository,
     onretry,
   }: {
     reading: Held<GuardsReading>;
     busy: boolean;
     progress: ProgressState;
+    game: string;
     repository: string;
     onretry: () => void;
   } = $props();
@@ -101,6 +104,14 @@
                 <li>
                   <span class="where">{copy.path}:{copy.line}</span>
                   <code>{copy.text}</code>
+                  <OpenInEditor
+                    place={{
+                      game,
+                      repository,
+                      file: copy.path,
+                      line: copy.line,
+                    }}
+                  />
                 </li>
               {/each}
             </ul>

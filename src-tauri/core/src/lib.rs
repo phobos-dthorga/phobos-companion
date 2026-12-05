@@ -21,6 +21,7 @@ pub mod at_work;
 pub mod checks;
 pub mod code_colours;
 pub mod commands;
+pub mod editors;
 pub mod failure;
 pub mod game_tools;
 pub mod games;

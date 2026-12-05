@@ -4,6 +4,21 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.147.0] - 2026-12-05
+
+**The Companion and your code editor work together** (you, 5 Dec 2026, of VS Code and Visual Studio: "I really like how VS Code ... ties-in
+its informational services with everything else", and by card, all four parts). The whole design is phobos-modkit's `docs/editors.md`.
+**Not tested on screen, and no editor was opened by it on your computer.**
+
+### Added
+
+- **Open in your editor** (**Shift + E**) opens a file at its line in your own editor, wherever the Companion shows one: the code viewer, a
+  name's declaration, the Code map, Code health, Texts, a test row's code, and a step of a fault's stack that is your own code. It opens
+  only files inside your repositories, and never runs one.
+- **A new setting: Your code editor**, in Settings, Look and keys: VS Code, its Insiders build, VSCodium, Cursor, Visual Studio, Rider,
+  Zed, Sublime Text, Notepad++ or your system's own choice. Until you choose, the first one found is used, VS Code first. **Visual Studio
+  opens the file at its top**: it can't be sent to a line from outside, so the button says which line.
+
 ## [0.146.1] - 2026-12-05
 
 **What a mod needs is listed on Steam from its first upload** (you, 5 Dec 2026, after your first nine uploads: "Are we able to create a fix for

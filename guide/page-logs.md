@@ -23,5 +23,7 @@ The Companion never posts anything: you read each form and press Submit there yo
 
 **Asking an agent session.** Where you work with them, **Ask a session** beside **Read the log again** sends the whole log's list with your question, and the one inside an opened message sends that message with its stack: see [Ask an agent session](task-ask-session).
 
+**Open in your editor**, beside **Find in the code** on a step of a fault's stack, finds the method the same way and [opens it in your editor](task-open-in-editor), at the step's own line when the stack names its file. Only your own code: the game's or another mod's is not in a repository.
+
 ### Keys
 - **5** opens Logs.

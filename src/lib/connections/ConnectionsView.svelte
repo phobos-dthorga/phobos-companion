@@ -29,6 +29,7 @@
   } from "./presentation";
   import type { Around, Flow, Layout, Relation, Thing } from "./types";
   import ThingHistory from "./ThingHistory.svelte";
+  import OpenInEditor from "../editors/OpenInEditor.svelte";
   import WatchingRows from "./WatchingRows.svelte";
   import PatchBadges from "./PatchBadges.svelte";
   import CostTag from "../performance/CostTag.svelte";
@@ -313,6 +314,18 @@
             {#if changed.has(centre.id)}· {t("connections-changed-mark")}{/if}
           </span>
         </h3>
+        {#if !centre.external && centre.file}
+          <!-- Open in your editor (0.147.0): Shift + E on the Code map; inside the code viewer, its own file's key. -->
+          <OpenInEditor
+            place={{
+              game,
+              repository,
+              file: centre.file,
+              line: centre.line ?? 1,
+            }}
+            keyed
+          />
+        {/if}
         {#if layout === "list"}
           {#if groups.length === 0}
             <p class="muted">{t("connections-none", { name: centre.name })}</p>
@@ -540,6 +553,16 @@
           <p class="small">
             {t("connections-count", { count: focused.connections })}
           </p>
+        {/if}
+        {#if !focused.external && focused.file && focused.id !== centreId}
+          <OpenInEditor
+            place={{
+              game,
+              repository,
+              file: focused.file,
+              line: focused.line ?? 1,
+            }}
+          />
         {/if}
         {#if focused.external && theirName(focused.id)}
           <button

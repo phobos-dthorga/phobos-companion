@@ -54,6 +54,8 @@ A name that nothing in the repository has says so on its card: the game's own, a
 For a ring through the game's own code, the tool kit reads the game's methods a change hands on to, from the game's installed
 files; it never loads or runs them. A game the tool kit cannot read that way gets a line saying so.
 
-An entry not yet committed shows every change not yet committed, new files included. A commit that wrote several entries is shown whole, and says so. In the viewer: **C**, **N**, **Shift + N** and **H** switch the views, **J** and **K** step through the files.
+An entry not yet committed shows every change not yet committed, new files included. A commit that wrote several entries is shown whole, and says so. In the viewer: **C**, **N**, **Shift + N** and **H** switch the views, **J** and **K** step through the files, and **Shift + E**
+[opens the file shown in your editor](task-open-in-editor): at the name you pressed, else the thing you lit, else the first line the
+change added. A name's card has **Open in your editor** for its declaration too.
 
 A changed picture, texture or sound is drawn or played instead of lines: see [Compare a changed picture or sound](task-compare-pictures-sounds).

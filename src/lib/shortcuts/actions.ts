@@ -350,6 +350,14 @@ export const ACTIONS: Action[] = [
     words: "shortcut-nav-forward",
   },
   {
+    // 0.147.0: Open in your editor, for the one place a view is about (the code viewer's file, the Code map's thing, the text open).
+    // E for editor, held with Shift since every single letter is taken; everywhere, so it means the same wherever a place is shown.
+    id: "editor.open",
+    scope: "everywhere",
+    defaultKey: "Shift+e",
+    words: "shortcut-editor-open",
+  },
+  {
     id: "code.changes",
     scope: "code",
     defaultKey: "c",

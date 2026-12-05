@@ -406,6 +406,8 @@
           {#key open.id}
             <TextView
               text={open}
+              game={game.id}
+              repository={repository ?? ""}
               {answers}
               {note}
               busy={saving || busy}

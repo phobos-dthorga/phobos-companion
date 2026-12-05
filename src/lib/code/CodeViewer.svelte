@@ -6,6 +6,9 @@
   import { openTheirCode } from "../othercode/navigation";
   import { theirName } from "../othercode/presentation";
   import NameCard from "./NameCard.svelte";
+  import OpenInEditor from "../editors/OpenInEditor.svelte";
+  import { changedLine } from "../editors/presentation";
+  import type { EditorPlace } from "../editors/types";
   import {
     asAlso,
     asCandidate,
@@ -123,6 +126,26 @@
       ? (code?.files.find((f) => f.path === chosenThing.at!.file) ?? null)
       : null,
   );
+
+  /**
+   * Where Open in your editor opens the file shown (0.147.0): the name pressed, else the thing lit, else the first line the change
+   * added; the file as it now stands. None for binary files and files the change removed.
+   */
+  const editorPlace = $derived.by((): EditorPlace | null => {
+    if (!file || file.binary) return null;
+    const line =
+      chosenName?.line ??
+      (chosenThing?.at?.file === file.path ? chosenThing.at.line : null) ??
+      changedLine(file);
+    if (line == null) return null;
+    return {
+      game,
+      repository: request.repository,
+      file: file.path,
+      line,
+      column: chosenName ? chosenName.column + 1 : 1,
+    };
+  });
 
   async function load() {
     reading = { state: "reading" };
@@ -631,6 +654,7 @@
               onkeydown={nameKeys}
             >
               <h3 class="path">{file.path}</h3>
+              <OpenInEditor place={editorPlace} keyed inDialog />
               {#if fileThings.length > 0}
                 <!-- What the commit changed in this file (0.78.0): press one to light its lines, then see how it connects. -->
                 <div class="things">
@@ -692,6 +716,14 @@
                   {also}
                   {alsoSnippet}
                   {alsoOpen}
+                  declaredAt={taken.declared.file
+                    ? {
+                        game,
+                        repository: request.repository,
+                        file: taken.declared.file,
+                        line: taken.declared.line ?? 1,
+                      }
+                    : null}
                   onalso={() => (alsoOpen = !alsoOpen)}
                   onalsoconnect={() => {
                     if (!also?.node) return;

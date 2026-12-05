@@ -1,5 +1,6 @@
 <script lang="ts">
   import { t } from "../i18n/runtime";
+  import OpenInEditor from "../editors/OpenInEditor.svelte";
   import { nameOf } from "../notes/notes";
   import AskSession from "../notes/AskSession.svelte";
   import {
@@ -15,7 +16,11 @@
    * One family of repeated code: its kind in words, who it is and what one shared version would save; opened, every place it is
    * found and, for a drifted family, the lines that differ side by side, a column for each place.
    */
-  let { family }: { family: Family } = $props();
+  let {
+    family,
+    game,
+    repository,
+  }: { family: Family; game: string; repository: string } = $props();
 
   let open = $state(false);
   const id = $derived(`codehealth-family-${family.shape}`);
@@ -48,6 +53,14 @@
           <li>
             <span class="where">{placeOf(member)}</span>
             {#if member.in}<span class="small muted">{member.in}</span>{/if}
+            <OpenInEditor
+              place={{
+                game,
+                repository,
+                file: member.path,
+                line: member.start,
+              }}
+            />
           </li>
         {/each}
       </ul>

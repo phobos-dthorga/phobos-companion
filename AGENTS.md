@@ -154,6 +154,10 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
   a copy into the program's own folder and opens it only for a kind the kit named as media, never a program or a kind it did not
   know, **so a press can never run something**. Both only on a press. **Pictures and sounds elsewhere** (0.53.0; the owner's
   choice of 23 Nov 2026: the Mods page, encoded textures, the Mod list's previews) only read, the same way.
+- **Open in your editor starts the person's own code editor, on their press, for a file inside a listed repository only**
+  (0.147.0; the owner, 5 Dec 2026, by card; phobos-modkit `docs/editors.md`). The editors are data (`config/editors.json`), found
+  and started by `companion_core::editors` directly with their arguments, **never through a shell**, and on Windows only a `.exe`;
+  the system's own choice opens only the text kinds that file names, so a press can never run a file. A new editor is a row there.
 - **Picks page reads, and a press keeps a pick** (0.55.0; the owner, 23 Nov 2026: "Go ahead and build the picks page"). Every
   file a pick names may be shown. **Pick** and **None of these** append the owner's answer in the program's own folder, only on a press, only for a repository the list
   names, only while the manifest calls it `writes`. Nothing in a repository changes on a press: a session applies the pick and

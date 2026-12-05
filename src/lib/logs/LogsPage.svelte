@@ -11,7 +11,10 @@
   import { reveal } from "../shell/reveal";
   import { go, here, setFocus } from "../navigation/navigation.svelte";
   import { askConnections } from "../connections/desktopClient";
-  import type { Found } from "../connections/types";
+  import type { Found, Thing } from "../connections/types";
+  import { openInEditor } from "../editors/desktopClient";
+  import { inBrowser } from "../shell/desktopClient";
+  import { frameLine, openedWords } from "../editors/presentation";
   import { readLog } from "./desktopClient";
   import {
     levelRank,
@@ -149,10 +152,14 @@
       });
   });
 
-  /** Looks the frame's method up in each of the game's repositories; opens the first match on the Code map. */
-  async function findCode(key: string, frame: Frame) {
-    finding = { ...finding, [key]: "searching" };
-    let outside: { repository: string; id: string } | null = null;
+  type Matched =
+    | { ours: boolean; repository: string; thing: Thing }
+    | { failed: string }
+    | null;
+
+  /** Looks the frame's method up in each of the game's repositories: the first match of ours, else the first match at all. */
+  async function matchCode(frame: Frame): Promise<Matched> {
+    let outside: { repository: string; thing: Thing } | null = null;
     for (const repository of game.repositories) {
       const asked = await askConnections<Found>(
         game.id,
@@ -160,23 +167,69 @@
         "find",
         searchName(frame.method),
       );
-      if (asked.state === "failed") {
-        finding = { ...finding, [key]: { failed: asked.failure.detail } };
-        return;
-      }
+      if (asked.state === "failed") return { failed: asked.failure.detail };
       if (!asked.answer.ok) continue;
       const match = matchFrame(frame.method, asked.answer.data.things);
-      if (match && !match.external) {
-        openOnMap(repository, match.id);
-        return;
-      }
-      if (match && !outside) outside = { repository, id: match.id };
+      if (match && !match.external)
+        return { ours: true, repository, thing: match };
+      if (match && !outside) outside = { repository, thing: match };
     }
-    if (outside) {
-      openOnMap(outside.repository, outside.id);
+    return outside ? { ours: false, ...outside } : null;
+  }
+
+  /** Opens the first match of the frame's method on the Code map. */
+  async function findCode(key: string, frame: Frame) {
+    finding = { ...finding, [key]: "searching" };
+    const matched = await matchCode(frame);
+    if (matched && "failed" in matched) {
+      finding = { ...finding, [key]: { failed: matched.failed } };
+      return;
+    }
+    if (matched) {
+      openOnMap(matched.repository, matched.thing.id);
       return;
     }
     finding = { ...finding, [key]: "outside" };
+  }
+
+  /** What Open in your editor said for each frame (0.147.0). */
+  let editorSaid = $state<
+    Record<string, "opening" | { ok: boolean; words: string }>
+  >({});
+
+  /**
+   * Opens the frame's method in your editor (0.147.0): found as Find in the code finds it, at the frame's own line when the stack
+   * names the method's file, else at the method's first line. Only our own code: the game's or another mod's is not in a repository.
+   */
+  async function openFrame(key: string, frame: Frame) {
+    editorSaid = { ...editorSaid, [key]: "opening" };
+    const matched = await matchCode(frame);
+    let said: { ok: boolean; words: string };
+    if (matched && "failed" in matched)
+      said = {
+        ok: false,
+        words: t("logs-find-failed", { reason: matched.failed }),
+      };
+    else if (!matched || !matched.ours || !matched.thing.file)
+      said = { ok: false, words: t("logs-outside") };
+    else {
+      const opened = await openInEditor({
+        game: game.id,
+        repository: matched.repository,
+        file: matched.thing.file,
+        line: frameLine(frame, matched.thing),
+      });
+      said =
+        opened.state === "opened"
+          ? { ok: true, words: openedWords(opened.opened) }
+          : {
+              ok: false,
+              words: t("editors-not-opened", {
+                reason: opened.failure.detail,
+              }),
+            };
+    }
+    editorSaid = { ...editorSaid, [key]: said };
   }
 
   function openOnMap(repository: string, node: string) {
@@ -399,6 +452,27 @@
                           ? t("logs-finding")
                           : t("logs-find-code")}
                       </button>
+                      {#if !inBrowser()}
+                        <button
+                          type="button"
+                          class="action"
+                          disabled={editorSaid[key] === "opening"}
+                          onclick={() => openFrame(key, frame)}
+                        >
+                          {editorSaid[key] === "opening"
+                            ? t("editors-opening")
+                            : t("editors-open")}
+                        </button>
+                      {/if}
+                      {#if editorSaid[key] && editorSaid[key] !== "opening"}
+                        {@const said = editorSaid[key] as {
+                          ok: boolean;
+                          words: string;
+                        }}
+                        <p class="small" class:muted={!said.ok} role="status">
+                          {said.words}
+                        </p>
+                      {/if}
                       {#if state === "outside"}
                         <p class="small muted" role="status">
                           {t("logs-outside")}

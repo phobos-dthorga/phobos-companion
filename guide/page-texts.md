@@ -42,8 +42,11 @@ You can leave any of them out.
 - RimWorld and Ostranauts can be read today. Another game's page says what is missing.
 - **Take my answer back**, on a text you answered, undoes your answer.
 
+**Open in your editor** (**Shift + E**) [opens the text's file at its line](task-open-in-editor); the code beside it has a button of its own.
+
 ### Keys
 - **Shift + T** opens Texts.
+- **Shift + E** opens the text open in your editor.
 - **J** and **K** go to the next text and the one before.
 - **Y** says that nothing is wrong with the text open.
 - **R** reads them again.

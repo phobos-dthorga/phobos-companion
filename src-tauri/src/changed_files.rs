@@ -20,7 +20,6 @@ use serde_json::Value;
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 use std::sync::Mutex;
 use std::time::{Duration, SystemTime};
 
@@ -232,7 +231,9 @@ pub fn open(
     let_go_of_old(&folder, SystemTime::now());
     let target = folder.join(copy_name(path, side, commit));
     fs::write(&target, data).map_err(failed)?;
-    open_with_system(&target)?;
+    // The one place that hands something to the system to open (0.147.0 joined the two copies there were).
+    companion_core::process::open_address(&target.to_string_lossy())
+        .map_err(|problem| Failure::new(FailureCode::ToolFailed, problem.to_string()))?;
     Ok(target.to_string_lossy().into_owned())
 }
 
@@ -251,17 +252,6 @@ pub fn let_go_of_old(folder: &Path, now: SystemTime) {
             let _ = fs::remove_file(entry.path());
         }
     }
-}
-
-fn open_with_system(path: &Path) -> Result<(), Failure> {
-    let started = if cfg!(target_os = "windows") {
-        Command::new("explorer").arg(path).spawn()
-    } else if cfg!(target_os = "macos") {
-        Command::new("open").arg(path).spawn()
-    } else {
-        Command::new("xdg-open").arg(path).spawn()
-    };
-    started.map(|_| ()).map_err(|problem| Failure::new(FailureCode::ToolFailed, problem.to_string()))
 }
 
 #[cfg(test)]

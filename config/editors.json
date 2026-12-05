@@ -1,0 +1,217 @@
+{
+  "version": 1,
+  "about": "The code editors Open in your editor knows (0.147.0; the owner, 5 Dec 2026; phobos-modkit docs/editors.md). Each row says how the program is found on Windows, Linux and macOS and the arguments that open a file at a line. `programs` are whole paths, with %NAME% for an environment variable and one * in a folder's name for a version; `path` names are looked for on the search path, and `program` beside one is the real program a launcher starts, from the launcher's folder. On Windows only a .exe is ever started. {file} is the whole path of the file, {line} and {column} count from 1. A row with `system` opens the file with the program the system keeps for its kind, only for the kinds in `textKinds`. The first row found is used until the person chooses one in Settings. A new editor is a row here.",
+  "textKinds": [
+    "cs",
+    "xml",
+    "json",
+    "md",
+    "txt",
+    "csv",
+    "yml",
+    "yaml",
+    "toml",
+    "ini",
+    "cfg",
+    "xaml",
+    "csproj",
+    "props",
+    "targets",
+    "svelte",
+    "ts",
+    "rs",
+    "css",
+    "html",
+    "log"
+  ],
+  "editors": [
+    {
+      "id": "vscode",
+      "label": "Visual Studio Code",
+      "goesToLine": true,
+      "args": ["--reuse-window", "--goto", "{file}:{line}:{column}"],
+      "windows": {
+        "programs": [
+          "%LOCALAPPDATA%\\Programs\\Microsoft VS Code\\Code.exe",
+          "%ProgramFiles%\\Microsoft VS Code\\Code.exe"
+        ],
+        "path": [{ "name": "code.cmd", "program": "..\\Code.exe" }]
+      },
+      "linux": {
+        "programs": ["/usr/share/code/bin/code", "/snap/bin/code"],
+        "path": [{ "name": "code" }]
+      },
+      "macos": {
+        "programs": [
+          "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code",
+          "%HOME%/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"
+        ],
+        "path": [{ "name": "code" }]
+      }
+    },
+    {
+      "id": "vscode-insiders",
+      "label": "Visual Studio Code - Insiders",
+      "goesToLine": true,
+      "args": ["--reuse-window", "--goto", "{file}:{line}:{column}"],
+      "windows": {
+        "programs": [
+          "%LOCALAPPDATA%\\Programs\\Microsoft VS Code Insiders\\Code - Insiders.exe",
+          "%ProgramFiles%\\Microsoft VS Code Insiders\\Code - Insiders.exe"
+        ],
+        "path": [
+          { "name": "code-insiders.cmd", "program": "..\\Code - Insiders.exe" }
+        ]
+      },
+      "linux": {
+        "programs": ["/usr/share/code-insiders/bin/code-insiders"],
+        "path": [{ "name": "code-insiders" }]
+      },
+      "macos": {
+        "programs": [
+          "/Applications/Visual Studio Code - Insiders.app/Contents/Resources/app/bin/code"
+        ],
+        "path": [{ "name": "code-insiders" }]
+      }
+    },
+    {
+      "id": "vscodium",
+      "label": "VSCodium",
+      "goesToLine": true,
+      "args": ["--reuse-window", "--goto", "{file}:{line}:{column}"],
+      "windows": {
+        "programs": [
+          "%LOCALAPPDATA%\\Programs\\VSCodium\\VSCodium.exe",
+          "%ProgramFiles%\\VSCodium\\VSCodium.exe"
+        ],
+        "path": [{ "name": "codium.cmd", "program": "..\\VSCodium.exe" }]
+      },
+      "linux": {
+        "programs": ["/usr/share/codium/bin/codium"],
+        "path": [{ "name": "codium" }]
+      },
+      "macos": {
+        "programs": [
+          "/Applications/VSCodium.app/Contents/Resources/app/bin/codium"
+        ],
+        "path": [{ "name": "codium" }]
+      }
+    },
+    {
+      "id": "cursor",
+      "label": "Cursor",
+      "goesToLine": true,
+      "args": ["--reuse-window", "--goto", "{file}:{line}:{column}"],
+      "windows": {
+        "programs": ["%LOCALAPPDATA%\\Programs\\cursor\\Cursor.exe"],
+        "path": [{ "name": "cursor.cmd", "program": "..\\..\\..\\Cursor.exe" }]
+      },
+      "linux": { "programs": [], "path": [{ "name": "cursor" }] },
+      "macos": {
+        "programs": [
+          "/Applications/Cursor.app/Contents/Resources/app/bin/cursor"
+        ],
+        "path": [{ "name": "cursor" }]
+      }
+    },
+    {
+      "id": "visualstudio",
+      "label": "Visual Studio",
+      "goesToLine": false,
+      "args": ["/Edit", "{file}"],
+      "windows": {
+        "programs": [],
+        "path": [],
+        "vswhere": {
+          "program": "%ProgramFiles(x86)%\\Microsoft Visual Studio\\Installer\\vswhere.exe",
+          "args": ["-all", "-prerelease", "-latest", "-property", "productPath"]
+        }
+      }
+    },
+    {
+      "id": "rider",
+      "label": "JetBrains Rider",
+      "goesToLine": true,
+      "args": ["--line", "{line}", "--column", "{column}", "{file}"],
+      "windows": {
+        "programs": [
+          "%LOCALAPPDATA%\\Programs\\Rider\\bin\\rider64.exe",
+          "%ProgramFiles%\\JetBrains\\JetBrains Rider *\\bin\\rider64.exe"
+        ],
+        "path": [{ "name": "rider64.exe" }]
+      },
+      "linux": {
+        "programs": [
+          "%HOME%/.local/share/JetBrains/Toolbox/scripts/rider",
+          "/snap/bin/rider"
+        ],
+        "path": [{ "name": "rider" }]
+      },
+      "macos": {
+        "programs": [
+          "/Applications/Rider.app/Contents/MacOS/rider",
+          "%HOME%/Applications/Rider.app/Contents/MacOS/rider"
+        ],
+        "path": [{ "name": "rider" }]
+      }
+    },
+    {
+      "id": "zed",
+      "label": "Zed",
+      "goesToLine": true,
+      "args": ["{file}:{line}:{column}"],
+      "windows": {
+        "programs": ["%LOCALAPPDATA%\\Programs\\Zed\\bin\\zed.exe"],
+        "path": [{ "name": "zed.exe" }]
+      },
+      "linux": {
+        "programs": ["%HOME%/.local/bin/zed"],
+        "path": [{ "name": "zed" }, { "name": "zeditor" }]
+      },
+      "macos": {
+        "programs": ["/Applications/Zed.app/Contents/MacOS/cli"],
+        "path": [{ "name": "zed" }]
+      }
+    },
+    {
+      "id": "sublime",
+      "label": "Sublime Text",
+      "goesToLine": true,
+      "args": ["{file}:{line}:{column}"],
+      "windows": {
+        "programs": ["%ProgramFiles%\\Sublime Text\\subl.exe"],
+        "path": [{ "name": "subl.exe" }]
+      },
+      "linux": {
+        "programs": ["/opt/sublime_text/sublime_text"],
+        "path": [{ "name": "subl" }]
+      },
+      "macos": {
+        "programs": [
+          "/Applications/Sublime Text.app/Contents/SharedSupport/bin/subl"
+        ],
+        "path": [{ "name": "subl" }]
+      }
+    },
+    {
+      "id": "notepadpp",
+      "label": "Notepad++",
+      "goesToLine": true,
+      "args": ["-n{line}", "-c{column}", "{file}"],
+      "windows": {
+        "programs": [
+          "%ProgramFiles%\\Notepad++\\notepad++.exe",
+          "%ProgramFiles(x86)%\\Notepad++\\notepad++.exe"
+        ],
+        "path": [{ "name": "notepad++.exe" }]
+      }
+    },
+    {
+      "id": "system",
+      "label": "Your system's own choice",
+      "goesToLine": false,
+      "system": true,
+      "args": []
+    }
+  ]
+}

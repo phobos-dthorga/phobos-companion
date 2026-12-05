@@ -1,4 +1,5 @@
 <script lang="ts">
+  import OpenInEditor from "../editors/OpenInEditor.svelte";
   import { t } from "../i18n/runtime";
   import { nameOf } from "../notes/notes";
   import AskSession from "../notes/AskSession.svelte";
@@ -21,6 +22,8 @@
    */
   let {
     text,
+    game,
+    repository,
     answers,
     note,
     busy,
@@ -29,6 +32,9 @@
     onkeep,
   }: {
     text: Text;
+    /** The game and repository the text is in, for Open in your editor (0.147.0). */
+    game: string;
+    repository: string;
     answers: Answers;
     note: string;
     busy: boolean;
@@ -59,6 +65,12 @@
       ? ` · ${text.why}`
       : ""}
   </p>
+  <OpenInEditor
+    place={repository
+      ? { game, repository, file: text.file, line: text.line }
+      : null}
+    keyed
+  />
   <blockquote>{text.text}</blockquote>
 
   {#if text.findings.length > 0}
@@ -139,7 +151,14 @@
     {/if}
     {#each text.proof as place (`${place.file}:${place.line}`)}
       <div class="place">
-        <div class="where">{place.file}:{place.line}</div>
+        <div class="where">
+          {place.file}:{place.line}
+          <OpenInEditor
+            place={repository
+              ? { game, repository, file: place.file, line: place.line }
+              : null}
+          />
+        </div>
         <pre><code>{place.lines.join("\n")}</code></pre>
       </div>
     {/each}

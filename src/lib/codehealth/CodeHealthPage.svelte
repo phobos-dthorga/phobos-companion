@@ -190,6 +190,7 @@
           reading={repeats}
           busy={repeatsBusy}
           progress={repeatsProgress}
+          game={game.id}
           {repository}
           bind:driftedOnly
           onretry={() => void loadRepeats(repository)}
@@ -199,6 +200,7 @@
           reading={guards}
           busy={guardsBusy}
           progress={guardsProgress}
+          game={game.id}
           {repository}
           onretry={() => void loadGuards(repository)}
         />

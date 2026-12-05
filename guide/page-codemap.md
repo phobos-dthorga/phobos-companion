@@ -16,9 +16,10 @@ see: page-logs, task-code-behind, task-ask-session
   so following one leads from a button's code to the Rust that does the work.
 - **Around it**, **Flow of calls** and **As a list** are three ways to see the same connections.
 - **Show its history** reads every commit that changed it.
+- **Open in your editor** (**Shift + E**) [opens the thing in the middle in your own editor](task-open-in-editor), at its first line; one beside the details opens the thing you chose in the picture.
 - Patches on another author's method say who else patches it and whether their last update changed it; **Read their code** opens it. In the picture, **a red dotted ring** marks a method many other mods patch, or one the last update changed.
 
 **Ask a session**, where you work with AI agent sessions, [asks what the thing in the middle does](task-ask-session), or whether an update's change matters to your mods.
 
 ### Keys
-- **9** opens the Code map. On the page: **A** around it, **F** flow of calls, **L** as a list, **+** and **-** zoom, **0** fits it all, **Backspace** goes back in the picture.
+- **9** opens the Code map. On the page: **A** around it, **F** flow of calls, **L** as a list, **+** and **-** zoom, **0** fits it all, **Backspace** goes back in the picture, **Shift + E** opens the thing in the middle in your editor.

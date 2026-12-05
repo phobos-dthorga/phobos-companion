@@ -151,6 +151,38 @@ async fn choose_reading_ahead(app: tauri::AppHandle, on: bool) -> Result<bool, F
     blocking(move || kept_answers::choose_reading_ahead(&data, on)).await
 }
 
+/// Every code editor the program knows, whether each is on this computer, the person's choice and the one in use (0.147.0). Only
+/// looks: Visual Studio's own finder is the one program it may start.
+#[tauri::command]
+async fn editors_status(app: tauri::AppHandle) -> Result<companion_core::editors::Status, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || Ok(companion_core::editors::status(&data))).await
+}
+
+/// Keeps the person's choice of editor (none: the first found), on their press in Settings (0.147.0).
+#[tauri::command]
+async fn choose_editor(
+    app: tauri::AppHandle,
+    editor: Option<String>,
+) -> Result<companion_core::editors::Status, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || companion_core::editors::choose(&data, editor.as_deref())).await
+}
+
+/// Opens a file of one of the game's repositories at a line in the person's editor, on their press (0.147.0).
+#[tauri::command]
+async fn open_in_editor(
+    app: tauri::AppHandle,
+    game: String,
+    repository: String,
+    file: String,
+    line: u32,
+    column: Option<u32>,
+) -> Result<companion_core::editors::Opened, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || companion_core::editors::open(&data, &game, &repository, &file, line, column.unwrap_or(1))).await
+}
+
 /// Sends each progress line of a working tool to the window, through the channel the window gave with its request. A window that
 /// has gone away is not an error: the work carries on.
 fn hearing(channel: Channel<kit::Progress>) -> impl Fn(kit::Progress) + Sync {
@@ -2552,6 +2584,9 @@ pub fn run() {
             installs_glance,
             reading_ahead,
             choose_reading_ahead,
+            editors_status,
+            choose_editor,
+            open_in_editor,
             activity,
             updates_status,
             updates_check,

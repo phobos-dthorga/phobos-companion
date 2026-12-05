@@ -34,6 +34,7 @@
   import { pluginOn } from "../plugins/state.svelte";
   import PublishingPanel from "../publish/PublishingPanel.svelte";
   import ReadingAheadPanel from "./ReadingAheadPanel.svelte";
+  import EditorPanel from "../editors/EditorPanel.svelte";
   import LaunchPanel from "./LaunchPanel.svelte";
   import OnlinePanel from "../online/OnlinePanel.svelte";
   import AiProgramsPanel from "../ai/AiProgramsPanel.svelte";
@@ -267,6 +268,7 @@
           >{t("settings-keyboard-open")}</button
         >
       </section>
+      <EditorPanel />
     {:else if tab === "games"}
       <ReadingAheadPanel />
       <LaunchPanel {games} />

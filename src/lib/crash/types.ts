@@ -16,7 +16,7 @@ export type CrashStatus = {
   dumps: Dump[];
 };
 
-/** One file a crash left filled with zeros, with what the tools say puts it right. */
+/** One file a crash left empty or filled with zeros, with what the tools say puts it right. */
 export type ZeroedFile = {
   path: string;
   kind: string;
@@ -24,6 +24,10 @@ export type ZeroedFile = {
   size: number;
   advice: string;
   restorable: boolean;
+  /** What is wrong with it, in the tools' words (phobos-modkit 1.193.0); empty from an older kit. */
+  what: string;
+  /** The session that claimed it on the claims board, so was writing it at the cut (phobos-modkit 1.192.0). */
+  claimedBy: string | null;
 };
 
 /** What a look after a crash found. */

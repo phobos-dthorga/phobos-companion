@@ -15,7 +15,7 @@ see: task-first-steps, term-repository, task-repository-ready, task-agent-featur
 - **Settings to look at**: mod settings added or changed since you last looked.
 - **Your mod list**: problems in it, or new errors after your last change.
 - **The checks found something** in your newest save (see [find out whether my game is in a state it should never be](task-check-saves)).
-- **A program crashed**, and **after the unexpected shutdown**: files a crash or power cut left filled with zeros (see [find out what a crash or power cut did](task-after-a-crash)).
+- **A program crashed**, and **after the unexpected shutdown**: files a crash or power cut left empty or filled with zeros (see [find out what a crash or power cut did](task-after-a-crash)).
 - **Decisions** and **picks** waiting for your answer, and open **[screen notes](term-screen-note)**, when you work with [AI agent sessions](task-agent-features).
 - **What a plugin you added found**, with its name and when it looked (see [choose what a plugin does](task-plugin-settings)).
 - **Your records want a copy**, **mods ready to publish**, and **room to clear**.

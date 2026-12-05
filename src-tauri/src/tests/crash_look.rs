@@ -57,3 +57,20 @@ fn what_put_back_did_leaves_out_the_files_it_wrote_back() {
     assert_eq!(done.restored, ["D:/repo/a.json"]);
     assert_eq!(done.files.iter().map(|f| f.path.as_str()).collect::<Vec<_>>(), ["D:/repo/b.bin"]);
 }
+
+#[test]
+fn a_file_says_what_is_wrong_and_who_claimed_it_and_an_older_kits_file_still_reads() {
+    let data = serde_json::json!({
+        "restored": [],
+        "files": [
+            {"path": "D:/repo/docs/x.md", "kind": "untracked", "repository": "D:/repo", "size": 0, "advice": "claimed by a9: ...",
+             "restorable": false, "what": "empty (0 bytes)", "claimedBy": "research-round", "changed": 1.5, "place": "repo"},
+            {"path": "D:/repo/a.json", "kind": "tracked", "repository": "D:/repo", "size": 10, "advice": "x", "restorable": true},
+        ],
+    });
+    let files = put_back_of(&data).files;
+    assert_eq!((files[0].what.as_str(), files[0].claimed_by.as_deref()), ("empty (0 bytes)", Some("research-round")));
+    assert_eq!((files[1].what.as_str(), files[1].claimed_by.as_deref()), ("", None));
+    let shown = serde_json::to_value(&files[0]).expect("a file serialises");
+    assert_eq!(shown["claimedBy"], "research-round", "the window reads claimedBy");
+}

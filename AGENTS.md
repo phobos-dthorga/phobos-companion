@@ -68,12 +68,14 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
   and never sent to the window (`companion_core::ai_keys`). **Steam passwords and every other credential stay never held.**
 - **Home's note after a crash only reads, and looks by itself once after each unexpected shutdown** (0.105.0; the owner's choice of
   27 Nov 2026, "Home notices by itself"; `src-tauri/src/crash_look.rs`). It reads the kit's `crash-dump --list` (opens no dump) and
-  `zeroed status` at most every half hour, and runs the two-minute `zeroed check` **only when a fresh `status` says one is due**,
-  reaching back the days it names, so once per crash and never otherwise. Each only while the manifest calls it `reads`
+  `zeroed status` at most every half hour, and runs `zeroed check` **only when a fresh `status` says one is due**,
+  reaching back the days it names, so once per crash and never otherwise. Since 0.149.0 that check is the kit's power-cut look
+  (phobos-modkit 1.193.0; the owner, 6 Dec 2026: "Yes, have Companion auto-run it after a cut"): empty files too, PNGs cut short,
+  the games' own places and agents' notes, and who was writing a claimed file. Each only while the manifest calls it `reads`
   (`kit::reads_only`). **It puts a file back only on the owner's press and yes** (0.123.0; the owner's answer on the Decisions
   page, "A Put back button, after a yes"): the kit's `zeroed restore --apply`, only while the manifest calls it a write, reaching
-  back as far as the look; it writes the last commit's copy over each zero-filled file git keeps, inside the repositories, and
-  nothing else. **Never by itself.** Got it is remembered in the window's own storage.
+  back as far as the look; it writes the last commit's copy over each damaged file git keeps a whole copy of, inside the
+  repositories, and nothing else. **Never by itself.** Got it is remembered in the window's own storage.
 - **Mods page: the one place the program changes a game's files** (owner, 18 Nov 2026: a part "dedicated to the updating,
   reversing changes, making backups"). May: the kit's `installs build`, `install`, `backup` and `restore` for a repository with
   `config/installs.json`, and the game's texture `encode`, found by the manifest's `textures` surface, never by name, writing into

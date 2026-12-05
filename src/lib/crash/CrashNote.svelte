@@ -18,7 +18,8 @@
   /**
    * On Home (0.105.0; the owner's choice of 27 Nov 2026, "Home notices by itself"): which programs crashed since you last looked,
    * from the crash dumps Windows kept (never opened here), and, after Windows recorded an unexpected shutdown, one look by itself
-   * for files it left filled with zeros. Both only read; the look runs once after each crash, in the background. Nothing shows
+   * for files it damaged (since 0.149.0, the kit's power-cut look: empty, zero-filled, PNGs cut short, each saying what is wrong
+   * and who was writing a claimed one). Both only read; the look runs once after each crash, in the background. Nothing shows
    * when there is nothing to say, or when the tools cannot be read.
    */
   let { game }: { game: string } = $props();
@@ -108,6 +109,7 @@
         {#each files as file (file.path)}
           <li>
             <code>{file.path}</code>
+            {#if file.what}<span class="small">{file.what}</span>{/if}
             <span class="small">{file.kind}: {file.advice}</span>
           </li>
         {/each}

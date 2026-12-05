@@ -4,6 +4,25 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.149.0] - 2026-12-06
+
+**Home's look after a power cut finds every kind of damage the tool kit knows** (you, 6 Dec 2026: "Yes, have Companion auto-run it
+after a cut"). Home already looked by itself once after each unexpected shutdown, and did on 6 Dec, 40 minutes after the seventh cut;
+it now runs the tool kit's power-cut look (phobos-modkit 1.193.0) instead of the narrower one. **Not tested on screen.**
+
+### Changed
+
+- **The look after an unexpected shutdown finds empty files and PNGs cut short too**, not only files wholly of zeros, and files with a
+  stretch of zeros inside. It reads more places: each repository's worktrees and submodules, the games' own folders where the tool kit
+  knows them (for RimWorld: installed mods, Workshop copies, saves and settings), the tool kit's cache, and agents' notes, besides the
+  repositories, the build folder and the Companion's own records as before. It takes a few minutes, in the background, once per cut.
+- **Each file found says what is wrong** ("all zero bytes", "empty (0 bytes)"), and **a file an agent session claimed on the claims
+  board names that session**, which was writing it.
+- **Put back writes back any damaged file git keeps a whole copy of**, not only wholly zero ones; still only after your yes.
+- Checked on the repositories of every game on the games list (RimWorld, Ostranauts, Kenshi, Project Zomboid, Farming Simulator 25,
+  Workers & Resources); only RimWorld's tool kit names its game folders yet, so the other games' installed mods and saves are not
+  read until theirs do.
+
 ## [0.148.0] - 2026-12-06
 
 **Easier keys: no F-keys, no Ctrl, and never two held keys** (you, 6 Dec 2026: a usual set and an easier one, switched in Settings; by card, "Alt + a

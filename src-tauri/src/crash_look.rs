@@ -1,6 +1,9 @@
 //! After a crash (0.105.0; the owner's choice of 27 Nov 2026, "Home notices by itself"): Home says which programs crashed since the
 //! person last looked, and, after Windows recorded an unexpected shutdown, looks once by itself for files the crash or power cut
-//! left filled with zeros.
+//! damaged. Since 0.149.0 (phobos-modkit 1.193.0; the owner, 6 Dec 2026: "Yes, have Companion auto-run it after a cut") that look
+//! is the kit's power-cut look: files left empty, wholly or partly of zero bytes, or PNGs cut short, in the repositories with their
+//! worktrees, the games' own places, the Companion's data, the kit's cache and build folder and agents' notes, each saying what is
+//! wrong and, for a file claimed on the claims board, which session was writing it.
 //!
 //! Both are the kit's game-free readings (phobos-modkit 1.138.0): `crash-dump --list`, which opens no dump, and `zeroed status`,
 //! which asks Windows' log and the kit's record of the last look, each about a tenth of a second. The slow `zeroed check` (about
@@ -51,7 +54,7 @@ pub struct Status {
     pub dumps: Vec<Dump>,
 }
 
-/// One file a crash left filled with zeros, with what the kit says puts it right.
+/// One file a crash left empty or filled with zeros, with what the kit says puts it right.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Zeroed {
     pub path: String,
@@ -62,6 +65,12 @@ pub struct Zeroed {
     pub advice: String,
     #[serde(default)]
     pub restorable: bool,
+    /// What is wrong with it (phobos-modkit 1.193.0); empty from an older kit, whose look found only zero-filled files.
+    #[serde(default)]
+    pub what: String,
+    /// The session that claimed it on the claims board, so was writing it at the cut (phobos-modkit 1.192.0).
+    #[serde(default, rename = "claimedBy")]
+    pub claimed_by: Option<String>,
 }
 
 /// What a look found, and the shutdown it looked after.

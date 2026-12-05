@@ -52,6 +52,8 @@ test.describe("After a crash on Home (0.105.0)", () => {
               advice:
                 "git's last commit holds a real copy: `zeroed restore --apply` writes it back.",
               restorable: true,
+              what: "all zero bytes (12 bytes)",
+              claimedBy: null,
             },
           ],
         },
@@ -66,9 +68,10 @@ test.describe("After a crash on Home (0.105.0)", () => {
       "A program crashed since you last looked",
     );
     await expect(crashed).toContainText("Sample,");
-    await expect(look).toContainText("left one file filled with zeros");
+    await expect(look).toContainText("damaged one file");
     await look.getByText("The file and what puts it right").click();
     await expect(look).toContainText("Version.txt");
+    await expect(look).toContainText("all zero bytes (12 bytes)");
     await audit(page);
     await asks(
       page,
@@ -77,12 +80,12 @@ test.describe("After a crash on Home (0.105.0)", () => {
     );
     await asks(
       page,
-      "the files a sudden shutdown left empty",
+      "the files a sudden shutdown damaged",
       "What should I do about these files?",
     );
     await crashed.getByRole("button", { name: "Got it" }).click();
     await expect(crashed).toHaveCount(0);
-    await expect(look).toContainText("left one file filled with zeros");
+    await expect(look).toContainText("damaged one file");
     // Put back (0.123.0; the owner's answer "A Put back button, after a yes"): asks first, then the note says what was done.
     await look
       .getByRole("button", { name: "Put back the one git keeps…" })

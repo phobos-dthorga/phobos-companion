@@ -24,10 +24,28 @@ export type Scope =
   /** The Mod list's Edit the list (0.108.0). */
   | "modlist";
 
+/**
+ * The two sets of keys (0.148.0; the owner's choice by card, 6 Dec 2026, "Alt + a near letter"): the usual set, and an easier
+ * one for a hand that finds keys across the keyboard hard. Chosen in Settings, Look and keys; the person's own changes win over
+ * either.
+ */
+export type KeySet = "usual" | "easier";
+
+export const KEY_SETS: KeySet[] = ["usual", "easier"];
+
+/** The left-hand keys the easier set may hold with Alt: the thumb on Alt and one finger on a letter or number close to it. */
+export const NEAR_KEYS = new Set([..."qwertasdfgzxcvb", ..."12345"]);
+
 export type Action = {
   id: string;
   scope: Scope;
   defaultKey: string | null;
+  /**
+   * Its key in the easier set (0.148.0), given where the usual key needs an F-key, Ctrl, two held keys, or a key far from the left
+   * hand with Alt held: a single key, or Alt and a near key (`NEAR_KEYS`). Not given, the usual key stays (agent's choice of
+   * where the set lives: beside each usual key, so a new action is listed once with both).
+   */
+  easierKey?: string;
   /** The words for it in the catalogue, written out so the catalogue check can find them. */
   words: string;
   /** A feature for AI agent sessions (0.37.0): listed and offered only while those are shown. */
@@ -240,6 +258,7 @@ export const ACTIONS: Action[] = [
     id: "filter",
     scope: "everywhere",
     defaultKey: "Ctrl+f",
+    easierKey: "Alt+f",
     words: "shortcut-filter",
   },
   {
@@ -261,6 +280,7 @@ export const ACTIONS: Action[] = [
     id: "guide.here",
     scope: "everywhere",
     defaultKey: "F1",
+    easierKey: "Alt+g",
     words: "shortcut-guide-here",
   },
   {
@@ -323,24 +343,28 @@ export const ACTIONS: Action[] = [
     id: "tab.6",
     scope: "everywhere",
     defaultKey: "Alt+6",
+    easierKey: "Alt+q",
     words: "shortcut-tab-6",
   },
   {
     id: "tab.7",
     scope: "everywhere",
     defaultKey: "Alt+7",
+    easierKey: "Alt+w",
     words: "shortcut-tab-7",
   },
   {
     id: "tab.8",
     scope: "everywhere",
     defaultKey: "Alt+8",
+    easierKey: "Alt+e",
     words: "shortcut-tab-8",
   },
   {
     id: "tab.9",
     scope: "everywhere",
     defaultKey: "Alt+9",
+    easierKey: "Alt+r",
     words: "shortcut-tab-9",
   },
   {
@@ -445,6 +469,7 @@ export const ACTIONS: Action[] = [
     id: "picks.choose",
     scope: "picks",
     defaultKey: "Ctrl+Enter",
+    easierKey: "Alt+c",
     words: "shortcut-picks-choose",
     forAgents: true,
   },
@@ -558,11 +583,13 @@ export const ACTIONS: Action[] = [
     words: "shortcut-memory-mark",
   },
   // 0.98.0: marks the running watch while the game is in front, so held with Ctrl and Alt (the owner's answer on the Decisions
-  // page). The system holds it while a watch runs; the Memory page never runs it itself.
+  // page). The system holds it while a watch runs; the Memory page never runs it itself. Easier keys (0.148.0): Alt + B, B being
+  // the page's own Mark; Firefox's Bookmarks menu loses Alt + B only while a watch runs.
   {
     id: "memory.mark-in-game",
     scope: "memory",
     defaultKey: "Ctrl+Alt+m",
+    easierKey: "Alt+b",
     words: "shortcut-memory-mark-in-game",
     system: true,
   },
@@ -580,11 +607,14 @@ export const ACTIONS: Action[] = [
     words: "shortcut-performance-record",
   },
   // 0.118.0: records the game from inside it (the owner's choice by card, 28 Nov 2026: "while the Companion runs"), so held with
-  // Ctrl and Alt. The system holds it for the game chosen while the program runs; no page runs it itself.
+  // Ctrl and Alt. The system holds it for the game chosen while the program runs; no page runs it itself. Easier keys (0.148.0):
+  // Alt + X, since the system takes it from every program while the Companion runs, and X opens no menu in VS Code, Firefox, Chrome
+  // or Windows' own programs (the letters of their menus, D for a browser's address and Z for NVIDIA's overlay are left alone).
   {
     id: "performance.record-in-game",
     scope: "performance",
     defaultKey: "Ctrl+Alt+p",
+    easierKey: "Alt+x",
     words: "shortcut-performance-record-in-game",
     system: true,
   },
@@ -633,12 +663,14 @@ export const ACTIONS: Action[] = [
     id: "modlist.save",
     scope: "modlist",
     defaultKey: "Ctrl+s",
+    easierKey: "Alt+s",
     words: "shortcut-modlist-save",
   },
   {
     id: "modlist.undo",
     scope: "modlist",
     defaultKey: "Ctrl+z",
+    easierKey: "Alt+z",
     words: "shortcut-modlist-undo",
   },
   // 0.129.0: Code health. J and K step through the families listed, as they step through items elsewhere; Shift+D shows drifted

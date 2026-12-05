@@ -6,6 +6,8 @@
   import Placeholder from "../shell/Placeholder.svelte";
   import type { Failure } from "../shell/types";
   import { register } from "../shortcuts/registry";
+  import { keyWords } from "../shortcuts/keys";
+  import { keyFor } from "../shortcuts/state.svelte";
   import { answerPick, readPicks } from "./desktopClient";
   import PickView from "./PickView.svelte";
   import {
@@ -157,11 +159,18 @@
       },
     });
   });
+
+  /** The key that picks the try in focus, as the lead names it (0.148.0: Ctrl + Enter, or Alt + C with easier keys). */
+  const chooseKey = $derived(keyFor("picks.choose"));
 </script>
 
 <div class="eyebrow accent">{t("picks-kicker")}</div>
 <h1>{t("picks-title")}</h1>
-<p class="lead">{t("picks-lead")}</p>
+<p class="lead">
+  {chooseKey
+    ? t("picks-lead-key", { key: keyWords(chooseKey) })
+    : t("picks-lead-plain")}
+</p>
 
 <div aria-live="polite">
   {#if told}

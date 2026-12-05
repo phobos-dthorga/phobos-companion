@@ -24,6 +24,7 @@
     shown,
   } from "./presentation";
   import ShortcutsDialog from "../shortcuts/ShortcutsDialog.svelte";
+  import KeySetChoice from "../shortcuts/KeySetChoice.svelte";
   import RecordsPanel from "../records/RecordsPanel.svelte";
   import CleanupPanel from "../cleanup/CleanupPanel.svelte";
   import AddGamePanel from "../games/AddGamePanel.svelte";
@@ -267,6 +268,7 @@
           onclick={() => (editingShortcuts = true)}
           >{t("settings-keyboard-open")}</button
         >
+        <KeySetChoice />
       </section>
       <EditorPanel />
     {:else if tab === "games"}

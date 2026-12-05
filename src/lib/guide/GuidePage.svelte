@@ -9,11 +9,14 @@
     GUIDE_KIND_WORDS,
     KINDS,
     pieces,
+    withKeys,
     search,
     type GuideEntry,
     type Piece,
   } from "./entries";
   import { guideEntries } from "../plugins/added.svelte";
+  import { keyWords } from "../shortcuts/keys";
+  import { keyFor } from "../shortcuts/state.svelte";
 
   /**
    * The Guide (0.34.0): How do I…? answers, an entry for every page, and the Companion's own words. F1 opens it at the page shown;
@@ -58,11 +61,23 @@
   function takeMeThere(entry: GuideEntry) {
     if (entry.go) go(place(entry.go.page, game?.id ?? null, entry.go.focus));
   }
+
+  /** The key that opens the Guide at a page, as the lead names it (0.148.0: F1, or Alt + G with easier keys). */
+  const guideKey = $derived(keyFor("guide.here"));
+
+  /** A line of an entry, its keys named as the person has them now (0.148.0). */
+  function shown(text: string): Piece[] {
+    return pieces(withKeys(text, keyFor, t("guide-key-off")));
+  }
 </script>
 
 <div class="eyebrow accent">{t("guide-kicker")}</div>
 <h1>{t("guide-title")}</h1>
-<p class="lead">{t("guide-lead")}</p>
+<p class="lead">
+  {guideKey
+    ? t("guide-lead-key", { key: keyWords(guideKey) })
+    : t("guide-lead-plain")}
+</p>
 
 <div class="layout">
   <nav class="index" aria-label={t("guide-index-label")}>
@@ -153,17 +168,17 @@
         {#if block.kind === "heading"}
           <h3>{block.text}</h3>
         {:else if block.kind === "para"}
-          <p>{@render line(pieces(block.text))}</p>
+          <p>{@render line(shown(block.text))}</p>
         {:else if block.ordered}
           <ol>
             {#each block.items as item, itemIndex (itemIndex)}
-              <li>{@render line(pieces(item))}</li>
+              <li>{@render line(shown(item))}</li>
             {/each}
           </ol>
         {:else}
           <ul>
             {#each block.items as item, itemIndex (itemIndex)}
-              <li>{@render line(pieces(item))}</li>
+              <li>{@render line(shown(item))}</li>
             {/each}
           </ul>
         {/if}

@@ -24,7 +24,7 @@ time (the buttons at the top choose which), from the tool kit. It only reads: no
   rule with a few lines changed, so two places may already answer one question differently. Each says its kind in words.
 - Press a family (or **Enter** on it) to open it: every place it is found, as file and lines (open the file in your editor at that
   line), and for a drifted family **the lines that differ, side by side**, a column for each place.
-- **Drifted only** (**Shift + D**), a **Folder**, and the filter box (**Ctrl + F**) narrow the list.
+- **Drifted only** (**Shift + D**), a **Folder**, and the filter box ({key:filter}) narrow the list.
 - **Left on purpose**: families the repository's `config/code-repeats.json` accepts, each with why. A family's **shape key**, shown
   when it is open, is what that file names.
 

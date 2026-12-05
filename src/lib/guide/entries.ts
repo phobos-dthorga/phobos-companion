@@ -1,5 +1,7 @@
 import { inlineSegments, type Segment } from "../shell/inline";
 import { PAGE_NAMES, type PageName } from "../navigation/place";
+import { action } from "../shortcuts/actions";
+import { keyWords } from "../shortcuts/keys";
 
 /**
  * The Guide (0.34.0; the owner, 20 Nov 2026: "documentation, or an encyclopedia, into the Companion, so I know what to do or how
@@ -20,6 +22,7 @@ import { PAGE_NAMES, type PageName } from "../navigation/place";
  *     - Bullets.
  *     ### A small heading
  *     A link to another entry: [backups](term-backup).
+ *     A key, as the person's set and changes have it: {key:guide.here} (0.148.0), shown in bold.
  */
 export type GuideKind = "task" | "page" | "term";
 
@@ -178,8 +181,42 @@ export function pieces(line: string): Piece[] {
   return found;
 }
 
+/**
+ * A key in an entry's words (0.148.0): `{key:guide.here}` names the key that action has now, so the Guide says what the person's
+ * set of keys (usual or easier) and their own changes make it, never a key they don't have.
+ */
+export const KEY_TOKEN = /\{key:([a-z0-9.-]+)\}/g;
+
+/** Every action an entry's line names a key of. */
+export function keysNamed(line: string): string[] {
+  return [...line.matchAll(KEY_TOKEN)].map((match) => match[1]);
+}
+
+/** A line with each key named as `keyOf` has it, in bold; `off` for an action with no key. */
+export function withKeys(
+  line: string,
+  keyOf: (id: string) => string | null,
+  off: string,
+): string {
+  return line.replace(KEY_TOKEN, (_, id: string) => {
+    const key = keyOf(id);
+    return `**${key ? keyWords(key) : off}**`;
+  });
+}
+
+/** For the search: a key named by both its usual and its easier key, so either finds the entry. */
+function searchKeys(line: string): string {
+  return line.replace(KEY_TOKEN, (_, id: string) => {
+    const found = action(id);
+    return [found?.defaultKey, found?.easierKey]
+      .filter((key): key is string => Boolean(key))
+      .map(keyWords)
+      .join(" ");
+  });
+}
+
 function plainText(line: string): string {
-  return pieces(line)
+  return pieces(searchKeys(line))
     .map((piece) => piece.text)
     .join("");
 }

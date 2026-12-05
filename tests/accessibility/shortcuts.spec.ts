@@ -151,3 +151,101 @@ test.describe("Keyboard shortcuts", () => {
     await expect(settingsHeading(page)).toHaveCount(0);
   });
 });
+
+// 0.148.0: the easier keys (the owner's choice by card, 6 Dec 2026): Settings switches the set, and a key acts under each.
+test.describe("Easier keys", () => {
+  async function openKeeping(page: Page, saved: unknown) {
+    await mockHost(page, {
+      home_status: { result: sampleHome() },
+      kit_status: healthyKit,
+      settings_list: { result: sampleSettings },
+      read_shortcuts: { result: null },
+      // The host keeps what it is sent; the stand-in answers with the easier set, as the host would.
+      save_shortcuts: { result: saved },
+    });
+    await page.addInitScript(() => {
+      const scope = window as unknown as {
+        __TAURI_INTERNALS__: {
+          invoke: (c: string, a: unknown, o: unknown) => Promise<unknown>;
+        };
+        sent: unknown[];
+      };
+      scope.sent = [];
+      const invoke = scope.__TAURI_INTERNALS__.invoke;
+      scope.__TAURI_INTERNALS__.invoke = (command, args, options) => {
+        if (command === "save_shortcuts") scope.sent.push(args);
+        return invoke(command, args, options);
+      };
+    });
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  }
+
+  const guideHeading = (page: Page) =>
+    page.getByRole("heading", {
+      level: 1,
+      name: "How do I…, and what does it mean?",
+    });
+
+  test("switches the set in Settings, and a key acts under each", async ({
+    page,
+  }) => {
+    await openKeeping(page, {
+      format: 1,
+      enabled: true,
+      set: "easier",
+      keys: {},
+    });
+    // Usual keys: Alt + G does nothing, F1 opens the Guide, and its lead names F1.
+    await page.keyboard.press("Alt+g");
+    await expect(guideHeading(page)).toHaveCount(0);
+    await page.keyboard.press("F1");
+    await expect(guideHeading(page)).toBeVisible();
+    await expect(page.locator("main")).toContainText("Press F1 on any page");
+
+    // The page list's Settings, not the Guide's entry of that name.
+    await page
+      .getByRole("button", { name: "Settings", exact: true })
+      .first()
+      .click();
+    await openTab(page, "Look and keys");
+    const choice = page.getByRole("group", { name: "Keys" });
+    await expect(
+      choice.getByRole("button", { name: "Usual keys" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await audit(page);
+    await choice.getByRole("button", { name: "Easier keys" }).click();
+    await expect(
+      page.getByRole("status").filter({ hasText: "Easier keys are in use" }),
+    ).toBeVisible();
+    await expect(
+      choice.getByRole("button", { name: "Easier keys" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    expect(
+      await page.evaluate(
+        () => (window as unknown as { sent: unknown[] }).sent,
+      ),
+    ).toEqual([
+      { shortcuts: { format: 1, enabled: true, set: "easier", keys: {} } },
+    ]);
+    await audit(page);
+
+    // The ? list shows the set in use and its keys.
+    await page.keyboard.press("?");
+    const list = page.getByRole("dialog", { name: "Keyboard shortcuts" });
+    await expect(list).toContainText("Easier keys are in use");
+    await expect(list).toContainText("Alt + G");
+    await audit(page);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+
+    // Easier keys: F1 does nothing, Alt + G opens the Guide, and its lead names the key in use.
+    await page.keyboard.press("F1");
+    await expect(guideHeading(page)).toHaveCount(0);
+    await page.keyboard.press("Alt+g");
+    await expect(guideHeading(page)).toBeVisible();
+    await expect(page.locator("main")).toContainText(
+      "Press Alt + G on any page",
+    );
+  });
+});

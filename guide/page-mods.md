@@ -32,4 +32,4 @@ A repository opts in with `config/installs.json`: see [make a repository ready](
 
 ### Keys
 - **2** opens Mods.
-- **;** and **'** step to the tab before or after; **Alt + 1** to **Alt + 9** jump to a tab by its place. **Left** and **Right** move along the tabs when one has the keyboard. Each tab is a step of the trail, so **Back** returns to the tab you left.
+- **;** and **'** step to the tab before or after; {key:tab.1} to {key:tab.5} jump to the first five tabs by their place, and {key:tab.6} to {key:tab.9} to the next four. **Left** and **Right** move along the tabs when one has the keyboard. Each tab is a step of the trail, so **Back** returns to the tab you left.

@@ -110,6 +110,9 @@
     <p class="small">
       {editable ? t("shortcuts-lead-edit") : t("shortcuts-lead")}
     </p>
+    <p class="small">
+      {t("shortcuts-set-in-use", { set: shortcuts.saved.set })}
+    </p>
     {#if shortcuts.readFailure}
       <p class="small told refused">{t("shortcuts-read-failed")}</p>
     {/if}
@@ -144,7 +147,11 @@
           disabled={saving || Object.keys(shortcuts.saved.keys).length === 0}
           onclick={() =>
             keep(
-              { ...NOTHING_SAVED, enabled: shortcuts.saved.enabled },
+              {
+                ...NOTHING_SAVED,
+                enabled: shortcuts.saved.enabled,
+                set: shortcuts.saved.set,
+              },
               t("shortcuts-all-back"),
             )}>{t("shortcuts-reset-all")}</button
         >

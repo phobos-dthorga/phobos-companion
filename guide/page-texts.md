@@ -34,7 +34,7 @@ You can leave any of them out.
 
 ### Finding a text
 - **To look at**, **Wrong, to be put right**, **Read** and **Every text** choose which are listed.
-- **What was seen in it**, **Folder** and the search box (**Ctrl + F**) narrow them further.
+- **What was seen in it**, **Folder** and the search box ({key:filter}) narrow them further.
 - **Show more** brings 50 more, up to 500 at once.
 
 ### Limits

@@ -1,9 +1,12 @@
 <script lang="ts">
   import { t } from "../i18n/runtime";
+  import { keyWords } from "../shortcuts/keys";
+  import { keyFor } from "../shortcuts/state.svelte";
 
   /**
-   * A filter box for a page's long list (0.110.0): Ctrl + F gives it the keyboard (`data-page-filter`), Escape empties it, and it
-   * says how many of the list are shown when a filter is typed. The page filters with `matchesFilter`.
+   * A filter box for a page's long list (0.110.0): Ctrl + F (Alt + F with easier keys) gives it the keyboard (`data-page-filter`),
+   * Escape empties it, and it says how many of the list are shown when a filter is typed. The page filters with `matchesFilter`.
+   * Its placeholder names the key in use, or none (0.148.0).
    */
   let {
     value = $bindable(""),
@@ -16,6 +19,8 @@
     shown?: number | null;
     total?: number | null;
   } = $props();
+
+  const key = $derived(keyFor("filter"));
 </script>
 
 <div class="filter-box">
@@ -23,7 +28,9 @@
     type="search"
     data-page-filter
     aria-label={label}
-    placeholder={t("filter-placeholder")}
+    placeholder={key
+      ? t("filter-placeholder-key", { key: keyWords(key) })
+      : t("filter-placeholder-plain")}
     autocomplete="off"
     spellcheck="false"
     bind:value

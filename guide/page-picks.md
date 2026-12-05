@@ -32,4 +32,4 @@ says so and repeats them, and the list shows them beside the pick, read back fro
 ### Keys
 - **Shift + P** opens Picks.
 - **J** and **K** step through the tries; **Shift + J** and **Shift + K** through the picks.
-- **Ctrl + Enter** picks the try in focus; **Shift + N** says none of these.
+- {key:picks.choose} picks the try in focus; **Shift + N** says none of these.

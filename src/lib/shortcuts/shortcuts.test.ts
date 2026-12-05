@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { ACTIONS, together } from "./actions";
+import { ACTIONS, action, NEAR_KEYS, together } from "./actions";
 import {
   actionFor,
   fromFile,
   keysNow,
   NOTHING_SAVED,
   refusal,
+  resolve,
+  setKey,
+  type Saved,
   withDefault,
   withKey,
 } from "./bindings";
@@ -144,6 +147,7 @@ describe("the owner's keys", () => {
     ).toEqual({
       format: 1,
       enabled: false,
+      set: "usual",
       keys: { "page.home": "h" },
     });
   });
@@ -167,5 +171,119 @@ describe("keys held together and keys that repeat (0.55.0)", () => {
       reason: "taken",
       by: "page.home",
     });
+  });
+});
+
+/**
+ * The easier set (0.148.0; the owner's choice by card, 6 Dec 2026, "Alt + a near letter"): no F-key, no Ctrl, never two held
+ * keys, and Alt only with a key the left hand reaches with the thumb on it. Every usual key that needs more has its replacement.
+ */
+describe("the easier keys", () => {
+  const EASIER: Saved = { ...NOTHING_SAVED, set: "easier" };
+
+  /** Whether a key is hard for the hand the easier set is for: an F-key, Ctrl, two held keys, or Alt with a far key. */
+  const hard = (key: string) => {
+    const parts = key === "+" ? ["+"] : key.split("+");
+    const held = parts.slice(0, -1);
+    const last = parts.at(-1)!;
+    return (
+      /^F\d+$/.test(last) ||
+      held.includes("Ctrl") ||
+      held.length > 1 ||
+      (held.includes("Alt") && !NEAR_KEYS.has(last))
+    );
+  };
+
+  it("give every usual key that is hard a replacement, and leave the rest as they are", () => {
+    for (const a of ACTIONS) {
+      if (a.defaultKey && hard(a.defaultKey))
+        expect(a.easierKey, `${a.id} (${a.defaultKey})`).toBeDefined();
+      else expect(a.easierKey, a.id).toBeUndefined();
+    }
+  });
+
+  it("are each a single key, or Alt and a key near it on the left", () => {
+    for (const a of ACTIONS) {
+      if (a.easierKey === undefined) continue;
+      expect(hard(a.easierKey), `${a.id}: ${a.easierKey}`).toBe(false);
+      const parts = a.easierKey.split("+");
+      if (parts.length > 1) {
+        expect(parts[0], a.id).toBe("Alt");
+        expect(NEAR_KEYS.has(parts[1]), a.id).toBe(true);
+      }
+    }
+  });
+
+  it("need no F-key, no Ctrl and never two held keys, whatever the action", () => {
+    for (const [id, key] of keysNow(EASIER))
+      if (key) expect(hard(key), `${id}: ${key}`).toBe(false);
+  });
+
+  it("never clash: actions that work together, and keys the system holds, each have their own", () => {
+    const keys = keysNow(EASIER);
+    for (const [id, key] of keys) {
+      if (key === null) continue;
+      expect(refusal(id, key, EASIER), `${id}: ${key}`).toBeNull();
+      // A key the system holds is taken from every program, this window included, so nothing else has it.
+      if (action(id)!.system)
+        expect(
+          [...keys].filter(([, other]) => other === key).map(([o]) => o),
+          id,
+        ).toEqual([id]);
+    }
+  });
+
+  it("keep Shift + W for Publish and Shift + E for Open in your editor", () => {
+    expect(keysNow(EASIER).get("page.publish")).toBe("Shift+w");
+    expect(keysNow(EASIER).get("editor.open")).toBe("Shift+e");
+  });
+
+  it("open the Guide with Alt + G instead of F1", () => {
+    expect(actionFor("Alt+g", EASIER, new Set(["everywhere"]))).toBe(
+      "guide.here",
+    );
+    expect(actionFor("F1", EASIER, new Set(["everywhere"]))).toBeNull();
+    expect(actionFor("F1", NOTHING_SAVED, new Set(["everywhere"]))).toBe(
+      "guide.here",
+    );
+    expect(setKey("guide.here", "easier")).toBe("Alt+g");
+    expect(setKey("page.home", "easier")).toBe("1");
+  });
+
+  it("let the person's own changes win over either set, turning a key off included", () => {
+    const own = withKey(EASIER, "guide.here", "`");
+    expect(keysNow(own).get("guide.here")).toBe("`");
+    expect(keysNow({ ...own, set: "usual" }).get("guide.here")).toBe("`");
+    const off = withKey(EASIER, "filter", null);
+    expect(keysNow(off).get("filter")).toBeNull();
+    expect(keysNow({ ...off, set: "usual" }).get("filter")).toBeNull();
+    // A key equal to the set's own is not stored, so switching sets moves it with the set.
+    expect(withKey(EASIER, "guide.here", "Alt+g").keys).toEqual({});
+  });
+
+  it("give way to the person's own key when switching sets would give it to two, and say which", () => {
+    // Chosen under the usual set, where Alt + G is free; the easier set's Guide key then gives way.
+    const own = withKey(NOTHING_SAVED, "page.timeline", "Alt+g");
+    expect(refusal("page.timeline", "Alt+g", NOTHING_SAVED)).toBeNull();
+    const switched = { ...own, set: "easier" as const };
+    expect(keysNow(switched).get("page.timeline")).toBe("Alt+g");
+    expect(keysNow(switched).get("guide.here")).toBeNull();
+    expect(resolve(switched).gaveWay).toEqual([
+      { id: "guide.here", to: "page.timeline" },
+    ]);
+    expect(actionFor("Alt+g", switched, new Set(["everywhere"]))).toBe(
+      "page.timeline",
+    );
+    expect(resolve(own).gaveWay).toEqual([]);
+  });
+
+  it("is read from the file, and the usual set when the file names none or one it does not know", () => {
+    expect(
+      fromFile({ format: 1, enabled: true, set: "easier", keys: {} }).set,
+    ).toBe("easier");
+    expect(fromFile({ format: 1, enabled: true, keys: {} }).set).toBe("usual");
+    expect(
+      fromFile({ format: 1, enabled: true, set: "odd", keys: {} }).set,
+    ).toBe("usual");
   });
 });

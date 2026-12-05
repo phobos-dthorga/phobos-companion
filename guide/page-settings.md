@@ -3,12 +3,12 @@ title: Settings
 kind: page
 page: settings
 go: settings
-words: language, options, preferences, folders, paths, keys, theme, backup, games, plugins, agents, online, internet, workshop uploads, publishing, AI, MCP
+words: language, options, preferences, folders, paths, keys, easier keys, theme, backup, games, plugins, agents, online, internet, workshop uploads, publishing, AI, MCP
 see: task-set-up, task-change-folder, task-change-key, task-change-theme, task-change-language, task-plugins, task-agent-features, task-going-online, task-records-backup, task-add-game, task-clean-up, task-ai-services, task-ai-programs, task-chat-agent, term-last-reading
 ---
 **How the Companion works for you, and where the tools keep and find things**, in nine tabs:
 
-- **Look and keys:** [choose or make a theme](task-change-theme), [choose the Companion's language](task-change-language), [change any key, or turn one off](task-change-key), and **Your code editor**: [which editor Open in your editor uses](task-open-in-editor), or the first one found, and **Follow along**, **On** or **Off**: [whether the Code map follows your editor](task-follow-along). On by default.
+- **Look and keys:** [choose or make a theme](task-change-theme), [choose the Companion's language](task-change-language), [change any key, or turn one off](task-change-key), **Keys**, **Usual keys** or **Easier keys**: [easier keys need no F-keys and no Ctrl](task-change-key), only **Alt** and a key near it on the left where a usual key would need more (Usual keys by default; your own key changes win over either), and **Your code editor**: [which editor Open in your editor uses](task-open-in-editor), or the first one found, and **Follow along**, **On** or **Off**: [whether the Code map follows your editor](task-follow-along). On by default.
 - **Games:** **Read the slow pages ahead**, **On** or **Off**: whether the Companion [reads the slow pages by itself](term-last-reading), one at a time, so they open at once. On by default. And [add a game Steam has installed](task-add-game).
 - **Setup:** every program the pages use beyond the Companion, whether each is here, and [a way to fetch a missing one](task-set-up):
   the command is shown first and runs only when you press **Run it**.
@@ -21,4 +21,4 @@ see: task-set-up, task-change-folder, task-change-key, task-change-theme, task-c
 
 ### Keys
 - **S** opens Settings.
-- **;** and **'** step to the tab before or after; **Alt + 1** to **Alt + 9** jump to a tab by its place. **Left** and **Right** move along the tabs when one has the keyboard. Each tab is a step of the trail, so **Back** returns to the tab you left.
+- **;** and **'** step to the tab before or after; {key:tab.1} to {key:tab.5} jump to the first five tabs by their place, and {key:tab.6} to {key:tab.9} to the next four. **Left** and **Right** move along the tabs when one has the keyboard. Each tab is a step of the trail, so **Back** returns to the tab you left.

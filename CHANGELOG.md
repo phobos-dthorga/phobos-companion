@@ -4,6 +4,24 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.148.0] - 2026-12-06
+
+**Easier keys: no F-keys, no Ctrl, and never two held keys** (you, 6 Dec 2026: a usual set and an easier one, switched in Settings; by card, "Alt + a
+near letter"). The design is in `docs/design-record.md`, "Easier keys". **Not tested on screen.**
+
+### Added
+
+- **A new setting: Keys**, in Settings, Look and keys, beside Change keyboard shortcuts: **Usual keys** (the default) or **Easier keys**.
+  The easier set gives every key that needs an F-key, Ctrl, two held keys or a far key with Alt a single press of Alt with a key near it
+  on the left: **Alt + G** for the Guide (F1), **Alt + F** to filter (Ctrl + F), **Alt + S** and **Alt + Z** to save and undo on the Mod
+  list, **Alt + C** to pick a try, **Alt + Q**, **W**, **E** and **R** for tabs six to nine, and from inside the game **Alt + B** to mark a
+  memory watch and **Alt + X** to record. Every other key stays as it is, Shift + W and Shift + E included.
+- **Your own key changes win over either set**, and stay when you switch; turning a key off still works in both.
+
+### Changed
+
+- **The page list, the ? list, the Guide and the filter boxes name the key in use**, so they follow the set you chose and your own changes.
+
 ## [0.147.0] - 2026-12-05
 
 **The Companion and your code editor work together** (you, 5 Dec 2026, of VS Code and Visual Studio: "I really like how VS Code ... ties-in

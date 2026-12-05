@@ -15,5 +15,5 @@ Type a definition's name, such as **C17_Globemaster**, and the first result offe
 
 You can also paste a Companion [address](term-address) there to go straight to it.
 
-### This page's list: Ctrl + F
-On a page with a long list (the Mod list, Reports, Changes, Tests, the Timeline, the Code map and this Guide), **Ctrl + F** puts the keyboard in its filter box. Type a few words: only what holds every one of them stays, and the box says how many of how many are shown. **Escape** empties it. On a page with no list to filter, **Ctrl + F** opens the search for everything instead.
+### This page's list
+On a page with a long list (the Mod list, Reports, Changes, Tests, the Timeline, the Code map and this Guide), {key:filter} puts the keyboard in its filter box. Type a few words: only what holds every one of them stays, and the box says how many of how many are shown. **Escape** empties it. On a page with no list to filter, the same key opens the search for everything instead.

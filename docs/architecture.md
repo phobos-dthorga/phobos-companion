@@ -204,7 +204,7 @@ under the same manifest check as the press.
 | `reviews/<repo>.jsonl` | Kit, `reviews mark` (0.104.0) | **I've read it**, **Undo** (Mods, Since you last played) | A row and build this run's update check named (`other_code_page::was_touched`); manifest `writes` |
 | `screen-notes/<id>/` | Host, `screen_notes.rs` | The Something's off key | Written whole: `picture.png`, `note.json` |
 | `screen-notes/<id>/resolved.json` | Kit, `screen-notes resolve` | A session deals with it | Not this program; never deleted |
-| `shortcuts.json` | Host, `shortcuts.rs` | Save in the shortcuts dialog | Whole and checked; `prefs` |
+| `shortcuts.json` | Host, `shortcuts.rs` | Save in the shortcuts dialog, or Keys on Settings → Look and keys (0.148.0: which set, usual or easier) | Whole and checked; `prefs` |
 | `editor.json` | Core, `editors.rs` (0.147.0) | Settings → Look and keys → **Your code editor** | An editor `config/editors.json` names, or none (the first found); `prefs` |
 | `follow-along.json` | Core, `follow.rs` (0.147.0) | Settings → Look and keys → **Follow along** | On or off (starts on); `prefs` |
 | `editors/following.json`, `editors/open.json` | Kit, `lsp serve` (1.182.0), started by the person's editor | As the editor moves; **Open in D'thorga Companion** | Written whole and swapped in by the kit; this program only reads them, at most 64 KB, of schema 1, every field checked (`companion_core::follow`) |
@@ -548,7 +548,7 @@ the repository, `create_new`, the folder checked to be the repository's after it
 | --- | --- |
 | When a key acts | `registry.ts`: a view offers its moves while it is on screen; a press goes to the newest view offering it; never in a text box or in a part that takes keys itself (the globe), never when something else handled the press, and outside a dialog only while no dialog is open |
 | Changing them | The Settings page's "Change keyboard shortcuts" dialog. A key another action has is refused in words; Tab, Enter, Space and Escape are kept |
-| Keeping them | `shortcuts.json` holds only what differs from the defaults, so new defaults still arrive |
+| Keeping them | `shortcuts.json` holds only what differs from the defaults, and which set of keys is in use (0.148.0), so new defaults still arrive |
 | Shared keys (0.55.0) | `TOGETHER` in `actions.ts` says which scopes work at once, and the shortcut check refuses a shared key only between those. `keyOf` names Shift before a letter |
 
 ### Cross-links (0.19.0)

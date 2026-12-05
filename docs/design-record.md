@@ -2020,6 +2020,69 @@ patch badges, which read the game's tools.
 page; showing a place the window refused anywhere but the Code map's panel; following a file with no thing of the tools' graph
 beyond its name and line. **Not yet tested on screen, and the server has not yet written a file the window read.**
 
+## Easier keys (built 6 Dec 2026, 0.148.0)
+
+**Asked:** the owner, 6 Dec 2026, who lives with arthritis and unreliable dexterity: they type well, but shortcuts that span the
+keyboard are hard, and their keyboard needs **Fn** for any of F1 to F12, so F1 is three keys. They asked for two sets, switched in
+Settings: the usual set, unchanged, for people with few or no accessibility needs, and an easier set for people like them. **The
+owner's card, of three options:**
+
+1. **Alt + a near letter (chosen):** the thumb holds Alt and one finger presses a letter close to it, on the left of the keyboard.
+2. One key, then another: a lead key, then a letter (not chosen).
+3. Buttons only, keys off (not chosen).
+
+Asked where the switch goes, the owner chose D'thorga Companion and the VS Code add-on, not the Visual Studio add-on; the add-on's half
+is phobos-modkit's.
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | Use every shortcut with one hand's reach: no F-key, no Ctrl, never two held keys, and Alt only with Q W E R T, A S D F G, Z X C V B or 1 to 5 |
+| What does it stop them doing? | Nothing: the usual set stays the default and unchanged, and the person's own changes win over either set |
+| How does it change the way they work? | The keys they found hard (the Guide, a page's filter, the Mod list's Save and Undo, a pick, tabs six to nine, the in-game mark and recording) become a thumb on Alt and a finger nearby |
+| What outside the thing itself notices? | Other programs, for the two keys the system holds: while the Companion runs, **Alt + X** is taken from every program (the recording key), and while a memory watch runs, **Alt + B** (Firefox's Bookmarks menu loses its Alt + B then). Nothing else outside the window changes |
+
+**The table (usual → easier):** F1, the Guide at the page shown → **Alt + G**; Ctrl + F, filter the page's list → **Alt + F**; Ctrl +
+Enter, pick the try in focus → **Alt + C**; Ctrl + S and Ctrl + Z, the Mod list's Save and Undo → **Alt + S** and **Alt + Z**; Ctrl + Alt
++ M, mark a memory watch from the game → **Alt + B**; Ctrl + Alt + P, record the game from inside it → **Alt + X**; Alt + 6 to Alt + 9, a
+page's tabs six to nine → **Alt + Q**, **Alt + W**, **Alt + E** and **Alt + R** (the row under 1 to 5, read on from it). Every other key
+is the same in both sets: single keys, Alt + 1 to 5, and Shift with a letter (Shift + W, Publish, and Shift + E, Open in your editor,
+as the brief asked).
+
+**How:** each action in `src/lib/shortcuts/actions.ts` carries its `easierKey` beside its usual `defaultKey` where the usual one is hard;
+`bindings.ts`'s `setKey` gives an action's key in a set, and `resolve` lays the person's own changes over it. The choice is kept in
+`shortcuts.json` in the program's own folder, with those changes (`"set": "usual"` or `"easier"`; a file from before names none and
+reads as usual), and the host refuses any other set (`shortcuts::checked`). Every place that shows a key reads `keysNow`, so it follows
+the set: the page list, the tabs, the **?** list, Open in your editor's key, the Memory and Performance pages' in-game keys, the filter
+boxes' placeholder and the Picks and Guide leads. **The Guide's entries name a key as `{key:action}`** (`docs/guide-entries.md`), shown
+in bold as the person has it, or "no key".
+
+**Never a clash:** a test holds every easier key to the set's rule and to `refusal` (actions that work together never share a key), and
+a key the system holds now shares its key with no other action anywhere (`bindings.ts`, `apart`), since the system takes it from the
+Companion's own window too. **When switching sets would give an action the key the person chose for another**, the person's key wins,
+the set's key gives way, and Settings says which action has no key now.
+
+**Alt in the window, on Windows** (read, not tried on screen): wry 0.57.1 leaves WebView2's keys inside the page (it sets no host input
+processing and catches no Alt), so Alt with a letter reaches the window's `keydown` listener with `altKey` set, by the same path Alt + 1
+to 9 for tabs have taken since 0.66.0; `dispatch` stops the press once a shortcut takes it. MicrosoftEdge/WebView2Feedback #1703 agrees:
+with the page focused, a host's own Alt + letter accelerators never fire, because the page keeps the press (Microsoft's way to hand them
+to the host, `AllowHostInputProcessing`, is still pre-release, and wry does not ask for it). **A lone Alt press** is the open question:
+the same report says it is passed to the host, which puts a window with a menu bar into its menu while focus stays in the page; the
+Companion has no menu bar, so at most Windows' title-bar menu is readied. Whether a lone Alt then swallows the next key is **for the
+owner to see on screen**.
+
+**Agent choices, owner to revise:** the letters (G for Guide, F for filter, S and Z as Save and Undo, C for choose, B for the Memory page's
+own Mark key; Q W E R for tabs six to nine); **Alt + C** for a pick rather than a single key, since a pick keeps an answer and Ctrl + Enter
+was held on purpose; **Alt + X** for the recording key, a letter VS Code, Firefox, Chrome and Windows' own programs give no menu, since the
+system takes it from every program while the Companion runs (the letters of their menus, D for a browser's address and Z for NVIDIA's
+overlay are left alone); the easier key as a column of the one table rather than a file of its own, so a new action is listed once with
+both; **Shift with a right-hand letter left as it is** (Shift + H, Shift + P, Shift + N, Shift + J and K, Shift + U, Shift + M), outside
+what the brief named: a question on the Decisions page.
+
+**On more than one game:** nothing here is a game's own; the keys are the Companion's. **What a next program needs:** the VS Code
+add-on's half is phobos-modkit's. **Not built:** the Mod list board's own keys (Ctrl + click, Ctrl + A, Alt + ↑ ↓), the Chat page's and a
+screen note's Ctrl + Enter in a text box, and the system's own Ctrl + C and Ctrl + V; each has a button or a plain-key way too. **Not yet
+tested on screen.**
+
 Everything proposed and agreed but not yet built is in [later.md](later.md), with each item's status.
 
 ## Limits

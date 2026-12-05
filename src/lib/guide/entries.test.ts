@@ -1,15 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { PAGE_NAMES, type PageName } from "../navigation/place";
 import { PAGE_TABS } from "../shell/tabs";
+import { action } from "../shortcuts/actions";
 import {
   destination,
   ENTRIES,
+  keysNamed,
   entry,
   linksOf,
   pageEntry,
   parseEntry,
   pieces,
   search,
+  withKeys,
 } from "./entries";
 
 /**
@@ -184,5 +187,46 @@ describe("searching the Guide", () => {
   it("needs every word, and finds nothing for nothing", () => {
     expect(search("")).toEqual([]);
     expect(search("backup zzqx")).toEqual([]);
+  });
+});
+
+// 0.148.0: an entry names a key as {key:action}, so it says the key of the set in use and the person's own changes.
+describe("keys in the Guide", () => {
+  const lines = (e: (typeof ENTRIES)[number]) =>
+    e.blocks.flatMap((b) =>
+      b.kind === "list" ? b.items : b.kind === "para" ? [b.text] : [],
+    );
+
+  it("name only actions that exist, and never in a heading, which shows text as it is", () => {
+    const unknown = ENTRIES.flatMap((e) =>
+      lines(e)
+        .flatMap(keysNamed)
+        .filter((id) => !action(id))
+        .map((id) => `${e.id}: ${id}`),
+    );
+    expect(unknown).toEqual([]);
+    const inHeadings = ENTRIES.filter((e) =>
+      e.blocks.some((b) => b.kind === "heading" && keysNamed(b.text).length),
+    ).map((e) => e.id);
+    expect(inHeadings).toEqual([]);
+  });
+
+  it("show the key in use in bold, or that there is none", () => {
+    const usual = (id: string) => action(id)?.defaultKey ?? null;
+    const easier = (id: string) =>
+      action(id)?.easierKey ?? action(id)?.defaultKey ?? null;
+    expect(withKeys("Press {key:guide.here}.", usual, "no key")).toBe(
+      "Press **F1**.",
+    );
+    expect(withKeys("Press {key:guide.here}.", easier, "no key")).toBe(
+      "Press **Alt + G**.",
+    );
+    expect(withKeys("Press {key:guide.here}.", () => null, "no key")).toBe(
+      "Press **no key**.",
+    );
+  });
+
+  it("are found by either set's key", () => {
+    expect(search("Alt + G").map((e) => e.id)).toContain("page-guide");
   });
 });

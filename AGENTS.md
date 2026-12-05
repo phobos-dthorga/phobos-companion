@@ -485,6 +485,9 @@ The layers, the folder map, a page's parts, how the kit runs and how to add a pa
   where never together (while trying to prevent confusion) and just using Shift, Ctrl, Alt, keys"): **a key may repeat in places
   never on screen together**, given a like move in each (J and K step through items wherever they appear), and **a key may be held
   with Shift, Ctrl or Alt**. A single key stays first where one is free.
+  **A key that needs an F-key, Ctrl, two held keys or a far key with Alt also gives its `easierKey`** (0.148.0; the owner's choice by
+  card, 6 Dec 2026, "Alt + a near letter"): a single key, or Alt with Q W E R T A S D F G Z X C V B or 1 to 5, for the easier set
+  chosen in Settings → Look and keys → Keys. `shortcuts.test.ts` holds it, and a Guide entry names a key as `{key:action}`.
 - **Dark first.**
 - **A new library has to earn it**: a real need now, less upkeep than a small local version, one place it can be replaced from,
   tests that fit, and safe behaviour when it fails. Record it in `THIRD_PARTY_NOTICES.md`.

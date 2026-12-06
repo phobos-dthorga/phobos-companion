@@ -42,7 +42,7 @@ export type ReportReading =
   Waiting | { state: "ready"; reading: PerformanceReading };
 
 /** A closer look the page offers. */
-export type LookKind = "callers" | "mod" | "compare" | "trend";
+export type LookKind = "callers" | "flame" | "mod" | "compare" | "trend";
 
 /** What the owner chose before recording. */
 export type RecordChoice = {

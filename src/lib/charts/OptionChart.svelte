@@ -2,7 +2,8 @@
   /*
    * The one component that talks to ECharts (Observatory's ADR-0003 and WyrmGrid's ADR-0004, adopted here). It is given the
    * options to draw, built by a pure function from the theme and whether motion is reduced; it never decides anything. ECharts
-   * loads on demand; when it cannot, the parent shows the numbers instead.
+   * loads on demand; when it cannot, the parent shows the numbers instead. `onpick` (0.155.0) hears a press on a drawn item, by its
+   * place in the data; whatever it opens must also be reachable without a pointer.
    */
   import { onMount } from "svelte";
   import type { EChartsCoreOption, EChartsType } from "./echartsCore";
@@ -12,11 +13,13 @@
     height,
     label,
     onfailed,
+    onpick,
   }: {
     options: (reducedMotion: boolean) => EChartsCoreOption;
     height: number;
     label: string;
     onfailed: () => void;
+    onpick?: (index: number) => void;
   } = $props();
 
   let container: HTMLDivElement;
@@ -38,6 +41,9 @@
       .then(({ init }) => {
         if (cancelled) return;
         const drawn = init(container, undefined, { renderer: "svg" });
+        drawn.on("click", (event: { dataIndex?: number }) => {
+          if (typeof event.dataIndex === "number") onpick?.(event.dataIndex);
+        });
         observer = new ResizeObserver(() => drawn.resize());
         observer.observe(container);
         instance = drawn;

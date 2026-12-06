@@ -4,6 +4,22 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.155.0] - 2026-12-06
+
+**Flame graphs on the Performance page** (your card of 6 Dec 2026, "Both": a whole recording per thread, and Callers drawn as
+one). **Not tested on screen.** Tool kit moved to 1.204.0, which makes them.
+
+### Added
+
+- **Look closer → Flame graph**: the main thread's time as stacked boxes, each a method as wide as the time in it and in everything
+  it called, coloured by whose code it is (a mod's, the game's, the engine's). **Press a box to see who calls that method**; press a
+  thread's name in the list under it to draw that thread instead. Boxes too narrow to tell apart are gathered into one fainter
+  "*n* smaller" box.
+- **Who calls a method draws its paths as a flame graph too**: every way the thread's time reaches the method, above its table.
+- **Show the numbers** under a flame graph lists every box with its owner, time and share, each linked the same way as the picture,
+  so the keyboard reaches every box.
+- The Guide's new **Flame graph** entry says how to read one, with a diagram.
+
 ## [0.154.0] - 2026-12-06
 
 **Diagrams, and Markdown files read as pages** (your cards of 6 Dec 2026: Mermaid diagrams in the Companion, "Code viewer + Guide").

@@ -38,10 +38,23 @@ export type CodeBlock = { type: "code"; language: string; lines: string[] };
 export type ChartRole =
   "accent" | "observed" | "comparison" | "risk" | "success" | "neutral";
 
+/**
+ * One box of a flame graph (phobos-modkit 1.204.0): a call path's last method, its time with everything it called, and the boxes
+ * for what it called, widest first. `smaller` marks the box gathering those too narrow to show apart.
+ */
+export type FlameBoxData = {
+  label: string;
+  value: number;
+  role: ChartRole;
+  ref?: Ref;
+  smaller?: boolean;
+  children?: FlameBoxData[];
+};
+
 export type ChartBlockData = {
   type: "chart";
-  /** An area (phobos-modkit 1.173.0) is a line with the room under it filled. */
-  kind: "bar" | "line" | "area";
+  /** An area (phobos-modkit 1.173.0) is a line with the room under it filled; a flame graph (1.204.0) has `root` instead. */
+  kind: "bar" | "line" | "area" | "flame";
   title: string;
   description: string;
   unit: string;
@@ -50,6 +63,8 @@ export type ChartBlockData = {
   categories: string[];
   series: { label: string; role: ChartRole; values: (number | null)[] }[];
   lines: { label: string; value: number; role: ChartRole }[];
+  /** A flame graph's boxes (phobos-modkit 1.204.0); categories, series and lines are then empty. */
+  root?: FlameBoxData;
 };
 
 /** One thing that matters, in a sentence (phobos-modkit 1.152.0), with what it is about. */

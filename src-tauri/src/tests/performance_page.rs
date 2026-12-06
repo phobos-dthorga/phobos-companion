@@ -67,6 +67,17 @@ fn names_come_last_and_can_never_be_an_option() {
         ["game-perf", "mod", "--top", "15", "--json", "--", "The Dead Man's Switch - Legion", recording]
     );
     assert!(look_arguments("game-perf", recording, &Look::Callers { method: "--all-threads".into() }).is_err());
+    // A flame graph: the main thread with no name, or the thread named, and never a name that reads as an option.
+    assert_eq!(
+        look_arguments("game-perf", recording, &Look::Flame { thread: String::new() }).unwrap(),
+        ["game-perf", "flame", "--top", "60", "--json", "--", recording]
+    );
+    assert_eq!(
+        look_arguments("game-perf", recording, &Look::Flame { thread: "thread 200".into() }).unwrap(),
+        ["game-perf", "flame", "--top", "60", "--json", "--thread=thread 200", "--", recording]
+    );
+    assert!(look_arguments("game-perf", recording, &Look::Flame { thread: "--all-threads".into() }).is_err());
+    assert!(look_arguments("game-perf", recording, &Look::Flame { thread: "two\nlines".into() }).is_err());
     assert!(look_arguments("game-perf", recording, &Look::Callers { method: "A;B".into() }).is_err());
     assert!(look_arguments("game-perf", recording, &Look::Mod { name: "--top=9".into() }).is_err());
     assert!(look_arguments("game-perf", recording, &Look::Mod { name: "two\nlines".into() }).is_err());

@@ -28,6 +28,7 @@
     LOOK_WORDS,
     LOOKS,
     lookNeedsText,
+    lookText as askedWith,
     others,
     SECONDS,
   } from "./presentation";
@@ -80,9 +81,28 @@
   $effect(() => loadCosts(game.id));
   const costs = $derived(costsOf(game.id));
 
-  /** Where what a row or a finding is about opens: one of our mods at its changelog, another's in the Mod list. */
+  /**
+   * Where what a row or a finding is about opens: one of our mods at its changelog, another's in the Mod list; a thread at its
+   * flame graph in this recording (0.155.0).
+   */
   function link(ref: Ref) {
+    if (ref.kind === "thread" && shown)
+      return place("performance", game.id, {
+        recording: shown,
+        look: "flame",
+        text: ref.id,
+      });
     return refPlace(ref, game.id, repository, (name) => isOurs(costs, name));
+  }
+
+  /** A flame graph's box opens Callers of its method in this recording (the owner's card of 6 Dec 2026). */
+  function chartLink(ref: Ref) {
+    if (ref.kind !== "method" || !shown) return null;
+    return place("performance", game.id, {
+      recording: shown,
+      look: "callers",
+      text: ref.id,
+    });
   }
 
   async function read(quiet = false) {
@@ -115,7 +135,7 @@
       game.id,
       name,
       kind,
-      lookNeedsText(kind) ? text : null,
+      askedWith(kind, text),
       (message) => {
         lookProgress = heard(lookProgress, message);
       },
@@ -449,6 +469,12 @@
             >
           </div>
         </form>
+      {:else if look === "flame"}
+        <p class="small muted">
+          {focus.text
+            ? t("performance-look-flame-thread", { thread: focus.text })
+            : t("performance-look-flame-hint")}
+        </p>
       {:else if look === "compare"}
         {#if others(recordings, shown).length === 0}
           <p class="small muted">{t("performance-look-compare-none")}</p>
@@ -499,7 +525,11 @@
                 row
               />
             {/if}
-            <ReportView report={lookReading.reading.report} {link} />
+            <ReportView
+              report={lookReading.reading.report}
+              {link}
+              {chartLink}
+            />
             <p class="how muted">
               {t("performance-command-line", {
                 line: lookReading.reading.command_line,

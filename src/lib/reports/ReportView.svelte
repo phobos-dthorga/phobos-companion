@@ -7,14 +7,15 @@
   import RichText from "../shell/RichText.svelte";
   import TableBlock from "./TableBlock.svelte";
   import { diffLine, headingTag } from "./presentation";
-  import { refName, refWords } from "./refs";
+  import { refLinkWords, refName } from "./refs";
   import type { Block, Ref, RefLink, Report } from "./types";
 
   /**
    * `globeCaption` is false where the page already says what its globe shows (the Atlas page puts the globe's description under
    * its title, 0.24.0). `quietLines` sets the opening lines small and muted where they are notes on the picture below, not the
    * answer (the Atlas page's). `link` (0.118.0) says where what a row or a finding is about opens (phobos-modkit 1.152.0's refs).
-   * `layers` is what added plugins put on a globe (0.140.0).
+   * `layers` is what added plugins put on a globe (0.140.0). `chartLink` (0.155.0) says where a flame graph's box opens, which may
+   * differ from where the same method opens in a table (the Performance page sends a box to Callers).
    */
   let {
     report,
@@ -22,12 +23,14 @@
     quietLines = false,
     layers = [],
     link,
+    chartLink,
   }: {
     report: Report;
     globeCaption?: boolean;
     quietLines?: boolean;
     layers?: MapLayer[];
     link?: RefLink;
+    chartLink?: RefLink;
   } = $props();
 
   /** A finding's refs that open somewhere, each once. */
@@ -62,7 +65,7 @@
             <button
               type="button"
               class="ref-chip"
-              aria-label={t(refWords(to.ref, to.where.page === "changes"), {
+              aria-label={t(refLinkWords(to.ref, to.where), {
                 name: to.ref.id,
               })}
               onclick={() => go(to.where)}>{refName(to.ref)}</button
@@ -74,7 +77,7 @@
   {:else if block.type === "table"}
     <TableBlock table={block} {link} />
   {:else if block.type === "chart"}
-    <ChartBlock chart={block} />
+    <ChartBlock chart={block} link={chartLink} />
   {:else if block.type === "globe"}
     <GlobeBlock globe={block} caption={globeCaption} {layers} />
   {:else if block.language === "diff"}

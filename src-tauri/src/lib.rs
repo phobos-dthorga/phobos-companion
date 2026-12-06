@@ -2108,6 +2108,7 @@ async fn performance_look(
     let text = text.unwrap_or_default();
     let look = match kind.as_str() {
         "callers" => performance_page::Look::Callers { method: text },
+        "flame" => performance_page::Look::Flame { thread: text },
         "mod" => performance_page::Look::Mod { name: text },
         "compare" => performance_page::Look::Compare { other: text },
         "trend" => performance_page::Look::Trend,

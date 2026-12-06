@@ -9,6 +9,7 @@ export const DEFAULT_SECONDS = 30;
 /** The closer looks, in the order the page offers them. */
 export const LOOKS: readonly LookKind[] = [
   "callers",
+  "flame",
   "mod",
   "compare",
   "trend",
@@ -17,6 +18,7 @@ export const LOOKS: readonly LookKind[] = [
 /** Each look's message key, written out so the catalogue check finds them. */
 export const LOOK_WORDS: Record<LookKind, string> = {
   callers: "performance-look-callers",
+  flame: "performance-look-flame",
   mod: "performance-look-mod",
   compare: "performance-look-compare",
   trend: "performance-look-trend",
@@ -24,7 +26,13 @@ export const LOOK_WORDS: Record<LookKind, string> = {
 
 /** Whether a look needs words or a choice before it can run. */
 export function lookNeedsText(kind: LookKind): boolean {
-  return kind !== "trend";
+  return kind !== "trend" && kind !== "flame";
+}
+
+/** The words a look is asked with: what it needs, or for a flame graph a thread's name (none is the main thread, 0.155.0). */
+export function lookText(kind: LookKind, text: string): string | null {
+  if (kind === "flame") return text || null;
+  return lookNeedsText(kind) ? text : null;
 }
 
 /** A figure as the page shows it: whole numbers with thousands marks, or "–" when there is none. */

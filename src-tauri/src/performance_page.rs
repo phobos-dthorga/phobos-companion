@@ -3,7 +3,7 @@
 //! game's own figures, every row linked to the page that answers what to do about it. The kit's recordings are found through the
 //! manifest's `performance` surface (phobos-modkit 1.152.0); the host names no game, and a game whose tools have none is told so.
 //!
-//! What may run, checked again at every request: reading recordings (`list`, `report`, `callers`, `mod`, `compare`, `trend`) only
+//! What may run, checked again at every request: reading recordings (`list`, `report`, `callers`, `flame`, `mod`, `compare`, `trend`) only
 //! reads, though `list` keeps a summary of each recording in the kit's own cache. Recording (`record`, `runs`) attaches Microsoft's
 //! dotnet-trace and dotnet-counters to the running game for a few seconds, so it runs only on the owner's press: their yes on the
 //! page, or the key they press in the game (the owner's choice by card, 28 Nov 2026). One recording runs at a time. Each runs only
@@ -22,6 +22,7 @@ const LIST: &str = "list";
 const REPORT: &str = "report";
 const RECORD: &str = "record";
 const CALLERS: &str = "callers";
+const FLAME: &str = "flame";
 const MOD: &str = "mod";
 const COMPARE: &str = "compare";
 const TREND: &str = "trend";
@@ -34,6 +35,8 @@ pub const SECONDS: [u32; 3] = [15, 30, 60];
 pub const KEY_SECONDS: u32 = 30;
 /// Rows per table, as the kit's own default.
 const TOP: &str = "15";
+/// Rows in a flame graph's table of boxes (agent's choice, owner to revise): the picture shows every box, the table the widest.
+const FLAME_TOP: &str = "60";
 const MAX_MOD_NAME: usize = 120;
 
 /// Whether a recording is running from this program, so a second press waits for the first.
@@ -54,6 +57,8 @@ pub struct PerformanceReading {
 pub enum Look {
     /// Which code and mods lead to a method (`callers`).
     Callers { method: String },
+    /// One thread's time as a flame graph (`flame`, phobos-modkit 1.204.0): the main thread when `thread` is empty.
+    Flame { thread: String },
     /// One mod's cost (`mod`).
     Mod { name: String },
     /// Two recordings side by side (`compare`): the one shown is the later.
@@ -142,6 +147,17 @@ pub fn look_arguments(tool: &str, recording: &str, look: &Look) -> Result<Vec<St
             }
             base(CALLERS).extend([method.clone(), recording.to_owned()]).done()
         }
+        Look::Flame { thread } => {
+            let args = Args::new(tool, FLAME).pair("--top", FLAME_TOP).flag("--json");
+            let args = if thread.is_empty() {
+                args
+            } else if mod_name(thread) {
+                args.given("--thread", thread)
+            } else {
+                return Err("that is not a thread's name".to_owned());
+            };
+            args.flag("--").extend([recording.to_owned()]).done()
+        }
         Look::Mod { name } => {
             if !mod_name(name) {
                 return Err("that is not a mod's name".to_owned());
@@ -164,6 +180,7 @@ pub fn look_arguments(tool: &str, recording: &str, look: &Look) -> Result<Vec<St
 fn report_of(look: &Look) -> &'static str {
     match look {
         Look::Callers { .. } => CALLERS,
+        Look::Flame { .. } => FLAME,
         Look::Mod { .. } => MOD,
         Look::Compare { .. } => COMPARE,
         Look::Trend => TREND,

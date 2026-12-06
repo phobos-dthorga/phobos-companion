@@ -1,23 +1,45 @@
 <script lang="ts">
   import { t } from "../i18n/runtime";
+  import { go } from "../navigation/navigation.svelte";
   import TableBlock from "../reports/TableBlock.svelte";
-  import type { ChartBlockData, ChartRole } from "../reports/types";
+  import type {
+    ChartBlockData,
+    ChartRole,
+    Ref,
+    RefLink,
+  } from "../reports/types";
   import { chartTable, formatValue } from "./chartOptions";
   import CompanionChart from "./CompanionChart.svelte";
+  import { flameTable } from "./flame";
 
-  let { chart }: { chart: ChartBlockData } = $props();
+  /** `link` (0.155.0) says where a flame graph's box opens, pressed in the picture or in its table; absent, a box opens nothing. */
+  let { chart, link }: { chart: ChartBlockData; link?: RefLink } = $props();
+  const flame = $derived(chart.kind === "flame");
 
   const id = $props.id();
   let failed = $state(false);
   let open = $state(false);
 
   const table = $derived(
-    chartTable(chart, {
-      category: t("chart-category"),
-      value: t("chart-value"),
-      kind: t("chart-kind"),
-    }),
+    flame
+      ? flameTable(chart, {
+          box: t("chart-flame-box"),
+          owner: t("chart-flame-owner"),
+          value: t("chart-value"),
+          share: t("chart-flame-share"),
+        })
+      : chartTable(chart, {
+          category: t("chart-category"),
+          value: t("chart-value"),
+          kind: t("chart-kind"),
+        }),
   );
+
+  /** A box pressed in the picture opens where its table row's link would. */
+  function pick(ref: Ref) {
+    const where = link?.(ref);
+    if (where) go(where);
+  }
 
   /** A role's colour from the theme; the words beside it carry the meaning. */
   function roleColour(role: ChartRole) {
@@ -45,7 +67,13 @@
         description: chart.description,
       })}
       onfailed={cannotDraw}
+      onpick={flame && link ? pick : undefined}
     />
+    {#if flame}
+      <p class="how">
+        {link ? t("chart-flame-how-press") : t("chart-flame-how")}
+      </p>
+    {/if}
   {/if}
   {#if chart.series.length > 1 || chart.lines.length > 0}
     <ul class="key" aria-label={t("chart-key")}>
@@ -80,7 +108,7 @@
   </button>
   {#if open}
     <div id={`${id}-numbers`} class="numbers">
-      <TableBlock {table} />
+      <TableBlock {table} link={flame ? link : undefined} />
     </div>
   {/if}
 </figure>
@@ -108,7 +136,8 @@
   }
 
   .description,
-  .failed {
+  .failed,
+  .how {
     max-width: 80ch;
     color: var(--colour-text-muted);
     overflow-wrap: anywhere;
@@ -116,6 +145,11 @@
 
   .numbers {
     margin-top: 10px;
+  }
+
+  .how {
+    margin: 6px 0 0;
+    font-size: var(--type-small);
   }
 
   .key {

@@ -7,7 +7,7 @@
     nextSort,
     sortedIndexes,
   } from "./presentation";
-  import { refAt, refWords } from "./refs";
+  import { refAt, refLinkWords } from "./refs";
   import type { RefLink, Sort, TableBlockData } from "./types";
 
   /**
@@ -62,7 +62,7 @@
               >{#if to}<button
                   type="button"
                   class="ref"
-                  title={t(refWords(to.ref, to.where.page === "changes"), {
+                  title={t(refLinkWords(to.ref, to.where), {
                     name: to.ref.id,
                   })}
                   onclick={() => go(to.where)}>{cellText(cell)}</button

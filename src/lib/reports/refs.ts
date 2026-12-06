@@ -62,6 +62,18 @@ export function refWords(ref: Ref, ours = false): string {
   }
 }
 
+/**
+ * The message key saying where a link goes, from where it opens (0.155.0): on the Performance page a method opens Callers and a
+ * thread its flame graph; elsewhere, as refWords says.
+ */
+export function refLinkWords(ref: Ref, where: Place): string {
+  if (where.page === "performance") {
+    if (ref.kind === "method") return "ref-open-callers";
+    if (ref.kind === "thread") return "ref-open-thread-flame";
+  }
+  return refWords(ref, where.page === "changes");
+}
+
 /** A short name for a chip: a mod's name whole; a method or a type by its last two parts. */
 export function refName(ref: Ref): string {
   if (ref.kind !== "method" && ref.kind !== "type") return ref.id;

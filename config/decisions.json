@@ -1,4 +1,52 @@
 {
   "schemaVersion": 1,
-  "decisions": []
+  "decisions": [
+    {
+      "id": "save-sizes-where",
+      "question": "Should save sizes per mod be built into the Save explorer, or made a plugin?",
+      "context": "docs/save-explorer.md, Save sizes and what each mod holds (6 Dec 2026). Every player with a save wants it; plugin pages are locked frames that cannot add columns to a core page.",
+      "options": [
+        {
+          "id": "built-in",
+          "label": "Built into the Save explorer",
+          "detail": "Two columns on Each mod in this save, a mod opening to its kinds, and a parts view. The game-specific part already sits in the kit's RimWorld adapter, which ships in the RimWorld tools package."
+        },
+        {
+          "id": "plugin",
+          "label": "A plugin of its own",
+          "detail": "A separate page in a plugin package. It could not extend the Save explorer's own tables, so it would repeat the mod list there."
+        }
+      ],
+      "lean": "built-in",
+      "why": "It answers a question every player has, it extends a table the core page already shows, and slice 3 works for any XML save. A plugin fits the crew-readiness idea better.",
+      "from": "phobos-rimworld session, 6 Dec 2026",
+      "asked": "2026-12-06"
+    },
+    {
+      "id": "save-sizes-order",
+      "question": "In which order should the save size slices be built?",
+      "context": "docs/save-explorer.md: 1 size per mod, 2 inside one mod, 3 what fills this save, 4 plain advice for patterns. Relationship pictures stay separate.",
+      "options": [
+        {
+          "id": "mods-first",
+          "label": "Size per mod and inside one mod first, then what fills this save, then advice",
+          "detail": "Answers 'is a mod bloating my save?' soonest, from offsets the kit already has."
+        },
+        {
+          "id": "parts-first",
+          "label": "What fills this save first",
+          "detail": "The most game-free slice, but it needs a change to the Rust indexer before it shows bytes."
+        },
+        {
+          "id": "all-at-once",
+          "label": "All four in one release",
+          "detail": "One install and one test list, but a larger change to check on screen."
+        }
+      ],
+      "lean": "mods-first",
+      "why": "Slices 1 and 2 are small and use data the kit already holds; slice 3 can ship on element counts and gain bytes later; advice only for patterns seen in real saves.",
+      "from": "phobos-rimworld session, 6 Dec 2026",
+      "asked": "2026-12-06"
+    }
+  ]
 }

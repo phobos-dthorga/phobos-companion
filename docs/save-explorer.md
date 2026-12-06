@@ -5,6 +5,7 @@ owner's card "Save explorer, first slice", 28 Nov 2026), the explorer, search an
 this save** (Companion 0.124.0, phobos-modkit 1.158.0; the owner's card of 29 Nov 2026); and **save against save** (Companion
 0.125.0, phobos-modkit 1.159.0), for RimWorld. What differs from the
 design below is in [What the first slice left](#what-the-first-slice-left); the slices after it are listed at the end.
+**Save sizes and what each mod holds** is designed (6 Dec 2026), not built: [its section](#save-sizes-and-what-each-mod-holds-design-6-dec-2026).
 
 **The owner asked whether the Companion should let players "delve deep into their save-files and like the Coding tools ... see
 relationships visually"** (20 Nov 2026). The agent's answer was yes, starting from what the tools already read. **Owner's choices
@@ -119,11 +120,90 @@ above. The key and the search are on the Decisions page.
   `save` surface; every other game is told in words that its saves cannot be read yet.
 - **Copy as command** is the command line under one thing in full.
 
+## Save sizes and what each mod holds: design (6 Dec 2026)
+
+**Status: designed, nothing built.** The handoff for the session that builds it is
+[handoff-2026-12-06-save-sizes.md](handoff-2026-12-06-save-sizes.md).
+
+**The owner asked to make the mod footprint "more fine-grained"** (6 Dec 2026), after a phobos-rimworld session measured their
+newest save by hand: where its 378 MB went, and how much of it each mod holds. The owner was relieved to learn "our mods don't
+bloat it too greatly, that's been a worry of mine": that worry is a player's question, and today it takes an agent session to
+answer.
+
+### Read this first (gotchas)
+
+- **Count each byte once, for the outermost thing.** A pawn's bytes already hold its health conditions, its gear and what it
+  carries; a shelf's hold its storage filter. Add an item's bytes to the pawn's mod and again to its own, and the shares pass 100%.
+  A thing held by another counts inside its holder; the page can still list it under its own mod, marked "inside ...".
+- **Elements are not bytes.** The indexer counts elements per path today (`element_path` has `count`, no bytes); the kit's `thing`
+  table already has each thing's `start` and `end` offsets, so things have sizes now and parts of the save do not.
+- **The biggest parts are rarely one mod's.** On the owner's save, storage filters took 39% of the elements: 981 buildings with
+  about 4,000 entries each, the game's own way of saving "allow everything". The page has to say that plainly, or a player blames
+  the mod whose shelves they are.
+- **A kind made in code has no Def file to own it.** Since kit 1.185.0 a kind a patch adds whole counts for that patch's mod, and
+  techprints, psytrainers and neurotrainers count for the mod behind them. One case is left on the owner's save: Hospitality's
+  `RoyalBedGuest`, made in C#. See loose end A.
+- **It only reads**, like the rest of the page, so it needs no setting of its own (`designs.md`: no risk to the player's things).
+
+### What the owner's save showed (PG13, 6 Dec 2026, measured)
+
+10.2 million elements, 378 MB, 68,236 things. Our own mods hold about 2,040 things.
+
+| Part of the save | Elements | Share |
+| --- | --- | --- |
+| Storage filters (981 buildings, about 4,000 entries each) | 3.93M | 39% |
+| World pawns | 2.40M | 24% |
+| History | 0.71M | 7% |
+| Rest of the map | 0.56M | 6% |
+| Cached ingredients | 0.42M | 4% |
+| Rest of the world | 0.33M | 3% |
+| Battle log | 0.19M | 2% |
+
+### The four questions
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | See how much of a save each mod holds, in bytes and as a share; open one mod to see its kinds by size and the size of one of each; see which parts of the save are biggest, a level at a time; read one plain line where a known pattern explains a large part |
+| What does it stop them doing? | Guessing, or blaming a mod for a save's size without a figure; asking an agent session to measure it by hand |
+| How does it change the way they work? | "Is this mod bloating my save?" becomes two presses from the save shelf, before they remove a mod or start a new colony over it |
+| What outside the program notices? | **Nothing, by choice**: it only reads, like the rest of the Save explorer |
+
+### The slices (agent's order and leans, owner to revise)
+
+| # | Slice | What the player sees | Work | Agent's lean |
+| --- | --- | --- | --- | --- |
+| 1 | **Size per mod** | Bytes and share of the save as two columns on "Each mod in this save", sortable | Small: the kit's `rimworld-save mods` sums `end - start` per thing, outermost only | **First**, with slice 2 and loose end B |
+| 2 | **Inside one mod** | Its kinds by total size, with how many there are and the average size of one (a deep hopper: about 1.3 KB, 25 values) | Small: the same sums, grouped by kind | **With slice 1**, one release |
+| 3 | **What fills this save** (was "Why is this save so big") | The parts table above, each part opening a level deeper, with the mod behind it where one is | Medium: byte totals per element path need a small addition to the kit's Rust `xml-index` | **Second.** Ship on element counts first, add bytes when the indexer has them. The most game-free slice: it works for any XML save |
+| 4 | **Plain advice for patterns** | One line beside a part a known pattern explains: "Storage filters: each shelf saves its whole allow-list; this is the game's own way and harmless" | Small per pattern, as data per game | **Last.** Only patterns seen in real saves; the wording is the agent's, owner to revise |
+| 5 | **Relationship pictures** (already below) | Family, rivals, bonded animals, factions, what holds what | Medium to large: a pawn relations table in the kit's save schema | **Separate, later**: not part of this round |
+
+### Loose ends
+
+- **A. Kinds a mod makes in code.** A small per-game data file in the kit (a kind name pattern and the mod that makes it), so
+  Hospitality's `RoyalBedGuest` counts for Hospitality and not as left behind. **Agent's lean: data, not a special case in code**,
+  in the kit's RimWorld adapter, with a test.
+- **B. The attribution sentence** in the slices table below said only "a kind counts for the mod that first defines it"; corrected
+  in this change to say patch-made kinds too (kit 1.185.0). **Bundle any further wording with slice 1.**
+
+### Where it lives (agent's lean, owner to revise)
+
+**Built into the Save explorer, not a plugin.** Every player with a save wants it; plugin pages are locked frames that cannot add
+columns to a core page; the game-specific part (which mod owns a kind) already sits in the kit's RimWorld adapter, which ships in
+the RimWorld tools package; and slice 3 works for any XML save. Both questions are on the Decisions page. **A plugin fits a
+different idea**: the crew-readiness view the owner asked about the same day (how ready each colonist is for vacuum, and the like),
+parked for a day with tokens to spare.
+
+### Games
+
+RimWorld gives everything. Farming Simulator 25 would get slice 3 only, once a reader for its saves exists (its saves are folders
+of XML files; not yet checked). **Check on two games before calling it done**, as for the rest of the page.
+
 ## The slices after this one (not on the build list yet)
 
 | Slice | What it lets the person do | What it needs |
 | --- | --- | --- |
 | **Relationship pictures** | See what holds what, how factions stand with each other, and family, lovers, rivals and bonded animals, one thing in the middle and its links around it, drawn with the Code map's drawing | What holds what and factions are indexed already; **the social web needs a new table in the kit's save schema** for relations between pawns |
-| **What each mod has in this save** | See every thing, health condition, place on the world map and kept value grouped by the mod behind it, and **whether removing a mod from this colony is safe**, with real counts | **Built** (0.124.0, kit 1.158.0; the owner's card of 29 Nov 2026, chosen over "save against save", "search, overview first" and "nothing larger yet"). A kind counts for the mod that first defines it; corpses, blueprints, frames and meat for their base kind's; a vehicle by name; kept state by its class's namespace, a match by name. The verdicts are the agent's wording, owner to revise. On the owner's PG3: 214 mods, 31 kinds left behind |
+| **What each mod has in this save** | See every thing, health condition, place on the world map and kept value grouped by the mod behind it, and **whether removing a mod from this colony is safe**, with real counts | **Built** (0.124.0, kit 1.158.0; the owner's card of 29 Nov 2026, chosen over "save against save", "search, overview first" and "nothing larger yet"). A kind counts for the mod that first defines it, or, since kit 1.185.0, for the mod whose patch adds it whole; techprints, psytrainers and neurotrainers for the mod behind their research, psycast or skill; corpses, blueprints, frames and meat for their base kind's; a vehicle by name; kept state by its class's namespace, a match by name. The verdicts are the agent's wording, owner to revise. On the owner's PG3: 214 mods, 31 kinds left behind; on PG13 after kit 1.185.0, 1 (Hospitality's `RoyalBedGuest`, made in code) |
 | **Save against save** | See what changed between two saves (things that came and went, people who arrived or left, conditions gained or healed) on the Timeline | **Built** (0.125.0, kit 1.159.0; the owner's yes of 29 Nov 2026): **Compare it with** on the page, and each save on the Timeline's day with **What changed since** the save before it, whatever its day. The kit's `diff` opens on a few sentences, with each pawn and kind linked |
-| **Why is this save so big** | See which parts of a save take the most space, often one mod's leftover data | The indexer counts elements today, not bytes; a byte count per part |
+| **Why is this save so big** | See which parts of a save take the most space, and how much each mod holds | **Designed, 6 Dec 2026**: [Save sizes and what each mod holds](#save-sizes-and-what-each-mod-holds-design-6-dec-2026), four slices |

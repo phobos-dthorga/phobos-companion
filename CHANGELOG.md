@@ -4,6 +4,23 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.156.0] - 2026-12-07
+
+**Send several mods to the Workshop at once** (your request of 7 Dec 2026, "publishing and updating ALL or MULTIPLE mods in one
+go, with appropriate warnings and such", and your cards of the same day). Tool kit moved to 1.210.0, which plans and sends a batch.
+
+### Added
+
+- **Publish → Send several at once** (Shift + A) replaces **Update all waiting**. Every mod has a tick, those with a version waiting
+  ticked first; the plan shows what goes up, libraries first, how (a new item, private; an update keeping its visibility; or made
+  public with **Make them public too**), and every reason a mod is left out: work not committed or pushed, or a library Steam has
+  older that isn't ticked. The yes lists every mod and names each hold; going public asks a second yes naming every item, its
+  version and everyone. If one fails, only the mods that need it are skipped, and a table says what happened to each.
+- **Settings → Publishing → Sending several at once**: **Leave out a mod whose installed copy differs from the repository** (on by
+  default) and **Leave out a mod whose test rows for its version have no verdict** (off by default).
+- The Guide's **Send several mods to the Steam Workshop at once** says how. Checked with plans and what-if runs (nothing sent) on
+  two games' repositories, phobos-rimworld and phobos-ostranauts ([design record](docs/publishing.md#several-mods-at-once-01560-kit-12100)).
+
 ## [0.155.0] - 2026-12-06
 
 **Flame graphs on the Performance page** (your card of 6 Dec 2026, "Both": a whole recording per thread, and Callers drawn as

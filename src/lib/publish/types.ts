@@ -125,11 +125,54 @@ export type PressResult = {
     itemId?: string | null;
     status?: string | null;
     whatIf?: boolean;
-    updated?: string[];
+    results?: BatchResult[];
+    plan?: BatchPlan;
     candidate?: string;
     written?: string[];
   } | null;
 };
+
+/** One mod in a batch's plan (phobos-modkit 1.210.0, `steam-publish batch-plan`), in publication order. */
+export type BatchRow = {
+  mod: string;
+  version: string | null;
+  title: string | null;
+  itemId: string | null;
+  uploadedVersion: string | null;
+  visibility: Visibility | null;
+  hold: string | null;
+  requires: string[];
+  /** A version Steam has not got, or a mod not on Steam yet. */
+  waiting: boolean;
+  chosen: boolean;
+  state: "go" | "blocked" | "not-chosen" | "nothing";
+  operation: "create" | "update" | null;
+  sendAs: Visibility | null;
+  pastHold: boolean;
+  blockers: string[];
+  notes: string[];
+};
+
+/** A batch's plan: every mod, the ones that go in order, the two checks as they stood, and what a yes is for. */
+export type BatchPlan = {
+  public: boolean;
+  build: boolean;
+  mods: BatchRow[];
+  order: string[];
+  checks: { installed: string; verdicts: string };
+  fingerprint: string;
+};
+
+/** What happened to one mod of a batch. */
+export type BatchResult = {
+  mod: string;
+  version: string | null;
+  outcome: "sent" | "failed" | "skipped" | "blocked" | "would-send";
+  why: string;
+};
+
+/** The owner's two batch checks (Settings, Publishing; 0.156.0). */
+export type BatchChecks = { installed: boolean; verdicts: boolean };
 
 /** How an upload reaches Steam: the running Steam client (default) or SteamCMD in a window of its own. */
 export type Sender = "steam" | "steamcmd";

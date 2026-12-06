@@ -1393,19 +1393,38 @@ async fn publish_upload(
     .await
 }
 
-/// Updates every item with a newer version, on the owner's press and their yes, while the setting is on (0.69.0).
+/// A batch's plan for the mods the window ticked: what goes up, in which order, and why any is left out (0.156.0). Only reads.
 #[tauri::command]
-async fn publish_update_all(
+async fn publish_batch_plan(
     app: tauri::AppHandle,
     game: String,
     repository: String,
+    mods: Option<Vec<String>>,
+    public: bool,
+    on_progress: Channel<kit::Progress>,
+) -> Result<serde_json::Value, Failure> {
+    let data = data_folder(&app)?;
+    queued(None, move || publish_page::batch_plan(&game, &repository, mods, public, &data, Some(&hearing(on_progress))))
+        .await
+}
+
+/// Sends the batch the owner said yes to, on their press, while the setting is on (0.156.0).
+#[tauri::command]
+#[allow(clippy::too_many_arguments)]
+async fn publish_batch_run(
+    app: tauri::AppHandle,
+    game: String,
+    repository: String,
+    mods: Vec<String>,
+    public: bool,
     via: String,
-    past_hold: bool,
     on_progress: Channel<kit::Progress>,
 ) -> Result<publish_page::PressResult, Failure> {
     let data = data_folder(&app)?;
-    blocking(move || publish_page::update_all(&game, &repository, &via, past_hold, &data, Some(&hearing(on_progress))))
-        .await
+    blocking(move || {
+        publish_page::batch_run(&game, &repository, &mods, public, &via, &data, Some(&hearing(on_progress)))
+    })
+    .await
 }
 
 /// Reads each item back from Steam's public pages and writes what they show, on the owner's press (0.69.0).
@@ -1438,6 +1457,23 @@ async fn publish_uploads_setting(app: tauri::AppHandle) -> Result<bool, Failure>
 async fn publish_choose_uploads(app: tauri::AppHandle, on: bool) -> Result<bool, Failure> {
     let data = data_folder(&app)?;
     blocking(move || publish_page::choose_uploads(&data, on)).await
+}
+
+/// The owner's two batch checks: an installed copy that differs, test rows with no verdict (0.156.0).
+#[tauri::command]
+async fn publish_batch_checks(app: tauri::AppHandle) -> Result<publish_page::BatchChecks, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || Ok(publish_page::batch_checks(&data))).await
+}
+
+/// Keeps the owner's two batch checks (0.156.0).
+#[tauri::command]
+async fn publish_choose_batch_checks(
+    app: tauri::AppHandle,
+    checks: publish_page::BatchChecks,
+) -> Result<publish_page::BatchChecks, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || publish_page::choose_batch_checks(&data, checks)).await
 }
 
 /// What a game writes and what Steam records about it: what changed since the last launch, saves, screenshots and space.
@@ -2793,11 +2829,14 @@ pub fn run() {
             publish_save_page,
             publish_prepare,
             publish_upload,
-            publish_update_all,
+            publish_batch_plan,
+            publish_batch_run,
             publish_pull,
             publish_open_in_steam,
             publish_uploads_setting,
             publish_choose_uploads,
+            publish_batch_checks,
+            publish_choose_batch_checks,
             answer_pick,
             answer_decision,
             raise_question,

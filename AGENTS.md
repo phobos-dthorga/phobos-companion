@@ -115,7 +115,11 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
   way for the user to modify and upload their mods easily"; `docs/publishing.md`). Upload and update run only while the manifest
   calls them `owner-press`, only while the owner's **Workshop uploads** setting is on (Settings, Publishing; on by default), and
   only after the owner's yes; **making an item public needs a second, stronger yes** naming item, version and everyone. **A held mod
-  goes up only privately**, on a yes to a question that names the hold (0.144.1; the kit's `--acknowledge-hold`). **Never by
+  goes up only privately**, on a yes to a question that names the hold (0.144.1; the kit's `--acknowledge-hold`). **Send several at
+  once** (0.156.0; the owner's cards of 7 Dec 2026) runs the kit's `batch-plan` (reads) for the ticked mods and `batch-run`
+  (`owner-press`) on the yes: **the window sends only mod names**, and the yes is for the plan the host last showed for that
+  repository, once; the host reads the plan again and refuses when anything changed, and passes its fingerprint so the kit refuses
+  too. A batch that makes items public asks a second, stronger yes naming every item, its version and everyone. **Never by
   itself, and never in a test: agents never press it** (the Workshop rule); browser tests stand in a host. No credentials are
   held: the Steam client route speaks to the client already signed in, and SteamCMD runs in a window of its own where the owner
   types the login. **Save the page** and **Prepare** write only the page, the release notes and the kit's staging, on a press,
@@ -386,7 +390,8 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
   - **I've read it** and its **Undo** on a temporary patch the update check asked about (0.104.0; the owner's choice of 27 Nov
     2026, "Finish today's loop"): the kit's `reviews mark`, appended per repository in this program's folder, only for a row and
     build this run's check named, while the manifest calls it `writes`; nothing in a repository changes;
-  - **Workshop uploads** (Settings, Publishing; 0.69.0): the owner's On or Off, in this program's folder;
+  - **Workshop uploads** (Settings, Publishing; 0.69.0): the owner's On or Off, and since 0.156.0 the two batch checks, in this
+    program's folder;
   - **Code colours from VS Code** (Settings, Appearance; 0.77.0, `docs/code-reading.md` step 2): a VS Code theme's code colours,
     read on **Bring in** from a theme the host's own listing of VS Code's themes named (checked against a fresh listing) or from a
     file the person chose in the Open dialog, with the files it builds on only from its own folder; kept, chosen and removed in

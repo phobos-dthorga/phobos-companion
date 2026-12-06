@@ -18,7 +18,7 @@ in [publishing.md](publishing.md).
   no Ostranauts mod can be built, and every package there is out of date. Each needs a fresh build that passes.
 - **Build first works in Ostranauts too** (from 23 Nov 2026): it runs the mod's own `scripts/build-<mod>.ps1` with the game's
   folder from `.local/install-settings.json` (`OstranautsPath`). Use Companion 0.69.2 or newer: before it, Build first's
-  output could spoil the page's answer. **Update all waiting** builds each mod the same way.
+  output could spoil the page's answer. **Send several at once** builds each mod the same way (0.156.0; before it, **Update all waiting** did).
 - **A private upload may come from uncommitted work; a public one may not.** Commit first, then **Prepare** again.
 - **Never press Upload again after a create that gave no item number.** Look at your Workshop items on Steam first: a blind
   retry can make a duplicate item. (Updates of existing items, as below, cannot make duplicates.)

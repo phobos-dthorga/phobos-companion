@@ -19,4 +19,6 @@ see: page-publish, task-going-online
 
 **If a mod needs another of yours, put that one up first.** Steam lists what a mod needs under **Required items**, and a mod that isn't on Steam yet can't be listed. If you did it the other way round, the missing one is added with the mod's next update.
 
+**To send several at once**, libraries first, see [Send several mods to the Steam Workshop at once](task-publish-several).
+
 **To update an item later:** raise the mod's version and write its changelog entry, then **Prepare** and **Send the update**. The change note covers every version since the last one sent.

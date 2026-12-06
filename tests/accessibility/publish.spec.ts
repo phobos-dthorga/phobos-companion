@@ -126,8 +126,84 @@ const sent = {
   },
 };
 
-async function open(page: Page) {
+const batchRow = (mod: string, more: Record<string, unknown> = {}) => ({
+  mod,
+  version: "1.1.0",
+  title: mod.replace("Sample", "Sample "),
+  itemId: "3900000001",
+  uploadedVersion: "1.0.0",
+  visibility: "private",
+  hold: null,
+  requires: [],
+  waiting: true,
+  chosen: true,
+  state: "go",
+  operation: "update",
+  sendAs: "private",
+  pastHold: false,
+  blockers: [],
+  notes: [],
+  ...more,
+});
+
+const batchPlan = (publicToo: boolean) => ({
+  public: publicToo,
+  build: true,
+  fingerprint: "f00d",
+  checks: { installed: "on", verdicts: "off" },
+  order: ["SampleBase", "SampleContent"],
+  mods: [
+    batchRow("SampleBase", { sendAs: publicToo ? "public" : "private" }),
+    batchRow("SampleExtra", {
+      itemId: "3900000003",
+      uploadedVersion: "1.1.0",
+      waiting: false,
+      chosen: false,
+      state: "not-chosen",
+    }),
+    batchRow("SampleContent", {
+      itemId: null,
+      uploadedVersion: null,
+      operation: "create",
+      requires: ["SampleBase"],
+      hold: "Held: not yet released",
+      pastHold: true,
+    }),
+    batchRow("SampleLater", {
+      itemId: "3900000004",
+      state: "blocked",
+      blockers: [
+        "Work on it is not committed (1 file, such as mods/SampleLater/About.xml)",
+      ],
+    }),
+  ],
+});
+
+const batchSent = {
+  result: {
+    ok: true,
+    refusal: null,
+    data: {
+      ok: true,
+      lines: ["In the batch: SampleBase 1.1.0, an update, private"],
+      results: [
+        { mod: "SampleBase", version: "1.1.0", outcome: "sent", why: "" },
+        { mod: "SampleContent", version: "1.1.0", outcome: "sent", why: "" },
+        {
+          mod: "SampleLater",
+          version: "1.1.0",
+          outcome: "blocked",
+          why: "Work on it is not committed",
+        },
+      ],
+    },
+  },
+};
+
+async function open(page: Page, publicToo = false) {
   await mockHost(page, {
+    publish_batch_plan: { result: batchPlan(publicToo) },
+    publish_batch_run: batchSent,
     home_status: { result: sampleHome() },
     kit_status: healthyKit,
     publish_waiting: { result: { waiting: 1, mods: ["SampleBase"] } },
@@ -306,6 +382,73 @@ for (const [name, viewport] of [
         modName: "SampleExtra",
         kind: "public",
       });
+    });
+
+    test("several at once shows the plan, asks first, and sends only mod names (0.156.0)", async ({
+      page,
+    }) => {
+      await open(page);
+      await page.keyboard.press("Shift+W");
+      await page.keyboard.press("Shift+A");
+      const batch = page.getByRole("region", { name: "Send several at once" });
+      await expect(
+        batch.getByText("2 mods go up, in this order", { exact: false }),
+      ).toBeVisible();
+      await expect(batch).toContainText("Left out");
+      await expect(batch).toContainText("Work on it is not committed");
+      await expect(batch).toContainText("a new item, private, past its hold");
+      await audit(page);
+      await batch.getByRole("button", { name: "Send these 2" }).click();
+      const question = page.getByRole("group", { name: "Are you sure?" });
+      await expect(question).toContainText(
+        "Send these 2 mods to Steam through The Steam client",
+      );
+      await expect(question).toContainText("Held back: SampleContent");
+      expect(await asked(page, "publish_batch_run")).toEqual([]);
+      await question.getByRole("button", { name: "Send these 2" }).click();
+      await expect(
+        batch.getByRole("cell", { name: "Sent" }).first(),
+      ).toBeVisible();
+      expect(await asked(page, "publish_batch_run")).toEqual([
+        {
+          command: "publish_batch_run",
+          game: "first",
+          repository: "first-mods",
+          mods: ["SampleBase", "SampleContent", "SampleLater"],
+          public: false,
+          via: "steam",
+        },
+      ]);
+    });
+
+    test("a batch that goes public asks twice, the second naming every item and everyone", async ({
+      page,
+    }) => {
+      await open(page, true);
+      await page.keyboard.press("Shift+W");
+      await page.getByRole("button", { name: /Send several at once/ }).click();
+      const batch = page.getByRole("region", { name: "Send several at once" });
+      await expect(
+        batch.getByRole("button", { name: "Make them public too" }),
+      ).toHaveAttribute("aria-pressed", "true");
+      await batch.getByRole("button", { name: "Send these 2" }).click();
+      await page.getByRole("button", { name: "Go on" }).click();
+      expect(await asked(page, "publish_batch_run")).toEqual([]);
+      const question = page.getByRole("group", { name: "Are you sure?" });
+      await expect(question).toContainText("Make it public for everyone?");
+      await expect(question).toContainText(
+        "Sample Base 1.1.0 (item 3900000001)",
+      );
+      await audit(page);
+      await question
+        .getByRole("button", { name: "Make them public for everyone" })
+        .click();
+      await expect
+        .poll(async () => (await asked(page, "publish_batch_run"))[0])
+        .toMatchObject({
+          public: true,
+          mods: ["SampleBase", "SampleContent", "SampleLater"],
+        });
     });
 
     test("the page editor shows the problems the tools find and keeps Save off until they are fixed", async ({

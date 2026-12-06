@@ -7,6 +7,8 @@ import {
 import type { OnProgress } from "../shell/progress";
 import type { Failed } from "../shell/types";
 import type {
+  BatchChecks,
+  BatchPlan,
   Card,
   PageText,
   PressResult,
@@ -146,21 +148,44 @@ export async function uploadMod(
   );
 }
 
-/** Updates every item with a newer version, dependencies first: only after the owner's press and yes. */
-export async function updateAll(
+/** A batch's plan for the ticked mods (null: every mod with a version waiting). Only reads; the host keeps it for the yes. */
+export async function planBatch(
   game: string,
   repository: string,
-  via: Sender,
-  pastHold: boolean,
+  mods: string[] | null,
+  publicToo: boolean,
   onProgress?: OnProgress,
-): Promise<Ready<PressResult> | Failed> {
-  return ask<PressResult, Ready<PressResult>>(
-    "publish_update_all",
+): Promise<Ready<BatchPlan> | Failed> {
+  return ask<BatchPlan, Ready<BatchPlan>>(
+    "publish_batch_plan",
     {
       game,
       repository,
+      mods,
+      public: publicToo,
+      onProgress: progressChannel(onProgress),
+    },
+    ready,
+  );
+}
+
+/** Sends the batch the owner said yes to: only mod names go, and the host checks the plan again (0.156.0). */
+export async function runBatch(
+  game: string,
+  repository: string,
+  mods: string[],
+  publicToo: boolean,
+  via: Sender,
+  onProgress?: OnProgress,
+): Promise<Ready<PressResult> | Failed> {
+  return ask<PressResult, Ready<PressResult>>(
+    "publish_batch_run",
+    {
+      game,
+      repository,
+      mods,
+      public: publicToo,
       via,
-      pastHold,
       onProgress: progressChannel(onProgress),
     },
     ready,
@@ -199,6 +224,29 @@ export async function readUploadsSetting(): Promise<
 > {
   if (inBrowser()) return BROWSER;
   return ask<boolean, Ready<boolean>>("publish_uploads_setting", {}, ready);
+}
+
+/** The owner's two batch checks. */
+export async function readBatchChecks(): Promise<
+  Ready<BatchChecks> | Failed | typeof BROWSER
+> {
+  if (inBrowser()) return BROWSER;
+  return ask<BatchChecks, Ready<BatchChecks>>(
+    "publish_batch_checks",
+    {},
+    ready,
+  );
+}
+
+/** Keeps the owner's two batch checks. */
+export async function chooseBatchChecks(
+  checks: BatchChecks,
+): Promise<Ready<BatchChecks> | Failed> {
+  return ask<BatchChecks, Ready<BatchChecks>>(
+    "publish_choose_batch_checks",
+    { checks },
+    ready,
+  );
 }
 
 /** Keeps the owner's choice. */

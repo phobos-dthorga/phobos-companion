@@ -286,8 +286,8 @@ Each change passes every gate below that applies to it, in the host, at the mome
   followed, an editor `config/editors.json` names started directly with its arguments (on Windows only a `.exe`), and the system's
   own choice only for a text kind the table names.
 - **The owner's press and yes.** The window shows the confirm card; the host takes only what a reading named.
-- **The Workshop uploads setting** (`publishing.json`, `uploads_on` in `publish_page.rs:70`) is read before `upload` and
-  `update`.
+- **The Workshop uploads setting** (`publishing.json`, `uploads_on` in `publish_page.rs`) is read before `upload` and
+  `batch-run`; the same file keeps the two batch checks (`batch_checks`, 0.156.0).
 - **A setup fetch** (0.87.0): the window sends a program's key only. `setup_page::fetch` reads `programs status` afresh and takes
   the command from it through `companion_core::setup::command_of` (the program is missing, the command starts one of `FETCHERS`,
   `winget` or `dotnet`, it is one line of plain words, and what it needs first is here), then runs it with
@@ -337,6 +337,9 @@ The mechanism behind each page's rule in `AGENTS.md`. Every change also passes t
   --confirm-public`, sent only after the second yes. SteamCMD runs with `--new-console`. **Save the page** is `page --write` with
   the text on standard input (at most 64 KB, `run_with_input`); **Prepare** is `notes --write` then `prepare`. A repository must
   keep `config/workshop-publishing.json`; a mod or item must be one the last reading named (`KNOWN_MODS`, `KNOWN_ITEMS`).
+  **Send several at once** (0.156.0): `batch-plan` passes `reads_only`, and the host keeps the plan it showed per repository
+  (`SHOWN_PLANS`); `batch-run` passes `allowed_on_press`, only for the mods and the public choice of that plan, which the yes takes
+  back, after a fresh `batch-plan` gives the same fingerprint, passed on as `--expect`.
 - **Memory** (`memory_page.rs`): the tool by the `memory-watch` surface. The length is one offered, a label passes
   `checks::label`, a watch's name has the kit's shape, and a mark is one line under 200 characters, sent after `--`.
 - **Performance** (`performance_page.rs`, 0.118.0): the tool by the `performance` surface; `record` passes `allowed_by_manifest`

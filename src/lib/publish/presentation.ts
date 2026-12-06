@@ -1,4 +1,7 @@
 import type {
+  BatchPlan,
+  BatchResult,
+  BatchRow,
   PendingRow,
   PublishingRepository,
   StatusRow,
@@ -95,6 +98,76 @@ export const VISIBILITY_WORDS: Record<Visibility, string> = {
   friends: "publish-visibility-friends",
   unlisted: "publish-visibility-unlisted",
   public: "publish-visibility-public",
+};
+
+/** The mods a plan chose, in its order. */
+export function chosenOf(plan: BatchPlan): string[] {
+  return plan.mods.filter((row) => row.chosen).map((row) => row.mod);
+}
+
+/** The mods that would go up, in order. */
+export function goingOf(plan: BatchPlan): BatchRow[] {
+  return plan.mods.filter((row) => row.state === "go");
+}
+
+/** A choice with one mod ticked or unticked, kept in the plan's order. */
+export function toggledIn(
+  plan: BatchPlan,
+  chosen: string[],
+  mod: string,
+): string[] {
+  const next = new Set(chosen);
+  if (next.has(mod)) next.delete(mod);
+  else next.add(mod);
+  return plan.mods.map((row) => row.mod).filter((name) => next.has(name));
+}
+
+/** Whether the plan shown is for this choice: the same mods and the same choice of going public. */
+export function planFits(
+  plan: BatchPlan,
+  chosen: string[],
+  publicToo: boolean,
+): boolean {
+  const shown = chosenOf(plan);
+  return (
+    plan.public === publicToo &&
+    shown.length === chosen.length &&
+    shown.every((mod) => chosen.includes(mod))
+  );
+}
+
+/** A row's state in words, as a message key. */
+export const BATCH_STATE_WORDS: Record<BatchRow["state"], string> = {
+  go: "publish-batch-state-go",
+  blocked: "publish-batch-state-blocked",
+  "not-chosen": "publish-batch-state-not-chosen",
+  nothing: "publish-batch-state-nothing",
+};
+
+/** How a mod that goes up goes, as a message key and its visibility. */
+export function goesAs(row: BatchRow): { key: string; visibility: string } {
+  const visibility = VISIBILITY_WORDS[row.sendAs ?? "private"];
+  if (row.operation === "create")
+    return { key: "publish-batch-goes-new", visibility };
+  if (row.sendAs === "public" && row.visibility !== "public")
+    return { key: "publish-batch-goes-public", visibility };
+  return { key: "publish-batch-goes-update", visibility };
+}
+
+/** The mods of a batch that would become public. */
+export function goingPublic(plan: BatchPlan): BatchRow[] {
+  return goingOf(plan).filter(
+    (row) => row.sendAs === "public" && row.visibility !== "public",
+  );
+}
+
+/** What happened, in words, as a message key. */
+export const OUTCOME_WORDS: Record<BatchResult["outcome"], string> = {
+  sent: "publish-batch-outcome-sent",
+  failed: "publish-batch-outcome-failed",
+  skipped: "publish-batch-outcome-skipped",
+  blocked: "publish-batch-outcome-blocked",
+  "would-send": "publish-batch-outcome-would-send",
 };
 
 /** The one after (or before) an index in a list, wrapping round; the first when nothing is chosen. */

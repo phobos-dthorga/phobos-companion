@@ -19,9 +19,9 @@
     pullFromSteam,
     readCard,
     readPublishing,
-    updateAll,
     uploadMod,
   } from "./desktopClient";
+  import BatchPanel from "./BatchPanel.svelte";
   import PageEditor from "./PageEditor.svelte";
   import {
     cardsOf,
@@ -38,17 +38,16 @@
    * mods easily", "genericized as far as is possible"; `docs/publishing.md`). Every repository of the game that keeps a Workshop
    * catalogue, a card per mod in publication order with its one next step, and the chosen mod's page, change note, Steam settings
    * and uploads. **Nothing reaches Steam except on the owner's press and yes**: Upload, Make public (a second, stronger yes) and
-   * Update all waiting, while the Workshop uploads setting is on; Read Steam back reads Steam's public pages only.
+   * Several at once (0.156.0, `BatchPanel.svelte`), while the Workshop uploads setting is on; Read Steam back reads Steam's public
+   * pages only.
    */
   let { game }: { game: GameHome } = $props();
 
-  type Asking =
-    | {
-        kind: "create" | "update" | "public" | "public-sure";
-        card: ModCard;
-        title: string;
-      }
-    | { kind: "update-all"; count: number };
+  type Asking = {
+    kind: "create" | "update" | "public" | "public-sure";
+    card: ModCard;
+    title: string;
+  };
 
   let reading = $state<
     | { state: "reading" }
@@ -67,6 +66,7 @@
   let busy = $state(false);
   let working = $state<ProgressState | null>(null);
   let asking = $state<Asking | null>(null);
+  let several = $state(false);
   let said = $state<{ ok: boolean; words: string; lines: string[] } | null>(
     null,
   );
@@ -226,16 +226,13 @@
     };
   }
 
-  function askUpdateAll() {
-    if (!uploads || waiting === 0 || busy) return;
-    asking = { kind: "update-all", count: waiting };
+  function toggleSeveral() {
+    if (!busy) several = !several;
   }
 
-  /** What holds back the mods a yes would send: shown with the question, so the yes is for going past it too (0.144.1). */
-  function holding(now: NonNullable<typeof asking>): string[] {
-    const sent =
-      now.kind === "update-all" ? cards.filter((c) => c.due) : [now.card];
-    return [...new Set(sent.flatMap((c) => c.blockers))];
+  /** What holds back the mod a yes would send: shown with the question, so the yes is for going past it too (0.144.1). */
+  function holding(now: Asking): string[] {
+    return [...new Set(now.card.blockers)];
   }
 
   async function confirm() {
@@ -249,36 +246,22 @@
     busy = true;
     said = null;
     const pastHold = holding(now).length > 0;
-    if (now.kind === "update-all") {
-      working = started(t("publish-updating-all"));
-      told(
-        await updateAll(
-          game.id,
-          chosenRepository.repository,
-          via,
-          pastHold,
-          hear(),
-        ),
-        t("publish-updated-all"),
-      );
-    } else {
-      const kind = now.kind === "public-sure" ? "public" : now.kind;
-      working = started(t("publish-uploading", { mod: now.card.mod }));
-      told(
-        await uploadMod(
-          game.id,
-          chosenRepository.repository,
-          now.card.mod,
-          kind,
-          via,
-          pastHold && kind !== "public",
-          hear(),
-        ),
-        kind === "public"
-          ? t("publish-made-public", { mod: now.card.mod })
-          : t("publish-uploaded", { mod: now.card.mod }),
-      );
-    }
+    const kind = now.kind === "public-sure" ? "public" : now.kind;
+    working = started(t("publish-uploading", { mod: now.card.mod }));
+    told(
+      await uploadMod(
+        game.id,
+        chosenRepository.repository,
+        now.card.mod,
+        kind,
+        via,
+        pastHold && kind !== "public",
+        hear(),
+      ),
+      kind === "public"
+        ? t("publish-made-public", { mod: now.card.mod })
+        : t("publish-uploaded", { mod: now.card.mod }),
+    );
     await after();
   }
 
@@ -322,7 +305,7 @@
         "publish.upload": askUpload,
         "publish.public": askPublic,
         "publish.read-back": () => void readBack(),
-        "publish.update-all": askUpdateAll,
+        "publish.several": toggleSeveral,
         "publish.open-steam": () => void openInSteam(),
       },
     });
@@ -393,20 +376,34 @@
         disabled={busy || !steamBack}
         onclick={readBack}>{t("publish-read-back")}</button
       >
-      {#if uploads}
-        <button
-          type="button"
-          class="action"
-          disabled={busy || waiting === 0}
-          onclick={askUpdateAll}
-          >{t("publish-update-all", { count: waiting })}</button
-        >
-      {/if}
+      <button
+        type="button"
+        class="toggle"
+        aria-pressed={several}
+        disabled={busy}
+        onclick={toggleSeveral}
+        >{t("publish-several", { count: waiting })}</button
+      >
     </div>
     {#if !steamBack}
       <p class="small muted">{t("publish-steam-back-off")}</p>
     {/if}
   </section>
+
+  {#if several && chosenRepository && chosenRepository.failure === undefined}
+    {#key chosenRepository.repository}
+      <BatchPanel
+        game={game.id}
+        repository={chosenRepository.repository}
+        {uploads}
+        {via}
+        {senderWords}
+        {busy}
+        onbusy={(now) => (busy = now)}
+        onfinished={() => void load()}
+      />
+    {/key}
+  {/if}
 
   {#if chosenRepository?.failure !== undefined}
     <p class="refused" role="status">
@@ -441,12 +438,7 @@
     {@const now = asking}
     <div class="confirm" role="group" aria-label={t("publish-confirm-label")}>
       <p class="confirm-question" tabindex="-1" use:takeFocus>
-        {#if now.kind === "update-all"}
-          {t("publish-confirm-update-all", {
-            count: now.count,
-            via: senderWords,
-          })}
-        {:else if now.kind === "create"}
+        {#if now.kind === "create"}
           {t("publish-confirm-create", {
             title: now.title,
             version: now.card.version ?? "",
@@ -482,15 +474,13 @@
       {/if}
       <div class="buttons">
         <button type="button" class="action strong" onclick={confirm}>
-          {now.kind === "update-all"
-            ? t("publish-yes-update-all")
-            : now.kind === "create"
-              ? t("publish-yes-create")
-              : now.kind === "update"
-                ? t("publish-yes-update")
-                : now.kind === "public"
-                  ? t("publish-yes-public-first")
-                  : t("publish-yes-public")}
+          {now.kind === "create"
+            ? t("publish-yes-create")
+            : now.kind === "update"
+              ? t("publish-yes-update")
+              : now.kind === "public"
+                ? t("publish-yes-public-first")
+                : t("publish-yes-public")}
         </button>
         <button type="button" class="action" onclick={() => (asking = null)}
           >{t("publish-cancel")}</button

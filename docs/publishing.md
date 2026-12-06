@@ -76,10 +76,56 @@ page's layout, tabs and buttons; the risk grade (moderate) and the Workshop uplo
 | Workshop uploads setting: on or off at first? | **On** |
 | When to build | **All six steps in one run** |
 
+## Several mods at once (0.156.0, kit 1.210.0)
+
+**Request** (the owner, 7 Dec 2026): "What I really need is some method of publishing and updating ALL or MULTIPLE mods in one go,
+with appropriate warnings and such." It replaces **Update all waiting**, which sent every item with a newer version of one
+repository and stopped at the first failure. How the kit plans and sends a batch is phobos-modkit's `docs/workshop-publishing.md`,
+"Several mods at once".
+
+**Owner's choices (question cards, 7 Dec 2026):**
+
+| Question | Choice |
+| --- | --- |
+| Visibility | **"Batch may go public"**: updates keep each item's own visibility and new items go up private, but the batch may also make its items public behind a second, stronger yes that lists every item, its version and "everyone" |
+| When a mod fails | **"Stop, unless it's unrelated"**: skip every mod in the batch that needs it (directly or through another), carry on with the others, report everything at the end |
+| What always leaves a mod out | **Uncommitted or unpushed work**; **needs a newer version of a library than Steam has, and that library isn't in the batch** |
+| What the owner made settings | **The installed copy differs from the repository** (leaves it out; **on** by default) and **no verdict on its test rows for this version** (leaves it out; **off** by default): "The last two should be available as settings. Second last enabled by default, very last disabled by default." |
+
+**Agent defaults, owner to revise:** libraries first, in the repository's publication order (the owner saw it on the card); the
+default ticks are every mod with a version waiting, **a mod not on Steam yet included** (it goes up private); a held mod is taken
+privately, past its hold, since the yes names each hold, and an item that is held and already wider than private is left out; the
+repository's version of a library stands for the version a mod needs (no game states minimums the kit reads yet); a mod with no test
+rows for its version is not left out by the verdict check; where a repository does not say where its mods are installed, the plan
+says it cannot compare and leaves nothing out for it; a package that cannot be made before the build (Ostranauts' "rebuild first")
+is a note, checked again after the build.
+
+**The four questions:**
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | Send many mods in one go, from one list with ticks: see beforehand which go, in which order and how (new and private, an update keeping its visibility, or made public), and why any is left out |
+| What does it stop them doing? | Sending work that is not committed or pushed; sending a mod built against a library Steam has an older version of, unless the library goes too; sending a mod after a library it needs failed; (as settings) sending what is not what they play, or what has test rows with no verdict; saying yes to one plan and sending another |
+| How does it change the way they work? | One press and one yes replace a card-by-card round of Prepare and Send, and the failure of one mod no longer stops the unrelated ones |
+| What outside it notices? | Steam and every subscriber, for each item sent; the repository's catalogue and release notes; Home's "versions waiting" note goes down |
+
+**Risk (agent's grade, owner to confirm): moderate**, as for a single upload: what goes up reaches subscribers at once, but nothing is
+sudden. The plan is shown first, the yes names every mod, going public takes a second yes naming every item, and a fresh reading
+is checked against the plan shown. It is covered by the existing **Workshop uploads** setting (on by default), which hides **Send
+several at once** with the other upload buttons.
+
+**How the page and the host keep the yes honest:** the window sends only mod names and whether to go public. The host keeps the plan
+it last showed for each repository; the yes takes it back (once), must name the same mods and the same public choice, and a fresh
+plan must give the same fingerprint, which the host then passes to the kit so the kit refuses any other plan too.
+
+**Checked on two games' repositories** with plans and what-if runs (no upload): phobos-rimworld (a mod left out for uncommitted
+shared build files and an installed copy that differs; a new held mod left out because the library it needs was) and
+phobos-ostranauts (four mods going, one held and public item left out, installed copies not comparable there).
+
 ## Open questions for the owner
 
 | Question | Agent lean |
 | --- | --- |
 | Show each cover's size on its card? The kit would first have to report it | Only if the blockers' words are not enough |
 | Timeline marks for uploads? The kit would first have to write a history fact per upload | Yes, once uploads have run a few times |
-| Do the page's keys suit you (Shift + W, E, Shift + U, Shift + M, B, Shift + A, O)? | Keep them until you change them in Settings |
+| Do the page's keys suit you (Shift + W, E, Shift + U, Shift + M, B, Shift + A for Send several at once, O)? | Keep them until you change them in Settings |

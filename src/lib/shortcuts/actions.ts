@@ -524,10 +524,10 @@ export const ACTIONS: Action[] = [
     words: "shortcut-publish-read-back",
   },
   {
-    id: "publish.update-all",
+    id: "publish.several",
     scope: "publish",
     defaultKey: "Shift+a",
-    words: "shortcut-publish-update-all",
+    words: "shortcut-publish-several",
   },
   {
     id: "publish.open-steam",

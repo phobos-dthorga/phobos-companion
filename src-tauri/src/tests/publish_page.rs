@@ -74,10 +74,46 @@ fn an_upload_is_private_unless_the_owner_made_it_public_and_steamcmd_gets_its_ow
     );
     assert!(upload_arguments(root, "Base", "delete", "steam", false).is_err());
     assert!(upload_arguments(root, "Base", "create", "carrier", false).is_err());
+    let checks = BatchChecks { installed: true, verdicts: false };
     assert_eq!(
-        update_arguments(root, "steam", false).unwrap(),
-        ["steam-publish", "update", "--root", "repo", "--via", "steam", "--no-redact", "--json"]
+        batch_plan_arguments(root, &["Base".to_owned(), "Content".to_owned()], false, checks),
+        [
+            "steam-publish",
+            "batch-plan",
+            "--root",
+            "repo",
+            "Base",
+            "Content",
+            "--acknowledge-hold",
+            "--check-installed",
+            "--no-check-verdicts",
+            "--no-redact",
+            "--json"
+        ]
     );
+    let run = batch_run_arguments(root, &["Base".to_owned()], true, checks, "steamcmd", "abc123").unwrap();
+    assert_eq!(
+        run,
+        [
+            "steam-publish",
+            "batch-run",
+            "--root",
+            "repo",
+            "Base",
+            "--acknowledge-hold",
+            "--public",
+            "--check-installed",
+            "--no-check-verdicts",
+            "--expect",
+            "abc123",
+            "--via",
+            "steamcmd",
+            "--new-console",
+            "--no-redact",
+            "--json"
+        ]
+    );
+    assert!(batch_run_arguments(root, &[], false, checks, "carrier", "abc").is_err());
 }
 
 #[test]
@@ -86,7 +122,6 @@ fn a_yes_past_a_hold_goes_along_for_a_private_upload_and_never_for_making_it_pub
     let says = |arguments: Vec<String>| arguments.iter().any(|a| a == "--acknowledge-hold");
     assert!(says(upload_arguments(root, "Base", "create", "steam", true).unwrap()));
     assert!(says(upload_arguments(root, "Base", "update", "steam", true).unwrap()));
-    assert!(says(update_arguments(root, "steam", true).unwrap()));
     assert!(!says(upload_arguments(root, "Base", "public", "steam", true).unwrap()));
     assert!(!says(upload_arguments(root, "Base", "create", "steam", false).unwrap()));
 }
@@ -117,11 +152,40 @@ fn the_uploads_setting_starts_on_and_keeps_the_owners_choice() {
 }
 
 #[test]
+fn the_batch_checks_start_installed_on_and_verdicts_off_and_keep_the_uploads_setting() {
+    let folder = std::env::temp_dir().join(format!("companion-publishing-batch-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&folder);
+    assert_eq!(batch_checks(&folder), BatchChecks { installed: true, verdicts: false });
+    choose_uploads(&folder, false).unwrap();
+    let chosen = choose_batch_checks(&folder, BatchChecks { installed: false, verdicts: true }).unwrap();
+    assert_eq!(chosen, BatchChecks { installed: false, verdicts: true });
+    assert!(!uploads_on(&folder));
+    choose_uploads(&folder, true).unwrap();
+    assert_eq!(batch_checks(&folder), BatchChecks { installed: false, verdicts: true });
+    let _ = std::fs::remove_dir_all(&folder);
+}
+
+#[test]
+fn a_yes_is_only_for_the_plan_shown() {
+    let plan = json!({"fingerprint": "f00d", "mods": [
+        {"mod": "Base", "chosen": true}, {"mod": "Content", "chosen": true}, {"mod": "Other", "chosen": false}]});
+    let shown = shown_of(&plan, false).unwrap();
+    assert_eq!(shown.fingerprint, "f00d");
+    assert!(yes_is_for(&shown, &["Content".to_owned(), "Base".to_owned()], false));
+    assert!(!yes_is_for(&shown, &["Base".to_owned()], false));
+    assert!(!yes_is_for(&shown, &["Base".to_owned(), "Content".to_owned()], true));
+    assert!(!yes_is_for(&shown, &["Base".to_owned(), "Content".to_owned(), "Other".to_owned()], false));
+    assert!(shown_of(&json!({"mods": []}), false).is_none());
+}
+
+#[test]
 fn an_upload_is_refused_while_the_setting_is_off_before_the_kit_is_asked() {
     let folder = std::env::temp_dir().join(format!("companion-publishing-off-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&folder);
     choose_uploads(&folder, false).unwrap();
     let refused = may_upload(&folder, "upload").unwrap_err();
+    assert!(refused.detail.contains("switched off"), "{refused:?}");
+    let refused = may_upload(&folder, "batch-run").unwrap_err();
     assert!(refused.detail.contains("switched off"), "{refused:?}");
     let _ = std::fs::remove_dir_all(&folder);
 }

@@ -1,6 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { cardsOf, nextStep, waitingCount } from "./presentation";
-import type { PendingRow, PublishingRepository, StatusRow } from "./types";
+import {
+  cardsOf,
+  chosenOf,
+  goesAs,
+  goingOf,
+  goingPublic,
+  nextStep,
+  planFits,
+  toggledIn,
+  waitingCount,
+} from "./presentation";
+import type {
+  BatchPlan,
+  BatchRow,
+  PendingRow,
+  PublishingRepository,
+  StatusRow,
+} from "./types";
 
 const row = (mod: string, more: Partial<StatusRow> = {}): StatusRow => ({
   mod,
@@ -101,5 +117,74 @@ describe("a repository's cards", () => {
   it("shows nothing for a repository that could not be read", () => {
     expect(cardsOf({ repository: "x", failure: "broken" })).toEqual([]);
     expect(waitingCount({ repository: "x", failure: "broken" })).toBe(0);
+  });
+});
+
+const batchRow = (mod: string, more: Partial<BatchRow> = {}): BatchRow => ({
+  mod,
+  version: "1.1.0",
+  title: mod,
+  itemId: "3900000001",
+  uploadedVersion: "1.0.0",
+  visibility: "private",
+  hold: null,
+  requires: [],
+  waiting: true,
+  chosen: true,
+  state: "go",
+  operation: "update",
+  sendAs: "private",
+  pastHold: false,
+  blockers: [],
+  notes: [],
+  ...more,
+});
+
+const plan = (mods: BatchRow[], publicToo = false): BatchPlan => ({
+  public: publicToo,
+  build: true,
+  mods,
+  order: mods.filter((m) => m.state === "go").map((m) => m.mod),
+  checks: { installed: "on", verdicts: "off" },
+  fingerprint: "f00d",
+});
+
+describe("a batch's plan (0.156.0)", () => {
+  const shown = plan([
+    batchRow("Base"),
+    batchRow("Content", { requires: ["Base"], sendAs: "public" }),
+    batchRow("Other", { chosen: false, state: "not-chosen" }),
+    batchRow("New", { itemId: null, operation: "create" }),
+  ]);
+
+  it("knows which mods it chose and which go", () => {
+    expect(chosenOf(shown)).toEqual(["Base", "Content", "New"]);
+    expect(goingOf(shown).map((r) => r.mod)).toEqual([
+      "Base",
+      "Content",
+      "New",
+    ]);
+    expect(goingPublic(shown).map((r) => r.mod)).toEqual(["Content"]);
+  });
+
+  it("ticks and unticks in the plan's order", () => {
+    expect(toggledIn(shown, ["Content", "Base"], "Other")).toEqual([
+      "Base",
+      "Content",
+      "Other",
+    ]);
+    expect(toggledIn(shown, ["Base", "Content"], "Base")).toEqual(["Content"]);
+  });
+
+  it("fits only the same mods and the same choice of going public", () => {
+    expect(planFits(shown, ["New", "Base", "Content"], false)).toBe(true);
+    expect(planFits(shown, ["Base", "Content"], false)).toBe(false);
+    expect(planFits(shown, ["Base", "Content", "New"], true)).toBe(false);
+  });
+
+  it("says how each goes", () => {
+    expect(goesAs(shown.mods[0]).key).toBe("publish-batch-goes-update");
+    expect(goesAs(shown.mods[1]).key).toBe("publish-batch-goes-public");
+    expect(goesAs(shown.mods[3]).key).toBe("publish-batch-goes-new");
   });
 });

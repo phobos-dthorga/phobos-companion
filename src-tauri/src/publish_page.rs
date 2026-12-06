@@ -8,10 +8,15 @@
 //!   press, only while the manifest calls `page` `writes`; the kit refuses a text with problems.
 //! - **Prepare**: `notes --write` then `prepare` (`--build` when chosen): writes only release notes in the repository and a
 //!   candidate in the kit's cache, on a press, while the manifest calls them `writes` and `runs`.
-//! - **Upload, Make public, Update all waiting**: the kit's `upload` and `update`, **only while the manifest calls them
-//!   `owner-press`**, only on the owner's press and their yes in the window, and only while the owner's **Workshop uploads**
-//!   setting is on. A new item is always created private; public is an update with `--confirm-public`, which the window sends only
-//!   after its second, stronger yes. Never run by itself, and never in a test: agents never press it (the Workshop rule).
+//! - **Upload, Make public**: the kit's `upload`, **only while the manifest calls it `owner-press`**, only on the owner's press
+//!   and their yes in the window, and only while the owner's **Workshop uploads** setting is on. A new item is always created
+//!   private; public is an update with `--confirm-public`, which the window sends only after its second, stronger yes. Never run by
+//!   itself, and never in a test: agents never press it (the Workshop rule).
+//! - **Several at once** (0.156.0; the owner, 7 Dec 2026: "some method of publishing and updating ALL or MULTIPLE mods in one go,
+//!   with appropriate warnings and such"): the kit's `batch-plan` (reads) for the mods the window ticks, and `batch-run`
+//!   (`owner-press`) on the yes. **The window sends only mod names**; the yes is for the plan this host last showed for that
+//!   repository, once: the host takes it back, reads the plan again, refuses when anything changed, and passes its fingerprint as
+//!   `--expect`, so the kit refuses too. The owner's two batch checks are settings here (Settings, Publishing).
 //! - **Read Steam back**: `pull --visibility --changelog --write`, which reads Steam's public API without a key, only while the
 //!   Workshop pages kind of going online is on.
 //! - **Open in Steam** hands the system `steam://url/CommunityFilePage/<number>`, for a number the last `show` named.
@@ -26,9 +31,9 @@ use companion_core::games;
 use companion_core::kit::{self, Outcome};
 use companion_core::online;
 use companion_core::prefs;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
@@ -47,6 +52,16 @@ const MAX_MOD_NAME: usize = 120;
 static KNOWN_MODS: Mutex<BTreeSet<(PathBuf, String)>> = Mutex::new(BTreeSet::new());
 /// Workshop numbers the last `show` named, for Open in Steam.
 static KNOWN_ITEMS: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
+/// The batch plan each repository last showed: what a yes is for, taken back by the yes (0.156.0).
+static SHOWN_PLANS: Mutex<BTreeMap<PathBuf, ShownPlan>> = Mutex::new(BTreeMap::new());
+
+/// A batch plan as the window was shown it: its chosen mods, whether it goes public, and the kit's fingerprint of it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ShownPlan {
+    pub mods: BTreeSet<String>,
+    pub public: bool,
+    pub fingerprint: String,
+}
 
 /// What a press did: the kit's word, its reason when it refused, and its answer's data.
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -65,19 +80,57 @@ impl PressResult {
 
 // ---------------------------------------------------------------- the Workshop uploads setting
 
-/// Whether the owner lets this program upload (default on: the agent's grade of the risk is moderate, so by the shared design rule
-/// it starts on; `docs/publishing.md`).
-pub fn uploads_on(data: &Path) -> bool {
+/// The owner's two batch checks (0.156.0; their cards of 7 Dec 2026: "The last two should be available as settings. Second last
+/// enabled by default, very last disabled by default"): leave out a mod whose installed copy differs from the repository (on), and
+/// one with a test row for its version that has no verdict (off).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct BatchChecks {
+    pub installed: bool,
+    pub verdicts: bool,
+}
+
+const INSTALLED_KEY: &str = "batchInstalled";
+const VERDICTS_KEY: &str = "batchVerdicts";
+
+fn setting_file(data: &Path) -> Value {
     match prefs::read_json(&data.join(SETTING_FILE)) {
-        Ok(Some(value)) => value[SETTING_KEY].as_bool().unwrap_or(true),
-        _ => true,
+        Ok(Some(value)) => value,
+        _ => json!({}),
     }
 }
 
-/// Keeps the owner's choice, written whole.
+/// Whether the owner lets this program upload (default on: the agent's grade of the risk is moderate, so by the shared design rule
+/// it starts on; `docs/publishing.md`).
+pub fn uploads_on(data: &Path) -> bool {
+    setting_file(data)[SETTING_KEY].as_bool().unwrap_or(true)
+}
+
+/// The batch checks as the owner chose them, or their defaults.
+pub fn batch_checks(data: &Path) -> BatchChecks {
+    let value = setting_file(data);
+    BatchChecks {
+        installed: value[INSTALLED_KEY].as_bool().unwrap_or(true),
+        verdicts: value[VERDICTS_KEY].as_bool().unwrap_or(false),
+    }
+}
+
+fn keep_settings(data: &Path, uploads: bool, checks: BatchChecks) -> Result<(), Failure> {
+    prefs::write_json(
+        &data.join(SETTING_FILE),
+        &json!({"version": 1, SETTING_KEY: uploads, INSTALLED_KEY: checks.installed, VERDICTS_KEY: checks.verdicts}),
+    )
+}
+
+/// Keeps the owner's choice, written whole with the batch checks as they are.
 pub fn choose_uploads(data: &Path, on: bool) -> Result<bool, Failure> {
-    prefs::write_json(&data.join(SETTING_FILE), &json!({"version": 1, SETTING_KEY: on}))?;
+    keep_settings(data, on, batch_checks(data))?;
     Ok(uploads_on(data))
+}
+
+/// Keeps the owner's batch checks, written whole with the uploads setting as it is.
+pub fn choose_batch_checks(data: &Path, checks: BatchChecks) -> Result<BatchChecks, Failure> {
+    keep_settings(data, uploads_on(data), checks)?;
+    Ok(batch_checks(data))
 }
 
 // ---------------------------------------------------------------- names
@@ -222,10 +275,33 @@ pub fn upload_arguments(
     Ok(arguments.extend(sender_flags(via)?).flag("--no-redact").json())
 }
 
-pub fn update_arguments(root: &Path, via: &str, past_hold: bool) -> Result<Vec<String>, String> {
-    let arguments = base(root, "update");
-    let arguments = if past_hold { arguments.flag(PAST_HOLD) } else { arguments };
-    Ok(arguments.extend(sender_flags(via)?).flag("--no-redact").json())
+/// What a batch's plan and its run share: the mods (none: every mod with a version waiting), going public, the owner's checks, and
+/// held mods taken privately, since the yes names every hold.
+fn batch_base(root: &Path, report: &str, mods: &[String], public: bool, checks: BatchChecks) -> Args {
+    let arguments = base(root, report).extend(mods.iter().cloned()).flag(PAST_HOLD);
+    let arguments = if public { arguments.flag("--public") } else { arguments };
+    arguments
+        .flag(if checks.installed { "--check-installed" } else { "--no-check-installed" })
+        .flag(if checks.verdicts { "--check-verdicts" } else { "--no-check-verdicts" })
+}
+
+pub fn batch_plan_arguments(root: &Path, mods: &[String], public: bool, checks: BatchChecks) -> Vec<String> {
+    batch_base(root, "batch-plan", mods, public, checks).flag("--no-redact").json()
+}
+
+pub fn batch_run_arguments(
+    root: &Path,
+    mods: &[String],
+    public: bool,
+    checks: BatchChecks,
+    via: &str,
+    fingerprint: &str,
+) -> Result<Vec<String>, String> {
+    Ok(batch_base(root, "batch-run", mods, public, checks)
+        .pair("--expect", fingerprint)
+        .extend(sender_flags(via)?)
+        .flag("--no-redact")
+        .json())
 }
 
 pub fn pull_arguments(root: &Path) -> Vec<String> {
@@ -368,18 +444,91 @@ pub fn upload(
     Ok(PressResult::of(&kit::run_hearing(TOOL, &arguments, listener)?))
 }
 
-/// Builds, prepares and updates every item of the repository that has a newer version, dependencies first, on the owner's press.
-pub fn update_all(
+// ---------------------------------------------------------------- several at once
+
+/// The repository and the batch's mods, each one its last reading named, none twice.
+fn batch_mods(game: &str, name: &str, mods: &[String]) -> Result<PathBuf, Failure> {
+    let root = repository(game, name)?;
+    if mods.len() > 500 || mods.iter().collect::<BTreeSet<_>>().len() != mods.len() {
+        return Err(Failure::refused("that is not a list of mods this page offers"));
+    }
+    for mod_ in mods {
+        known_mod(game, name, mod_)?;
+    }
+    Ok(root)
+}
+
+/// The mods a plan chose, and its fingerprint.
+pub fn shown_of(plan: &Value, public: bool) -> Option<ShownPlan> {
+    let mods = plan["mods"]
+        .as_array()?
+        .iter()
+        .filter(|row| row["chosen"].as_bool() == Some(true))
+        .filter_map(|row| row["mod"].as_str().map(str::to_owned))
+        .collect();
+    let fingerprint = plan["fingerprint"].as_str().filter(|f| !f.is_empty() && f.len() <= 64)?.to_owned();
+    Some(ShownPlan { mods, public, fingerprint })
+}
+
+/// A batch's plan for the mods the window ticked (`None`: every mod with a version waiting): what goes up, in which order, and why
+/// any is left out. Only reads; the host keeps what it showed, for the yes.
+pub fn batch_plan(
     game: &str,
     name: &str,
+    mods: Option<Vec<String>>,
+    public: bool,
+    data: &Path,
+    listener: Option<kit::Listener>,
+) -> Result<Value, Failure> {
+    let mods = mods.unwrap_or_default();
+    let root = batch_mods(game, name, &mods)?;
+    kit::reads_only(&kit::read_manifest()?, TOOL, "batch-plan").map_err(Failure::refused)?;
+    let answer = kit::run_hearing(TOOL, &batch_plan_arguments(&root, &mods, public, batch_checks(data)), listener)?;
+    Outcome::required(&answer)?;
+    let plan = answer["data"].clone();
+    if let (Some(shown), Ok(mut plans)) = (shown_of(&plan, public), SHOWN_PLANS.lock()) {
+        plans.insert(root, shown);
+    }
+    Ok(plan)
+}
+
+/// Whether a yes is for the plan shown: the same mods and the same choice of going public.
+pub fn yes_is_for(shown: &ShownPlan, mods: &[String], public: bool) -> bool {
+    shown.public == public && shown.mods == mods.iter().cloned().collect::<BTreeSet<_>>()
+}
+
+/// Sends the batch the owner said yes to, on their press, while the setting is on: only the plan this host last showed for the
+/// repository, once, and only when a fresh reading gives the same plan.
+#[allow(clippy::too_many_arguments)]
+pub fn batch_run(
+    game: &str,
+    name: &str,
+    mods: &[String],
+    public: bool,
     via: &str,
-    past_hold: bool,
     data: &Path,
     listener: Option<kit::Listener>,
 ) -> Result<PressResult, Failure> {
-    let root = repository(game, name)?;
-    let arguments = update_arguments(&root, via, past_hold).map_err(Failure::refused)?;
-    may_upload(data, "update")?;
+    let root = batch_mods(game, name, mods)?;
+    if mods.is_empty() {
+        return Err(Failure::refused("choose at least one mod for the batch"));
+    }
+    sender_flags(via).map_err(Failure::refused)?;
+    may_upload(data, "batch-run")?;
+    let shown = SHOWN_PLANS.lock().ok().and_then(|mut plans| plans.remove(&root));
+    let Some(shown) = shown.filter(|shown| yes_is_for(shown, mods, public)) else {
+        return Err(Failure::refused("that yes is not for the plan shown: look at the plan again, then say yes"));
+    };
+    let checks = batch_checks(data);
+    let fresh = kit::run(TOOL, &batch_plan_arguments(&root, mods, public, checks))?;
+    Outcome::required(&fresh)?;
+    if fresh["data"]["fingerprint"].as_str() != Some(shown.fingerprint.as_str()) {
+        return Err(Failure::refused(
+            "something changed since the plan was shown (a version, a blocker or a setting): nothing was sent. Look at the new plan",
+        ));
+    }
+    let arguments =
+        batch_run_arguments(&root, mods, public, checks, via, &shown.fingerprint).map_err(Failure::refused)?;
     Ok(PressResult::of(&kit::run_hearing(TOOL, &arguments, listener)?))
 }
 

@@ -1,17 +1,16 @@
 ---
 title: Have the Companion follow your code editor
 kind: task
-go: codemap
+go: home
 words: follow along, follow, editor, VS Code, Visual Studio, language server, open in companion, cursor, where am I
 see: task-open-in-editor, page-codemap, page-settings
 ---
-**With the D'thorga add-on in your code editor, the Code map shows what the Companion knows about the place you are at**, and
-the editor can open a place in the Companion.
+**With the D'thorga add-on in your code editor, every page shows what the Companion knows about the place you are at**, in the
+panel on the right, and the editor can open a place in the Companion.
 
-1. Install the D'thorga add-on in VS Code or Visual Studio from its `.vsix` file (the tool kit's `editors` folder holds them and
-   says how; it needs Python's `pygls`).
-2. Open **Code map** (the **9** key). **Follow along** at the top shows the file and line your editor is at, and the method,
-   class or Def that holds the line.
+1. [Install the D'thorga add-on](task-install-editor-add-on) in your editor: one press in **Settings**.
+2. Move about in your editor. **Follow along**, at the top of the panel on the right of any page, shows the file and line your
+   editor is at, and the method, class or Def that holds the line.
 3. Stay on one a moment: its connections are counted, the test rows that name it are listed, and **its history** is read (the
    commits that changed its lines, and the changelog entries they wrote). Moving the cursor asks nothing.
 4. **Show it on the Code map** puts it in the middle of the map. **Pause** keeps what is shown while you look; press it again to

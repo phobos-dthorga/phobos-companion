@@ -4,6 +4,16 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.152.0] - 2026-12-06
+
+**Follow along on every page** (you, 6 Dec 2026: "We can also follow along on every page"). **Not tested on screen.**
+
+### Changed
+
+- **Follow along is at the top of the panel on the right, on every page**, not only the Code map: the file and line your editor is
+  at, the method, class or Def that holds it, its connections, test rows and history, for whichever game the file belongs to.
+  **Show it on the Code map** goes there from any page; **Pause** works as before.
+
 ## [0.151.0] - 2026-12-06
 
 **The D'thorga add-on for your editor, ready to install with one press** (you, 6 Dec 2026: "Let's put pygls into the installer ... If

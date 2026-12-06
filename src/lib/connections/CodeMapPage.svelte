@@ -9,7 +9,6 @@
   import { heard, started } from "../shell/progress";
   import type { Failure } from "../shell/types";
   import ConnectionsView from "./ConnectionsView.svelte";
-  import FollowAlong from "../editors/FollowAlong.svelte";
   import BusiestCode from "./BusiestCode.svelte";
   import TheirCode from "../othercode/TheirCode.svelte";
   import UpdatesPanel from "../othercode/UpdatesPanel.svelte";
@@ -101,7 +100,6 @@
 <div class="eyebrow accent">{t("codemap-kicker")}</div>
 <h1>{t("codemap-title", { game: game.name })}</h1>
 <p class="lead">{t("codemap-lead")}</p>
-<FollowAlong game={game.id} />
 
 {#if repositories.length === 0}
   <p class="lead">{t("codemap-no-repositories", { game: game.name })}</p>

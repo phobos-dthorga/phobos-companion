@@ -97,6 +97,7 @@
   import Crest from "./lib/shell/Crest.svelte";
   import { pageHue } from "./lib/shell/pageGroups";
   import FailurePanel from "./lib/shell/FailurePanel.svelte";
+  import FollowAlong from "./lib/editors/FollowAlong.svelte";
   import ProgressBar from "./lib/shell/ProgressBar.svelte";
   import { started } from "./lib/shell/progress";
   import { readKit } from "./lib/shell/desktopClient";
@@ -575,6 +576,7 @@
     </main>
 
     <aside class="inspector" aria-label={t("details-label")}>
+      <FollowAlong />
       <h2>{t("source-title")}</h2>
       <p>
         {page === "mods"

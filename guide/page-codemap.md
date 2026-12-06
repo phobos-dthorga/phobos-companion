@@ -9,7 +9,7 @@ see: page-logs, task-code-behind, task-ask-session
 **How the code fits together.** Search for any class, method, Def or function, then follow how it connects: what it calls and what calls it, what holds it, what it builds on, overrides, patches and uses.
 
 - **Before you search**, it lists the busiest code: where the work has gone lately.
-- **Follow along**, at the top while the D'thorga add-on runs in your code editor, [shows the place your editor is at](task-follow-along): the method or Def there, its connections, tests and history. **Pause** keeps it still.
+- **Follow along**, in the panel on the right of every page while the D'thorga add-on runs in your code editor, [shows the place your editor is at](task-follow-along): the method or Def there, its connections, tests and history. **Pause** keeps it still.
 - **Press anything** in the picture to put it in the middle. The same picture is in the code viewer, as **How it connects**.
 - **C# is exact from what was last built, so build first.** Lua, and C# with nothing built, are read by name, and their lines are drawn dashed.
 - **TypeScript, Svelte and Rust** are read too (since 0.99.0), for a program like the Companion: functions, components (**U**) and

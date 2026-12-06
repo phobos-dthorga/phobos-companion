@@ -2144,3 +2144,23 @@ start it writes `editors/runtime.json` when the runtime carries pygls and Code e
 plugin that starts on** ("Always"), since Open in your editor and Follow along were in the plain Companion before; off, it hides them
 and the add-on panel, and the host refuses to open, follow or install; VS Code's add-on version is read from the editor's own
 extensions folder, Visual Studio's is not (its folder is not documented); a VS Code install waits two minutes at most.
+
+## Follow along on every page (built 6 Dec 2026, 0.152.0)
+
+**Asked:** the owner, 6 Dec 2026: "We can also follow along on every page". **Not tested on screen.**
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | See what the Companion knows of the place their editor is at from any page, without going to the Code map |
+| What does it stop them doing? | Nothing: Pause holds it still, Settings turns it off, and the Code editors plugin hides it |
+| How does it change the way they work? | The editor leads and the Companion keeps up on whichever page is open; the Code map is one press away |
+| What outside the thing itself notices? | Nothing new: the host reads the same `editors/following.json` |
+
+**How:** `FollowAlong.svelte` sits at the top of the App's right-hand panel (the inspector, on every page) instead of on the Code map,
+and takes its game from the place the editor is at rather than from the page. **Show it on the Code map** moves the map's middle when
+that game's map is the page shown, and goes there otherwise. What it reads is unchanged: counted connections, test rows and history,
+asked once the editor stays on a thing for 1.5 s.
+
+**Agent choices, owner to revise:** the right-hand panel rather than a strip over each page, so no page's own layout moves as the
+editor moves; one panel for every page rather than each page reacting in its own way (a page that should, such as Changes showing the
+file's history, is a later step); the line saying the file is of another game is gone, since the panel follows any game.

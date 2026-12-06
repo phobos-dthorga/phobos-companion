@@ -1,7 +1,11 @@
 <script lang="ts">
   import { t } from "../i18n/runtime";
   import { pluginOn } from "../plugins/state.svelte";
-  import { go, setFocus } from "../navigation/navigation.svelte";
+  import {
+    go,
+    here as hereNow,
+    setFocus,
+  } from "../navigation/navigation.svelte";
   import { askConnections } from "../connections/desktopClient";
   import { RELATION_KEYS } from "../connections/presentation";
   import ThingHistory from "../connections/ThingHistory.svelte";
@@ -11,18 +15,24 @@
   import { fileName } from "./presentation";
 
   /**
-   * Follow along (0.147.0; the owner, 5 Dec 2026, by card): on the Code map, what the Companion knows of the place the person's
-   * editor is at. The file and line; the thing of the code that holds the line, its connections counted, the test rows that name
+   * Follow along (0.147.0; the owner, 5 Dec 2026, by card): what the Companion knows of the place the person's editor is at. Since
+   * 0.152.0 on every page, at the top of the panel on the right (the owner, 6 Dec 2026: "follow along on every page"), for the game
+   * the file's repository belongs to, whichever game the page shows. The file and line; the thing of the code that holds the line, its connections counted, the test rows that name
    * it and its history (the commits that changed its lines and the changelog entries they wrote). What takes time is asked once the
    * editor has stayed on one thing a moment, so moving the cursor never asks. It never takes the keyboard or the window's focus.
    */
-  let { game }: { game: string } = $props();
 
   /** How long the editor stays on one thing before its connections and history are asked (agent default). */
   const SETTLE_MS = 1500;
 
   const place = $derived(following.place);
-  const here = $derived(place?.game === game);
+  const game = $derived(place?.game ?? "");
+  /** Whether the editor's file is a repository's the window can read: its game is on the games list. */
+  const here = $derived(Boolean(place?.game));
+  /** Whether the Code map of that game is the page shown, so the button moves its middle rather than going there. */
+  const onItsMap = $derived(
+    hereNow().page === "codemap" && hereNow().game === place?.game,
+  );
   const thingId = $derived(place?.thing?.id ?? null);
   const repository = $derived(place?.repository ?? null);
 
@@ -68,7 +78,7 @@
   function onTheMap() {
     if (!place) return;
     const focus = { repository: place.repository, node: place.thing?.id ?? "" };
-    if (here) setFocus(focus);
+    if (onItsMap) setFocus(focus);
     else go({ page: "codemap", game: place.game, focus, dialog: null });
   }
 </script>
@@ -106,9 +116,6 @@
         </p>
       {:else}
         <p class="muted small">{t("follow-no-thing")}</p>
-      {/if}
-      {#if !here}
-        <p class="small">{t("follow-other-game", { game: place.game })}</p>
       {/if}
       <button type="button" class="action" onclick={onTheMap}
         >{place.thing
@@ -157,7 +164,7 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    margin-block: 12px;
+    margin-block: 0 16px;
     padding: 12px;
     background: var(--colour-surface-raised);
     border: 1px solid var(--colour-line);
@@ -181,7 +188,7 @@
   h2 {
     margin: 0;
     font-family: var(--font-display);
-    font-size: 1.25rem;
+    font-size: 1.125rem;
     font-weight: 600;
   }
 

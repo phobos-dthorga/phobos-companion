@@ -167,6 +167,20 @@ async fn choose_reading_ahead(app: tauri::AppHandle, on: bool) -> Result<bool, F
     blocking(move || kept_answers::choose_reading_ahead(&data, on)).await
 }
 
+/// How many readings ahead run at once (0.158.0; Settings, 2 by default).
+#[tauri::command]
+async fn ahead_at_once(app: tauri::AppHandle) -> Result<usize, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || Ok(kept_answers::ahead_at_once(&data))).await
+}
+
+/// Keeps the person's choice of how many readings ahead run at once, and lets the queue run that many from now on.
+#[tauri::command]
+async fn choose_ahead_at_once(app: tauri::AppHandle, at_once: usize) -> Result<usize, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || kept_answers::choose_ahead_at_once(&data, at_once).inspect(|&n| lanes::QUEUE.set_ahead(n))).await
+}
+
 /// Every code editor the program knows, whether each is on this computer, the person's choice and the one in use (0.147.0). Only
 /// looks: Visual Studio's own finder is the one program it may start.
 #[tauri::command]
@@ -2689,6 +2703,8 @@ pub fn run() {
             installs_glance,
             reading_ahead,
             choose_reading_ahead,
+            ahead_at_once,
+            choose_ahead_at_once,
             editors_status,
             choose_editor,
             open_in_editor,
@@ -2954,6 +2970,10 @@ pub fn run() {
         .setup(|app| {
             // Where the installer put its own Python and tool kit, and this person's data folder (0.35.0): used where the program
             // does not run beside the repository it was built from.
+            // How many readings ahead run at once, as the person chose (0.158.0).
+            if let Ok(data) = app.path().app_local_data_dir() {
+                lanes::QUEUE.set_ahead(kept_answers::ahead_at_once(&data));
+            }
             if let (Ok(resources), Ok(data)) = (app.path().resource_dir(), app.path().app_local_data_dir()) {
                 companion_core::set_installed(resources.join("runtime"), data, env!("CARGO_PKG_VERSION"));
                 // A game's own tools that came apart from the installer (0.137.0): older ones go before anything reads them.

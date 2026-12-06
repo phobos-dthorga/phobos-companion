@@ -428,9 +428,10 @@ The layers, the folder map, a page's parts, how the kit runs and how to add a pa
   when its answer is kept, in `src-tauri/src/lib.rs` (`companion_core::lanes`: at most three at once, readings ahead one at a time
   behind them). **A press, a write and a long run (a watch, a snapshot, an agent) stay in the Free lane**, so the queue never holds
   up what the person asked to happen. **What the program asks by itself is asked ahead** (`ahead`: the page list's scan, its sort
-  and watched reports too), and **a reading ahead holds one turn for the whole reading, in the order asked** (0.157.0; the owner's
-  choice of 7 Dec 2026, "Start-up: fewer slow readings at once"), so two never take turns about. A page's reading never waits
-  behind one, and **joins the same reading already running ahead** (`lanes::READINGS`) rather than reading it twice. The kit's manifest is kept in memory until the kit's files change (`kit::read_manifest`).
+  and watched reports too), and **a reading ahead holds one turn for the whole reading, in the order asked** (0.157.0), so they
+  never take turns about. **As many readings ahead run at once as the person chose** (0.158.0; the owner's card of 7 Dec 2026, "As a
+  setting": Settings → Games, 1, 2 or 3, starting at 2; `lanes::AHEAD_AT_ONCE`). A page's reading never waits behind one, and
+  **joins the same reading already running ahead** (`lanes::READINGS`) rather than reading it twice. The kit's manifest is kept in memory until the kit's files change (`kit::read_manifest`).
 - **Code more than one part uses lives once** (owner, 19 Nov 2026; `docs/history/shared-code-audit.md`): in the host, the `companion-core`
   crate (`src-tauri/core`), which holds no Tauri; in the window, `src/lib/shell/`, `src/lib/changelog/` and `src/app.css`. A
   page's own module keeps only what is its own. Every request goes through `ask` (and `BROWSER` outside the program), every kit

@@ -65,3 +65,19 @@ fn reading_ahead_starts_on_and_off_refuses_it() {
     assert!(allowed_ahead(&data, false).is_ok(), "a page's own reading is never refused");
     fs::remove_dir_all(&data).unwrap();
 }
+
+#[test]
+fn readings_ahead_start_two_at_once_and_keep_one_of_the_choices() {
+    let data = folder("at-once");
+    assert_eq!(ahead_at_once(&data), 2);
+    assert_eq!(choose_ahead_at_once(&data, 3).unwrap(), 3);
+    assert!(choose_ahead_at_once(&data, 4).is_err());
+    assert!(choose_ahead_at_once(&data, 0).is_err());
+    assert_eq!(ahead_at_once(&data), 3);
+    // Each choice keeps the other.
+    assert!(!choose_reading_ahead(&data, false).unwrap());
+    assert_eq!(ahead_at_once(&data), 3);
+    assert_eq!(choose_ahead_at_once(&data, 1).unwrap(), 1);
+    assert!(!reading_ahead_on(&data));
+    fs::remove_dir_all(&data).unwrap();
+}

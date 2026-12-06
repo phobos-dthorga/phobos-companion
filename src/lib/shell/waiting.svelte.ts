@@ -128,9 +128,9 @@ type Keep = (page: PageName, part: string, count: number | null) => void;
 /**
  * The slow parts of the scan (0.116.0; the owner's choices of 28 Nov 2026: "Old at once, then fresh" and reading ahead, "Yes, one
  * at a time"). Each number shows at once from the answer its page last kept. With reading ahead on, each slow reading then runs
- * ahead, which the host queues one whole reading at a time behind anything the person asks (0.157.0: the sort and the watched
- * reports too), and keeps its answer, so the page opens at once too; a fresh answer that fails leaves the kept number standing. With it off, nothing slow runs by itself: the numbers are the
- * kept ones, as fresh as each page's last reading.
+ * ahead, each held whole and as many at once as chosen (0.158.0) behind anything the person asks (0.157.0: the sort and the
+ * watched reports too), and keeps its answer, so the page opens at once too; a fresh answer that fails leaves the kept number
+ * standing. With it off, nothing slow runs by itself: the numbers are the kept ones, as fresh as each page's last reading.
  */
 async function scanSlow(game: GameHome, keep: Keep) {
   const ahead = await aheadOn();

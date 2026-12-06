@@ -1834,6 +1834,13 @@ they finished in 14.9 s, each about as fast as alone**: on this PC the readings 
 from waiting, and from the readings asked twice. **Agent's note for the owner:** a reading ahead two or three at a time would finish
 the warm-up in about half the time here; one at a time is kept as chosen.
 
+**The owner's choice since** (card of 7 Dec 2026, after these measurements, **"As a setting"**; built in 0.158.0): how many
+readings ahead run at once is the person's, in Settings → Games, **Slow readings ahead at once**: **1**, **2** or **3**, as buttons,
+**starting at 2**. This replaces "one at a time" as the rule. Presses and the page on screen still never wait behind them; readings
+ahead still hold their turn for the whole reading and start in the order asked; a choice takes effect at once, for the next to start.
+Measured again (agent, the same commands and repositories, warm cache; installs had become faster meanwhile): one at a time, all
+four done at 28.0 s (mean landing 17.8 s); **two at once, 15.8 s (mean 10.2 s)**; three, 13.2 s (mean 8.1 s).
+
 **Agent choices, owner to revise:** a page's reading for one still waiting its turn runs at once rather than moving it up; a page
 that joins a reading ahead hears no progress lines from it (its bar fills against the time it took before); Look again while a
 scan still reads lets that scan finish rather than starting another.

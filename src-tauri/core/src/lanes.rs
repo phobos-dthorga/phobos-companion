@@ -5,10 +5,11 @@
 //! - **Free**, every run unless a command says otherwise: as before, never waits. Presses, writes and the long runs (a memory watch,
 //!   a snapshot) stay here, so a queue can never hold up something the person asked to happen.
 //! - **Read**, the slow page readings: at most [`READS_AT_ONCE`] at a time, the rest in the order they asked.
-//! - **Background**, readings the program asks by itself (the warm-up): one at a time, and only while no Read is waiting, so a page
-//!   the person opens never queues behind one. A Read never waits for a Background run. Since 0.157.0 (the owner's choice of
-//!   7 Dec 2026, "Start-up: fewer slow readings at once") a reading ahead holds its one turn for the whole reading (`whole`), not
-//!   for each kit run in it, so two readings ahead never take turns about and both finish late; they go in the order asked.
+//! - **Background**, readings the program asks by itself (the warm-up): as many at once as the person chose (0.158.0; the owner's
+//!   card of 7 Dec 2026, "As a setting": 1, 2 or 3, starting at [`AHEAD_AT_ONCE`]), and only while no Read is waiting, so a page
+//!   the person opens never queues behind one. A Read never waits for a Background run. Since 0.157.0 a reading ahead holds its
+//!   turn for the whole reading (`whole`), not for each kit run in it, so readings ahead never take turns about and all finish
+//!   late; they start in the order asked.
 //! - **Joined** (0.157.0, [`Readings`]): a reading asked again while the same one is already asked ahead joins it rather than
 //!   running twice; a page's reading joins one already running ahead, and runs at once, in the Read lane, for one still waiting
 //!   its turn, whose answer it then gives that one too.
@@ -19,10 +20,16 @@ use crate::failure::Failure;
 use serde_json::Value;
 use std::cell::Cell;
 use std::collections::HashMap;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Condvar, LazyLock, Mutex, MutexGuard};
 
 /// How many slow readings run at once.
 pub const READS_AT_ONCE: usize = 3;
+/// How many readings ahead run at once until the person chooses (0.158.0; the owner's card of 7 Dec 2026: two finished the
+/// start-up readings in about half the time of one, measured on the owner's PC).
+pub const AHEAD_AT_ONCE: usize = 2;
+/// The choices offered for it.
+pub const AHEAD_CHOICES: [usize; 3] = [1, 2, 3];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Lane {
@@ -85,6 +92,8 @@ struct Counts {
 #[derive(Debug)]
 pub struct Queue {
     limit: usize,
+    /// How many readings ahead run at once (0.158.0), from 1 to `limit`.
+    ahead: AtomicUsize,
     counts: Mutex<Counts>,
     ended: Condvar,
 }
@@ -98,7 +107,25 @@ pub struct Turn<'a> {
 
 impl Queue {
     pub fn new(limit: usize) -> Self {
-        Self { limit: limit.max(1), counts: Mutex::new(Counts::default()), ended: Condvar::new() }
+        let limit = limit.max(1);
+        Self {
+            limit,
+            ahead: AtomicUsize::new(AHEAD_AT_ONCE.clamp(1, limit)),
+            counts: Mutex::new(Counts::default()),
+            ended: Condvar::new(),
+        }
+    }
+
+    /// Lets this many readings ahead run at once, from 1 to the queue's limit (0.158.0); those waiting look again at once.
+    pub fn set_ahead(&self, at_once: usize) {
+        self.ahead.store(at_once.clamp(1, self.limit), Ordering::SeqCst);
+        drop(self.counts());
+        self.ended.notify_all();
+    }
+
+    /// How many readings ahead may run at once now.
+    pub fn ahead(&self) -> usize {
+        self.ahead.load(Ordering::SeqCst)
     }
 
     fn counts(&self) -> MutexGuard<'_, Counts> {
@@ -127,7 +154,7 @@ impl Queue {
                 let ticket = counts.next_ticket;
                 counts.next_ticket += 1;
                 while ticket != counts.serving
-                    || counts.background > 0
+                    || counts.background >= self.ahead()
                     || counts.reads_waiting > 0
                     || counts.reads + counts.background >= self.limit
                 {

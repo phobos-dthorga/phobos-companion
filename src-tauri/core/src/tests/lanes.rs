@@ -50,6 +50,7 @@ fn reads_beyond_the_limit_wait_for_a_turn_to_end() {
 #[test]
 fn a_reading_ahead_waits_while_a_read_waits_and_runs_one_at_a_time() {
     let queue = Arc::new(Queue::new(2));
+    queue.set_ahead(1);
     let ahead = queue.take(Lane::Background, || {});
     // A second reading ahead waits for the first, though a turn is free.
     let started = Arc::new(AtomicBool::new(false));
@@ -88,6 +89,7 @@ fn a_whole_reading_holds_one_turn_and_its_kit_runs_take_none() {
 #[test]
 fn readings_ahead_go_in_the_order_they_asked() {
     let queue = Arc::new(Queue::new(3));
+    queue.set_ahead(1);
     let first = queue.take(Lane::Background, || {});
     let order = Arc::new(Mutex::new(Vec::new()));
     let mut waiting = Vec::new();
@@ -167,6 +169,7 @@ fn a_page_joins_the_same_reading_running_ahead() {
 fn a_page_never_waits_behind_readings_ahead_and_answers_the_one_waiting() {
     let (queue, readings) = (Arc::new(Queue::new(3)), Arc::new(Readings::default()));
     // Another reading ahead holds the one turn, so the test list's reading ahead waits.
+    queue.set_ahead(1);
     let other = queue.take(Lane::Background, || {});
     let waiting = {
         let (queue, readings) = (Arc::clone(&queue), Arc::clone(&readings));
@@ -195,4 +198,31 @@ fn a_reading_ahead_after_an_answer_reads_afresh() {
     assert_eq!(readings.ahead(&queue, "x", || Ok(serde_json::json!(1))).unwrap(), serde_json::json!(1));
     assert_eq!(readings.ahead(&queue, "x", || Ok(serde_json::json!(2))).unwrap(), serde_json::json!(2));
     assert!(readings.asked().is_empty());
+}
+
+#[test]
+fn readings_ahead_run_as_many_at_once_as_chosen() {
+    let queue = Arc::new(Queue::new(3));
+    assert_eq!(queue.ahead(), AHEAD_AT_ONCE, "two at once until the person chooses");
+    let one = queue.take(Lane::Background, || panic!("the first of two never waits"));
+    let two = queue.take(Lane::Background, || panic!("the second of two never waits"));
+    assert_eq!(queue.running(), (0, 2, 0));
+    let started = Arc::new(AtomicBool::new(false));
+    let (other, flag) = (Arc::clone(&queue), Arc::clone(&started));
+    let third = thread::spawn(move || {
+        let _turn = other.take(Lane::Background, || {});
+        flag.store(true, Ordering::SeqCst);
+    });
+    thread::sleep(Duration::from_millis(50));
+    assert!(!started.load(Ordering::SeqCst), "a third waits while two run");
+    // Choosing three lets it go at once, without either ending.
+    queue.set_ahead(3);
+    third.join().unwrap();
+    assert!(started.load(Ordering::SeqCst));
+    drop((one, two));
+    // A choice beyond the queue's limit, or nought, is held to it.
+    queue.set_ahead(9);
+    assert_eq!(queue.ahead(), 3);
+    queue.set_ahead(0);
+    assert_eq!(queue.ahead(), 1);
 }

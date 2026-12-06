@@ -1,11 +1,13 @@
 //! Kept answers and reading ahead (0.116.0; the owner's speed round of 28 Nov 2026, by card: "Remember answers", "Old at once,
 //! then fresh" and "Yes, one at a time"). The slow page readings keep their last answer here, one small file each, so a page
 //! shows it at once while it reads again; the window locks every button that changes something until the fresh answer lands.
-//! Reading ahead is the window asking those readings by itself, one at a time behind anything the person asks, while its
-//! setting is on (it starts on: it only reads). Nothing here is a record: the kit's `records` leaves the folder out (1.147.2).
+//! Reading ahead is the window asking those readings by itself, as many at once as chosen (0.158.0) and behind anything the
+//! person asks, while its setting is on (it starts on: it only reads). Nothing here is a record: the kit's `records` leaves the
+//! folder out (1.147.2).
 
 use companion_core::checks;
 use companion_core::failure::{Failure, FailureCode};
+use companion_core::lanes;
 use companion_core::prefs;
 use companion_core::time;
 use serde::Serialize;
@@ -31,6 +33,7 @@ const FORMAT: u64 = 1;
 const MAX_KEY_PARTS: usize = 3;
 const SETTING_FILE: &str = "reading-ahead.json";
 const SETTING_KEY: &str = "readAhead";
+const AT_ONCE_KEY: &str = "atOnce";
 
 static NEXT: AtomicUsize = AtomicUsize::new(0);
 
@@ -93,8 +96,32 @@ pub fn reading_ahead_on(data: &Path) -> bool {
 
 /// Keeps the person's choice, written whole.
 pub fn choose_reading_ahead(data: &Path, on: bool) -> Result<bool, Failure> {
-    prefs::write_json(&data.join(SETTING_FILE), &json!({"version": 1, SETTING_KEY: on}))?;
+    write_setting(data, on, ahead_at_once(data))?;
     Ok(reading_ahead_on(data))
+}
+
+/// How many readings ahead run at once (0.158.0; the owner's card of 7 Dec 2026, "As a setting"): 1, 2 or 3, starting at 2.
+pub fn ahead_at_once(data: &Path) -> usize {
+    let kept = match prefs::read_json(&data.join(SETTING_FILE)) {
+        Ok(Some(value)) => value[AT_ONCE_KEY].as_u64(),
+        _ => None,
+    };
+    kept.and_then(|n| usize::try_from(n).ok())
+        .filter(|n| lanes::AHEAD_CHOICES.contains(n))
+        .unwrap_or(lanes::AHEAD_AT_ONCE)
+}
+
+/// Keeps the person's choice of how many at once, one of the choices offered, written whole beside the other setting.
+pub fn choose_ahead_at_once(data: &Path, at_once: usize) -> Result<usize, Failure> {
+    if !lanes::AHEAD_CHOICES.contains(&at_once) {
+        return Err(Failure::refused("readings ahead run 1, 2 or 3 at once"));
+    }
+    write_setting(data, reading_ahead_on(data), at_once)?;
+    Ok(ahead_at_once(data))
+}
+
+fn write_setting(data: &Path, on: bool, at_once: usize) -> Result<(), Failure> {
+    prefs::write_json(&data.join(SETTING_FILE), &json!({"version": 1, SETTING_KEY: on, AT_ONCE_KEY: at_once}))
 }
 
 /// A reading asked ahead is refused while the setting is off: the window never asks one then, and the host holds it to that.

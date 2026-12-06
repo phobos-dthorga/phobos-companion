@@ -92,6 +92,24 @@ export async function readReadingAhead(): Promise<boolean> {
   return answer === true;
 }
 
+/** How many readings ahead run at once (0.158.0; 2 by default); null outside the program or when it cannot be read. */
+export async function readAheadAtOnce(): Promise<number | null> {
+  if (inBrowser()) return null;
+  const answer = await ask<number, number>("ahead_at_once", {}, (n) => n);
+  return typeof answer === "number" ? answer : null;
+}
+
+/** Keeps the person's choice of how many readings ahead run at once; the setting as it now stands, or the failure. */
+export async function chooseAheadAtOnce(
+  atOnce: number,
+): Promise<{ state: "ready"; atOnce: number } | Failed> {
+  return ask<number, { state: "ready"; atOnce: number }>(
+    "choose_ahead_at_once",
+    { atOnce },
+    (kept) => ({ state: "ready", atOnce: kept }),
+  );
+}
+
 /** Keeps the person's choice of reading ahead; the setting as it now stands, or the failure. */
 export async function chooseReadingAhead(
   on: boolean,

@@ -4,6 +4,19 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.158.0] - 2026-12-07
+
+**Choose how many slow readings run ahead at once** (your card of 7 Dec 2026, "As a setting"). Two now run together by default,
+which finished the four start-up readings in about half the time of one at a time.
+
+### Added
+
+- **Settings → Games → Slow readings ahead at once**: **1**, **2** or **3**, **2** by default, shown while **Read the slow pages
+  ahead** is on. Anything you press, and the page you open, still never wait behind them. Measured on phobos-rimworld and its
+  private repository: all four done in 15.8 s at two, against 28.0 s at one and 13.2 s at three
+  ([design record](docs/design-record.md#start-up-fewer-slow-readings-at-once-built-7-dec-2026-01570)). The Guide's **Settings**
+  and **The last reading, and reading ahead** say so.
+
 ## [0.157.0] - 2026-12-07
 
 **Start-up: fewer slow readings at once** (your card of 7 Dec 2026). The readings the Companion makes by itself now run one whole

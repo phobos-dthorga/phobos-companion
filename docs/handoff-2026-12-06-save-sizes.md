@@ -10,17 +10,16 @@ worry of mine."
 
 ## Read this first (gotchas)
 
-- **Two decisions wait on the Decisions page** (`config/decisions.json`): `save-sizes-where` (built in or a plugin; lean: built in)
-  and `save-sizes-order` (lean: slices 1 and 2 first). **Read the answers before starting**
-  (`python -m phobos_modkit decisions list --root ../../..` from `external/phobos-modkit/python`), act on them and remove them in
-  the same commit.
+- **The owner has decided (6 Dec 2026, on the Decisions page): built into the Save explorer, and all four slices in one
+  release.** So the kit's `xml-index` gains bytes per path in this same round; slice 3 does not ship on element counts first. One
+  Companion version, one kit release (or as few as the work needs), one test list for the owner.
 - **Count each byte once, for the outermost thing.** The kit's `thing` table has a `holder` column: sum `end - start` only where
   `holder` is empty, or a pawn's gear is counted twice and shares pass 100%. A held thing can still be listed under its own mod,
   marked as inside its holder, with its bytes not added again.
 - **The kit first, then the pin.** The sums belong in phobos-modkit's `rimworld-save mods` report, not in the Companion; the
   Companion shows what the report gives. A kit release, then the pin moved here, then the page.
-- **Elements are not bytes.** `element_path` (the Rust `xml-index` crate) has a `count` and no bytes. Slice 3 ships on counts
-  first; bytes per path is a change to `crates/xml-index/src/index.rs`, its schema and its tests.
+- **Elements are not bytes.** `element_path` (the Rust `xml-index` crate) has a `count` and no bytes. Bytes per path is a change
+  to `crates/xml-index/src/index.rs`, its schema and its tests, and is part of this release.
 - **Storage filters were 39% of the owner's save**: the game's own way of saving each shelf's allow-list, not one mod's fault. The
   page must say whose they are, or the player blames the mod whose shelves they are.
 - **Hospitality's `RoyalBedGuest` still shows as left behind**: made in C#, so no Def file or patch owns it. Loose end A.
@@ -58,12 +57,12 @@ worry of mine."
 
 Use these as the check: slice 3 on the same save should give the same shares.
 
-## Suggested route (agent's lean; the decisions may change it)
+## Suggested route (agent's order of work, inside the one release the owner chose)
 
 1. **Kit**: `rimworld-save mods` gains bytes and a share per mod (outermost things only), and `--mod=` lists that mod's kinds by
-   bytes with count and average. Tests on a synthetic save with one pawn holding an item. Kit release.
-2. **Companion**: move the pin; two columns on "Each mod in this save", sortable; a mod opening to its kinds. The Guide's entry,
-   the changelog and the words in the same change.
-3. **Kit, then Companion**: a parts view from `element_path` counts, a level at a time; then bytes per path in `xml-index`.
-4. **Loose end A**: a small per-game data file in the kit of kinds a mod makes in code, with Hospitality's first.
-5. **Advice lines** last, as data per game, only for patterns seen in real saves.
+   bytes with count and average. Tests on a synthetic save with one pawn holding an item.
+2. **Kit**: bytes per element path in `xml-index`, and a parts report from it, a level at a time. Tests in the crate.
+3. **Kit**: loose end A, a small per-game data file of kinds a mod makes in code, with Hospitality's first; and the advice lines as
+   data per game, only for patterns seen in real saves. Then the kit release.
+4. **Companion**: move the pin; two columns on "Each mod in this save", sortable; a mod opening to its kinds; the parts view; the
+   advice lines beside their parts. The Guide's entry, the changelog and the words in the same change. One Companion version.

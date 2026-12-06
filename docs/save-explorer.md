@@ -130,7 +130,7 @@ newest save by hand: where its 378 MB went, and how much of it each mod holds. T
 bloat it too greatly, that's been a worry of mine": that worry is a player's question, and today it takes an agent session to
 answer.
 
-### Read this first (gotchas)
+### Save sizes: read this first (gotchas)
 
 - **Count each byte once, for the outermost thing.** A pawn's bytes already hold its health conditions, its gear and what it
   carries; a shelf's hold its storage filter. Add an item's bytes to the pawn's mod and again to its own, and the shares pass 100%.
@@ -159,7 +159,7 @@ answer.
 | Rest of the world | 0.33M | 3% |
 | Battle log | 0.19M | 2% |
 
-### The four questions
+### Save sizes: the four questions
 
 | Question | Answer |
 | --- | --- |
@@ -168,13 +168,17 @@ answer.
 | How does it change the way they work? | "Is this mod bloating my save?" becomes two presses from the save shelf, before they remove a mod or start a new colony over it |
 | What outside the program notices? | **Nothing, by choice**: it only reads, like the rest of the Save explorer |
 
-### The slices (agent's order and leans, owner to revise)
+### The slices
+
+**Owner's choice (6 Dec 2026, on the Decisions page): "All four in one release"**, over the agent's lean of slices 1 and 2
+first. So slice 3 ships with bytes per part, not on element counts first, and the leans in the last column are now only the order
+of work inside that one release.
 
 | # | Slice | What the player sees | Work | Agent's lean |
 | --- | --- | --- | --- | --- |
 | 1 | **Size per mod** | Bytes and share of the save as two columns on "Each mod in this save", sortable | Small: the kit's `rimworld-save mods` sums `end - start` per thing, outermost only | **First**, with slice 2 and loose end B |
 | 2 | **Inside one mod** | Its kinds by total size, with how many there are and the average size of one (a deep hopper: about 1.3 KB, 25 values) | Small: the same sums, grouped by kind | **With slice 1**, one release |
-| 3 | **What fills this save** (was "Why is this save so big") | The parts table above, each part opening a level deeper, with the mod behind it where one is | Medium: byte totals per element path need a small addition to the kit's Rust `xml-index` | **Second.** Ship on element counts first, add bytes when the indexer has them. The most game-free slice: it works for any XML save |
+| 3 | **What fills this save** (was "Why is this save so big") | The parts table above, each part opening a level deeper, with the mod behind it where one is | Medium: byte totals per element path need a small addition to the kit's Rust `xml-index` | **Second**, with bytes per part in the same release (the owner's choice above). The most game-free slice: it works for any XML save |
 | 4 | **Plain advice for patterns** | One line beside a part a known pattern explains: "Storage filters: each shelf saves its whole allow-list; this is the game's own way and harmless" | Small per pattern, as data per game | **Last.** Only patterns seen in real saves; the wording is the agent's, owner to revise |
 | 5 | **Relationship pictures** (already below) | Family, rivals, bonded animals, factions, what holds what | Medium to large: a pawn relations table in the kit's save schema | **Separate, later**: not part of this round |
 
@@ -186,15 +190,15 @@ answer.
 - **B. The attribution sentence** in the slices table below said only "a kind counts for the mod that first defines it"; corrected
   in this change to say patch-made kinds too (kit 1.185.0). **Bundle any further wording with slice 1.**
 
-### Where it lives (agent's lean, owner to revise)
+### Where it lives
 
-**Built into the Save explorer, not a plugin.** Every player with a save wants it; plugin pages are locked frames that cannot add
+**Built into the Save explorer, not a plugin: the owner's choice (6 Dec 2026, on the Decisions page)**, as the agent leaned. Every player with a save wants it; plugin pages are locked frames that cannot add
 columns to a core page; the game-specific part (which mod owns a kind) already sits in the kit's RimWorld adapter, which ships in
-the RimWorld tools package; and slice 3 works for any XML save. Both questions are on the Decisions page. **A plugin fits a
+the RimWorld tools package; and slice 3 works for any XML save. **A plugin fits a
 different idea**: the crew-readiness view the owner asked about the same day (how ready each colonist is for vacuum, and the like),
 parked for a day with tokens to spare.
 
-### Games
+### Save sizes: games
 
 RimWorld gives everything. Farming Simulator 25 would get slice 3 only, once a reader for its saves exists (its saves are folders
 of XML files; not yet checked). **Check on two games before calling it done**, as for the rest of the page.

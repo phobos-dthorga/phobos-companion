@@ -13,6 +13,12 @@
       "kind": "plugin",
       "names": ["D'thorga Art and Sound"],
       "changelog": "own-plugins/art-and-sound/CHANGELOG.md"
+    },
+    {
+      "id": "tools-companion-game-runs",
+      "kind": "plugin",
+      "names": ["D'thorga Game Runs"],
+      "changelog": "own-plugins/game-runs/CHANGELOG.md"
     }
   ]
 }

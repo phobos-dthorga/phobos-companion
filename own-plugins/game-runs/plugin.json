@@ -1,0 +1,65 @@
+{
+  "format": 1,
+  "id": "org.phobosdthorga.game-runs",
+  "name": "D'thorga Game Runs",
+  "author": "House D'thorga",
+  "version": "1.0.0",
+  "summary": "What the game found when the tools started it, and each screen's picture beside the one you accepted.",
+  "companion": {
+    "from": "0.150.0"
+  },
+  "asks": {
+    "repositories": true,
+    "changes": "It puts the screen pictures you accepted in your repository's docs, when you press Put in docs.",
+    "programs": [
+      {
+        "name": "git",
+        "why": "It asks git whether a screen's code changed since you accepted its picture, so a change nobody made stands out."
+      }
+    ]
+  },
+  "commands": [
+    {
+      "name": "runs",
+      "summary": "The game's own checks, and pictures of each screen.",
+      "program": "tools/runs.py",
+      "reports": [
+        {
+          "name": "look",
+          "effect": "reads",
+          "scope": "machine"
+        },
+        {
+          "name": "picture",
+          "effect": "reads",
+          "scope": "machine"
+        },
+        {
+          "name": "home",
+          "effect": "reads",
+          "question": "Did the game's own checks find anything of ours?",
+          "surface": "home",
+          "scope": "machine",
+          "itself": true
+        }
+      ],
+      "jobs": [
+        {
+          "name": "review",
+          "title": "Accept and flag screens"
+        },
+        {
+          "name": "publish",
+          "title": "Put accepted pictures in the docs"
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "runs",
+      "title": "Game runs",
+      "file": "pages/index.html"
+    }
+  ]
+}

@@ -4,6 +4,25 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.150.0] - 2026-12-06
+
+**Game runs: what the game found, and a picture of each of your screens beside the one you accepted** (you, 6 Dec 2026: "The very
+latest save should be good enough, and let's proceed with these slices"). It is a plugin of its own, **D'thorga Game Runs 1.0.0**, in
+`own-plugins/game-runs`, which you add from a file. **Not tested on screen, and the screens run has not run yet.**
+
+### Added
+
+- **Each run the tools started the game for**, when it last ran, and each finding of yours with the mod it is put on.
+- **Pictures of your screens beside the accepted ones**: those that changed come first, and one that changed while its code did not
+  stands out. **Look** shows both and flicks between them; **Accept the chosen** and **Flag it** are shown whole before your yes.
+- **Put accepted pictures in the docs** puts them in your repository, for you to commit; Put back undoes it.
+- Home says when a run found something of yours, or a screen changed with no change to its code.
+
+### Changed
+
+- **The tool kit is 1.197.0** (from 1.193.0): it copies a save as the screens run's standard, compares screens, and **the Publish page
+  now holds back a Workshop upload of a mod whose start-up check found a problem in that version** (1.194.0 onward).
+
 ## [0.149.0] - 2026-12-06
 
 **Home's look after a power cut finds every kind of damage the tool kit knows** (you, 6 Dec 2026: "Yes, have Companion auto-run it

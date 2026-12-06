@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Game runs</title>
+    <link rel="stylesheet" href="companion.css" />
+    <link rel="stylesheet" href="runs.css" />
+    <script src="companion.js"></script>
+    <script src="runs.js" defer></script>
+  </head>
+  <body>
+    <p id="said" role="status">Looking at your repositories…</p>
+    <label id="which" hidden
+      >Repository
+      <select id="repository"></select
+    ></label>
+    <div id="shown" hidden>
+      <section aria-labelledby="runs-title">
+        <h2 id="runs-title">Runs</h2>
+        <p class="muted">
+          The night queue starts these, never while you play. A finding holds
+          back that mod's Workshop upload until a later run is clean.
+        </p>
+        <ul id="runs" class="lines"></ul>
+      </section>
+      <section id="screens-part" hidden aria-labelledby="screens-title">
+        <h2 id="screens-title">Screens</h2>
+        <p id="screens-about" class="muted"></p>
+        <div class="row">
+          <label
+            ><input type="checkbox" id="only-changed" checked /> Only those that
+            changed, are new or were passed over</label
+          >
+          <button type="button" id="refresh">Look again</button>
+        </div>
+        <ul id="screens" class="cards"></ul>
+        <div class="row" id="review-row">
+          <button type="button" id="accept-chosen">Accept the chosen</button>
+          <button type="button" id="publish">
+            Put accepted pictures in the docs
+          </button>
+        </div>
+      </section>
+    </div>
+    <dialog id="compare" aria-labelledby="compare-title">
+      <h2 id="compare-title"></h2>
+      <p id="compare-about" class="muted"></p>
+      <div class="row">
+        <button type="button" id="flick">Show the accepted one</button>
+        <label class="wide"
+          >What is wrong with it (for a flag)
+          <input id="flag-words" maxlength="400" autocomplete="off"
+        /></label>
+        <button type="button" id="flag">Flag it</button>
+        <button type="button" id="close">Close</button>
+      </div>
+      <div class="pair">
+        <figure>
+          <figcaption id="left-caption">Last run</figcaption>
+          <img id="left" alt="" />
+        </figure>
+        <figure id="right-figure">
+          <figcaption>Accepted</figcaption>
+          <img id="right" alt="" />
+        </figure>
+      </div>
+    </dialog>
+  </body>
+</html>

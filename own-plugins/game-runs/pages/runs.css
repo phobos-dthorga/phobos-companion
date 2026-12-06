@@ -1,0 +1,86 @@
+section {
+  margin: 0 0 28px;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lines li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--colour-line);
+  overflow-wrap: anywhere;
+}
+
+.lines p,
+.cards p {
+  margin: 0;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.cards li {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  overflow-wrap: anywhere;
+  background: var(--colour-surface-raised);
+  border: 1px solid var(--colour-line);
+  border-radius: 4px;
+}
+
+.cards li.odd {
+  border-color: var(--colour-risk, var(--colour-accent));
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.muted {
+  color: var(--colour-text-muted, inherit);
+}
+
+.state {
+  font-weight: 600;
+}
+
+dialog {
+  max-width: 96vw;
+  max-height: 92vh;
+  overflow: auto;
+}
+
+.pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.pair figure {
+  margin: 0;
+}
+
+.pair img {
+  max-width: 100%;
+  image-rendering: pixelated;
+  border: 1px solid var(--colour-line);
+}
+
+label.wide {
+  display: flex;
+  flex-direction: column;
+  min-width: 260px;
+}

@@ -23,13 +23,25 @@ import { keyWords } from "../shortcuts/keys";
  *     ### A small heading
  *     A link to another entry: [backups](term-backup).
  *     A key, as the person's set and changes have it: {key:guide.here} (0.148.0), shown in bold.
+ *     ```mermaid                     (a diagram, drawn by Mermaid; 0.154.0)
+ *     flowchart LR
+ *       A[Press] --> B[Page]
+ *     ```
  */
 export type GuideKind = "task" | "page" | "term";
 
 export type Block =
   | { kind: "para"; text: string }
   | { kind: "heading"; text: string }
-  | { kind: "list"; ordered: boolean; items: string[] };
+  | { kind: "list"; ordered: boolean; items: string[] }
+  | { kind: "diagram"; source: string };
+
+/** A block's lines of words; a diagram has none (its source is not words to search or link from). */
+export function blockLines(block: Block): string[] {
+  if (block.kind === "list") return block.items;
+  if (block.kind === "diagram") return [];
+  return [block.text];
+}
 
 export type Destination = { page: PageName; focus: Record<string, string> };
 
@@ -104,7 +116,7 @@ export function parseEntry(id: string, raw: string): GuideEntry {
   const blocks = parseBlocks(match[2]);
   if (blocks.length === 0) throw new Error(`${id}: it says nothing`);
   const plain = blocks
-    .flatMap((b) => (b.kind === "list" ? b.items : [b.text]))
+    .flatMap(blockLines)
     .map((line) => plainText(line))
     .join(" ");
   return {
@@ -130,8 +142,18 @@ function parseBlocks(body: string): Block[] {
       blocks.push({ kind: "para", text: paragraph.join(" ") });
     paragraph = [];
   };
-  for (const raw of body.split("\n")) {
+  const lines = body.split("\n");
+  for (let at = 0; at < lines.length; at += 1) {
+    const raw = lines[at];
     const line = raw.trim();
+    if (/^```\s*mermaid\s*$/i.test(line)) {
+      close();
+      const source: string[] = [];
+      for (at += 1; at < lines.length && lines[at].trim() !== "```"; at += 1)
+        source.push(lines[at]);
+      blocks.push({ kind: "diagram", source: source.join("\n") });
+      continue;
+    }
     const bullet = /^- (.*)$/.exec(line);
     const step = /^\d+\. (.*)$/.exec(line);
     const heading = /^### (.*)$/.exec(line);
@@ -224,7 +246,7 @@ function plainText(line: string): string {
 /** Every entry a line or a See also links to. */
 export function linksOf(entry: GuideEntry): string[] {
   const inLines = entry.blocks
-    .flatMap((b) => (b.kind === "list" ? b.items : [b.text]))
+    .flatMap(blockLines)
     .flatMap((line) => [...line.matchAll(LINK)].map((m) => m[2]));
   return [...new Set([...inLines, ...entry.see])];
 }

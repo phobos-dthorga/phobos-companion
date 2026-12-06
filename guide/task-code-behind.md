@@ -59,3 +59,24 @@ An entry not yet committed shows every change not yet committed, new files inclu
 change added. A name's card has **Open in your editor** for its declaration too.
 
 A changed picture, texture or sound is drawn or played instead of lines: see [Compare a changed picture or sound](task-compare-pictures-sounds).
+
+### Read a Markdown file as a page
+A changed Markdown file (a `.md` file: a README, a guide, a design record) can be read whole, as a page, instead of its changes.
+
+1. Choose the file in the viewer's list.
+2. Press **Read it as a page** ({key:code.read}). The whole file shows as it stands after the change (as it stood before, for a
+   file removed): headings, lists, tables, quotes and code.
+3. A diagram written for Mermaid (a block that starts ` ```mermaid `) is drawn as a picture in your theme's colours. **Show the
+   source** shows the words it was drawn from; a diagram that cannot be drawn shows them instead, with the reason.
+4. Press **What changed** ({key:code.read} again) to go back to its lines.
+
+```mermaid
+flowchart LR
+  accTitle: Reading a Markdown file
+  accDescr: Choose the file, press Read it as a page, and its diagrams are drawn; What changed goes back to its lines
+  A[Choose a .md file] --> B[Read it as a page]
+  B --> C[Headings, tables and diagrams]
+  C -->|What changed| A
+```
+
+The file is shown as words only: nothing in it can run, and a diagram is a picture that cannot reach anything.

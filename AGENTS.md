@@ -463,6 +463,13 @@ The layers, the folder map, a page's parts, how the kit runs and how to add a pa
   `src/lib/atlas/globeScene.ts` is the only module that imports three.js, on demand, and `planet.ts` holds the arithmetic, tested
   without a screen. Every move has a button and a key; dragging and the wheel are shortcuts. Colours for a measure come from
   `colours.ts`'s ramps, chosen by the dataviz rules; a category layer brings the kit's own colours.
+- **Markdown is read as words, and diagrams are drawn by one module** (0.154.0; the owner's cards of 6 Dec 2026, "Code viewer +
+  Guide"). A file's Markdown becomes blocks of text in `src/lib/markdown/document.ts`, shown through RichText, never `{@html}`.
+  `src/lib/diagrams/mermaidCore.ts` is the only module that imports Mermaid, on demand, at `securityLevel: "strict"` with no HTML
+  in labels, and `Diagram.svelte` shows what it draws **only as a picture (`<img>`)**, so nothing in a diagram can run or fetch:
+  never put Mermaid's SVG into the page itself. Colours come from the theme by role (`diagrams/presentation.ts`); a diagram's
+  `accTitle`/`accDescr` is read in place of the picture, and its source is one press away. **elkjs stays out** (EPL-2.0 or
+  GPL-3.0): `vite.config.ts` points it at `noElk.ts`, and `presentation.test.ts` holds both.
 - **Code is coloured by one module, from the theme** (0.76.0: VS Code's grammars; the owner, 24 Nov 2026, `docs/code-reading.md`).
   `src/lib/code/shikiCore.ts` is the only module that imports Shiki, run in a worker by `highlightCore.ts` (in the window only
   where no worker starts), on demand, a grammar at a time; the kit names what a file is and never a colour. Which scope takes

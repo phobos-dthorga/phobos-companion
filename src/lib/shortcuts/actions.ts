@@ -419,6 +419,13 @@ export const ACTIONS: Action[] = [
     words: "shortcut-code-previous-file",
   },
   {
+    // A Markdown file read as a page, or its changes again (0.154.0): Shift with R, for "read".
+    id: "code.read",
+    scope: "code",
+    defaultKey: "Shift+r",
+    words: "shortcut-code-read",
+  },
+  {
     id: "media.flick",
     scope: "media",
     defaultKey: "z",

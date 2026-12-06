@@ -125,6 +125,23 @@ describe("reading an entry", () => {
     expect(read.text).toContain("Press A.");
   });
 
+  it("reads a mermaid fence as a diagram, whose source is not searched or linked from", () => {
+    const read = parseEntry(
+      "task-sample",
+      "---\ntitle: Do a thing\nkind: task\n---\nBefore.\n```mermaid\nflowchart LR\n  A[Press] --> B[secretword](page-home)\n```\nAfter.\n",
+    );
+    expect(read.blocks).toEqual([
+      { kind: "para", text: "Before." },
+      {
+        kind: "diagram",
+        source: "flowchart LR\n  A[Press] --> B[secretword](page-home)",
+      },
+      { kind: "para", text: "After." },
+    ]);
+    expect(read.text).not.toContain("secretword");
+    expect(linksOf(read)).toEqual([]);
+  });
+
   it("says what is wrong with a broken one", () => {
     expect(() => parseEntry("x", "no header")).toThrow(/header/);
     expect(() =>

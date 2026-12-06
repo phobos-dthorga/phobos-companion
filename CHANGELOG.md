@@ -4,7 +4,28 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
-## [0.153.0] - 2026-12-06
+## [0.154.0] - 2026-12-06
+
+**Diagrams, and Markdown files read as pages** (your cards of 6 Dec 2026: Mermaid diagrams in the Companion, "Code viewer + Guide").
+**Not tested on screen.**
+
+### Added
+
+- **Read it as a page** in the code viewer, for a changed Markdown file (a README, a guide, a design record): the whole file as it
+  stands after the change, with its headings, lists, tables, quotes and code, instead of its changed lines. **What changed** goes back;
+  **Shift + R** switches between them.
+- **Diagrams are drawn**: a block written for Mermaid (` ```mermaid `) shows as a picture in your theme's colours, both in a file read as
+  a page and in the Guide, drawn again when you change the theme. **Show the source** shows the words it was drawn from, and a diagram
+  that cannot be drawn shows them instead, with the reason. A diagram's own `accTitle` and `accDescr` lines are read out in place of
+  the picture.
+- The Guide's **See the code behind a changelog entry** says how, with a diagram of its own.
+
+### Safety
+
+- **A file is shown as words, never as part of the page**, and each diagram is a picture that cannot run anything or reach anything.
+  Mermaid runs at its strictest. Its optional "elk" layout is left out, because the library behind it is copyleft: a diagram asking
+  for it says so and shows its source.
+
 
 **Make this a question** (your answer on the Decisions page, 6 Dec 2026: "The Companion keeps the question; a session writes it").
 Needs tool kit 1.199.0. **Not tested on screen.**

@@ -141,7 +141,9 @@ export function entriesOf(plugin: InstalledPlugin): {
   const block = (from: Block): Block =>
     from.kind === "list"
       ? { ...from, items: from.items.map(relinked) }
-      : { ...from, text: relinked(from.text) };
+      : from.kind === "diagram"
+        ? from
+        : { ...from, text: relinked(from.text) };
   for (const file of plugin.guide) {
     try {
       if (!STEM.test(file.name))

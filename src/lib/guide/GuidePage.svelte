@@ -1,5 +1,6 @@
 <script lang="ts">
   import { tick } from "svelte";
+  import Diagram from "../diagrams/Diagram.svelte";
   import type { GameHome } from "../home/types";
   import { t } from "../i18n/runtime";
   import { go, here } from "../navigation/navigation.svelte";
@@ -169,6 +170,8 @@
           <h3>{block.text}</h3>
         {:else if block.kind === "para"}
           <p>{@render line(shown(block.text))}</p>
+        {:else if block.kind === "diagram"}
+          <Diagram source={block.source} />
         {:else if block.ordered}
           <ol>
             {#each block.items as item, itemIndex (itemIndex)}

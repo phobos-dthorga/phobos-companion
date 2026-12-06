@@ -11,6 +11,10 @@
 //! kit named as media (picture, texture, sound, video, model, font, document, archive), never a program or a kind it did not know,
 //! so a press can never run something; the copy is written into this program's own folder, `opened-copies`, and copies there more
 //! than a day old are let go when the next one is made.
+//!
+//! **Markdown files too** (0.154.0; the owner's card of 6 Dec 2026, "Code viewer + Guide"): a `.md` file the answer listed is kept
+//! as kind `markdown`, so the code viewer's Read view can show it whole, as a page with its diagrams, from the same sides. It is
+//! never among the kinds opened with a program.
 
 use companion_core::checks;
 use companion_core::failure::{Failure, FailureCode};
@@ -43,23 +47,39 @@ pub struct Named {
 /// A repository's folder and the commit a set of files came from; None for changes in no commit yet.
 type Key = (PathBuf, Option<String>);
 
-/// Every binary file an answer named in this run of the program: the only files handed over.
+/// Every binary or Markdown file an answer named in this run of the program: the only files handed over.
 static NAMED: Mutex<BTreeMap<Key, BTreeMap<String, Named>>> = Mutex::new(BTreeMap::new());
 
-/// Keeps the binary files of one `changes entry` answer, by the repository's folder and the answer's commit.
+/// The kind a Markdown file is kept as (0.154.0): read as a page, never opened with a program.
+pub const MARKDOWN: &str = "markdown";
+
+/// Whether a path names a Markdown file, by its ending.
+pub fn is_markdown(path: &str) -> bool {
+    let lower = path.to_ascii_lowercase();
+    lower.ends_with(".md") || lower.ends_with(".markdown")
+}
+
+/// Keeps the binary and Markdown files of one `changes entry` answer, by the repository's folder and the answer's commit.
 pub fn remember(root: &Path, data: &Value) {
     let commit = data["commit"]["hash"].as_str().filter(|hash| checks::commit_hash(hash)).map(str::to_owned);
     let files: BTreeMap<String, Named> = data["files"]
         .as_array()
         .map_or(&[][..], Vec::as_slice)
         .iter()
-        .filter(|file| file["binary"].as_bool() == Some(true))
         .filter_map(|file| {
             let path = file["path"].as_str()?.to_owned();
+            let binary = file["binary"].as_bool() == Some(true);
+            let media = if binary {
+                file["media"].as_str().unwrap_or("other").to_owned()
+            } else if is_markdown(&path) {
+                MARKDOWN.to_owned()
+            } else {
+                return None;
+            };
             let named = Named {
                 old_path: file["oldPath"].as_str().map(str::to_owned),
                 change: file["change"].as_str().unwrap_or("changed").to_owned(),
-                media: file["media"].as_str().unwrap_or("other").to_owned(),
+                media,
             };
             Some((path, named))
         })

@@ -29,6 +29,8 @@
   import { heard, started } from "../shell/progress";
   import { readEntryCode } from "./desktopClient";
   import ChangedFile from "./ChangedFile.svelte";
+  import MarkdownRead from "./MarkdownRead.svelte";
+  import { isMarkdownPath } from "../markdown/document";
   import { formatSize } from "../shell/sizes";
   import { onCodeColours } from "./codeColours";
   import { highlightLines } from "./highlightCore";
@@ -88,6 +90,8 @@
   let progress = $state(started());
   let chosen = $state<string | null>(null);
   let mode = $state<ViewMode>("changes");
+  /** A Markdown file read as a page (0.154.0) instead of its changes; kept as the person moves between files. */
+  let readAsPage = $state(false);
   /** Each opened file's hunks as HTML, one piece a line; plain until the colours arrive. */
   let painted = $state<Record<string, string[][]>>({});
 
@@ -100,6 +104,10 @@
   const file = $derived(
     code?.files.find((candidate) => candidate.path === chosen) ?? null,
   );
+  const readable = $derived(
+    file !== null && !file.binary && isMarkdownPath(file.path),
+  );
+  const readsAsPage = $derived(readable && readAsPage);
 
   /** What the commit changed (0.78.0; docs/code-reading.md step 3), each with where it stood: shared with How it connects. */
   let things = $state<Thing[]>([]);
@@ -424,6 +432,9 @@
         "code.connections": () => (mode = "connections"),
         "code.next-file": () => stepFile(1),
         "code.previous-file": () => stepFile(-1),
+        "code.read": () => {
+          if (readable) readAsPage = !readAsPage;
+        },
       },
     });
     return () => {
@@ -655,6 +666,29 @@
             >
               <h3 class="path">{file.path}</h3>
               <OpenInEditor place={editorPlace} keyed inDialog />
+              {#if readable}
+                <!-- A Markdown file read as a page, with its tables and diagrams (0.154.0), or its changes. -->
+                <div
+                  class="toggles"
+                  role="group"
+                  aria-label={t("code-read-choice")}
+                >
+                  <button
+                    type="button"
+                    class="toggle"
+                    aria-pressed={!readAsPage}
+                    onclick={() => (readAsPage = false)}
+                    >{t("code-read-changes")}</button
+                  >
+                  <button
+                    type="button"
+                    class="toggle"
+                    aria-pressed={readAsPage}
+                    onclick={() => (readAsPage = true)}
+                    >{t("code-read-page")}</button
+                  >
+                </div>
+              {/if}
               {#if fileThings.length > 0}
                 <!-- What the commit changed in this file (0.78.0): press one to light its lines, then see how it connects. -->
                 <div class="things">
@@ -756,7 +790,14 @@
                   {t("code-renamed-from", { path: file.oldPath })}
                 </p>
               {/if}
-              {#if file.binary}
+              {#if readsAsPage}
+                <MarkdownRead
+                  {game}
+                  repository={request.repository}
+                  commit={code.commit?.hash ?? null}
+                  {file}
+                />
+              {:else if file.binary}
                 {#if file.media === undefined}
                   <p class="note">{t("code-binary")}</p>
                 {:else}
@@ -770,7 +811,7 @@
               {:else if file.hunks.length === 0}
                 <p class="note">{t("code-no-lines")}</p>
               {/if}
-              {#each file.hunks as hunk, hunkIndex (hunkIndex)}
+              {#each readsAsPage ? [] : file.hunks as hunk, hunkIndex (hunkIndex)}
                 {@const first = hunk.lines[0]}
                 <p class="hunk-head">
                   {t("code-hunk", {
@@ -812,7 +853,7 @@
                   {/each}
                 </div>
               {/each}
-              {#if file.truncated}
+              {#if file.truncated && !readsAsPage}
                 <p class="note">
                   {t("code-truncated", { lines: FILE_LINE_LIMIT })}
                 </p>

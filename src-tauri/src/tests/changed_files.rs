@@ -56,7 +56,7 @@ fn a_copy_is_named_for_its_side_and_commit() {
 }
 
 #[test]
-fn only_binary_files_an_answer_named_are_remembered() {
+fn only_binary_and_markdown_files_an_answer_named_are_remembered() {
     remember(
         Path::new("remember-test-root"),
         &json!({
@@ -64,20 +64,31 @@ fn only_binary_files_an_answer_named_are_remembered() {
             "files": [
                 {"path": "a.png", "binary": true, "change": "changed", "media": "picture"},
                 {"path": "b.cs", "binary": false, "change": "changed", "media": null},
-                {"path": "c.dll", "binary": true, "change": "added", "media": "program"}
+                {"path": "c.dll", "binary": true, "change": "added", "media": "program"},
+                {"path": "docs/Design.MD", "binary": false, "change": "changed", "media": null}
             ]
         }),
     );
     let known = NAMED.lock().unwrap();
     let files = &known[&(PathBuf::from("remember-test-root"), Some("abcdef1234567".to_owned()))];
-    assert_eq!(files.keys().collect::<Vec<_>>(), ["a.png", "c.dll"]);
+    assert_eq!(files.keys().collect::<Vec<_>>(), ["a.png", "c.dll", "docs/Design.MD"]);
     assert_eq!(files["c.dll"].media, "program");
+    assert_eq!(files["docs/Design.MD"].media, MARKDOWN);
 }
 
 #[test]
-fn a_program_is_never_among_the_kinds_opened() {
+fn a_program_or_a_markdown_file_is_never_among_the_kinds_opened() {
     assert!(!OPENABLE.contains(&"program"));
     assert!(!OPENABLE.contains(&"other"));
+    assert!(!OPENABLE.contains(&MARKDOWN));
+}
+
+#[test]
+fn markdown_is_known_by_its_ending() {
+    assert!(is_markdown("README.md"));
+    assert!(is_markdown("a/b.Markdown"));
+    assert!(!is_markdown("a/md"));
+    assert!(!is_markdown("a/b.mdx"));
 }
 
 #[test]

@@ -1,31 +1,4 @@
 {
   "schemaVersion": 1,
-  "decisions": [
-    {
-      "id": "finding-to-question",
-      "question": "How should a finding on Code health become a question for you on the Decisions page?",
-      "context": "You asked for a drifted family or a guard's finding to become a question card. Neither side supports it yet: the tool kit's decisions only lists questions and records answers, and the Companion writes nothing into a repository outside the Mods page and Starter files. Code health 0.129.0 is built without it.",
-      "options": [
-        {
-          "id": "kept-by-companion",
-          "label": "The Companion keeps the question; a session writes it",
-          "detail": "A press of Make this a question appends the finding to a file in the Companion's own folder, as your answers are; the Decisions page lists it at once, and the next agent session in that repository turns it into a decision there. Needs a kit report that writes only the Companion's folder. Nothing in a repository changes on a press."
-        },
-        {
-          "id": "written-into-repository",
-          "label": "The Companion writes it into the repository, after your yes",
-          "detail": "A kit report adds one entry to the repository's config/decisions.json, on your press and yes, never committed. Quicker to see in the repository, but the first time a press changes a repository's own files outside Mods and Starter files, so the program's rules change too."
-        },
-        {
-          "id": "not-needed",
-          "label": "Not needed",
-          "detail": "Agent sessions read the same findings with the kit's code guards and code repeats, and raise questions themselves."
-        }
-      ],
-      "lean": "kept-by-companion",
-      "why": "It keeps every press out of the repositories' files, as picks and answers already are, and the question still reaches the session that can act on it.",
-      "from": "docs/design-record.md",
-      "asked": "2026-12-01"
-    }
-  ]
+  "decisions": []
 }

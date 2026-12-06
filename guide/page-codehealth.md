@@ -30,6 +30,11 @@ time (the buttons at the top choose which), from the tool kit. It only reads: no
 
 **Ask a session**, where you work with AI agent sessions, sends a new copy or an opened family [with your question](task-ask-session).
 
+**Make this a question**, where you work with AI agent sessions, beside each rule's new copies and in an opened family, puts the
+finding on the [Decisions page](page-decisions) as a question for you, with two choices: put it right, or leave it and say why. The
+Companion keeps it in its own folder; the next agent session in that repository writes it into the repository and acts on your
+answer. Nothing in the repository changes on the press.
+
 **Open in your editor** beside each new copy, and each place a repeat is found, [opens that file at its line](task-open-in-editor).
 
 ### Keys

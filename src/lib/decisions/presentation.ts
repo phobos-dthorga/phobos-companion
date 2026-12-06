@@ -1,5 +1,21 @@
 import { OTHER, type Decision, type DecisionsList } from "./types";
 
+/** The most an id may be, as the kit's decisions allow. */
+const MAX_ID = 80;
+
+/**
+ * A raised question's id from its kind and the finding's own key (a family's shape key, a guard's id): lower-case letters, digits and
+ * hyphens, so the same finding raised twice is the same question, and the kit refuses the second.
+ */
+export function questionId(kind: string, key: string): string {
+  const plain = `${kind}-${key}`
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-+/, "");
+  return plain.slice(0, MAX_ID).replace(/-+$/, "");
+}
+
 /** The option shown chosen when a decision opens: the owner's answer, else the agent's lean, else none. */
 export function firstChoice(decision: Decision): string | null {
   return decision.answer?.option ?? decision.lean ?? null;

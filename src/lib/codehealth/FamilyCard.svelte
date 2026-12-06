@@ -3,6 +3,8 @@
   import OpenInEditor from "../editors/OpenInEditor.svelte";
   import { nameOf } from "../notes/notes";
   import AskSession from "../notes/AskSession.svelte";
+  import RaiseQuestion from "../decisions/RaiseQuestion.svelte";
+  import { questionId } from "../decisions/presentation";
   import {
     fileName,
     KIND_WORDS,
@@ -125,6 +127,17 @@
         about={t("codehealth-ask-family", { names: nameOf(namesOf(family)) })}
         question={t("codehealth-ask-family-question")}
         row
+      />
+      <RaiseQuestion
+        {repository}
+        id={questionId("family", family.shape)}
+        question={t("raise-family-question", { names: namesOf(family) })}
+        context={t("raise-family-context", {
+          kind: t(KIND_WORDS[family.kind]),
+          lines: family.lines,
+          places: family.members.map(placeOf).join(", "),
+          shape: family.shape,
+        })}
       />
     </div>
   {/if}

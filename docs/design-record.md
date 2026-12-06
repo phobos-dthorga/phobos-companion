@@ -2164,3 +2164,25 @@ asked once the editor stays on a thing for 1.5 s.
 **Agent choices, owner to revise:** the right-hand panel rather than a strip over each page, so no page's own layout moves as the
 editor moves; one panel for every page rather than each page reacting in its own way (a page that should, such as Changes showing the
 file's history, is a later step); the line saying the file is of another game is gone, since the panel follows any game.
+
+## Make this a question (built 6 Dec 2026, 0.153.0)
+
+**Asked:** the owner's answer on the Decisions page, 6 Dec 2026, to how a finding on Code health becomes a question for them: "The
+Companion keeps the question; a session writes it" (the lean). **Not tested on screen.**
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | Turn a drifted family or a rule's new copies into a question on the Decisions page with one press |
+| What does it stop them doing? | Nothing: the press writes only the Companion's folder, and a question can be answered like any other |
+| How does it change the way they work? | A finding they want looked at reaches the next agent session as a question, not a note in a chat |
+| What outside the thing itself notices? | The kit's `decisions list` shows it marked RAISED; a session writes it into `config/decisions.json` and runs `decisions settle` |
+
+**How:** kit 1.199.0's `decisions raise` appends the question to `raised/<repository>.jsonl` beside the answers, `decisions list`
+merges it with the repository's own (a raised one keeps two options, fix or leave), and `settle` ends the Companion's copy once a
+session has written it into the repository with the same id; an answer already given carries over, being kept by id. The host runs
+`raise` only for a repository on the list, only while the manifest calls it `writes`. The id comes from the finding (`family-` and
+the shape key, `guard-` and the guard's id), so raising the same finding twice is refused.
+
+**Agent choices, owner to revise:** the two options (Put it right; Leave it as it is, with why); the button beside Ask a session,
+shown only where the Decisions page is (with agent sessions); no Take it back button yet (a session can `settle` one to drop it);
+the shared rule's new line telling sessions to write and settle RAISED questions.

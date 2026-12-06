@@ -13,6 +13,20 @@ export async function readDecisions(): Promise<
   );
 }
 
+/** Keeps a finding as a question for the owner, in the Companion's folder. The host checks the repository, the id and the manifest. */
+export async function raiseQuestion(
+  repository: string,
+  id: string,
+  question: string,
+  context: string,
+): Promise<{ state: "done"; result: AnswerResult } | Failed> {
+  return ask<AnswerResult, { state: "done"; result: AnswerResult }>(
+    "raise_question",
+    { repository, id, question, context },
+    (result) => ({ state: "done", result }),
+  );
+}
+
 /** Records the owner's answer. The host checks the repository, the ids and the kit's manifest first. */
 export async function answerDecision(
   repository: string,

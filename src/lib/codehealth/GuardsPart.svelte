@@ -3,6 +3,8 @@
   import OpenInEditor from "../editors/OpenInEditor.svelte";
   import { nameOf } from "../notes/notes";
   import AskSession from "../notes/AskSession.svelte";
+  import RaiseQuestion from "../decisions/RaiseQuestion.svelte";
+  import { questionId } from "../decisions/presentation";
   import FailurePanel from "../shell/FailurePanel.svelte";
   import KeptNote from "../shell/KeptNote.svelte";
   import Placeholder from "../shell/Placeholder.svelte";
@@ -121,6 +123,18 @@
               })}
               question={t("codehealth-ask-copy-question")}
               row
+            />
+            <RaiseQuestion
+              {repository}
+              id={questionId("guard", group.guard.id)}
+              question={t("raise-guard-question", { rule: group.guard.rule })}
+              context={t("raise-guard-context", {
+                count: group.findings.length,
+                use: group.guard.use,
+                places: group.findings
+                  .map((copy) => `${copy.path}:${copy.line}`)
+                  .join(", "),
+              })}
             />
           </div>
         {/each}

@@ -38,6 +38,9 @@
   data-ask
 >
   <h3 id={`${base}-question`}>{decision.question}</h3>
+  {#if decision.raised}
+    <p class="small muted">{t("decisions-raised")}</p>
+  {/if}
   {#if decision.context}<p class="context">{decision.context}</p>{/if}
   <fieldset>
     <legend class="small">{t("decisions-choose")}</legend>

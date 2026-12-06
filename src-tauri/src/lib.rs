@@ -1286,6 +1286,17 @@ async fn answer_decision(
     blocking(move || decisions_page::answer(&repository, &id, &option, &words)).await
 }
 
+/// Keeps a finding as a question for the owner, in this program's folder, once they press Make this a question (0.153.0).
+#[tauri::command]
+async fn raise_question(
+    repository: String,
+    id: String,
+    question: String,
+    context: String,
+) -> Result<decisions_page::AnswerResult, Failure> {
+    blocking(move || decisions_page::raise(&repository, &id, &question, &context)).await
+}
+
 /// The pictures and sounds waiting for the owner's pick, in every repository that keeps a picks file (0.55.0). Only reads.
 #[tauri::command]
 async fn picks_list() -> Result<serde_json::Value, Failure> {
@@ -2788,6 +2799,7 @@ pub fn run() {
             publish_choose_uploads,
             answer_pick,
             answer_decision,
+            raise_question,
             game_files,
             show_game_file,
             memory_status,

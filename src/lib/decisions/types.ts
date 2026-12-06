@@ -9,6 +9,8 @@ export interface Decision {
   from: string;
   asked: string;
   answer: { option: string; words: string; time: string } | null;
+  /** Raised by the owner in the Companion and not yet written into the repository (kit 1.199.0; absent from older kits). */
+  raised?: boolean;
 }
 
 export interface DecisionsList {

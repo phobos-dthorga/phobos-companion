@@ -4,6 +4,19 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.153.0] - 2026-12-06
+
+**Make this a question** (your answer on the Decisions page, 6 Dec 2026: "The Companion keeps the question; a session writes it").
+Needs tool kit 1.199.0. **Not tested on screen.**
+
+### Added
+
+- **Make this a question** on Code health, beside each rule's new copies and in an opened family of repeated code, where you work
+  with agent sessions. A press keeps the finding as a question in the Companion's own folder (the kit's `decisions raise`), and the
+  **Decisions page lists it at once**, marked as yours, with two choices: put it right, or leave it and say why. The next agent
+  session in that repository writes it into the repository with the same id and acts on your answer. **Nothing in a repository
+  changes on the press.**
+
 ## [0.152.0] - 2026-12-06
 
 **Follow along on every page** (you, 6 Dec 2026: "We can also follow along on every page"). **Not tested on screen.**

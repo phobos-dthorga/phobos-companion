@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { canDecide, chosenLabel, firstChoice, grouped } from "./presentation";
+import {
+  canDecide,
+  chosenLabel,
+  firstChoice,
+  grouped,
+  questionId,
+} from "./presentation";
 import type { Decision } from "./types";
 
 const decision: Decision = {
@@ -61,5 +67,16 @@ describe("decisions", () => {
     });
     expect(found.map((r) => r.repository)).toEqual(["a"]);
     expect(found[0].open).toHaveLength(1);
+  });
+});
+
+describe("questionId", () => {
+  it("makes the kit's id shape from a finding's key", () => {
+    expect(questionId("family", "AB12cd")).toBe("family-ab12cd");
+    expect(questionId("guard", "Keys in one place!")).toBe(
+      "guard-keys-in-one-place",
+    );
+    expect(questionId("guard", "x".repeat(200)).length).toBeLessThanOrEqual(80);
+    expect(questionId("guard", "--x--")).toBe("guard-x");
   });
 });

@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import { t } from "../i18n/runtime";
   import FailurePanel from "../shell/FailurePanel.svelte";
+  import AddonsPanel from "./AddonsPanel.svelte";
   import {
     chooseEditor,
     chooseFollowAlong,
@@ -165,6 +166,7 @@
       {/if}
     </div>
   {/if}
+  <AddonsPanel />
 </section>
 
 <style>

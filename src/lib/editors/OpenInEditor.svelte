@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { t } from "../i18n/runtime";
+  import { pluginOn } from "../plugins/state.svelte";
   import { inBrowser } from "../shell/desktopClient";
   import { register } from "../shortcuts/registry";
   import { keyWords } from "../shortcuts/keys";
@@ -37,7 +38,7 @@
 
   async function open() {
     const target = place;
-    if (!target || busy) return;
+    if (!target || busy || !pluginOn("code-editors")) return;
     busy = true;
     said = null;
     const answer = await openInEditor(target);
@@ -61,7 +62,7 @@
   });
 </script>
 
-{#if place && !inBrowser()}
+{#if place && !inBrowser() && pluginOn("code-editors")}
   <span class="open-in-editor">
     <button
       type="button"

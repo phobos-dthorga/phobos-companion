@@ -1,5 +1,6 @@
 <script lang="ts">
   import { t } from "../i18n/runtime";
+  import { pluginOn } from "../plugins/state.svelte";
   import { go, setFocus } from "../navigation/navigation.svelte";
   import { askConnections } from "../connections/desktopClient";
   import { RELATION_KEYS } from "../connections/presentation";
@@ -72,7 +73,7 @@
   }
 </script>
 
-{#if following.on && (place || following.refused)}
+{#if pluginOn("code-editors") && following.on && (place || following.refused)}
   <section class="follow" aria-labelledby="follow-title">
     <div class="top">
       <h2 id="follow-title">{t("follow-title")}</h2>

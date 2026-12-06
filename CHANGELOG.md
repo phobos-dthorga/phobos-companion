@@ -4,6 +4,26 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.151.0] - 2026-12-06
+
+**The D'thorga add-on for your editor, ready to install with one press** (you, 6 Dec 2026: "Let's put pygls into the installer ... If
+possible, we package it as a ready-to-go, installable thingy, maybe even as a plugin"). **Not tested on screen.**
+
+### Added
+
+- **Add-ons for your editors**, in Settings → Look and keys under Your code editor: each editor that takes the D'thorga add-on (VS Code,
+  its Insiders build, VSCodium, Cursor, Visual Studio), whether it is here, which version it has, and **Install the add-on** (or
+  Update, or Install again). Visual Studio opens its own installer, which you answer there.
+- **The installer carries what the language server needs**: pygls and the four packages it uses, each checked by its checksum, and both
+  add-ons. **The add-ons use the Companion's own Python** when your editor's Python has none with pygls, so nothing else needs installing.
+- **Code editors, a plugin of its own** (Settings → Plugins): Open in your editor, Follow along and the add-ons, together. It starts on.
+
+### Changed
+
+- **The tool kit is 1.198.0** (from 1.197.0): it builds what the installer carries, and **Visual Studio's add-on has buttons for
+  everything** (a D'thorga toolbar, the right-click menu, Extensions → D'thorga, and a D'thorga: Here window).
+- **The Shift keys stay as they are with Easier keys**, as you answered on the Decisions page; the question is settled.
+
 ## [0.150.0] - 2026-12-06
 
 **Game runs: what the game found, and a picture of each of your screens beside the one you accepted** (you, 6 Dec 2026: "The very

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  addonAction,
   changedLine,
   editorName,
   fileName,
@@ -73,5 +74,21 @@ describe("Open in your editor", () => {
     );
     expect(frameLine({ file: "", line: 0 }, thing)).toBe(30);
     expect(fileName("a/b\\c.cs")).toBe("c.cs");
+  });
+});
+
+describe("addonAction (0.151.0)", () => {
+  const row = { carried: "1.198.0", installed: null, knowsInstalled: true };
+  it("offers to install, update or install again, by the numbers", () => {
+    expect(addonAction(row)).toBe("addons-install");
+    expect(addonAction({ ...row, installed: "1.99.0" })).toBe("addons-update");
+    expect(addonAction({ ...row, installed: "1.198.0" })).toBe("addons-again");
+    expect(addonAction({ ...row, installed: "1.199.0" })).toBe("addons-again");
+  });
+  it("offers to install where the editor can't say, and nothing where none is carried", () => {
+    expect(addonAction({ ...row, knowsInstalled: false })).toBe(
+      "addons-install",
+    );
+    expect(addonAction({ ...row, carried: null })).toBeNull();
   });
 });

@@ -44,6 +44,15 @@
       "games": []
     },
     {
+      "id": "code-editors",
+      "name": "Code editors",
+      "starts": "on",
+      "signs": { "repository": [], "data": [] },
+      "pages": [],
+      "commands": ["lsp"],
+      "games": []
+    },
+    {
       "id": "rimworld",
       "name": "RimWorld tools",
       "starts": "found",

@@ -215,6 +215,20 @@ async fn choose_follow_along(app: tauri::AppHandle, on: bool) -> Result<bool, Fa
     blocking(move || companion_core::follow::choose(&data, on)).await
 }
 
+/// The D'thorga add-ons for code editors (0.151.0): each editor that takes one, whether it is here, the version it has and the one
+/// this program came with. Only looks.
+#[tauri::command]
+async fn editor_addons_status() -> Result<companion_core::editor_addons::Status, Failure> {
+    blocking(|| Ok(companion_core::editor_addons::status())).await
+}
+
+/// Installs the add-on this program came with into one editor, on the person's press (0.151.0): the file checked by its sha256,
+/// handed to the editor's own installing program.
+#[tauri::command]
+async fn install_editor_addon(editor: String) -> Result<companion_core::editor_addons::Installed, Failure> {
+    blocking(move || companion_core::editor_addons::install(&editor)).await
+}
+
 /// Sends each progress line of a working tool to the window, through the channel the window gave with its request. A window that
 /// has gone away is not an error: the work carries on.
 fn hearing(channel: Channel<kit::Progress>) -> impl Fn(kit::Progress) + Sync {
@@ -2619,6 +2633,8 @@ pub fn run() {
             editors_status,
             choose_editor,
             open_in_editor,
+            editor_addons_status,
+            install_editor_addon,
             watch_editors,
             editor_come_forward,
             follow_along_on,
@@ -2879,6 +2895,16 @@ pub fn run() {
                 companion_core::set_installed(resources.join("runtime"), data, env!("CARGO_PKG_VERSION"));
                 // A game's own tools that came apart from the installer (0.137.0): older ones go before anything reads them.
                 game_tools_page::start();
+                // The add-ons are told where this program's own Python and kit are (0.151.0), while Code editors is on.
+                std::thread::spawn(|| {
+                    if let Some(installed) = companion_core::installed()
+                        && companion_core::plugins::is_on(companion_core::editor_addons::PLUGIN)
+                        && let Err(problem) =
+                            companion_core::editor_addons::tell(&installed.runtime, &installed.data, &installed.version)
+                    {
+                        eprintln!("The editors' add-ons could not be told where this program's Python is: {problem:?}");
+                    }
+                });
             }
             // The records copy themselves every few hours while the program is open (0.29.0).
             records_backup::start();

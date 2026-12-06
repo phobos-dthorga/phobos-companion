@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "about": "The code editors Open in your editor knows (0.147.0; the owner, 5 Dec 2026; phobos-modkit docs/editors.md). Each row says how the program is found on Windows, Linux and macOS and the arguments that open a file at a line. `programs` are whole paths, with %NAME% for an environment variable and one * in a folder's name for a version; `path` names are looked for on the search path, and `program` beside one is the real program a launcher starts, from the launcher's folder. On Windows only a .exe is ever started. {file} is the whole path of the file, {line} and {column} count from 1. A row with `system` opens the file with the program the system keeps for its kind, only for the kinds in `textKinds`. The first row found is used until the person chooses one in Settings. A new editor is a row here.",
+  "about": "The code editors Open in your editor knows (0.147.0; the owner, 5 Dec 2026; phobos-modkit docs/editors.md). Each row says how the program is found on Windows, Linux and macOS and the arguments that open a file at a line. `programs` are whole paths, with %NAME% for an environment variable and one * in a folder's name for a version; `path` names are looked for on the search path, and `program` beside one is the real program a launcher starts, from the launcher's folder. On Windows only a .exe is ever started. {file} is the whole path of the file, {line} and {column} count from 1. A row with `system` opens the file with the program the system keeps for its kind, only for the kinds in `textKinds`. The first row found is used until the person chooses one in Settings. A new editor is a row here. `addon` (0.151.0): how the editor takes the D'thorga add-on the installer carries: `kind` names the kit's add-on (vscode, visualstudio); on each system `program` is relative to the editor's program's folder (none: the editor's program), `beside` files relative to that folder take `{beside}`, `{file}` is the add-on's whole path, `env` the variables its command line needs, `installed` where the editor keeps the add-on's package.json, and `waits` false for an installer with a window of its own.",
   "textKinds": [
     "cs",
     "xml",
@@ -30,6 +30,26 @@
       "label": "Visual Studio Code",
       "goesToLine": true,
       "args": ["--reuse-window", "--goto", "{file}:{line}:{column}"],
+      "addon": {
+        "kind": "vscode",
+        "windows": {
+          "env": { "ELECTRON_RUN_AS_NODE": "1" },
+          "beside": [
+            "resources\\app\\out\\cli.js",
+            "*\\resources\\app\\out\\cli.js"
+          ],
+          "args": ["{beside}", "--install-extension", "{file}", "--force"],
+          "installed": "%USERPROFILE%\\.vscode\\extensions\\phobosdthorga.dthorga-editor-link-*\\package.json"
+        },
+        "linux": {
+          "args": ["--install-extension", "{file}", "--force"],
+          "installed": "%HOME%/.vscode/extensions/phobosdthorga.dthorga-editor-link-*/package.json"
+        },
+        "macos": {
+          "args": ["--install-extension", "{file}", "--force"],
+          "installed": "%HOME%/.vscode/extensions/phobosdthorga.dthorga-editor-link-*/package.json"
+        }
+      },
       "windows": {
         "programs": [
           "%LOCALAPPDATA%\\Programs\\Microsoft VS Code\\Code.exe",
@@ -54,6 +74,26 @@
       "label": "Visual Studio Code - Insiders",
       "goesToLine": true,
       "args": ["--reuse-window", "--goto", "{file}:{line}:{column}"],
+      "addon": {
+        "kind": "vscode",
+        "windows": {
+          "env": { "ELECTRON_RUN_AS_NODE": "1" },
+          "beside": [
+            "resources\\app\\out\\cli.js",
+            "*\\resources\\app\\out\\cli.js"
+          ],
+          "args": ["{beside}", "--install-extension", "{file}", "--force"],
+          "installed": "%USERPROFILE%\\.vscode-insiders\\extensions\\phobosdthorga.dthorga-editor-link-*\\package.json"
+        },
+        "linux": {
+          "args": ["--install-extension", "{file}", "--force"],
+          "installed": "%HOME%/.vscode-insiders/extensions/phobosdthorga.dthorga-editor-link-*/package.json"
+        },
+        "macos": {
+          "args": ["--install-extension", "{file}", "--force"],
+          "installed": "%HOME%/.vscode-insiders/extensions/phobosdthorga.dthorga-editor-link-*/package.json"
+        }
+      },
       "windows": {
         "programs": [
           "%LOCALAPPDATA%\\Programs\\Microsoft VS Code Insiders\\Code - Insiders.exe",
@@ -79,6 +119,26 @@
       "label": "VSCodium",
       "goesToLine": true,
       "args": ["--reuse-window", "--goto", "{file}:{line}:{column}"],
+      "addon": {
+        "kind": "vscode",
+        "windows": {
+          "env": { "ELECTRON_RUN_AS_NODE": "1" },
+          "beside": [
+            "resources\\app\\out\\cli.js",
+            "*\\resources\\app\\out\\cli.js"
+          ],
+          "args": ["{beside}", "--install-extension", "{file}", "--force"],
+          "installed": "%USERPROFILE%\\.vscode-oss\\extensions\\phobosdthorga.dthorga-editor-link-*\\package.json"
+        },
+        "linux": {
+          "args": ["--install-extension", "{file}", "--force"],
+          "installed": "%HOME%/.vscode-oss/extensions/phobosdthorga.dthorga-editor-link-*/package.json"
+        },
+        "macos": {
+          "args": ["--install-extension", "{file}", "--force"],
+          "installed": "%HOME%/.vscode-oss/extensions/phobosdthorga.dthorga-editor-link-*/package.json"
+        }
+      },
       "windows": {
         "programs": [
           "%LOCALAPPDATA%\\Programs\\VSCodium\\VSCodium.exe",
@@ -102,6 +162,26 @@
       "label": "Cursor",
       "goesToLine": true,
       "args": ["--reuse-window", "--goto", "{file}:{line}:{column}"],
+      "addon": {
+        "kind": "vscode",
+        "windows": {
+          "env": { "ELECTRON_RUN_AS_NODE": "1" },
+          "beside": [
+            "resources\\app\\out\\cli.js",
+            "*\\resources\\app\\out\\cli.js"
+          ],
+          "args": ["{beside}", "--install-extension", "{file}", "--force"],
+          "installed": "%USERPROFILE%\\.cursor\\extensions\\phobosdthorga.dthorga-editor-link-*\\package.json"
+        },
+        "linux": {
+          "args": ["--install-extension", "{file}", "--force"],
+          "installed": "%HOME%/.cursor/extensions/phobosdthorga.dthorga-editor-link-*/package.json"
+        },
+        "macos": {
+          "args": ["--install-extension", "{file}", "--force"],
+          "installed": "%HOME%/.cursor/extensions/phobosdthorga.dthorga-editor-link-*/package.json"
+        }
+      },
       "windows": {
         "programs": ["%LOCALAPPDATA%\\Programs\\cursor\\Cursor.exe"],
         "path": [{ "name": "cursor.cmd", "program": "..\\..\\..\\Cursor.exe" }]
@@ -119,6 +199,14 @@
       "label": "Visual Studio",
       "goesToLine": false,
       "args": ["/Edit", "{file}"],
+      "addon": {
+        "kind": "visualstudio",
+        "windows": {
+          "program": "VSIXInstaller.exe",
+          "args": ["{file}"],
+          "waits": false
+        }
+      },
       "windows": {
         "programs": [],
         "path": [],

@@ -1,5 +1,5 @@
 import { t } from "../i18n/runtime";
-import type { EditorRow, Opened } from "./types";
+import type { AddonRow, EditorRow, Opened } from "./types";
 
 /** An editor's name as the window shows it: the system's own choice in words, the others by their own names. */
 export function editorName(row: Pick<EditorRow, "label" | "system">): string {
@@ -47,4 +47,26 @@ export function changedLine(file: {
   const lines = file.hunks.flatMap((hunk) => hunk.lines);
   const added = lines.find((line) => line.kind === "+" && line.new != null);
   return added?.new ?? lines.find((line) => line.new != null)?.new ?? 1;
+}
+
+/** Versions compared number by number, as the host does: 1.198.0 is newer than 1.99.0. */
+export function compareVersions(a: string, b: string): number {
+  const pa = a.split(".").map((p) => Number.parseInt(p, 10) || 0);
+  const pb = b.split(".").map((p) => Number.parseInt(p, 10) || 0);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const d = (pa[i] ?? 0) - (pb[i] ?? 0);
+    if (d !== 0) return d;
+  }
+  return 0;
+}
+
+/** The words of an editor's Install button (0.151.0), as a message key; null when it carries no add-on for it. */
+export function addonAction(
+  row: Pick<AddonRow, "carried" | "installed" | "knowsInstalled">,
+): "addons-install" | "addons-update" | "addons-again" | null {
+  if (!row.carried) return null;
+  if (!row.knowsInstalled || !row.installed) return "addons-install";
+  return compareVersions(row.installed, row.carried) < 0
+    ? "addons-update"
+    : "addons-again";
 }

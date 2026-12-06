@@ -270,7 +270,9 @@
         >
         <KeySetChoice />
       </section>
-      <EditorPanel />
+      {#if pluginOn("code-editors")}
+        <EditorPanel />
+      {/if}
     {:else if tab === "games"}
       <ReadingAheadPanel />
       <LaunchPanel {games} />

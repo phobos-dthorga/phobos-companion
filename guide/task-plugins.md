@@ -18,6 +18,7 @@ Plugins you [added yourself](task-add-plugin) are on the same tab, under **Plugi
 - **Agent sessions**: for work with AI agent sessions. On where a repository has an `AGENTS.md`, a `CLAUDE.md`, a `.claude` folder or a `config/decisions.json`. [More about it](task-agent-features).
 - **Workshop publishing**: the [Publish](page-publish) page. On where a repository has a `config/workshop-publishing.json`.
 - **Safe copies**: the [Safe copies](page-safecopies) page. On where a repository has a `config/safe-copies.json` or a `config/safe-copies` folder.
+- **Code editors**: [Open in your editor](task-open-in-editor), [Follow along](task-follow-along) and [the add-on for your editor](task-install-editor-add-on). **Always** at first, since these were part of the Companion before.
 - **RimWorld tools**: what only RimWorld has, such as reading its saves and its log. On while RimWorld is on your list of games. **The installer leaves these tools out**: the Companion fetches them by itself (about 3 MB), and its panel says which version is here.
 
 ### When RimWorld's tools are not here

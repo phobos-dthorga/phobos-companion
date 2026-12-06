@@ -56,6 +56,59 @@ pub struct Editor {
     linux: Option<Finding>,
     #[serde(default)]
     macos: Option<Finding>,
+    /// How the D'thorga add-on is put into it (0.151.0, `editor_addons`), for an editor that takes one.
+    #[serde(default)]
+    pub addon: Option<Addon>,
+}
+
+/// How an editor takes the D'thorga add-on: which of the carried add-ons it takes (`kind`, as the kit's `editors.json` names
+/// them), and on each operating system the program that installs it and its arguments.
+#[derive(Debug, Clone, Deserialize)]
+pub struct Addon {
+    pub kind: String,
+    #[serde(default)]
+    pub windows: Option<AddonInstall>,
+    #[serde(default)]
+    pub linux: Option<AddonInstall>,
+    #[serde(default)]
+    pub macos: Option<AddonInstall>,
+}
+
+/// One operating system's way of installing an add-on. `program` is relative to the editor's own program's folder (none: the
+/// editor's program itself); `beside` are files relative to that folder, a folder's name holding one `*`, the first found taking
+/// `{beside}` in `args`; `{file}` is the add-on's whole path. `installed` is where the editor keeps the add-on's `package.json`,
+/// with `%NAME%` and `*` as in `programs`. `waits`: whether the program does its work and ends (an editor's command line), or opens
+/// a window of its own the person answers (Visual Studio's installer).
+#[derive(Debug, Clone, Deserialize)]
+pub struct AddonInstall {
+    #[serde(default)]
+    pub program: Option<String>,
+    #[serde(default)]
+    pub env: std::collections::BTreeMap<String, String>,
+    #[serde(default)]
+    pub beside: Vec<String>,
+    pub args: Vec<String>,
+    #[serde(default)]
+    pub installed: Option<String>,
+    #[serde(default = "waits")]
+    pub waits: bool,
+}
+
+fn waits() -> bool {
+    true
+}
+
+impl Addon {
+    /// Its way of installing on the operating system this runs on.
+    pub fn here(&self) -> Option<&AddonInstall> {
+        if cfg!(windows) {
+            self.windows.as_ref()
+        } else if cfg!(target_os = "macos") {
+            self.macos.as_ref()
+        } else {
+            self.linux.as_ref()
+        }
+    }
 }
 
 /// How an editor is found on one operating system.
@@ -174,7 +227,7 @@ pub fn matching(pattern: &Path) -> Vec<PathBuf> {
 }
 
 /// Whether a program may be started on this system: on Windows only a `.exe`, never a launcher the command prompt would run.
-fn startable(path: &Path, windows: bool) -> bool {
+pub(crate) fn startable(path: &Path, windows: bool) -> bool {
     path.is_file()
         && (!windows || path.extension().and_then(OsStr::to_str).is_some_and(|e| e.eq_ignore_ascii_case("exe")))
 }
@@ -233,7 +286,7 @@ fn normalised(path: &Path) -> PathBuf {
 }
 
 /// This computer, as it is.
-fn this_computer<R>(work: impl FnOnce(&Computer) -> R) -> R {
+pub(crate) fn this_computer<R>(work: impl FnOnce(&Computer) -> R) -> R {
     let variable = |name: &str| std::env::var(name).ok();
     let search = std::env::var_os("PATH");
     let computer =
@@ -410,6 +463,9 @@ pub fn system_may_open(file: &Path) -> bool {
 
 /// Opens a file of one of the game's repositories at a line, in the editor in use.
 pub fn open(data: &Path, game: &str, repository: &str, file: &str, line: u32, column: u32) -> Result<Opened, Failure> {
+    if !crate::plugins::is_on(crate::editor_addons::PLUGIN) {
+        return Err(Failure::refused("Code editors is off in Settings, Plugins"));
+    }
     if !(1..=MAX_LINE).contains(&line) || !(1..=MAX_COLUMN).contains(&column) {
         return Err(Failure::refused("a line and a column are counted from 1"));
     }

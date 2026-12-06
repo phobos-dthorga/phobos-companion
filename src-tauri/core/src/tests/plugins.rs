@@ -26,7 +26,7 @@ fn of<'a>(standing: &'a [Status], id: &str) -> &'a Status {
 #[test]
 fn the_list_reads_and_no_two_plugins_own_one_thing() {
     let ids: Vec<&str> = all().iter().map(|p| p.id.as_str()).collect();
-    assert_eq!(ids, vec![AGENT_SESSIONS, "workshop-publishing", SAFE_COPIES, "rimworld"]);
+    assert_eq!(ids, vec![AGENT_SESSIONS, "workshop-publishing", SAFE_COPIES, "code-editors", "rimworld"]);
     for owned in [|p: &Plugin| p.pages.clone(), |p: &Plugin| p.commands.clone(), |p: &Plugin| p.games.clone()] {
         let mut each: Vec<String> = all().iter().flat_map(owned).collect();
         let count = each.len();
@@ -52,6 +52,8 @@ fn for_a_stranger_every_plugin_starts_off() {
         let found = of(&standing, id);
         assert_eq!((found.choice, found.on, found.signs.len()), (Choice::Found, false, 0), "{id}");
     }
+    // Code editors starts on (0.151.0, agent default): Open in your editor was in the plain Companion before it became a plugin.
+    assert_eq!((of(&standing, "code-editors").choice, of(&standing, "code-editors").on), (Choice::On, true));
     fs::remove_dir_all(&root).unwrap();
 }
 

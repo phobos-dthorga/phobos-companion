@@ -160,6 +160,13 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
   (0.147.0; the owner, 5 Dec 2026, by card; phobos-modkit `docs/editors.md`). The editors are data (`config/editors.json`), found
   and started by `companion_core::editors` directly with their arguments, **never through a shell**, and on Windows only a `.exe`;
   the system's own choice opens only the text kinds that file names, so a press can never run a file. A new editor is a row there.
+- **Install the add-on hands the add-on this program came with to the person's editor, only on their press** (0.151.0; the owner,
+  6 Dec 2026: "Let's put pygls into the installer ... package it as a ready-to-go, installable thingy"; `companion_core::editor_addons`).
+  Only a file the kit's list in the runtime names (`editors/editors.json`), of its size and sha256, to the installing program the
+  editor's row names (`addon` in `config/editors.json`): the editor's own program, or one beside it, **never through a shell**, on
+  Windows only a `.exe`, the file one argument. **Never by itself, and agents and tests never press it** on the owner's computer.
+  **By itself** the program writes only `editors/runtime.json` in its own folder at the start, while Code editors is on and the
+  runtime carries pygls: where its Python and kit are, for the add-ons, and only when that has changed.
 - **Picks page reads, and a press keeps a pick** (0.55.0; the owner, 23 Nov 2026: "Go ahead and build the picks page"). Every
   file a pick names may be shown. **Pick** and **None of these** append the owner's answer in the program's own folder, only on a press, only for a repository the list
   names, only while the manifest calls it `writes`. Nothing in a repository changes on a press: a session applies the pick and
@@ -267,8 +274,9 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
   the kit's table, never a rule written here.**
 - **Keyboard shortcuts** are written only from the Settings page's shortcuts dialog, whole and checked.
 - **Plugins: groups of features a person can do without, each with its switch** (0.133.0; the owner, 3 Dec 2026, for "a more,
-  genericized, husk that is kept for mainstream, public, use"; [`docs/plugins.md`](docs/plugins.md)). Four today, rows in
-  `config/plugins.json`: Agent sessions, Workshop publishing, Safe copies, RimWorld tools. Each starts as its
+  genericized, husk that is kept for mainstream, public, use"; [`docs/plugins.md`](docs/plugins.md)). Five today, rows in
+  `config/plugins.json`: Agent sessions, Workshop publishing, Safe copies, Code editors (0.151.0, starting on: agent default), RimWorld
+  tools. Each starts as its
   row says, today on only where something on this PC uses it (the owner, 20 Nov 2026: "Hidden unless switched on, or otherwise
   detected"). **Off means off in the host**: its commands leave the manifest every press is checked against
   (`companion_core::plugins::without`). Settings → Plugins writes only the choice, and switching off deletes nothing.

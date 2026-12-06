@@ -3,7 +3,7 @@ title: Open a file in your code editor
 kind: task
 go: settings?panel=editor
 words: editor, VS Code, Visual Studio, Rider, Zed, Sublime, Notepad++, Cursor, VSCodium, open file, go to line, IDE
-see: page-codemap, task-code-behind, page-settings, task-follow-along
+see: page-codemap, task-code-behind, page-settings, task-follow-along, task-install-editor-add-on
 ---
 **Wherever the Companion shows a file and a line of your code, Open in your editor opens it there**, at that line.
 

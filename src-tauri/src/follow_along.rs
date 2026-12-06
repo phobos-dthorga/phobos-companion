@@ -43,9 +43,9 @@ fn tell(news: News) {
     }
 }
 
-/// The place in `following.json` now, while Follow along is on.
+/// The place in `following.json` now, while Follow along is on and the Code editors plugin is (0.151.0).
 fn place_now(data: &Path) -> Option<Place> {
-    if !follow::on(data) {
+    if !follow::on(data) || !companion_core::plugins::is_on(companion_core::editor_addons::PLUGIN) {
         return None;
     }
     follow::read_capped(&follow::files(data).0).as_deref().and_then(follow::following)

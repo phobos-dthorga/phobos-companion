@@ -2,6 +2,10 @@ import { Channel } from "@tauri-apps/api/core";
 import { ask, BROWSER, inBrowser } from "../shell/desktopClient";
 import type { Failed } from "../shell/types";
 import type {
+  AddonInstalled,
+  AddonStatus,
+  AddonsReading,
+  InstallResult,
   EditorNews,
   EditorPlace,
   FollowPlace,
@@ -86,5 +90,27 @@ export async function chooseFollowAlong(
     "choose_follow_along",
     { on },
     (kept) => ({ state: "ready", on: kept }),
+  );
+}
+
+/** The editors that take the D'thorga add-on, and what this program came with (0.151.0). */
+export async function readAddons(): Promise<AddonsReading> {
+  if (inBrowser()) return BROWSER;
+  return ask<AddonStatus, AddonsReading>(
+    "editor_addons_status",
+    {},
+    (status) => ({
+      state: "ready",
+      status,
+    }),
+  );
+}
+
+/** Installs the add-on this program came with into one editor, on the person's press; the host checks the file first. */
+export async function installAddon(editor: string): Promise<InstallResult> {
+  return ask<AddonInstalled, InstallResult>(
+    "install_editor_addon",
+    { editor },
+    (installed) => ({ state: "installed", installed }),
   );
 }

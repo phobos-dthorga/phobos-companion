@@ -82,10 +82,11 @@ function unpackPython(zip) {
       : "tar";
   run(tar, ["-xf", zip, "-C", pythonFolder]);
   const [major, minor] = PYTHON.version.split(".");
-  // The portable Python reads its search path only from this file; the kit is one folder up, beside it.
+  // The portable Python reads its search path only from this file; the kit is one folder up, beside it, and the language server's
+  // own packages (0.151.0, `editorLink`) beside that.
   writeFileSync(
     join(pythonFolder, `python${major}${minor}._pth`),
-    `python${major}${minor}.zip\n.\n..\\kit\n`,
+    `python${major}${minor}.zip\n.\n..\\kit\n..\\site\n`,
   );
 }
 
@@ -124,8 +125,33 @@ function splitKit() {
   rmSync(join(runtime, "packages"), { recursive: true });
 }
 
+/**
+ * The editor link, ready to install (0.151.0; phobos-modkit 1.198.0, `lsp runtime`): the wheels the kit's language server needs,
+ * pinned by the kit and checked by their sha256, into `site`; and both editor add-ons, built, into `editors`, with the kit's list of
+ * what each file must be. The add-ons need Node.js and npm, and the .NET SDK, as the kit's own tools do.
+ */
+function editorLink() {
+  const result = spawnSync(
+    process.env.PHOBOS_COMPANION_PYTHON ?? "python",
+    ["-m", "phobos_modkit", "lsp", "runtime", "--into", runtime],
+    {
+      cwd: kitSource,
+      stdio: "inherit",
+      env: { ...process.env, CARGO_TARGET_DIR: target },
+    },
+  );
+  if (result.error) throw result.error;
+  if (result.status !== 0) {
+    console.error(
+      "The language server's packages or the editors' add-ons could not be made: nothing was built.",
+    );
+    process.exit(result.status ?? 1);
+  }
+}
+
 unpackPython(await python());
 splitKit();
+editorLink();
 // The installer carries the runtime through its own hooks, not Tauri's resources: Tauri drops the drive letter from an absolute
 // resource path (C:\… is read as \… on the repository's drive), and the runtime must stay out of the repository's synced folder.
 // The hooks put it at <install folder>\runtime, which is where the program's resource folder is on Windows.
@@ -143,6 +169,8 @@ writeFileSync(
     // a whole kit (before 0.137.0) would stand in front of the ones fetched for this version.
     '  RMDir /r "$INSTDIR\\runtime\\kit"',
     '  RMDir /r "$INSTDIR\\runtime\\tools"',
+    '  RMDir /r "$INSTDIR\\runtime\\site"',
+    '  RMDir /r "$INSTDIR\\runtime\\editors"',
     '  SetOutPath "$INSTDIR\\runtime"',
     `  File /r "${runtime}\\*.*"`,
     '  SetOutPath "$INSTDIR"',

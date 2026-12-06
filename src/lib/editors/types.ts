@@ -61,3 +61,38 @@ export type FollowPlace = {
 export type EditorNews =
   | { kind: "following"; place: FollowPlace | null }
   | { kind: "open"; address: string };
+
+/** One editor that takes the D'thorga add-on (0.151.0): whether it is here, and the versions it has and this program came with. */
+export type AddonRow = {
+  editor: string;
+  label: string;
+  found: boolean;
+  carried: string | null;
+  installed: string | null;
+  /** Whether the editor's folder says which version it has (Visual Studio's does not). */
+  knowsInstalled: boolean;
+  /** False for an installer with a window of its own, which the person answers there. */
+  waits: boolean;
+};
+
+export type AddonStatus = {
+  /** Whether this program came with the add-ons: an installed one does; a developer's build does not. */
+  carried: boolean;
+  /** Whether it carries the Python the add-ons can use. */
+  python: boolean;
+  rows: AddonRow[];
+};
+
+export type AddonsReading = Waiting | { state: "ready"; status: AddonStatus };
+
+/** What a press of Install did. */
+export type AddonInstalled = {
+  editor: string;
+  label: string;
+  version: string;
+  openedWindow: boolean;
+  said: string;
+};
+
+export type InstallResult =
+  { state: "installed"; installed: AddonInstalled } | Failed;

@@ -26,32 +26,6 @@
       "why": "It keeps every press out of the repositories' files, as picks and answers already are, and the question still reaches the session that can act on it.",
       "from": "docs/design-record.md",
       "asked": "2026-12-01"
-    },
-    {
-      "id": "easier-keys-shift",
-      "question": "Should Easier keys also replace Shift with a letter on the right of the keyboard?",
-      "context": "Easier keys (0.148.0) replace every key that needs an F-key, Ctrl, two held keys or Alt with a far key. Shift with a letter was left as it is, as asked: Shift + W and Shift + E sit on the left. Seven use a letter on the right, a stretch with the left Shift: Shift + H (Code health), Shift + P (Picks), Shift + N (the code as it was; none of these on Picks), Shift + J and Shift + K (the next and earlier pick), Shift + U (Upload) and Shift + M (Make public).",
-      "options": [
-        {
-          "id": "leave-them",
-          "label": "Leave them; I'll say once I've used Easier keys a while",
-          "detail": "Nothing changes now. You can still change any of them yourself in Change keyboard shortcuts, and your change stays in both sets."
-        },
-        {
-          "id": "alt-near-letter",
-          "label": "Give them Alt and a near letter too",
-          "detail": "Each gets Alt with a free letter on the left. Only Alt + T, A, D and V are still free on every page, so the page keys (Code health, Picks) would take those and the rest would share letters with moves on pages never on screen together."
-        },
-        {
-          "id": "right-shift-is-fine",
-          "label": "Not needed: I use the right Shift for those",
-          "detail": "The set stays as it is, and the question is settled."
-        }
-      ],
-      "lean": "leave-them",
-      "why": "You have the easier set to try now; seeing which of these you actually reach for tells more than guessing, and any one can be changed in Settings meanwhile.",
-      "from": "docs/design-record.md",
-      "asked": "2026-12-06"
     }
   ]
 }

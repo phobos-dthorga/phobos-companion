@@ -2078,6 +2078,9 @@ overlay are left alone); the easier key as a column of the one table rather than
 both; **Shift with a right-hand letter left as it is** (Shift + H, Shift + P, Shift + N, Shift + J and K, Shift + U, Shift + M), outside
 what the brief named: a question on the Decisions page.
 
+**The owner's answer on the Decisions page (6 Dec 2026):** "Leave them; I'll say once I've used Easier keys a while". The Shift keys
+stay as they are until the owner says otherwise; each can still be changed in Settings meanwhile.
+
 **On more than one game:** nothing here is a game's own; the keys are the Companion's. **What a next program needs:** the VS Code
 add-on's half is phobos-modkit's. **Not built:** the Mod list board's own keys (Ctrl + click, Ctrl + A, Alt + ↑ ↓), the Chat page's and a
 screen note's Ctrl + Enter in a text box, and the system's own Ctrl + C and Ctrl + V; each has a button or a plain-key way too. **Not yet
@@ -2115,3 +2118,29 @@ choices still open for the owner are on the Decisions page. The first ones, befo
 | In what order do other games get their saves and logs read? | Whichever game the owner is on when step 6 is done |
 | Does the mood advice read right for your colony? It is agent-authored | Keep it until the owner edits or asks for changes |
 | Do the atlas's biome colours and ramps read right? They are agent-authored | Keep them until the owner asks for changes |
+
+## The editor link, ready to install (built 6 Dec 2026, 0.151.0)
+
+**Asked:** the owner, 6 Dec 2026, of the editor work: "Let's put pygls into the installer. We can also follow along on every page and
+put buttons into Visual Studio. If possible, we package it as a ready-to-go, installable thingy, maybe even as a plugin." Follow along
+on every page is the next version; the Visual Studio buttons are phobos-modkit's (its add-on 0.2.0). **Not tested on screen, and no
+installer with it has been built on GitHub yet.**
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | Install the D'thorga add-on into VS Code, its Insiders build, VSCodium, Cursor or Visual Studio with one press in Settings, with nothing else to install: the Companion carries the Python packages the language server needs, and the add-ons use the Companion's Python when the editor's has none |
+| What does it stop them doing? | Nothing: an add-on can still be installed from its `.vsix` by hand, and the Python setting still wins |
+| How does it change the way they work? | The editor link works on a PC with no Python, and the editor features can be switched off together as the **Code editors** plugin |
+| What outside the thing itself notices? | The editor the add-on goes into, on the press; and the add-ons, which read `editors/runtime.json` in the Companion's folder |
+
+**How:** the installer runs the kit's `lsp runtime` (1.198.0): five wheels pinned by file and sha256 into `runtime/site`, named in
+the portable Python's `._pth`, and both add-ons built into `runtime/editors` with the kit's list. `companion_core::editor_addons` reads
+that list, each editor's `addon` row in `config/editors.json` (VS Code and the editors built from it run their own program as Node on
+their `cli.js` with `--install-extension`, found in either of VS Code's folder layouts; Visual Studio's `VSIXInstaller.exe` beside
+`devenv.exe` opens its own window), checks the file's size and sha256, and starts the installer with the file as one argument. At the
+start it writes `editors/runtime.json` when the runtime carries pygls and Code editors is on.
+
+**Agent choices, owner to revise:** the add-ons are built when the installer is, not kept as files in a repository; **Code editors is a
+plugin that starts on** ("Always"), since Open in your editor and Follow along were in the plain Companion before; off, it hides them
+and the add-on panel, and the host refuses to open, follow or install; VS Code's add-on version is read from the editor's own
+extensions folder, Visual Studio's is not (its folder is not documented); a VS Code install waits two minutes at most.

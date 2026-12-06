@@ -21,6 +21,7 @@ pub mod at_work;
 pub mod checks;
 pub mod code_colours;
 pub mod commands;
+pub mod editor_addons;
 pub mod editors;
 pub mod failure;
 pub mod follow;

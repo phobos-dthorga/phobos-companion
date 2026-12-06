@@ -6,7 +6,11 @@ import type { PageName } from "../navigation/place";
  * never disagree about which pages and games a plugin owns.
  */
 export type PluginId =
-  "agent-sessions" | "workshop-publishing" | "safe-copies" | "rimworld";
+  | "agent-sessions"
+  | "workshop-publishing"
+  | "safe-copies"
+  | "code-editors"
+  | "rimworld";
 
 export type Plugin = { id: PluginId; pages: PageName[]; games: string[] };
 
@@ -29,6 +33,10 @@ export const PLUGIN_WORDS: Record<PluginId, { name: string; body: string }> = {
   "safe-copies": {
     name: "plugin-safe-copies",
     body: "plugin-safe-copies-body",
+  },
+  "code-editors": {
+    name: "plugin-code-editors",
+    body: "plugin-code-editors-body",
   },
   rimworld: { name: "plugin-rimworld", body: "plugin-rimworld-body" },
 };

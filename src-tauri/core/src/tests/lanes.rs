@@ -1,6 +1,6 @@
 use super::*;
-use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Duration;
 
@@ -71,4 +71,128 @@ fn a_reading_ahead_waits_while_a_read_waits_and_runs_one_at_a_time() {
     second.join().unwrap();
     assert!(started.load(Ordering::SeqCst));
     assert_eq!(queue.running(), (0, 0, 0));
+}
+
+#[test]
+fn a_whole_reading_holds_one_turn_and_its_kit_runs_take_none() {
+    let queue = Queue::new(3);
+    let (running, inner) = whole_in(&queue, Lane::Background, || {
+        (queue.running(), turn(|| panic!("a kit run inside a whole reading never waits")).is_none())
+    });
+    assert_eq!(running, (0, 1, 0));
+    assert!(inner);
+    assert_eq!(queue.running(), (0, 0, 0));
+    assert!(!HELD.with(Cell::get), "the thread lets go of its held turn afterwards");
+}
+
+#[test]
+fn readings_ahead_go_in_the_order_they_asked() {
+    let queue = Arc::new(Queue::new(3));
+    let first = queue.take(Lane::Background, || {});
+    let order = Arc::new(Mutex::new(Vec::new()));
+    let mut waiting = Vec::new();
+    for number in 0..4 {
+        let (mine, order) = (Arc::clone(&queue), Arc::clone(&order));
+        waiting.push(thread::spawn(move || {
+            let _turn = mine.take(Lane::Background, || {});
+            order.lock().unwrap().push(number);
+        }));
+        // Each asks only once the one before is waiting, so the order asked is known.
+        assert!(soon(|| queue.counts().next_ticket == number + 2));
+    }
+    drop(first);
+    for thread in waiting {
+        thread.join().unwrap();
+    }
+    assert_eq!(*order.lock().unwrap(), vec![0, 1, 2, 3]);
+}
+
+#[test]
+fn the_same_reading_asked_ahead_twice_runs_once() {
+    let (queue, readings) = (Arc::new(Queue::new(3)), Arc::new(Readings::default()));
+    let runs = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let release = Arc::new(AtomicBool::new(false));
+    let ask = || {
+        let (queue, readings, runs, release) =
+            (Arc::clone(&queue), Arc::clone(&readings), Arc::clone(&runs), Arc::clone(&release));
+        thread::spawn(move || {
+            readings.ahead(&queue, "test_lists/game", || {
+                runs.fetch_add(1, Ordering::SeqCst);
+                while !release.load(Ordering::SeqCst) {
+                    thread::sleep(Duration::from_millis(5));
+                }
+                Ok(serde_json::json!(7))
+            })
+        })
+    };
+    let one = ask();
+    assert!(soon(|| runs.load(Ordering::SeqCst) == 1));
+    let two = ask();
+    thread::sleep(Duration::from_millis(50));
+    release.store(true, Ordering::SeqCst);
+    assert_eq!(one.join().unwrap().unwrap(), serde_json::json!(7));
+    assert_eq!(two.join().unwrap().unwrap(), serde_json::json!(7));
+    assert_eq!(runs.load(Ordering::SeqCst), 1);
+}
+
+#[test]
+fn a_page_joins_the_same_reading_running_ahead() {
+    let (queue, readings) = (Arc::new(Queue::new(3)), Arc::new(Readings::default()));
+    let (started, release) = (Arc::new(AtomicBool::new(false)), Arc::new(AtomicBool::new(false)));
+    let ahead = {
+        let (queue, readings, started, release) =
+            (Arc::clone(&queue), Arc::clone(&readings), Arc::clone(&started), Arc::clone(&release));
+        thread::spawn(move || {
+            readings.ahead(&queue, "mod_installs/game", || {
+                started.store(true, Ordering::SeqCst);
+                while !release.load(Ordering::SeqCst) {
+                    thread::sleep(Duration::from_millis(5));
+                }
+                Ok(serde_json::json!("ahead"))
+            })
+        })
+    };
+    assert!(soon(|| started.load(Ordering::SeqCst)));
+    let page = {
+        let readings = Arc::clone(&readings);
+        thread::spawn(move || readings.page("mod_installs/game", || panic!("the page joins rather than reading twice")))
+    };
+    thread::sleep(Duration::from_millis(30));
+    release.store(true, Ordering::SeqCst);
+    assert_eq!(page.join().unwrap().unwrap(), serde_json::json!("ahead"));
+    assert_eq!(ahead.join().unwrap().unwrap(), serde_json::json!("ahead"));
+}
+
+#[test]
+fn a_page_never_waits_behind_readings_ahead_and_answers_the_one_waiting() {
+    let (queue, readings) = (Arc::new(Queue::new(3)), Arc::new(Readings::default()));
+    // Another reading ahead holds the one turn, so the test list's reading ahead waits.
+    let other = queue.take(Lane::Background, || {});
+    let waiting = {
+        let (queue, readings) = (Arc::clone(&queue), Arc::clone(&readings));
+        thread::spawn(move || {
+            readings.ahead(&queue, "test_lists/game", || panic!("the page's answer stands for the reading ahead"))
+        })
+    };
+    assert!(soon(|| queue.counts().next_ticket == 2));
+    // The page reads at once, in the Read lane, though the reading ahead of the same answer still waits.
+    let lane = Arc::new(Mutex::new(Lane::Free));
+    let seen = Arc::clone(&lane);
+    let answer = readings.page("test_lists/game", move || {
+        *seen.lock().unwrap() = current();
+        Ok(serde_json::json!("page"))
+    });
+    assert_eq!(answer.unwrap(), serde_json::json!("page"));
+    assert_eq!(*lane.lock().unwrap(), Lane::Read);
+    drop(other);
+    assert_eq!(waiting.join().unwrap().unwrap(), serde_json::json!("page"));
+    assert_eq!(queue.running(), (0, 0, 0));
+}
+
+#[test]
+fn a_reading_ahead_after_an_answer_reads_afresh() {
+    let (queue, readings) = (Queue::new(3), Readings::default());
+    assert_eq!(readings.ahead(&queue, "x", || Ok(serde_json::json!(1))).unwrap(), serde_json::json!(1));
+    assert_eq!(readings.ahead(&queue, "x", || Ok(serde_json::json!(2))).unwrap(), serde_json::json!(2));
+    assert!(readings.asked().is_empty());
 }

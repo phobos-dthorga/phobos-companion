@@ -1810,6 +1810,34 @@ each save's answer is kept; test code 38 s → 11 s; patch targets 281 s → 21 
 **What a next game needs:** nothing new. The queue, the kept answers and the quick look are game-free; the quick look reads the
 folders its game's `installs status` names.
 
+### Start-up: fewer slow readings at once (built 7 Dec 2026, 0.157.0)
+
+**The owner's choice** (card of 7 Dec 2026, **"Start-up: fewer slow readings at once"**): reading ahead runs one slow reading at a
+time; presses still go first. Asked after the window's own timings showed the start-up readings landing together and slow
+(installs 81 s, test lists 72 s, mod list check 70 s, settings 53 s; the test list 9 s alone).
+
+**What was wrong:** a reading ahead took its Background turn for each kit run, not for the whole reading, so the four readings ahead
+took turns about, run by run, and all finished near the end; the window's timings count from asking to answer, so each looked as
+slow as all of them. The page list's own sort and its watched reports (the save checks) were asked in the Read lane, beside them,
+and a second scan (a new game shown, agent features found, Look again) started every slow reading again beside the first.
+
+**What was built:** a reading ahead holds one turn for the whole reading (`lanes::whole`), and readings ahead go in the order
+asked; the scan asks its sort and watched reports ahead too, and never starts a second slow scan for a game while one reads; the
+same kept reading asked ahead again joins the one already asked (`lanes::READINGS`); a page's reading still never waits behind a
+reading ahead, joins the same one already running ahead, and stands in for one still waiting its turn.
+
+**Measured** (agent, 7 Dec 2026; each kit command timed on the owner's PC, phobos-rimworld and its private repository, warm disk
+cache): alone, installs 14.8 s, test lists 6.9 s, mod list check 3.7 s, settings 8.1 s (33.5 s in all). Run by run as before,
+they landed at 20.9, 24.6, 33.9 and 34.0 s (mean 28.4 s); a whole reading at a time, at 14.3, 20.8, 24.4 and 32.7 s (mean 23.1 s),
+the same 33 s to finish all four. A page's own reading beside one reading ahead took 6.7 s, as alone (7.0 s). **Run all together
+they finished in 14.9 s, each about as fast as alone**: on this PC the readings do not slow each other, so the long figures came
+from waiting, and from the readings asked twice. **Agent's note for the owner:** a reading ahead two or three at a time would finish
+the warm-up in about half the time here; one at a time is kept as chosen.
+
+**Agent choices, owner to revise:** a page's reading for one still waiting its turn runs at once rather than moving it up; a page
+that joins a reading ahead hears no progress lines from it (its bar fills against the time it took before); Look again while a
+scan still reads lets that scan finish rather than starting another.
+
 ## Starting the game, with arguments (built 28 Nov 2026, 0.117.0; kit 1.150.0)
 
 **The owner's request** (28 Nov 2026): "How do you start the game from the Mod List page though? There should also be a way to

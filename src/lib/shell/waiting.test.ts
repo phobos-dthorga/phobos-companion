@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   counted,
+  onceAtATime,
   SCAN_STALE_MS,
   scanIsStale,
   withPart,
@@ -29,5 +30,33 @@ describe("what waits on you", () => {
   it("scans again once five minutes have passed", () => {
     expect(scanIsStale(1000, 1000 + SCAN_STALE_MS - 1)).toBe(false);
     expect(scanIsStale(1000, 1000 + SCAN_STALE_MS)).toBe(true);
+  });
+});
+
+describe("a scan never started twice at once (0.157.0)", () => {
+  it("joins the one still running for the same key, and starts afresh once it ends", async () => {
+    const running = new Set<string>();
+    let finish = () => {};
+    const work = vi.fn(
+      () =>
+        new Promise<void>((done) => {
+          finish = done;
+        }),
+    );
+    expect(onceAtATime(running, "game", work)).toBe(true);
+    expect(onceAtATime(running, "game", work)).toBe(false);
+    expect(onceAtATime(running, "other", () => Promise.resolve())).toBe(true);
+    expect(work).toHaveBeenCalledTimes(1);
+    finish();
+    await new Promise((done) => setTimeout(done, 0));
+    expect(running.has("game")).toBe(false);
+    expect(onceAtATime(running, "game", work)).toBe(true);
+  });
+
+  it("lets go of the key when the work fails", async () => {
+    const running = new Set<string>();
+    onceAtATime(running, "game", () => Promise.reject(new Error("no")));
+    await new Promise((done) => setTimeout(done, 0));
+    expect(running.has("game")).toBe(false);
   });
 });

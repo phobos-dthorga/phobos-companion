@@ -4,6 +4,29 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.157.0] - 2026-12-07
+
+**Start-up: fewer slow readings at once** (your card of 7 Dec 2026). The readings the Companion makes by itself now run one whole
+reading at a time, in the order asked; anything you press, and the page you open, still go first.
+
+### Changed
+
+- **A reading ahead holds its turn until it is done.** Before, the four start-up readings (Mods, Tests, the mod list check and
+  your mods' settings) took turns kit run by kit run, so all of them finished near the end. Measured on phobos-rimworld and its
+  private repository: they now land at about 14, 21, 24 and 33 s, against 21, 25, 34 and 34 s before (all four still take about
+  33 s). ([design record](docs/design-record.md#start-up-fewer-slow-readings-at-once-built-7-dec-2026-01570))
+- **The page list's sort and its watched reports wait with the other readings ahead**, rather than running beside them.
+- **A scan never starts twice for the same game at once**: showing the game again, Look again or switching agent features on while
+  it still reads lets it finish, and its numbers still land.
+- **A page never reads twice what is already being read ahead**: opening Mods, Tests or Mod list while the same reading runs ahead
+  takes that answer; one still waiting its turn is read at once for the page and its answer used for both. The Guide's **The last
+  reading, and reading ahead** says so.
+
+### Also
+
+- The owner's answer to the Decisions question batch-new-items-ticked, "Tick it" (already how it worked), is written into
+  [docs/publishing.md](docs/publishing.md) and the question removed.
+
 ## [0.156.0] - 2026-12-07
 
 **Send several mods to the Workshop at once** (your request of 7 Dec 2026, "publishing and updating ALL or MULTIPLE mods in one

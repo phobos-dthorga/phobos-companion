@@ -35,6 +35,23 @@ export function counted(parts: Parts): Partial<Record<PageName, number>> {
   return found;
 }
 
+/**
+ * Starts `work` for `key` unless it is still running for that key (0.157.0), so asking again while it reads joins it rather than
+ * reading everything twice. True when it started; the key is let go once the work ends, however it ends.
+ */
+export function onceAtATime(
+  running: Set<string>,
+  key: string,
+  work: () => Promise<unknown>,
+): boolean {
+  if (running.has(key)) return false;
+  running.add(key);
+  void work()
+    .catch(() => {})
+    .finally(() => running.delete(key));
+  return true;
+}
+
 /** Whether a scan made then is old enough to make again now. */
 export function scanIsStale(at: number, now: number): boolean {
   return now - at >= SCAN_STALE_MS;

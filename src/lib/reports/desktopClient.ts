@@ -31,6 +31,7 @@ export async function runReport(
   entry: ReportEntry,
   top: number,
   onProgress?: OnProgress,
+  ahead = false,
 ): Promise<RunReading> {
   return ask<ReportResult, RunReading>(
     "run_report",
@@ -39,6 +40,7 @@ export async function runReport(
       command: entry.command,
       report: entry.report,
       top,
+      ahead,
       onProgress: progressChannel(onProgress),
     },
     (result) => ({ state: "ready", result }),

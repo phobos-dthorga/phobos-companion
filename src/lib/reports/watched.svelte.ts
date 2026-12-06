@@ -18,7 +18,8 @@ export async function scanWatched(game: string): Promise<number | null> {
   if (catalogue.state !== "ready") return null;
   const found: Watched[] = [];
   for (const entry of watchable(catalogue.entries)) {
-    const answer = await runReport(game, entry, DEFAULT_TOP);
+    // Asked by the program itself: it waits with the readings ahead, behind anything the person asks (0.157.0).
+    const answer = await runReport(game, entry, DEFAULT_TOP, undefined, true);
     if (answer.state === "ready" && typeof answer.result.waiting === "number")
       found.push({ entry, waiting: answer.result.waiting });
   }

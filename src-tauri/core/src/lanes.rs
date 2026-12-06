@@ -5,13 +5,21 @@
 //! - **Free**, every run unless a command says otherwise: as before, never waits. Presses, writes and the long runs (a memory watch,
 //!   a snapshot) stay here, so a queue can never hold up something the person asked to happen.
 //! - **Read**, the slow page readings: at most [`READS_AT_ONCE`] at a time, the rest in the order they asked.
-//! - **Background**, readings made ahead of time (the warm-up): one at a time, and only while no Read is waiting, so a page the
-//!   person opens never queues behind one. A Read never waits for a Background run.
+//! - **Background**, readings the program asks by itself (the warm-up): one at a time, and only while no Read is waiting, so a page
+//!   the person opens never queues behind one. A Read never waits for a Background run. Since 0.157.0 (the owner's choice of
+//!   7 Dec 2026, "Start-up: fewer slow readings at once") a reading ahead holds its one turn for the whole reading (`whole`), not
+//!   for each kit run in it, so two readings ahead never take turns about and both finish late; they go in the order asked.
+//! - **Joined** (0.157.0, [`Readings`]): a reading asked again while the same one is already asked ahead joins it rather than
+//!   running twice; a page's reading joins one already running ahead, and runs at once, in the Read lane, for one still waiting
+//!   its turn, whose answer it then gives that one too.
 //!
 //! The lane belongs to the worker thread running the request (`within`), so the modules below the commands never pass it along.
 
+use crate::failure::Failure;
+use serde_json::Value;
 use std::cell::Cell;
-use std::sync::{Condvar, LazyLock, Mutex, MutexGuard};
+use std::collections::HashMap;
+use std::sync::{Arc, Condvar, LazyLock, Mutex, MutexGuard};
 
 /// How many slow readings run at once.
 pub const READS_AT_ONCE: usize = 3;
@@ -25,6 +33,8 @@ pub enum Lane {
 
 thread_local! {
     static LANE: Cell<Lane> = const { Cell::new(Lane::Free) };
+    /// Whether this thread already holds a turn for its whole reading (`whole`), so its kit runs take none of their own.
+    static HELD: Cell<bool> = const { Cell::new(false) };
 }
 
 /// Runs `work` with this thread's kit runs in `lane`, then puts the thread's lane back.
@@ -40,11 +50,35 @@ pub fn current() -> Lane {
     LANE.with(Cell::get)
 }
 
+/// Runs `work` in `lane` on one turn of `queue` held for the whole of it (0.157.0), waiting for the turn first: the kit runs inside
+/// take none of their own. For the readings the program asks by itself, so one never takes turns about with another.
+pub fn whole_in<T>(queue: &Queue, lane: Lane, work: impl FnOnce() -> T) -> T {
+    let turn = queue.take(lane, || {});
+    holding(lane, turn, work)
+}
+
+/// `whole_in` the program's queue.
+pub fn whole<T>(lane: Lane, work: impl FnOnce() -> T) -> T {
+    whole_in(&QUEUE, lane, work)
+}
+
+/// Runs `work` in `lane` while `turn` is held, then lets the turn go and puts the thread back as it was.
+fn holding<T>(lane: Lane, turn: Option<Turn<'_>>, work: impl FnOnce() -> T) -> T {
+    let held = HELD.with(|cell| cell.replace(turn.is_some()));
+    let answer = within(lane, work);
+    HELD.with(|cell| cell.set(held));
+    drop(turn);
+    answer
+}
+
 #[derive(Debug, Default)]
 struct Counts {
     reads: usize,
     background: usize,
     reads_waiting: usize,
+    /// Readings ahead go in the order they asked: the next ticket to hand out, and the one whose turn is next.
+    next_ticket: usize,
+    serving: usize,
 }
 
 /// Turns for the slow lanes: a count of what runs and waits, and a signal when a turn ends.
@@ -90,7 +124,10 @@ impl Queue {
                 counts.reads += 1;
             }
             Lane::Background => {
-                while counts.background > 0
+                let ticket = counts.next_ticket;
+                counts.next_ticket += 1;
+                while ticket != counts.serving
+                    || counts.background > 0
                     || counts.reads_waiting > 0
                     || counts.reads + counts.background >= self.limit
                 {
@@ -100,6 +137,7 @@ impl Queue {
                     counts = self.ended.wait(counts).unwrap_or_else(std::sync::PoisonError::into_inner);
                 }
                 counts.background += 1;
+                counts.serving += 1;
             }
         }
         Some(Turn { queue: self, lane })
@@ -128,10 +166,120 @@ impl Drop for Turn<'_> {
 /// The program's one queue.
 pub static QUEUE: LazyLock<Queue> = LazyLock::new(|| Queue::new(READS_AT_ONCE));
 
-/// A turn for this thread's lane in the program's queue, waiting for it when it must; None in the Free lane.
+/// A turn for this thread's lane in the program's queue, waiting for it when it must; None in the Free lane, and None while the
+/// thread already holds one for its whole reading.
 pub fn turn(told: impl FnOnce()) -> Option<Turn<'static>> {
+    if HELD.with(Cell::get) {
+        return None;
+    }
     QUEUE.take(current(), told)
 }
+
+/// Where one asked reading stands.
+#[derive(Debug)]
+enum Phase {
+    Waiting,
+    Running,
+    Done(Result<Value, Failure>),
+}
+
+#[derive(Debug)]
+struct Slot {
+    phase: Mutex<Phase>,
+    settled: Condvar,
+}
+
+impl Slot {
+    fn phase(&self) -> MutexGuard<'_, Phase> {
+        self.phase.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+
+    /// The answer, once whoever reads it has one.
+    fn answer(&self) -> Result<Value, Failure> {
+        let mut phase = self.phase();
+        loop {
+            if let Phase::Done(answer) = &*phase {
+                return answer.clone();
+            }
+            phase = self.settled.wait(phase).unwrap_or_else(std::sync::PoisonError::into_inner);
+        }
+    }
+}
+
+/// The readings asked ahead and not answered yet, by name (the command and its key), so the same answer is never read twice at
+/// once (0.157.0).
+#[derive(Debug, Default)]
+pub struct Readings {
+    asked: Mutex<HashMap<String, Arc<Slot>>>,
+}
+
+impl Readings {
+    fn asked(&self) -> MutexGuard<'_, HashMap<String, Arc<Slot>>> {
+        self.asked.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+
+    /// Gives every reader of `slot` its answer, and forgets it, so the next asking reads afresh.
+    fn settle(&self, name: &str, slot: &Arc<Slot>, answer: &Result<Value, Failure>) {
+        let mut asked = self.asked();
+        if asked.get(name).is_some_and(|found| Arc::ptr_eq(found, slot)) {
+            asked.remove(name);
+        }
+        drop(asked);
+        *slot.phase() = Phase::Done(answer.clone());
+        slot.settled.notify_all();
+    }
+
+    /// A reading the program asks by itself: joins the same one already asked, or waits its turn in the Background lane and
+    /// reads, held for the whole reading, unless a page's reading brought the answer meanwhile.
+    pub fn ahead(
+        &self,
+        queue: &Queue,
+        name: &str,
+        work: impl FnOnce() -> Result<Value, Failure>,
+    ) -> Result<Value, Failure> {
+        let slot = {
+            let mut asked = self.asked();
+            if let Some(found) = asked.get(name) {
+                let found = Arc::clone(found);
+                drop(asked);
+                return found.answer();
+            }
+            let slot = Arc::new(Slot { phase: Mutex::new(Phase::Waiting), settled: Condvar::new() });
+            asked.insert(name.to_owned(), Arc::clone(&slot));
+            slot
+        };
+        let turn = queue.take(Lane::Background, || {});
+        {
+            let mut phase = slot.phase();
+            if let Phase::Done(answer) = &*phase {
+                return answer.clone();
+            }
+            *phase = Phase::Running;
+        }
+        let answer = holding(Lane::Background, turn, work);
+        self.settle(name, &slot, &answer);
+        answer
+    }
+
+    /// A reading for the page on screen, in the Read lane: never behind a reading ahead. It joins the same one already running
+    /// ahead, and gives its answer to one still waiting for its turn, which then never runs.
+    pub fn page(&self, name: &str, work: impl FnOnce() -> Result<Value, Failure>) -> Result<Value, Failure> {
+        let found = self.asked().get(name).cloned();
+        let running = |slot: &Slot| matches!(*slot.phase(), Phase::Running);
+        if let Some(slot) = found.as_deref().filter(|slot| running(slot)) {
+            return slot.answer();
+        }
+        let answer = within(Lane::Read, work);
+        let waiting = |slot: &Slot| matches!(*slot.phase(), Phase::Waiting);
+        if let Some(slot) = found.filter(|slot| waiting(slot)) {
+            self.settle(name, &slot, &answer);
+        }
+        answer
+    }
+}
+
+/// The program's readings asked ahead.
+pub static READINGS: LazyLock<Readings> = LazyLock::new(Readings::default);
 
 #[cfg(test)]
 #[path = "tests/lanes.rs"]

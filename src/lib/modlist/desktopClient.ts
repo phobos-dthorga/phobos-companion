@@ -116,17 +116,28 @@ export async function writeModList(
 type Sorted = { state: "ready"; result: SortAnswer };
 type Ruled = { state: "ready"; listing: RulesListing };
 
-/** A list sorted from every rule, each move explained (0.47.0): `full` rebuilds the order; written only when `apply`. */
+/**
+ * A list sorted from every rule, each move explained (0.47.0): `full` rebuilds the order; written only when `apply`. `ahead` is
+ * the page list's scan asking by itself, which waits with the other readings ahead (0.157.0).
+ */
 export async function sortModList(
   game: string,
   list: string,
   full: boolean,
   apply: boolean,
   onProgress?: OnProgress,
+  ahead = false,
 ): Promise<Sorted | Failed> {
   return ask<SortAnswer, Sorted>(
     "mod_list_sort",
-    { game, list, full, apply, onProgress: progressChannel(onProgress) },
+    {
+      game,
+      list,
+      full,
+      apply,
+      ahead,
+      onProgress: progressChannel(onProgress),
+    },
     (result) => ({ state: "ready", result }),
   );
 }

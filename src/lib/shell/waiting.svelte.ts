@@ -30,7 +30,7 @@ import { keptTestLists, readTestLists } from "../tests/desktopClient";
 import type { TestsReading } from "../tests/types";
 import { shelfCount } from "../tests/presentation";
 import { aheadOn } from "./ahead.svelte";
-import { counted, withPart, type Parts } from "./waiting";
+import { counted, onceAtATime, withPart, type Parts } from "./waiting";
 
 /**
  * What waits on the owner, by page, for the page list's numbers (0.66.0; the owner's choice of 23 Nov 2026: "only what waits on
@@ -59,6 +59,8 @@ export const waiting = $state<{
 let asked = 0;
 /** Every part's last answer for the game shown: a new scan replaces each as it arrives, so a number never blinks out meanwhile. */
 let parts: Parts = {};
+/** The games whose slow scan is still reading (0.157.0): a second is never started beside it, so nothing slow is read twice. */
+const scanning = new Set<string>();
 
 /** Reads every count for a game, each read on its own so a slow one never holds the others back. */
 export function readWaiting(game: GameHome) {
@@ -71,10 +73,17 @@ export function readWaiting(game: GameHome) {
   }
   waiting.game = game.id;
   waiting.at = Date.now();
-  const keep = (page: PageName, part: string, count: number | null) => {
-    if (ask !== asked) return;
+  const put = (page: PageName, part: string, count: number | null) => {
     parts = withPart(parts, page, part, count);
     waiting.counts = counted(parts);
+  };
+  const keep: Keep = (page, part, count) => {
+    if (ask === asked) put(page, part, count);
+  };
+  // The slow parts belong to the game, not to this asking: a scan still reading for it when it is asked again keeps writing
+  // there, in place of a second one beside it (0.157.0).
+  const keepForGame: Keep = (page, part, count) => {
+    if (waiting.game === game.id) put(page, part, count);
   };
 
   if (!agents.shown) {
@@ -96,8 +105,14 @@ export function readWaiting(game: GameHome) {
       ),
     );
   }
-  void scanSlow(game, keep);
-  void scanWatched(game.id).then((total) => keep("reports", "waiting", total));
+  onceAtATime(scanning, game.id, () =>
+    Promise.all([
+      scanSlow(game, keepForGame),
+      scanWatched(game.id).then((total) =>
+        keepForGame("reports", "waiting", total),
+      ),
+    ]),
+  );
   void readAbout().then((answer) => {
     if (ask !== asked) return;
     const { about: _, ...others } = waiting.marks;
@@ -113,8 +128,8 @@ type Keep = (page: PageName, part: string, count: number | null) => void;
 /**
  * The slow parts of the scan (0.116.0; the owner's choices of 28 Nov 2026: "Old at once, then fresh" and reading ahead, "Yes, one
  * at a time"). Each number shows at once from the answer its page last kept. With reading ahead on, each slow reading then runs
- * ahead, which the host queues one at a time behind anything the person asks, and keeps its answer, so the page opens at once
- * too; a fresh answer that fails leaves the kept number standing. With it off, nothing slow runs by itself: the numbers are the
+ * ahead, which the host queues one whole reading at a time behind anything the person asks (0.157.0: the sort and the watched
+ * reports too), and keeps its answer, so the page opens at once too; a fresh answer that fails leaves the kept number standing. With it off, nothing slow runs by itself: the numbers are the
  * kept ones, as fresh as each page's last reading.
  */
 async function scanSlow(game: GameHome, keep: Keep) {
@@ -197,7 +212,7 @@ async function scanModList(game: string, ahead: boolean, keep: Keep) {
   const list = answer.check.lists[0]?.key;
   // A sort is only asked ahead: with reading ahead off, its number waits for the Mod list page.
   if (!list || !ahead) return keep("modlist", "moves", null);
-  const sorted = await sortModList(game, list, false, false);
+  const sorted = await sortModList(game, list, false, false, undefined, true);
   keep(
     "modlist",
     "moves",

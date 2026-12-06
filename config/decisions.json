@@ -1,26 +1,4 @@
 {
   "schemaVersion": 1,
-  "decisions": [
-    {
-      "id": "batch-new-items-ticked",
-      "question": "In Send several at once, should a mod not on Steam yet be ticked to start with?",
-      "context": "The batch starts with every mod that has a version Steam hasn't got. A mod never put on Steam counts today, so it would go up as a new, private item unless you untick it.",
-      "options": [
-        {
-          "id": "ticked",
-          "label": "Tick it",
-          "detail": "A new mod is a version waiting too; it goes up private, and the yes names it as a new item"
-        },
-        {
-          "id": "unticked",
-          "label": "Leave it unticked",
-          "detail": "Only updates are ticked; a new item goes up only when you tick it"
-        }
-      ],
-      "lean": "ticked",
-      "why": "Your request was to publish and update everything in one go, and a new item always starts private, so nobody else sees it until you make it public",
-      "from": "docs/publishing.md",
-      "asked": "2026-12-07"
-    }
-  ]
+  "decisions": []
 }

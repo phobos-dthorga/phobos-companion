@@ -84,9 +84,14 @@ where
         .map_err(|problem| Failure::new(FailureCode::ToolFailed, problem.to_string()))?
 }
 
-/// The lane a slow reading runs in (0.116.0, `companion_core::lanes`): Background when the window reads it ahead, else Read.
-fn lane_of(ahead: Option<bool>) -> lanes::Lane {
-    if ahead == Some(true) { lanes::Lane::Background } else { lanes::Lane::Read }
+/// Runs a slow reading in its lane (0.116.0, `companion_core::lanes`): asked ahead by the window, in the Background lane, one
+/// whole reading at a time (0.157.0); else in the Read lane, a turn for each of its kit runs.
+fn in_lane<T>(ahead: Option<bool>, work: impl FnOnce() -> T) -> T {
+    if ahead == Some(true) {
+        lanes::whole(lanes::Lane::Background, work)
+    } else {
+        lanes::within(lanes::Lane::Read, work)
+    }
 }
 
 /// A slow reading that only reads (0.116.0): it takes its turn in the queue, so a dozen at once never slow each other down.
@@ -95,28 +100,38 @@ where
     T: Send + 'static,
     F: FnOnce() -> Result<T, Failure> + Send + 'static,
 {
-    blocking(move || lanes::within(lane_of(ahead), work)).await
+    blocking(move || in_lane(ahead, work)).await
 }
 
 /// A slow reading whose answer is kept (0.116.0, `kept_answers`): queued as above, refused ahead while reading ahead is off, and
-/// its answer kept for the page to show at once next time. A failure to keep it is only a slower next start.
+/// its answer kept for the page to show at once next time. A failure to keep it is only a slower next start. Since 0.157.0 the
+/// same reading asked again while one is asked ahead joins it (`lanes::READINGS`), and a page's reading never waits behind it.
 async fn reading<T, F>(
     app: &tauri::AppHandle,
     command: &'static str,
     key: Vec<String>,
     ahead: Option<bool>,
     work: F,
-) -> Result<T, Failure>
+) -> Result<serde_json::Value, Failure>
 where
     T: serde::Serialize + Send + 'static,
     F: FnOnce() -> Result<T, Failure> + Send + 'static,
 {
     let data = data_folder(app)?;
     kept_answers::allowed_ahead(&data, ahead == Some(true))?;
-    queued(ahead, move || {
-        let answer = work()?;
-        let _ = kept_answers::keep(&data, command, &key, &answer);
-        Ok(answer)
+    let name = format!("{command}/{}", key.join("/"));
+    blocking(move || {
+        let read = move || {
+            let answer = serde_json::to_value(work()?)
+                .map_err(|problem| Failure::new(FailureCode::ToolFailed, problem.to_string()))?;
+            let _ = kept_answers::keep(&data, command, &key, &answer);
+            Ok(answer)
+        };
+        if ahead == Some(true) {
+            lanes::READINGS.ahead(&lanes::QUEUE, &name, read)
+        } else {
+            lanes::READINGS.page(&name, read)
+        }
     })
     .await
 }
@@ -268,9 +283,10 @@ async fn run_report(
     command: String,
     report: Option<String>,
     top: u32,
+    ahead: Option<bool>,
     on_progress: Channel<kit::Progress>,
 ) -> Result<reports::ReportResult, Failure> {
-    queued(None, move || reports::run(&game, &command, report.as_deref(), top, Some(&hearing(on_progress)))).await
+    queued(ahead, move || reports::run(&game, &command, report.as_deref(), top, Some(&hearing(on_progress)))).await
 }
 
 /// What closing the program does first: a snapshot of the running game is never left held (owner's choice, 20 Nov 2026), and an
@@ -402,11 +418,7 @@ fn data_folder(app: &tauri::AppHandle) -> Result<std::path::PathBuf, Failure> {
 
 /// Every test list of a game, with what the game has seen working and the owner's verdicts so far.
 #[tauri::command]
-async fn test_lists(
-    app: tauri::AppHandle,
-    game: String,
-    ahead: Option<bool>,
-) -> Result<Vec<tests_page::TestList>, Failure> {
+async fn test_lists(app: tauri::AppHandle, game: String, ahead: Option<bool>) -> Result<serde_json::Value, Failure> {
     let data = data_folder(&app)?;
     reading(&app, "test_lists", vec![game.clone()], ahead, move || tests_page::read(&game, &data)).await
 }
@@ -446,7 +458,7 @@ async fn mod_installs(
     game: String,
     ahead: Option<bool>,
     on_progress: Channel<kit::Progress>,
-) -> Result<Vec<installs_page::RepositoryInstalls>, Failure> {
+) -> Result<serde_json::Value, Failure> {
     reading(&app, "mod_installs", vec![game.clone()], ahead, move || {
         installs_page::read(&game, Some(&hearing(on_progress)))
     })
@@ -476,7 +488,7 @@ async fn texture_status(
     game: String,
     ahead: Option<bool>,
     on_progress: Channel<kit::Progress>,
-) -> Result<Option<serde_json::Value>, Failure> {
+) -> Result<serde_json::Value, Failure> {
     let key = vec![game.clone()];
     reading(&app, "texture_status", key, ahead, move || {
         installs_page::read_textures(&game, Some(&hearing(on_progress)))
@@ -687,7 +699,7 @@ async fn code_guards(
     repository: String,
     ahead: Option<bool>,
     on_progress: Channel<kit::Progress>,
-) -> Result<code_health_page::GuardsReading, Failure> {
+) -> Result<serde_json::Value, Failure> {
     let key = vec![game.clone(), repository.clone()];
     reading(&app, "code_guards", key, ahead, move || {
         code_health_page::guards(&game, &repository, Some(&hearing(on_progress)))
@@ -772,7 +784,7 @@ async fn mod_settings(
     game: String,
     ahead: Option<bool>,
     on_progress: Channel<kit::Progress>,
-) -> Result<Vec<settings_ledger::Ledger>, Failure> {
+) -> Result<serde_json::Value, Failure> {
     let data = data_folder(&app)?;
     let key = vec![game.clone()];
     reading(&app, "mod_settings", key, ahead, move || settings_ledger::read(&game, &data, Some(&hearing(on_progress))))
@@ -2395,14 +2407,13 @@ async fn mod_list_sort(
     list: String,
     full: bool,
     apply: bool,
+    ahead: Option<bool>,
     on_progress: Channel<kit::Progress>,
 ) -> Result<mod_list_page::ChangeResult, Failure> {
-    // Only a sort that writes nothing waits its turn: a press that applies one runs at once, as every change does.
-    let lane = if apply { lanes::Lane::Free } else { lanes::Lane::Read };
-    blocking(move || {
-        lanes::within(lane, || mod_list_page::sort(&game, &list, full, apply, Some(&hearing(on_progress))))
-    })
-    .await
+    // Only a sort that writes nothing waits its turn: a press that applies one runs at once, as every change does. One the window
+    // asks by itself (the page list's scan) waits with the readings ahead (0.157.0).
+    let sort = move || mod_list_page::sort(&game, &list, full, apply, Some(&hearing(on_progress)));
+    if apply { blocking(sort).await } else { queued(ahead, sort).await }
 }
 
 /// The owner's load-order rules and every rule set the sorter reads (0.47.0). Only reads.

@@ -93,7 +93,8 @@ repository and stopped at the first failure. How the kit plans and sends a batch
 | What the owner made settings | **The installed copy differs from the repository** (leaves it out; **on** by default) and **no verdict on its test rows for this version** (leaves it out; **off** by default): "The last two should be available as settings. Second last enabled by default, very last disabled by default." |
 
 **Agent defaults, owner to revise:** libraries first, in the repository's publication order (the owner saw it on the card); the
-default ticks are every mod with a version waiting, **a mod not on Steam yet included** (it goes up private); a held mod is taken
+default ticks are every mod with a version waiting, **a mod not on Steam yet included** (it goes up private; **the owner's answer on
+the Decisions page, 7 Dec 2026: "Tick it"**); a held mod is taken
 privately, past its hold, since the yes names each hold, and an item that is held and already wider than private is left out; the
 repository's version of a library stands for the version a mod needs (no game states minimums the kit reads yet); a mod with no test
 rows for its version is not left out by the verdict check; where a repository does not say where its mods are installed, the plan

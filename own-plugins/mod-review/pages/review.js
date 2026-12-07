@@ -122,6 +122,7 @@ function line(change) {
       );
     }
   }
+  if (change.defs && !change.defs.error) item.append(...defsOf(change.defs));
   if (change.kind !== "removed") {
     if (change.health.length === 0)
       item.append(make("p", "Nothing found.", { className: "muted" }));
@@ -132,6 +133,82 @@ function line(change) {
     }
   }
   return item;
+}
+
+const MOST = 10; // rows of one kind shown under a mod; the rest are counted
+
+/** What a list holds, the first few named and the rest counted. */
+function some(rows, words) {
+  const shown = rows.slice(0, MOST).map(words).join("; ");
+  return rows.length > MOST
+    ? `${shown}; and ${rows.length - MOST} more`
+    : shown;
+}
+
+/** A mod's Defs, XML patches, ties and hints (kit 1.217.0 and 1.218.0): each a line of text. */
+function defsOf(found) {
+  const lines = [];
+  const add = (text, className = "muted") =>
+    lines.push(make("p", text, { className }));
+  add(
+    `Defs: ${found.defs}, XML patches: ${found.patches}` +
+      (found.replaces ? `, replaces ${found.replaces} of mods before it` : "") +
+      "." +
+      (found.tied ? " Already tied in by yours." : ""),
+  );
+  if (found.clashes.length)
+    add(
+      "Defs yours define too: " +
+        some(
+          found.clashes,
+          (c) => `${c.def} (${c.ours}; ${c.wins ? "its" : "yours"} loads)`,
+        ),
+      "warning",
+    );
+  if (found.patchesOurs.length)
+    add(
+      "It patches yours: " +
+        some(
+          [...new Set(found.patchesOurs.map((x) => `${x.def} (${x.ours})`))],
+          (x) => x,
+        ),
+      "warning",
+    );
+  if (found.oursPatch.length)
+    add(
+      "Yours patch it: " +
+        some(
+          [...new Set(found.oursPatch.map((x) => `${x.def} (${x.ours})`))],
+          (x) => x,
+        ),
+    );
+  if (found.patched && found.patched.defs)
+    add(
+      found.patched.seen
+        ? `The game last wrote ${found.patched.seen} of its ${found.patched.defs} Defs.`
+        : "The game has not written its Defs yet: it was off when the patched-Defs file was last written.",
+    );
+  if (found.readsByName?.length)
+    add(
+      "Your code reads by name: " +
+        some(found.readsByName, (r) => `${r.type} (${r.where})`),
+    );
+  for (const n of found.namesakes || []) {
+    const said = n.handled
+      ? "your code reads it too"
+      : n.checked
+        ? `checked: ${n.checked}`
+        : `your code at ${n.where}`;
+    add(
+      `Namesake: ${n.type}, a copy of ${n.ours.join(", ")} (${said}).`,
+      n.handled || n.checked ? "muted" : "warning",
+    );
+  }
+  for (const hint of found.topics || [])
+    add(`Hint, ${hint.topic}: ${hint.why}.`);
+  if (found.usesOurs?.length)
+    add("Hint, yours: names " + some(found.usesOurs, (x) => x) + ".");
+  return lines;
 }
 
 function show(one) {
@@ -161,6 +238,25 @@ function show(one) {
     part.append(make("h2", `${label} (${rows.length})`));
     part.append(make("ul", undefined, { className: "lines" }));
     part.lastChild.append(...rows.map(line));
+    parts.push(part);
+  }
+  if (one.replaced?.length) {
+    const part = make("section");
+    part.append(
+      make(
+        "h2",
+        `Read by name, but gone once XML patches ran (${one.replaced.length})`,
+      ),
+    );
+    part.append(make("ul", undefined, { className: "lines" }));
+    part.lastChild.append(
+      ...one.replaced.map((r) =>
+        make(
+          "li",
+          `${r.type}: in the Defs of ${r.writtenBy.join(", ")}, read at ${r.where}.`,
+        ),
+      ),
+    );
     parts.push(part);
   }
   by("kinds").replaceChildren(...parts);

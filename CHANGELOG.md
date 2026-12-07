@@ -4,6 +4,24 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.162.0] - 2026-12-08
+
+**Mod review reads each mod's Defs and gives tie-in hints** (your "you are welcome to complete the three, remaining, things", 8 Dec
+2026: the review design's steps 3 to 7, in phobos-modkit 1.217.0 and 1.218.0).
+
+### Added
+
+- **Mod review shows each mod's Defs** (D'thorga Mod Review 1.1.0), switched-off mods too, read from a copy of your list in the tool
+  kit's cache, never your game's own: the Defs yours define too and which loads, the XML patches between it and yours, and how many
+  of its Defs the game last wrote. **Tie-in hints** come from the repository whose `config/mod-review.json` names topic tags: the topics
+  a mod touches, **Already tied** when your code reads its types by name (VehicleRaid Framework, tied only in C#, now says so), and its
+  **namesakes**, its own copy of a type your code reads from another mod. A hint is a lead to read, never a verdict. The first look
+  reads every mod's Defs, about a minute on a large list.
+
+### Changed
+
+- The tool kit is phobos-modkit 1.218.0 (from 1.216.0): the review's Defs, by-name readers and `mod-review record`.
+
 ## [0.161.0] - 2026-12-08
 
 **Mod review: which mods are new, switched or updated since you last looked, and whether each is safe** (your request of 7 Dec 2026

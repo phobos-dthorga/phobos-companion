@@ -41,6 +41,17 @@ class ModReviewPluginTests(unittest.TestCase):
         self.assertIn("example.rival", [c["id"] for c in one["changes"]])
         self.assertEqual([o["id"] for o in one["ours"]], ["example.local"])
 
+    def test_look_reads_defs_with_the_repository_that_names_topics(self):
+        self.assertIsNone(review.repository(self.told))          # prefixes alone give no tie-in hints
+        path = Path(self.told["repositories"][0]["path"], "config", "mod-review.json")
+        path.write_text(json.dumps({"ourPrefixes": ["example.local"], "topics": {"aircraft": {"words": ["Lamp"]}}}),
+                        encoding="utf-8")
+        self.assertEqual(review.repository(self.told), self.told["repositories"][0]["path"])
+        _, data = review.look(self.told, None)
+        rival = next(c for c in data["games"][0]["changes"] if c["id"] == "example.rival")
+        self.assertEqual(rival["defs"]["defs"], 0)
+        self.assertEqual(rival["defs"]["topics"], [])
+
     def test_home_says_how_many_wait(self):
         _, data = review.home(self.told, None)
         self.assertEqual(len(data["home"]), 1)

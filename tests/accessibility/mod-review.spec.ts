@@ -6,7 +6,7 @@ import { samplePlan } from "./pluginJobs";
 import { FRAMES, openWithPluginPage } from "./pluginPages";
 
 /**
- * The page of D'thorga Mod Review (0.161.0): the plugin's real page, behind the Companion's real door, with what its own program would
+ * The page of D'thorga Mod Review (0.161.0; Defs and hints, 0.162.0): the plugin's real page, behind the Companion's real door, with what its own program would
  * answer. The program itself is tried in `own-plugins/tests`.
  */
 const ID = "org.phobosdthorga.mod-review";
@@ -42,6 +42,36 @@ const change = (
         ours: ["D'thorga Patches"],
       },
     ],
+  },
+  defs: {
+    defs: 60,
+    patches: 4,
+    replaces: 0,
+    error: "",
+    clashes: [],
+    patchesOurs: [],
+    oursPatch: [
+      {
+        operation: "PatchOperationAdd",
+        xpath: "Defs/ThingDef",
+        def: "C130_Hercules",
+        ours: "D'thorga Vehicles",
+      },
+    ],
+    patched: { defs: 60, seen: 0 },
+    topics: [{ topic: "aircraft", why: "Defs naming Aircraft" }],
+    usesOurs: [],
+    readsByName: [],
+    namesakes: [
+      {
+        type: "C130Hercules.CompFlareDispenser",
+        ours: ["Mi24HindHelicopter.CompFlareDispenser"],
+        handled: false,
+        where: "src/AuthorFlares.cs:56",
+        checked: "the framework swaps it for one we read",
+      },
+    ],
+    tied: true,
   },
 });
 
@@ -210,6 +240,21 @@ test.describe("The mod review plugin's page", () => {
       "needs Launch into empty space",
     );
     await expect(frame.locator("#ours")).toContainText("D'thorga Weather");
+    await expect(frame.locator("#kinds")).toContainText(
+      "Already tied in by yours.",
+    );
+    await expect(frame.locator("#kinds")).toContainText(
+      "Yours patch it: C130_Hercules (D'thorga Vehicles)",
+    );
+    await expect(frame.locator("#kinds")).toContainText(
+      "The game has not written its Defs yet",
+    );
+    await expect(frame.locator("#kinds")).toContainText(
+      "Hint, aircraft: Defs naming Aircraft.",
+    );
+    await expect(frame.locator("#kinds")).toContainText(
+      "Namesake: C130Hercules.CompFlareDispenser, a copy of Mi24HindHelicopter.CompFlareDispenser (checked: the framework swaps it for one we read).",
+    );
     await expect(frame.locator("#kinds")).toContainText(
       "Vehicles.CompVehicleLauncher.CanTarget: its prefix may skip the original (yours: D'thorga Patches)",
     );

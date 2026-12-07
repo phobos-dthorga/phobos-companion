@@ -7,6 +7,10 @@ are listed apart. It only reads: it never changes a mod list, subscribes or swit
 - Accept is a job, shown whole before the yes. It moves the review's baseline in the tool kit's cache, outside every repository.
 - Look reads each mod's Harmony patches too, where the game has a reader for its mods' code (RimWorld's needs the .NET SDK
   the first time), and lists the methods each patches that yours patch too.
+- Look reads each mod's Defs as well (1.1.0, kit 1.218.0), from a copy of the list in the tool kit's cache, never the game's own:
+  Defs yours define too, XML patches between it and yours, how many of its Defs the game last wrote, and, from the first repository
+  whose config/mod-review.json names topic tags or by-name lookups, tie-in hints, the types your code reads by name that it defines,
+  and its namesakes. A hint is a lead to read, never a verdict.
 - Ask Steam is the one report that goes online: one call to Steam's public Workshop API, without an account.
 - A page names a game; the tool finds everything else itself and never takes a path from the page.
 """
@@ -51,6 +55,18 @@ def ours(told):
     return prefixes[:MAX_PREFIXES]
 
 
+def repository(told):
+    """The first repository whose config/mod-review.json says what the review needs for tie-ins (topics, byName), or None."""
+    for one in told.get("repositories") or []:
+        try:
+            said = json.loads(Path(one["path"], CONFIG).read_text(encoding="utf-8"))
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+        if isinstance(said, dict) and (said.get("topics") or said.get("byName")):
+            return str(Path(one["path"]))
+    return None
+
+
 def chosen(told, name):
     row = next((row for row, found in games(told) if found == name or row[0] == name), None)
     if row is None:
@@ -58,11 +74,11 @@ def chosen(told, name):
     return row
 
 
-def survey(told, row, online=False, harmony=False):
+def survey(told, row, online=False, harmony=False, defs=False):
     adapter = mod_list_adapter(row, os.environ)
     try:
         data, current = mod_review.survey(adapter, os.environ, None, online=online, known=True, ours=ours(told),
-                                                 harmony=harmony)
+                                          harmony=harmony, defs=defs, repo=repository(told) if defs else None)
     except mod_review.ReviewError as why:
         raise Stop(str(why)) from None
     return adapter, data, current
@@ -75,7 +91,7 @@ def look(told, asked, online=False):
     data = []
     for row in rows:
         try:
-            _, review, _ = survey(told, row, online, harmony=True)
+            _, review, _ = survey(told, row, online, harmony=True, defs=True)
             data.append(review)
         except (Stop, OSError, ValueError) as why:
             data.append({"game": row[0], "name": row[1], "wrong": str(why), "changes": [], "counts": {}, "notes": []})

@@ -1,5 +1,14 @@
 # D'thorga Mod Review changelog
 
+## [1.1.0] - 2026-12-08
+
+### Added
+
+- **Each mod's Defs**, switched-off mods too, from a copy of your list in the tool kit's cache: the Defs yours define too and which
+  loads, the XML patches between it and yours, and how many of its Defs the game last wrote.
+- **Tie-in hints**: the topics a mod touches, the types your code reads by name that it defines (**Already tied**), and its
+  namesakes, a checked one shown with why. A hint is a lead to read, never a verdict.
+
 ## [1.0.0] - 2026-12-08
 
 ### Added

@@ -3,10 +3,10 @@
   "id": "org.phobosdthorga.mod-review",
   "name": "D'thorga Mod Review",
   "author": "House D'thorga",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "summary": "Which mods are new, switched or updated since you last looked, and whether each is safe to switch on.",
   "companion": {
-    "from": "0.161.0"
+    "from": "0.162.0"
   },
   "asks": {
     "games": true,

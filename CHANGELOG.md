@@ -4,6 +4,21 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.163.0] - 2026-12-08
+
+**VehicleRaid lists, an own plugin** (your cards of 8 Dec 2026 in phobos-rimworld, VR7: "Also a Companion page", then "The Companion
+page should be a plugin").
+
+### Added
+
+- **D'thorga VehicleRaid Lists** (`own-plugins/vehicleraid-lists`, 1.0.0): the page **VehicleRaid lists**, under Plugins, builds
+  VehicleRaid Framework's `NaturalRaidPresets` file for RimWorld from picks: factions, the four lists (Raids, Settlements, Outposts,
+  Ambush) with their budgets, and each vehicle's points, raid sizes, fuel, flight and upgrade loadouts, ticked from the vehicle's own
+  upgrade tree. **Prerequisites are added by themselves**, first, and nodes that switch each other off are named. It opens a preset
+  file from your repositories to edit it, and **Export** is a job, shown whole before your yes, writing that one file. What it offers
+  comes from the tool kit's Defs index of your active list, as the mods wrote them: an upgrade another mod adds by an XML patch is not
+  listed.
+
 ## [0.162.0] - 2026-12-08
 
 **Mod review reads each mod's Defs and gives tie-in hints** (your "you are welcome to complete the three, remaining, things", 8 Dec

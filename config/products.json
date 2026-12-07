@@ -25,6 +25,12 @@
       "kind": "plugin",
       "names": ["D'thorga Mod Review"],
       "changelog": "own-plugins/mod-review/CHANGELOG.md"
+    },
+    {
+      "id": "tools-companion-vehicleraid-lists",
+      "kind": "plugin",
+      "names": ["D'thorga VehicleRaid Lists"],
+      "changelog": "own-plugins/vehicleraid-lists/CHANGELOG.md"
     }
   ]
 }

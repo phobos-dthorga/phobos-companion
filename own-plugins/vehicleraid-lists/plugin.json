@@ -1,0 +1,53 @@
+{
+  "format": 1,
+  "id": "org.phobosdthorga.vehicleraid-lists",
+  "name": "D'thorga VehicleRaid Lists",
+  "author": "House D'thorga",
+  "version": "1.0.0",
+  "summary": "Build VehicleRaid Framework's lists for your own vehicles: factions, raids, settlements, outposts, ambushes and loadouts.",
+  "companion": {
+    "from": "0.163.0"
+  },
+  "asks": {
+    "games": true,
+    "repositories": true,
+    "changes": "It writes the VehicleRaid preset file you built into your repository, at the path you give, when you press Export."
+  },
+  "commands": [
+    {
+      "name": "lists",
+      "summary": "Factions, vehicles and upgrade trees from your mod list, and VehicleRaid preset files.",
+      "program": "tools/lists.py",
+      "reports": [
+        {
+          "name": "look",
+          "effect": "reads",
+          "scope": "machine"
+        },
+        {
+          "name": "preview",
+          "effect": "reads",
+          "scope": "machine"
+        },
+        {
+          "name": "read",
+          "effect": "reads",
+          "scope": "machine"
+        }
+      ],
+      "jobs": [
+        {
+          "name": "export",
+          "title": "Export the VehicleRaid preset"
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "lists",
+      "title": "VehicleRaid lists",
+      "file": "pages/index.html"
+    }
+  ]
+}

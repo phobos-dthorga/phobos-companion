@@ -1,0 +1,76 @@
+section {
+  margin: 0 0 28px;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lines li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--colour-line);
+  overflow-wrap: anywhere;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+label {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+label.tick {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+
+label.wide {
+  flex: 1 1 320px;
+}
+
+input[type="number"] {
+  width: 7em;
+}
+
+.faction,
+.entry {
+  border: 1px solid var(--colour-line);
+  padding: 8px 12px;
+  margin: 12px 0;
+}
+
+fieldset {
+  border: 1px solid var(--colour-line);
+  margin: 8px 0;
+}
+
+.nodes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+pre {
+  max-height: 480px;
+  overflow: auto;
+  border: 1px solid var(--colour-line);
+  padding: 8px;
+}
+
+.problem {
+  color: var(--colour-danger, inherit);
+}
+
+.muted {
+  color: var(--colour-muted, inherit);
+}

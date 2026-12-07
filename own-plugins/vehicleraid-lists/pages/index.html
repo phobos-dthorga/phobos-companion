@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>VehicleRaid lists</title>
+    <link rel="stylesheet" href="companion.css" />
+    <link rel="stylesheet" href="lists.css" />
+    <script src="companion.js"></script>
+    <script src="lists.js" defer></script>
+  </head>
+  <body>
+    <p id="said" role="status">Reading your mod list…</p>
+    <div id="shown" hidden>
+      <p class="muted">
+        Lists only add: nothing set in VehicleRaid's window changes. VehicleRaid
+        reads the file at the next start, with "Auto-load mod presets on
+        startup" on. Prerequisite upgrades are added by themselves.
+      </p>
+      <div class="row">
+        <label
+          >Start from
+          <select id="from"></select>
+        </label>
+        <button id="open" type="button">Open</button>
+        <button id="faction-add" type="button">Add a faction</button>
+      </div>
+      <div id="factions"></div>
+      <section>
+        <h2>The file</h2>
+        <div class="row">
+          <label
+            >Repository
+            <select id="repository"></select>
+          </label>
+          <label class="wide"
+            >Path in it
+            <input id="path" type="text" spellcheck="false" />
+          </label>
+        </div>
+        <div class="row">
+          <button id="preview" type="button">Check and show the file</button>
+          <button id="export" type="button">Export</button>
+        </div>
+        <ul id="problems" class="lines"></ul>
+        <pre id="xml" tabindex="0" hidden></pre>
+      </section>
+    </div>
+    <datalist id="faction-names"></datalist>
+  </body>
+</html>

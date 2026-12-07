@@ -31,6 +31,12 @@
       "kind": "plugin",
       "names": ["D'thorga VehicleRaid Lists"],
       "changelog": "own-plugins/vehicleraid-lists/CHANGELOG.md"
+    },
+    {
+      "id": "tools-companion-patch-watch",
+      "kind": "plugin",
+      "names": ["D'thorga Patch Watch"],
+      "changelog": "own-plugins/patch-watch/CHANGELOG.md"
     }
   ]
 }

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Patch watch</title>
+    <link rel="stylesheet" href="companion.css" />
+    <link rel="stylesheet" href="watch.css" />
+    <script src="companion.js"></script>
+    <script src="watch.js" defer></script>
+  </head>
+  <body>
+    <p id="said" role="status">Reading your watches…</p>
+    <div id="shown" hidden>
+      <p class="muted">
+        Patches of yours that exist only because another mod can't yet say
+        something in data. A sign is a lead to read, never a verdict: read the
+        mod's update before taking a patch out, then move the watch's "checked"
+        date in your repository's config/patch-watch.json.
+      </p>
+      <div class="row">
+        <button id="refresh" type="button">Look again</button>
+      </div>
+      <div id="repositories"></div>
+    </div>
+  </body>
+</html>

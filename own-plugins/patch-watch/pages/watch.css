@@ -1,0 +1,38 @@
+section {
+  margin: 0 0 28px;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lines li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--colour-line);
+  overflow-wrap: anywhere;
+}
+
+.lines p {
+  margin: 0;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.problem {
+  color: var(--colour-danger, inherit);
+}
+
+.warning {
+  color: var(--colour-warning, inherit);
+}
+
+.muted {
+  color: var(--colour-muted, inherit);
+}

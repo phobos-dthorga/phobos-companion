@@ -4,6 +4,22 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.164.0] - 2026-12-08
+
+**Patch watch, an own plugin** (your answer on the Decisions page, 8 Dec 2026, to `patch-retirement-watch`: "Build the page").
+
+### Added
+
+- **D'thorga Patch Watch** (`own-plugins/patch-watch`, 1.0.0): the page **Patch watch**, under Plugins, lists each patch of yours that
+  exists only because another mod can't yet say something in data, from each allowed repository's `config/patch-watch.json`: the mod,
+  the feature it waits for, and whether a sign of that feature appeared in the mod's own files, or the mod changed since you last
+  checked. **Home says when one wants reading**, once you let the plugin run by itself (off at first). It only reads, and a sign is a
+  lead, never a verdict. phobos-rimworld watches its two VehicleRaid Framework patches.
+
+### Changed
+
+- The tool kit is phobos-modkit 1.219.0 (from 1.218.0): `patch-watch`.
+
 ## [0.163.1] - 2026-12-08
 
 ### Fixed

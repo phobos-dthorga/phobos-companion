@@ -1,5 +1,12 @@
 # D'thorga Patch Watch changelog
 
+## [1.1.0] - 2026-12-08
+
+### Added
+
+- **Mark as read**: a button on a watch that wants reading. It moves the watch's checked date to today and sets aside the matches it
+  saw, as a job you approve. Needs D'thorga Companion 0.165.0.
+
 ## [1.0.0] - 2026-12-08
 
 ### Added

@@ -61,6 +61,23 @@ class PatchWatchPluginTests(unittest.TestCase):
         self.assertEqual(len(notes), 1)
         self.assertIn("may now do", notes[0]["title"])
 
+    def test_mark_as_read_plans_one_file_and_the_watch_waits_again(self):
+        self.write(one(checked="2000-01-01"))
+        defs = self.game.workshop / "1000000001" / "Defs"
+        defs.mkdir(exist_ok=True)
+        (defs / "Flags.xml").write_text("<Defs><keepOut /></Defs>", encoding="utf-8")
+        _, data = watch.plan_mark(self.told, {"repository": "mods-repo", "id": "market-flag"})
+        plan = data["plan"]
+        self.assertEqual(plan["files"], [{"repository": "mods-repo", "path": "config/patch-watch.json"}])
+        with tempfile.TemporaryDirectory() as out:
+            watch.do_mark(self.told, {"plan": plan, "out": out})
+            written = Path(out, "mods-repo", "config", "patch-watch.json").read_text(encoding="utf-8")
+        (self.repo / "config" / "patch-watch.json").write_text(written, encoding="utf-8")
+        self.assertEqual(watch.look(self.told, None)[1]["repositories"][0]["watches"][0]["state"], "waiting")
+        for asked in ({"repository": "nowhere", "id": "market-flag"}, {"repository": "mods-repo", "id": "nobody"}):
+            with self.subTest(asked=asked), self.assertRaises(watch.Stop):
+                watch.plan_mark(self.told, asked)
+
     def test_a_bad_list_is_said_and_the_others_still_read(self):
         (self.repo / "config" / "patch-watch.json").write_text("{not json", encoding="utf-8")
         _, data = watch.look(self.told, None)

@@ -3,13 +3,14 @@
   "id": "org.phobosdthorga.patch-watch",
   "name": "D'thorga Patch Watch",
   "author": "House D'thorga",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "summary": "Your patches waiting on another mod gaining a feature, and whether an update brought it.",
   "companion": {
-    "from": "0.164.0"
+    "from": "0.165.0"
   },
   "asks": {
-    "repositories": true
+    "repositories": true,
+    "changes": "It marks a watch as read when you press Mark as read: in that repository's config/patch-watch.json, the watch's checked date moves to today and the matches it saw are set aside."
   },
   "commands": [
     {
@@ -29,6 +30,12 @@
           "surface": "home",
           "scope": "machine",
           "itself": true
+        }
+      ],
+      "jobs": [
+        {
+          "name": "mark",
+          "title": "Mark a watch as read"
         }
       ]
     }

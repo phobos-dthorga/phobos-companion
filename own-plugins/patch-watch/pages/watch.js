@@ -1,4 +1,5 @@
-// The page of D'thorga Patch Watch. It asks its own tool through the Companion's door and draws the answer as text. It changes nothing.
+// The page of D'thorga Patch Watch. It asks its own tool through the Companion's door and draws the answer as text. Its one change, Mark as read, is a job
+// the Companion shows as a plan for you to approve.
 "use strict";
 
 const by = (id) => document.getElementById(id);
@@ -25,7 +26,23 @@ function say(text) {
   by("said").textContent = text;
 }
 
-function line(w) {
+async function mark(repository, w) {
+  if (busy) return;
+  say(`Planning to mark ${w.name}'s watch as read…`);
+  try {
+    const planned = await companion.plan("watch", "mark", {
+      input: { repository, id: w.id },
+    });
+    if (planned) {
+      say("Marked as read.");
+      await look();
+    } else say("Nothing was changed.");
+  } catch (problem) {
+    say(`That did not work: ${problem.message}`);
+  }
+}
+
+function line(w, repository) {
   const item = make("li");
   const head = make("p");
   head.append(make("strong", w.name), `: ${SAID[w.state] || w.state}`);
@@ -57,6 +74,15 @@ function line(w) {
         ),
       );
   }
+  if (w.state === "sign-found" || w.state === "updated") {
+    const button = make("button", "Mark as read", { type: "button" });
+    button.setAttribute(
+      "aria-label",
+      `Mark ${w.name}'s watch as read: ${w.waitsFor}`,
+    );
+    button.addEventListener("click", () => mark(repository, w));
+    item.append(button);
+  }
   return item;
 }
 
@@ -79,7 +105,7 @@ async function look() {
       if (repo.wrong)
         part.append(make("p", repo.wrong, { className: "problem" }));
       const list = make("ul", undefined, { className: "lines" });
-      list.append(...repo.watches.map(line));
+      list.append(...repo.watches.map((w) => line(w, repo.name)));
       part.append(list);
       parts.push(part);
       count += repo.watches.length;

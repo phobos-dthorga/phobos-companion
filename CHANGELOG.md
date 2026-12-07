@@ -4,6 +4,21 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.165.0] - 2026-12-08
+
+**Mark as read on the Patch watch page**, and the GitHub release that also carries 0.163.0 to 0.164.0.
+
+### Added
+
+- **Mark as read** (D'thorga Patch Watch 1.1.0): a watch showing **A sign appeared** or **Updated since last checked** has a button.
+  It is a job you approve: in that repository's `config/patch-watch.json`, the watch's checked date moves to today, and the matches
+  it saw are set aside, so it reads **Waiting** again until the mod changes. Before, you edited the file by hand.
+
+### Changed
+
+- The tool kit is phobos-modkit 1.220.0 (from 1.219.0): `patch_watch.mark`, and the shared rule that agents publish GitHub releases
+  themselves.
+
 ## [0.164.0] - 2026-12-08
 
 **Patch watch, an own plugin** (your answer on the Decisions page, 8 Dec 2026, to `patch-retirement-watch`: "Build the page").

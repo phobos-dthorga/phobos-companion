@@ -102,6 +102,15 @@ class VehicleRaidListsTests(unittest.TestCase):
         self.assertEqual(again["factions"][0]["budgets"]["settlements"], {"points": 600, "manual": True})
         self.assertIn("someLaterField", lists.write_preset(again))
 
+    def test_node_keys_may_hold_spaces(self):
+        preset = self.preset()
+        preset["factions"][0]["lists"]["raids"][0]["loadouts"] = [["CROWS M2HB"]]
+        _, data = lists.preview(self.told, {"preset": preset})
+        self.assertIn("<li>CROWS M2HB</li>", data["xml"])
+        preset["factions"][0]["lists"]["raids"][0]["loadouts"] = [["two\nlines"]]
+        with self.assertRaises(lists.Stop):
+            lists.preview(self.told, {"preset": preset})
+
     def test_export_is_planned_whole_then_writes_only_into_out(self):
         path = "Mine/NaturalRaidPresets/Pirates.xml"
         _, planned = lists.plan_export(self.told, {"repository": "mods-repo", "path": path, "preset": self.preset()})

@@ -4,6 +4,14 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.163.1] - 2026-12-08
+
+### Fixed
+
+- **VehicleRaid lists take upgrade node keys with spaces** (D'thorga VehicleRaid Lists 1.0.1), such as GTek's MaxxPro's "CROWS M2HB".
+  Before, checking or exporting a list with one stopped, saying it was not a Def name. Found while making D'thorga Vehicles' second
+  list.
+
 ## [0.163.0] - 2026-12-08
 
 **VehicleRaid lists, an own plugin** (your cards of 8 Dec 2026 in phobos-rimworld, VR7: "Also a Companion page", then "The Companion

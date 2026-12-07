@@ -1,5 +1,12 @@
 # D'thorga VehicleRaid Lists changelog
 
+## [1.0.1] - 2026-12-08
+
+### Fixed
+
+- **Upgrade node keys with spaces are taken**, such as GTek's MaxxPro's "CROWS M2HB". Before, checking or exporting a list with one
+  stopped, saying it was not a Def name.
+
 ## [1.0.0] - 2026-12-08
 
 ### Added

@@ -3,7 +3,7 @@
   "id": "org.phobosdthorga.vehicleraid-lists",
   "name": "D'thorga VehicleRaid Lists",
   "author": "House D'thorga",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "summary": "Build VehicleRaid Framework's lists for your own vehicles: factions, raids, settlements, outposts, ambushes and loadouts.",
   "companion": {
     "from": "0.163.0"

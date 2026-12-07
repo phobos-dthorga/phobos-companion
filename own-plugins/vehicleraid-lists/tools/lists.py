@@ -317,7 +317,14 @@ def tidy_preset(asked):
             raise Stop(f"{what} {value!r} is not a Def name: letters, digits, dots, dashes and underscores only.")
         return value
 
-    out = {"factions": [], "extra": [x for x in asked.get("extra") or [] if isinstance(x, str)]}
+    def key(value):
+        """An upgrade node's key: plain text on one line (1.0.1: a mod's keys may hold spaces, such as "CROWS M2HB")."""
+        value = str(value or "").strip()
+        if not value or len(value) > 100 or any(ord(c) < 32 for c in value):
+            raise Stop(f"Node {value!r} is not an upgrade node's key: one line of text, at most 100 characters.")
+        return value
+
+    out ={"factions": [], "extra": [x for x in asked.get("extra") or [] if isinstance(x, str)]}
     for faction in asked["factions"][:100]:
         one = {"faction": name(faction.get("faction"), "Faction"), "lists": {}, "budgets": {},
                "extra": [x for x in faction.get("extra") or [] if isinstance(x, str)]}
@@ -334,7 +341,7 @@ def tidy_preset(asked):
                     e["helicopterMode"] = bool(entry.get("helicopterMode", False))
                     air = str(entry.get("airVehicleType") or "Helicopter")
                     e["airVehicleType"] = air if air in AIR_TYPES else "Helicopter"
-                e["loadouts"] = [[name(k, "Node") for k in keys][:60] for keys in (entry.get("loadouts") or [])[:20]
+                e["loadouts"] = [[key(k) for k in keys][:60] for keys in (entry.get("loadouts") or [])[:20]
                                  if isinstance(keys, list) and keys]
                 e["extra"] = [x for x in entry.get("extra") or [] if isinstance(x, str)]
                 entries.append(e)

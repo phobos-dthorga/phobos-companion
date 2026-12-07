@@ -59,6 +59,8 @@ pub const MAX_TAKE: u64 = 500;
 pub const MAX_HOLDERS: u64 = 500;
 pub const MAX_SAMPLE: u64 = 20;
 pub const MAX_MATCH: usize = 80;
+/// The longest words a search of the held snapshot takes, as the Search page's own limit (0.160.0).
+pub const MAX_SEARCH: usize = 300;
 
 /// Why a snapshot is no longer held, as the window says it in words.
 pub mod released {
@@ -354,6 +356,20 @@ pub fn checked_request(request: &Value) -> Result<Value, String> {
         "path" => {
             checked.insert("address".to_owned(), address(request)?.into());
         }
+        // "search" (0.160.0, phobos-modkit 1.214.0): every kind whose name holds the words, with its mod, and the descriptions
+        // already read in this snapshot; for the Search page and this page's find a kind by name.
+        "search" => {
+            let words = text(request, "words")?.trim();
+            if words.is_empty() || words.chars().count() > MAX_SEARCH || words.chars().any(char::is_control) {
+                return Err(format!("keep the words to one line under {MAX_SEARCH} characters"));
+            }
+            let mode = text(request, "mode")?;
+            if !matches!(mode, "words" | "letters") {
+                return Err("the words match whole, or by any letters".to_owned());
+            }
+            checked.insert("words".to_owned(), words.into());
+            checked.insert("mode".to_owned(), mode.into());
+        }
         "why" => {
             checked.insert("type".to_owned(), kind_name(request)?.into());
             checked.insert("sample".to_owned(), whole(request, "sample", 1..=MAX_SAMPLE, 3)?.into());
@@ -521,6 +537,25 @@ pub fn ask(snapshot: u64, request: &Value, listener: Option<kit::Listener>) -> R
         close_later(gone);
     }
     Ok(answer)
+}
+
+/// What the Search page hears from the held snapshot (0.160.0): `held` is false while none is held, and then nothing is asked.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Searched {
+    pub held: bool,
+    pub answer: Option<Answer>,
+}
+
+/// Searches whichever snapshot the Explorer holds, by kind names and the descriptions already read (0.160.0): only while one is
+/// held, through the same checks as the page's own questions. Never takes a snapshot.
+pub fn search_held(words: &str, mode: &str) -> Result<Searched, Failure> {
+    let request = serde_json::json!({"op": "search", "words": words, "mode": mode});
+    checked_request(&request).map_err(Failure::refused)?;
+    let Some(snapshot) = held().as_ref().map(|h| h.snapshot) else {
+        return Ok(Searched { held: false, answer: None });
+    };
+    let answer = ask(snapshot, &request, None)?;
+    Ok(Searched { held: answer.released.is_none(), answer: Some(answer) })
 }
 
 /// Lets the snapshot named go (whichever is held, when none is named): on Let it go, and when the page closes. True when one was

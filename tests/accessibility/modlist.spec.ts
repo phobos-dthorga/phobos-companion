@@ -1119,7 +1119,7 @@ for (const [name, viewport] of [
       await audit(page);
     });
 
-    test("Start shows above What's wrong, keeps the arguments typed beside it, and Shift+S starts it (0.117.0)", async ({
+    test("Start shows above What's wrong, keeps the arguments typed beside it, and Shift+G starts it (0.117.0; Shift+G since 0.160.0)", async ({
       page,
     }) => {
       await open(page);
@@ -1135,7 +1135,7 @@ for (const [name, viewport] of [
       expect(kept).toHaveLength(1);
       expect(kept[0].arguments).toBe("-harmony-detours");
       await page.locator("h1").click();
-      await page.keyboard.press("Shift+S");
+      await page.keyboard.press("Shift+G");
       await expect(page.getByText(/is starting/)).toBeVisible();
       expect(await asked(page, "mod_list_start")).toHaveLength(1);
       await audit(page);

@@ -57,6 +57,7 @@ mod reports;
 mod safe_copies;
 mod save_explorer;
 mod screen_notes;
+mod search_page;
 mod settings_ledger;
 mod settings_page;
 mod setup_page;
@@ -2289,6 +2290,67 @@ async fn explorer_ask(
     blocking(move || explorer_page::ask(snapshot, &request, Some(&hearing(on_progress)))).await
 }
 
+/// Search (0.160.0): each source, whether it can be read for the game, and how old its index is.
+#[tauri::command]
+async fn search_sources(game: String, save: Option<String>) -> Result<search_page::SearchReading, Failure> {
+    queued(None, move || search_page::sources(&game, save.as_deref())).await
+}
+
+/// Search: brings the indexes up to date, as the page opens and on Build again; they live in the tool kit's cache.
+#[tauri::command]
+async fn search_build(
+    game: String,
+    save: Option<String>,
+    rebuild: bool,
+    on_progress: Channel<kit::Progress>,
+) -> Result<search_page::SearchReading, Failure> {
+    queued(None, move || search_page::build(&game, save.as_deref(), rebuild, Some(&hearing(on_progress)))).await
+}
+
+/// Search: counts by source and by mod, while the person types. In the Free lane, so typing never waits behind a slow reading.
+#[tauri::command]
+async fn search_overview(
+    game: String,
+    words: String,
+    mode: String,
+    context: String,
+    save: Option<String>,
+) -> Result<search_page::SearchReading, Failure> {
+    blocking(move || search_page::overview(&game, &words, &mode, &context, save.as_deref())).await
+}
+
+/// Search: one group's matches, a page at a time.
+#[tauri::command]
+async fn search_group(
+    game: String,
+    words: String,
+    mode: String,
+    source: String,
+    group: String,
+    page: u32,
+    save: Option<String>,
+) -> Result<search_page::SearchReading, Failure> {
+    blocking(move || search_page::group(&game, &words, &mode, &source, &group, page, save.as_deref())).await
+}
+
+/// Search: every match in the tool kit's sources, one ranked list.
+#[tauri::command]
+async fn search_all(
+    game: String,
+    words: String,
+    mode: String,
+    page: u32,
+    save: Option<String>,
+) -> Result<search_page::SearchReading, Failure> {
+    blocking(move || search_page::all(&game, &words, &mode, page, save.as_deref())).await
+}
+
+/// Search: the snapshot the Explorer holds, by kind names and descriptions already read; nothing is asked while none is held.
+#[tauri::command]
+async fn search_snapshot(words: String, mode: String) -> Result<explorer_page::Searched, Failure> {
+    blocking(move || explorer_page::search_held(&words, &mode)).await
+}
+
 /// Runs the live checks with the game frozen (0.102.0), on the person's press and confirmation: no snapshot is taken or held.
 #[tauri::command]
 async fn explorer_frozen_checks(
@@ -2920,6 +2982,12 @@ pub fn run() {
             explorer_release,
             explorer_frozen_checks,
             explorer_frozen_ask,
+            search_sources,
+            search_build,
+            search_overview,
+            search_group,
+            search_all,
+            search_snapshot,
             read_shortcuts,
             save_shortcuts,
             records_automatic,

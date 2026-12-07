@@ -142,7 +142,7 @@ test.describe("Decisions", () => {
     for (const [group, first] of [
       ["Play", "Home"],
       ["Code", "Changes"],
-      ["Tools", "Reports"],
+      ["Tools", "Search"],
     ]) {
       await expect(
         bar.getByRole("group", { name: group }).getByRole("button").first(),

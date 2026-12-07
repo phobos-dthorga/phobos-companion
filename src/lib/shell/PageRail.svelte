@@ -55,6 +55,7 @@
     makeup: "page-makeup",
     codehealth: "page-codehealth",
     texts: "page-texts",
+    search: "page-search",
     reports: "page-reports",
     chat: "page-chat",
     settings: "page-settings",

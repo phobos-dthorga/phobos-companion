@@ -16,6 +16,8 @@ import { place, placeOf, PAGE_NAMES, type PageName, type Place } from "./place";
  * each leads to. Gathered from the same readings the pages make, so a result always opens on a page that can show it.
  */
 export type Kind =
+  /** Everything about the words typed, on the Search page (0.160.0): always the top row while something is typed. */
+  | "everything"
   | "address"
   | "page"
   | "action"
@@ -38,6 +40,7 @@ export type Kind =
 
 /** The order kinds are listed in. */
 export const KINDS: Kind[] = [
+  "everything",
   "address",
   "page",
   "action",
@@ -63,6 +66,8 @@ export type Candidate = {
   place: Place;
   /** More words it is found by, never shown (0.110.0: a Guide entry's whole text). */
   match?: string;
+  /** The repository or product it belongs to, for the Search page's counts by group (0.160.0); none for the program's own. */
+  group?: string;
 };
 
 export const PER_KIND = 8;
@@ -203,6 +208,7 @@ export function fromCommits(
     kind: "commit" as const,
     label: c.subject,
     detail: `${repository}${c.time ? ` · ${dayOf(c.time)}` : ""}`,
+    group: repository,
     place: {
       page: "changes",
       game,
@@ -233,6 +239,7 @@ export function fromChanges(
             kind: "version",
             label: `${log.product} ${version.version}`,
             detail: version.summary || version.heading,
+            group: log.product,
             place: place("changes", game, focus),
           });
         }
@@ -241,6 +248,7 @@ export function fromChanges(
             kind: "entry",
             label: plainText(entry.lead || entry.text),
             detail: `${log.product} ${version.version}${entry.section ? ` · ${entry.section}` : ""}`,
+            group: log.product,
             place: {
               ...place("changes", game, focus),
               dialog: {
@@ -272,6 +280,7 @@ export function fromTests(game: string, lists: TestList[]): Candidate[] {
       kind: "test" as const,
       label: `${row.id}: ${plainText(row.title)}`,
       detail: row.section,
+      group: list.repository,
       place: place("tests", game, { repository: list.repository, row: row.id }),
     })),
   );
@@ -360,8 +369,33 @@ export function fromCode(
     kind: "code" as const,
     label: thing.name,
     detail: `${thing.kind} · ${thing.file ? `${thing.file}:${thing.line ?? ""}` : repository}`,
+    group: repository,
     place: place("codemap", game, { repository, node: thing.id }),
   }));
+}
+
+/**
+ * Everything about the words typed (0.160.0, `docs/search.md`): the top row while something is typed, opening the Search page with
+ * the same words, starting in the part of the program the person was on.
+ */
+export function fromEverything(
+  game: string | null,
+  query: string,
+  from: PageName,
+  words: (query: string) => string,
+): Candidate[] {
+  const text = query.trim();
+  if (!text || text.startsWith("dthorga://")) return [];
+  const focus: Record<string, string> = { q: text.slice(0, 300) };
+  if (from !== "search") focus.from = from;
+  return [
+    {
+      kind: "everything",
+      label: words(text),
+      detail: "",
+      place: place("search", game, focus),
+    },
+  ];
 }
 
 /** A pasted address, as the one candidate it is. */
@@ -377,6 +411,17 @@ export function fromAddress(query: string, words: string): Candidate[] {
  * in the label or the detail, ignoring case; a label that starts with the search beats one that contains it, which beats a match
  * in the detail. An empty search matches only the pages.
  */
+/**
+ * Whether a candidate holds every word of a search, ignoring case, in its label, detail or hidden words. Shared with the Search
+ * page's counts (0.160.0), so the two never disagree about what matches.
+ */
+export function matches(candidate: Candidate, query: string): boolean {
+  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const all =
+    `${candidate.label} ${candidate.detail} ${candidate.match ?? ""}`.toLowerCase();
+  return words.every((w) => all.includes(w));
+}
+
 export function rank(
   candidates: Candidate[],
   query: string,
@@ -388,11 +433,11 @@ export function rank(
   const scored = candidates
     .map((c) => {
       const label = c.label.toLowerCase();
-      const all = `${label} ${c.detail.toLowerCase()} ${(c.match ?? "").toLowerCase()}`;
       if (
         c.kind !== "address" &&
         c.kind !== "lookup" &&
-        !words.every((w) => all.includes(w))
+        c.kind !== "everything" &&
+        !matches(c, text)
       )
         return null;
       const score = label.startsWith(text)

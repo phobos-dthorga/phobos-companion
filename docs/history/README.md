@@ -27,3 +27,4 @@ flowchart LR
 | [cross-links-proposal.md](cross-links-proposal.md) | The cross-links proposal (N1 to N3, L1 to L5, S1 to S5), its order and where each build differed; built in 0.19.0 | 24 Nov 2026, from `cross-links.md` |
 | [debugging-layer-1.md](debugging-layer-1.md) | The heap probe on RimWorld 1.7 and the plan for layer 1, Look inside; built in 0.41.0 | 24 Nov 2026, from `debugging.md` |
 | [publishing-plan.md](publishing-plan.md) | The Publish page's planned layout, the rule changes, the build order and the planned-against-built table; built in 0.69.0 | 24 Nov 2026, from `publishing.md` |
+| [handoff-2026-12-06-search.md](handoff-2026-12-06-search.md) | The handoff for Search, overview first, across the kit and the Companion; built in 0.160.0 with phobos-modkit 1.214.0 | 7 Dec 2026, whole (its two links to `search.md` repointed) |

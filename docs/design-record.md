@@ -2221,3 +2221,13 @@ the shape key, `guard-` and the guard's id), so raising the same finding twice i
 **Agent choices, owner to revise:** the two options (Put it right; Leave it as it is, with why); the button beside Ask a session,
 shown only where the Decisions page is (with agent sessions); no Take it back button yet (a session can `settle` one to drop it);
 the shared rule's new line telling sessions to write and settle RAISED questions.
+
+## Search, overview first (built 7 Dec 2026, 0.160.0)
+
+**The owner asked (21 Nov 2026)** for "some sort of global, search functionality", chose overview first, in the Companion, every
+source and switchable contexts by card the same day, and gave the word to build it on 6 Dec 2026. Search took **Shift+S** and Start
+the game moved to **Shift+G** (the owner's card of 7 Dec 2026). The design, its four questions, what was built, the times measured,
+the agent's choices and where it differs from the design: [search.md](search.md).
+
+**Credit:** filtering with `mod:`, `id:` and `def:`, and building the index once ahead, are ideas from ZIPender's Needle; none of
+its code is used or read.

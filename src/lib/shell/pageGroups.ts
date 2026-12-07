@@ -46,6 +46,7 @@ export const PAGE_GROUPS: PageGroup[] = [
     words: "pages-group-tools",
     hue: "series_3",
     pages: [
+      "search",
       "reports",
       "chat",
       "settings",

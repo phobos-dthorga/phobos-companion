@@ -147,6 +147,12 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
   2026, `docs/save-explorer.md`). The game's tool by the `save` surface, only while the manifest calls each report `reads`. A
   save's name is one line and never a path, a part is an element path of plain names, a thing's ID is letters, digits, `_` and
   `-`, and a search is one line; the search and the ID go after `--`, the rest as `--option=value`. **The save is never written.**
+- **Search: reads only** (0.160.0; the owner's request of 21 Nov 2026 and word of 6 Dec 2026, `docs/search.md`). The kit's
+  `search`, only while the manifest calls each report `reads` with the `search` surface; building writes only the kit's own cache.
+  The words are one line of at most 300 characters with no control characters, the mode, the context and a source come from fixed
+  lists, a group is one line, a page a whole number in range, and a save a save's name, never a path; window text goes as
+  `--option=value`. The snapshot is searched only while the Explorer holds one, through its checked session: **Search never takes
+  one.**
 - **Explorer: a snapshot of the running game, only on the owner's press and confirmation** (owner, 20 Nov 2026: debugging tools
   that look at "variables in memory"; `docs/debugging.md`). The game's `look-inside` tool, only while the manifest calls it
   `runs`; it pauses the game for about half a second and writes nothing to the game. **Never take one by itself.** One is held at

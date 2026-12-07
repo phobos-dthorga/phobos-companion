@@ -84,6 +84,7 @@
   import ModListPage from "./lib/modlist/ModListPage.svelte";
   import MemoryPage from "./lib/memory/MemoryPage.svelte";
   import PerformancePage from "./lib/performance/PerformancePage.svelte";
+  import SearchPage from "./lib/search/SearchPage.svelte";
   import SaveExplorerPage from "./lib/saves/SaveExplorerPage.svelte";
   import {
     releaseRecordKey,
@@ -285,6 +286,11 @@
             },
           ]),
         ),
+        // Search (0.160.0; the owner's key, Shift + S): starts in the part of the program the person was on.
+        "page.search": () => {
+          const shown = here();
+          if (shown.page !== "search") goPage("search", { from: shown.page });
+        },
         "game.previous": () => stepGame(-1),
         "game.next": () => stepGame(1),
         "look-again": () => void refresh(),
@@ -529,6 +535,10 @@
         {#key shownFor}
           <PerformancePage game={selected} />
         {/key}
+      {:else if selected && page === "search"}
+        {#key shownFor}
+          <SearchPage game={selected} />
+        {/key}
       {:else if selected && page === "saves"}
         {#key shownFor}
           <SaveExplorerPage game={selected} />
@@ -615,15 +625,17 @@
                                           ? t("source-body-memory")
                                           : page === "performance"
                                             ? t("source-body-performance")
-                                            : page === "saves"
-                                              ? t("source-body-saves")
-                                              : page === "safecopies"
-                                                ? t("source-body-safecopies")
-                                                : page === "explorer"
-                                                  ? t("source-body-explorer")
-                                                  : page === "plugin"
-                                                    ? t("source-body-plugin")
-                                                    : t("source-body")}
+                                            : page === "search"
+                                              ? t("source-body-search")
+                                              : page === "saves"
+                                                ? t("source-body-saves")
+                                                : page === "safecopies"
+                                                  ? t("source-body-safecopies")
+                                                  : page === "explorer"
+                                                    ? t("source-body-explorer")
+                                                    : page === "plugin"
+                                                      ? t("source-body-plugin")
+                                                      : t("source-body")}
       </p>
 
       <h2>{t("legend-title")}</h2>
@@ -684,6 +696,7 @@
   {#if goToOpen}
     <GoTo
       game={selected}
+      from={page}
       onclose={() => (goToOpen = false)}
       onchoose={(where) => {
         goToOpen = false;

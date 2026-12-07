@@ -1,8 +1,8 @@
 # Search: everything, overview first (design, 21 Nov 2026)
 
-**Status (6 Dec 2026):** designed, nothing built. **The owner's word is given** ("Go ahead with Search in a fresh session");
-where to start is [handoff-2026-12-06-search.md](handoff-2026-12-06-search.md). When it is built, its design moves into
-`design-record.md` and `later.md` keeps one line pointing there.
+**Status (7 Dec 2026):** **built**, Companion 0.160.0 with phobos-modkit 1.214.0, on the owner's word of 6 Dec 2026 ("Go ahead
+with Search in a fresh session"). What was built, and where it differs from this design, is under **As built** at the foot;
+`design-record.md` holds its entry, and the handoff is kept whole in [history](history/handoff-2026-12-06-search.md).
 
 **The owner's request** (21 Nov 2026): "some sort of global, search functionality". They like the RimWorld mod Needle (ZIPender,
 [Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3834934844)), which searches inside every mod's settings and
@@ -76,7 +76,7 @@ flowchart LR
 | **The kit** | A game-free `search` command over named sources, answering counts by source and group, then a group's matches, in the kit's envelope. Each game adapter adds its sources (RimWorld: Defs, save, log, settings). One SQLite full-text index per source in the kit's cache (SQLite's FTS5, in Python's standard library), stamped with what it was built from and rebuilt when that changes, with progress lines while building |
 | **The reader** | phobos-modkit's heap reader gains a request listing every type name that matches a word, for the snapshot source and for the Explorer's "find a kind by name" |
 | **The host** | Checks the words (one line, a sane length), the context and the filters against fixed lists, and the chosen save against Game files' list, before the kit sees them; the snapshot source goes through the Explorer's held session |
-| **The window** | A Search page, and the top row in Go to anything; the overview and lists with the shared pager; every press through the trail (focus keys `q`, `context`, `source`, `group`, listed in `cross-links.md` when built) |
+| **The window** | A Search page, and the top row in Go to anything; the overview and lists with the shared pager; every press through the trail (focus keys listed in `cross-links.md`) |
 | **Speed** | Asked a quarter of a second after the last key; the overview first, then the open group; a target of a fifth of a second per answer on the owner's mod list, to be measured |
 | **The Guide** | The page, "Find everything about a word", and the words Context and Whole words, in the same change |
 
@@ -84,7 +84,8 @@ flowchart LR
 
 **The owner's choices** (on the Decisions page): the page key is **S**, "for search", which became **Shift+S** once the page keys
 were renumbered on 25 Nov 2026 and Settings took S (the owner's choice by card); a new search **starts in the part you came
-from** (Play from the Mods or Logs page, Code from Changes), with everywhere one press away.
+from** (Play from the Mods or Logs page, Code from Changes), with everywhere one press away. **Search takes Shift+S** (the owner's
+card of 7 Dec 2026): Start the game, which had held Shift+S since 0.117.0, moved to **Shift+G**.
 
 The name **Search**; Go to anything staying beside it; the context names and what each holds; starting in the context you came from;
 ranking names before labels before descriptions; the page key (Decisions page); the flip key between overview and every match.
@@ -93,3 +94,31 @@ ranking names before labels before descriptions; the page key (Decisions page); 
 
 The filters (`mod:`, `author:`, `id:`, `tab:`, `def:`) and building the index once ahead of time are Needle's ideas (ZIPender), as
 its Workshop page describes them; no code of theirs is used or read.
+
+## As built (7 Dec 2026, Companion 0.160.0, phobos-modkit 1.214.0)
+
+| Part | As built |
+| --- | --- |
+| **The kit** | `search sources`, `build`, `overview`, `group` and `all`, every one `reads` with the `search` surface. One SQLite file per source and game in the kit's cache folder `search` (`<game>-<source>.sqlite`), with a words index (FTS5 `unicode61`, accents folded) and a letters index (FTS5 `trigram`), ranked by bm25 with a name weighing 10, a name's parts 6, the label 4 and the description 1. Built into a temporary file and swapped in, under the cache's one-builder lock, stamped with what it was built from; `overview` asks every source at once and says which are not built |
+| **Sources on RimWorld** | Defs as patched (every Def the def index knows, with the mods that define and patch it and the patched label and description), the save (pawns, things by kind, factions, world objects), the log (`Player.log`, grouped as triage groups it), and our mods' settings (from the repositories' `config/doc-tables.json` settings tables, opening in the editor at their line). The snapshot through the Explorer's held session |
+| **Other games** | Settings and the log are game-free (a game's log where the kit's game-files table names one); data and saves say "The tools cannot read <game>'s data files yet" and "…saves yet". Checked on Farming Simulator 25: all four said in words |
+| **The reader** | `types` in the heap reader: every type whose name, or a part of it, matches the words, with owners; `look-serve` answers `search`, adding the descriptions already read this snapshot (at most 50,000 kept) |
+| **The host** | `search_page.rs`; the words one line of at most 300 characters with no control characters; the mode and context from fixed lists; a source from the kit's four; a group one line; a page 1 to 10,000; a save's name only (the kit then finds it only among the game's saves). Overview, group, every match and the snapshot run in the Free lane, so typing never waits behind a slow reading; building waits its turn |
+| **The window** | Focus keys `q`, `mode`, `context`, `from`, `view` (`group`, `all`), `source`, `group`, `page` and `save`. Matches shown as words with `<mark>` pieces cut by the kit's character spans, never as markup |
+| **The Explorer** | Find a kind by name, on its overview, through the same request (not offered while browsing frozen, which reads only the overview, one kind and the checks) |
+
+**Measured on the owner's RimWorld (about 360 mods), 7 Dec 2026:** the first build took 2 min 7 s (Defs 46,356 things in 89 s,
+the save 4,602 in 3.9 s, the log 2,475 in 5.9 s, settings 383 in 28 s). An overview answered in 33 to 41 ms inside the kit
+("steel": 397 matches in 34 ms; "ste" as any letters: 6,156 in 41 ms), plus about 0.3 to 0.5 s to start the kit's Python each
+time, so typing to answer is about half a second after the quarter-second wait.
+
+**Agent choices, owner to revise:** the context of each of Go to anything's kinds (mods, watches and recordings are Play; code,
+commits, versions, entries, test rows and timeline facts are Code; the Guide, reports, pages, things to do and settings are Help);
+Tools and Plugins pages start in Help; the keys on the page (**A** every match, **E** widen, **L** whole words or any letters);
+Enter in Go to anything still opens the best thing found, Everything about "…" only when nothing else matched; settings from the
+doc-tables tables rather than a RimWorld-only settings reader, so every game with such a table has them; the log built again
+whenever it changed (it grows while the game runs).
+
+**Differences from the design:** the save is checked as a save's name, and the kit finds it only among the game's saves, rather
+than checked against Game files' list in the host; the save chosen on the page, not on Game files. A recording's methods as a
+source is a question on the Decisions page.

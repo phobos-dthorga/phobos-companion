@@ -1,4 +1,26 @@
 {
   "schemaVersion": 1,
-  "decisions": []
+  "decisions": [
+    {
+      "id": "search-recording-methods",
+      "question": "Should Search also look through the methods in your performance recordings?",
+      "context": "Search now finds words in the game's data, a save, the log, your mods' settings and the Explorer's snapshot. A recording names every method that took time; Search could count those too, by mod, so \"which recording had RadioTick in it?\" becomes one search.",
+      "options": [
+        {
+          "id": "add",
+          "label": "Add recordings as a source",
+          "detail": "Each recording kept is indexed once, as it is saved; Search counts its methods by mod, in Play"
+        },
+        {
+          "id": "leave",
+          "label": "Leave them out",
+          "detail": "Recordings stay on the Performance page, found there by name and date, as Go to anything finds them now"
+        }
+      ],
+      "lean": "add",
+      "why": "A recording's methods are the one thing the Companion reads that Search still cannot see, and indexing them once as each is saved costs nothing while typing",
+      "from": "docs/search.md",
+      "asked": "2026-12-07"
+    }
+  ]
 }

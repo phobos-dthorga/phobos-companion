@@ -216,7 +216,9 @@ export type Request =
   | { op: "holders"; address: string; max: number }
   | { op: "path"; address: string }
   | { op: "why"; type: string; sample: number }
-  | { op: "checks" };
+  | { op: "checks" }
+  /** Every kind whose name matches the words, and the descriptions already read (0.160.0; phobos-modkit 1.214.0). */
+  | { op: "search"; words: string; mode: "words" | "letters" };
 
 /** One live check's outcome, as the tools give it (phobos-modkit 1.123.0, `look-serve`'s checks). */
 export type CheckOutcome = {

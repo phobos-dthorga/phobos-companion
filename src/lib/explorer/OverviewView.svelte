@@ -14,7 +14,8 @@
     ownerKindKey,
     TABLE_PAGE,
   } from "./presentation";
-  import { openKind, question, remembered } from "./snapshot.svelte";
+  import { explorer, openKind, question, remembered } from "./snapshot.svelte";
+  import type { SnapshotFound } from "../search/types";
   import type { AnswerReading, Overview } from "./types";
 
   /**
@@ -50,6 +51,32 @@
   }
 
   onMount(() => void load());
+
+  /** Find a kind by name (0.160.0): every kind in the snapshot whose name holds the words, not only the largest listed. */
+  let findWords = $state("");
+  let findFor = $state("");
+  let finding = $state<AnswerReading<SnapshotFound> | null>(null);
+  const foundKinds = $derived(
+    finding?.state === "ready" && finding.answer.ok
+      ? finding.answer.data
+      : null,
+  );
+
+  async function find() {
+    const words = findWords.trim();
+    findFor = words;
+    if (!words) {
+      finding = null;
+      return;
+    }
+    finding = { state: "reading" };
+    const answer = await question<SnapshotFound>({
+      op: "search",
+      words,
+      mode: "letters",
+    });
+    if (findFor === words) finding = answer;
+  }
 </script>
 
 <section class="view" aria-labelledby="explorer-overview" data-ask>
@@ -135,6 +162,57 @@
       label={t("explorer-owners-title")}
       onchange={(page) => (ownersPage = page)}
     />
+
+    <!-- Frozen browsing reads only the overview, one kind and the checks, so the find is offered while a snapshot is held. -->
+    {#if !explorer.held?.frozen}
+      <h3 id="explorer-find">{t("explorer-find-title")}</h3>
+      <form
+        class="find"
+        onsubmit={(event) => {
+          event.preventDefault();
+          void find();
+        }}
+      >
+        <input
+          type="search"
+          maxlength="300"
+          aria-labelledby="explorer-find"
+          bind:value={findWords}
+        />
+        <button type="submit" class="action">{t("explorer-find-action")}</button
+        >
+      </form>
+      {#if finding?.state === "reading"}
+        <Placeholder shape="rows" rows={2} />
+      {:else if finding?.state === "failed"}
+        <FailurePanel failure={finding.failure} onretry={() => void find()} />
+      {:else if finding?.state === "ready" && !finding.answer.ok}
+        <p class="said wrong" role="status">
+          {t("explorer-could-not-answer", {
+            reason: finding.answer.error ?? "",
+          })}
+        </p>
+      {:else if foundKinds}
+        <p class="small muted" role="status">
+          {foundKinds.short
+            ? t("search-short-letters")
+            : t("explorer-find-count", { count: foundKinds.count })}
+        </p>
+        <ul class="found">
+          {#each foundKinds.types as kind (kind.type + kind.module)}
+            <li>
+              <button
+                type="button"
+                class="action kind"
+                onclick={() => openKind(kind.type)}>{kind.type}</button
+              >
+              <span class="small muted">{kind.owner}</span>
+              <span class="number">{formatCount(kind.count)}</span>
+            </li>
+          {/each}
+        </ul>
+      {/if}
+    {/if}
 
     <h3 id="explorer-kinds">{t("explorer-kinds-title")}</h3>
     <p class="small muted">
@@ -277,6 +355,29 @@
   .kind {
     text-align: start;
     overflow-wrap: anywhere;
+  }
+
+  .find input {
+    min-height: var(--control-min);
+  }
+
+  .find {
+    display: flex;
+    gap: 6px;
+    margin: 4px 0;
+  }
+
+  .found {
+    margin: 4px 0;
+    padding-inline-start: 0;
+    list-style: none;
+  }
+
+  .found li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: baseline;
   }
 
   .said.wrong {

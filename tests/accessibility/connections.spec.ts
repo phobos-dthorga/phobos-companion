@@ -316,7 +316,10 @@ async function search(page: Page) {
   await page
     .getByLabel("Search for a name (use * for any letters)")
     .fill("*Tick*");
-  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await page
+    .locator("main")
+    .getByRole("button", { name: "Search", exact: true })
+    .click();
   await page
     .getByRole("button", { name: /Boat\.Tick/ })
     .first()

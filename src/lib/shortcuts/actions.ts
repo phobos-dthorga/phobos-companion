@@ -22,7 +22,9 @@ export type Scope =
   /** The Texts page (0.146.0). */
   | "texts"
   /** The Mod list's Edit the list (0.108.0). */
-  | "modlist";
+  | "modlist"
+  /** The Search page (0.160.0). */
+  | "search";
 
 /**
  * The two sets of keys (0.148.0; the owner's choice by card, 6 Dec 2026, "Alt + a near letter"): the usual set, and an easier
@@ -234,11 +236,22 @@ export const ACTIONS: Action[] = [
     defaultKey: "]",
     words: "shortcut-game-next",
   },
-  // 0.117.0: wherever a Start button shows (Home, the Mod list); the owner's card of 28 Nov 2026, "Yes, a key".
+  /**
+   * Search (0.160.0): Shift + S, the owner's choice ("S, for search", on the Decisions page, made Shift + S when the page keys were
+   * renumbered on 25 Nov 2026), confirmed by card on 7 Dec 2026, "Search takes Shift+S". A new action: `search` stays Go to anything.
+   */
+  {
+    id: "page.search",
+    scope: "everywhere",
+    defaultKey: "Shift+s",
+    words: "shortcut-page-search",
+  },
+  // 0.117.0: wherever a Start button shows (Home, the Mod list); the owner's card of 28 Nov 2026, "Yes, a key". Moved from Shift + S
+  // to Shift + G, G for game, in 0.160.0 (the owner's card of 7 Dec 2026, "Search takes Shift+S").
   {
     id: "game.start",
     scope: "everywhere",
-    defaultKey: "Shift+s",
+    defaultKey: "Shift+g",
     words: "shortcut-game-start",
   },
   {
@@ -538,7 +551,7 @@ export const ACTIONS: Action[] = [
   {
     id: "publish.check-steam",
     scope: "publish",
-    defaultKey: "Shift+g",
+    defaultKey: "Shift+k",
     words: "shortcut-publish-check-steam",
   },
   {
@@ -731,6 +744,26 @@ export const ACTIONS: Action[] = [
     defaultKey: "y",
     words: "shortcut-texts-well",
   },
+  // 0.160.0: Search. A flips between the overview and every match, E widens to everywhere, L switches between whole words and any
+  // letters (agent's choice: letters no key everywhere holds).
+  {
+    id: "search.every",
+    scope: "search",
+    defaultKey: "a",
+    words: "shortcut-search-every",
+  },
+  {
+    id: "search.widen",
+    scope: "search",
+    defaultKey: "e",
+    words: "shortcut-search-widen",
+  },
+  {
+    id: "search.mode",
+    scope: "search",
+    defaultKey: "l",
+    words: "shortcut-search-mode",
+  },
 ];
 
 export const SCOPES: { scope: Scope; words: string }[] = [
@@ -746,6 +779,7 @@ export const SCOPES: { scope: Scope; words: string }[] = [
   { scope: "modlist", words: "shortcut-scope-modlist" },
   { scope: "codehealth", words: "shortcut-scope-codehealth" },
   { scope: "texts", words: "shortcut-scope-texts" },
+  { scope: "search", words: "shortcut-scope-search" },
 ];
 
 /**
@@ -767,6 +801,7 @@ const TOGETHER: Record<Scope, Scope[]> = {
     "modlist",
     "codehealth",
     "texts",
+    "search",
   ],
   code: ["everywhere", "code", "connections", "media"],
   connections: ["everywhere", "code", "connections"],
@@ -779,6 +814,7 @@ const TOGETHER: Record<Scope, Scope[]> = {
   modlist: ["everywhere", "modlist"],
   codehealth: ["everywhere", "codehealth"],
   texts: ["everywhere", "texts"],
+  search: ["everywhere", "search"],
 };
 
 /** Whether two scopes' keys can work at the same moment, so may not share a key. */

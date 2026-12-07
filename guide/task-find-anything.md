@@ -15,5 +15,7 @@ Type a definition's name, such as **C17_Globemaster**, and the first result offe
 
 You can also paste a Companion [address](term-address) there to go straight to it.
 
+The top row, **Everything about "…"**, opens [Search](page-search) with the same words: every match, counted by source and by mod (see [find everything about a word](task-find-everything)). **Enter** still opens the best thing found.
+
 ### This page's list
 On a page with a long list (the Mod list, Reports, Changes, Tests, the Timeline, the Code map and this Guide), {key:filter} puts the keyboard in its filter box. Type a few words: only what holds every one of them stays, and the box says how many of how many are shown. **Escape** empties it. On a page with no list to filter, the same key opens the search for everything instead.

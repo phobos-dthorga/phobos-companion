@@ -4,6 +4,41 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.160.0] - 2026-12-07
+
+**Search, overview first** (your request of 21 Nov 2026 for "some sort of global, search functionality", your cards of the same
+day, and your go-ahead of 6 Dec 2026). Type a word once and see where it lives across everything the Companion reads, counted by
+source and by mod before any single match.
+
+### Added
+
+- **The Search page** (**Shift + S**): counts first, by source and then by mod or repository, a quarter of a
+  second after the last key; a mod opens its matches, a match opens on its own page (a Def on Reports' Look up as patched, a
+  person or thing in the Save explorer, a fault on Logs, a setting in your editor at its line, a kind in the Explorer). Sources on
+  RimWorld: the Defs as patched, the save (the newest, or one chosen), the log, our mods' settings, the snapshot the Explorer holds
+  (only while it holds one: Search never takes one), and everything Go to anything finds. **Whole words** or **Any letters**
+  (**L**), contexts **This page**, **Play**, **Code**, **Help** and **Everywhere** (starting where you came from; **Widen to
+  everywhere**, **E**, says how many more lie outside), filters `mod:`, `kind:`, `in:`, `id:` and `def:`, and **Every match in one
+  list** (**A**). The words found are marked in place. A source a game lacks says so in words: on Farming Simulator 25, its data
+  files and saves cannot be read yet, and no log or settings table was found. The indexes are built ahead by the tool kit in its own
+  cache, and say how old they are; **Build again** (**R**). Measured on your RimWorld: the first build took about 2 minutes, then an
+  overview answers in about half a second from the last key ([search](docs/search.md)).
+- **Go to anything's top row, Everything about "…"**, opens Search with the same words; **Enter** still opens the best thing found.
+- **The Explorer's Find a kind by name**, on its overview: every kind in the snapshot whose name holds some letters, not only the
+  largest.
+- The Guide: **Search**, **Find everything about a word**, and the words **Context (Search)** and **Whole words and Any letters**.
+
+**Credit:** filtering with `mod:`, `id:` and `def:`, and building the index once ahead, are ideas from ZIPender's Needle; none of
+its code is used or read.
+
+### Changed
+
+- **Start the game is now Shift + G** (was Shift + S), wherever its button shows, as Search took Shift + S (your card of 7 Dec
+  2026, "Search takes Shift+S"). The Guide's **Home** and **Mod list** say so. A key you set yourself stays as you set it.
+- **Publish's Check Steam as you is now Shift + K** (was Shift + G in 0.159.0), so it never shares a key with Start the game
+  (agent's choice: K for check). The Guide's **Publish** says so.
+- **Tool kit moved to 1.214.0**, which adds `search` and the heap reader's search of kind names.
+
 ## [0.159.0] - 2026-12-07
 
 **The Publish page knows when an item is gone from Steam, and starts it over** (you, 7 Dec 2026: "I deleted all of my mods from

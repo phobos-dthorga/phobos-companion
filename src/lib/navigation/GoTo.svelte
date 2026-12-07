@@ -1,95 +1,47 @@
 <script lang="ts">
-  import { onMount } from "svelte";
-  import { readChanges, readCommits } from "../code/desktopClient";
-  import { readMods } from "../modlist/desktopClient";
-  import { askConnections } from "../connections/desktopClient";
-  import type { Found } from "../connections/types";
+  import { onMount, untrack } from "svelte";
   import type { GameHome } from "../home/types";
   import { t } from "../i18n/runtime";
-  import { readCatalogue } from "../reports/desktopClient";
-  import { readSettings } from "../settings/desktopClient";
   import ProgressBar from "../shell/ProgressBar.svelte";
   import WindowDialog from "../shell/WindowDialog.svelte";
   import { started } from "../shell/progress";
-  import { readTestLists } from "../tests/desktopClient";
-  import { readTimeline } from "../timeline/desktopClient";
-  import { readStatus } from "../memory/desktopClient";
-  import { readList } from "../performance/desktopClient";
-  import type { Summary } from "../performance/types";
-  import { formatStarted } from "../memory/presentation";
-  import type { StatusData } from "../memory/types";
   import {
-    fromActions,
     fromAddress,
-    fromChanges,
-    fromCode,
-    fromCommits,
+    fromEverything,
     fromLookUp,
-    fromMods,
-    fromGuide,
-    fromPages,
-    fromPluginPages,
-    fromReports,
-    fromTabs,
-    fromWatches,
-    fromRecordings,
-    fromSettings,
-    fromTests,
-    fromTimeline,
     KINDS,
     rank,
     type Candidate,
     type Kind,
   } from "./goto";
-  import type { Place } from "./place";
-  import { hiddenPages } from "./hidden.svelte";
-  import { GUIDE_KIND_WORDS } from "../guide/entries";
-  import { guideEntries, pluginPages } from "../plugins/added.svelte";
-  import { pageServes } from "../home/kinds";
+  import { Gathered, SOURCE_KIND } from "./gather.svelte";
+  import type { PageName, Place } from "./place";
 
   /**
    * Go to anything (docs/cross-links.md, N2): one search over pages, changelog versions and entries, methods, classes and Defs,
-   * test rows, timeline versions, settings and reports, for the game shown; or a pasted address. A result opens its place.
+   * test rows, timeline versions, settings and reports, for the game shown; or a pasted address. A result opens its place. Since
+   * 0.160.0 its top row, Everything about "…", opens the Search page with the same words; what it searches is gathered in
+   * `gather.svelte.ts`, shared with that page.
    */
   let {
     game,
+    from = "home",
     onclose,
     onchoose,
   }: {
     game: GameHome | null;
+    /** The page shown behind it, where a search started from here begins. */
+    from?: PageName;
     onclose: () => void;
     onchoose: (where: Place) => void;
   } = $props();
 
-  type Source =
-    | "version"
-    | "test"
-    | "fact"
-    | "setting"
-    | "report"
-    | "watch"
-    | "recording"
-    | "mod"
-    | "commit";
-  const CODE_WAIT_MS = 350;
-
   let query = $state("");
-  let loaded = $state<Record<Source, Candidate[] | "reading" | "failed">>({
-    version: "reading",
-    test: "reading",
-    fact: "reading",
-    setting: "reading",
-    report: "reading",
-    watch: "reading",
-    recording: "reading",
-    mod: "reading",
-    commit: "reading",
-  });
-  let code = $state<Candidate[]>([]);
-  let searchingCode = $state(false);
+  const gathered = untrack(() => new Gathered(game));
   let input: HTMLInputElement;
 
   const KIND_KEYS: Record<Kind, string> = {
+    everything: "goto-kind-everything",
     address: "goto-kind-address",
     page: "goto-kind-page",
     action: "goto-kind-action",
@@ -108,47 +60,20 @@
     recording: "goto-kind-recording",
   };
 
-  const reading = $derived(Object.values(loaded).some((v) => v === "reading"));
+  const reading = $derived(gathered.reading);
+  const searchingCode = $derived(gathered.searchingCode);
   const failed = $derived(
-    (Object.entries(loaded) as [Source, unknown][])
-      .filter(([, v]) => v === "failed")
-      .map(([k]) => t(KIND_KEYS[k])),
+    gathered.failed.map((k) => t(KIND_KEYS[SOURCE_KIND[k]])),
   );
-  const candidates = $derived([
+  const candidates = $derived<Candidate[]>([
+    ...fromEverything(game?.id ?? null, query, from, (words) =>
+      t("goto-everything", { words }),
+    ),
     ...fromAddress(query, t("goto-open-address")),
     ...fromLookUp(game?.id ?? null, query, (name) =>
       t("goto-look-up", { name }),
     ),
-    ...fromPages(game?.id ?? null, (page) => t(`page-${page}`), hiddenPages()),
-    ...fromPluginPages(
-      game?.id ?? null,
-      pluginPages(game?.id ?? null),
-      (plugin) => t("plugin-page-from", { plugin }),
-    ),
-    ...fromTabs(
-      game?.id ?? null,
-      (page) => t(`page-${page}`),
-      t,
-      hiddenPages(),
-    ),
-    ...fromActions(
-      game?.id ?? null,
-      game && pageServes(game.kind, "explorer")
-        ? [
-            {
-              label: t("explorer-look-action"),
-              detail: t("page-explorer"),
-              page: "explorer",
-              focus: { start: "yes" },
-            },
-          ]
-        : [],
-    ),
-    ...fromGuide(game?.id ?? null, guideEntries(), (kind) =>
-      t(GUIDE_KIND_WORDS[kind as keyof typeof GUIDE_KIND_WORDS]),
-    ),
-    ...Object.values(loaded).flatMap((v) => (Array.isArray(v) ? v : [])),
-    ...code,
+    ...gathered.candidates,
   ]);
   const results = $derived(rank(candidates, query));
   const groups = $derived(
@@ -158,128 +83,16 @@
     })).filter((g) => g.items.length > 0),
   );
 
-  function settle<T>(
-    source: Source,
-    answer: Promise<{ state: string } & Partial<T>>,
-    read: (value: T) => Candidate[],
-  ) {
-    void answer.then((value) => {
-      loaded[source] =
-        value.state === "ready"
-          ? read(value as T)
-          : value.state === "browser"
-            ? []
-            : "failed";
-    });
-  }
-
   onMount(() => {
     input.focus();
-    settle<{ list: { settings: Parameters<typeof fromSettings>[0] } }>(
-      "setting",
-      readSettings(),
-      (v) => fromSettings(v.list.settings),
-    );
-    if (!game) {
-      for (const source of [
-        "version",
-        "test",
-        "fact",
-        "report",
-        "watch",
-        "recording",
-        "mod",
-        "commit",
-      ] as Source[])
-        loaded[source] = [];
-      return;
-    }
-    const id = game.id;
-    settle<{ repositories: Parameters<typeof fromChanges>[1] }>(
-      "version",
-      readChanges(id),
-      (v) => fromChanges(id, v.repositories),
-    );
-    settle<{ lists: Parameters<typeof fromTests>[1] }>(
-      "test",
-      readTestLists(id),
-      (v) => fromTests(id, v.lists),
-    );
-    settle<{ timeline: { facts: Parameters<typeof fromTimeline>[1] } }>(
-      "fact",
-      readTimeline(id),
-      (v) => fromTimeline(id, v.timeline.facts),
-    );
-    settle<{ entries: Parameters<typeof fromReports>[1] }>(
-      "report",
-      readCatalogue(id),
-      (v) => fromReports(id, v.entries),
-    );
-    settle<{ status: StatusData | null }>("watch", readStatus(id, null), (v) =>
-      fromWatches(id, v.status?.kept ?? [], formatStarted),
-    );
-    // 0.119.0: performance recordings, where the game's tools keep them.
-    if (pageServes(game.kind, "performance"))
-      settle<{ recordings: Summary[] }>("recording", readList(id), (v) =>
-        fromRecordings(id, v.recordings),
-      );
-    else loaded.recording = [];
-    // 0.110.0: the mods on this PC, where the game's list can be read, and each repository's newest commits.
-    if (pageServes(game.kind, "modlist"))
-      settle<{ listing: { mods: Parameters<typeof fromMods>[1] } }>(
-        "mod",
-        readMods(id),
-        (v) =>
-          fromMods(id, v.listing.mods, (m) =>
-            m.authors ? `${m.id} · ${m.authors}` : m.id,
-          ),
-      );
-    else loaded.mod = [];
-    const repositories = game.repositories ?? [];
-    void Promise.all(
-      repositories.map((repository) => readCommits(id, repository, 0)),
-    ).then((answers) => {
-      loaded.commit = answers.every((a) => a.state === "failed")
-        ? repositories.length
-          ? "failed"
-          : []
-        : answers.flatMap((a) =>
-            a.state === "ready"
-              ? fromCommits(id, a.found.repository, a.found.commits)
-              : [],
-          );
-    });
+    gathered.start();
+    return () => gathered.stop();
   });
 
   // Code is searched as you type, a moment after the last key, in every repository of the game.
-  let waiting: number | undefined;
-  let asked = 0;
   $effect(() => {
-    const text = query.trim();
-    window.clearTimeout(waiting);
-    if (!game || text.length < 2 || text.startsWith("dthorga://")) {
-      code = [];
-      searchingCode = false;
-      return;
-    }
-    const id = game.id;
-    const repositories = game.repositories ?? [];
-    waiting = window.setTimeout(async () => {
-      const mine = ++asked;
-      searchingCode = true;
-      const answers = await Promise.all(
-        repositories.map((repository) =>
-          askConnections<Found>(id, repository, "find", text).then((a) =>
-            a.state === "ready" && a.answer.ok
-              ? fromCode(id, repository, a.answer.data.things)
-              : [],
-          ),
-        ),
-      );
-      if (mine !== asked) return;
-      code = answers.flat();
-      searchingCode = false;
-    }, CODE_WAIT_MS);
+    const text = query;
+    untrack(() => gathered.searchCode(text));
   });
 
   function choose(candidate: Candidate) {
@@ -289,7 +102,8 @@
   function keydown(event: KeyboardEvent) {
     if (event.key === "Enter" && results.length > 0) {
       event.preventDefault();
-      choose(results[0]);
+      // Enter still jumps to the best thing found; Everything about "…" only when nothing else was.
+      choose(results.find((r) => r.kind !== "everything") ?? results[0]);
     }
   }
 </script>

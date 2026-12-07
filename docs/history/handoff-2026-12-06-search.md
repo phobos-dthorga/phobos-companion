@@ -1,7 +1,7 @@
 # Handoff: Search, overview first (6 Dec 2026)
 
 From a phobos-rimworld session, for the next session that builds it. **Nothing below is built.** The design is
-[search.md](search.md) (21 Nov 2026); this file says where to start. Once built, it moves to `docs/history/` whole.
+[search.md](../search.md) (21 Nov 2026); this file says where to start. Once built, it moves to `docs/history/` whole.
 
 **The owner's word** (6 Dec 2026): "Go ahead with Search in a fresh session". It is the third of three picks on their card about
 third-party libraries, in the order "Mermaid, flame, Search", each its own Companion version. Mermaid is built in 0.154.0 and flame
@@ -42,7 +42,7 @@ table's row 5 to "Search built" when done.
 
 | What | Where |
 | --- | --- |
-| The design | [search.md](search.md): sources, contexts (This page, Play, Code, Help, Everywhere), filters `mod:` `kind:` `in:` `id:` `def:` |
+| The design | [search.md](../search.md): sources, contexts (This page, Play, Code, Help, Everywhere), filters `mod:` `kind:` `in:` `id:` `def:` |
 | Where a kit command is listed | phobos-modkit `python/phobos_modkit/commands.py` (game-free) or `games/rimworld/commands.py` (one game's); each declares a `MANIFEST`, and every report goes through `report.py` |
 | Defs, as patched | `games/rimworld/defs.py` (tables `mod`, `def`, `patch`, `patch_def`) and `patched_defs.py` (table `pdef`) |
 | The save | `games/rimworld/save-schema.toml` (tables such as `thing`), read through `save.py` |

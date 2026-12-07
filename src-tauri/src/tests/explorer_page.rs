@@ -246,3 +246,23 @@ fn one_snapshot_is_held_at_a_time_and_a_request_for_another_is_told_it_is_gone()
     assert!(!release(Some(42)));
     release_at_exit();
 }
+
+#[test]
+fn a_search_of_the_held_snapshot_takes_one_line_of_words_and_a_mode_offered() {
+    assert_eq!(
+        checked_request(&json!({"op": "search", "words": "  radio tower ", "mode": "letters", "extra": 1})).unwrap(),
+        json!({"op": "search", "words": "radio tower", "mode": "letters"})
+    );
+    assert!(checked_request(&json!({"op": "search", "words": "a\nb", "mode": "words"})).is_err());
+    assert!(checked_request(&json!({"op": "search", "words": "", "mode": "words"})).is_err());
+    assert!(checked_request(&json!({"op": "search", "words": "x".repeat(MAX_SEARCH + 1), "mode": "words"})).is_err());
+    assert!(checked_request(&json!({"op": "search", "words": "radio", "mode": "regex"})).is_err());
+}
+
+#[test]
+fn with_no_snapshot_held_a_search_asks_nothing() {
+    let found = search_held("radio", "words").unwrap();
+    assert!(!found.held);
+    assert!(found.answer.is_none());
+    assert!(search_held("a\nb", "words").is_err());
+}

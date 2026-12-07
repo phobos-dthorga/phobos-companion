@@ -4,6 +4,30 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.161.0] - 2026-12-08
+
+**Mod review: which mods are new, switched or updated since you last looked, and whether each is safe** (your request of 7 Dec 2026
+for the review you ask for every few days to be one command, "possibly a Companion plugin", and your word of 8 Dec 2026: "tool by
+the Companion session").
+
+### Added
+
+- **D'thorga Mod Review, an own plugin** (`own-plugins/mod-review`, 1.0.0): the page **Mod review**, under Plugins, shows each mod
+  new, switched on or off, updated on Steam or gone since your last review, for every game you allow whose mods the tool kit reads
+  (RimWorld and Project Zomboid). **Each mod is judged as if it were switched on**, and only the problems it would add are shown: its
+  needs, load order, clashes and the known problems the feeds name. **On RimWorld it reads each mod's Harmony patches too**,
+  switched-off mods included, and names every method it patches that one of yours patches, a patch that may skip the original
+  marked (the first look needs the .NET SDK). **Ask Steam** asks the Workshop whether each still exists and when
+  it was updated. **Accept the review** is a job, shown whole before your yes, and changes only the tool kit's record of your last
+  review. **Home says how many mods wait**, once you let the plugin run by itself (off at first). Your own mods are listed apart, by
+  the prefixes in a repository's `config/mod-review.json`. It only reads your game: it never changes your mod list or subscribes.
+- The Guide: **Review the mods you added or switched since you last looked**.
+
+### Changed
+
+- **Tool kit moved to 1.216.0**, which adds `mod-review` (1.215.0, and its Harmony reading in 1.216.0) and reads a bool prefix
+  applied by hand with `harmony.Patch` as able to skip the original ([LTS]Furnishing's freezer prefix, which the first review missed).
+
 ## [0.160.0] - 2026-12-07
 
 **Search, overview first** (your request of 21 Nov 2026 for "some sort of global, search functionality", your cards of the same

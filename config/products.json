@@ -19,6 +19,12 @@
       "kind": "plugin",
       "names": ["D'thorga Game Runs"],
       "changelog": "own-plugins/game-runs/CHANGELOG.md"
+    },
+    {
+      "id": "tools-companion-mod-review",
+      "kind": "plugin",
+      "names": ["D'thorga Mod Review"],
+      "changelog": "own-plugins/mod-review/CHANGELOG.md"
     }
   ]
 }

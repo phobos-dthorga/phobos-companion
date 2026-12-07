@@ -1,0 +1,62 @@
+{
+  "format": 1,
+  "id": "org.phobosdthorga.mod-review",
+  "name": "D'thorga Mod Review",
+  "author": "House D'thorga",
+  "version": "1.0.0",
+  "summary": "Which mods are new, switched or updated since you last looked, and whether each is safe to switch on.",
+  "companion": {
+    "from": "0.161.0"
+  },
+  "asks": {
+    "games": true,
+    "repositories": true,
+    "changes": "It remembers which mods you have reviewed, in the tool kit's own folder, when you press Accept.",
+    "online": [
+      {
+        "name": "api.steampowered.com",
+        "why": "When you press Ask Steam, it asks Steam's public Workshop API whether each mod still exists and when it was updated."
+      }
+    ]
+  },
+  "commands": [
+    {
+      "name": "review",
+      "summary": "New, switched and updated mods, each judged as if switched on.",
+      "program": "tools/review.py",
+      "reports": [
+        {
+          "name": "look",
+          "effect": "reads",
+          "scope": "machine"
+        },
+        {
+          "name": "steam",
+          "effect": "reads-online",
+          "scope": "machine"
+        },
+        {
+          "name": "home",
+          "effect": "reads",
+          "question": "Which new mods are waiting for me to review?",
+          "surface": "home",
+          "scope": "machine",
+          "itself": true
+        }
+      ],
+      "jobs": [
+        {
+          "name": "accept",
+          "title": "Accept the review"
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "review",
+      "title": "Mod review",
+      "file": "pages/index.html"
+    }
+  ]
+}

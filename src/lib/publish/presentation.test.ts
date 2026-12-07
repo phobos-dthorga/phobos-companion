@@ -5,7 +5,9 @@ import {
   goesAs,
   goingOf,
   goingPublic,
+  goneOf,
   nextStep,
+  onSteamWords,
   planFits,
   toggledIn,
   waitingCount,
@@ -186,5 +188,43 @@ describe("a batch's plan (0.156.0)", () => {
     expect(goesAs(shown.mods[0]).key).toBe("publish-batch-goes-update");
     expect(goesAs(shown.mods[1]).key).toBe("publish-batch-goes-public");
     expect(goesAs(shown.mods[3]).key).toBe("publish-batch-goes-new");
+  });
+});
+
+describe("an item Steam no longer has (0.159.0)", () => {
+  const item = { itemId: "3900000001" };
+  const said = (
+    state: "live" | "gone" | "hidden",
+    via: "client" | "public",
+  ) => ({
+    state,
+    words: "",
+    via,
+    at: "2026-12-07T09:00:00+11:00",
+    result: state === "live" ? 1 : 9,
+  });
+  const repository = (
+    onSteam: ReturnType<typeof said> | null,
+  ): PublishingRepository => ({
+    repository: "repo",
+    status: { game: "RimWorld", appId: "294100", mods: [row("A", item)] },
+    pending: {
+      mods: [waiting("A", { ...item, uploadedVisibility: "private", onSteam })],
+    },
+  });
+
+  it("is gone, ahead of every other step, only on its own client's word", () => {
+    const gone = cardsOf(repository(said("gone", "client")));
+    expect(gone[0].step).toBe("gone");
+    expect(goneOf(gone).map((c) => c.mod)).toEqual(["A"]);
+    expect(onSteamWords(gone[0])).toBe("publish-on-steam-gone");
+  });
+
+  it("is only hidden on the public pages, and never started over from them", () => {
+    const hidden = cardsOf(repository(said("hidden", "public")));
+    expect(hidden[0].step).toBe("public");
+    expect(goneOf(hidden)).toEqual([]);
+    expect(onSteamWords(hidden[0])).toBe("publish-on-steam-hidden");
+    expect(onSteamWords(cardsOf(repository(null))[0])).toBeNull();
   });
 });

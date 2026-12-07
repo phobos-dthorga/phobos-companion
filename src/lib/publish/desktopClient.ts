@@ -205,6 +205,33 @@ export async function pullFromSteam(
   );
 }
 
+/** Asks Steam whether each item is still there (0.159.0): as the owner through the running Steam client, or on its public pages. */
+export async function checkOnSteam(
+  game: string,
+  repository: string,
+  client: boolean,
+  onProgress?: OnProgress,
+): Promise<Ready<PressResult> | Failed> {
+  return ask<PressResult, Ready<PressResult>>(
+    "publish_on_steam",
+    { game, repository, client, onProgress: progressChannel(onProgress) },
+    ready,
+  );
+}
+
+/** Starts over mods the owner's own Steam client named gone (0.159.0). */
+export async function startOver(
+  game: string,
+  repository: string,
+  mods: string[],
+): Promise<Ready<PressResult> | Failed> {
+  return ask<PressResult, Ready<PressResult>>(
+    "publish_start_over",
+    { game, repository, mods },
+    ready,
+  );
+}
+
 /** Opens an item the last card named in the Steam client. */
 export async function openItem(
   number: string,

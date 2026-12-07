@@ -536,6 +536,18 @@ export const ACTIONS: Action[] = [
     words: "shortcut-publish-open-steam",
   },
   {
+    id: "publish.check-steam",
+    scope: "publish",
+    defaultKey: "Shift+g",
+    words: "shortcut-publish-check-steam",
+  },
+  {
+    id: "publish.start-over",
+    scope: "publish",
+    defaultKey: "Shift+o",
+    words: "shortcut-publish-start-over",
+  },
+  {
     id: "connections.around",
     scope: "connections",
     defaultKey: "a",

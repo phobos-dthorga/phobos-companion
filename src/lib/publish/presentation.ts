@@ -1,5 +1,6 @@
 import type {
   BatchPlan,
+  OnSteam,
   BatchResult,
   BatchRow,
   PendingRow,
@@ -19,6 +20,8 @@ export type NextStep =
   | "fix"
   /** Something blocks it (a hold, a missing cover, a dependency not on Steam yet). */
   | "blocked"
+  /** Your own Steam client says its item is gone (0.159.0): start it over, so the next upload makes a new item. */
+  | "gone"
   /** Not on Steam yet: prepare, then upload privately. */
   | "create"
   /** On Steam with an older version: prepare, then send the update. */
@@ -38,6 +41,8 @@ export type ModCard = {
   blockers: string[];
   error: string | null;
   requires: string[];
+  /** What Steam last said of its item, or null when nobody asked about this number (0.159.0). */
+  onSteam: OnSteam | null;
   step: NextStep;
 };
 
@@ -46,6 +51,7 @@ export function nextStep(
   row: StatusRow,
   pending: PendingRow | undefined,
 ): NextStep {
+  if (row.itemId && pending?.onSteam?.state === "gone") return "gone";
   if (row.package !== "ready" || row.error) return "fix";
   if (!row.itemId) return row.blockers.length > 0 ? "blocked" : "create";
   if (pending?.needsUpload)
@@ -70,6 +76,7 @@ export function cardsOf(repository: PublishingRepository): ModCard[] {
       blockers: row.blockers,
       error: row.error ?? null,
       requires: row.requires,
+      onSteam: waiting?.onSteam ?? null,
       step: nextStep(row, waiting),
     };
   });
@@ -82,10 +89,31 @@ export function waitingCount(repository: PublishingRepository): number {
     : repository.pending.mods.filter((row) => row.needsUpload).length;
 }
 
+/** The mods whose item the owner's own Steam client last named gone: what Start over may take (0.159.0). */
+export function goneOf(cards: ModCard[]): ModCard[] {
+  return cards.filter(
+    (c) => c.onSteam?.state === "gone" && c.onSteam.via === "client",
+  );
+}
+
+/** What Steam last said of a card's item, as a message key, or null when nothing was asked (0.159.0). */
+export function onSteamWords(c: ModCard): string | null {
+  if (!c.itemId || !c.onSteam) return null;
+  return ON_STEAM_WORDS[c.onSteam.state];
+}
+
+export const ON_STEAM_WORDS: Record<OnSteam["state"], string> = {
+  live: "publish-on-steam-live",
+  gone: "publish-on-steam-gone",
+  hidden: "publish-on-steam-hidden",
+  unknown: "publish-on-steam-unknown",
+};
+
 /** The step's words, as a message key. */
 export const STEP_WORDS: Record<NextStep, string> = {
   fix: "publish-step-fix",
   blocked: "publish-step-blocked",
+  gone: "publish-step-gone",
   create: "publish-step-create",
   update: "publish-step-update",
   public: "publish-step-public",

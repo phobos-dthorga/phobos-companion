@@ -1465,6 +1465,30 @@ async fn publish_pull(
     blocking(move || publish_page::pull(&game, &repository, &data, Some(&hearing(on_progress)))).await
 }
 
+/// Asks Steam whether each item is still there, on the owner's press and yes (0.159.0): as the owner through the running Steam
+/// client (`client`), or on Steam's public pages.
+#[tauri::command]
+async fn publish_on_steam(
+    app: tauri::AppHandle,
+    game: String,
+    repository: String,
+    client: bool,
+    on_progress: Channel<kit::Progress>,
+) -> Result<publish_page::PressResult, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || publish_page::on_steam(&game, &repository, client, &data, Some(&hearing(on_progress)))).await
+}
+
+/// Starts over mods the owner's Steam client named gone, on the owner's press and yes (0.159.0).
+#[tauri::command]
+async fn publish_start_over(
+    game: String,
+    repository: String,
+    mods: Vec<String>,
+) -> Result<publish_page::PressResult, Failure> {
+    blocking(move || publish_page::start_over(&game, &repository, &mods)).await
+}
+
 /// Opens an item the last card named in the Steam client (0.69.0).
 #[tauri::command]
 async fn publish_open_in_steam(number: String) -> Result<(), Failure> {
@@ -2859,6 +2883,8 @@ pub fn run() {
             publish_batch_plan,
             publish_batch_run,
             publish_pull,
+            publish_on_steam,
+            publish_start_over,
             publish_open_in_steam,
             publish_uploads_setting,
             publish_choose_uploads,

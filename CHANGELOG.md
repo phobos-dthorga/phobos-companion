@@ -4,6 +4,30 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.159.0] - 2026-12-07
+
+**The Publish page knows when an item is gone from Steam, and starts it over** (you, 7 Dec 2026: "I deleted all of my mods from
+Steam for Rimworld so I could start over with the CHANGELOGs ... But Companion seems to have no ability to detect when things are no
+longer there on Steam! Please rectify this"). Tool kit moved to 1.213.0.
+
+### Added
+
+- **Check Steam as you** (**Shift + G**) asks your own Steam client, signed in on this PC, whether each item is still there. It
+  sees your private items too, so it can say **Gone from Steam**. It asks first, because Steam shows you playing the game for those
+  few seconds; it only reads. If Steam is not running it says so and reads the public pages instead.
+- **Check public pages** reads Steam's public pages (while **Workshop pages** is on under Going online). They show no private item,
+  so a card says **Not visible publicly: deleted, or private** rather than guessing.
+- **Start over** (**Shift + O**, or **Start over every gone mod**): for a mod your Steam client named gone, on your yes, the
+  repository forgets the old item number (the catalogue and the game's item-number file) and its uploaded version, keeping a copy
+  in `.local/workshop-start-over`, so the next upload, alone or with **Send several at once**, makes a new private item. Changelogs
+  keep their Released marks. The Guide's **Publish** entry and a new **Start a mod over after deleting its item from Steam** say how.
+
+### Changed
+
+- **Each card says what Steam last said of its item**, and who said it; a gone mod's next step is **Gone from Steam: start it
+  over**. **Home's "versions waiting" no longer counts an item your Steam client named gone**, and a batch leaves it out until it
+  starts over ([design record](docs/publishing.md#gone-from-steam-and-starting-over-0159-kit-12130)).
+
 ## [0.158.0] - 2026-12-07
 
 **Choose how many slow readings run ahead at once** (your card of 7 Dec 2026, "As a setting"). Two now run together by default,

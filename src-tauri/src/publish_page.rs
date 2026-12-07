@@ -19,6 +19,15 @@
 //!   `--expect`, so the kit refuses too. The owner's two batch checks are settings here (Settings, Publishing).
 //! - **Read Steam back**: `pull --visibility --changelog --write`, which reads Steam's public API without a key, only while the
 //!   Workshop pages kind of going online is on.
+//! - **Is it still on Steam?** (0.159.0, kit 1.213.0; the owner, 7 Dec 2026: "Companion seems to have no ability to detect when
+//!   things are no longer there on Steam!"): the kit's `on-steam`, **only on the owner's press and yes, while the manifest calls it
+//!   `owner-press`**. **Check Steam as you** passes `--client`: the running Steam client is asked as its signed-in owner, so Steam
+//!   shows them playing the game for those seconds; it only reads, and names a deleted item "Gone from Steam". **Check public pages**
+//!   reads Steam's keyless pages, only while the Workshop pages kind of going online is on. Each answer is kept by the kit, and the
+//!   cards show it through `pending`'s `onSteam`.
+//! - **Start over**: the kit's `start-over MODS --apply`, on the owner's press and yes, while the manifest calls it `writes`, **only
+//!   for mods the owner's own Steam client named gone in this run** (`GONE_NAMED`). It forgets the old item number and keeps a
+//!   copy, so the next upload makes a new private item.
 //! - **Open in Steam** hands the system `steam://url/CommunityFilePage/<number>`, for a number the last `show` named.
 //!
 //! The host checks every name: the game is on the list, the repository is one of its repositories and keeps a catalogue, and the
@@ -52,6 +61,9 @@ const MAX_MOD_NAME: usize = 120;
 static KNOWN_MODS: Mutex<BTreeSet<(PathBuf, String)>> = Mutex::new(BTreeSet::new());
 /// Workshop numbers the last `show` named, for Open in Steam.
 static KNOWN_ITEMS: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
+/// Mods each repository's last client reading in this run named gone from Steam, as (repository path, mod): all Start over may
+/// take (0.159.0).
+static GONE_NAMED: Mutex<BTreeSet<(PathBuf, String)>> = Mutex::new(BTreeSet::new());
 /// The batch plan each repository last showed: what a yes is for, taken back by the yes (0.156.0).
 static SHOWN_PLANS: Mutex<BTreeMap<PathBuf, ShownPlan>> = Mutex::new(BTreeMap::new());
 
@@ -304,6 +316,35 @@ pub fn batch_run_arguments(
         .json())
 }
 
+/// `on-steam`: every item of the repository, asked through the running Steam client as its owner (`client`) or on Steam's public
+/// pages.
+pub fn on_steam_arguments(root: &Path, client: bool) -> Vec<String> {
+    let arguments = base(root, "on-steam");
+    if client { arguments.flag("--client").flag("--no-redact").json() } else { arguments.flag("--no-redact").json() }
+}
+
+/// `start-over MODS --apply`: forgets each mod's gone item, keeping a copy.
+pub fn start_over_arguments(root: &Path, mods: &[String]) -> Vec<String> {
+    base(root, "start-over").extend(mods.iter().cloned()).flag("--apply").flag("--no-redact").json()
+}
+
+/// The mods a client reading named gone from Steam: only an answer that came from the Steam client counts.
+pub fn gone_in(reading: &Value) -> Vec<String> {
+    if reading["via"].as_str() != Some("client") {
+        return Vec::new();
+    }
+    reading["items"]
+        .as_object()
+        .map(|items| {
+            items
+                .iter()
+                .filter(|(name, row)| mod_name(name) && row["state"].as_str() == Some("gone"))
+                .map(|(name, _)| name.clone())
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
 pub fn pull_arguments(root: &Path) -> Vec<String> {
     base(root, "pull").flag("--visibility").flag("--changelog").flag("--write").json()
 }
@@ -540,6 +581,61 @@ pub fn pull(game: &str, name: &str, data: &Path, listener: Option<kit::Listener>
     }
     kit::allowed_by_manifest(&kit::read_manifest()?, TOOL, "pull").map_err(Failure::refused)?;
     Ok(PressResult::of(&kit::run_hearing(TOOL, &pull_arguments(&root), listener)?))
+}
+
+/// Asks Steam whether each item of the repository is still there, on the owner's press and yes (0.159.0). `client`: through the
+/// running Steam client, as its signed-in owner (Steam shows them playing the game meanwhile); else Steam's public pages, only while
+/// the Workshop pages kind of going online is on. The mods a client answer names gone are remembered for Start over.
+pub fn on_steam(
+    game: &str,
+    name: &str,
+    client: bool,
+    data: &Path,
+    listener: Option<kit::Listener>,
+) -> Result<PressResult, Failure> {
+    let root = repository(game, name)?;
+    if !client && !online::is_on(data, STEAM_KIND) {
+        return Err(Failure::refused("Workshop pages is switched off under Settings, Going online"));
+    }
+    kit::allowed_on_press(&kit::read_manifest()?, TOOL, "on-steam").map_err(Failure::refused)?;
+    let answer = kit::run_hearing(TOOL, &on_steam_arguments(&root, client), listener)?;
+    let result = PressResult::of(&answer);
+    if result.ok
+        && let Ok(mut gone) = GONE_NAMED.lock()
+    {
+        if result.data["via"].as_str() == Some("client") {
+            gone.retain(|(path, _)| path != &root);
+        }
+        gone.extend(gone_in(&result.data).into_iter().map(|m| (root.clone(), m)));
+    }
+    Ok(result)
+}
+
+/// Whether every mod is one the owner's own Steam client named gone for this repository in this run, each once.
+fn named_gone(root: &Path, mods: &[String]) -> Result<(), Failure> {
+    if mods.is_empty() || mods.len() > 500 || mods.iter().collect::<BTreeSet<_>>().len() != mods.len() {
+        return Err(Failure::refused("choose the mods to start over"));
+    }
+    let named = GONE_NAMED.lock().map(|gone| gone.clone()).unwrap_or_default();
+    match mods.iter().find(|m| !named.contains(&(root.to_path_buf(), (*m).clone()))) {
+        Some(other) => Err(Failure::refused(format!(
+            "{other} was not named gone by your Steam client in this run: check Steam as you first"
+        ))),
+        None => Ok(()),
+    }
+}
+
+/// Starts the mods over, on the owner's press and yes: only mods the owner's own Steam client named gone in this run. Each is
+/// forgotten once; the kit checks its own record again and keeps a copy of what it replaces.
+pub fn start_over(game: &str, name: &str, mods: &[String]) -> Result<PressResult, Failure> {
+    let root = repository(game, name)?;
+    named_gone(&root, mods)?;
+    kit::allowed_by_manifest(&kit::read_manifest()?, TOOL, "start-over").map_err(Failure::refused)?;
+    let answer = kit::run(TOOL, &start_over_arguments(&root, mods))?;
+    if let Ok(mut gone) = GONE_NAMED.lock() {
+        gone.retain(|(path, m)| !(path == &root && mods.contains(m)));
+    }
+    Ok(PressResult::of(&answer))
 }
 
 /// Opens an item in the Steam client: only a number the last card named.

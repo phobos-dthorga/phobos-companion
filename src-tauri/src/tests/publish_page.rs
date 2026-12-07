@@ -198,3 +198,43 @@ fn a_mod_the_last_reading_did_not_name_is_refused() {
     assert!(known.contains(&(root.clone(), "Base".to_owned())));
     assert!(!known.iter().any(|(_, m)| m == "--bad"));
 }
+
+#[test]
+fn asking_steam_and_starting_over_have_arguments_of_their_own() {
+    let root = Path::new("repo");
+    assert_eq!(
+        on_steam_arguments(root, true),
+        ["steam-publish", "on-steam", "--root", "repo", "--client", "--no-redact", "--json"]
+    );
+    assert_eq!(
+        on_steam_arguments(root, false),
+        ["steam-publish", "on-steam", "--root", "repo", "--no-redact", "--json"]
+    );
+    assert_eq!(
+        start_over_arguments(root, &["Base".to_owned(), "Content".to_owned()]),
+        ["steam-publish", "start-over", "--root", "repo", "Base", "Content", "--apply", "--no-redact", "--json"]
+    );
+}
+
+#[test]
+fn only_a_client_answer_names_an_item_gone() {
+    let client = json!({"via": "client", "items": {
+        "Base": {"state": "gone"}, "Content": {"state": "live"}, "--all-gone": {"state": "gone"}}});
+    assert_eq!(gone_in(&client), ["Base"]);
+    let public = json!({"via": "public", "items": {"Base": {"state": "hidden"}}});
+    assert!(gone_in(&public).is_empty());
+    assert!(gone_in(&json!({"via": "public", "items": {"Base": {"state": "gone"}}})).is_empty());
+}
+
+#[test]
+fn start_over_takes_only_mods_the_client_named_gone_in_this_run() {
+    let root = PathBuf::from("gone-somewhere");
+    let base = vec!["Base".to_owned()];
+    assert!(named_gone(&root, &base).unwrap_err().detail.contains("check Steam as you first"));
+    GONE_NAMED.lock().unwrap().insert((root.clone(), "Base".to_owned()));
+    assert!(named_gone(&root, &base).is_ok());
+    assert!(named_gone(&root, &["Base".to_owned(), "Content".to_owned()]).is_err());
+    assert!(named_gone(&root, &["Base".to_owned(), "Base".to_owned()]).is_err());
+    assert!(named_gone(&root, &[]).is_err());
+    assert!(named_gone(Path::new("elsewhere"), &base).is_err());
+}

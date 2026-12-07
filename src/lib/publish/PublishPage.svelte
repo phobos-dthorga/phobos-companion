@@ -14,17 +14,21 @@
   import type { Failure } from "../shell/types";
   import { register } from "../shortcuts/registry";
   import {
+    checkOnSteam,
     openItem,
     prepareMod,
     pullFromSteam,
     readCard,
     readPublishing,
+    startOver,
     uploadMod,
   } from "./desktopClient";
   import BatchPanel from "./BatchPanel.svelte";
   import PageEditor from "./PageEditor.svelte";
   import {
     cardsOf,
+    goneOf,
+    onSteamWords,
     STEP_WORDS,
     stepped,
     VISIBILITY_WORDS,
@@ -39,7 +43,8 @@
    * catalogue, a card per mod in publication order with its one next step, and the chosen mod's page, change note, Steam settings
    * and uploads. **Nothing reaches Steam except on the owner's press and yes**: Upload, Make public (a second, stronger yes) and
    * Several at once (0.156.0, `BatchPanel.svelte`), while the Workshop uploads setting is on; Read Steam back reads Steam's public
-   * pages only.
+   * pages only. **Check Steam as you** (0.159.0) asks the running Steam client as the owner whether each item is still there, on a
+   * press and yes, and **Start over** forgets an item it named gone, on a press and yes, so the next upload makes a new item.
    */
   let { game }: { game: GameHome } = $props();
 
@@ -66,6 +71,12 @@
   let busy = $state(false);
   let working = $state<ProgressState | null>(null);
   let asking = $state<Asking | null>(null);
+  /** The question before asking Steam as the owner, or before starting mods over (0.159.0). */
+  let askingSteam = $state<
+    | { kind: "check" }
+    | { kind: "start-over"; mods: string[]; items: string[] }
+    | null
+  >(null);
   let several = $state(false);
   let said = $state<{ ok: boolean; words: string; lines: string[] } | null>(
     null,
@@ -90,6 +101,7 @@
   const waiting = $derived(
     chosenRepository ? waitingCount(chosenRepository) : 0,
   );
+  const gone = $derived(goneOf(cards));
   const shown = $derived(card.state === "ready" ? card.card : null);
   const tabs = $derived(
     tabsOf("publish", {
@@ -277,6 +289,65 @@
     await after();
   }
 
+  function askCheck() {
+    if (!chosenRepository || busy) return;
+    askingSteam = { kind: "check" };
+  }
+
+  function askStartOver(which: ModCard[]) {
+    if (!chosenRepository || busy || which.length === 0) return;
+    askingSteam = {
+      kind: "start-over",
+      mods: which.map((c) => c.mod),
+      items: which.map((c) => c.itemId ?? ""),
+    };
+  }
+
+  /** Checks on Steam's public pages, which cannot tell a deleted item from a private one. */
+  async function checkPublic() {
+    if (!chosenRepository || busy || !steamBack) return;
+    busy = true;
+    said = null;
+    working = started(t("publish-checking-public"));
+    told(
+      await checkOnSteam(game.id, chosenRepository.repository, false, hear()),
+      t("publish-checked-public"),
+    );
+    await after();
+  }
+
+  async function confirmSteam() {
+    if (!askingSteam || !chosenRepository) return;
+    const now = askingSteam;
+    askingSteam = null;
+    busy = true;
+    said = null;
+    if (now.kind === "check") {
+      working = started(t("publish-checking-client"));
+      const answer = await checkOnSteam(
+        game.id,
+        chosenRepository.repository,
+        true,
+        hear(),
+      );
+      const why =
+        answer.state === "ready"
+          ? (answer.value.data as { why?: string | null })?.why
+          : null;
+      told(
+        answer,
+        why ? t("publish-checked-fallback") : t("publish-checked-client"),
+      );
+    } else {
+      working = started(t("publish-starting-over"));
+      told(
+        await startOver(game.id, chosenRepository.repository, now.mods),
+        t("publish-started-over", { count: now.mods.length }),
+      );
+    }
+    await after();
+  }
+
   async function openInSteam() {
     if (!shown?.itemId) return;
     const answer = await openItem(shown.itemId);
@@ -307,6 +378,9 @@
         "publish.read-back": () => void readBack(),
         "publish.several": toggleSeveral,
         "publish.open-steam": () => void openInSteam(),
+        "publish.check-steam": askCheck,
+        "publish.start-over": () =>
+          askStartOver(chosen?.step === "gone" ? [chosen] : []),
       },
     });
   });
@@ -385,6 +459,29 @@
         >{t("publish-several", { count: waiting })}</button
       >
     </div>
+    <h3 class="small-heading">{t("publish-on-steam-title")}</h3>
+    <p class="small muted">{t("publish-on-steam-how")}</p>
+    <div class="buttons">
+      <button type="button" class="action" disabled={busy} onclick={askCheck}
+        >{t("publish-check-client")}</button
+      >
+      <button
+        type="button"
+        class="action"
+        disabled={busy || !steamBack}
+        onclick={checkPublic}>{t("publish-check-public")}</button
+      >
+      <button
+        type="button"
+        class="action"
+        disabled={busy || gone.length === 0}
+        onclick={() => askStartOver(gone)}
+        >{t("publish-start-over-all", { count: gone.length })}</button
+      >
+    </div>
+    {#if gone.length === 0}
+      <p class="small muted">{t("publish-start-over-none")}</p>
+    {/if}
     {#if !steamBack}
       <p class="small muted">{t("publish-steam-back-off")}</p>
     {/if}
@@ -433,6 +530,36 @@
       </div>
     {/if}
   </div>
+
+  {#if askingSteam}
+    {@const now = askingSteam}
+    <div class="confirm" role="group" aria-label={t("publish-confirm-label")}>
+      <p class="confirm-question" tabindex="-1" use:takeFocus>
+        {now.kind === "check"
+          ? t("publish-confirm-check-client", { game: game.name })
+          : t("publish-confirm-start-over", {
+              count: now.mods.length,
+              mods: now.mods.join(", "),
+              items: now.items.join(", "),
+            })}
+      </p>
+      {#if now.kind === "start-over"}
+        <p class="confirm-warning">{t("publish-confirm-start-over-keeps")}</p>
+      {/if}
+      <div class="buttons">
+        <button type="button" class="action strong" onclick={confirmSteam}>
+          {now.kind === "check"
+            ? t("publish-yes-check-client")
+            : t("publish-yes-start-over", { count: now.mods.length })}
+        </button>
+        <button
+          type="button"
+          class="action"
+          onclick={() => (askingSteam = null)}>{t("publish-cancel")}</button
+        >
+      </div>
+    </div>
+  {/if}
 
   {#if asking}
     {@const now = asking}
@@ -511,6 +638,18 @@
                     })
                   : t("publish-card-not-on-steam")}
               </span>
+              {#if onSteamWords(entry)}
+                <span
+                  class={`small on-steam on-steam-${entry.onSteam?.state ?? ""}`}
+                  >{t(onSteamWords(entry) ?? "", {
+                    via: t(
+                      entry.onSteam?.via === "client"
+                        ? "publish-on-steam-via-client"
+                        : "publish-on-steam-via-public",
+                    ),
+                  })}</span
+                >
+              {/if}
               <span class="small">
                 {t("publish-card-versions", {
                   here: entry.version ?? "?",
@@ -541,6 +680,20 @@
             {t("publish-not-ready", { reason: chosen.error })}
           </p>
           <p class="small">{t("publish-not-ready-how")}</p>
+        {/if}
+        {#if chosen.step === "gone"}
+          <p class="refused">
+            {t("publish-gone-body", { item: chosen.itemId ?? "" })}
+          </p>
+          <div class="buttons">
+            <button
+              type="button"
+              class="action"
+              disabled={busy}
+              onclick={() => askStartOver([chosen])}
+              >{t("publish-start-over-one")}</button
+            >
+          </div>
         {/if}
         {#if chosen.blockers.length > 0}
           <p class="blockers-title">{t("publish-blockers")}</p>
@@ -837,8 +990,20 @@
   }
 
   .step-fix,
-  .step-blocked {
+  .step-blocked,
+  .step-gone,
+  .on-steam-gone {
     color: var(--colour-risk);
+  }
+
+  .on-steam-hidden,
+  .on-steam-unknown {
+    color: var(--colour-text-muted);
+  }
+
+  .small-heading {
+    margin: 10px 0 2px;
+    font-size: var(--type-body);
   }
 
   .blockers-title {

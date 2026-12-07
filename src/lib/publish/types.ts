@@ -28,6 +28,44 @@ export type PendingRow = {
   uploadedVersion: string | null;
   uploadedVisibility: Visibility | null;
   needsUpload: boolean;
+  /** The last reading of Steam on this item (kit 1.213.0): kept by the kit, null when nobody asked about this number yet. */
+  onSteam?: OnSteam | null;
+};
+
+/** What Steam last said of an item (kit 1.213.0, `on-steam`). Only an answer from the owner's own Steam client says "gone". */
+export type OnSteam = {
+  state: "live" | "gone" | "hidden" | "unknown";
+  words: string;
+  via: "client" | "public";
+  at: string;
+  result: number | null;
+};
+
+/** The kit's `on-steam` answer: how it asked, why the Steam client could not be asked, and each mod's word. */
+export type OnSteamReading = {
+  via: "client" | "public";
+  why: string | null;
+  at: string;
+  items: Record<
+    string,
+    {
+      itemId: string | null;
+      result: number | null;
+      state: OnSteam["state"] | null;
+      words: string;
+    }
+  >;
+};
+
+/** One mod of the kit's `start-over` answer. */
+export type StartOverRow = {
+  mod: string;
+  itemId: string | null;
+  ready: boolean;
+  why: string | null;
+  kept: string | null;
+  files: string[];
+  notes: string[];
 };
 
 export type Visibility = "private" | "friends" | "unlisted" | "public";

@@ -123,10 +123,50 @@ plan must give the same fingerprint, which the host then passes to the kit so th
 shared build files and an installed copy that differs; a new held mod left out because the library it needs was) and
 phobos-ostranauts (four mods going, one held and public item left out, installed copies not comparable there).
 
+## Gone from Steam, and starting over (0.159.0, kit 1.213.0)
+
+**Request** (the owner, 7 Dec 2026): "I deleted all of my mods from Steam for Rimworld so I could start over with the CHANGELOGs ...
+But Companion seems to have no ability to detect when things are no longer there on Steam! Please rectify this." How the kit asks and
+starts over, and which of Valve's results it relies on, is phobos-modkit's `docs/workshop-publishing.md`, "Gone from Steam, and
+starting over". Everything below is an agent default, for the owner to revise.
+
+**Why the page could not tell before:** it read Steam only through Valve's keyless public API, which answers "not found" for a
+deleted item and for a private or friends-only one alike, so a private item that was deleted looked exactly as it had the day before.
+
+**What the page does now:**
+
+- **Check Steam as you** (Shift + G): the kit's `on-steam --client`, on a press and a yes whose question says Steam shows the owner
+  playing the game while it asks. The host runs it only while the manifest calls `on-steam` `owner-press`. The answer names each
+  item **On Steam** or **Gone from Steam**; when the Steam client cannot be asked, the kit says why in words and reads the public pages
+  instead, and the page says so.
+- **Check public pages**: `on-steam` without `--client`, on a press, only while the **Workshop pages** kind of going online is on;
+  an item they do not show is **Not visible publicly: deleted, or private**.
+- **Each card shows the last word kept** (the kit's `pending` carries it as `onSteam`), with who said it. A gone mod's step is **Gone
+  from Steam: start it over**; the kit no longer counts its update as due, so Home's "versions waiting" drops it, and a batch leaves
+  it out.
+- **Start over** (Shift + O for the mod in view, or **Start over every gone mod**): the kit's `start-over MODS --apply`, on a press
+  and a yes naming every mod and item, while the manifest calls it `writes`. **The host takes only mods its own client reading in this
+  run named gone**, and forgets each once taken; the kit checks its own record again (a client reading of the last 24 hours, for the
+  number the catalogue still holds). The question says a copy is kept and Released marks stay.
+
+**The four questions:**
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | See which items Steam no longer has, as Steam tells its owner, and start those mods over in one press so their next upload makes new items |
+| What does it stop them doing? | Sending an update to an item that is gone; starting over an item Steam still has, or one only the public pages could not see; reading "not visible" as "deleted" |
+| How does it change the way they work? | The cards say what Steam last said, not only what the catalogue remembers; after deleting items on Steam, one check and one Start over replace editing the catalogue and ID files by hand |
+| What outside it notices? | Steam shows the owner playing the game during a client check; the repository's catalogue and ID files change on Start over (a copy kept); Home's "versions waiting" |
+
+**Risk (agent's grade, owner to confirm): low.** Start over changes only the repository's own records, keeps a copy of each first,
+acts only on the owner's own Steam client's word, and changes nothing on Steam; the next upload still needs its own yes. No setting
+is added; the check that reaches the Steam client asks every time.
+
 ## Open questions for the owner
 
 | Question | Agent lean |
 | --- | --- |
 | Show each cover's size on its card? The kit would first have to report it | Only if the blockers' words are not enough |
 | Timeline marks for uploads? The kit would first have to write a history fact per upload | Yes, once uploads have run a few times |
-| Do the page's keys suit you (Shift + W, E, Shift + U, Shift + M, B, Shift + A for Send several at once, O)? | Keep them until you change them in Settings |
+| Do the page's keys suit you (Shift + W, E, Shift + U, Shift + M, B, Shift + A for Send several at once, O, Shift + G for Check Steam as you, Shift + O for Start over)? | Keep them until you change them in Settings |
+| How old may the Steam client's word be for Start over? | 24 hours (agent default): long enough to check, then start over later the same day |

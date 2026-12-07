@@ -3,8 +3,8 @@ title: Publish
 kind: page
 page: publish
 go: publish
-words: publish, workshop, steam, upload, release, several, batch, all mods, page, description, change note, bbcode, public, private, steamcmd
-see: task-publish-mod, task-publish-several, task-going-online, page-settings, task-ask-session
+words: publish, workshop, steam, upload, gone, deleted, start over, still on steam, release, several, batch, all mods, page, description, change note, bbcode, public, private, steamcmd
+see: task-publish-mod, task-publish-several, task-publish-start-over, task-going-online, page-settings, task-ask-session
 ---
 **Your mods' place on the Steam Workshop, and the steps to send them**, for every repository of the game that keeps a Workshop catalogue (`config/workshop-publishing.json`).
 
@@ -16,6 +16,8 @@ Each mod has a card, dependencies first: its item number or **Not on Steam yet**
 - **Uploads**: each upload sent from this PC.
 
 **Prepare** (**E**) writes the release notes and stages a checked copy, without reaching Steam. **Upload privately** or **Send the update** (**Shift + U**) and **Make public** (**Shift + M**) ask first; making an item public asks twice. **Send several at once** ({key:publish.several}) ticks the mods with a version waiting, shows what would go up, libraries first, and why any is left out, then [sends them on your yes](task-publish-several). **Read Steam back** (**B**) reads your items' state from Steam's public pages.
+
+**Is it still on Steam?** Each card says what Steam last said of its item: **On Steam**, **Gone from Steam**, **Not visible publicly: deleted, or private**, or **Steam did not say**, and who said it. **Check Steam as you** ({key:publish.check-steam}) asks your own Steam client, which sees your private items too; it asks first, because Steam shows you playing the game for those few seconds. **Check public pages** reads Steam's public pages, which cannot tell a deleted item from a private one. A gone mod [starts over](task-publish-start-over) with **Start over** ({key:publish.start-over}).
 
 **How uploads reach Steam:** **The Steam client** (signed in, no password) or **SteamCMD** (its own window, where you type your login). Uploads can be switched off in **Settings**, on the **Publishing** tab; the whole page is the plugin **Workshop publishing**, [switched on or off](task-plugins) on the **Plugins** tab.
 

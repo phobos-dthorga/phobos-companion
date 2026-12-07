@@ -17,6 +17,12 @@ which finished the four start-up readings in about half the time of one at a tim
   ([design record](docs/design-record.md#start-up-fewer-slow-readings-at-once-built-7-dec-2026-01570)). The Guide's **Settings**
   and **The last reading, and reading ahead** say so.
 
+### Changed
+
+- **The Mods page and the look after a power cut are much faster** (phobos-modkit 1.211.0 and 1.212.0; tool kit moved to
+  1.212.0). The kit remembers each repository's install status by commit, so the Mods page reads in about 3 to 4 s rather than
+  14 s when nothing changed, with the same answer; the look after a power cut checks only files near each cut (778 s to 18 s).
+
 ## [0.157.0] - 2026-12-07
 
 **Start-up: fewer slow readings at once** (your card of 7 Dec 2026). The readings the Companion makes by itself now run one whole

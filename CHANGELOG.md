@@ -4,6 +4,24 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.165.1] - 2026-12-08
+
+**Send several at once no longer stalls in silence** (your screen note of 8 Dec 2026, "It keeps stalling here").
+
+### Fixed
+
+- **Send several at once** (Publish): before its first upload, the batch rebuilt every project in the repository, showed
+  nothing while it did, and had no time limit, so a build waiting on another build looked like a frozen bar. Now:
+  - It builds **only the batch's own mods**, once.
+  - The bar says **each step**: building, writing release notes, preparing, and waiting for Steam.
+  - A build that takes **over 10 minutes is stopped**, and its mods fail with the reason; the rest of the batch carries on.
+  - Every run is **written to a log as it goes**, so a stopped or closed run can still be read:
+    `%LOCALAPPDATA%\phobos-modkit\batch-runs` (the newest 30 are kept). The run's first line names its file.
+
+### Changed
+
+- The tool kit is phobos-modkit 1.221.0 (from 1.220.0): the batch changes above.
+
 ## [0.165.0] - 2026-12-08
 
 **Mark as read on the Patch watch page**, and the GitHub release that also carries 0.163.0 to 0.164.0.

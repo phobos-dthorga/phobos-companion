@@ -111,6 +111,10 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
     Workshop** hand the Steam client only a Workshop page a check named in this run, or a search for a missing mod's name in the
     game's own app.
   - Every write runs only while the manifest calls it `writes`.
+- **Workshop gallery plans use the kit's `steam-publish gallery`**, before reading their SQLite state or Steam data by hand.
+  Gallery refresh is the owner's press and yes; sending is also behind **Workshop uploads**, for the fingerprint the host last
+  showed. Sources are screenshots the kit listed, accepted pictures from `game-runs screens`, or a file the owner chose in the
+  Open dialog; the window cannot name an arbitrary file. Gallery edits and copies are local. No agent or test sends to Steam.
 - **Publish page: mods to the Steam Workshop, only on the owner's press and yes** (0.69.0; the owner, 23 Nov 2026, for "a visual
   way for the user to modify and upload their mods easily"; `docs/publishing.md`). Upload and update run only while the manifest
   calls them `owner-press`, only while the owner's **Workshop uploads** setting is on (Settings, Publishing; on by default), and
@@ -414,8 +418,8 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
   - **Set aside** on Settings → Setup (0.87.0): the keys of the programs the person said they don't need, in `setup.json` in this
     program's folder.
 
-  **The Game files page only reads**; Show in folder opens the file manager on a file inside a folder the last report named, and
-  nothing else.
+  **The Game files page only reads**; Show in folder opens the file manager on a file inside a folder the last report named,
+  or an exact picture the host listed or the owner chose in the Open dialog, and nothing else.
 - **The core never names a game.** A game reaches it only through the manifest's `game` field and the owner's own list,
   `.local/games.json`, which holds personal paths and is never committed.
 - **Git is read with `--no-optional-locks` and `core.fsmonitor=false`**, through `companion_core::git`: reading takes no lock and

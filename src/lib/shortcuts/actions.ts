@@ -561,6 +561,24 @@ export const ACTIONS: Action[] = [
     words: "shortcut-publish-start-over",
   },
   {
+    id: "publish.gallery-prepare",
+    scope: "publish",
+    defaultKey: "Alt+a",
+    words: "shortcut-publish-gallery-prepare",
+  },
+  {
+    id: "publish.gallery-refresh",
+    scope: "publish",
+    defaultKey: "Alt+d",
+    words: "shortcut-publish-gallery-refresh",
+  },
+  {
+    id: "publish.gallery-send",
+    scope: "publish",
+    defaultKey: "Alt+s",
+    words: "shortcut-publish-gallery-send",
+  },
+  {
     id: "connections.around",
     scope: "connections",
     defaultKey: "a",

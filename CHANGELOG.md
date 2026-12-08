@@ -4,6 +4,17 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.166.0] - 2026-12-09
+
+**Workshop gallery pictures on Publish.** The Gallery tab adds from Steam screenshots, game screenshots, accepted screen
+pictures or a chosen file, with keyboard and drag reorder controls. Prepare and inspect copies and their byte counts, then send
+pictures alone or with a version through the Steam client; originals are preserved and changed Steam galleries are refused.
+The local gallery command was checked against RimWorld and Ostranauts; browser and host checks use stand-ins, with no Steam upload.
+See [the gallery guide](guide/task-publish-gallery.md). Includes phobos-modkit 1.222.0 and its optional FFmpeg path setting.
+
+**Explorer fixture scenarios take turns around their shared fake snapshot.** Two parallel checks could otherwise clear each
+other's fixture and fail the gate; no running-game behaviour changed.
+
 ## [0.165.2] - 2026-12-08
 
 **Settings → Setup reads its programs again, the Publish cards stop crying wolf over release notes, and the batch logs are a

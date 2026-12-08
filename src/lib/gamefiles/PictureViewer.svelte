@@ -40,7 +40,7 @@
     return `${formatUnixDate(unix)} ${formatTime(new Date(unix * 1000))}`;
   }
 
-  const when = $derived(whenOf(taken));
+  const when = $derived(taken > 0 ? whenOf(taken) : "");
   const at = $derived(shots.findIndex((s) => s.path === path));
   const earlier = $derived(at > 0 ? shots[at - 1] : null);
   const later = $derived(
@@ -56,16 +56,18 @@
     before: other
       ? sideOf(other, t("shots-compare-label", { when: whenOf(other.taken) }))
       : null,
-    after: sideOf({ path }, t("shots-compare-label", { when })),
+    after: sideOf({ path }, when ? t("shots-compare-label", { when }) : name),
     tolerance: 0,
     place: "screenshots",
   });
 
   async function load() {
     // The list names every picture the host may hand over, this one included, in this run.
-    const listed = await readScreenshots(game);
-    if (listed.state === "ready")
-      shots = [...listed.shots.list].sort((a, b) => a.taken - b.taken);
+    if (taken > 0) {
+      const listed = await readScreenshots(game);
+      if (listed.state === "ready")
+        shots = [...listed.shots.list].sort((a, b) => a.taken - b.taken);
+    }
     const answer = await readShot(path);
     if (answer.state !== "ready") {
       failure = answer.failure.detail;
@@ -95,7 +97,10 @@
   {onclose}
 >
   {#snippet below()}
-    <p class="muted small">{when} · <span class="path">{path}</span></p>
+    <p class="muted small">
+      {#if when}{when} ·
+      {/if}<span class="path">{path}</span>
+    </p>
     <div class="actions">
       <button type="button" class="action" onclick={show}
         >{t("shots-show-folder")}</button

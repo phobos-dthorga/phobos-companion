@@ -78,7 +78,11 @@ describe("the Guide's entries", () => {
       return Object.entries(focus)
         .filter(
           ([key, value]) =>
-            !allowed.includes(key) ||
+            !(
+              allowed.includes(key) ||
+              (key === "tab" &&
+                (PAGE_TABS[page] ?? []).some((tab) => tab.id === value))
+            ) ||
             (key === "panel" && !(PANELS[page] ?? []).includes(value)),
         )
         .map(([key, value]) => `${e.id}: ${page}?${key}=${value}`);

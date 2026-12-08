@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { asks, healthyKit, mockHost, sampleHome } from "./host";
+import { asks, healthyKit, mockHost, sampleHome, SAMPLE_PNG } from "./host";
 
 /**
  * The Publish page (0.69.0), against a stand-in host: nothing here reaches Steam, and the stand-in's upload only answers. Mods,
@@ -220,6 +220,66 @@ async function open(page: Page, publicToo = false) {
     },
     publish_upload: sent,
     publish_prepare: sent,
+    publish_gallery_read: {
+      result: {
+        itemId: "3900000001",
+        hasChanges: false,
+        wanted: null,
+        base: [
+          {
+            index: 0,
+            filename: "one.png",
+            type: 0,
+            picture: "X:/gallery/one.png",
+          },
+          {
+            index: 1,
+            filename: "two.png",
+            type: 0,
+            picture: "X:/gallery/two.png",
+          },
+        ],
+      },
+    },
+    publish_gallery_plan: {
+      result: {
+        itemId: "3900000001",
+        hasChanges: true,
+        fingerprint: "gallery-plan",
+        base: [],
+        wanted: [
+          {
+            index: 1,
+            prepared: "X:/gallery/copy.jpg",
+            sourceBytes: 2000000,
+            bytes: 400000,
+            converted: true,
+          },
+          {
+            index: 0,
+            prepared: "X:/gallery/one.png",
+            sourceBytes: 500,
+            bytes: 500,
+            converted: false,
+          },
+          {
+            source: "X:/chosen.png",
+            prepared: "X:/gallery/chosen.png",
+            sourceBytes: 600,
+            bytes: 600,
+            converted: false,
+          },
+        ],
+      },
+    },
+    publish_gallery_send: sent,
+    publish_gallery_choose: { result: "X:/chosen.png" },
+    publish_gallery_accepted: { result: { list: [], available: false } },
+    game_screenshots: {
+      result: { name: "Sample", folders: [], list: [], count: 0, bytes: 0 },
+    },
+    screenshot: { result: SAMPLE_PNG },
+    show_game_file: { result: null },
   });
   await page.goto("/");
   await page.evaluate(() => {
@@ -470,3 +530,74 @@ for (const [name, viewport] of [
     });
   });
 }
+
+test("gallery order uses keyboard controls and pictures wait for their own yes", async ({
+  page,
+}) => {
+  await open(page);
+  await page.keyboard.press("Shift+W");
+  await page.getByRole("tab", { name: "Gallery", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Wanted order" }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Move picture 2 up", exact: true })
+    .focus();
+  await page.keyboard.press("Enter");
+  await page
+    .getByRole("button", { name: "Steam screenshots", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Game screenshots", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Accepted screen pictures", exact: true })
+    .click();
+  await expect(
+    page.getByText(/This repository has no accepted screen pictures/),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Choose a file…", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Prepare gallery pictures", exact: true })
+    .click();
+  const plans = await asked(page, "publish_gallery_plan");
+  expect(plans.at(-1)?.entries).toEqual([
+    { index: 1 },
+    { index: 0 },
+    { source: "X:/chosen.png" },
+  ]);
+  await expect(
+    page.getByText("Original: 2,000,000 bytes. Copy to send: 400,000 bytes."),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Open copy.jpg", exact: true })
+    .click();
+  const picture = page.getByRole("dialog", { name: "copy.jpg", exact: true });
+  await expect(picture).toBeVisible();
+  await expect(picture.getByText(/1970/)).toHaveCount(0);
+  await picture
+    .getByRole("button", { name: "Show in folder", exact: true })
+    .click();
+  expect(await asked(page, "show_game_file")).toHaveLength(1);
+  await picture.getByRole("button", { name: "Close", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Send pictures only", exact: true })
+    .click();
+  expect(await asked(page, "publish_gallery_send")).toEqual([]);
+  const question = page.getByRole("dialog", {
+    name: "Send these gallery pictures?",
+  });
+  await expect(
+    question.getByText(/wanted order of 3 pictures for SampleBase/),
+  ).toBeVisible();
+  await question.getByRole("button", { name: "Continue", exact: true }).click();
+  await expect(
+    page.getByText(/Steam accepted the gallery update/),
+  ).toBeVisible();
+  expect(await asked(page, "publish_gallery_send")).toHaveLength(1);
+  expect(await asked(page, "publish_upload")).toEqual([]);
+  expect(await asked(page, "game_screenshots")).toHaveLength(2);
+  await audit(page);
+});

@@ -6,6 +6,8 @@ import {
 } from "../shell/desktopClient";
 import type { OnProgress } from "../shell/progress";
 import type { Failed } from "../shell/types";
+import type { Gallery, OrderEntry } from "./gallery";
+import type { Shot } from "../gamefiles/shots";
 import type {
   BatchChecks,
   BatchPlan,
@@ -23,6 +25,90 @@ import type {
  */
 type Ready<T> = { state: "ready"; value: T };
 const ready = <T>(value: T): Ready<T> => ({ state: "ready", value });
+
+export function readGallery(
+  game: string,
+  repository: string,
+  modName: string,
+  refresh: boolean,
+  onProgress?: OnProgress,
+) {
+  return ask<Gallery, Ready<Gallery>>(
+    "publish_gallery_read",
+    {
+      game,
+      repository,
+      modName,
+      refresh,
+      onProgress: progressChannel(onProgress),
+    },
+    ready,
+  );
+}
+export function planGallery(
+  game: string,
+  repository: string,
+  modName: string,
+  entries: OrderEntry[],
+  onProgress?: OnProgress,
+) {
+  return ask<Gallery, Ready<Gallery>>(
+    "publish_gallery_plan",
+    {
+      game,
+      repository,
+      modName,
+      entries,
+      onProgress: progressChannel(onProgress),
+    },
+    ready,
+  );
+}
+export function discardGallery(
+  game: string,
+  repository: string,
+  modName: string,
+) {
+  return ask<Gallery, Ready<Gallery>>(
+    "publish_gallery_discard",
+    { game, repository, modName },
+    ready,
+  );
+}
+export function sendGallery(
+  game: string,
+  repository: string,
+  modName: string,
+  onProgress?: OnProgress,
+) {
+  return ask<PressResult, Ready<PressResult>>(
+    "publish_gallery_send",
+    { game, repository, modName, onProgress: progressChannel(onProgress) },
+    ready,
+  );
+}
+export function chooseGalleryPicture(
+  game: string,
+  repository: string,
+  modName: string,
+  title: string,
+) {
+  return ask<string | null, Ready<string | null>>(
+    "publish_gallery_choose",
+    { game, repository, modName, title },
+    ready,
+  );
+}
+export function acceptedGalleryPictures(
+  game: string,
+  repository: string,
+  modName: string,
+) {
+  return ask<
+    { list: Shot[]; available: boolean },
+    Ready<{ list: Shot[]; available: boolean }>
+  >("publish_gallery_accepted", { game, repository, modName }, ready);
+}
 
 /** Every repository of the game that keeps a Workshop catalogue. Only reads. */
 export async function readPublishing(

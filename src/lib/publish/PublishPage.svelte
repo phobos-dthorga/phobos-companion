@@ -25,6 +25,7 @@
   } from "./desktopClient";
   import BatchPanel from "./BatchPanel.svelte";
   import PageEditor from "./PageEditor.svelte";
+  import GalleryPanel from "./GalleryPanel.svelte";
   import {
     cardsOf,
     goneOf,
@@ -758,6 +759,17 @@
                 {@render steamPart(shown)}
               {:else if tab === "history"}
                 {@render historyPart(shown)}
+              {:else if tab === "gallery"}
+                {#key `${chosenRepository.repository}/${chosen.mod}`}
+                  <GalleryPanel
+                    game={game.id}
+                    repository={chosenRepository.repository}
+                    mod={chosen.mod}
+                    {uploads}
+                    disabled={busy}
+                    onbusy={(value) => (busy = value)}
+                  />
+                {/key}
               {:else}
                 <PageEditor
                   game={game.id}

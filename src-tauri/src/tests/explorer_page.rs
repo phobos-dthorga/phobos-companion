@@ -2,6 +2,9 @@ use super::*;
 use serde_json::json;
 use std::io::Cursor;
 
+/// These two fixtures share the host's one held snapshot; their complete scenarios must take turns.
+static SNAPSHOT_TESTS: Mutex<()> = Mutex::new(());
+
 fn manifest(effect: &str) -> Value {
     json!({"data": {"commands": [
         {"name": "game-perf", "game": "g", "reports": [
@@ -213,6 +216,7 @@ fn an_answer_says_when_the_snapshot_is_no_longer_held_and_why() {
 /// Every step that touches the one snapshot the program holds, in one test, since the program holds one at a time.
 #[test]
 fn one_snapshot_is_held_at_a_time_and_a_request_for_another_is_told_it_is_gone() {
+    let _exclusive = SNAPSHOT_TESTS.lock().unwrap();
     let output = concat!(
         "{\"ok\": true, \"id\": 1, \"data\": {\"totalObjects\": 3}}\n",
         "{\"ok\": false, \"id\": 2, \"error\": \"The snapshot was let go\", \"released\": true}\n",
@@ -261,6 +265,7 @@ fn a_search_of_the_held_snapshot_takes_one_line_of_words_and_a_mode_offered() {
 
 #[test]
 fn with_no_snapshot_held_a_search_asks_nothing() {
+    let _exclusive = SNAPSHOT_TESTS.lock().unwrap();
     let found = search_held("radio", "words").unwrap();
     assert!(!found.held);
     assert!(found.answer.is_none());

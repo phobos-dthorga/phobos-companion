@@ -3,13 +3,38 @@
 **Answer first.** A **Publish** page in D'thorga Companion takes any game's mods to the Steam Workshop: each mod's state on
 Steam, its Workshop page edited with a live preview, the change note built from its changelog, and buttons to prepare, upload
 privately, make public and read Steam back. It sits on phobos-modkit's `steam-publish`, which came from phobos-ostranauts'
-scripts on 8 November 2026. **Designed and built 23 November 2026 (Companion 0.69.0, kit 1.97.0 to 1.102.0).** Not yet tested
-on screen, and **nothing has been sent to Steam from it yet**: the first real upload is the owner's press. **The owner's
+scripts on 8 November 2026. **Designed and built 23 November 2026 (Companion 0.69.0, kit 1.97.0 to 1.102.0).** **The owner's
 checklist for the first uploads** (a private and a public Ostranauts update as proof, then a RimWorld mod's first) is
 [first-upload.md](first-upload.md). **The plan as it was, its build order and the planned-against-built table are history:
 [history/publishing-plan.md](history/publishing-plan.md).**
 
-## The owner's request and choices
+## Gallery (0.166.0, kit 1.222.0)
+
+The owner's cards of 9 December 2026 chose full gallery control, pictures with a version or alone, automatically shrinking a
+copy for inspection, and all four sources: Steam, the game, accepted screen pictures and any file. The Gallery tab keeps this
+separate from the existing publishing steps. **Move up** and **Move down** preserve keyboard focus; dragging is an alternative.
+The current Steam gallery can be expanded beside the wanted order. The existing screenshot thumbnail and viewer are reused;
+the window never fetches a picture URL. Source lists show 24 at a time (agent default) to keep large screenshot collections light.
+
+| Design question | Answer |
+| --- | --- |
+| What does it let the person do? | Prepare the whole image gallery, inspect exact copies and byte counts, and send pictures alone or with a version for any Workshop game |
+| What does it stop them doing? | Overwriting originals, silently discarding changed Steam galleries, sending an edited plan after its yes, or using SteamCMD for pictures |
+| How does it change the way they work? | Gallery management joins the mod's Publish card; it no longer needs a separate round through Steam's gallery editor |
+| What outside it notices? | Steam's public or private gallery after the owner's send; local kit plans, prepared copies and receipts; no game or save is changed |
+
+**Risk: moderate (agent grade)**, covered by **Workshop uploads**, whose default is unchanged. Refresh asks before joining Steam;
+it and retained-image downloads respect **Workshop pages**. Sending pictures requires its own yes naming mod and count, and the
+host consumes the fingerprint it last showed; the kit checks it under its per-mod lock and re-reads Steam before removing
+anything. Local plans take only starting indexes or files the host listed/picked. The host whitelists paths from kit answers
+for the existing picture viewer. Accepted images come only from the game-free `game-runs screens` report and its `accepted`
+field; no game launch or capture is requested. A repository without that source says so and offers the others.
+
+The game-free gallery command, Valve references, byte budget, optional **FFmpeg for gallery pictures** path setting and failure
+recovery live once in [the kit's guide](../external/phobos-modkit/docs/workshop-publishing.md#gallery-pictures-12220).
+The local gallery reading was checked against the RimWorld and Ostranauts repositories; these checks did not contact Steam.
+
+## Original request and choices
 
 **Request** (23 Nov 2026): "I had an excellent set of scripts for Ostranauts that allowed for easy publishing of mods to the Steam
 Workshop including things like the CHANGELOGs and so on. I wish to bring that over to the Companion now, especially in a visual way
@@ -37,9 +62,8 @@ genericized as far as is possible."
   committed work.
 - **Never create twice.** If Steam gives back no item number, the page says to look on Steam first and settle the receipt; it
   refuses a second create until then (the kit's rule, carried over).
-- **Not tested against Steam from the kit yet.** The logic matched phobos-ostranauts' records byte for byte (444 release notes, the
-  same 5 of 10 items due), but the kit's uploader has only run against a stand-in. Ostranauts' 10 items went up through its
-  PowerShell uploader.
+- The original publishing logic matched phobos-ostranauts' records byte for byte (444 release notes, the same 5 of 10 items due).
+  Its older PowerShell uploader put up those ten items; the records are in the kit's publishing guide.
 
 ## The four questions
 

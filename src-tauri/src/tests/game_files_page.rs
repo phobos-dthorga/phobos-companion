@@ -97,5 +97,8 @@ fn only_a_listed_picture_is_handed_over() {
     assert!(refused.unwrap_err().detail.contains("only a screenshot a list named"));
     assert!(text.is_err());
     assert!(is_picture(Path::new("a/b.JPG")));
+    assert!(known_shot(&listed));
+    assert!(!known_shot(&unlisted));
+    assert!(!known_shot(&not_a_picture));
     assert!(!is_picture(Path::new("a/b.rws")));
 }

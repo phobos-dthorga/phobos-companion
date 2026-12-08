@@ -14,6 +14,7 @@ Each mod has a card, dependencies first: its item number or **Not on Steam yet**
 - **Change note**: exactly what Steam will get with the next upload: every version since the last one sent.
 - **On Steam**: the item, its visibility, tags, Required items, cover, any hold, and what is still to do on Steam.
 - **Uploads**: each upload sent from this PC.
+- **Gallery**: [choose and reorder screenshots](task-publish-gallery), inspect smaller copies, and send pictures alone or with the next version.
 
 **Prepare** (**E**) writes the release notes and stages a checked copy, without reaching Steam. **Upload privately** or **Send the update** (**Shift + U**) and **Make public** (**Shift + M**) ask first; making an item public asks twice. **Send several at once** ({key:publish.several}) ticks the mods with a version waiting, shows what would go up, libraries first, and why any is left out, then [sends them on your yes](task-publish-several). **Read Steam back** (**B**) reads your items' state from Steam's public pages.
 

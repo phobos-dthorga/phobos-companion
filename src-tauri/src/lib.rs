@@ -1498,6 +1498,80 @@ async fn publish_start_over(
 
 /// Opens an item the last card named in the Steam client (0.69.0).
 #[tauri::command]
+async fn publish_gallery_read(
+    app: tauri::AppHandle,
+    game: String,
+    repository: String,
+    mod_name: String,
+    refresh: bool,
+    on_progress: Channel<kit::Progress>,
+) -> Result<serde_json::Value, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || {
+        publish_page::gallery::read(&game, &repository, &mod_name, refresh, &data, Some(&hearing(on_progress)))
+    })
+    .await
+}
+
+#[tauri::command]
+async fn publish_gallery_plan(
+    app: tauri::AppHandle,
+    game: String,
+    repository: String,
+    mod_name: String,
+    entries: serde_json::Value,
+    on_progress: Channel<kit::Progress>,
+) -> Result<serde_json::Value, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || {
+        publish_page::gallery::plan(&game, &repository, &mod_name, entries, &data, Some(&hearing(on_progress)))
+    })
+    .await
+}
+
+#[tauri::command]
+async fn publish_gallery_discard(
+    game: String,
+    repository: String,
+    mod_name: String,
+) -> Result<serde_json::Value, Failure> {
+    blocking(move || publish_page::gallery::discard(&game, &repository, &mod_name)).await
+}
+
+#[tauri::command]
+async fn publish_gallery_send(
+    app: tauri::AppHandle,
+    game: String,
+    repository: String,
+    mod_name: String,
+    on_progress: Channel<kit::Progress>,
+) -> Result<publish_page::PressResult, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || publish_page::gallery::send(&game, &repository, &mod_name, &data, Some(&hearing(on_progress))))
+        .await
+}
+
+#[tauri::command]
+async fn publish_gallery_choose(
+    app: tauri::AppHandle,
+    game: String,
+    repository: String,
+    mod_name: String,
+    title: String,
+) -> Result<Option<String>, Failure> {
+    blocking(move || publish_page::gallery::choose(&app, &game, &repository, &mod_name, &title)).await
+}
+
+#[tauri::command]
+async fn publish_gallery_accepted(
+    game: String,
+    repository: String,
+    mod_name: String,
+) -> Result<serde_json::Value, Failure> {
+    blocking(move || publish_page::gallery::accepted(&game, &repository, &mod_name)).await
+}
+
+#[tauri::command]
 async fn publish_open_in_steam(number: String) -> Result<(), Failure> {
     blocking(move || publish_page::open_in_steam(&number)).await
 }
@@ -2955,6 +3029,12 @@ pub fn run() {
             publish_on_steam,
             publish_start_over,
             publish_open_in_steam,
+            publish_gallery_read,
+            publish_gallery_plan,
+            publish_gallery_discard,
+            publish_gallery_send,
+            publish_gallery_choose,
+            publish_gallery_accepted,
             publish_uploads_setting,
             publish_choose_uploads,
             publish_batch_checks,

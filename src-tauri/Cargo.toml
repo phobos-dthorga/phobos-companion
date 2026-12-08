@@ -1,6 +1,6 @@
 [package]
 name = "phobos-companion"
-version = "0.165.2"
+version = "0.166.0"
 description = "D'thorga Companion: one desktop program for every game you mod"
 authors = ["Phobos A. D'thorga"]
 edition = "2024"

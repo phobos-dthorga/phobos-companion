@@ -7,6 +7,10 @@ to everything revolving around the Companion." The rule that follows from it is 
 
 ## Read this first (gotchas)
 
+Gallery conversion (0.166.0) adds an optional external tool: an installed FFmpeg for pictures that need a smaller JPEG copy.
+It is not bundled. The kit finds it on PATH or through **FFmpeg for gallery pictures** in Settings → Folders, and explains
+what to install when conversion needs it. Browsing the gallery and using already-small PNG, JPEG or GIF files need no converter.
+
 - **The person this is for** has never seen these repositories, may mod a game other than RimWorld, may not work with AI agents,
   may not read English, and installs the Companion on a fresh Windows PC from a download.
 - **Findings are grouped by how soon that person would hit them:** A stops a first install working, B spoils the first hour, C

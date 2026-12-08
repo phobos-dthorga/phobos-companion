@@ -46,6 +46,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
+pub(crate) mod gallery;
+
 pub const TOOL: &str = "steam-publish";
 const CATALOGUE: [&str; 2] = ["config", "workshop-publishing.json"];
 /// The going-online kind that Read Steam back needs (`companion_core::online::KINDS`).

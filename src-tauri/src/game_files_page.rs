@@ -107,10 +107,10 @@ pub fn read(game: &str, since: Option<String>) -> Result<Value, Failure> {
     Ok(data)
 }
 
-/// Shows a save or a screenshot in the file manager, selected; only one inside a folder the last report named.
+/// Shows a save or a screenshot in the file manager: a reported folder, or an exact picture listed/picked by the host.
 pub fn show(path: &str) -> Result<(), Failure> {
     let path = PathBuf::from(path);
-    let allowed = SHOWN_FROM.lock().map(|shown| inside(&path, &shown)).unwrap_or(false);
+    let allowed = SHOWN_FROM.lock().map(|shown| inside(&path, &shown)).unwrap_or(false) || known_shot(&path);
     if !allowed || !path.exists() {
         return Err(Failure::refused("only a save or a screenshot this page listed can be shown"));
     }
@@ -121,7 +121,7 @@ pub fn show(path: &str) -> Result<(), Failure> {
 
 const SCREENSHOTS: &str = "screenshots";
 /// The picture kinds the window may be handed, as the kit lists them.
-const PICTURES: [&str; 5] = ["png", "jpg", "jpeg", "bmp", "webp"];
+const PICTURES: [&str; 6] = ["png", "jpg", "jpeg", "bmp", "webp", "gif"];
 /// The largest screenshot handed to the window whole (agent default): the owner's are 1.5 MB on average.
 pub const MAX_SHOT_BYTES: u64 = 64 * 1024 * 1024;
 
@@ -146,7 +146,7 @@ pub fn listed_shots(list: &Value) -> Vec<PathBuf> {
         .collect()
 }
 
-fn remember_shots(paths: Vec<PathBuf>, folders: Vec<PathBuf>) {
+pub(crate) fn remember_shots(paths: Vec<PathBuf>, folders: Vec<PathBuf>) {
     if let Ok(mut known) = SHOT_FILES.lock() {
         known.extend(paths);
     }
@@ -157,6 +157,10 @@ fn remember_shots(paths: Vec<PathBuf>, folders: Vec<PathBuf>) {
             }
         }
     }
+}
+
+pub(crate) fn known_shot(path: &Path) -> bool {
+    SHOT_FILES.lock().map(|known| known.contains(path)).unwrap_or(false) && is_picture(path)
 }
 
 /// One game's screenshots alone (phobos-modkit 1.59.0), for the Timeline's gallery; they may then be seen and shown in folder.
@@ -181,8 +185,7 @@ pub fn is_picture(path: &Path) -> bool {
 /// One screenshot's bytes, for the window to draw small: only a picture a list in this run named, of a sane size.
 pub fn shot(path: &str) -> Result<Vec<u8>, Failure> {
     let path = PathBuf::from(path);
-    let known = SHOT_FILES.lock().map(|known| known.contains(&path)).unwrap_or(false);
-    if !known || !is_picture(&path) {
+    if !known_shot(&path) {
         return Err(Failure::refused("only a screenshot a list named can be shown"));
     }
     let unreadable = |problem: std::io::Error| Failure::refused(format!("{}: {problem}", path.display()));

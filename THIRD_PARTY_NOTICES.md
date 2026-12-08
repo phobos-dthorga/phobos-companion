@@ -51,3 +51,6 @@ first release anyone else can install.
 ## Our own
 
 [phobos-modkit](https://github.com/phobos-dthorga/phobos-modkit), MIT, pinned as a submodule at `external/phobos-modkit`.
+
+The kit optionally invokes an owner-installed [FFmpeg](https://ffmpeg.org/legal.html) to make smaller JPEG copies for Workshop
+galleries. Its build's LGPL/GPL licence applies; no FFmpeg executable is bundled in the Companion.

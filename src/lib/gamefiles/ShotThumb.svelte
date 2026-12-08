@@ -8,7 +8,15 @@
    * One screenshot, drawn small (0.32.0): the picture is read and shrunk only once it scrolls into view, and kept for this run.
    * Pressing it opens the picture whole. A picture that cannot be read says so in words, never shows a broken image.
    */
-  let { shot, onopen }: { shot: Shot; onopen: (shot: Shot) => void } = $props();
+  let {
+    shot,
+    onopen,
+    showDate = true,
+  }: {
+    shot: Shot;
+    onopen: (shot: Shot) => void;
+    showDate?: boolean;
+  } = $props();
 
   let element = $state<HTMLButtonElement | null>(null);
   let source = $state<string | null>(null);
@@ -40,8 +48,12 @@
   type="button"
   class="thumb"
   bind:this={element}
-  aria-label={t("shots-open", { name: shot.name, when })}
-  title={t("shots-open", { name: shot.name, when })}
+  aria-label={showDate
+    ? t("shots-open", { name: shot.name, when })
+    : t("shots-open-picture", { name: shot.name })}
+  title={showDate
+    ? t("shots-open", { name: shot.name, when })
+    : t("shots-open-picture", { name: shot.name })}
   onclick={() => onopen(shot)}
 >
   {#if source}
@@ -51,7 +63,7 @@
       >{failed ? t("shots-unreadable") : t("shots-drawing")}</span
     >
   {/if}
-  <span class="when small">{when}</span>
+  {#if showDate}<span class="when small">{when}</span>{/if}
 </button>
 
 <style>

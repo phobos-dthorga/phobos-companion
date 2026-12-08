@@ -238,3 +238,23 @@ fn start_over_takes_only_mods_the_client_named_gone_in_this_run() {
     assert!(named_gone(&root, &[]).is_err());
     assert!(named_gone(Path::new("elsewhere"), &base).is_err());
 }
+
+#[test]
+fn the_batch_logs_folder_is_found_as_the_kit_finds_it() {
+    let named = |pairs: &'static [(&'static str, &'static str)]| {
+        move |name: &str| pairs.iter().find(|(key, _)| *key == name).map(|(_, value)| (*value).to_owned())
+    };
+    assert_eq!(
+        batch_logs_folder(named(&[("PHOBOS_BATCH_LOGS", "L"), ("LOCALAPPDATA", "A")])),
+        Some(PathBuf::from("L"))
+    );
+    assert_eq!(
+        batch_logs_folder(named(&[("LOCALAPPDATA", "A")])),
+        Some(PathBuf::from("A").join("phobos-modkit").join("batch-runs"))
+    );
+    assert_eq!(
+        batch_logs_folder(named(&[("XDG_DATA_HOME", "X")])),
+        Some(PathBuf::from("X").join("phobos-modkit").join("batch-runs"))
+    );
+    assert_eq!(batch_logs_folder(named(&[])), None);
+}

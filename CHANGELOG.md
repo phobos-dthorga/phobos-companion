@@ -4,6 +4,25 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.165.2] - 2026-12-08
+
+**Settings → Setup reads its programs again, the Publish cards stop crying wolf over release notes, and the batch logs are a
+press away.**
+
+### Fixed
+
+- **Settings → Setup, "What the pages need", said "The tool kit started but stopped with an error"** (your screen note of 7 Dec
+  2026, "An error that needs to be looked at?"). The page asked the tool kit for `status` without the tool's own name, `programs`,
+  so the kit didn't know the command, printed its list of commands and stopped. It now asks for `programs status`. This was also
+  the unknown cause noted under 0.137.1.
+- **A mod card no longer says "Not ready to send" when its only problem is release notes to write again** (your screen note of 8
+  Dec 2026). Prepare writes them, and so does Send several at once, so the card now says that calmly instead.
+
+### Added
+
+- **Open run logs** (Publish, Send several at once): opens the folder where each batch run writes its log as it goes. It works
+  while a batch is running too, so a run that seems stuck can be read.
+
 ## [0.165.1] - 2026-12-08
 
 **Send several at once no longer stalls in silence** (your screen note of 8 Dec 2026, "It keeps stalling here").

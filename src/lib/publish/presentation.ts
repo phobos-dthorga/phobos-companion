@@ -204,3 +204,14 @@ export function stepped<T>(list: T[], at: number, step: 1 | -1): T | undefined {
   if (at < 0) return list[0];
   return list[(at + step + list.length) % list.length];
 }
+
+/** The kit's words when a mod's only problem is release notes not yet written again (phobos-modkit `stage.py`). */
+const STALE_NOTES = "generated release notes are stale";
+
+/**
+ * Whether a card's error only means its release notes need writing (0.165.2; the owner's screen note of 8 Dec 2026). Prepare
+ * writes them, and so does Send several at once, so the card says so calmly instead of "Not ready to send".
+ */
+export function onlyStaleNotes(error: string | null | undefined): boolean {
+  return !!error && error.includes(STALE_NOTES);
+}

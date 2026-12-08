@@ -11,7 +11,20 @@ import {
   planFits,
   toggledIn,
   waitingCount,
+  onlyStaleNotes,
 } from "./presentation";
+
+describe("release notes that only need writing again (0.165.2)", () => {
+  it("is told apart from a real refusal", () => {
+    expect(
+      onlyStaleNotes(
+        "PhobosFramework: generated release notes are stale; write them again",
+      ),
+    ).toBe(true);
+    expect(onlyStaleNotes("Work on it is not committed")).toBe(false);
+    expect(onlyStaleNotes(null)).toBe(false);
+  });
+});
 import type {
   BatchPlan,
   BatchRow,

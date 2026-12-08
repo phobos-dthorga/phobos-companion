@@ -28,6 +28,7 @@
   import {
     cardsOf,
     goneOf,
+    onlyStaleNotes,
     onSteamWords,
     STEP_WORDS,
     stepped,
@@ -675,11 +676,12 @@
             step: t(STEP_WORDS[chosen.step]),
           })}
         </p>
-        {#if chosen.error}
+        {#if onlyStaleNotes(chosen.error)}
+          <p class="small">{t("publish-notes-to-write")}</p>
+        {:else if chosen.error}
           <p class="refused">
             {t("publish-not-ready", { reason: chosen.error })}
           </p>
-          <p class="small">{t("publish-not-ready-how")}</p>
         {/if}
         {#if chosen.step === "gone"}
           <p class="refused">
@@ -774,7 +776,9 @@
 <p class="muted how">{t("publish-how")}</p>
 
 {#snippet notePart(c: Card)}
-  {#if c.error}
+  {#if onlyStaleNotes(c.error)}
+    <p class="small">{t("publish-notes-to-write")}</p>
+  {:else if c.error}
     <p class="refused">{t("publish-not-ready", { reason: c.error })}</p>
   {:else}
     <p class="small">

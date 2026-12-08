@@ -245,6 +245,13 @@ export async function openItem(
   );
 }
 
+/** Opens the folder where each batch run keeps its log (0.165.2; phobos-modkit 1.221.0), on the owner's press. */
+export async function openBatchLogs(): Promise<{ state: "ready" } | Failed> {
+  return ask<null, { state: "ready" }>("publish_open_batch_logs", {}, () => ({
+    state: "ready",
+  }));
+}
+
 /** The Workshop uploads setting: on unless the owner switched it off. */
 export async function readUploadsSetting(): Promise<
   Ready<boolean> | Failed | typeof BROWSER

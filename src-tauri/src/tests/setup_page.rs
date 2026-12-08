@@ -8,6 +8,11 @@ fn folder(name: &str) -> std::path::PathBuf {
 }
 
 #[test]
+fn the_programs_reading_names_its_tool_first() {
+    assert_eq!(programs_arguments(), ["programs", "status", "--json"]);
+}
+
+#[test]
 fn what_the_person_set_aside_is_kept_whole_in_order_and_each_once() {
     let data = folder("kept");
     assert!(kept(&data).is_empty());

@@ -1435,6 +1435,12 @@ async fn publish_batch_plan(
         .await
 }
 
+/// Opens the folder where each batch run keeps its log, on the owner's press (0.165.2).
+#[tauri::command]
+async fn publish_open_batch_logs() -> Result<(), Failure> {
+    blocking(publish_page::open_batch_logs).await
+}
+
 /// Sends the batch the owner said yes to, on their press, while the setting is on (0.156.0).
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
@@ -2944,6 +2950,7 @@ pub fn run() {
             publish_upload,
             publish_batch_plan,
             publish_batch_run,
+            publish_open_batch_logs,
             publish_pull,
             publish_on_steam,
             publish_start_over,

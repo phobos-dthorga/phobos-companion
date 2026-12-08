@@ -8,6 +8,7 @@
 //! time, as its own program with no shell, its output kept for the page. When it ends, this program's search path is read
 //! again from Windows, so what was just installed is found without starting the Companion again.
 
+use companion_core::args::Args;
 use companion_core::failure::Failure;
 use companion_core::games;
 use companion_core::kit;
@@ -91,8 +92,14 @@ pub struct Setup {
     pub fetching: Option<Fetching>,
 }
 
+/// The kit's arguments for the programs reading. They start with the tool's own name, as every call's do: `kit::run` adds nothing,
+/// and without it the kit printed its usage and stopped with exit 2 (the owner's screen note of 7 Dec 2026; 0.165.2).
+pub(crate) fn programs_arguments() -> Vec<String> {
+    Args::new(TOOL, "status").json()
+}
+
 fn programs() -> Result<Value, Failure> {
-    let answer = kit::run(TOOL, &["status".to_owned(), "--json".to_owned()])?;
+    let answer = kit::run(TOOL, &programs_arguments())?;
     Ok(answer["data"].clone())
 }
 

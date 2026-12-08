@@ -1,7 +1,11 @@
 # Handoff, 8 Dec 2026: "Send several at once" stalls, and three other screen notes
 
-Written for the session that takes this up. **Nothing here is built yet.** The owner asked for the problems and the
-recommendations to be written down first (8 Dec 2026). The fixes are the agent's proposals, waiting on the owner's go.
+Written for the session that takes this up. The owner asked for the problems and the recommendations to be written down first
+(8 Dec 2026), then gave the go.
+
+**Where it stands:** A, B, C and D's kit half are built (phobos-modkit 1.221.0, Companion 0.165.1). E and D's Companion half
+("Open run logs") are built in 0.165.2, along with the Setup note's fix (below). **F (a Stop button) and the Publish layout are
+left**: the layout goes to ChatGPT first as a design brief, `docs/brief-2026-12-08-publish-layout.md`.
 
 ## The owner's report
 
@@ -70,9 +74,9 @@ The batch still builds, but from a built tree, so it is quick. It also helps to 
 
 | Note | Page | The owner's words | Kind |
 | --- | --- | --- | --- |
-| `20261208-094401` | Settings (RimWorld) | "Where are the Plugins?" | question |
-| `20261208-032535` | Publish (RimWorld) | "It looks as if we could improve this page and its layout, visually, by quite a fair margin?" | question |
-| `20261207-114054` | Settings (RimWorld) | "An error that needs to be looked at?" | something's off |
+| `20261208-094401` | Settings (RimWorld) | "Where are the Plugins?" | question: Settings has a Plugins tab (Alt + W) |
+| `20261208-032535` | Publish (RimWorld) | "It looks as if we could improve this page and its layout, visually, by quite a fair margin?" | question: brief for ChatGPT |
+| `20261207-114054` | Settings (RimWorld) | "An error that needs to be looked at?" | **fixed in 0.165.2**: Setup asked the kit for `status` without `programs` |
 
 Read each with `python -m phobos_modkit screen-notes show ID` (from `phobos-modkit/python`) and its `picture.png`. The
 Publish layout note fits naturally with B, E and F above. Resolve each with `screen-notes resolve ID --how "..."` once dealt

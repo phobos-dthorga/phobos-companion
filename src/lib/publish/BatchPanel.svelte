@@ -5,7 +5,7 @@
   import ProgressBar from "../shell/ProgressBar.svelte";
   import { heard, started, type ProgressState } from "../shell/progress";
   import type { Failure } from "../shell/types";
-  import { planBatch, runBatch } from "./desktopClient";
+  import { openBatchLogs, planBatch, runBatch } from "./desktopClient";
   import {
     BATCH_STATE_WORDS,
     chosenOf,
@@ -307,6 +307,12 @@
           disabled={busy || !fits || going.length === 0}
           onclick={askYes}
           >{t("publish-batch-send", { count: going.length })}</button
+        >
+        <!-- Open even while a batch runs (0.165.2): a run that seems stuck can be read as it goes. -->
+        <button
+          type="button"
+          class="action"
+          onclick={() => void openBatchLogs()}>{t("publish-batch-logs")}</button
         >
       </div>
     {:else}

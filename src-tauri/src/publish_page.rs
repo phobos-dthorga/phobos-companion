@@ -648,6 +648,25 @@ pub fn open_in_steam(number: &str) -> Result<(), Failure> {
         .map_err(|problem| Failure::refused(problem.to_string()))
 }
 
+/// Where the kit writes each batch run's log (phobos-modkit 1.221.0, `batch.run_log`): `PHOBOS_BATCH_LOGS`, else
+/// `%LOCALAPPDATA%` (or `XDG_DATA_HOME`)`/phobos-modkit/batch-runs`. Same order as the kit's.
+pub fn batch_logs_folder(variable: impl Fn(&str) -> Option<String>) -> Option<PathBuf> {
+    if let Some(named) = variable("PHOBOS_BATCH_LOGS").filter(|v| !v.is_empty()) {
+        return Some(PathBuf::from(named));
+    }
+    let base = variable("LOCALAPPDATA").or_else(|| variable("XDG_DATA_HOME")).filter(|v| !v.is_empty())?;
+    Some(PathBuf::from(base).join("phobos-modkit").join("batch-runs"))
+}
+
+/// Opens the batch logs folder on the owner's press (0.165.2), making it first when no run has written one yet.
+pub fn open_batch_logs() -> Result<(), Failure> {
+    let folder = batch_logs_folder(|name| std::env::var(name).ok())
+        .ok_or_else(|| Failure::refused("this computer names no folder for local data"))?;
+    std::fs::create_dir_all(&folder).map_err(|problem| Failure::refused(problem.to_string()))?;
+    companion_core::process::open_address(&folder.to_string_lossy())
+        .map_err(|problem| Failure::refused(problem.to_string()))
+}
+
 #[cfg(test)]
 #[path = "tests/publish_page.rs"]
 mod tests;

@@ -4,6 +4,11 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.166.1] - 2026-12-09
+
+**A stale gallery plan can be discarded even when its first reading fails.** If a Workshop item number changes while a plan
+is waiting, the recovery button now stays available beside the refusal, so the Gallery tab can read the new item afterwards.
+
 ## [0.166.0] - 2026-12-09
 
 **Workshop gallery pictures on Publish.** The Gallery tab adds from Steam screenshots, game screenshots, accepted screen

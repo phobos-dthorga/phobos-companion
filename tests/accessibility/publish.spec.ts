@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import type { Answer } from "./host";
 import { asks, healthyKit, mockHost, sampleHome, SAMPLE_PNG } from "./host";
 
 /**
@@ -200,7 +201,11 @@ const batchSent = {
   },
 };
 
-async function open(page: Page, publicToo = false) {
+async function open(
+  page: Page,
+  publicToo = false,
+  overrides: Record<string, Answer> = {},
+) {
   await mockHost(page, {
     publish_batch_plan: { result: batchPlan(publicToo) },
     publish_batch_run: batchSent,
@@ -280,6 +285,7 @@ async function open(page: Page, publicToo = false) {
     },
     screenshot: { result: SAMPLE_PNG },
     show_game_file: { result: null },
+    ...overrides,
   });
   await page.goto("/");
   await page.evaluate(() => {
@@ -600,4 +606,46 @@ test("gallery order uses keyboard controls and pictures wait for their own yes",
   expect(await asked(page, "publish_upload")).toEqual([]);
   expect(await asked(page, "game_screenshots")).toHaveLength(2);
   await audit(page);
+});
+
+test("a stale gallery can be discarded when its initial reading fails", async ({
+  page,
+}) => {
+  await open(page, false, {
+    publish_gallery_read: {
+      failure: {
+        code: "tool-failed",
+        detail:
+          "The Workshop item number changed. Discard the gallery plan and read the new item first.",
+      },
+    },
+    publish_gallery_discard: {
+      result: {
+        itemId: "3900000009",
+        base: null,
+        wanted: null,
+        hasChanges: false,
+      },
+    },
+  });
+  await page.keyboard.press("Shift+W");
+  await page.getByRole("tab", { name: "Gallery", exact: true }).click();
+  await expect(
+    page.getByText(/The Workshop item number changed/),
+  ).toBeAttached();
+  const discard = page.getByRole("button", {
+    name: "Discard the gallery plan",
+    exact: true,
+  });
+  await expect(discard).toBeEnabled();
+  await discard.click();
+  await page
+    .getByRole("dialog", { name: "Discard this gallery plan?" })
+    .getByRole("button", { name: "Continue", exact: true })
+    .click();
+  await expect(
+    page.getByText(/Read the gallery from Steam first/),
+  ).toBeVisible();
+  expect(await asked(page, "publish_gallery_discard")).toHaveLength(1);
+  expect(await asked(page, "publish_gallery_send")).toEqual([]);
 });

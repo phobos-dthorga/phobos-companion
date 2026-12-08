@@ -15,4 +15,4 @@ see: page-publish, task-publish-mod, task-going-online
 6. Either send the mod's next version through **The Steam client**, or press **Send pictures only** ({key:publish.gallery-send}) and confirm the mod and number of pictures. SteamCMD cannot send gallery changes.
 7. Open the item in Steam and check the gallery and order. Pictures alone leave the version, description, cover and visibility as they were.
 
-**Discard the gallery plan** forgets the draft and saved order; it changes nothing on Steam. If somebody changed the gallery on Steam after you read it, sending is refused: discard, read again and choose the order again. Sending an empty order removes every gallery preview.
+**Discard the gallery plan** forgets the draft and saved order; it changes nothing on Steam, and stays available after a failed reading. If somebody changed the gallery on Steam after you read it, sending is refused: discard, read again and choose the order again. Sending an empty order removes every gallery preview.

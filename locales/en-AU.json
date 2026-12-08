@@ -4100,6 +4100,7 @@
     "publish-gallery-current": "On Steam at the last reading",
     "shortcut-publish-gallery-prepare": "Prepare gallery pictures",
     "shortcut-publish-gallery-refresh": "Read gallery from Steam",
-    "shortcut-publish-gallery-send": "Send pictures only"
+    "shortcut-publish-gallery-send": "Send pictures only",
+    "publish-gallery-recovery": "If the Workshop item changed, discard the gallery plan below, then read the new item. Discarding changes nothing on Steam."
   }
 }

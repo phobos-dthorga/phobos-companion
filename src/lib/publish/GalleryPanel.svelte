@@ -208,7 +208,10 @@
 <section aria-label={t("publish-gallery-title")}>
   <h3>{t("publish-gallery-title")}</h3>
   <p>{t("publish-gallery-how")}</p>
-  {#if failure}<FailurePanel {failure} onretry={() => load()} />{/if}
+  {#if failure}
+    <FailurePanel {failure} onretry={() => load()} />
+    <p>{t("publish-gallery-recovery")}</p>
+  {/if}
   {#if working}<ProgressBar
       progress={working}
       fallback={t("publish-gallery-working")}
@@ -225,7 +228,7 @@
     <button
       class="action"
       type="button"
-      disabled={disabled || (!dirty && !galleryState?.wanted)}
+      disabled={disabled || (!dirty && !galleryState?.wanted && !failure)}
       onclick={() => (question = "discard")}
       >{t("publish-gallery-discard")}</button
     >

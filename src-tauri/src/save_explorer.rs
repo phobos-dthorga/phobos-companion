@@ -21,6 +21,8 @@ const SEARCH: &str = "search";
 const THING: &str = "thing";
 const MODS: &str = "mods";
 const DIFF: &str = "diff";
+/// What fills the save, by size (0.167.0, phobos-modkit 1.225.0's `parts`; the owner's choice of 6 Dec 2026).
+const SIZES: &str = "parts";
 const READS: &str = "reads";
 /// Parts of the save a level lists at most (agent's choice: the owner's saves hold a few hundred element paths a level).
 const PARTS: &str = "300";
@@ -169,6 +171,19 @@ pub fn mods_arguments(tool: &str, save: Option<&str>, name: Option<&str>) -> Res
     Ok(arguments.json())
 }
 
+/// The arguments for what fills the save, by size (0.167.0): its named parts, then one level of it, under a place or from the
+/// first level with a choice.
+pub fn sizes_arguments(tool: &str, save: Option<&str>, under: Option<&str>) -> Result<Vec<String>, String> {
+    let mut arguments = with_save(Args::new(tool, SIZES).pair("--top", PARTS), save)?;
+    if let Some(path) = under {
+        if !place(path) {
+            return Err("that is not a part of a save".to_owned());
+        }
+        arguments = arguments.given("--under", path);
+    }
+    Ok(arguments.json())
+}
+
 /// The arguments for what changed between this save and another (0.125.0); the other save's name goes last, after `--`.
 pub fn diff_arguments(tool: &str, save: Option<&str>, other: &str) -> Result<Vec<String>, String> {
     if !save_name(other) || Some(other) == save {
@@ -194,6 +209,8 @@ pub enum Ask {
     Mods { name: Option<String> },
     /// What changed since another save (0.125.0).
     Diff { other: String },
+    /// What fills the save, by size, a level at a time under a place (0.167.0).
+    Sizes { under: Option<String> },
 }
 
 /// Reads what the page asked of a save (the newest when none is named); says when the game's tools cannot read its saves.
@@ -218,6 +235,7 @@ pub fn read(
         Ask::Thing { id } => thing_arguments(&checked(&manifest, game, THING)?, save, id),
         Ask::Mods { name } => mods_arguments(&checked(&manifest, game, MODS)?, save, name.as_deref()),
         Ask::Diff { other } => diff_arguments(&checked(&manifest, game, DIFF)?, save, other),
+        Ask::Sizes { under } => sizes_arguments(&checked(&manifest, game, SIZES)?, save, under.as_deref()),
     }
     .map_err(Failure::refused)?;
     reading(arguments, listener)

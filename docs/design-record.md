@@ -633,6 +633,28 @@ its four questions and what this slice left: [save-explorer.md](save-explorer.md
 footprint and a verdict on removing it, one mod's kinds on a press. **Agent choices, owner to revise:** the verdicts' wording;
 a mod with only kept state counted as "usually safe".
 
+**Save sizes and what each mod holds (0.167.0 with phobos-modkit 1.225.0; the owner's ask of 6 Dec 2026, "more fine-grained", and
+their choices that day: built into the Save explorer, all four slices in one release):** the design is `save-explorer.md`, "Save
+sizes and what each mod holds".
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | See each mod's size and share of the save, and how much of it is storage filters, sorted by any column; open one mod for its kinds by size with the size of one; see **What fills this save**, its biggest parts with whose each is and what it holds, and open any part a level deeper |
+| What does it stop them doing? | Guessing, or blaming a mod for a save's size without a figure; asking an agent session to measure a save by hand |
+| How does it change the way they work? | "Is this mod bloating my save?" is two presses from the page, before they remove a mod or start over |
+| What outside the program notices? | Nothing: it only reads, like the rest of the page |
+
+How it counts: a thing nothing holds counts for the mod behind its kind, a person's gear in the person; kept state and places on
+the world map count less any thing inside them; a storage filter counts in its building's mod and is shown apart. The named parts
+are a data file per game in the kit (`save-parts.json`), each taking its bytes in the file's order. **What the build found** (PG19,
+367 MB): VFE Factory took 45.9%, 154.5 MB of it its conveyors' storage filters; the game 26.6%; all nine D'thorga mods 2.9 MB.
+**Games:** RimWorld's tools give all of it; the parts are game-free (`xml_parts`), so a game whose tools gain a save reader and a
+parts file gets **What fills this save** with no change here, and a game without one is told so, as for the rest of the page
+(the kit's manifest, read 10 Dec 2026, gives save reports for RimWorld alone, so Ostranauts and every other game on the list keep
+the page's "cannot read its saves yet"). **Agent choices, owner to revise:** the
+parts' names, order and words; the unit per column (the largest value's, the middle value's for the size of one); "What fills
+this save" as a button beside "Each mod in this save"; a part opening deeper inside the sizes, not in What it holds.
+
 **Owner's choice (28 Nov 2026):** "Keep V on the Explorer", so the Save explorer is Shift+V. **Agent choices, owner to revise:**
 the page after Game files;
 300 parts a level, 60 rows of each kind a search lists; values as a table in this slice. **Not tested on screen.**

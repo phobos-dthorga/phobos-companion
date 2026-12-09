@@ -1,7 +1,7 @@
 # Handoff: save sizes and what each mod holds (6 Dec 2026)
 
 From a phobos-rimworld session, for the next Companion session that builds it. **Nothing below is built.** The design is in
-[save-explorer.md, "Save sizes and what each mod holds"](save-explorer.md#save-sizes-and-what-each-mod-holds-design-6-dec-2026);
+[save-explorer.md, "Save sizes and what each mod holds"](../save-explorer.md#save-sizes-and-what-each-mod-holds-design-6-dec-2026);
 this file says where to start. Once built, it moves to `docs/history/` whole.
 
 **The owner's request** (6 Dec 2026), after a hand-made measurement of their newest save: "I want to make it more fine-grained

@@ -111,6 +111,33 @@ const eachMod = reading({
   ],
 });
 
+const sizes = reading(
+  {
+    format: 1,
+    title: "What fills this save",
+    facts: [{ label: "Size of the save", value: "4.0 MB" }],
+    lines: [],
+    blocks: [],
+    sections: [
+      {
+        heading: "What fills this save",
+        level: 2,
+        blocks: [
+          {
+            type: "table",
+            headers: ["Part", "Size", "Share of the save"],
+            rows: [["Storage filters", "1.8 MB", "45.0%"]],
+            values: [[null, 1.8, 45]],
+            total: 1,
+            refs: [[{ kind: "place", id: "savegame/game/maps", column: 0 }]],
+          },
+        ],
+      },
+    ],
+  },
+  { total: 4000000, under: "" },
+);
+
 const changed = reading({
   format: 1,
   title: "Colony One against Autosave-1",
@@ -182,6 +209,7 @@ async function open(page: Page, available = true) {
     "save_explorer_read:search": found,
     "save_explorer_read:thing": thing,
     "save_explorer_read:mods": eachMod,
+    "save_explorer_read:sizes": sizes,
     "save_explorer_read:diff": changed,
     game_files: twoSaves,
     timeline: {
@@ -285,6 +313,19 @@ for (const [name, viewport] of [
       ).toBeVisible();
       await page.getByRole("button", { name: "Back to every mod" }).click();
       await expect(section).toBeVisible();
+    });
+
+    test("what fills the save, biggest parts first (0.167.0)", async ({
+      page,
+    }) => {
+      await open(page);
+      await page.getByRole("button", { name: "What fills this save" }).click();
+      const section = page.getByRole("region", {
+        name: "What fills this save",
+      });
+      await expect(section).toContainText("Storage filters");
+      await audit(page);
+      expect(await smallControls(page)).toBe(0);
     });
 
     test("save against save, from the Timeline's saves (0.125.0)", async ({

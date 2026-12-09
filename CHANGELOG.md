@@ -4,6 +4,18 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.167.0] - 2026-12-10
+
+**How much room each mod takes in a save, and what fills it** (your ask of 6 Dec 2026, "more fine-grained"; built into the Save
+explorer, all four parts in one release, as you chose). **Each mod in this save** now has **Size**, **Share of the save** and
+**Of it, storage filters**, biggest first and sortable by any column; a mod opens to its kinds by size, with the size of one and
+its kept state. The new **What fills this save** lists the save's biggest parts, whose each is and what it holds, then opens it a
+level at a time. Sizes count each byte once: a person's gear counts in the person. **On your PG19 (367 MB): VFE Factory takes
+45.9%, 154.5 MB of it its 767 conveyors' storage filters, each saving its full list of allowed items; the game 26.6%; all nine
+D'thorga mods together 2.9 MB.** Hospitality's guest beds no longer show as left behind. Every save is read again once, as the
+tools now measure it. Only RimWorld's tools read saves; another game's page says so, as before. Includes phobos-modkit 1.225.0.
+See [the Save explorer guide](guide/page-saves.md).
+
 ## [0.166.1] - 2026-12-09
 
 **A stale gallery plan can be discarded even when its first reading fails.** If a Workshop item number changes while a plan

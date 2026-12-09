@@ -122,8 +122,10 @@ above. The key and the search are on the Decisions page.
 
 ## Save sizes and what each mod holds: design (6 Dec 2026)
 
-**Status: designed, nothing built.** The handoff for the session that builds it is
-[handoff-2026-12-06-save-sizes.md](handoff-2026-12-06-save-sizes.md).
+**Status: built, all four slices, in 0.167.0 with phobos-modkit 1.225.0** (10 Dec 2026; `design-record.md`, Save explorer). The
+handoff is kept whole in [history](history/handoff-2026-12-06-save-sizes.md). **What the build found changes one gotcha below**: on
+the owner's PG19 (367 MB), 154 MB of storage filters were VFE Factory's 767 conveyors', not the game's shelves, so a filter counts
+in its building's mod and is shown apart, rather than put down to the game.
 
 **The owner asked to make the mod footprint "more fine-grained"** (6 Dec 2026), after a phobos-rimworld session measured their
 newest save by hand: where its 378 MB went, and how much of it each mod holds. The owner was relieved to learn "our mods don't

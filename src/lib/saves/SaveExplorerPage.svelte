@@ -53,6 +53,12 @@
   let mods = $state<Reading | null>(null);
   let modsFor = $state<string | null>(null);
   let modsProgress = $state(started());
+  /** What fills the save, by size (0.167.0), a level at a time under `under`. */
+  const showSizes = $derived(focus.view === "sizes");
+  const under = $derived(focus.under || null);
+  let sizes = $state<Reading | null>(null);
+  let sizesFor = $state<string | null>(null);
+  let sizesProgress = $state(started());
   const available = $derived(
     parts.state === "ready" ? parts.reading.available : true,
   );
@@ -192,6 +198,45 @@
     setFocus({ view: "mods", mod: "" });
   }
 
+  function openSizes() {
+    setFocus({ view: "sizes", mod: "", under: "" });
+  }
+
+  async function readSizes(key: string, path: string | null) {
+    sizesFor = key;
+    sizes = { state: "reading" };
+    sizesProgress = started();
+    const answer = await readSave(game.id, save, "sizes", path, (m) => {
+      sizesProgress = heard(sizesProgress, m);
+    });
+    if (sizesFor === key) sizes = answer;
+  }
+
+  // What fills the save, when the place asks for it, read again for each part opened.
+  $effect(() => {
+    if (!showSizes) {
+      untrack(() => {
+        sizes = null;
+        sizesFor = null;
+      });
+      return;
+    }
+    const path = under;
+    const key = `${save ?? ""} ${path ?? ""}`;
+    if (key !== untrack(() => sizesFor)) void readSizes(key, path);
+  });
+
+  /** In the sizes, a part opens a level deeper there; anything else opens as elsewhere on the page. */
+  function sizesLink(ref: Ref) {
+    if (ref.kind === "place")
+      return place("saves", game.id, {
+        ...(save ? { save } : {}),
+        view: "sizes",
+        under: ref.id,
+      });
+    return link(ref);
+  }
+
   // One thing in full, when the place names one.
   $effect(() => {
     const id = chosenThing;
@@ -286,6 +331,15 @@
       >
       <span class="small muted">{t("saves-mods-how")}</span>
     </div>
+    <div class="row">
+      <button
+        type="button"
+        class="action"
+        aria-pressed={showSizes}
+        onclick={openSizes}>{t("saves-sizes-open")}</button
+      >
+      <span class="small muted">{t("saves-sizes-how")}</span>
+    </div>
   </section>
 
   {#if diff}
@@ -357,6 +411,36 @@
     </section>
   {/if}
 
+  {#if sizes}
+    <section class="report" aria-labelledby="saves-sizes" data-ask>
+      <h2 id="saves-sizes">
+        {under
+          ? t("saves-sizes-under-title", { part: partWords(lastName(under)) })
+          : t("saves-sizes-title")}
+      </h2>
+      {#if under}
+        <button type="button" class="action" onclick={openSizes}
+          >{t("saves-sizes-back")}</button
+        >
+      {/if}
+      {#if sizes.state === "reading"}
+        <ProgressBar progress={sizesProgress} fallback={t("saves-reading")} />
+        <Placeholder shape="rows" rows={6} />
+      {:else if sizes.state === "failed"}
+        <FailurePanel
+          failure={sizes.failure}
+          onretry={() => void readSizes(`${save ?? ""} ${under ?? ""}`, under)}
+        />
+      {:else if sizes.state === "ready" && sizes.reading.report}
+        <AskSession
+          about={t("saves-ask-sizes", { save: save ?? "none" })}
+          question={t("saves-ask-sizes-question")}
+          row
+        />
+        <ReportView report={sizes.reading.report} link={sizesLink} />
+      {/if}
+    </section>
+  {/if}
   {#if found}
     <section class="report" aria-labelledby="saves-found" data-ask>
       <h2 id="saves-found">{t("saves-found-title", { text: search ?? "" })}</h2>

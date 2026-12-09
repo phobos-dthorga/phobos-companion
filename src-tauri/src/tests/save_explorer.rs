@@ -10,6 +10,7 @@ fn manifest(search_effect: &str, thing_surface: &str) -> Value {
             {"name": "thing", "effect": "reads", "surface": thing_surface},
             {"name": "mods", "effect": "reads", "surface": "save"},
             {"name": "diff", "effect": "reads", "surface": "save"},
+            {"name": "parts", "effect": "reads", "surface": "save"},
         ]},
         {"name": "other-save", "game": "other", "reports": [
             {"name": "search", "effect": "reads"},
@@ -91,6 +92,25 @@ fn each_mod_or_one_mod_by_name_as_one_argument() {
     );
     assert!(mods_arguments("game-save", None, Some("-x")).is_err());
     assert_eq!(checked(&manifest("reads", "save"), "g", "mods").unwrap(), "game-save");
+}
+
+#[test]
+fn what_fills_a_save_from_the_top_or_under_a_part() {
+    assert_eq!(
+        sizes_arguments("game-save", Some("PG19"), None).unwrap(),
+        ["game-save", "parts", "--top", "300", "--save=PG19", "--json"]
+    );
+    assert_eq!(
+        sizes_arguments("game-save", None, Some("savegame/game/maps/li")).unwrap(),
+        ["game-save", "parts", "--top", "300", "--under=savegame/game/maps/li", "--json"]
+    );
+    assert!(sizes_arguments("game-save", None, Some("--under")).is_err());
+    assert!(sizes_arguments("game-save", None, Some("a//b")).is_err());
+    assert_eq!(checked(&manifest("reads", "save"), "g", "parts").unwrap(), "game-save");
+    assert!(
+        checked(&manifest("reads", "save"), "other", "parts").is_err(),
+        "a game whose tools have no sizes is refused"
+    );
 }
 
 #[test]

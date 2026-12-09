@@ -2328,6 +2328,7 @@ async fn save_explorer_read(
         "thing" => save_explorer::Ask::Thing { id: text.unwrap_or_default() },
         "mods" => save_explorer::Ask::Mods { name: text.filter(|t| !t.is_empty()) },
         "diff" => save_explorer::Ask::Diff { other: text.unwrap_or_default() },
+        "sizes" => save_explorer::Ask::Sizes { under: text.filter(|t| !t.is_empty()) },
         _ => return Err(Failure::refused("that is not something the Save explorer reads")),
     };
     blocking(move || save_explorer::read(&game, save.as_deref(), &ask, Some(&hearing(on_progress)))).await

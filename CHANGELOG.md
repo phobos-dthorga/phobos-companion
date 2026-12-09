@@ -4,6 +4,16 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.169.1] - 2026-12-10
+
+**The Changes page shows the newest versions' entries again** (your screen note of 10 Dec 2026, "Where are all the CHANGELOGs?").
+
+### Fixed
+
+- **Versions 0.166.0 to 0.169.0 said "No entries"** on the Changes page, with only a cut-off first line: they were written as
+  paragraphs, and the tool kit read only bullets. It now reads each paragraph as an entry, and Show the code finds its commit.
+  Includes phobos-modkit 1.225.1.
+
 ## [0.169.0] - 2026-12-10
 
 **What was left, how long ago, and by whom, on Home → Recent work** (your "Absolutely!" of 9 Dec 2026, after a ChatGPT session's

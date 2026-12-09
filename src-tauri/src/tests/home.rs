@@ -15,8 +15,10 @@ fn repository(name: &str, commits: &[(i64, &str)], uncommitted: usize) -> Reposi
                 .map(|(unix, subject)| Commit { hash: "h".to_owned(), unix: *unix, subject: (*subject).to_owned() })
                 .collect(),
             uncommitted,
+            last_touched: None,
         }),
         open_work: Vec::new(),
+        handoffs: Vec::new(),
     }
 }
 
@@ -54,6 +56,7 @@ fn a_repository_that_cannot_be_read_is_reported_and_the_rest_still_show() {
         name: "broken".to_owned(),
         git: Err(ReadFailure { problem: RepositoryProblem::Missing, detail: "gone".to_owned() }),
         open_work: Vec::new(),
+        handoffs: Vec::new(),
     };
     let home = assemble(&game(), vec![failed, repository("fine", &[(5, "ok")], 0)]);
     assert_eq!(home.problems.len(), 1);
@@ -73,6 +76,7 @@ fn games_sort_by_most_recent_and_undated_last() {
         unfinished: Vec::new(),
         pending: Vec::new(),
         open_work: Vec::new(),
+        handoffs: Vec::new(),
         problems: Vec::new(),
     };
     let mut games = vec![entry("Never", None), entry("Old", Some(1)), entry("New", Some(9))];

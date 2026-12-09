@@ -51,7 +51,19 @@ export function sampleHome() {
             subject: "An older sample change",
           },
         ],
-        unfinished: [{ repository: "first-mods", files: 4 }],
+        unfinished: [
+          { repository: "first-mods", files: 4, last_touched: now - 2 * DAY },
+        ],
+        handoffs: [
+          {
+            repository: "first-tools",
+            file: "docs/handoff-2026-11-01-sample.md",
+            title: "Handoff: a sample piece of work",
+            written: "2026-11-01",
+            modified: null,
+            stands: "Where it stands: A and B are built. C is left.",
+          },
+        ],
         pending: [
           {
             product: "Sample Mod",

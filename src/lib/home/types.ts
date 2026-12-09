@@ -9,7 +9,25 @@ export type WorkItem = {
   subject: string;
 };
 
-export type Unfinished = { repository: string; files: number };
+export type Unfinished = {
+  repository: string;
+  files: number;
+  /** When the newest uncommitted file last changed, in Unix seconds (0.169.0); absent from an older host. */
+  last_touched?: number | null;
+};
+
+/** A handoff waiting in a repository's docs/ for a later session (0.169.0). */
+export type Handoff = {
+  repository: string;
+  file: string;
+  title: string;
+  /** The date in its name, YYYY-MM-DD, or null. */
+  written: string | null;
+  /** When it last changed on disk, in Unix seconds, for a name with no date. */
+  modified: number | null;
+  /** Its own "Where it stands" paragraph, plain and shortened, or null. */
+  stands: string | null;
+};
 
 export type RepositoryProblem =
   "missing" | "not_a_repository" | "git_missing" | "git_failed";
@@ -41,6 +59,8 @@ export type GameHome = {
   unfinished: Unfinished[];
   pending: PendingRelease[];
   open_work: string[];
+  /** Handoffs not yet moved to docs/history (0.169.0); absent from an older host. */
+  handoffs?: Handoff[];
   problems: Problem[];
 };
 

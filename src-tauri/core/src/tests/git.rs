@@ -105,6 +105,27 @@ fn counts_files_not_committed() {
 }
 
 #[test]
+fn says_when_the_uncommitted_work_was_last_touched() {
+    let repository = TempRepository::new();
+    repository.commit("a.txt", "One");
+    assert_eq!(read(&repository.0, 5).unwrap().last_touched, None);
+    fs::write(repository.0.join("a.txt"), "changed").unwrap();
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs() as i64;
+    let touched = read(&repository.0, 5).unwrap().last_touched.unwrap();
+    assert!((now - touched).abs() < 120, "{touched} is not about {now}");
+    fs::remove_file(repository.0.join("a.txt")).unwrap();
+    assert_eq!(read(&repository.0, 5).unwrap().last_touched, None, "a deletion has no time on disk");
+}
+
+#[test]
+fn reads_the_path_of_each_kind_of_change() {
+    assert_eq!(changed_path(" M src/a.rs"), Some("src/a.rs"));
+    assert_eq!(changed_path("?? docs/new/"), Some("docs/new"));
+    assert_eq!(changed_path("R  old.md -> docs/history/old.md"), Some("docs/history/old.md"));
+    assert_eq!(changed_path("?? \"with space.md\""), Some("with space.md"));
+}
+
+#[test]
 fn a_repository_with_no_commits_is_not_a_problem() {
     let repository = TempRepository::new();
     let reading = read(&repository.0, 5).unwrap();

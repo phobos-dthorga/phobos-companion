@@ -3,7 +3,7 @@ title: Home
 kind: page
 page: home
 go: home
-words: where was I, start, overview, last time, summary
+words: where was I, start, overview, last time, summary, unfinished, uncommitted, handoff, left over, who left it
 see: task-first-steps, term-repository, task-repository-ready, task-agent-features, task-safe-copies, task-going-online, task-after-a-crash, task-ask-session
 ---
 **Where was I?** The page to come back to after a break, for the game you are looking at (chosen at the top of the window). Under its opening sentence (how long since you were here, and the last thing you did) is **Start the game** ({key:game.start}; **Shift + G** since 0.160.0, when Search took Shift + S), with the arguments it starts with beside it when there are any; change them on the Mod list or in Settings → Games. Then come three tabs; **Alt + 1, 2, 3** jump between them.
@@ -24,7 +24,11 @@ see: task-first-steps, term-repository, task-repository-ready, task-agent-featur
 
 ### Recent work
 - **Your games**, each with when you last worked on it, and **Look at this** to switch to another.
-- **Left unfinished:** files changed but not yet committed.
+- **Left unfinished:** files changed but not yet committed, with when they were last changed and, where you work with agent
+  sessions, which session claims that repository on the board. "No session claims it" often means a ChatGPT session, or one that
+  ended, left it.
+- **Handoffs waiting:** notes a session left for a later one, still in a repository's `docs/` folder, with when each was written
+  and its own "Where it stands" line. A handoff whose work is built should move to `docs/history/`: ask a session to move it.
 - **The latest work**: the newest commits in its repositories. Each opens its code.
 - **Not released yet:** mods with changelog entries no released version holds; each opens its changelog on the Changes page.
 - **Open work**, from each repository's list of what is still to do, where it keeps one (see [make a repository ready](task-repository-ready)).

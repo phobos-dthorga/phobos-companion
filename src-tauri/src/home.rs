@@ -1,5 +1,6 @@
 //! The home page's answer to "where was I?", game by game. It only reads.
 
+use crate::handoffs::{self, Handoff};
 use crate::open_work;
 use crate::pending::{self, PendingRelease};
 use companion_core::failure::Failure;
@@ -27,6 +28,8 @@ pub struct WorkItem {
 pub struct Unfinished {
     pub repository: String,
     pub files: usize,
+    /// When the newest uncommitted file last changed, in Unix seconds (0.169.0).
+    pub last_touched: Option<i64>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -49,6 +52,8 @@ pub struct GameHome {
     pub unfinished: Vec<Unfinished>,
     pub pending: Vec<PendingRelease>,
     pub open_work: Vec<String>,
+    /// Handoffs written for a later session and not yet moved to `docs/history/` (0.169.0), the oldest first.
+    pub handoffs: Vec<Handoff>,
     pub problems: Vec<Problem>,
 }
 
@@ -66,6 +71,7 @@ struct RepositoryReading {
     name: String,
     git: Result<Reading, ReadFailure>,
     open_work: Vec<String>,
+    handoffs: Vec<Handoff>,
 }
 
 /// Reads every game on the owner's list, each repository on its own thread, while the tool kit reads every changelog's unreleased
@@ -122,6 +128,7 @@ fn read_repository(repository: &Repository) -> RepositoryReading {
         name: repository.name.clone(),
         git: git::read(&repository.path, COMMITS_PER_REPOSITORY),
         open_work: open_work::read_open(&repository.path),
+        handoffs: handoffs::read_waiting(&repository.name, &repository.path),
     }
 }
 
@@ -133,6 +140,7 @@ fn panicked(repository: &Repository) -> RepositoryReading {
             detail: "the reader stopped unexpectedly".to_owned(),
         }),
         open_work: Vec::new(),
+        handoffs: Vec::new(),
     }
 }
 
@@ -147,13 +155,18 @@ fn assemble(game: &Game, readings: Vec<RepositoryReading>) -> GameHome {
         unfinished: Vec::new(),
         pending: Vec::new(),
         open_work: Vec::new(),
+        handoffs: Vec::new(),
         problems: Vec::new(),
     };
     for reading in readings {
         match reading.git {
             Ok(git) => {
                 if git.uncommitted > 0 {
-                    home.unfinished.push(Unfinished { repository: reading.name.clone(), files: git.uncommitted });
+                    home.unfinished.push(Unfinished {
+                        repository: reading.name.clone(),
+                        files: git.uncommitted,
+                        last_touched: git.last_touched,
+                    });
                 }
                 home.latest.extend(git.commits.into_iter().map(|commit| WorkItem {
                     hash: commit.hash,
@@ -171,7 +184,9 @@ fn assemble(game: &Game, readings: Vec<RepositoryReading>) -> GameHome {
             }
         }
         home.open_work.extend(reading.open_work);
+        home.handoffs.extend(reading.handoffs);
     }
+    home.handoffs.sort_by(|a, b| (&a.written, &a.repository, &a.file).cmp(&(&b.written, &b.repository, &b.file)));
     home.latest.sort_by(|a, b| {
         (Reverse(a.unix), &a.repository, &a.subject).cmp(&(Reverse(b.unix), &b.repository, &b.subject))
     });

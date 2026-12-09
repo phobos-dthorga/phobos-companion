@@ -37,6 +37,9 @@ pub struct ReadFailure {
 pub struct Reading {
     pub commits: Vec<Commit>,
     pub uncommitted: usize,
+    /// When the newest of those files last changed on disk, in Unix seconds (0.169.0): how long the work has been left. None when
+    /// nothing is uncommitted, or none of it is on disk (only deletions).
+    pub last_touched: Option<i64>,
 }
 
 /// The newest commits, and how many files have changes not yet committed.
@@ -62,7 +65,22 @@ pub fn read(path: &Path, limit: usize) -> Result<Reading, ReadFailure> {
     if !status.status.success() {
         return Err(failed(RepositoryProblem::GitFailed, String::from_utf8_lossy(&status.stderr).into_owned()));
     }
-    Ok(Reading { commits, uncommitted: String::from_utf8_lossy(&status.stdout).lines().count() })
+    let status = String::from_utf8_lossy(&status.stdout);
+    let changed: Vec<&str> = status.lines().filter_map(changed_path).collect();
+    let last_touched = changed.iter().filter_map(|file| modified(&path.join(file))).max();
+    Ok(Reading { commits, uncommitted: status.lines().count(), last_touched })
+}
+
+/// The path a `git status --porcelain` line names: the new name of a rename, without git's quotes.
+fn changed_path(line: &str) -> Option<&str> {
+    let named = line.get(3..)?;
+    let named = named.rsplit_once(" -> ").map_or(named, |(_, new)| new);
+    Some(named.trim_matches('"').trim_end_matches('/'))
+}
+
+fn modified(file: &Path) -> Option<i64> {
+    let time = std::fs::metadata(file).and_then(|m| m.modified()).ok()?;
+    time.duration_since(std::time::UNIX_EPOCH).ok().and_then(|d| i64::try_from(d.as_secs()).ok())
 }
 
 /// Whether git is on this PC (0.35.0, the release audit's A5): Home, Changes, the Timeline and the code viewer read history with

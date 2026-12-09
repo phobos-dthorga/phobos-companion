@@ -155,6 +155,26 @@ for (const [name, viewport] of [
         await expect(picker).toContainText("First Sample");
       });
 
+      test("work left: how long ago, and handoffs waiting with where each stands (0.169.0)", async ({
+        page,
+      }) => {
+        await page.getByRole("tab", { name: "Recent work" }).click();
+        const canvas = page.locator(".canvas");
+        await expect(canvas).toContainText(
+          "first-mods · last changed 2 days ago",
+        );
+        const handoffs = page.getByRole("region", { name: "Handoffs waiting" });
+        await expect(handoffs).toContainText("Handoff: a sample piece of work");
+        await expect(handoffs).toContainText(
+          "first-tools · docs/handoff-2026-11-01-sample.md · written",
+        );
+        await expect(handoffs).toContainText("C is left.");
+        const results = await new AxeBuilder({ page })
+          .withTags(["wcag2a", "wcag2aa", "wcag22aa"])
+          .analyze();
+        expect(results.violations.map((v) => v.id)).toEqual([]);
+      });
+
       test("says so when a game has no history", async ({ page }) => {
         await page.getByRole("tab", { name: "Recent work" }).click();
         await page.getByRole("button", { name: /Third Sample/ }).click();

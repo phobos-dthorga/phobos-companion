@@ -4,6 +4,15 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.169.0] - 2026-12-10
+
+**What was left, how long ago, and by whom, on Home → Recent work** (your "Absolutely!" of 9 Dec 2026, after a ChatGPT session's
+work was found half-done). **Left unfinished** now says when each repository's uncommitted work was last changed, and, where you
+work with agent sessions, which session claims it on the board, or that none does (a ChatGPT session, or one that ended, takes no
+claim). The new **Handoffs waiting** lists every handoff still in a repository's `docs/` (not yet moved to `docs/history/`), with
+when it was written and its own "Where it stands" line, quoted, so a handoff whose work is done, or one forgotten, is seen.
+Whether its work is built is the handoff's own word; the Companion does not guess it. See [the Home guide](guide/page-home.md).
+
 ## [0.168.0] - 2026-12-10
 
 **Text size, 100 to 200%** (later.md's T8; your "Agreed" of 9 Dec 2026). **Settings → Look and keys → Appearance → Text size**:

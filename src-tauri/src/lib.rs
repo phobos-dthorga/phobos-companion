@@ -23,6 +23,7 @@ mod game_files_page;
 mod game_key;
 mod game_tools_page;
 mod games_page;
+mod handoffs;
 mod history_page;
 mod home;
 mod installs_page;

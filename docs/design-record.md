@@ -1769,6 +1769,25 @@ quite long", and "Is there anything you can suggest that can be merged ... to ti
 of the window still switches games); safe copies are a card on Repositories, not a row; a clean look after a crash adds no row;
 the count on the tab is the last one seen while Needs you was open.
 
+**What was left, and by whom (0.169.0; the owner's "Absolutely!" of 9 Dec 2026 to an unfinished-work board):** Home → Recent work
+already had Left unfinished, Not released yet, Open work and the claims board, so this extends that tab rather than adding a page.
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | See how long each repository's uncommitted work has sat, who claims it, and every handoff still waiting with where it says it stands |
+| What does it stop them doing? | Nothing: it only reads |
+| How does it change the way they work? | Leftover work (a ChatGPT session's, an ended session's, a handoff whose work shipped) is seen on Home instead of found by chance |
+| What outside the program notices? | Nothing |
+
+**How:** the git reading (`companion_core::git`) stats each path `git status` names and keeps the newest change time; the window
+matches the claims board's claims to a repository by its name at the start of a claim ("phobos-companion 0.169.0") or a path in
+it. `handoffs.rs` lists `docs/handoff*.md` (not `docs/history/`), with the date in the name, or else the file's time, and the
+paragraph that opens with a bold "Where it stands", "Status" or "State", plain and cut at 360 characters.
+
+**Agent choices, owner to revise:** "last changed" from the newest file, not the oldest; no claim shown as "No session claims it"
+rather than a guess at who; a handoff's status quoted, never judged built; handoffs oldest first; no button to open a handoff yet.
+**What a next game needs:** nothing; it reads any repository on the list.
+
 ## Search: one key for everything, one for the page (built 28 Nov 2026, 0.110.0)
 
 **The owner's request** (27 Nov 2026): "Many parts of Companion could dearly do with a Search tool and at that, we could also make

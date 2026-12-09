@@ -46,7 +46,7 @@ fn cells(line: &str) -> Vec<String> {
 }
 
 /// Markdown marks removed, and a link reduced to its words.
-fn plain(cell: &str) -> String {
+pub(crate) fn plain(cell: &str) -> String {
     let mut text = cell.replace("**", "").replace('`', "");
     while let Some(open) = text.find('[') {
         let Some(middle) = text[open..].find("](").map(|i| i + open) else { break };

@@ -2,7 +2,10 @@
   import { t } from "../i18n/runtime";
   import {
     formatUnixDate,
+    claimedBy,
+    handoffWords,
     headlineWords,
+    leftWords,
     pendingWords,
     problemKey,
   } from "./presentation";
@@ -27,6 +30,8 @@
   import { pageServes } from "./kinds";
   import SafeCopiesNote from "../safecopies/SafeCopiesNote.svelte";
   import ClaimsPanel from "../claims/ClaimsPanel.svelte";
+  import { readClaims } from "../claims/desktopClient";
+  import type { Claim } from "../claims/types";
   import DecisionsNote from "../decisions/DecisionsNote.svelte";
   import PicksNote from "../picks/PicksNote.svelte";
   import PublishNote from "../publish/PublishNote.svelte";
@@ -53,6 +58,16 @@
   }: { game: GameHome; games?: GameHome[]; now: Date } = $props();
 
   const headline = $derived(headlineWords(game, now));
+  const handoffs = $derived(game.handoffs ?? []);
+
+  /** The claims board, to say who holds a repository with work left (0.169.0); none when sessions are hidden or it cannot be read. */
+  let claims = $state<Claim[] | null>(null);
+  $effect(() => {
+    if (!agents.shown) return;
+    void readClaims().then((answer) => {
+      claims = answer.state === "ready" ? answer.board.claims : null;
+    });
+  });
   const last = $derived(game.latest[0]);
 
   /** How many mod settings wait to be looked at (0.21.0); null until read, or when the game keeps none. */
@@ -292,9 +307,45 @@
       <h2><span aria-hidden="true">◆</span> {t("unfinished-title")}</h2>
       <ul>
         {#each game.unfinished as item (item.repository)}
+          {@const left = leftWords(item.last_touched, now)}
+          {@const who = claims ? claimedBy(item.repository, claims) : null}
           <li>
             <div>{t("unfinished-files", { count: item.files })}</div>
-            <div class="muted small">{item.repository}</div>
+            <div class="muted small">
+              {item.repository}{#if left}{" · "}{t(left.key, left.args)}{/if}
+            </div>
+            {#if who}
+              <div class="muted small">
+                {who.length > 0
+                  ? t("unfinished-claimed", { who: who.join(", ") })
+                  : t("unfinished-unclaimed")}
+              </div>
+            {/if}
+          </li>
+        {/each}
+      </ul>
+    </section>
+  {/if}
+  {#if handoffs.length > 0}
+    <section class="panel" aria-labelledby="handoffs-title">
+      <h2 id="handoffs-title">{t("handoffs-title")}</h2>
+      <p class="muted small">{t("handoffs-how")}</p>
+      <ul>
+        {#each handoffs as item (`${item.repository}/${item.file}`)}
+          {@const when = handoffWords(item, now)}
+          <li>
+            <div><strong>{item.title}</strong></div>
+            <div class="muted small">
+              {item.repository} · {item.file}{#if when}{" · "}{t(
+                  when.key,
+                  when.args,
+                )}{/if}
+            </div>
+            {#if item.stands}
+              <blockquote class="stands small">{item.stands}</blockquote>
+            {:else}
+              <div class="muted small">{t("handoffs-no-status")}</div>
+            {/if}
           </li>
         {/each}
       </ul>
@@ -493,6 +544,12 @@
     background: var(--colour-surface-raised);
     border: 1px solid var(--colour-line);
     border-radius: 4px;
+  }
+
+  .stands {
+    margin: 4px 0 0;
+    padding-inline-start: 10px;
+    border-inline-start: 2px solid var(--colour-line);
   }
 
   .attention {

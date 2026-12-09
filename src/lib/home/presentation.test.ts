@@ -1,13 +1,17 @@
 import { describe, expect, it } from "vitest";
 import {
+  claimedBy,
   daysSince,
   formatIsoDate,
+  handoffDays,
+  handoffWords,
   headlineWords,
+  leftWords,
   pendingWords,
   problemKey,
   whenWords,
 } from "./presentation";
-import type { GameHome, PendingRelease } from "./types";
+import type { GameHome, Handoff, PendingRelease } from "./types";
 
 const NOW = new Date(2026, 10, 9, 15, 30);
 const unixOf = (date: Date) => Math.floor(date.getTime() / 1000);
@@ -126,5 +130,50 @@ describe("dates and problems", () => {
 
   it("treats an unknown problem as git failing", () => {
     expect(problemKey("something_new")).toBe("repo-problem-git-failed");
+  });
+});
+
+describe("work left unfinished, and handoffs (0.169.0)", () => {
+  it("says how long uncommitted work has been left, or nothing when unknown", () => {
+    expect(leftWords(null, NOW)).toBeNull();
+    expect(leftWords(undefined, NOW)).toBeNull();
+    expect(leftWords(unixOf(new Date(2026, 10, 9, 9)), NOW)?.key).toBe(
+      "unfinished-touched-today",
+    );
+    expect(leftWords(unixOf(new Date(2026, 10, 6, 9)), NOW)).toEqual({
+      key: "unfinished-touched-days",
+      args: { count: 3 },
+    });
+  });
+
+  it("names the sessions whose claims name the repository, once each", () => {
+    const claims = [
+      { what: "phobos-companion 0.169.0", by: "home-work" },
+      { what: "phobos-companion/src/App.svelte", by: "home-work" },
+      { what: "phobos-companion-extra 1.0.0", by: "other" },
+      { what: "phobos-modkit 1.226.0", by: "kit" },
+    ];
+    expect(claimedBy("phobos-companion", claims)).toEqual(["home-work"]);
+    expect(claimedBy("phobos-rimworld", claims)).toEqual([]);
+  });
+
+  it("dates a handoff by its name, or else by when it last changed", () => {
+    const handoff = (changes: Partial<Handoff>): Handoff => ({
+      repository: "r",
+      file: "docs/handoff.md",
+      title: "T",
+      written: null,
+      modified: null,
+      stands: null,
+      ...changes,
+    });
+    expect(handoffDays(handoff({ written: "2026-11-07" }), NOW)).toBe(2);
+    expect(
+      handoffDays(handoff({ modified: unixOf(new Date(2026, 10, 8)) }), NOW),
+    ).toBe(1);
+    expect(handoffWords(handoff({}), NOW)).toBeNull();
+    expect(handoffWords(handoff({ written: "2026-11-09" }), NOW)?.key).toBe(
+      "handoffs-written-today",
+    );
   });
 });

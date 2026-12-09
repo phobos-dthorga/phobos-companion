@@ -102,6 +102,7 @@ certificate by [SignPath Foundation](https://signpath.org)*, and Windows will sh
 - **Plugins**: anyone can make one; [docs/plugin-authors.md](docs/plugin-authors.md) says how.
 - **Privacy**: [docs/privacy.md](docs/privacy.md) says what the program asks the internet and why; it sends nothing about you.
 - How signing would fit the release workflow, and the alternatives: [docs/signing.md](docs/signing.md).
+- Publishing our own plugins to the public list, and installing one from a file meanwhile: [docs/publishing-plugins.md](docs/publishing-plugins.md).
 
 ## Credits
 

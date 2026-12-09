@@ -28,3 +28,5 @@ flowchart LR
 | [debugging-layer-1.md](debugging-layer-1.md) | The heap probe on RimWorld 1.7 and the plan for layer 1, Look inside; built in 0.41.0 | 24 Nov 2026, from `debugging.md` |
 | [publishing-plan.md](publishing-plan.md) | The Publish page's planned layout, the rule changes, the build order and the planned-against-built table; built in 0.69.0 | 24 Nov 2026, from `publishing.md` |
 | [handoff-2026-12-06-search.md](handoff-2026-12-06-search.md) | The handoff for Search, overview first, across the kit and the Companion; built in 0.160.0 with phobos-modkit 1.214.0 | 7 Dec 2026, whole (its two links to `search.md` repointed) |
+| [handoff-2026-12-08-mod-review.md](handoff-2026-12-08-mod-review.md) | The handoff for the new-mods review, as a kit command and an own plugin; built in 0.161.0 (kit 1.216.0) and 0.162.0 (kit 1.218.0) | 10 Dec 2026, whole (its three links to the plugin documents repointed) |
+| [handoff-2026-12-09-workshop-gallery.md](handoff-2026-12-09-workshop-gallery.md) | The handoff for Workshop gallery pictures sent from the Publish page; built in 0.166.0, with recovery after a failed reading in 0.166.1 | 10 Dec 2026, whole |

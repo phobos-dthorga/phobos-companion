@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { every } from "../shell/every";
   import { onDestroy, onMount } from "svelte";
   import { t } from "../i18n/runtime";
   import { readActivity } from "./desktopClient";
@@ -21,7 +22,7 @@
   };
 
   let samples = $state<Sample[]>([]);
-  let timer: ReturnType<typeof setInterval> | undefined;
+  let stop: (() => void) | undefined;
 
   async function read() {
     if (
@@ -64,9 +65,10 @@
 
   onMount(() => {
     void read();
-    timer = setInterval(() => void read(), 1000);
+    // Asks again only once the last answer is in (0.169.2), so a slow moment never piles up a request a second.
+    stop = every(1000, read);
   });
-  onDestroy(() => clearInterval(timer));
+  onDestroy(() => stop?.());
 </script>
 
 {#if shownMeasures.length > 0}

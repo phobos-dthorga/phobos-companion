@@ -323,7 +323,7 @@ async fn programs_running(names: Vec<String>) -> Result<Vec<String>, Failure> {
 
 /// The computer's activity over the last minute, with the Companion's share (0.86.0), for the status bar. Only reads.
 #[tauri::command]
-fn activity() -> Vec<companion_core::activity::Sample> {
+async fn activity() -> Vec<companion_core::activity::Sample> {
     companion_core::activity::recent()
 }
 

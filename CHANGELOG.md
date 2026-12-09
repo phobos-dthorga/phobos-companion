@@ -4,6 +4,23 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.169.2] - 2026-12-10
+
+**Clean up says what it really cleared, and repeating looks no longer pile up as jobs** (your screen notes of 9 Dec 2026, "it
+says I cleared 0 bytes" and "Why is it queuing so many jobs").
+
+### Fixed
+
+- **Clean up said "Cleared 0 B"** after clearing gigabytes (Settings → Backups and space): the tool kit answers a clean-up with
+  the things it deleted, and the window read that as what was left. Clean up now reads the folders again afterwards, so it says
+  how much went and shows what is left; anything that could not go is still named, once, first.
+- **Repeating looks piled up as dozens of jobs** on the activity strip (85 and more on the Mods page). The window asks some
+  things every second or few (the activity meters, whether a program is running, memory, the records timer); when an answer was
+  slow, the next ask started anyway, and the asks queued behind each other. Each now waits for its last answer before asking
+  again, and the activity meters' ask no longer waits on the window's own work. This is the likely cause, not a proven one.
+- **The activity strip lists what its jobs are**: with more than one job running, **What they are** opens a list of each kind
+  of work and how many, commonest first, so a pile of jobs shows which work it is.
+
 ## [0.169.1] - 2026-12-10
 
 **The Changes page shows the newest versions' entries again** (your screen note of 10 Dec 2026, "Where are all the CHANGELOGs?").

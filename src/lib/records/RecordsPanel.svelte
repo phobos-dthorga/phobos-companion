@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { every } from "../shell/every";
   import { onMount, untrack } from "svelte";
   import { LOCALE, t } from "../i18n/runtime";
   import { formatWhen } from "../shell/dates";
@@ -51,8 +52,7 @@
 
   onMount(() => {
     void lookAtTimer();
-    const timer = setInterval(() => void lookAtTimer(), LOOK_MS);
-    return () => clearInterval(timer);
+    return every(LOOK_MS, lookAtTimer);
   });
 
   async function load() {

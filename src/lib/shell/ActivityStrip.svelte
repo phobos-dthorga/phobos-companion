@@ -92,6 +92,18 @@
     return label || t(JOB_WORDS[command] ?? "activity-working");
   }
 
+  /** What the jobs are, the commonest first (0.169.2): so "85 jobs" can be opened to see which work they are. */
+  const kinds = $derived.by(() => {
+    const counts = new Map<string, number>();
+    for (const each of showing) {
+      const what = words(each.command, each.progress.label);
+      counts.set(what, (counts.get(what) ?? 0) + 1);
+    }
+    return [...counts.entries()]
+      .map(([what, count]) => ({ what, count }))
+      .sort((a, b) => b.count - a.count || a.what.localeCompare(b.what));
+  });
+
   function seconds(ms: number): string {
     return (ms / 1000).toLocaleString(LOCALE, {
       minimumFractionDigits: 1,
@@ -142,6 +154,16 @@
       {/if}
     </div>
     <span class="time muted" aria-hidden="true">{sofar(now - job.begun)}</span>
+    {#if showing.length > 1}
+      <details class="kinds">
+        <summary>{t("activity-jobs-what")}</summary>
+        <ul>
+          {#each kinds as kind (kind.what)}
+            <li>{t("activity-jobs-each", kind)}</li>
+          {/each}
+        </ul>
+      </details>
+    {/if}
   {/if}
 </div>
 
@@ -227,6 +249,16 @@
 
   .time {
     font-variant-numeric: tabular-nums;
+  }
+
+  .kinds summary {
+    cursor: pointer;
+    color: var(--colour-text-muted);
+  }
+
+  .kinds ul {
+    margin: 4px 0 0;
+    padding-inline-start: 1.2em;
   }
 
   @media (prefers-reduced-motion: reduce) {

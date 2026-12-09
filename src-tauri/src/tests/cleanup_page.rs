@@ -42,3 +42,12 @@ fn refuses_a_choice_that_is_not_a_list_of_group_names() {
     assert!(checked_groups(&["two\nlines".to_owned()]).is_err());
     assert!(checked_groups(&["Install backups".to_owned()]).is_ok());
 }
+
+#[test]
+fn after_cleaning_the_notes_of_what_could_not_go_come_first_and_once() {
+    let notes = with_notes(
+        vec!["Could not delete a.log".to_owned()],
+        vec!["Left alone: b".to_owned(), "Could not delete a.log".to_owned()],
+    );
+    assert_eq!(notes, ["Could not delete a.log", "Left alone: b"]);
+}

@@ -74,6 +74,7 @@
       };
       return;
     }
+    // The host answers with what is left, read again after deleting (0.169.2), so what went is the difference.
     keep(answer.listing);
     said = {
       ok: true,
@@ -81,7 +82,9 @@
         size: size(Math.max(0, before - answer.listing.bytes)),
       }),
     };
-    await load();
+    reading = answer;
+    chosen = firstChoice(answer.listing.groups);
+    if (answer.listing.daemons > 0) chosen = [...chosen, DAEMONS];
   }
 
   onMount(load);

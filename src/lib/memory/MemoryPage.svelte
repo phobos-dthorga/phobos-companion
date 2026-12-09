@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { every } from "../shell/every";
   import LabelField from "../shell/LabelField.svelte";
   import { onMount, untrack } from "svelte";
   import ChartBlock from "../charts/ChartBlock.svelte";
@@ -183,8 +184,7 @@
   // While a watch runs, read it again every few seconds, quietly.
   $effect(() => {
     if (!live) return;
-    const timer = setInterval(() => void read(true), POLL_MS);
-    return () => clearInterval(timer);
+    return every(POLL_MS, () => read(true));
   });
 
   // The chosen (or newest) kept watch's whole report, read once each time it changes.

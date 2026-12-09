@@ -139,7 +139,10 @@ pub fn checked_groups(groups: &[String]) -> Result<(), String> {
     Ok(())
 }
 
-/// Deletes the chosen groups, after the owner's press and confirmation; what went is the new listing's difference.
+/// Deletes the chosen groups, after the owner's press and confirmation, and answers with what is left: the listing read again
+/// afterwards, so what went is the difference from the listing before. The kit's `--apply` answer names what it deleted, not
+/// what is left (0.169.2: taking it for what was left made 22.9 GB cleared read "Cleared 0 B"); its notes of anything it could not
+/// delete are kept.
 pub fn apply(groups: &[String], listener: Option<kit::Listener>) -> Result<Listing, Failure> {
     checked_groups(groups).map_err(Failure::refused)?;
     kit::allowed_by_manifest(&kit::read_manifest()?, TOOL, "").map_err(Failure::refused)?;
@@ -148,7 +151,21 @@ pub fn apply(groups: &[String], listener: Option<kit::Listener>) -> Result<Listi
     for root in &roots {
         answers.push(kit::run_hearing(TOOL, &arguments(&root.path, groups, true), listener)?);
     }
-    Ok(listing(&answers, roots.into_iter().map(|r| r.name).collect()))
+    let applied = listing(&answers, Vec::new());
+    let mut left = list(listener)?;
+    left.notes = with_notes(applied.notes, left.notes);
+    Ok(left)
+}
+
+/// The apply's notes first, then the new listing's, each once.
+pub fn with_notes(first: Vec<String>, then: Vec<String>) -> Vec<String> {
+    let mut notes = first;
+    for note in then {
+        if !notes.contains(&note) {
+            notes.push(note);
+        }
+    }
+    notes
 }
 
 #[cfg(test)]

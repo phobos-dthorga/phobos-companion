@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { every } from "../shell/every";
   import { showingOf } from "../media/decode";
   import ModFileCompare from "./ModFileCompare.svelte";
   import KeptNote from "../shell/KeptNote.svelte";
@@ -181,17 +182,16 @@
     const names = running;
     if (names.length === 0) return;
     let stopped = false;
-    const timer = setInterval(() => {
-      void programsRunning(names).then((still) => {
-        if (stopped || still === null || still.length > 0) return;
-        stopped = true;
-        clearInterval(timer);
-        void load(true);
-      });
-    }, RUNNING_LOOK_MS);
+    const stop = every(RUNNING_LOOK_MS, async () => {
+      const still = await programsRunning(names);
+      if (stopped || still === null || still.length > 0) return;
+      stopped = true;
+      stop();
+      void load(true);
+    });
     return () => {
       stopped = true;
-      clearInterval(timer);
+      stop();
     };
   });
   /** How a mod whose only changes are its docs is shown (0.80.0): as an update, as before, or quietly. */

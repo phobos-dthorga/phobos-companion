@@ -447,6 +447,8 @@
     "progress-longer": "taking longer than last time",
     "activity-working": "Working",
     "activity-jobs": "{ $count } jobs",
+    "activity-jobs-what": "What they are",
+    "activity-jobs-each": "{ $what }: { $count }",
     "activity-done": "Done: { $what }, in { $seconds } s",
     "activity-home-status": "Looking at your games",
     "activity-kit-status": "Looking at the tools",

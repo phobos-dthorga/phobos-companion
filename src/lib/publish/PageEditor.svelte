@@ -236,7 +236,7 @@
     margin-top: 10px;
   }
 
-  @media (max-width: 900px) {
+  @container window (max-width: 56.25rem) {
     .editor {
       grid-template-columns: minmax(0, 1fr);
     }

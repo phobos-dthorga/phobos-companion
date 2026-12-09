@@ -88,6 +88,49 @@ test.describe("Appearance", () => {
     await audit(page);
   });
 
+  test("text size: 200% doubles the words, is kept for the next start, and nothing runs off the side (0.168.0)", async ({
+    page,
+  }) => {
+    await open(page);
+    const panel = page.getByRole("region", { name: "Appearance" });
+    const sizes = panel.getByRole("group", { name: "Text size" });
+    await expect(sizes.getByRole("button", { name: "100%" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await sizes.getByRole("button", { name: "200%" }).click();
+    await expect(panel.getByRole("status")).toContainText(
+      "Words are drawn at 200% from now on.",
+    );
+    const rootPx = () =>
+      page.evaluate(() =>
+        parseFloat(getComputedStyle(document.documentElement).fontSize),
+      );
+    expect(await rootPx()).toBe(32);
+    const overflow = () =>
+      page.evaluate(
+        () =>
+          document.documentElement.scrollWidth -
+          document.documentElement.clientWidth,
+      );
+    expect(await overflow()).toBeLessThanOrEqual(0);
+    await audit(page);
+    await page.reload();
+    expect(await rootPx()).toBe(32);
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    await openTab(page, "Look and keys");
+    await expect(
+      page
+        .getByRole("group", { name: "Text size" })
+        .getByRole("button", { name: "200%" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await page
+      .getByRole("group", { name: "Text size" })
+      .getByRole("button", { name: "100%" })
+      .click();
+    expect(await rootPx()).toBe(16);
+  });
+
   test("a closed Open dialog changes nothing, and says so", async ({
     page,
   }) => {

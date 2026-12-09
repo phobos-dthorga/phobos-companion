@@ -862,7 +862,7 @@
     container-type: inline-size;
   }
 
-  @media (max-width: 900px) {
+  @container window (max-width: 56.25rem) {
     .board {
       grid-template-columns: minmax(0, 1fr);
     }

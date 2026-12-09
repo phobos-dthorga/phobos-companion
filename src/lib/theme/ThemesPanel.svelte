@@ -17,6 +17,12 @@
     useColourAmount,
     type ColourAmount,
   } from "./colourAmount";
+  import {
+    TEXT_SIZES,
+    keptTextSize,
+    useTextSize,
+    type TextSize,
+  } from "./textSize";
   import CodeColoursPanel from "./CodeColoursPanel.svelte";
   import ThemeMaker from "./ThemeMaker.svelte";
   import type { Offered, Theme, ThemeStatus } from "./types";
@@ -33,6 +39,14 @@
   let making = $state<Theme | null>(null);
   let said = $state<{ ok: boolean; words: string } | null>(null);
   let amount = $state<ColourAmount>(keptColourAmount());
+  let size = $state<TextSize>(keptTextSize());
+
+  /** Text size (0.168.0): the window's own choice too, so it takes effect at once. */
+  function chooseSize(next: TextSize) {
+    size = next;
+    useTextSize(next);
+    said = { ok: true, words: t("themes-size-used", { size: next }) };
+  }
 
   /** How much colour (0.126.0): the window's own choice, so it takes effect at once with no host to ask. */
   function chooseAmount(next: ColourAmount) {
@@ -195,6 +209,23 @@
             </li>
           {/each}
         </ul>
+      </div>
+      <!-- Text size (0.168.0; later.md's T8): 100 to 200 %, for every theme. -->
+      <div class="amount">
+        <h3 id="themes-size-title">{t("themes-size-title")}</h3>
+        <p class="small" id="themes-size-body">{t("themes-size-body")}</p>
+        <div class="toggles" role="group" aria-labelledby="themes-size-title">
+          {#each TEXT_SIZES as each (each)}
+            <button
+              type="button"
+              class="toggle"
+              aria-pressed={size === each}
+              aria-describedby="themes-size-body"
+              onclick={() => chooseSize(each)}
+              >{t("themes-size-choice", { size: each })}</button
+            >
+          {/each}
+        </div>
       </div>
       <ul class="cards" aria-label={t("themes-list")}>
         {#each status.themes as offered (offered.theme.id)}

@@ -1813,7 +1813,7 @@
     border: 1px solid var(--colour-line);
   }
 
-  @media (max-width: 700px) {
+  @container window (max-width: 43.75rem) {
     .columns {
       grid-template-columns: minmax(0, 1fr);
     }

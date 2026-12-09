@@ -2,7 +2,7 @@
 title: Change how the Companion looks, or make a theme
 kind: task
 go: settings?panel=themes
-words: theme, colours, colors, dark, contrast, appearance, look, how much colour, gentle, medium, bold, band, page colour
+words: theme, colours, colors, dark, contrast, appearance, look, how much colour, gentle, medium, bold, band, page colour, text size, bigger text, font size, zoom, larger words
 see: term-theme
 ---
 1. Open **Settings** (the **S** key), on the **Look and keys** tab, at **Appearance**. Each theme is drawn in its own colours.
@@ -15,6 +15,14 @@ every theme, and is kept for next time.
   as lines: a stripe beside the open page, a line under its title, its tab's underline. A band runs across the top.
 - **Medium** adds tinted backgrounds: buttons, counts, keys, tables, the top of each page and anything marked with a coloured edge.
 - **Bold** makes the band thicker, the crest colourful, waiting counts solid, and tints each group of pages.
+
+### Text size
+At **Text size**, under How much colour, press **100%** (the first choice), **125%**, **150%**, **175%** or **200%**. Words change
+at once, on every page and for every theme, and the size is kept for next time.
+- The window rearranges as words grow: the details beside the page move under it, and on a narrow window everything goes to one
+  column, so nothing runs off the side.
+- Charts and diagrams take the new size the next time they are drawn (open the page again). The connection maps and a flame
+  graph's boxes keep their size.
 
 ### Make your own
 1. Press **Make your own from this** on the theme closest to what you want.

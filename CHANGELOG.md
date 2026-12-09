@@ -4,6 +4,16 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.168.0] - 2026-12-10
+
+**Text size, 100 to 200%** (later.md's T8; your "Agreed" of 9 Dec 2026). **Settings → Look and keys → Appearance → Text size**:
+100%, 125%, 150%, 175% or 200%, for every theme, at once, and kept for the next start; 100% is the default and looks as before.
+The room around words grows with them, and the window rearranges as they grow: the list of pages and the details beside the page
+widen, and on a narrower window, or with bigger words, the details move under the page, then everything goes to one column. Every
+page's own narrow layout now follows the words the same way. Charts and diagrams draw their words at the size too, the next time
+they are drawn; the connection maps and a flame graph's boxes keep theirs, as their pictures are laid out around them. See
+[the theme guide](guide/task-change-theme.md#text-size).
+
 ## [0.167.0] - 2026-12-10
 
 **How much room each mod takes in a save, and what fills it** (your ask of 6 Dec 2026, "more fine-grained"; built into the Save

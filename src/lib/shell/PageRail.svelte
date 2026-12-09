@@ -322,7 +322,7 @@
     white-space: nowrap;
   }
 
-  @media (max-width: 900px) {
+  @container window (max-width: 44rem) {
     .group {
       flex-direction: row;
       flex-wrap: wrap;

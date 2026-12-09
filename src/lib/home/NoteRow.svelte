@@ -72,7 +72,7 @@
     gap: 8px;
   }
 
-  @media (max-width: 640px) {
+  @container window (max-width: 40rem) {
     .note {
       grid-template-columns: auto minmax(0, 1fr);
     }

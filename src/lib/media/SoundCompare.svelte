@@ -116,7 +116,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  @media (max-width: 1100px) {
+  @container window (max-width: 68.75rem) {
     .pair {
       grid-template-columns: minmax(0, 1fr);
     }

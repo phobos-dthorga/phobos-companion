@@ -486,7 +486,7 @@
     margin: 0 12px 8px;
   }
 
-  @media (max-width: 900px) {
+  @container window (max-width: 56.25rem) {
     .pair {
       grid-template-columns: minmax(0, 1fr);
     }

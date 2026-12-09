@@ -153,7 +153,7 @@
     color: var(--colour-accent);
   }
 
-  @media (max-width: 900px) {
+  @container window (max-width: 56.25rem) {
     .graph,
     .ours {
       display: none;

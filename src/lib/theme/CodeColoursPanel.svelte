@@ -376,7 +376,7 @@
     border-color: var(--colour-risk);
   }
 
-  @media (max-width: 600px) {
+  @container window (max-width: 37.5rem) {
     .set {
       grid-template-columns: minmax(0, 1fr);
     }

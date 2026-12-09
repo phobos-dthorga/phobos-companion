@@ -1954,6 +1954,28 @@ headers are tinted where they already carry a coloured edge; pages whose states 
 **What it lets the player do, stops, and changes:** choose how colourful the Companion is; it stops nothing and changes no
 behaviour. **What a next game needs:** nothing: colours are the program's, for every game. **Not yet tested on screen.**
 
+**Text size (0.168.0; later.md's T8, the owner's "Agreed" of 9 Dec 2026):** Settings → Appearance → **Text size**, 100 to 200 %
+in five steps, beside How much colour and kept the same way (`src/lib/theme/textSize.ts`, before the first frame).
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | Read every page at up to twice the size, on tired days, without a theme of its own or the whole window zoomed |
+| What does it stop them doing? | Nothing: 100 % is the first choice and draws as before |
+| How does it change the way they work? | Words big enough to read without leaning in; the window rearranges rather than running off the side |
+| What outside the program notices? | Nothing: it is the window's own choice, like the colour amount; plugins' pages read the root's size as the rest do |
+
+**How:** the size is the root's font size, so all sizes in rem grow, words and the room around them; a control's least height
+(44 px) does not shrink. **The window's layout follows the words**: the list of pages and the details are in rem (14 rem, 15 to
+20 rem), and every narrow-window step is a container query on the window in rem rather than a media query (a media query's rem
+is the browser's, not the root's). So a step comes sooner as words grow: the details move under the page under 60 rem (960 px at
+100 %), one column under 44 rem (704 px at 100 %; it was 900 px, and between 704 and 960 px the list now stays beside the page);
+each page's own step keeps its width at 100 %. Charts (bar rows too) and Mermaid diagrams read the size as they draw; the
+connection maps and a flame graph's boxes keep theirs, being laid out in fixed pictures. The browser check presses 200 %, reads
+32 px at the root, finds nothing running off the side, and finds it kept after a reload.
+
+**Agent choices, owner to revise:** five steps of 25 %; the root's font size rather than zooming the whole window (pictures and
+lines keep their size, and the layout reflows); the two layout steps and their widths; open charts redrawn only when next drawn.
+
 ## Code health (built 1 Dec 2026, 0.129.0; kit 1.164.0)
 
 **Asked:** after a day of gathering repeated rules in the RimWorld mods into single shared places, the owner asked (1 Dec 2026)

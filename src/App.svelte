@@ -737,6 +737,8 @@
      as tall as the space left over. The bar was two bands until 0.66.0. */
   .shell {
     min-height: 100vh;
+    /* The window's width, for the one-column layout below (0.168.0): a container's rem follows the text size, a media query's does not. */
+    container: window / inline-size;
     display: grid;
     grid-template-rows: auto auto auto 1fr auto;
   }
@@ -844,10 +846,10 @@
   }
 
   /* The pages' list, the page, and the details beside it. The list's column is narrower than the games column it replaced
-     (0.66.0), so no page lost width. */
+     (0.66.0), so no page lost width. In rem since 0.168.0, so they grow with the text size (at 100 %: 224 px, 240 to 320 px). */
   .workspace {
     display: grid;
-    grid-template-columns: 224px minmax(0, 1fr) minmax(240px, 320px);
+    grid-template-columns: 14rem minmax(0, 1fr) minmax(15rem, 20rem);
   }
 
   .navigator,
@@ -962,9 +964,36 @@
     border-top: 1px solid var(--colour-line);
   }
 
-  @media (max-width: 900px) {
+  /* Narrower windows, or bigger words (0.168.0): in rem, so the steps come sooner as the words grow. Under 960 px at 100 % text
+     (1,920 px at 200 %), the details move under the page and the list of pages stays beside it; under 704 px (1,408 px at 200 %),
+     everything is one column. */
+  @container window (max-width: 60rem) {
+    .workspace {
+      grid-template-columns: 14rem minmax(0, 1fr);
+    }
+
+    .navigator {
+      grid-row: span 2;
+    }
+
+    .inspector {
+      grid-column: 2;
+      border-left: none;
+      border-top: 1px solid var(--colour-line);
+    }
+  }
+
+  @container window (max-width: 44rem) {
     .workspace {
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    .navigator {
+      grid-row: auto;
+    }
+
+    .inspector {
+      grid-column: auto;
     }
 
     .navigator,

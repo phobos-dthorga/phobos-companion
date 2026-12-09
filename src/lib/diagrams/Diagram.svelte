@@ -153,14 +153,14 @@
     max-width: 100%;
     overflow-x: auto;
     font-family: var(--font-mono, ui-monospace, Consolas, monospace);
-    font-size: 13px;
+    font-size: var(--type-caption);
     white-space: pre;
     background: var(--colour-surface-soft);
     border-radius: 4px;
   }
   .detail {
     font-family: var(--font-mono, ui-monospace, Consolas, monospace);
-    font-size: 13px;
+    font-size: var(--type-caption);
     white-space: pre-wrap;
   }
 </style>

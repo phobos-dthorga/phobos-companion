@@ -3,6 +3,8 @@
  * read in place of the picture. Tested without a screen; only mermaidCore.ts loads Mermaid itself.
  */
 
+import { textScale } from "../theme/textSize";
+
 /** The longest source drawn (Mermaid's own default limit): a longer one is shown as text, with the reason. */
 export const MAX_SOURCE = 50_000;
 
@@ -34,6 +36,7 @@ export function luminance(colour: string): number {
 export function diagramTheme(
   colour: (role: string) => string,
   font: string,
+  scale = 1,
 ): DiagramTheme {
   const canvas = colour("canvas");
   const surface = colour("surface");
@@ -49,7 +52,7 @@ export function diagramTheme(
     variables: {
       darkMode: luminance(canvas) < 0.5,
       fontFamily: font,
-      fontSize: "15px",
+      fontSize: `${Math.round(15 * scale)}px`,
       background: canvas,
       textColor: text,
       titleColor: text,
@@ -95,6 +98,7 @@ export function readDiagramTheme(
   return diagramTheme(
     (role) => style.getPropertyValue(`--colour-${role}`).trim(),
     getComputedStyle(document.body).fontFamily,
+    textScale(element),
   );
 }
 

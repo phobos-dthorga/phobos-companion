@@ -206,7 +206,7 @@ program's own records on 21 Nov 2026 (agent's reading, to confirm with the owner
 | T5 | **A contrast audit of every page** in every built-in theme and a generated "boundary" theme (one at the edge of every rule), in the browser check | Republic Observatory, ADR-0015 | Catches a component that draws a colour the theme checks never saw, as removed code's background was until 0.41.1 |
 | T6 | **More colours the host derives and checks**, such as a tinted guidance surface for help and tutorial panels (a little of the success role over a surface, with ordinary and muted words checked on it) | Republic Observatory, accessibility guidance | The Guide's panels and tips stand out as help, readably, in every theme |
 | T7 | **The atlas's colours from the theme**: places, labels and their halos as theme roles | OnAir WyrmGrid (`map_label`, `map_halo` and the like) | The globe matches the chosen theme instead of fixed ramps |
-| T8 | **Text size, 100 to 200%**, as a setting beside the theme | Republic Observatory, ADR-0025 | Larger words for tired eyes, without a theme of their own |
+| T8 | **Text size, 100 to 200%**, as a setting beside the theme: **built** (0.168.0; `design-record.md`, the colour round) | Republic Observatory, ADR-0025 | Larger words for tired eyes, without a theme of their own |
 
 **Not on this list**, as in both programs: fonts, pictures, layouts or any CSS in a theme, which stay refused. Community language
 packs (OnAir's ADR-0010) are the same idea for words, and belong with translation, not theming.

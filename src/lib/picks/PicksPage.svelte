@@ -379,7 +379,7 @@
     color: var(--colour-risk);
   }
 
-  @media (max-width: 900px) {
+  @container window (max-width: 56.25rem) {
     .layout {
       grid-template-columns: minmax(0, 1fr);
     }

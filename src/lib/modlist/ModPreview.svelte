@@ -104,7 +104,7 @@
     overflow: hidden;
   }
 
-  @media (max-width: 600px) {
+  @container window (max-width: 37.5rem) {
     .preview {
       grid-template-columns: 160px minmax(0, 1fr);
       height: 124px;

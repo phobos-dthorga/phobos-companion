@@ -10,6 +10,7 @@ import type {
   Ref,
   TableBlockData,
 } from "../reports/types";
+import { scaledPx } from "../theme/textSize";
 import { CHART_FONT_PX, formatValue, type ChartTheme } from "./chartOptions";
 
 /** The height of one level of boxes. */
@@ -126,7 +127,7 @@ export function flameOptions(
       backgroundColor: theme.surface,
       borderColor: theme.line,
       textStyle: {
-        fontSize: CHART_FONT_PX,
+        fontSize: scaledPx(CHART_FONT_PX),
         fontFamily: theme.font,
         color: theme.text,
       },

@@ -312,7 +312,7 @@
     gap: 4px 8px;
   }
 
-  @media (max-width: 600px) {
+  @container window (max-width: 37.5rem) {
     dl {
       grid-template-columns: 1fr;
     }

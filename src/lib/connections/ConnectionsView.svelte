@@ -622,7 +622,7 @@
     min-height: 0;
   }
 
-  @media (max-width: 760px) {
+  @container window (max-width: 47.5rem) {
     .layout {
       grid-template-columns: minmax(0, 1fr);
     }

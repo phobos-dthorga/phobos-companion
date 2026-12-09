@@ -671,7 +671,7 @@
     margin: 0 0 8px;
   }
 
-  @media (max-width: 760px) {
+  @container window (max-width: 47.5rem) {
     .line {
       grid-template-columns: 16px minmax(0, 1fr);
     }

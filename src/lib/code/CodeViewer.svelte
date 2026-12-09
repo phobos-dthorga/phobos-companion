@@ -1157,7 +1157,7 @@
     tab-size: 4;
   }
 
-  @media (max-width: 900px) {
+  @container window (max-width: 56.25rem) {
     .body {
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: minmax(120px, 34%) minmax(0, 1fr);

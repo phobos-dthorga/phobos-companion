@@ -1,4 +1,5 @@
 import { LOCALE } from "../i18n/runtime";
+import { scaledPx } from "../theme/textSize";
 import type {
   ChartBlockData,
   ChartRole,
@@ -30,7 +31,7 @@ export function chartHeight(chart: ChartBlockData): number {
   if (chart.kind !== "bar") return LINE_CHART_PX;
   return Math.max(
     160,
-    chart.categories.length * BAR_HEIGHT_PX + CHART_FRAME_PX,
+    chart.categories.length * scaledPx(BAR_HEIGHT_PX) + CHART_FRAME_PX,
   );
 }
 
@@ -100,7 +101,7 @@ export function chartTable(
 
 const text = (theme: ChartTheme, colour = theme.text) => ({
   color: colour,
-  fontSize: CHART_FONT_PX,
+  fontSize: scaledPx(CHART_FONT_PX),
   fontFamily: theme.font,
 });
 

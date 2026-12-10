@@ -37,6 +37,12 @@
       "kind": "plugin",
       "names": ["D'thorga Patch Watch"],
       "changelog": "own-plugins/patch-watch/CHANGELOG.md"
+    },
+    {
+      "id": "tools-companion-what-if",
+      "kind": "plugin",
+      "names": ["D'thorga What If"],
+      "changelog": "own-plugins/what-if/CHANGELOG.md"
     }
   ]
 }

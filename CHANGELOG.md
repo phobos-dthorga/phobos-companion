@@ -4,6 +4,25 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.170.0] - 2026-12-10
+
+**D'thorga What If, a plugin: change a rule's figures over your save's whole past and keep the ones you like** (your answer of 10 Dec
+2026 on the living economy: "Yes, sliders over my save, but all of this will be a plugin so that those without this mod don't get
+confused"). Tool kit 1.231.2.
+
+### Added
+
+- **D'thorga What If 1.0.0**, an own plugin (`own-plugins/what-if`): for any repository that offers a replay, its rule's figures as
+  sliders that stop at round values, the newest save's whole past read once, and two runs side by side, at the figures in use and with
+  yours changed: the share of each state, charts, and each period's places with those that turned. **Keep these figures as mine**
+  writes them into the file the repository names for your figures, as a plan you approve; for phobos-rimworld they reach the game at
+  your next install. A repository without a replay never shows it.
+
+### Fixed
+
+- **A plugin allowed to run programs could not run .NET's build**: it stopped at once with "Value cannot be null", as Windows' own
+  program folders (ProgramFiles and the rest) were not handed to it. They are now, with the other places a program needs.
+
 ## [0.169.2] - 2026-12-10
 
 **Clean up says what it really cleared, and repeating looks no longer pile up as jobs** (your screen notes of 9 Dec 2026, "it

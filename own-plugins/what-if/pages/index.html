@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>What if</title>
+    <link rel="stylesheet" href="companion.css" />
+    <link rel="stylesheet" href="whatif.css" />
+    <script src="companion.js"></script>
+    <script src="whatif.js" defer></script>
+  </head>
+  <body>
+    <p id="said" role="status">Looking for repositories that offer a replay…</p>
+    <div id="shown" hidden>
+      <p class="muted">
+        Change a rule's figures and see what your save's whole past would have
+        been, beside what it was at the figures in use now. Nothing in your game
+        changes until you keep a figure as yours, and then only at your next
+        install.
+      </p>
+      <div class="row">
+        <label for="replay">Replay</label>
+        <select id="replay"></select>
+      </div>
+
+      <section aria-labelledby="past-heading">
+        <h2 id="past-heading">The past it runs over</h2>
+        <p id="past"></p>
+        <div class="row">
+          <button id="read" type="button">Read the newest save</button>
+        </div>
+      </section>
+
+      <section aria-labelledby="figures-heading">
+        <h2 id="figures-heading">Figures</h2>
+        <p class="muted">
+          Each slider stops at round values. Its ends are the range tried over a
+          save so far; past them, nobody knows how the rule behaves.
+        </p>
+        <div id="figures"></div>
+        <div class="row">
+          <button id="run" type="button">Run with these figures</button>
+          <button id="reset" type="button">Back to the figures in use</button>
+        </div>
+      </section>
+
+      <section id="results" aria-labelledby="results-heading" hidden>
+        <h2 id="results-heading">The two runs</h2>
+        <div id="warnings"></div>
+        <div id="summary"></div>
+        <div id="charts"></div>
+        <div id="periods"></div>
+      </section>
+
+      <section id="keep-part" aria-labelledby="keep-heading" hidden>
+        <h2 id="keep-heading">Keep them</h2>
+        <p id="kept-now" class="muted"></p>
+        <div class="row">
+          <button id="keep" type="button">Keep these figures as mine</button>
+          <button id="give-back" type="button">
+            Give every figure back to the rule
+          </button>
+        </div>
+      </section>
+    </div>
+  </body>
+</html>

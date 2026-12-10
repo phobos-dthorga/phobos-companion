@@ -1,0 +1,97 @@
+section {
+  margin: 0 0 28px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.figure {
+  display: grid;
+  grid-template-columns: minmax(12rem, 18rem) minmax(10rem, 1fr) 6rem;
+  gap: 4px 12px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--colour-line);
+}
+
+.figure input[type="range"] {
+  width: 100%;
+  padding: 0;
+  accent-color: var(--colour-accent);
+}
+
+.figure .value {
+  font-variant-numeric: tabular-nums;
+}
+
+.figure .about {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.changed {
+  color: var(--colour-accent);
+  font-weight: 600;
+}
+
+.warning {
+  color: var(--colour-risk, inherit);
+}
+
+.chart {
+  margin: 16px 0;
+  max-width: 760px;
+}
+
+.chart svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legend span {
+  display: inline-block;
+  width: 18px;
+  height: 0;
+  margin-inline-end: 6px;
+  vertical-align: middle;
+  border-top: 3px solid currentColor;
+}
+
+.legend .dashed span {
+  border-top-style: dashed;
+}
+
+table {
+  margin: 8px 0;
+}
+
+td.number,
+th.number {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+details {
+  margin: 2px 0;
+}
+
+@media (max-width: 640px) {
+  .figure {
+    grid-template-columns: 1fr;
+  }
+}

@@ -4,8 +4,8 @@ Written for the owner on 8 Dec 2026, at their request, after finding that none o
 
 ## The answer first
 
-- **None of our five plugins is on the public list yet**, so Settings → Plugins says "Nothing is on the list yet".
-- **All five pass `plugins check`** (8 Dec 2026). Only signing is missing, and **signing is the owner's alone**: it uses House
+- **None of our six plugins is on the public list yet**, so Settings → Plugins says "Nothing is on the list yet".
+- **All six pass `plugins check`** (What If since 10 Dec 2026). Only signing is missing, and **signing is the owner's alone**: it uses House
   D'thorga's key. Agents, tests and CI never sign (the tool kit's `docs/plugins.md`).
 - **Even once published, a Companion can trust the list only after a release carries the public key.** Settings → Plugins says
   "This version of the Companion has no key to check signatures with yet" (0.165.0). Until then, install from a file (below).
@@ -19,6 +19,7 @@ Written for the owner on 8 Dec 2026, at their request, after finding that none o
 | Game Runs | `own-plugins/game-runs` | 1.0.0 | Game runs |
 | Mod Review | `own-plugins/mod-review` | 1.1.0 | Mod review |
 | VehicleRaid Lists | `own-plugins/vehicleraid-lists` | 1.0.1 | VehicleRaid lists |
+| D'thorga What If | `own-plugins/what-if` | 1.0.0 | What if |
 
 ## Use one now, without signing
 

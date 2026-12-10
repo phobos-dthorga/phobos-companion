@@ -51,8 +51,23 @@ const START: &str = "import runpy, sys\n\
 /// What any program on Windows needs to start at all.
 const ALWAYS: [&str; 6] = ["SystemRoot", "SystemDrive", "windir", "TEMP", "TMP", "TMPDIR"];
 /// What finding and running another program needs, handed over only when that was allowed.
-const FOR_PROGRAMS: [&str; 9] =
-    ["PATH", "PATHEXT", "ComSpec", "USERPROFILE", "HOMEDRIVE", "HOMEPATH", "APPDATA", "LOCALAPPDATA", "HOME"];
+/// Windows' own program folders are among them (0.170.0): .NET's build tools look them up, and stop at once without them.
+const FOR_PROGRAMS: [&str; 14] = [
+    "PATH",
+    "PATHEXT",
+    "ComSpec",
+    "USERPROFILE",
+    "HOMEDRIVE",
+    "HOMEPATH",
+    "APPDATA",
+    "LOCALAPPDATA",
+    "HOME",
+    "ProgramFiles",
+    "ProgramFiles(x86)",
+    "ProgramW6432",
+    "ProgramData",
+    "CommonProgramFiles",
+];
 
 /// The plugin and its command, when a tool's name is a plugin's.
 pub fn named(tool: &str) -> Option<(&str, &str)> {

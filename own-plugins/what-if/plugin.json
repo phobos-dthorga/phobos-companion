@@ -1,0 +1,68 @@
+{
+  "format": 1,
+  "id": "org.phobosdthorga.what-if",
+  "name": "D'thorga What If",
+  "author": "House D'thorga",
+  "version": "1.0.0",
+  "summary": "Change a rule's figures and see what your save's whole past would have been, beside what it was, then keep the ones you like.",
+  "companion": {
+    "from": "0.170.0"
+  },
+  "asks": {
+    "repositories": true,
+    "folder": true,
+    "changes": "It keeps the figures you choose as your own, in the file the repository names for them, when you press Keep as mine and approve the plan.",
+    "programs": [
+      {
+        "name": "python",
+        "why": "Each repository has its own program that reads your newest save's past and keeps your figures. You allow each one."
+      },
+      {
+        "name": "dotnet",
+        "why": "Each repository's rule is its own program, built and run with .NET over the past it read."
+      }
+    ]
+  },
+  "commands": [
+    {
+      "name": "whatif",
+      "summary": "A repository's rule run over your save's whole past, with figures changed.",
+      "program": "tools/whatif.py",
+      "reports": [
+        {
+          "name": "look",
+          "effect": "reads",
+          "scope": "machine"
+        },
+        {
+          "name": "figures",
+          "effect": "reads",
+          "scope": "machine"
+        },
+        {
+          "name": "read",
+          "effect": "reads",
+          "scope": "machine"
+        },
+        {
+          "name": "compare",
+          "effect": "reads",
+          "scope": "machine"
+        }
+      ],
+      "jobs": [
+        {
+          "name": "keep",
+          "title": "Keep these figures as mine"
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "what-if",
+      "title": "What if",
+      "file": "pages/index.html"
+    }
+  ]
+}

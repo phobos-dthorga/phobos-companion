@@ -28,6 +28,7 @@
     lanes,
     lookOf,
     mergedFrom,
+    laneNamer,
     laneOf,
     monthStarts,
     rows,
@@ -88,6 +89,8 @@
   const saveDays = $derived([...savesOn.keys()]);
 
   const overview = $derived(lanes(facts));
+  /** Each fact's lane, by its product's newest name (0.176.0), so choosing a renamed product's lane keeps its older facts. */
+  const laneNameOf = $derived(laneNamer(facts));
   /** The overview's days: those something happened on, and those screenshots were taken on. */
   const overviewDays = $derived(
     [...new Set([...overview.days, ...shotDays])].sort(),
@@ -103,7 +106,7 @@
       byDay(
         facts.filter(
           (fact) =>
-            (!only || laneOf(fact) === only) &&
+            (!only || laneNameOf(fact) === only) &&
             matchesFilter(
               [
                 fact.subject,

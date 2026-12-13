@@ -4,6 +4,16 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.176.0] - 2026-12-14
+
+**A renamed mod keeps one history** (your answer of 14 Dec 2026: join a renamed mod's history "by product ID").
+
+### Changed
+
+- **The Timeline keeps a renamed mod in one lane, under its newest name.** Its lanes were made by name, so D'thorga Radio
+  Framework's past and D'thorga Signals and Society's present showed as two mods. Lanes now join by the product's fixed ID, and
+  older lines written before IDs were kept join by the name the newer lines used for that ID. Picking the lane shows both.
+
 ## [0.175.0] - 2026-12-14
 
 **The Picks page shows the try you chose** (your screen note of 14 Dec 2026: "the wrong picture shows").

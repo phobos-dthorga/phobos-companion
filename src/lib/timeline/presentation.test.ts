@@ -6,6 +6,7 @@ import {
   dayOf,
   isKnownKind,
   KIND_LOOKS,
+  laneNamer,
   lanes,
   lookOf,
   mergedFrom,
@@ -98,6 +99,44 @@ describe("the overview's lanes", () => {
     );
     expect(found.lanes[0].cells.get("2026-11-05")?.facts).toHaveLength(3);
     expect(found.days).toEqual(["2026-10-20", "2026-11-02", "2026-11-05"]);
+  });
+
+  it("keeps a renamed product in one lane, under its newest name (0.176.0)", () => {
+    // The owner's rename of 14 Dec 2026 split one mod's history into two lanes, one for each name.
+    const facts = [
+      fact("version-written", noon("2026-11-01"), {
+        product: "Old Name",
+        productId: "the-mod",
+      }),
+      // Written to this PC's log before the kit knew the product: no ID, its old name only.
+      fact("installed", noon("2026-11-03"), {
+        source: "log",
+        product: "Old Name",
+      }),
+      fact("product-renamed", noon("2026-12-14"), {
+        product: "New Name",
+        productId: "the-mod",
+      }),
+      fact("version-written", noon("2026-12-14"), { product: "Another" }),
+    ];
+    const found = lanes(facts);
+    expect(found.lanes.map((l) => l.name).sort()).toEqual([
+      "Another",
+      "New Name",
+    ]);
+    const renamed = found.lanes.find((l) => l.name === "New Name");
+    expect([...(renamed?.cells.keys() ?? [])]).toEqual([
+      "2026-11-01",
+      "2026-11-03",
+      "2026-12-14",
+    ]);
+    const nameOf = laneNamer(facts);
+    expect(facts.map(nameOf)).toEqual([
+      "New Name",
+      "New Name",
+      "New Name",
+      "Another",
+    ]);
   });
 
   it("names a month once, where it begins", () => {

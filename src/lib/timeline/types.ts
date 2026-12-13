@@ -42,6 +42,8 @@ export type Fact = {
   time: string;
   source: "git" | "log";
   product?: string;
+  /** The product's fixed ID from the repository's products file (the kit's `history`), the same under every name it has had. */
+  productId?: string | null;
   mod?: string;
   repository?: string;
   commit?: string | null;

@@ -56,9 +56,42 @@ export function lookOf(kind: string): KindLook {
 /** Which facts to show: everything, only what the repositories did, or only what was done on this PC. */
 export type Showing = "all" | "git" | "log";
 
-/** The lane a fact belongs to: its product, else its mod, else none (something done for the whole game, such as encoding). */
+/** The name a fact gives its product: its product, else its mod, else none (something done for the whole game, such as encoding). */
 export function laneOf(fact: Fact): string | null {
   return fact.product || fact.mod || null;
+}
+
+/**
+ * What ties a fact to its lane (0.176.0; the owner's rename of 14 Dec 2026, D'thorga Radio Framework to D'thorga Signals and
+ * Society, split one mod's history into two lanes): its product's fixed ID where the kit knows it, else its name.
+ */
+function laneKeyOf(fact: Fact): string | null {
+  return fact.productId || laneOf(fact);
+}
+
+/**
+ * Each fact's lane, named as its product is called now (0.176.0): every name a product has had, from facts that carry its fixed ID,
+ * goes to the newest one. A name that never came with an ID stands for itself, as before.
+ */
+export function laneNamer(facts: Fact[]): (fact: Fact) => string | null {
+  const newest = new Map<string, { name: string; time: string }>();
+  const keyOfName = new Map<string, string>();
+  for (const fact of facts) {
+    const name = laneOf(fact);
+    const key = laneKeyOf(fact);
+    if (!name || !key) continue;
+    if (fact.productId) keyOfName.set(name, fact.productId);
+    const known = newest.get(key);
+    if (!known || known.time < fact.time)
+      newest.set(key, { name, time: fact.time });
+  }
+  return (fact) => {
+    const name = laneOf(fact);
+    if (!name) return null;
+    // A fact written before the kit knew the product (no ID) still joins the lane its name belongs to.
+    const key = fact.productId || keyOfName.get(name) || name;
+    return newest.get(key)?.name ?? name;
+  };
 }
 
 export function showingFilter(showing: Showing): (fact: Fact) => boolean {
@@ -102,10 +135,11 @@ export type Lane = {
 export function lanes(facts: Fact[]): { days: string[]; lanes: Lane[] } {
   const found = new Map<string, Lane>();
   const days = new Set<string>();
+  const nameOf = laneNamer(facts);
   for (const fact of [...facts].sort((a, b) =>
     a.time < b.time ? -1 : a.time > b.time ? 1 : 0,
   )) {
-    const name = laneOf(fact);
+    const name = nameOf(fact);
     if (!name) continue;
     const day = dayOf(fact.time);
     days.add(day);

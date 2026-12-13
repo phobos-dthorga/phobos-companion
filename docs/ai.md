@@ -243,6 +243,13 @@ revise):
   `mcp setup`), so it can ask the reports that read. Changes through the Companion stay refused (slice 5).
 - **The page shows** the agent's answer, its thinking folded away, each step with its status, its plan, each file read through
   the Companion, each refused change or command, and permission cards with the agent's own choices and **Neither**.
+- **The look (0.172.0; the owner's screen notes of 9 Dec 2026: "needs to be improved, visually, by a great deal", "DEFINITELY needs
+  a visual upgrade"; their go-ahead of 13 Dec 2026). Agent's choices, to revise:** the agent's answer is read as Markdown through
+  `parseDocument` and `MarkdownDocument` (headings, bold, code, lists, tables; never HTML), edged in the page's colour; the
+  person's words sit right, on a tinted surface; steps side by side fold into one line (`talkBlocks`, `stepsDone`), each command
+  shown without the repository's `cd "…" &&` and a trailing `2>&1 | head -N` (`stepTitle`); a speaker is named only when the
+  conversation turns to them; the message box stays at the foot of the window. Claude's name in the list is now "Claude", like the
+  others' plain names. Every text box takes the theme from `app.css`, so none shows the system's own grey.
 - **Process trees on Linux and macOS**: the agent starts as the leader of a process group of its own, and ending it ends the
   group (`process::own_group`, `end_tree`). Written, **not yet built or tried** there.
 - **None of the agents is on the owner's computer** on 23 Nov 2026, so no real agent has been started.

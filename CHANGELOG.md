@@ -4,6 +4,24 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.172.0] - 2026-12-13
+
+**The Chat page reads like a conversation** (your screen notes of 9 Dec 2026, "needs to be improved, visually, by a great deal"
+and "DEFINITELY needs a visual upgrade", and your go-ahead of 13 Dec 2026).
+
+### Changed
+
+- **The agent's answer is drawn, not printed**: its headings, bold, code, lists and tables show as they should, where the raw
+  marks showed before; its words are still only ever read as text, so nothing in them can run. Your messages sit on the right.
+- **Its steps fold into one line**, such as 3 steps, one still going, which you open to see each command, shown without the
+  repository's cd "…" && and a trailing 2>&1 | head -40, and each file it read through the Companion. A speaker is named only when
+  the conversation turns to them, and the message box stays at the foot of the window.
+- **Claude is listed as Claude**, not "Claude (Claude Agent)", like the other agents' plain names.
+
+### Fixed
+
+- **Every text box takes your theme**: the Chat page's message box showed the system's own light grey.
+
 ## [0.171.0] - 2026-12-13
 
 **The Publish preview shows your page's pictures** (your screen note of 7 Dec 2026, and your choice of 13 Dec 2026 to fix this

@@ -6,10 +6,14 @@ import {
   apply,
   lineDiff,
   refusedWrite,
+  stepsDone,
+  stepTitle,
+  talkBlocks,
   waitingPermissions,
   whyKeys,
   WHY_KEYS,
   type Entry,
+  type Step,
 } from "./presentation";
 import type { ChatEvent } from "./types";
 
@@ -260,5 +264,66 @@ describe("commands (0.84.0)", () => {
       "outside-repository",
     ])
       expect(WHY_KEYS[id], id).toBeTruthy();
+  });
+});
+
+describe("the conversation's blocks (0.172.0)", () => {
+  const tool = (id: string, status: string | null): Entry => ({
+    kind: "tool",
+    id,
+    title: id,
+    tool: null,
+    status,
+  });
+
+  it("folds steps side by side and names a speaker only when it changes", () => {
+    const entries: Entry[] = [
+      { kind: "you", text: "Hi" },
+      tool("a", "completed"),
+      { kind: "read", path: "x", allowed: true, reason: null },
+      { kind: "agent", text: "One" },
+      tool("b", "in_progress"),
+      { kind: "agent", text: "Two" },
+      { kind: "you", text: "Again" },
+    ];
+    const blocks = talkBlocks(entries);
+    expect(blocks.map((b) => b.kind)).toEqual([
+      "entry",
+      "steps",
+      "entry",
+      "steps",
+      "entry",
+      "entry",
+    ]);
+    expect(
+      blocks.flatMap((b) => (b.kind === "entry" ? [b.speaker] : [])),
+    ).toEqual([true, true, false, true]);
+    expect(blocks[1].kind === "steps" && blocks[1].steps.length).toBe(2);
+    expect(blocks.map((b) => b.index)).toEqual([0, 1, 3, 4, 5, 6]);
+  });
+
+  it("says how far a group of steps has got", () => {
+    expect(
+      stepsDone([
+        tool("a", "completed"),
+        tool("b", "failed"),
+        { kind: "read", path: "x", allowed: false, reason: "no" },
+      ] as Step[]),
+    ).toEqual({ count: 3, failed: 2, going: false });
+    expect(stepsDone([tool("a", "pending")] as Step[]).going).toBe(true);
+  });
+
+  it("leaves out the repository's cd and the output's cut, and nothing else", () => {
+    expect(
+      stepTitle(
+        'cd "D:/Some Folder/repo" && python scripts/query-defs.py --help 2>&1 | head -40',
+      ),
+    ).toBe("python scripts/query-defs.py --help");
+    expect(stepTitle("cd repo && git log | tail -n 5")).toBe("git log");
+    expect(stepTitle("Read Player.log")).toBe("Read Player.log");
+    expect(stepTitle("a; b 2>&1 | head -40; c")).toBe(
+      "a; b 2>&1 | head -40; c",
+    );
+    expect(stepTitle('cd "x" && ')).toBe('cd "x" && ');
   });
 });

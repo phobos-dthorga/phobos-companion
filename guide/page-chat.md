@@ -12,7 +12,7 @@ see: task-chat-agent, page-settings, task-ai-services
 2. Read **Before you start**, then press **Start …**.
 3. Type in **Your message to …** and press **Send** (or **Ctrl + Enter**).
 
-**What you see:** its answer as it comes; its thinking, folded away; each step it takes, with how it went; its plan; and every file it read through the Companion.
+**What you see:** your messages on the right; its answer as it comes, with its headings, **bold**, lists and tables drawn (its words are only ever read as text, so nothing in them can run); its thinking, folded away; its steps side by side folded into one line, such as **3 steps, one still going**, that you open to see each command (shown short, without the repository's folder) and every file it read through the Companion; and its plan. The message box stays at the foot of the window.
 
 **When it asks your permission**, a card shows what it wants to do and its own choices, such as **Allow once** or **Reject**, and **Neither**. It waits for you.
 

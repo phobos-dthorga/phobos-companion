@@ -2,6 +2,8 @@
   import { onDestroy, onMount } from "svelte";
   import type { GameHome } from "../home/types";
   import { t } from "../i18n/runtime";
+  import { parseDocument } from "../markdown/document";
+  import MarkdownDocument from "../markdown/MarkdownDocument.svelte";
   import { go, here, setFocus } from "../navigation/navigation.svelte";
   import ProgressBar from "../shell/ProgressBar.svelte";
   import { started as fresh } from "../shell/progress";
@@ -22,6 +24,9 @@
     apply,
     lineDiff,
     refusedWrite,
+    stepsDone,
+    stepTitle,
+    talkBlocks,
     waitingPermissions,
     whyKeys,
     type Entry,
@@ -118,6 +123,28 @@
     return whyKeys(why)
       .map((key) => t(key))
       .join("; ");
+  }
+
+  const blocks = $derived(talkBlocks(entries));
+
+  /** A step's state in words, from the agent's own word for it. */
+  function stepStatus(status: string | null): string {
+    if (status === "completed") return t("chat-step-done");
+    if (status === "failed") return t("chat-step-failed");
+    if (status === "in_progress") return t("chat-step-going");
+    if (status === null || status === "pending") return t("chat-step-waiting");
+    return status;
+  }
+
+  /** A folded group's one line: how many steps, and whether one is still going or any failed. */
+  function stepsWords(done: ReturnType<typeof stepsDone>): string {
+    return [
+      t("chat-steps", { count: done.count }),
+      ...(done.going ? [t("chat-steps-going")] : []),
+      ...(done.failed > 0
+        ? [t("chat-steps-failed", { count: done.failed })]
+        : []),
+    ].join(", ");
   }
 
   const HOW_KEYS = {
@@ -254,264 +281,286 @@
   </p>
 
   <ol class="talk" aria-label={t("chat-conversation-label")}>
-    {#each entries as entry, index (index)}
-      <li class="entry {entry.kind}">
-        {#if entry.kind === "you"}
-          <span class="who">{t("chat-you")}</span>
-          <div class="text">{entry.text}</div>
-        {:else if entry.kind === "agent"}
-          <span class="who">{running.started.agent}</span>
-          <div class="text">{entry.text}</div>
-        {:else if entry.kind === "thought"}
+    {#each blocks as block (block.index)}
+      {#if block.kind === "steps"}
+        {@const done = stepsDone(block.steps)}
+        <li class="entry steps">
           <details>
-            <summary>{t("chat-thinking")}</summary>
-            <div class="text small">{entry.text}</div>
-          </details>
-        {:else if entry.kind === "tool"}
-          <p class="small">
-            <span class="mark" aria-hidden="true">◆</span>
-            {t("chat-step", {
-              title: entry.title,
-              status: entry.status ?? "pending",
-            })}
-          </p>
-        {:else if entry.kind === "plan"}
-          <p class="small">{t("chat-plan")}</p>
-          <ul class="small">
-            {#each entry.entries as step, i (i)}
-              <li>{t("chat-plan-step", step)}</li>
-            {/each}
-          </ul>
-        {:else if entry.kind === "permission"}
-          <section class="ask" aria-labelledby={`chat-ask-${entry.request}`}>
-            <h3 id={`chat-ask-${entry.request}`}>
-              {t("chat-asks", {
-                agent: running.started.agent,
-                title: entry.title,
-              })}
-            </h3>
-            {#if entry.command}
-              <pre class="command"><code>{entry.command}</code></pre>
-              {#if entry.why.length > 0}
-                <p class="small">
-                  {t("chat-command-why", { why: whyWords(entry.why) })}
-                </p>
-              {/if}
-              {#if entry.warn}
-                <p class="small refused-line">{t("chat-command-warn")}</p>
-              {/if}
-            {/if}
-            {#if entry.answered === null}
-              <div class="buttons">
-                {#if entry.remember}
-                  <button
-                    type="button"
-                    class="action"
-                    onclick={() => void allowForChat(entry.request)}
-                    >{t("chat-allow-for-chat")}</button
-                  >
-                {/if}
-                {#each entry.options as option (option.id)}
-                  <button
-                    type="button"
-                    class="action"
-                    onclick={() => void choose(entry.request, option)}
-                    >{option.name}</button
-                  >
-                {/each}
-                <button
-                  type="button"
-                  class="action"
-                  onclick={() => void choose(entry.request, null)}
-                  >{t("chat-answer-none")}</button
-                >
-              </div>
-            {:else}
-              <p class="small">
-                {entry.answered
-                  ? t("chat-answered", { option: entry.answered })
-                  : t("chat-answered-none")}
-              </p>
-            {/if}
-          </section>
-        {:else if entry.kind === "write"}
-          <section class="ask" aria-labelledby={`chat-write-${entry.request}`}>
-            <h3 id={`chat-write-${entry.request}`}>
-              {entry.before === null
-                ? t("chat-write-create", {
-                    agent: running.started.agent,
-                    path: entry.path,
-                  })
-                : t("chat-write-change", {
-                    agent: running.started.agent,
-                    path: entry.path,
-                  })}
-            </h3>
-            <p class="small">{t("chat-write-key")}</p>
-            <ol class="diff" aria-label={t("chat-write-diff-label")}>
-              {#each lineDiff(entry.before, entry.after) as line, i (i)}
-                {#if line.mark === "…"}
-                  <li class="kept small muted">
-                    {t("chat-write-unchanged", { count: line.count })}
+            <summary class="small">
+              <span class="mark" aria-hidden="true">◆</span>
+              {stepsWords(done)}
+            </summary>
+            <ol class="step-list small">
+              {#each block.steps as step, i (i)}
+                {#if step.kind === "tool"}
+                  <li class:failed={step.status === "failed"}>
+                    <code class="inline">{stepTitle(step.title)}</code>
+                    <span class="muted">{stepStatus(step.status)}</span>
                   </li>
                 {:else}
-                  <li
-                    class={line.mark === "+"
-                      ? "added"
-                      : line.mark === "-"
-                        ? "removed"
-                        : "kept"}
-                  >
-                    <span class="mark" aria-hidden="true"
-                      >{line.mark === "-" ? "−" : line.mark}</span
-                    ><span class="sr-only"
-                      >{line.mark === "+"
-                        ? t("chat-write-added")
-                        : line.mark === "-"
-                          ? t("chat-write-removed")
-                          : ""}</span
-                    >{line.text}
+                  <li class:failed={!step.allowed}>
+                    {step.allowed
+                      ? t("chat-read", { path: step.path })
+                      : t("chat-read-refused", {
+                          path: step.path,
+                          reason: step.reason ?? "",
+                        })}
                   </li>
                 {/if}
               {/each}
             </ol>
-            {#if entry.answered === null}
-              <div class="buttons">
-                <button
-                  type="button"
-                  class="action"
-                  onclick={() => void decideWrite(entry.request, true)}
-                  >{t("chat-write-yes")}</button
-                >
-                <button
-                  type="button"
-                  class="action"
-                  onclick={() => void decideWrite(entry.request, false)}
-                  >{t("chat-write-no")}</button
-                >
-              </div>
-            {/if}
-          </section>
-        {:else if entry.kind === "decided"}
-          <p
-            class={entry.outcome === "refused"
-              ? "small refused-line"
-              : "small muted"}
-          >
-            {t(DECIDED_KEYS[entry.outcome])}
-            <code class="inline">{entry.command}</code>
-            {#if entry.why.length > 0}
-              <span>({whyWords(entry.why)})</span>
-            {/if}
-          </p>
-        {:else if entry.kind === "command-ask"}
-          <section
-            class="ask"
-            aria-labelledby={`chat-command-${entry.request}`}
-          >
-            <h3 id={`chat-command-${entry.request}`}>
-              {t("chat-command-asks", { agent: running.started.agent })}
-            </h3>
-            <pre class="command"><code>{entry.command}</code></pre>
-            <p class="small">{t("chat-command-where", { cwd: entry.cwd })}</p>
-            <p class="small">
-              {t("chat-command-why", { why: whyWords(entry.why) })}
+          </details>
+        </li>
+      {:else}
+        {@const entry = block.entry}
+        <li class="entry {entry.kind}">
+          {#if entry.kind === "you"}
+            {#if block.speaker}<span class="who">{t("chat-you")}</span>{/if}
+            <div class="bubble text">{entry.text}</div>
+          {:else if entry.kind === "agent"}
+            {#if block.speaker}<span class="who">{running.started.agent}</span
+              >{/if}
+            <div class="reply">
+              <MarkdownDocument blocks={parseDocument(entry.text)} top={3} />
+            </div>
+          {:else if entry.kind === "thought"}
+            <details>
+              <summary class="small muted">{t("chat-thinking")}</summary>
+              <div class="text small">{entry.text}</div>
+            </details>
+          {:else if entry.kind === "plan"}
+            <p class="small">{t("chat-plan")}</p>
+            <ul class="small">
+              {#each entry.entries as step, i (i)}
+                <li>{t("chat-plan-step", step)}</li>
+              {/each}
+            </ul>
+          {:else if entry.kind === "permission"}
+            <section class="ask" aria-labelledby={`chat-ask-${entry.request}`}>
+              <h3 id={`chat-ask-${entry.request}`}>
+                {t("chat-asks", {
+                  agent: running.started.agent,
+                  title: entry.title,
+                })}
+              </h3>
+              {#if entry.command}
+                <pre class="command"><code>{entry.command}</code></pre>
+                {#if entry.why.length > 0}
+                  <p class="small">
+                    {t("chat-command-why", { why: whyWords(entry.why) })}
+                  </p>
+                {/if}
+                {#if entry.warn}
+                  <p class="small refused-line">{t("chat-command-warn")}</p>
+                {/if}
+              {/if}
+              {#if entry.answered === null}
+                <div class="buttons">
+                  {#if entry.remember}
+                    <button
+                      type="button"
+                      class="action"
+                      onclick={() => void allowForChat(entry.request)}
+                      >{t("chat-allow-for-chat")}</button
+                    >
+                  {/if}
+                  {#each entry.options as option (option.id)}
+                    <button
+                      type="button"
+                      class="action"
+                      onclick={() => void choose(entry.request, option)}
+                      >{option.name}</button
+                    >
+                  {/each}
+                  <button
+                    type="button"
+                    class="action"
+                    onclick={() => void choose(entry.request, null)}
+                    >{t("chat-answer-none")}</button
+                  >
+                </div>
+              {:else}
+                <p class="small">
+                  {entry.answered
+                    ? t("chat-answered", { option: entry.answered })
+                    : t("chat-answered-none")}
+                </p>
+              {/if}
+            </section>
+          {:else if entry.kind === "write"}
+            <section
+              class="ask"
+              aria-labelledby={`chat-write-${entry.request}`}
+            >
+              <h3 id={`chat-write-${entry.request}`}>
+                {entry.before === null
+                  ? t("chat-write-create", {
+                      agent: running.started.agent,
+                      path: entry.path,
+                    })
+                  : t("chat-write-change", {
+                      agent: running.started.agent,
+                      path: entry.path,
+                    })}
+              </h3>
+              <p class="small">{t("chat-write-key")}</p>
+              <ol class="diff" aria-label={t("chat-write-diff-label")}>
+                {#each lineDiff(entry.before, entry.after) as line, i (i)}
+                  {#if line.mark === "…"}
+                    <li class="kept small muted">
+                      {t("chat-write-unchanged", { count: line.count })}
+                    </li>
+                  {:else}
+                    <li
+                      class={line.mark === "+"
+                        ? "added"
+                        : line.mark === "-"
+                          ? "removed"
+                          : "kept"}
+                    >
+                      <span class="mark" aria-hidden="true"
+                        >{line.mark === "-" ? "−" : line.mark}</span
+                      ><span class="sr-only"
+                        >{line.mark === "+"
+                          ? t("chat-write-added")
+                          : line.mark === "-"
+                            ? t("chat-write-removed")
+                            : ""}</span
+                      >{line.text}
+                    </li>
+                  {/if}
+                {/each}
+              </ol>
+              {#if entry.answered === null}
+                <div class="buttons">
+                  <button
+                    type="button"
+                    class="action"
+                    onclick={() => void decideWrite(entry.request, true)}
+                    >{t("chat-write-yes")}</button
+                  >
+                  <button
+                    type="button"
+                    class="action"
+                    onclick={() => void decideWrite(entry.request, false)}
+                    >{t("chat-write-no")}</button
+                  >
+                </div>
+              {/if}
+            </section>
+          {:else if entry.kind === "decided"}
+            <p
+              class={entry.outcome === "refused"
+                ? "small refused-line"
+                : "small muted"}
+            >
+              {t(DECIDED_KEYS[entry.outcome])}
+              <code class="inline">{entry.command}</code>
+              {#if entry.why.length > 0}
+                <span>({whyWords(entry.why)})</span>
+              {/if}
             </p>
-            {#if entry.warn}
-              <p class="small refused-line">{t("chat-command-warn")}</p>
-            {/if}
-            {#if entry.answered === null}
-              <div class="buttons">
-                <button
-                  type="button"
-                  class="action"
-                  onclick={() => void decideCommand(entry.request, "run")}
-                  >{t("chat-command-run")}</button
-                >
-                <button
-                  type="button"
-                  class="action"
-                  onclick={() => void decideCommand(entry.request, "no")}
-                  >{t("chat-command-no")}</button
-                >
-                <button
-                  type="button"
-                  class="action"
-                  onclick={() => void decideCommand(entry.request, "for-chat")}
-                  >{t("chat-allow-for-chat")}</button
-                >
-              </div>
-            {/if}
-          </section>
-        {:else if entry.kind === "command-run"}
-          <div class="ran">
-            <p class="small">
-              {t(HOW_KEYS[entry.how])}
+          {:else if entry.kind === "command-ask"}
+            <section
+              class="ask"
+              aria-labelledby={`chat-command-${entry.request}`}
+            >
+              <h3 id={`chat-command-${entry.request}`}>
+                {t("chat-command-asks", { agent: running.started.agent })}
+              </h3>
+              <pre class="command"><code>{entry.command}</code></pre>
+              <p class="small">{t("chat-command-where", { cwd: entry.cwd })}</p>
+              <p class="small">
+                {t("chat-command-why", { why: whyWords(entry.why) })}
+              </p>
+              {#if entry.warn}
+                <p class="small refused-line">{t("chat-command-warn")}</p>
+              {/if}
+              {#if entry.answered === null}
+                <div class="buttons">
+                  <button
+                    type="button"
+                    class="action"
+                    onclick={() => void decideCommand(entry.request, "run")}
+                    >{t("chat-command-run")}</button
+                  >
+                  <button
+                    type="button"
+                    class="action"
+                    onclick={() => void decideCommand(entry.request, "no")}
+                    >{t("chat-command-no")}</button
+                  >
+                  <button
+                    type="button"
+                    class="action"
+                    onclick={() =>
+                      void decideCommand(entry.request, "for-chat")}
+                    >{t("chat-allow-for-chat")}</button
+                  >
+                </div>
+              {/if}
+            </section>
+          {:else if entry.kind === "command-run"}
+            <div class="ran">
+              <p class="small">
+                {t(HOW_KEYS[entry.how])}
+                <code class="inline">{entry.command}</code>
+              </p>
+              {#if entry.ended}
+                <p class="small muted">
+                  {entry.ended.code !== null
+                    ? t("chat-command-ended", { code: entry.ended.code })
+                    : t("chat-command-ended-signal", {
+                        signal: entry.ended.signal ?? "",
+                      })}
+                </p>
+                {#if entry.ended.tail.trim() !== ""}
+                  <details>
+                    <summary>
+                      {entry.ended.truncated
+                        ? t("chat-command-output-end")
+                        : t("chat-command-output")}
+                    </summary>
+                    <pre class="output">{entry.ended.tail}</pre>
+                  </details>
+                {/if}
+              {:else}
+                <p class="small muted">{t("chat-command-running")}</p>
+              {/if}
+            </div>
+          {:else if entry.kind === "command-not-run"}
+            <p class="small refused-line">
+              {entry.refused
+                ? t("chat-command-refused", { why: whyWords(entry.why) })
+                : entry.reason
+                  ? t("chat-command-failed", { reason: entry.reason })
+                  : t("chat-command-declined")}
               <code class="inline">{entry.command}</code>
             </p>
-            {#if entry.ended}
-              <p class="small muted">
-                {entry.ended.code !== null
-                  ? t("chat-command-ended", { code: entry.ended.code })
-                  : t("chat-command-ended-signal", {
-                      signal: entry.ended.signal ?? "",
-                    })}
-              </p>
-              {#if entry.ended.tail.trim() !== ""}
-                <details>
-                  <summary>
-                    {entry.ended.truncated
-                      ? t("chat-command-output-end")
-                      : t("chat-command-output")}
-                  </summary>
-                  <pre class="output">{entry.ended.tail}</pre>
-                </details>
-              {/if}
-            {:else}
-              <p class="small muted">{t("chat-command-running")}</p>
-            {/if}
-          </div>
-        {:else if entry.kind === "command-not-run"}
-          <p class="small refused-line">
-            {entry.refused
-              ? t("chat-command-refused", { why: whyWords(entry.why) })
-              : entry.reason
-                ? t("chat-command-failed", { reason: entry.reason })
-                : t("chat-command-declined")}
-            <code class="inline">{entry.command}</code>
-          </p>
-        {:else if entry.kind === "written"}
-          <p class={entry.written ? "small" : "small refused-line"}>
-            {entry.written
-              ? t("chat-written", { path: entry.path })
-              : entry.reason
-                ? t("chat-not-written-refused", {
-                    path: entry.path,
-                    reason: entry.reason,
-                  })
-                : t("chat-not-written", { path: entry.path })}
-          </p>
-        {:else if entry.kind === "read"}
-          <p class="small muted">
-            {entry.allowed
-              ? t("chat-read", { path: entry.path })
-              : t("chat-read-refused", {
-                  path: entry.path,
-                  reason: entry.reason ?? "",
-                })}
-          </p>
-        {:else if entry.kind === "refused"}
-          <p class="small refused-line">
-            {refusedWrite(entry.what)
-              ? t("chat-refused-write")
-              : t("chat-refused-command")}
-          </p>
-        {:else if entry.kind === "stopped"}
-          <p class="small muted">{stopWords(entry.reason)}</p>
-        {:else}
-          <p class="refused-line">{t("chat-ended")}</p>
-        {/if}
-      </li>
+          {:else if entry.kind === "written"}
+            <p class={entry.written ? "small" : "small refused-line"}>
+              {entry.written
+                ? t("chat-written", { path: entry.path })
+                : entry.reason
+                  ? t("chat-not-written-refused", {
+                      path: entry.path,
+                      reason: entry.reason,
+                    })
+                  : t("chat-not-written", { path: entry.path })}
+            </p>
+          {:else if entry.kind === "refused"}
+            <p class="small refused-line">
+              {refusedWrite(entry.what)
+                ? t("chat-refused-write")
+                : t("chat-refused-command")}
+            </p>
+          {:else if entry.kind === "stopped"}
+            <p class="small muted">{stopWords(entry.reason)}</p>
+          {:else if entry.kind === "ended"}
+            <p class="refused-line">{t("chat-ended")}</p>
+          {/if}
+        </li>
+      {/if}
     {/each}
   </ol>
 
@@ -586,14 +635,72 @@
     margin: 0 0 10px;
   }
 
+  /* A speaker is named once, when the conversation turns to them (0.172.0). */
   .who {
     display: block;
+    margin: 14px 0 4px;
+    font-size: var(--type-small);
     font-weight: 600;
+    color: var(--colour-text-muted);
   }
 
   .text {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+  }
+
+  /* The person's words sit to the right on their own surface; the agent's reply reads as a page, edged in the accent. */
+  .entry.you {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .bubble {
+    max-width: min(46rem, 85%);
+    padding: 8px 14px;
+    background: var(--colour-surface-raised);
+    border: 1px solid var(--colour-line);
+    border-radius: 12px 12px 4px 12px;
+    background-image: linear-gradient(var(--tint-accent), var(--tint-accent));
+  }
+
+  .reply {
+    max-width: 60rem;
+    padding: 2px 0 2px 14px;
+    border-inline-start: 3px solid var(--page-hue);
+    overflow-wrap: anywhere;
+  }
+
+  .reply :global(.document > :first-child) {
+    margin-top: 0;
+  }
+
+  /* Steps fold into one quiet line, each command shown short when opened. */
+  .steps details {
+    color: var(--colour-text-muted);
+  }
+
+  .steps summary .mark {
+    margin-inline-end: 6px;
+  }
+
+  .step-list {
+    margin: 4px 0 6px;
+    padding: 6px 10px 6px 28px;
+    background: var(--colour-canvas);
+    border: 1px solid var(--colour-line);
+    border-radius: 4px;
+  }
+
+  .step-list li {
+    margin: 2px 0;
+    overflow-wrap: anywhere;
+  }
+
+  .step-list li.failed {
+    padding-inline-start: 6px;
+    border-inline-start: 3px solid var(--colour-risk);
   }
 
   details summary {
@@ -603,14 +710,29 @@
     cursor: pointer;
   }
 
+  /* The message box stays in reach at the foot of the window while the conversation scrolls above it (0.172.0). */
+  .compose {
+    position: sticky;
+    bottom: 0;
+    margin-top: 12px;
+    padding: 10px 0 12px;
+    background: var(--colour-surface);
+    border-top: 1px solid var(--colour-line);
+  }
+
   .compose label {
     display: block;
     margin-bottom: 4px;
+    font-size: var(--type-small);
+    color: var(--colour-text-muted);
   }
 
   .compose textarea {
     width: 100%;
     box-sizing: border-box;
+    min-height: 4.5rem;
+    resize: vertical;
+    background: var(--colour-surface-raised);
   }
 
   .buttons {

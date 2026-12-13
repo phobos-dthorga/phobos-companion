@@ -367,3 +367,66 @@ function fold(lines: DiffLine[], context: number): DiffLine[] {
 export function refusedWrite(what: string): boolean {
   return what.startsWith("fs/");
 }
+
+/** A step the conversation folds with its neighbours (0.172.0): the agent's own tool calls and its reads through the Companion. */
+export type Step = Extract<Entry, { kind: "tool" } | { kind: "read" }>;
+
+/**
+ * The conversation as the page draws it (0.172.0; the owner's screen notes of 9 Dec 2026, "needs to be improved, visually, by a
+ * great deal"): steps next to each other fold into one group, and a message names its speaker only when the speaker changes.
+ * `index` is where the block starts, for a stable key.
+ */
+export type TalkBlock =
+  | { kind: "entry"; entry: Entry; index: number; speaker: boolean }
+  | { kind: "steps"; steps: Step[]; index: number };
+
+export function talkBlocks(entries: Entry[]): TalkBlock[] {
+  const blocks: TalkBlock[] = [];
+  let lastSpeaker: "you" | "agent" | null = null;
+  entries.forEach((entry, index) => {
+    if (entry.kind === "tool" || entry.kind === "read") {
+      const last = blocks.at(-1);
+      if (last?.kind === "steps") last.steps.push(entry);
+      else blocks.push({ kind: "steps", steps: [entry], index });
+      return;
+    }
+    const speaks = entry.kind === "you" || entry.kind === "agent";
+    blocks.push({
+      kind: "entry",
+      entry,
+      index,
+      speaker: speaks && entry.kind !== lastSpeaker,
+    });
+    if (speaks) lastSpeaker = entry.kind as "you" | "agent";
+  });
+  return blocks;
+}
+
+/** How far a group of steps has got: how many, how many are done, how many failed, and whether one is still going. */
+export function stepsDone(steps: Step[]): {
+  count: number;
+  failed: number;
+  going: boolean;
+} {
+  let failed = 0;
+  let going = false;
+  for (const step of steps) {
+    if (step.kind === "read") {
+      if (!step.allowed) failed++;
+    } else if (step.status === "failed") failed++;
+    else if (step.status !== "completed") going = true;
+  }
+  return { count: steps.length, failed, going };
+}
+
+const LEADING_CD = /^cd\s+(?:"[^"]*"|'[^']*'|\S+)\s*&&\s*/;
+const TRAILING_CUT = /(?:\s*2>&1)?(?:\s*\|\s*(?:head|tail)\s+-n?\s*\d+)?\s*$/;
+
+/**
+ * A step's title as a person reads it: a command's leading `cd "<folder>" &&` (always the repository the chat works in, which the
+ * page names once) and its trailing `2>&1 | head -40` are left out; anything else stays as the agent wrote it.
+ */
+export function stepTitle(title: string): string {
+  const short = title.replace(LEADING_CD, "").replace(TRAILING_CUT, "");
+  return short.trim() === "" ? title : short;
+}

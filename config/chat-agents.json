@@ -4,7 +4,7 @@
   "agents": [
     {
       "id": "claude",
-      "name": "Claude (Claude Agent)",
+      "name": "Claude",
       "command": "claude-agent-acp",
       "args": [],
       "get": "Install Node.js, then run: npm install -g @agentclientprotocol/claude-agent-acp. It uses your Claude login."

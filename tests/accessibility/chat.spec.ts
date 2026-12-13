@@ -107,7 +107,7 @@ for (const [name, viewport] of [
             {
               kind: "text",
               role: "agent",
-              text: "A boat had no hull. <b>Fixed?</b>",
+              text: "## What I found\n\nA boat had no **hull**. <b>Fixed?</b>\n\n- one\n- two",
             },
           ],
         },
@@ -135,7 +135,12 @@ for (const [name, viewport] of [
         .fill("Why did my save fail?");
       await page.getByRole("button", { name: "Send", exact: true }).click();
       await expect(main).toContainText("Why did my save fail?");
-      await expect(main).toContainText("Read Player.log: completed");
+      // Steps side by side fold into one line, opened on a press (0.172.0).
+      const steps = main.locator(".steps summary");
+      await expect(steps).toHaveText(/^\W*2 steps$/);
+      await expect(main.getByText("Read Player.log")).toBeHidden();
+      await steps.click();
+      await expect(main.getByText("Read Player.log")).toBeVisible();
       await expect(main).toContainText(
         "Read through the Companion: src/Boat.cs",
       );
@@ -145,7 +150,13 @@ for (const [name, viewport] of [
       await expect(main).toContainText(
         "Claude (Claude Agent) asks: Edit Boat.cs",
       );
-      // The agent's words are text: markup in them is shown, never drawn.
+      // The agent's Markdown is read as words (0.172.0): its heading, bold and list drawn, markup in it shown, never drawn.
+      await expect(
+        main.getByRole("heading", { name: "What I found" }),
+      ).toBeVisible();
+      await expect(main.locator(".reply strong")).toHaveText("hull");
+      await expect(main.locator(".reply li")).toHaveCount(2);
+      await expect(main).not.toContainText("## What I found");
       await expect(main).toContainText("<b>Fixed?</b>");
       await expect(main.locator("b")).toHaveCount(0);
       await audit(page);

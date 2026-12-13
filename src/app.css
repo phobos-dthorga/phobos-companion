@@ -203,6 +203,22 @@ h1 {
   border-color: var(--colour-line);
 }
 
+/* Text boxes (0.172.0): in the theme wherever a page puts one, so none shows the system's own grey (the Chat page's did). A page's
+   own rule adds to this one. */
+textarea {
+  font: inherit;
+  color: var(--colour-text);
+  background: var(--colour-canvas);
+  border: 1px solid var(--colour-line);
+  border-radius: 4px;
+  padding: 8px 10px;
+}
+
+textarea:disabled {
+  color: var(--colour-text-muted);
+  cursor: progress;
+}
+
 :root:is([data-colour="medium"], [data-colour="bold"]) .action:not(:disabled) {
   background-image: linear-gradient(var(--tint-accent), var(--tint-accent));
 }

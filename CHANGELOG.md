@@ -4,6 +4,23 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.174.0] - 2026-12-14
+
+**What the tools said is laid out for reading** (your screen note of 14 Dec 2026, "can be improved visually and this is across
+the Companion app too").
+
+### Changed
+
+- **A tool's printed lines come in parts**, one for each mod or piece of work it names, each with its name as a heading, on
+  the Publish page (a single upload and Send several at once) and under What the install printed on the Mods page. Labels such
+  as Item, Receipt and Next stand in a column of their own, short steps of work such as Uploading the files run together on one
+  quiet line, and web addresses and paths show as code.
+- **Warnings and failures are counted and marked**: the fold says how many before you open it, each part says how many it holds,
+  and the line itself is edged and tinted, its own words saying what it is.
+- **Plain text shows every line exactly as printed**, and **Copy all** copies them. Nothing is left out or reworded either way.
+  One component draws them all (`src/lib/shell/ToolLines.svelte`), so any page showing a tool's lines later gets the same layout.
+  It reads only the shape of a line, so it serves any game's tools; warnings are found by the tool kit's English words.
+
 ## [0.173.0] - 2026-12-13
 
 **The Publish page is easier to take in** (your screen note of 7 Dec 2026, "we could improve this page and its layout,

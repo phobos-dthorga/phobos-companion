@@ -3,6 +3,7 @@
   import { t } from "../i18n/runtime";
   import FailurePanel from "../shell/FailurePanel.svelte";
   import ProgressBar from "../shell/ProgressBar.svelte";
+  import ToolLines from "../shell/ToolLines.svelte";
   import { heard, started, type ProgressState } from "../shell/progress";
   import type { Failure } from "../shell/types";
   import { openBatchLogs, planBatch, runBatch } from "./desktopClient";
@@ -406,12 +407,10 @@
       </table>
     {/if}
     {#if results.lines.length > 0}
-      <details>
-        <summary>{t("publish-lines", { count: results.lines.length })}</summary>
-        <ul class="lines">
-          {#each results.lines as line, index (index)}<li>{line}</li>{/each}
-        </ul>
-      </details>
+      <ToolLines
+        lines={results.lines}
+        summary={t("publish-lines", { count: results.lines.length })}
+      />
     {/if}
   {/if}
 </section>
@@ -541,11 +540,5 @@
     text-align: start;
     border-bottom: 1px solid var(--colour-line);
     overflow-wrap: anywhere;
-  }
-
-  .lines {
-    margin: 4px 0 0;
-    padding-inline-start: 20px;
-    font-size: var(--type-small);
   }
 </style>

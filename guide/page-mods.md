@@ -4,7 +4,7 @@ kind: page
 page: mods
 go: mods
 words: install, update, backup, go back, restore, build, encode, textures, version
-see: task-before-playing, task-docs-only-changes, task-go-back, task-back-up-mod, term-backup, term-changelog-entry, term-build, term-textures, term-last-reading
+see: task-before-playing, task-docs-only-changes, task-go-back, task-back-up-mod, term-backup, term-changelog-entry, term-build, term-textures, term-last-reading, term-tool-lines
 ---
 **Your installed mods, beside what installing from the repository would bring.** The page for updating, going back and backups, in three tabs. A tab says when something waits in it. It opens with [its last reading](term-last-reading) while it reads again, and coming back to the window reads it again only when something changed.
 

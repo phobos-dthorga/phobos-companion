@@ -8,6 +8,7 @@
   import FailurePanel from "../shell/FailurePanel.svelte";
   import Placeholder from "../shell/Placeholder.svelte";
   import ProgressBar from "../shell/ProgressBar.svelte";
+  import ToolLines from "../shell/ToolLines.svelte";
   import { heard, started, type ProgressState } from "../shell/progress";
   import Tabs from "../shell/Tabs.svelte";
   import { tabsOf } from "../shell/tabs";
@@ -522,13 +523,10 @@
       <div class={said.ok ? "said" : "said refused"} role="status">
         <p>{said.words}</p>
         {#if said.lines.length > 0}
-          <details>
-            <summary>{t("publish-lines", { count: said.lines.length })}</summary
-            >
-            <ul class="lines">
-              {#each said.lines as line, index (index)}<li>{line}</li>{/each}
-            </ul>
-          </details>
+          <ToolLines
+            lines={said.lines}
+            summary={t("publish-lines", { count: said.lines.length })}
+          />
         {/if}
       </div>
     {/if}
@@ -948,13 +946,6 @@
 
   .said p {
     font-weight: 600;
-  }
-
-  .lines {
-    margin: 4px 0 0;
-    padding-inline-start: 20px;
-    font-size: var(--type-small);
-    color: var(--colour-text);
   }
 
   .confirm {

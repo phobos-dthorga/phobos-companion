@@ -4,7 +4,7 @@ kind: page
 page: publish
 go: publish
 words: publish, workshop, steam, upload, gone, deleted, start over, still on steam, release, several, batch, all mods, page, description, change note, bbcode, public, private, steamcmd
-see: task-publish-mod, task-publish-several, task-publish-start-over, task-going-online, page-settings, task-ask-session
+see: task-publish-mod, task-publish-several, task-publish-start-over, task-going-online, page-settings, task-ask-session, term-tool-lines
 ---
 **Your mods' place on the Steam Workshop, and the steps to send them**, for every repository of the game that keeps a Workshop catalogue (`config/workshop-publishing.json`).
 

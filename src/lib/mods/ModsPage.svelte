@@ -21,6 +21,7 @@
   import RichText from "../shell/RichText.svelte";
   import { commitRuns, plainText } from "../shell/inline";
   import ProgressBar from "../shell/ProgressBar.svelte";
+  import ToolLines from "../shell/ToolLines.svelte";
   import {
     heard,
     started,
@@ -979,10 +980,7 @@
   <p class="status" role="status" aria-live="polite">{said}</p>
 {/if}
 {#if output.length > 0}
-  <details class="output">
-    <summary>{t("mods-output")}</summary>
-    <pre>{output.join("\n")}</pre>
-  </details>
+  <ToolLines lines={output} summary={t("mods-output")} level={2} />
 {/if}
 
 {#if reading.state === "reading"}
@@ -1801,16 +1799,6 @@
 
   .backup-delta {
     margin-top: 8px;
-  }
-
-  .output pre {
-    max-height: 18rem;
-    overflow: auto;
-    padding: 10px;
-    font-size: var(--type-caption);
-    white-space: pre-wrap;
-    background: var(--colour-canvas);
-    border: 1px solid var(--colour-line);
   }
 
   @container window (max-width: 43.75rem) {

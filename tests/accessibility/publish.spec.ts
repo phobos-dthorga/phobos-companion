@@ -196,7 +196,21 @@ const batchSent = {
     refusal: null,
     data: {
       ok: true,
-      lines: ["In the batch: SampleBase 1.1.0, an update, private"],
+      lines: [
+        "In the batch: SampleBase 1.1.0, an update, private",
+        "--- SampleBase 1.1.0",
+        "Writing its release notes...",
+        "Preparing the upload...",
+        "Warning: the candidate was prepared from uncommitted changes; acceptable only for a private test.",
+        "Item: https://example.org/item?id=1",
+        "Uploading the files.",
+        "Steam is saving the change",
+        "Next: open https://example.org/item?id=1 and check the title.",
+        "--- SampleContent 1.1.0",
+        "Preparing the upload...",
+        "Recorded version 1.1.0 (private) as uploaded.",
+        "Batch finished: 2 sent, 0 failed, 1 left out.",
+      ],
       results: [
         { mod: "SampleBase", version: "1.1.0", outcome: "sent", why: "" },
         { mod: "SampleContent", version: "1.1.0", outcome: "sent", why: "" },
@@ -496,6 +510,42 @@ for (const [name, viewport] of [
           via: "steam",
         },
       ]);
+    });
+
+    test("what the tools said is laid out in parts, warnings counted, and plain text one press away (0.174.0)", async ({
+      page,
+    }) => {
+      await open(page);
+      await page.keyboard.press("Shift+W");
+      await page.keyboard.press("Shift+A");
+      const batch = page.getByRole("region", { name: "Send several at once" });
+      await batch.getByRole("button", { name: "Send these 2" }).click();
+      await page
+        .getByRole("group", { name: "Are you sure?" })
+        .getByRole("button", { name: "Send these 2" })
+        .click();
+      const fold = batch.getByText("What the tools said (13 lines)");
+      await expect(batch.getByText("1 warning").first()).toBeVisible();
+      await fold.click();
+      await expect(
+        batch.getByRole("heading", { name: "SampleBase 1.1.0 1 warning" }),
+      ).toBeVisible();
+      await expect(
+        batch.getByRole("heading", { name: "SampleContent 1.1.0" }),
+      ).toBeVisible();
+      await expect(
+        batch
+          .locator("code", { hasText: "https://example.org/item?id=1" })
+          .first(),
+      ).toBeVisible();
+      await audit(page);
+      if (process.env.TOOL_LINES_PICTURE) {
+        await batch.screenshot({ path: process.env.TOOL_LINES_PICTURE });
+      }
+      await batch.getByRole("button", { name: "Plain text" }).click();
+      await expect(batch.locator("pre")).toContainText(
+        "--- SampleBase 1.1.0\nWriting its release notes...",
+      );
     });
 
     test("a batch that goes public asks twice, the second naming every item and everyone", async ({

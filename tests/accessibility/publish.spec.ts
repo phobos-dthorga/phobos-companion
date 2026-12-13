@@ -107,12 +107,22 @@ const pageText = {
   mod: "SampleBase",
   path: "workshop/SampleBase/page.bbcode",
   exists: true,
-  text: "[h1]Sample Base[/h1]\n[b]Version:[/b] 1.1.0\n[b]Publication status:[/b] Private\n\nWhat it does.\n",
+  text:
+    "[h1]Sample Base[/h1]\n[b]Version:[/b] 1.1.0\n[b]Publication status:[/b] Private\n\n" +
+    "[img]https://example.org/repo/workshop/SampleBase/images/header.png[/img]\nWhat it does.\n" +
+    "[img]https://pictures.example.net/elsewhere.png[/img]\n",
   title: "Sample Base",
   version: "1.1.0",
-  bytes: 90,
+  bytes: 210,
   budget: 7500,
   problems: [],
+  pictures: [
+    {
+      address: "https://example.org/repo/workshop/SampleBase/images/header.png",
+      path: "workshop/SampleBase/images/header.png",
+    },
+    { address: "https://pictures.example.net/elsewhere.png", path: null },
+  ],
 };
 
 const sent = {
@@ -215,6 +225,7 @@ async function open(
     publish_read: { result: reading },
     publish_show: { result: card },
     publish_page_text: { result: pageText },
+    publish_page_picture: { result: SAMPLE_PNG },
     publish_check_page: {
       result: {
         ...pageText,
@@ -532,6 +543,28 @@ for (const [name, viewport] of [
       await expect(
         page.getByRole("button", { name: "Save the page" }),
       ).toBeDisabled();
+      await audit(page);
+    });
+
+    test("the page's own pictures show from the repository, and any other is named, never fetched (0.171.0)", async ({
+      page,
+    }) => {
+      await open(page);
+      await page.keyboard.press("Shift+W");
+      const preview = page.getByRole("region", {
+        name: "As Steam will show it",
+      });
+      const picture = preview.getByRole("img", {
+        name: "A picture on the page, from the repository: https://example.org/repo/workshop/SampleBase/images/header.png",
+      });
+      await expect(picture).toBeVisible();
+      await expect(picture).toHaveAttribute("src", /^blob:/);
+      await expect(
+        preview.getByText(
+          "A picture from outside the repository. Steam will show it; this preview fetches nothing from the internet: https://pictures.example.net/elsewhere.png",
+        ),
+      ).toBeVisible();
+      await expect(preview.getByText("[img]")).toHaveCount(0);
       await audit(page);
     });
   });

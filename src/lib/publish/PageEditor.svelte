@@ -1,13 +1,19 @@
 <script lang="ts">
-  import { onDestroy } from "svelte";
+  import { onDestroy, untrack } from "svelte";
   import { t } from "../i18n/runtime";
   import FailurePanel from "../shell/FailurePanel.svelte";
   import Placeholder from "../shell/Placeholder.svelte";
   import type { Failure } from "../shell/types";
   import { bytesOf } from "./bbcode";
   import BbcodePreview from "./BbcodePreview.svelte";
-  import { checkPage, readPage, savePage } from "./desktopClient";
-  import type { PageText } from "./types";
+  import {
+    checkPage,
+    readPage,
+    readPagePicture,
+    savePage,
+  } from "./desktopClient";
+  import { pictureViews } from "./presentation";
+  import type { PagePicture, PageText } from "./types";
 
   /**
    * The Workshop page editor (0.69.0; the owner's choice of 23 Nov 2026: "Edit in Companion"): the page's BBCode on the left, Steam's
@@ -40,6 +46,40 @@
   let busy = $state(false);
   let said = $state<{ ok: boolean; words: string } | null>(null);
   let timer: ReturnType<typeof setTimeout> | undefined;
+  // The page's pictures (0.171.0): what the last reading or check named, each file read once and kept as a picture in memory.
+  let pictures = $state<PagePicture[] | undefined>(undefined);
+  let sources = $state<Record<string, string>>({});
+  let failures = $state<Record<string, string>>({});
+  let asked = new Set<string>();
+  const views = $derived(pictureViews(pictures, sources, failures));
+
+  function letPicturesGo() {
+    for (const source of Object.values(sources)) URL.revokeObjectURL(source);
+    pictures = undefined;
+    sources = {};
+    failures = {};
+    asked = new Set();
+  }
+
+  function learnPictures(named: PagePicture[] | undefined) {
+    pictures = named;
+    const forMod = mod;
+    for (const { path } of named ?? []) {
+      if (path === null || asked.has(path)) continue;
+      asked.add(path);
+      void readPagePicture(game, repository, mod, path).then((answer) => {
+        if (forMod !== mod) return;
+        if (answer.state === "ready")
+          sources = {
+            ...sources,
+            [path]: URL.createObjectURL(
+              new Blob([new Uint8Array(answer.bytes)]),
+            ),
+          };
+        else failures = { ...failures, [path]: answer.failure.detail };
+      });
+    }
+  }
 
   const budget = $derived(reading.state === "ready" ? reading.page.budget : 0);
   const bytes = $derived(bytesOf(text));
@@ -48,6 +88,7 @@
 
   async function load() {
     reading = { state: "reading" };
+    letPicturesGo();
     const answer = await readPage(game, repository, mod);
     if (answer.state !== "ready") {
       reading = { state: "failed", failure: answer.failure };
@@ -57,6 +98,7 @@
     text = answer.value.text;
     saved = answer.value.exists ? answer.value.text : "";
     problems = answer.value.problems;
+    learnPictures(answer.value.pictures);
   }
 
   function edited() {
@@ -70,8 +112,10 @@
     const asked = text;
     const answer = await checkPage(game, repository, mod, asked);
     checking = false;
-    if (answer.state === "ready" && asked === text)
+    if (answer.state === "ready" && asked === text) {
       problems = answer.value.problems;
+      learnPictures(answer.value.pictures);
+    }
   }
 
   async function save() {
@@ -96,9 +140,13 @@
 
   $effect(() => {
     void [game, repository, mod];
-    void load();
+    // Only a change of mod reads again: what load reads first (the pictures it lets go) must not.
+    untrack(() => void load());
   });
-  onDestroy(() => clearTimeout(timer));
+  onDestroy(() => {
+    clearTimeout(timer);
+    letPicturesGo();
+  });
 </script>
 
 {#if reading.state === "reading"}
@@ -124,7 +172,11 @@
     </label>
     <div class="side">
       <span class="side-title">{t("publish-page-preview")}</span>
-      <BbcodePreview {text} label={t("publish-page-preview")} />
+      <BbcodePreview
+        {text}
+        label={t("publish-page-preview")}
+        pictures={views}
+      />
     </div>
   </div>
   <p id="publish-page-size" class={over ? "size over" : "size"}>

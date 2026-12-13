@@ -135,6 +135,26 @@ fn a_card_names_its_item_and_its_required_items() {
 }
 
 #[test]
+fn a_page_names_only_plain_picture_files_inside_its_repository() {
+    let data = json!({"pictures": [
+        {"address": "https://x/a.png", "path": "workshop/M/images/a.png"},
+        {"address": "https://y/b.png", "path": null},
+        {"address": "https://x/c.png", "path": "../outside.png"},
+        {"address": "https://x/d.png", "path": "/etc/d.png"},
+        {"address": "https://x/e.png", "path": "C:/e.png"},
+        {"address": "https://x/g.png", "path": "workshop\\..\\g.png"},
+        {"address": "https://x/f.png", "path": ""}
+    ]});
+    assert_eq!(pictures_named(&data), vec!["workshop/M/images/a.png".to_owned()]);
+    assert!(pictures_named(&json!({})).is_empty());
+}
+
+#[test]
+fn a_picture_no_reading_named_is_never_handed_over() {
+    assert!(page_picture("nogame", "norepo", "M", "workshop/M/images/a.png").is_err());
+}
+
+#[test]
 fn only_an_item_a_card_named_opens_in_steam() {
     assert!(open_in_steam("3999999999").is_err());
     assert!(open_in_steam("steam://evil").is_err());

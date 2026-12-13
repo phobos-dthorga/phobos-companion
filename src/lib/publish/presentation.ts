@@ -1,6 +1,8 @@
 import type {
   BatchPlan,
   OnSteam,
+  PagePicture,
+  PictureView,
   BatchResult,
   BatchRow,
   PendingRow,
@@ -214,4 +216,27 @@ const STALE_NOTES = "generated release notes are stale";
  */
 export function onlyStaleNotes(error: string | null | undefined): boolean {
   return !!error && error.includes(STALE_NOTES);
+}
+
+/**
+ * How the preview draws each picture on a page (0.171.0): by its address, the repository's copy once the host handed it over, a note
+ * while it is read or when it failed, and for an address with no repository file (or none named yet) the address alone, since the
+ * Companion fetches nothing from the internet.
+ */
+export function pictureViews(
+  pictures: PagePicture[] | undefined,
+  sources: Record<string, string>,
+  failures: Record<string, string>,
+): Record<string, PictureView> {
+  const views: Record<string, PictureView> = {};
+  for (const { address, path } of pictures ?? [])
+    views[address] =
+      path === null
+        ? { state: "elsewhere" }
+        : sources[path]
+          ? { state: "shown", source: sources[path] }
+          : failures[path] !== undefined
+            ? { state: "failed", reason: failures[path] }
+            : { state: "loading" };
+  return views;
 }

@@ -61,6 +61,11 @@ const MAX_MOD_NAME: usize = 120;
 
 /// Mods each repository's last reading named, as (repository path, mod).
 static KNOWN_MODS: Mutex<BTreeSet<(PathBuf, String)>> = Mutex::new(BTreeSet::new());
+/// Picture files each mod's last page reading or check named, as (repository path, mod, file within it): all the preview may be
+/// handed (0.171.0).
+static PAGE_PICTURES: Mutex<BTreeSet<(PathBuf, String, String)>> = Mutex::new(BTreeSet::new());
+/// The largest picture the preview is handed: far beyond any Workshop page's own.
+pub const MAX_PICTURE_BYTES: u64 = 16 * 1024 * 1024;
 /// Workshop numbers the last `show` named, for Open in Steam.
 static KNOWN_ITEMS: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
 /// Mods each repository's last client reading in this run named gone from Steam, as (repository path, mod): all Start over may
@@ -412,7 +417,57 @@ pub fn page(game: &str, name: &str, mod_: &str) -> Result<Value, Failure> {
     let root = known_mod(game, name, mod_)?;
     let answer = kit::run(TOOL, &page_arguments(&root, mod_, None))?;
     Outcome::required(&answer)?;
+    remember_pictures(&root, mod_, &answer["data"]);
     Ok(answer["data"].clone())
+}
+
+/// The files a page reading's pictures are served from (kit 1.233.0), each a plain path inside the repository; anything else the
+/// kit could ever send is dropped here too.
+pub fn pictures_named(data: &Value) -> Vec<String> {
+    data["pictures"]
+        .as_array()
+        .map(|rows| {
+            rows.iter()
+                .filter_map(|row| row["path"].as_str())
+                .filter(|path| {
+                    !path.is_empty()
+                        && !path.contains([':', '\\'])
+                        && Path::new(path).components().all(|part| matches!(part, std::path::Component::Normal(_)))
+                })
+                .map(str::to_owned)
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+fn remember_pictures(root: &Path, mod_: &str, data: &Value) {
+    let named = pictures_named(data);
+    if let Ok(mut known) = PAGE_PICTURES.lock() {
+        known.retain(|(path, name, _)| !(path == root && name == mod_));
+        known.extend(named.into_iter().map(|file| (root.to_path_buf(), mod_.to_owned(), file)));
+    }
+}
+
+/// One picture of a mod's page, as bytes, for the preview (0.171.0). Only a file the mod's last page reading or check named, and
+/// only while it is still inside the repository.
+pub fn page_picture(game: &str, name: &str, mod_: &str, file: &str) -> Result<Vec<u8>, Failure> {
+    let root = known_mod(game, name, mod_)?;
+    let named = PAGE_PICTURES
+        .lock()
+        .map(|known| known.contains(&(root.clone(), mod_.to_owned(), file.to_owned())))
+        .unwrap_or(false);
+    if !named {
+        return Err(Failure::refused("only a picture the page's last reading named can be shown"));
+    }
+    let unreadable = |problem: std::io::Error| Failure::refused(format!("{file}: {problem}"));
+    let whole = root.join(file).canonicalize().map_err(unreadable)?;
+    if !whole.starts_with(root.canonicalize().map_err(unreadable)?) {
+        return Err(Failure::refused(format!("{file} is not inside the repository")));
+    }
+    if std::fs::metadata(&whole).map_err(unreadable)?.len() > MAX_PICTURE_BYTES {
+        return Err(Failure::refused(format!("{file} is too large to show here")));
+    }
+    std::fs::read(&whole).map_err(unreadable)
 }
 
 fn sane_text(text: &str) -> Result<(), Failure> {
@@ -427,6 +482,7 @@ pub fn check_page(game: &str, name: &str, mod_: &str, text: &str) -> Result<Valu
     let root = known_mod(game, name, mod_)?;
     sane_text(text)?;
     let answer = kit::run_with_input(TOOL, &page_arguments(&root, mod_, Some("--check")), None, Some(text.as_bytes()))?;
+    remember_pictures(&root, mod_, &answer["data"]);
     Ok(answer["data"].clone())
 }
 

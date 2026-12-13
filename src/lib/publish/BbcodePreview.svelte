@@ -1,14 +1,26 @@
 <script lang="ts">
   import { t } from "../i18n/runtime";
   import { parseBbcode, type BbNode } from "./bbcode";
+  import type { PictureView } from "./types";
 
   /**
    * A Workshop page as Steam would show it, in the theme's colours (0.69.0). Drawn from the parsed tree as elements and text, never
-   * as HTML; a link shows its address beside its words and is never followed from here.
+   * as HTML; a link shows its address beside its words and is never followed from here. A picture (0.171.0) shows the repository's
+   * own copy the host handed over, by its address; any other address is named in a frame and never fetched.
    */
-  let { text, label }: { text: string; label: string } = $props();
+  let {
+    text,
+    label,
+    pictures = {},
+  }: {
+    text: string;
+    label: string;
+    pictures?: Record<string, PictureView>;
+  } = $props();
 
   const nodes = $derived(parseBbcode(text));
+  const viewOf = (address: string): PictureView =>
+    pictures[address] ?? { state: "elsewhere" };
 </script>
 
 <div class="preview" role="region" aria-label={label}>
@@ -17,8 +29,24 @@
 
 {#snippet draw(list: BbNode[])}
   {#each list as node, index (index)}
-    {#if node.kind === "text"}{node.text}{:else if node.kind === "h1"}<span
-        class="h1">{@render draw(node.children)}</span
+    {#if node.kind === "text"}{node.text}{:else if node.kind === "img"}{@const view =
+        viewOf(node.url)}{#if view.state === "shown"}<img
+          class="picture"
+          src={view.source}
+          alt={t("publish-preview-picture", { address: node.url })}
+        />{:else}<span class="picture-note"
+          >{view.state === "loading"
+            ? t("publish-preview-picture-loading", { address: node.url })
+            : view.state === "failed"
+              ? t("publish-preview-picture-failed", {
+                  address: node.url,
+                  reason: view.reason,
+                })
+              : t("publish-preview-picture-elsewhere", {
+                  address: node.url,
+                })}</span
+        >{/if}{:else if node.kind === "h1"}<span class="h1"
+        >{@render draw(node.children)}</span
       >{:else if node.kind === "h2"}<span class="h2"
         >{@render draw(node.children)}</span
       >{:else if node.kind === "h3"}<span class="h3"
@@ -86,6 +114,24 @@
   .link {
     color: var(--colour-accent);
     text-decoration: underline;
+  }
+
+  .picture {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin-block: 6px;
+    border-radius: 4px;
+  }
+
+  .picture-note {
+    display: block;
+    margin-block: 6px;
+    padding: 10px 12px;
+    font-size: var(--type-small);
+    color: var(--colour-text-muted);
+    border: 1px dashed var(--colour-line);
+    border-radius: 4px;
   }
 
   .address {

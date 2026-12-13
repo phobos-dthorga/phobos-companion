@@ -8,6 +8,22 @@ checklist for the first uploads** (a private and a public Ostranauts update as p
 [first-upload.md](first-upload.md). **The plan as it was, its build order and the planned-against-built table are history:
 [history/publishing-plan.md](history/publishing-plan.md).**
 
+## The preview's pictures (0.171.0, kit 1.233.0)
+
+The owner's screen note of 7 Dec 2026 ("we could improve this page and its layout, visually, by quite a fair margin") showed the
+preview printing every `[img]` as its bare address, so "As Steam will show it" was not. The owner chose this fix first, on 13 Dec 2026.
+
+- **How it works.** The kit's page reading and check name each picture's repository file, for an address under the catalogue's
+  `imageBase` (`steam-publish page`, `pictures`). The host keeps the files the mod's last reading named, and `publish_page_picture`
+  hands over only one of those, still inside the repository, at most 16 MB. The window shows it as a blob; the program's
+  `img-src` stays `'self' asset: data: blob:`, so **nothing is fetched from the internet**. An address with no repository file is
+  named in a dashed frame instead.
+- **What it lets the person do:** see their page's pictures beside its words while editing, including pictures not yet pushed.
+  **What it stops:** nothing. **How it changes things:** a wrong or missing picture shows before an upload, not after.
+  **What else notices:** nothing outside the page; the kit's existing check still refuses a picture missing from the repository.
+- **Every game:** a repository with no `imageBase` (phobos-ostranauts) would show any picture's address in its frame; its pages
+  hold none today. **Risk:** none to the player's things; it only reads, so it has no setting (agent's grading).
+
 ## Gallery (0.166.0, kit 1.222.0)
 
 The owner's cards of 9 December 2026 chose full gallery control, pictures with a version or alone, automatically shrinking a

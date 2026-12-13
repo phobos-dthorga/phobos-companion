@@ -10,7 +10,7 @@ see: task-publish-mod, task-publish-several, task-publish-start-over, task-going
 
 Each mod has a card, dependencies first: its item number or **Not on Steam yet**, the version here against the one on Steam, its visibility, and its next step. Choose one to see:
 
-- **Workshop page**: the page's BBCode on the left and Steam's look on the right, with a byte counter and every problem the tools find. **Save the page** writes the file in the repository, only when it has no problems.
+- **Workshop page**: the page's BBCode on the left and Steam's look on the right, with a byte counter and every problem the tools find. The page's own pictures show there from the repository's copy; a picture from anywhere else is named in a frame instead, since the Companion fetches nothing from the internet. **Save the page** writes the file in the repository, only when it has no problems.
 - **Change note**: exactly what Steam will get with the next upload: every version since the last one sent.
 - **On Steam**: the item, its visibility, tags, Required items, cover, any hold, and what is still to do on Steam.
 - **Uploads**: each upload sent from this PC.

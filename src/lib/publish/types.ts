@@ -149,7 +149,19 @@ export type PageText = {
   bytes: number;
   budget: number;
   problems: string[];
+  /** Each picture's address, with the repository file it is served from, or null (kit 1.233.0; absent from an older kit). */
+  pictures?: PagePicture[];
 };
+
+/** A picture on a page: its address, and the repository file behind it when there is one. */
+export type PagePicture = { address: string; path: string | null };
+
+/** How the preview draws one picture: the repository's copy once read, or why not (0.171.0). */
+export type PictureView =
+  | { state: "shown"; source: string }
+  | { state: "loading" }
+  | { state: "elsewhere" }
+  | { state: "failed"; reason: string };
 
 /** What a press did: the kit's word, its reason when it refused, and its answer's data. */
 export type PressResult = {

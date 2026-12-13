@@ -159,6 +159,24 @@ export async function readPage(
   );
 }
 
+/** One picture of a mod's page, raw, for the preview: the host hands over only a file the page's last reading named. Only reads. */
+export async function readPagePicture(
+  game: string,
+  repository: string,
+  modName: string,
+  path: string,
+): Promise<{ state: "ready"; bytes: Uint8Array } | Failed> {
+  return ask<ArrayBuffer | number[], { state: "ready"; bytes: Uint8Array }>(
+    "publish_page_picture",
+    { game, repository, modName, path },
+    (raw) => ({
+      state: "ready",
+      bytes:
+        raw instanceof ArrayBuffer ? new Uint8Array(raw) : Uint8Array.from(raw),
+    }),
+  );
+}
+
 /** Checks a text without writing anything. */
 export async function checkPage(
   game: string,

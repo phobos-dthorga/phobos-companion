@@ -4,6 +4,22 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.171.0] - 2026-12-13
+
+**The Publish preview shows your page's pictures** (your screen note of 7 Dec 2026, and your choice of 13 Dec 2026 to fix this
+first). Tool kit 1.233.0 (from 1.231.2).
+
+### Fixed
+
+- **As Steam will show it printed every picture as its bare [img] address.** A picture kept in the repository now shows there,
+  from the repository's own copy, even before it is pushed; a picture from anywhere else is named in a dashed frame, since the
+  Companion fetches nothing from the internet. The host hands over only a file the page's last reading named, inside the
+  repository ([design record](docs/publishing.md#the-previews-pictures-01710-kit-12330)). Read on phobos-rimworld (all 31 pictures
+  on its ten pages) and phobos-ostranauts (no imageBase, and its Framework page has no pictures).
+- **Mods → Textures no longer asks again and again to encode a picture that can never be encoded** (your screen note of 11 Dec
+  2026), from the tool kit's 1.232.1: a damaged picture, such as RimSimManagementFramework's CustomSignBase.png, is listed as
+  broken, for its author to fix.
+
 ## [0.170.0] - 2026-12-10
 
 **D'thorga What If, a plugin: change a rule's figures over your save's whole past and keep the ones you like** (your answer of 10 Dec

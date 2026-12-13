@@ -8,6 +8,7 @@ import {
   goneOf,
   nextStep,
   onSteamWords,
+  pictureViews,
   planFits,
   toggledIn,
   waitingCount,
@@ -239,5 +240,25 @@ describe("an item Steam no longer has (0.159.0)", () => {
     expect(goneOf(hidden)).toEqual([]);
     expect(onSteamWords(hidden[0])).toBe("publish-on-steam-hidden");
     expect(onSteamWords(cardsOf(repository(null))[0])).toBeNull();
+  });
+});
+
+describe("the preview's pictures", () => {
+  it("shows the repository's copy once read, says why otherwise", () => {
+    const pictures = [
+      { address: "https://r/a.png", path: "w/a.png" },
+      { address: "https://r/b.png", path: "w/b.png" },
+      { address: "https://r/c.png", path: "w/c.png" },
+      { address: "https://else/d.png", path: null },
+    ];
+    expect(
+      pictureViews(pictures, { "w/a.png": "blob:a" }, { "w/c.png": "gone" }),
+    ).toEqual({
+      "https://r/a.png": { state: "shown", source: "blob:a" },
+      "https://r/b.png": { state: "loading" },
+      "https://r/c.png": { state: "failed", reason: "gone" },
+      "https://else/d.png": { state: "elsewhere" },
+    });
+    expect(pictureViews(undefined, {}, {})).toEqual({});
   });
 });

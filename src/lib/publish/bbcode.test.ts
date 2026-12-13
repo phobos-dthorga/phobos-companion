@@ -55,6 +55,23 @@ describe("a Workshop page's BBCode", () => {
     ]);
   });
 
+  it("reads a picture with one HTTPS address, its own line's break as spacing", () => {
+    expect(parseBbcode("[img]https://example.com/a.png[/img]\nAfter")).toEqual([
+      { kind: "img", url: "https://example.com/a.png" },
+      { kind: "text", text: "After" },
+    ]);
+  });
+
+  it("keeps any other picture as text", () => {
+    for (const text of [
+      "[img]http://example.com/a.png[/img]",
+      "[img]javascript:alert(1)[/img]",
+      "[img][/img]",
+      "[img]https://a b[/img]",
+    ])
+      expect(parseBbcode(text)).toEqual([{ kind: "text", text }]);
+  });
+
   it("counts bytes as Steam does", () => {
     expect(bytesOf("abc")).toBe(3);
     expect(bytesOf("“quoted”")).toBe(12);

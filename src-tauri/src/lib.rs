@@ -1367,6 +1367,18 @@ async fn publish_page_text(game: String, repository: String, mod_name: String) -
     blocking(move || publish_page::page(&game, &repository, &mod_name)).await
 }
 
+/// One picture of a mod's page, raw, for the preview: only a file the page's last reading named (0.171.0). Only reads.
+#[tauri::command]
+async fn publish_page_picture(
+    game: String,
+    repository: String,
+    mod_name: String,
+    path: String,
+) -> Result<tauri::ipc::Response, Failure> {
+    blocking(move || publish_page::page_picture(&game, &repository, &mod_name, &path).map(tauri::ipc::Response::new))
+        .await
+}
+
 /// Checks a page's text without writing anything (0.69.0).
 #[tauri::command]
 async fn publish_check_page(
@@ -3020,6 +3032,7 @@ pub fn run() {
             publish_waiting,
             publish_show,
             publish_page_text,
+            publish_page_picture,
             publish_check_page,
             publish_save_page,
             publish_prepare,

@@ -4,6 +4,17 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.174.1] - 2026-12-14
+
+**Test rows carry their versions again**: the tool kit is phobos-modkit 1.240.0 (from 1.233.0).
+
+### Fixed
+
+- **A repository's products file is read again.** The kit pinned here could not read a products file that lists each product's
+  source paths (phobos-modkit 1.236.0), and treated it as missing. So test rows showed no versions, verdicts were kept without
+  them, the claims board could not match a product's other names, and the batch upload's verdict check found no rows to hold back.
+  All of these work again. Checked with phobos-rimworld, whose products file has the paths, and phobos-modkit itself.
+
 ## [0.174.0] - 2026-12-14
 
 **What the tools said is laid out for reading** (your screen note of 14 Dec 2026, "can be improved visually and this is across

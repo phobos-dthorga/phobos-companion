@@ -4,6 +4,19 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.173.0] - 2026-12-13
+
+**The Publish page is easier to take in** (your screen note of 7 Dec 2026, "we could improve this page and its layout,
+visually, by quite a fair margin", and your go-ahead of 13 Dec 2026).
+
+### Changed
+
+- **Send several at once takes the place of the mod list and the mod in view** while it is on, instead of sitting above them
+  ([design record](docs/publishing.md#the-pages-layout-01730)).
+- **How uploads reach Steam is one band in two groups**: Sending through, and Is it still on Steam?. Its two long explanations
+  fold into How these work.
+- **Each mod's card is three lines**: its name and next step, the versions, and its item and visibility.
+
 ## [0.172.0] - 2026-12-13
 
 **The Chat page reads like a conversation** (your screen notes of 9 Dec 2026, "needs to be improved, visually, by a great deal"

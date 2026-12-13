@@ -3166,6 +3166,8 @@
     "publish-guide-link": "How to set a repository up for publishing",
     "publish-repository-label": "Which repository",
     "publish-sending-title": "How uploads reach Steam",
+    "publish-sending-through": "Sending through",
+    "publish-how-these": "How these work",
     "publish-via-label": "Send uploads through",
     "publish-via-steam": "The Steam client",
     "publish-via-steamcmd": "SteamCMD",

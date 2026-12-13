@@ -163,6 +163,19 @@ plan must give the same fingerprint, which the host then passes to the kit so th
 shared build files and an installed copy that differs; a new held mod left out because the library it needs was) and
 phobos-ostranauts (four mods going, one held and public item left out, installed copies not comparable there).
 
+## The page's layout (0.173.0)
+
+**Request** (the owner's screen note of 7 Dec 2026): "It looks as if we could improve this page and its layout, visually, by
+quite a fair margin?" The owner's go-ahead of 13 Dec 2026 took the three changes below, each the **agent's choice**, for the owner
+to revise.
+
+- **Send several at once takes the place of the cards and the mod in view** while it is on. Before, the batch panel sat above
+  both, so the page held two ways of sending at once.
+- **The strip at the top is one band in two groups**: **Sending through** (the Steam client or SteamCMD, and Send several at
+  once) and **Is it still on Steam?** (Read Steam back, the two checks, Start over). The two longer explanations fold into **How
+  these work**, closed at first.
+- **Each card is three lines**: name and next step; the versions; the item and its visibility.
+
 ## Gone from Steam, and starting over (0.159.0, kit 1.213.0)
 
 **Request** (the owner, 7 Dec 2026): "I deleted all of my mods from Steam for Rimworld so I could start over with the CHANGELOGs ...

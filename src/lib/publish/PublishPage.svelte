@@ -423,86 +423,87 @@
 
   <section class="strip" aria-labelledby="publish-sending">
     <h2 id="publish-sending">{t("publish-sending-title")}</h2>
-    <div class="toggles" role="group" aria-label={t("publish-via-label")}>
-      <button
-        type="button"
-        class="toggle"
-        aria-pressed={via === "steam"}
-        onclick={() => (via = "steam")}>{t("publish-via-steam")}</button
-      >
-      <button
-        type="button"
-        class="toggle"
-        aria-pressed={via === "steamcmd"}
-        onclick={() => (via = "steamcmd")}>{t("publish-via-steamcmd")}</button
-      >
+    <!-- One band, two groups side by side (0.173.0): how mods are sent, and what Steam holds. Why a button is off stays in view;
+         how each works is folded. -->
+    <div class="groups">
+      <div class="group">
+        <h3 class="small-heading">{t("publish-sending-through")}</h3>
+        <div class="toggles" role="group" aria-label={t("publish-via-label")}>
+          <button
+            type="button"
+            class="toggle"
+            aria-pressed={via === "steam"}
+            onclick={() => (via = "steam")}>{t("publish-via-steam")}</button
+          >
+          <button
+            type="button"
+            class="toggle"
+            aria-pressed={via === "steamcmd"}
+            onclick={() => (via = "steamcmd")}
+            >{t("publish-via-steamcmd")}</button
+          >
+        </div>
+        <div class="buttons">
+          <button
+            type="button"
+            class="toggle"
+            aria-pressed={several}
+            disabled={busy}
+            onclick={toggleSeveral}
+            >{t("publish-several", { count: waiting })}</button
+          >
+        </div>
+        {#if !uploads}
+          <p class="small off">{t("publish-uploads-off")}</p>
+        {/if}
+      </div>
+      <div class="group">
+        <h3 class="small-heading">{t("publish-on-steam-title")}</h3>
+        <div class="buttons">
+          <button
+            type="button"
+            class="action"
+            disabled={busy || !steamBack}
+            onclick={readBack}>{t("publish-read-back")}</button
+          >
+          <button
+            type="button"
+            class="action"
+            disabled={busy}
+            onclick={askCheck}>{t("publish-check-client")}</button
+          >
+          <button
+            type="button"
+            class="action"
+            disabled={busy || !steamBack}
+            onclick={checkPublic}>{t("publish-check-public")}</button
+          >
+          <button
+            type="button"
+            class="action"
+            disabled={busy || gone.length === 0}
+            onclick={() => askStartOver(gone)}
+            >{t("publish-start-over-all", { count: gone.length })}</button
+          >
+        </div>
+        {#if gone.length === 0}
+          <p class="small muted">{t("publish-start-over-none")}</p>
+        {/if}
+        {#if !steamBack}
+          <p class="small muted">{t("publish-steam-back-off")}</p>
+        {/if}
+      </div>
     </div>
-    <p class="small muted">
-      {via === "steam"
-        ? t("publish-via-steam-how")
-        : t("publish-via-steamcmd-how")}
-    </p>
-    {#if !uploads}
-      <p class="small off">{t("publish-uploads-off")}</p>
-    {/if}
-    <div class="buttons">
-      <button
-        type="button"
-        class="action"
-        disabled={busy || !steamBack}
-        onclick={readBack}>{t("publish-read-back")}</button
-      >
-      <button
-        type="button"
-        class="toggle"
-        aria-pressed={several}
-        disabled={busy}
-        onclick={toggleSeveral}
-        >{t("publish-several", { count: waiting })}</button
-      >
-    </div>
-    <h3 class="small-heading">{t("publish-on-steam-title")}</h3>
-    <p class="small muted">{t("publish-on-steam-how")}</p>
-    <div class="buttons">
-      <button type="button" class="action" disabled={busy} onclick={askCheck}
-        >{t("publish-check-client")}</button
-      >
-      <button
-        type="button"
-        class="action"
-        disabled={busy || !steamBack}
-        onclick={checkPublic}>{t("publish-check-public")}</button
-      >
-      <button
-        type="button"
-        class="action"
-        disabled={busy || gone.length === 0}
-        onclick={() => askStartOver(gone)}
-        >{t("publish-start-over-all", { count: gone.length })}</button
-      >
-    </div>
-    {#if gone.length === 0}
-      <p class="small muted">{t("publish-start-over-none")}</p>
-    {/if}
-    {#if !steamBack}
-      <p class="small muted">{t("publish-steam-back-off")}</p>
-    {/if}
+    <details class="how-these">
+      <summary class="small">{t("publish-how-these")}</summary>
+      <p class="small muted">
+        {via === "steam"
+          ? t("publish-via-steam-how")
+          : t("publish-via-steamcmd-how")}
+      </p>
+      <p class="small muted">{t("publish-on-steam-how")}</p>
+    </details>
   </section>
-
-  {#if several && chosenRepository && chosenRepository.failure === undefined}
-    {#key chosenRepository.repository}
-      <BatchPanel
-        game={game.id}
-        repository={chosenRepository.repository}
-        {uploads}
-        {via}
-        {senderWords}
-        {busy}
-        onbusy={(now) => (busy = now)}
-        onfinished={() => void load()}
-      />
-    {/key}
-  {/if}
 
   {#if chosenRepository?.failure !== undefined}
     <p class="refused" role="status">
@@ -618,172 +619,195 @@
     </div>
   {/if}
 
-  <div class="layout">
-    <nav class="list" aria-label={t("publish-list-label")}>
-      <ul>
-        {#each cards as entry (entry.mod)}
-          <li>
+  <!-- Send several at once takes the place of the one-mod view (0.173.0; the owner's screen note of 7 Dec 2026), so the mods
+       are never listed twice; pressing it again comes back. -->
+  {#if several && chosenRepository && chosenRepository.failure === undefined}
+    {#key chosenRepository.repository}
+      <BatchPanel
+        game={game.id}
+        repository={chosenRepository.repository}
+        {uploads}
+        {via}
+        {senderWords}
+        {busy}
+        onbusy={(now) => (busy = now)}
+        onfinished={() => void load()}
+      />
+    {/key}
+  {:else}
+    <div class="layout">
+      <nav class="list" aria-label={t("publish-list-label")}>
+        <ul>
+          {#each cards as entry (entry.mod)}
+            <li>
+              <button
+                type="button"
+                class="entry"
+                aria-pressed={chosen?.mod === entry.mod}
+                onclick={() => choose(entry)}
+              >
+                <!-- Three lines a card (0.173.0): the mod and its step, the versions, then the item and what Steam was seen holding. -->
+                <span class="top">
+                  <span class="title">{entry.mod}</span>
+                  <span class={`step step-${entry.step}`}
+                    >{t(STEP_WORDS[entry.step])}</span
+                  >
+                </span>
+                <span class="small">
+                  {t("publish-card-versions", {
+                    here: entry.version ?? "?",
+                    steam: entry.uploadedVersion ?? t("publish-card-none"),
+                  })}
+                </span>
+                <span class="small muted">
+                  {entry.itemId
+                    ? t("publish-card-item", {
+                        item: entry.itemId,
+                        visibility: t(
+                          VISIBILITY_WORDS[entry.visibility ?? "private"],
+                        ),
+                      })
+                    : t("publish-card-not-on-steam")}{#if onSteamWords(entry)}
+                    ·
+                    <span
+                      class={`on-steam on-steam-${entry.onSteam?.state ?? ""}`}
+                      >{t(onSteamWords(entry) ?? "", {
+                        via: t(
+                          entry.onSteam?.via === "client"
+                            ? "publish-on-steam-via-client"
+                            : "publish-on-steam-via-public",
+                        ),
+                      })}</span
+                    >{/if}
+                </span>
+              </button>
+            </li>
+          {/each}
+        </ul>
+      </nav>
+
+      {#if chosen}
+        <section class="view" aria-labelledby="publish-mod-title" data-ask>
+          <h2 id="publish-mod-title">{shown?.title ?? chosen.mod}</h2>
+          <p class="small muted">
+            {t("publish-view-line", {
+              mod: chosen.mod,
+              version: chosen.version ?? "?",
+              step: t(STEP_WORDS[chosen.step]),
+            })}
+          </p>
+          {#if onlyStaleNotes(chosen.error)}
+            <p class="small">{t("publish-notes-to-write")}</p>
+          {:else if chosen.error}
+            <p class="refused">
+              {t("publish-not-ready", { reason: chosen.error })}
+            </p>
+          {/if}
+          {#if chosen.step === "gone"}
+            <p class="refused">
+              {t("publish-gone-body", { item: chosen.itemId ?? "" })}
+            </p>
+            <div class="buttons">
+              <button
+                type="button"
+                class="action"
+                disabled={busy}
+                onclick={() => askStartOver([chosen])}
+                >{t("publish-start-over-one")}</button
+              >
+            </div>
+          {/if}
+          {#if chosen.blockers.length > 0}
+            <p class="blockers-title">{t("publish-blockers")}</p>
+            <ul class="blockers">
+              {#each chosen.blockers as blocker (blocker)}<li>
+                  {blocker}
+                </li>{/each}
+            </ul>
+          {/if}
+          <div class="buttons">
             <button
               type="button"
-              class="entry"
-              aria-pressed={chosen?.mod === entry.mod}
-              onclick={() => choose(entry)}
+              class="toggle"
+              aria-pressed={build}
+              onclick={() => (build = !build)}
+              >{t("publish-build-first")}</button
             >
-              <span class="title">{entry.mod}</span>
-              <span class="small muted">
-                {entry.itemId
-                  ? t("publish-card-item", {
-                      item: entry.itemId,
-                      visibility: t(
-                        VISIBILITY_WORDS[entry.visibility ?? "private"],
-                      ),
-                    })
-                  : t("publish-card-not-on-steam")}
-              </span>
-              {#if onSteamWords(entry)}
-                <span
-                  class={`small on-steam on-steam-${entry.onSteam?.state ?? ""}`}
-                  >{t(onSteamWords(entry) ?? "", {
-                    via: t(
-                      entry.onSteam?.via === "client"
-                        ? "publish-on-steam-via-client"
-                        : "publish-on-steam-via-public",
-                    ),
-                  })}</span
-                >
-              {/if}
-              <span class="small">
-                {t("publish-card-versions", {
-                  here: entry.version ?? "?",
-                  steam: entry.uploadedVersion ?? t("publish-card-none"),
-                })}
-              </span>
-              <span class={`step step-${entry.step}`}
-                >{t(STEP_WORDS[entry.step])}</span
-              >
-            </button>
-          </li>
-        {/each}
-      </ul>
-    </nav>
-
-    {#if chosen}
-      <section class="view" aria-labelledby="publish-mod-title" data-ask>
-        <h2 id="publish-mod-title">{shown?.title ?? chosen.mod}</h2>
-        <p class="small muted">
-          {t("publish-view-line", {
-            mod: chosen.mod,
-            version: chosen.version ?? "?",
-            step: t(STEP_WORDS[chosen.step]),
-          })}
-        </p>
-        {#if onlyStaleNotes(chosen.error)}
-          <p class="small">{t("publish-notes-to-write")}</p>
-        {:else if chosen.error}
-          <p class="refused">
-            {t("publish-not-ready", { reason: chosen.error })}
-          </p>
-        {/if}
-        {#if chosen.step === "gone"}
-          <p class="refused">
-            {t("publish-gone-body", { item: chosen.itemId ?? "" })}
-          </p>
-          <div class="buttons">
             <button
               type="button"
               class="action"
               disabled={busy}
-              onclick={() => askStartOver([chosen])}
-              >{t("publish-start-over-one")}</button
+              onclick={prepare}>{t("publish-prepare")}</button
             >
+            {#if uploads && uploadKind(chosen)}
+              <button
+                type="button"
+                class="action strong"
+                disabled={busy}
+                onclick={askUpload}
+                >{uploadKind(chosen) === "create"
+                  ? t("publish-upload-private")
+                  : t("publish-send-update")}</button
+              >
+            {/if}
+            {#if uploads && chosen.itemId && !chosen.due && chosen.visibility !== "public"}
+              <button
+                type="button"
+                class="action strong"
+                disabled={busy}
+                onclick={askPublic}>{t("publish-make-public")}</button
+              >
+            {/if}
+            {#if shown?.itemId}
+              <button type="button" class="action" onclick={openInSteam}
+                >{t("publish-open-steam")}</button
+              >
+            {/if}
+            <AskSession
+              about={t("publish-ask", { mod: shown?.title ?? chosen.mod })}
+              question={t("publish-ask-question")}
+            />
           </div>
-        {/if}
-        {#if chosen.blockers.length > 0}
-          <p class="blockers-title">{t("publish-blockers")}</p>
-          <ul class="blockers">
-            {#each chosen.blockers as blocker (blocker)}<li>
-                {blocker}
-              </li>{/each}
-          </ul>
-        {/if}
-        <div class="buttons">
-          <button
-            type="button"
-            class="toggle"
-            aria-pressed={build}
-            onclick={() => (build = !build)}>{t("publish-build-first")}</button
-          >
-          <button type="button" class="action" disabled={busy} onclick={prepare}
-            >{t("publish-prepare")}</button
-          >
-          {#if uploads && uploadKind(chosen)}
-            <button
-              type="button"
-              class="action strong"
-              disabled={busy}
-              onclick={askUpload}
-              >{uploadKind(chosen) === "create"
-                ? t("publish-upload-private")
-                : t("publish-send-update")}</button
-            >
-          {/if}
-          {#if uploads && chosen.itemId && !chosen.due && chosen.visibility !== "public"}
-            <button
-              type="button"
-              class="action strong"
-              disabled={busy}
-              onclick={askPublic}>{t("publish-make-public")}</button
-            >
-          {/if}
-          {#if shown?.itemId}
-            <button type="button" class="action" onclick={openInSteam}
-              >{t("publish-open-steam")}</button
-            >
-          {/if}
-          <AskSession
-            about={t("publish-ask", { mod: shown?.title ?? chosen.mod })}
-            question={t("publish-ask-question")}
-          />
-        </div>
 
-        {#if card.state === "reading"}
-          <Placeholder shape="rows" rows={4} />
-        {:else if card.state === "failed"}
-          <FailurePanel failure={card.failure} onretry={loadCard} />
-        {:else if shown && chosenRepository}
-          <Tabs {tabs} id="publish" label={t("publish-tabs-label")}>
-            {#snippet children(tab)}
-              {#if tab === "note"}
-                {@render notePart(shown)}
-              {:else if tab === "steam"}
-                {@render steamPart(shown)}
-              {:else if tab === "history"}
-                {@render historyPart(shown)}
-              {:else if tab === "gallery"}
-                {#key `${chosenRepository.repository}/${chosen.mod}`}
-                  <GalleryPanel
+          {#if card.state === "reading"}
+            <Placeholder shape="rows" rows={4} />
+          {:else if card.state === "failed"}
+            <FailurePanel failure={card.failure} onretry={loadCard} />
+          {:else if shown && chosenRepository}
+            <Tabs {tabs} id="publish" label={t("publish-tabs-label")}>
+              {#snippet children(tab)}
+                {#if tab === "note"}
+                  {@render notePart(shown)}
+                {:else if tab === "steam"}
+                  {@render steamPart(shown)}
+                {:else if tab === "history"}
+                  {@render historyPart(shown)}
+                {:else if tab === "gallery"}
+                  {#key `${chosenRepository.repository}/${chosen.mod}`}
+                    <GalleryPanel
+                      game={game.id}
+                      repository={chosenRepository.repository}
+                      mod={chosen.mod}
+                      {uploads}
+                      disabled={busy}
+                      onbusy={(value) => (busy = value)}
+                    />
+                  {/key}
+                {:else}
+                  <PageEditor
                     game={game.id}
                     repository={chosenRepository.repository}
                     mod={chosen.mod}
-                    {uploads}
-                    disabled={busy}
-                    onbusy={(value) => (busy = value)}
+                    onsaved={() => void loadCard()}
                   />
-                {/key}
-              {:else}
-                <PageEditor
-                  game={game.id}
-                  repository={chosenRepository.repository}
-                  mod={chosen.mod}
-                  onsaved={() => void loadCard()}
-                />
-              {/if}
-            {/snippet}
-          </Tabs>
-        {/if}
-      </section>
-    {/if}
-  </div>
+                {/if}
+              {/snippet}
+            </Tabs>
+          {/if}
+        </section>
+      {/if}
+    </div>
+  {/if}
 {/if}
 <p class="muted how">{t("publish-how")}</p>
 
@@ -950,6 +974,44 @@
   .confirm-warning {
     margin-block: 4px;
     font-size: var(--type-small);
+  }
+
+  /* The band's two groups sit side by side where there is room, one above the other where there is not (0.173.0). */
+  .groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 8px 24px;
+  }
+
+  .group .buttons {
+    margin-top: 6px;
+  }
+
+  .how-these summary {
+    min-height: var(--control-min);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    color: var(--colour-accent);
+    cursor: pointer;
+  }
+
+  .how-these summary::before {
+    content: "▸";
+  }
+
+  .how-these[open] summary::before {
+    content: "▾";
+  }
+
+  .entry .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2px 8px;
+    width: 100%;
   }
 
   .layout {

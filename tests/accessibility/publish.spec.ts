@@ -370,7 +370,7 @@ for (const [name, viewport] of [
       ).toBeVisible();
       await expect(
         list.getByRole("button", {
-          name: /SampleContent.*Not on Steam yet.*Held back/,
+          name: /SampleContent.*Held back.*Not on Steam yet/,
         }),
       ).toBeVisible();
       await expect(

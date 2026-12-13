@@ -4,6 +4,11 @@
 part of Companion". This takes up the button left open in phobos-rimworld's `docs/development/workshop-dense-pages.md` ("Next, if
 wanted: a Companion button").
 
+**Progress (14 Dec 2026):** steps 1 and 2 are built. phobos-modkit 1.241.0 has `workshop-cards draw` (Pillow allowed kit-wide, the
+owner's card), and 1.242.0 has `workshop-cards check`. phobos-rimworld pins 1.242.0, its old script is gone, and each card list names
+its mod's changelog. Step 3 (release-tag addresses) is next. The kit's page is `external/phobos-modkit/docs/workshop-cards.md`; the
+Pictures tab calls `draw --out` to look first and `check --json` for its flags.
+
 ## The owner's choices (question cards, 14 Dec 2026)
 
 | Question | Owner's choice |

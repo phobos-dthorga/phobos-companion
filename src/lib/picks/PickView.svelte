@@ -53,7 +53,14 @@
       ),
   );
 
+  // A list read again may hold a try exported again under its old name (0.174.2): the thumbnails drawn so far are let go with it.
   $effect(() => {
+    void placed;
+    thumbnails = {};
+  });
+
+  $effect(() => {
+    void placed;
     if (!glance) return;
     const tries = pick.tries;
     // Asking the host writes to the activity strip's state: untracked, so this effect never waits on its own write.

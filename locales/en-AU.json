@@ -697,6 +697,7 @@
     "media-only-before": "This picture was removed in this change, so it has only a before.",
     "media-only-after": "This picture is new in this change, so it has only an after.",
     "media-dimensions": "{ $width } × { $height } pixels",
+    "media-sizes-differ": "These two are different sizes: { $before } is { $beforeWidth } × { $beforeHeight } pixels and { $after } is { $afterWidth } × { $afterHeight }, so one is drawn larger or smaller than it really is. Compare them at the size each is used.",
     "media-picture-label": "The picture, { $side }",
     "media-view-label": "How to compare",
     "media-view-side": "Side by side",

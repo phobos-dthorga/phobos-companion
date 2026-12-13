@@ -14,7 +14,10 @@ same views as the code viewer: **Side by side**, **Flick between them** (**Z**),
 grounds, including the game's own (soil and dark stone for RimWorld). A sound has its players, spectrograms and the band alone.
 
 **Compare with:** sets the try in focus against the one in use now, or against any other try, so a new picture with nothing in
-use is compared too, and a correction try shows exactly what the fix touched. **Mark loose specks and fringes** paints the edge
+use is compared too, and a correction try shows exactly what the fix touched. **The left side stays what you compare with**; the
+try you choose shows on the right. When the two are different sizes, a note above them says so, since one is then drawn larger
+or smaller than it really is (a try exported at an item's size beside a full-size picture needs exporting again). A try exported
+again under its old name shows its new picture once the page reads its list again. **Mark loose specks and fringes** paints the edge
 check's findings in the accent colour, with their counts beside the picture. The zoom, the ground, the view and the marks stay as
 you left them from one pick and try to the next, and the next time you open the Companion.
 

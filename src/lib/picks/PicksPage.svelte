@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { t } from "../i18n/runtime";
+  import { forgetAddresses } from "../media/addresses";
   import { here, setFocus } from "../navigation/navigation.svelte";
   import FailurePanel from "../shell/FailurePanel.svelte";
   import Placeholder from "../shell/Placeholder.svelte";
@@ -68,6 +69,8 @@
 
   async function load() {
     const answer = await readPicks();
+    // A try exported again keeps its name: what was kept by name is let go, so every picture is read afresh (0.174.2).
+    forgetAddresses();
     reading =
       answer.state === "ready"
         ? { state: "ready", list: answer.list }

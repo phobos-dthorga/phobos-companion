@@ -16,6 +16,8 @@
 
   $effect(() => {
     const there = files.filter((file) => file.there);
+    // Files listed again may have been made again under their old names (0.174.2): what was drawn before is let go.
+    addresses = {};
     // Asking the host writes to the activity strip's state: untracked, so this effect never waits on its own write.
     untrack(() => {
       for (const { path } of there)

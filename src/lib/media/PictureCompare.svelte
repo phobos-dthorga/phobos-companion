@@ -220,6 +220,20 @@
   </figure>
 {/snippet}
 
+{#if before && after && (before.width !== after.width || before.height !== after.height)}
+  <!-- 0.174.2 (the owner's screen note of 14 Dec 2026: tries exported at an icon's size beside a full-size picture looked "wrong"). -->
+  <p class="sizes-differ" role="note">
+    {t("media-sizes-differ", {
+      before: labels.before,
+      beforeWidth: number(before.width),
+      beforeHeight: number(before.height),
+      after: labels.after,
+      afterWidth: number(after.width),
+      afterHeight: number(after.height),
+    })}
+  </p>
+{/if}
+
 <div class="controls" bind:this={here}>
   {#if both}
     <div class="toggles" role="group" aria-label={t("media-view-label")}>
@@ -424,6 +438,13 @@
   .loose {
     color: var(--colour-accent);
     font-weight: 600;
+  }
+
+  .sizes-differ {
+    margin: 0 12px 8px;
+    padding: 6px 10px;
+    border-left: 3px solid var(--colour-risk);
+    background-image: linear-gradient(var(--tint-risk), var(--tint-risk));
   }
 
   .scroll {

@@ -4,6 +4,22 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.175.0] - 2026-12-14
+
+**The Picks page shows the try you chose** (your screen note of 14 Dec 2026: "the wrong picture shows").
+
+### Added
+
+- **Two pictures of different sizes say so** wherever pictures are compared: the Picks page, the code viewer, the Mods page. A note
+  above them names each one's size, since one is then drawn larger or smaller than it really is. Tries exported at an item's size
+  beside a full-size picture now show at once that they need exporting again.
+
+### Fixed
+
+- **A try exported again shows its new picture.** Art tools write a new export under the same name, and the small pictures of the
+  tries were kept by name for as long as the program was open, so they showed the old picture beside the new one. They are now read
+  afresh whenever the page reads its list again: on opening it, after a pick, and on Look again.
+
 ## [0.174.1] - 2026-12-14
 
 **Test rows carry their versions again**: the tool kit is phobos-modkit 1.240.0 (from 1.233.0).

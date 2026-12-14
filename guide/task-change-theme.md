@@ -13,8 +13,10 @@ At **How much colour**, above the themes, press **Gentle**, **Medium** (the firs
 every theme, and is kept for next time.
 - Every page takes its group's colour: **Play** pages blue, **Code** lilac, **Tools** green, in House D'thorga. **Gentle** shows it
   as lines: a stripe beside the open page, a line under its title, its tab's underline. A band runs across the top.
-- **Medium** adds tinted backgrounds: buttons, counts, keys, tables, the top of each page and anything marked with a coloured edge.
-- **Bold** makes the band thicker, the crest colourful, waiting counts solid, and tints each group of pages.
+- **Medium** adds tinted backgrounds: buttons, counts, keys, tables, the top of each page and anything marked with a coloured edge,
+  and a bar of the page's colour along the top of each panel.
+- **Bold** makes the band thicker, the crest colourful, waiting counts solid, tints each group of pages, and washes each panel in
+  its page's colour, with its table heads on a shade of it. **High contrast** stays stark: it never takes the panel colour.
 
 ### Text size
 At **Text size**, under How much colour, press **100%** (the first choice), **125%**, **150%**, **175%** or **200%**. Words change

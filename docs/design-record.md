@@ -88,7 +88,7 @@ The owner's Dragonself is the palette, in `themes/house-dthorga.json`:
 | `observed` | Teal `#4FD1C5` | The tail | Read from a file or a save |
 | `risk` | Red `#FF8A7A` | The body | Something went wrong |
 | `success` | Green `#8BD17C` | The crest's streaks | It worked |
-| `canvas` | Near-black `#0E0B10` | | The ground |
+| `canvas` | Deep aubergine `#150A1F` (near-black `#0E0B10` until 0.183.0) | | The ground |
 
 A test holds every colour to Observatory's contrast rules: 4.5:1 for text, 1.5:1 for dividers. **Colour never carries a
 meaning alone.**

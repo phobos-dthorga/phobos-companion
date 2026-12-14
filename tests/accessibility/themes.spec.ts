@@ -84,7 +84,7 @@ test.describe("Appearance", () => {
     await expect(panel.getByRole("status")).toContainText(
       "Phobos D'thorga is in use now.",
     );
-    expect((await canvas(page)).toUpperCase()).toBe("#100708");
+    expect((await canvas(page)).toUpperCase()).toBe("#1A0609");
     await audit(page);
   });
 
@@ -283,7 +283,7 @@ test.describe("Appearance", () => {
       maker.getByRole("button", { name: "Save as a file…" }),
     ).toBeEnabled();
 
-    await quieter.fill("#C9BEC8");
+    await quieter.fill("#D4C4DC");
     await maker.getByLabel("Accent and focus", { exact: true }).fill("FFC266");
     await expect(maker).toContainText("Every colour can be read.");
     await maker.getByRole("button", { name: "Keep and use" }).click();

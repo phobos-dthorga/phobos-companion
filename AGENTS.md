@@ -469,7 +469,9 @@ The layers, the folder map, a page's parts, how the kit runs and how to add a pa
   default"): `data-colour` on the root, and `app.css`'s `--tint` (0 % at Gentle, 14 % from Medium). A new coloured edge, chip or
   marked row takes its role's tint as a layer over its own background (`background-image: linear-gradient(var(--tint-<role>),
   var(--tint-<role>))`), never a fixed background, so Gentle stays plain. Each page's colour is its group's (`pageGroups.ts`,
-  `--page-hue`): lines at every amount, shades from Medium.
+  `--page-hue`): lines at every amount, shades from Medium. **A stark theme keeps its plainness** (0.183.0; the owner, 15 Dec
+  2026, of High contrast: "keep it stark"): one whose surfaces are all greys (`isStark`) marks the root `data-stark`, and the
+  colour 0.183.0 added (panels edged and washed in their page's colour) is written `:not([data-stark])`, as is any added later.
 - **A theme is data, never CSS** (0.33.0; the owner, 20 Nov 2026: themes "as OnAir has them", after onair-wyrmgrid's ADR-0009): a
   version, an id, a name, an optional author and exactly the twenty roles as `#RRGGBB`, with the twelve code colours (0.76.0) and
   the three band colours (0.126.0) each all or none, at most 32 KB. A theme with none takes them from its other roles

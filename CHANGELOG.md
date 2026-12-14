@@ -4,6 +4,20 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.183.0] - 2026-12-15
+
+**More colour in the themes and the window** (your answers of 15 Dec 2026: the themes felt "too monochrome"; "Both", and High
+contrast "keep it stark").
+
+### Changed
+
+- **House D'thorga and Phobos D'thorga wear their colours on every surface.** House D'thorga's near-greys are now deep aubergine
+  (the background `#150A1F`, from `#0E0B10`), and Phobos D'thorga's a deeper crimson, with their dividers and quieter words taking
+  the same hue. Every colour still passes the contrast checks. High contrast is unchanged.
+- **Panels take their page's colour.** From Medium, each panel has a bar of its page's colour along its top; at Bold, the panel is
+  washed with that colour too, and its table heads sit on a shade of it. A theme whose backgrounds are all greys, as High contrast's
+  are, keeps none of it ([the guide](guide/task-change-theme.md)).
+
 ## [0.182.0] - 2026-12-15
 
 **Search finds the methods in your performance recordings, and the Pictures tab shows each tile's tries** (your answers on the

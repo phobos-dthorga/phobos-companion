@@ -12,7 +12,7 @@ fn mine(id: &str) -> String {
     theme.id = id.to_owned();
     theme.name = "Mine".to_owned();
     theme.author = None;
-    theme.colours.insert("canvas".to_owned(), "#100C12".to_owned());
+    theme.colours.insert("canvas".to_owned(), "#170C21".to_owned());
     theme.to_file()
 }
 
@@ -42,14 +42,14 @@ fn a_theme_is_data_and_nothing_else() {
     assert!(with("\"schema_version\": 1", "\"schema_version\": 2").contains("format 2"));
     assert!(with("\"my.theme\"", "\"My Theme\"").contains("not one a theme may have"));
     assert!(with("\"my.theme\"", "\"org.phobosdthorga.companion.mine\"").contains("only the program's own"));
-    assert!(with("#100C12", "red").contains("#RRGGBB"));
+    assert!(with("#170C21", "red").contains("#RRGGBB"));
     assert!(with("\"canvas\"", "\"background_image\"").contains("no place for"));
     assert!(parse(&"x".repeat(MAX_BYTES + 1), false).unwrap_err().contains("KB"));
 }
 
 #[test]
 fn a_theme_that_cannot_be_read_says_which_colours() {
-    let dim = mine("dim.theme").replace("\"text_muted\": \"#C9BEC8\"", "\"text_muted\": \"#3A3A3A\"");
+    let dim = mine("dim.theme").replace("\"text_muted\": \"#D4C4DC\"", "\"text_muted\": \"#3A3A3A\"");
     let why = usable(&dim, false).unwrap_err();
     assert!(why.contains("text_muted on canvas"), "{why}");
 }
@@ -63,9 +63,9 @@ fn mixing_is_css_color_mix_in_srgb() {
 
 #[test]
 fn words_must_read_on_removed_and_added_lines_and_the_shades_too() {
-    // Muted words that read on every plain surface (4.55:1 on the softest) but not on a changed line's tinted background, nor on
+    // Muted words that read on every plain surface (4.54:1 on the softest) but not on a changed line's tinted background, nor on
     // the shades a page lays under chosen rows and badges (0.47.0), nor on a page's own colour as a shade (0.126.0).
-    let muted = mine("muted.theme").replace("\"text_muted\": \"#C9BEC8\"", "\"text_muted\": \"#8C8C8C\"");
+    let muted = mine("muted.theme").replace("\"text_muted\": \"#D4C4DC\"", "\"text_muted\": \"#909090\"");
     let problems = contrast_problems(&parse(&muted, false).unwrap());
     assert!(problems.iter().all(|p| p.role == "text_muted"), "{problems:?}");
     let on: Vec<&str> = problems.iter().map(|p| p.on.as_str()).collect();

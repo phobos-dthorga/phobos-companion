@@ -158,6 +158,25 @@ export function validColour(value: string): boolean {
   return /^#[0-9A-Fa-f]{6}$/.test(value);
 }
 
+/** How far apart a grey's channels may be, out of 255, and it still counts as grey. */
+const GREY_SPREAD = 4;
+
+/**
+ * A stark theme (0.183.0; the owner, 15 Dec 2026: High contrast "keep it stark"): every surface a grey, as High contrast's black.
+ * Read from the colours alone, so any theme drawn that way is treated the same, a kept one before the host answers included. The
+ * window marks the root `data-stark`, and the colour added in 0.183.0 (panels edged and washed in their page's colour) stays off.
+ */
+export function isStark(colours: Record<string, string>): boolean {
+  return SURFACES.every((role) => {
+    const value = colours[role];
+    if (typeof value !== "string" || !validColour(value)) return false;
+    const channels = [1, 3, 5].map((at) =>
+      parseInt(value.slice(at, at + 2), 16),
+    );
+    return Math.max(...channels) - Math.min(...channels) <= GREY_SPREAD;
+  });
+}
+
 /** Every pair that fails, as the host finds them: words at 4.5:1, chart colours at 3:1, lines at 1.5:1, on every surface. */
 export function problems(colours: Record<string, string>): Problem[] {
   const found: Problem[] = [];

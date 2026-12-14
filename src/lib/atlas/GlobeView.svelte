@@ -365,7 +365,7 @@
         const base = coloursFor(view, false);
         if (!base) throw new Error("no view to draw");
         made = new GlobeScene(canvas, atlas.planet, base, {
-          background: colour("canvas") || "#0e0b10",
+          background: colour("canvas") || "#150a1f",
           glow: GLOW,
           selection: colour("accent") || "#f2a93b",
           hover: HOVER,

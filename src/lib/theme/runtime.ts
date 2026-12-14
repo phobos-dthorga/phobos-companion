@@ -1,4 +1,9 @@
-import { ALL_ROLES, validColour, withOptionalColours } from "./presentation";
+import {
+  ALL_ROLES,
+  isStark,
+  validColour,
+  withOptionalColours,
+} from "./presentation";
 
 export type ThemeColours = Record<string, string>;
 
@@ -17,6 +22,7 @@ export function applyTheme(
     if (typeof value === "string" && validColour(value))
       target.style.setProperty(`--colour-${role.replaceAll("_", "-")}`, value);
   }
+  target.toggleAttribute("data-stark", isStark(colours));
 }
 
 /** The theme in use, kept in the window's own storage so the next start draws in it at once, before the host answers. */

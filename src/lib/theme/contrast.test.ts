@@ -7,6 +7,7 @@ import {
   BUILT_IN_PREFIX,
   CODE_ROLES,
   idFor,
+  isStark,
   problems,
   READABLE,
   ROLES,
@@ -84,8 +85,8 @@ describe("checking a theme being made", () => {
 
   it("holds words to removed and added lines' backgrounds and the shades too", () => {
     const house = themes.find((theme) => theme.name === "House D'thorga")!;
-    // Reads on every plain surface (4.55:1 on the softest), not on a changed line's tint nor a shade (0.47.0).
-    const muted = { ...house.colours, text_muted: "#8C8C8C" };
+    // Reads on every plain surface (4.54:1 on the softest), not on a changed line's tint nor a shade (0.47.0).
+    const muted = { ...house.colours, text_muted: "#909090" };
     expect(problems(muted).map((p) => `${p.role}/${p.on}`)).toEqual([
       "text_muted/diff_removed",
       "text_muted/diff_added",
@@ -144,5 +145,24 @@ describe("checking a theme being made", () => {
     expect(idFor("Phobos D'thorga, mine")).toBe("phobos-d-thorga-mine");
     expect(idFor("!")).toBe("my-theme");
     expect(idFor("Mine").startsWith(BUILT_IN_PREFIX)).toBe(false);
+  });
+});
+
+describe("a stark theme", () => {
+  const named = (id: string) =>
+    themes.find((theme) => theme.id === BUILT_IN_PREFIX + id)!.colours;
+
+  it("is High contrast, whose surfaces are greys, and neither coloured theme", () => {
+    expect(isStark(named("high-contrast"))).toBe(true);
+    expect(isStark(named("house-dthorga"))).toBe(false);
+    expect(isStark(named("phobos-dthorga"))).toBe(false);
+  });
+
+  it("needs every surface grey", () => {
+    const grey = { ...named("high-contrast") };
+    expect(isStark({ ...grey, surface_soft: "#1E1E24" })).toBe(false);
+    expect(isStark({ ...grey, surface_soft: "#1E1E21" })).toBe(true);
+    const { canvas: _gone, ...noCanvas } = grey;
+    expect(isStark(noCanvas)).toBe(false);
   });
 });

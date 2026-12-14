@@ -10,12 +10,19 @@
   import type { Failure } from "../shell/types";
   import { register } from "../shortcuts/registry";
   import CardsForm from "./CardsForm.svelte";
-  import { acceptPictures, drawPictures, readPictures } from "./desktopClient";
+  import {
+    acceptPictures,
+    drawPictures,
+    readPictures,
+    writePictureText,
+  } from "./desktopClient";
   import {
     cardsOf,
     findingWords,
     previewed,
+    readable,
     split,
+    textToWrite,
     type PictureCard,
     type PicturesReading,
   } from "./pictures";
@@ -44,6 +51,8 @@
   let failure = $state<Failure | null>(null);
   let message = $state("");
   let asking = $state<string[] | null>(null);
+  /** The cards whose words Write the text would write, while its question is open (0.179.0); empty means every one. */
+  let askingText = $state<string[] | null>(null);
   /** Whether the card form shows in place of the pictures (0.178.0). */
   let editing = $state(false);
   /** Each shown picture's address, by its path and the reading it came with, so a redrawn picture is read again. */
@@ -52,6 +61,7 @@
 
   const cards = $derived(cardsOf(reading));
   const ready = $derived(previewed(reading));
+  const unwritten = $derived(textToWrite(reading));
   const totals = $derived(reading?.check?.totals ?? null);
 
   function start(words: string) {
@@ -130,6 +140,28 @@
     } else failure = answer.failure;
     finish();
   }
+  async function writeText(chosen: string[]) {
+    askingText = null;
+    start(t("publish-pictures-text-writing"));
+    const answer = await writePictureText(game, repository, mod, chosen);
+    if (answer.state === "ready") {
+      take(answer.value.reading);
+      message = answer.value.press.ok
+        ? t("publish-pictures-text-written", {
+            count: chosen.length || unwritten.length,
+          })
+        : (answer.value.press.refusal ??
+          t("publish-pictures-text-not-written"));
+    } else failure = answer.failure;
+    finish();
+  }
+  const TEXT_STATE: Record<string, string> = {
+    same: "publish-pictures-text-same",
+    differs: "publish-pictures-text-differs",
+    missing: "publish-pictures-text-missing",
+    "no-picture": "publish-pictures-text-no-picture",
+    "no-page": "publish-pictures-text-no-page",
+  };
   function open(path: string, name: string) {
     openDialog({ kind: "picture", path, name, taken: 0 });
   }
@@ -151,6 +183,9 @@
         },
         "publish.pictures-accept": () => {
           if (!disabled && ready.length) asking = [];
+        },
+        "publish.pictures-write-text": () => {
+          if (!disabled && unwritten.length) askingText = [];
         },
       },
     }),
@@ -176,6 +211,20 @@
       <p class="muted">{empty}</p>
     {/if}
   </figure>
+{/snippet}
+
+{#snippet words(lines: string[])}
+  <div class="words">
+    {#each readable(lines) as line}
+      {#if line.kind === "heading"}
+        <p class="words-heading">{line.words}</p>
+      {:else if line.kind === "bullet"}
+        <p class="words-line"><strong>{line.lead}</strong> {line.rest}</p>
+      {:else}
+        <p class="words-line">{line.words}</p>
+      {/if}
+    {/each}
+  </div>
 {/snippet}
 
 <section aria-label={t("publish-pictures-title")}>
@@ -212,7 +261,11 @@
         tiles: totals.emptyTiles,
       })}
     </p>
+    {#if unwritten.length}
+      <p>{t("publish-pictures-text-summary", { count: unwritten.length })}</p>
+    {/if}
     <p class="muted">{t("publish-pictures-commit")}</p>
+    <p class="muted">{t("publish-pictures-text-how")}</p>
     <div class="buttons">
       <button class="action" type="button" {disabled} onclick={draw}
         >{t("publish-pictures-draw")}</button
@@ -222,6 +275,13 @@
         type="button"
         disabled={disabled || ready.length === 0}
         onclick={() => (asking = [])}>{t("publish-pictures-accept-all")}</button
+      >
+      <button
+        class="action"
+        type="button"
+        disabled={disabled || unwritten.length === 0}
+        onclick={() => (askingText = [])}
+        >{t("publish-pictures-text-all")}</button
       >
       <button
         class="action"
@@ -285,6 +345,40 @@
               t("publish-pictures-none-new"),
             )}
           </div>
+          {#if card.text}
+            {@const text = card.text}
+            <div class="text">
+              <h5>
+                {t("publish-pictures-text-heading")}
+                <span class={text.state === "same" ? "chip" : "chip stale"}
+                  >{t(TEXT_STATE[text.state])}</span
+                >
+              </h5>
+              {#if text.state !== "no-picture" && text.state !== "no-page"}
+                {@render words(text.wanted)}
+              {/if}
+              {#if text.state === "differs" && text.onPage}
+                <details>
+                  <summary>{t("publish-pictures-text-now")}</summary>
+                  {@render words(text.onPage)}
+                </details>
+              {/if}
+              {#if card.card && (text.state === "differs" || text.state === "missing")}
+                <div class="buttons">
+                  <button
+                    class="action"
+                    type="button"
+                    {disabled}
+                    aria-label={t("publish-pictures-text-one-label", {
+                      name: heading(card),
+                    })}
+                    onclick={() => (askingText = [card.card as string])}
+                    >{t("publish-pictures-text-one")}</button
+                  >
+                </div>
+              {/if}
+            </div>
+          {/if}
           {#if card.card && card.preview}
             <div class="buttons">
               <button
@@ -332,7 +426,52 @@
   </WindowDialog>
 {/if}
 
+{#if askingText}
+  <WindowDialog
+    kicker={t("publish-pictures-title")}
+    title={t("publish-pictures-text-question")}
+    closeLabel={t("publish-cancel")}
+    onclose={() => (askingText = null)}
+    width={640}
+    height="fit-content"
+  >
+    <p>
+      {t("publish-pictures-text-body", {
+        count: askingText.length || unwritten.length,
+        list: reading?.list ?? "",
+      })}
+    </p>
+    <div class="buttons">
+      <button
+        class="action strong"
+        type="button"
+        onclick={() => writeText(askingText ?? [])}
+        >{t("publish-pictures-text-confirm")}</button
+      ><button class="action" type="button" onclick={() => (askingText = null)}
+        >{t("publish-cancel")}</button
+      >
+    </div>
+  </WindowDialog>
+{/if}
+
 <style>
+  .text {
+    margin: 12px 0;
+  }
+  .text h5 {
+    margin: 0 0 4px;
+    font-size: 1em;
+  }
+  .words {
+    padding: 8px 12px;
+    border-inline-start: 3px solid var(--colour-line);
+  }
+  .words p {
+    margin: 2px 0;
+  }
+  .words-heading {
+    font-weight: 600;
+  }
   .cards {
     padding-inline-start: 0;
     list-style: none;

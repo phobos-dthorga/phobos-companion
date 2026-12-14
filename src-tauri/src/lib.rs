@@ -1617,6 +1617,17 @@ async fn publish_pictures_accept(
     blocking(move || publish_page::pictures::accept(&game, &repository, &mod_name, cards)).await
 }
 
+/// Writes a mod's card words as text under their pictures on its page, on the owner's press (0.179.0).
+#[tauri::command]
+async fn publish_pictures_write_text(
+    game: String,
+    repository: String,
+    mod_name: String,
+    cards: Vec<String>,
+) -> Result<serde_json::Value, Failure> {
+    blocking(move || publish_page::pictures::write_text(&game, &repository, &mod_name, cards)).await
+}
+
 /// A mod's card list itself, for the Pictures tab's form (0.178.0). Only reads.
 #[tauri::command]
 async fn publish_pictures_list(
@@ -3120,6 +3131,7 @@ pub fn run() {
             publish_pictures_list,
             publish_pictures_offered,
             publish_pictures_save,
+            publish_pictures_write_text,
             publish_uploads_setting,
             publish_choose_uploads,
             publish_batch_checks,

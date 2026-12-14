@@ -2,7 +2,8 @@
 //! step 4): a mod's Workshop page pictures, drawn from the card list beside its page by the kit's `workshop-cards`. **Reading** is
 //! `check` (reads); **Draw** is `draw --preview` (writes only into the kit's own preview folder in its cache); **Accept** is
 //! `accept` (writes the previewed pictures and their records into the list's folder), each on a press, while the manifest calls it
-//! `writes`. The window sends only the game, the repository, the mod and card names the last reading named: the card list is the
+//! `writes`; **Write the text** (0.179.0) is `write-text`, which writes each grid and facts card's words under its picture on the
+//! mod's page, also on a press. The window sends only the game, the repository, the mod and card names the last reading named: the card list is the
 //! one the mod's page reading named, never a path from the window. No game is named here.
 use super::*;
 use crate::game_files_page;
@@ -45,12 +46,21 @@ pub fn draw_arguments(root: &Path, list: &str) -> Vec<String> {
     cards_base(root, "draw", list).flag("--preview").flag("--no-redact").json()
 }
 
-pub fn accept_arguments(root: &Path, list: &str, cards: &[String]) -> Vec<String> {
-    let mut arguments = cards_base(root, "accept", list);
+fn with_cards(report: &str, root: &Path, list: &str, cards: &[String]) -> Vec<String> {
+    let mut arguments = cards_base(root, report, list);
     for card in cards {
         arguments = arguments.extend(["--card".to_owned(), card.clone()]);
     }
     arguments.flag("--no-redact").json()
+}
+
+pub fn accept_arguments(root: &Path, list: &str, cards: &[String]) -> Vec<String> {
+    with_cards("accept", root, list, cards)
+}
+
+/// The kit's `write-text` (0.179.0, kit 1.252.0): each grid and facts card's words written as text under its picture on the page.
+pub fn write_text_arguments(root: &Path, list: &str, cards: &[String]) -> Vec<String> {
+    with_cards("write-text", root, list, cards)
 }
 
 /// The mod's card list, from a fresh page reading: none when its page has none beside it.
@@ -161,19 +171,35 @@ pub fn draw(game: &str, name: &str, mod_: &str, listener: Option<kit::Listener>)
     Ok(json!({"press": press, "reading": reading}))
 }
 
-/// Puts the previewed pictures of the cards named (every one previewed when none is named) in place, on the owner's press; the
-/// kit refuses a preview that no longer matches its card. Then the fresh check.
-pub fn accept(game: &str, name: &str, mod_: &str, cards: Vec<String>) -> Result<Value, Failure> {
+/// Runs one of the kit's presses on the cards named (every one when none is named), only cards the last reading named; then the
+/// fresh check. `accept` puts previewed pictures in place, and with them their words under each on the page; `write-text` writes
+/// only the words (0.179.0). The kit refuses a preview that no longer matches its card, and a bold lead too long for a setup card.
+fn pressed(game: &str, name: &str, mod_: &str, report: &str, cards: Vec<String>) -> Result<Value, Failure> {
     let root = known_mod(game, name, mod_)?;
     let (list, known) = remembered(&root, mod_)?;
     if cards.len() > MAX_CARDS || cards.iter().any(|card| !card_name(card) || !known.contains(card)) {
-        return Err(Failure::refused("only a card the last reading named can be accepted: read the pictures again"));
+        return Err(Failure::refused("only a card the last reading named can be chosen: read the pictures again"));
     }
-    kit::allowed_by_manifest(&kit::read_manifest()?, CARDS_TOOL, "accept").map_err(Failure::refused)?;
-    let accepted = kit::run(CARDS_TOOL, &accept_arguments(&root, &list, &cards))?;
-    let press = PressResult::of(&accepted);
+    kit::allowed_by_manifest(&kit::read_manifest()?, CARDS_TOOL, report).map_err(Failure::refused)?;
+    let arguments = if report == "accept" {
+        accept_arguments(&root, &list, &cards)
+    } else {
+        write_text_arguments(&root, &list, &cards)
+    };
+    let answer = kit::run(CARDS_TOOL, &arguments)?;
+    let press = PressResult::of(&answer);
     let reading = checked(&root, mod_, &list, None)?;
     Ok(json!({"press": press, "reading": reading}))
+}
+
+/// Puts the previewed pictures of the cards named in place, on the owner's press, with their words under each on the page.
+pub fn accept(game: &str, name: &str, mod_: &str, cards: Vec<String>) -> Result<Value, Failure> {
+    pressed(game, name, mod_, "accept", cards)
+}
+
+/// Writes the words of the cards named as text under their pictures on the mod's page, on the owner's press (0.179.0).
+pub fn write_text(game: &str, name: &str, mod_: &str, cards: Vec<String>) -> Result<Value, Failure> {
+    pressed(game, name, mod_, "write-text", cards)
 }
 
 // ---------------------------------------------------------------- the card list's form (0.178.0)

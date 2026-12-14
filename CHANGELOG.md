@@ -4,6 +4,21 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.179.0] - 2026-12-14
+
+**The text under each Workshop picture, written from its card** (your word of 14 Dec 2026, "the text under each picture"; tool kit
+1.252.0, from 1.250.0).
+
+### Added
+
+- **The Pictures tab shows the text under each picture.** A grid's or figures card's words are on the Workshop page twice: drawn
+  into the picture, and as text under it, which can be searched and translated. Each card now shows that text as its card makes it,
+  and whether the page has it: **Matches its card**, **Differs from its card** (with **What the page says now**) or **Not on the page
+  yet**. **Write this text**, or **Write the text under the pictures** (Shift+X), writes it on the page after a yes, keeping any
+  caption you wrote under a picture. **Use the new pictures** now writes each picture's text with it, so the two change together. A
+  bold opening longer than 48 characters is refused, since the mod's setup card would wrap it. Every one of the RimWorld pages'
+  35 grid and figures cards already matches.
+
 ## [0.178.0] - 2026-12-14
 
 **Edit a mod's Workshop picture cards in a form** (your word of 14 Dec 2026, "the tile editing form"; tool kit 1.250.0, from 1.249.0).

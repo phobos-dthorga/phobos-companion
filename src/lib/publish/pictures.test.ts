@@ -3,7 +3,9 @@ import {
   cardsOf,
   findingWords,
   previewed,
+  readable,
   split,
+  textToWrite,
   type PictureCard,
   type PicturesReading,
 } from "./pictures";
@@ -81,5 +83,73 @@ describe("the Pictures tab's readings", () => {
       "publish-pictures-kind-words-changed",
     );
     expect(findingWords("something-new")).toBeNull();
+  });
+});
+
+describe("the text under each picture (0.179.0)", () => {
+  it("names only the cards whose text differs or is missing", () => {
+    const words = ["[h3]Parts[/h3]", "[list]", "[/list]"];
+    const cards = [
+      card({
+        card: "same",
+        text: { wanted: words, onPage: words, state: "same" },
+      }),
+      card({
+        card: "old",
+        text: { wanted: words, onPage: ["[h3]Old[/h3]"], state: "differs" },
+      }),
+      card({
+        card: "none",
+        text: { wanted: words, onPage: null, state: "missing" },
+      }),
+      card({
+        card: "unplaced",
+        text: { wanted: words, onPage: null, state: "no-picture" },
+      }),
+      card({ card: "header", text: null }),
+    ];
+    expect(textToWrite(reading(cards))).toEqual(["old", "none"]);
+    expect(textToWrite(null)).toEqual([]);
+  });
+
+  it("reads the page's lines for showing, without their tags", () => {
+    expect(
+      readable([
+        "[h3]Parts[/h3]",
+        "[list]",
+        "[*][b]Lime kiln:[/b] Stone and wood make quicklime.",
+        "[*][b]5[/b] working machines.",
+        "[/list]",
+        "A caption.",
+      ]),
+    ).toEqual([
+      { kind: "heading", words: "Parts" },
+      {
+        kind: "bullet",
+        lead: "Lime kiln:",
+        rest: "Stone and wood make quicklime.",
+      },
+      { kind: "bullet", lead: "5", rest: "working machines." },
+      { kind: "other", words: "A caption." },
+    ]);
+  });
+
+  it("counts the text findings as hints, not as an out-of-date picture", () => {
+    const parts = split(
+      card({
+        findings: [
+          { kind: "text-differs", detail: "" },
+          { kind: "lead-too-long", detail: "" },
+        ],
+      }),
+    );
+    expect(parts.stale).toEqual([]);
+    expect(parts.hints.map((f) => f.kind)).toEqual([
+      "text-differs",
+      "lead-too-long",
+    ]);
+    expect(findingWords("text-missing")).toBe(
+      "publish-pictures-kind-text-missing",
+    );
   });
 });

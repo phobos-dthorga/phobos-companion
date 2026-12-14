@@ -137,7 +137,9 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
   **Use the new pictures** its `accept`, which writes the previewed pictures and their records into the card list's folder in the
   repository, on a press and a yes, each while the manifest calls it `writes`; only the card list the mod's page reading named, and
   only cards its last check named. **Save the card list** (0.178.0) sends the form's whole list to the kit's `workshop-cards save`,
-  which writes that one file only when the list is sound, on a press, while the manifest calls it `writes`. Names are checked: a repository of the game that keeps
+  which writes that one file only when the list is sound, on a press, while the manifest calls it `writes`. **Write the text**
+  (0.179.0) runs the kit's `workshop-cards write-text` for cards the last reading named, writing only the mod's page, on a press and
+  a yes, while the manifest calls it `writes`. Names are checked: a repository of the game that keeps
   `config/workshop-publishing.json`, a mod the last reading named.
 - **Memory page: a watch of the running game, only on the owner's press and confirmation** (owner, 19 Nov 2026: memory profiling
   "will be done from the Companion"; design record "Memory"). The game's `memory-watch` tool attaches Microsoft's dotnet-counters

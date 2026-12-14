@@ -336,6 +336,20 @@ fn the_pictures_a_check_names_are_the_only_ones_shown() {
 }
 
 #[test]
+fn the_text_under_each_picture_is_written_by_the_kit() {
+    let root = Path::new("repo");
+    let list = "workshop/Base/cards.json";
+    assert_eq!(
+        pictures::write_text_arguments(root, list, &["facts".to_owned()]),
+        ["workshop-cards", "write-text", "--root", "repo", "--list", list, "--card", "facts", "--no-redact", "--json"]
+    );
+    assert_eq!(
+        pictures::write_text_arguments(root, list, &[]),
+        ["workshop-cards", "write-text", "--root", "repo", "--list", list, "--no-redact", "--json"]
+    );
+}
+
+#[test]
 fn the_card_form_saves_and_offers_through_the_kit() {
     let root = Path::new("repo");
     let list = "workshop/Base/cards.json";

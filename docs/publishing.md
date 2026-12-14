@@ -32,8 +32,13 @@ empty tiles filled from **shipped textures first**. The plan and its five steps 
   move, remove and add by button; painted tiles and counted figures are kept as they are. **Save the card list** sends the whole list
   to `workshop-cards save` (writes), which writes it only when the whole list is sound. The window names a tile's picture by its path in
   the repository; the kit refuses one outside it or not a PNG or JPEG.
-- **Next slices:** the text under each picture on the page, and sending tiles with no picture to the night queue (the plan's step 4,
-  the rest of it).
+- **The text under each picture** (0.179.0, kit 1.252.0; the owner's word of 14 Dec 2026): the check names each grid and facts
+  card's `text` (the lines its card makes, the lines the page has, and their state), and the window shows it readably under the
+  pictures. **Write the text** is `workshop-cards write-text` (writes; on a press and a yes), for the cards the last reading named;
+  `accept` now writes the accepted cards' text too. The kit keeps a caption under a picture, leaves a picture the page does not show
+  for its author, and refuses a bold lead over 48 characters (the list's `longestLead`), since a welcome kit's setup card reads the
+  leads as features. Only the open tab is mounted, and the Page tab reads the page afresh when opened, so it never holds an older copy.
+- **Next slice:** sending tiles with no picture to the night queue (the plan's step 4, the rest of it).
 
 ## The preview's pictures (0.171.0, kit 1.233.0)
 

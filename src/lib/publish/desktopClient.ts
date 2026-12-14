@@ -152,6 +152,20 @@ export function acceptPictures(
   );
 }
 
+/** Writes the cards' words as text under their pictures on the page, on the owner's press (0.179.0). */
+export function writePictureText(
+  game: string,
+  repository: string,
+  modName: string,
+  cards: string[],
+) {
+  return ask<PicturesPress, Ready<PicturesPress>>(
+    "publish_pictures_write_text",
+    { game, repository, modName, cards },
+    ready,
+  );
+}
+
 /** The mod's card list itself, for the form (0.178.0). Only reads. */
 export function readCardList(
   game: string,

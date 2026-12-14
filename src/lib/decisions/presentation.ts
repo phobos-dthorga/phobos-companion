@@ -36,6 +36,24 @@ export function canDecide(choice: string | null, words: string): boolean {
   return choice !== null && (choice !== OTHER || words.trim().length > 0);
 }
 
+/**
+ * Decisions by the record that asked them (0.181.0; the owner, 15 Dec 2026, of answers that did not say which session they belonged to): in
+ * the order each record is first met, with the ones naming no record together under "".
+ */
+export function byRecord(
+  decisions: Decision[],
+): { record: string; decisions: Decision[] }[] {
+  const parts = new Map<string, Decision[]>();
+  for (const decision of decisions) {
+    const record = decision.from.trim();
+    parts.set(record, [...(parts.get(record) ?? []), decision]);
+  }
+  return [...parts].map(([record, inRecord]) => ({
+    record,
+    decisions: inRecord,
+  }));
+}
+
 /** Each repository's open and answered decisions, repositories without any left out. */
 export function grouped(list: DecisionsList) {
   return list.repositories

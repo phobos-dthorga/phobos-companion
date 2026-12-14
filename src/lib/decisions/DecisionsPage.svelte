@@ -6,7 +6,7 @@
   import { formatWhen } from "../shell/dates";
   import type { Failure } from "../shell/types";
   import DecisionCard from "./DecisionCard.svelte";
-  import { chosenLabel, grouped } from "./presentation";
+  import { byRecord, chosenLabel, grouped } from "./presentation";
   import type { DecisionsList } from "./types";
   import { answerDecision, readDecisions } from "./desktopClient";
 
@@ -94,64 +94,81 @@
   {#each groups as group (group.repository)}
     <section aria-labelledby={`decisions-${group.repository}`}>
       <h2 id={`decisions-${group.repository}`}>{group.repository}</h2>
-      {#each group.open as decision (decision.id)}
-        <DecisionCard
-          {decision}
-          repository={group.repository}
-          busy={busy === `${group.repository}/${decision.id}`}
-          ondecide={(option, words) =>
-            decide(
-              group.repository,
-              decision.id,
-              decision.question,
-              option,
-              words,
-            )}
-        />
+      {#each byRecord(group.open) as part (part.record)}
+        <h3 class="record">
+          {part.record
+            ? t("decisions-record", { record: part.record })
+            : t("decisions-no-record")}
+        </h3>
+        {#each part.decisions as decision (decision.id)}
+          <DecisionCard
+            {decision}
+            repository={group.repository}
+            busy={busy === `${group.repository}/${decision.id}`}
+            ondecide={(option, words) =>
+              decide(
+                group.repository,
+                decision.id,
+                decision.question,
+                option,
+                words,
+              )}
+          />
+        {/each}
       {/each}
       {#if group.answered.length > 0}
         <h3 class="answered-title">
           {t("decisions-answered", { count: group.answered.length })}
         </h3>
-        <ul class="answered">
-          {#each group.answered as decision (decision.id)}
-            {@const key = `${group.repository}/${decision.id}`}
-            <li>
-              {#if changing === key}
-                <DecisionCard
-                  {decision}
-                  repository={group.repository}
-                  busy={busy === key}
-                  ondecide={(option, words) =>
-                    decide(
-                      group.repository,
-                      decision.id,
-                      decision.question,
-                      option,
-                      words,
-                    )}
-                />
-              {:else}
-                <div class="question">{decision.question}</div>
-                <div class="small">
-                  {t("decisions-you-chose", {
-                    choice: chosenLabel(decision, t("decisions-other")),
-                    when: formatWhen(decision.answer?.time),
-                  })}
-                  {#if decision.answer?.words}
-                    <span class="muted"> · {decision.answer.words}</span>
-                  {/if}
-                </div>
-                <button
-                  type="button"
-                  class="action"
-                  onclick={() => (changing = key)}
-                  >{t("decisions-change")}</button
-                >
-              {/if}
-            </li>
-          {/each}
-        </ul>
+        <p class="small muted">
+          {t("decisions-answered-who", { repository: group.repository })}
+        </p>
+        {#each byRecord(group.answered) as part (part.record)}
+          <h4 class="record">
+            {part.record
+              ? t("decisions-record", { record: part.record })
+              : t("decisions-no-record")}
+          </h4>
+          <ul class="answered">
+            {#each part.decisions as decision (decision.id)}
+              {@const key = `${group.repository}/${decision.id}`}
+              <li>
+                {#if changing === key}
+                  <DecisionCard
+                    {decision}
+                    repository={group.repository}
+                    busy={busy === key}
+                    ondecide={(option, words) =>
+                      decide(
+                        group.repository,
+                        decision.id,
+                        decision.question,
+                        option,
+                        words,
+                      )}
+                  />
+                {:else}
+                  <div class="question">{decision.question}</div>
+                  <div class="small">
+                    {t("decisions-you-chose", {
+                      choice: chosenLabel(decision, t("decisions-other")),
+                      when: formatWhen(decision.answer?.time),
+                    })}
+                    {#if decision.answer?.words}
+                      <span class="muted"> · {decision.answer.words}</span>
+                    {/if}
+                  </div>
+                  <button
+                    type="button"
+                    class="action"
+                    onclick={() => (changing = key)}
+                    >{t("decisions-change")}</button
+                  >
+                {/if}
+              </li>
+            {/each}
+          </ul>
+        {/each}
       {/if}
     </section>
   {/each}
@@ -167,6 +184,13 @@
 
   .count {
     color: var(--colour-comparison);
+  }
+
+  .record {
+    margin: 14px 0 6px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
   }
 
   .answered-title {

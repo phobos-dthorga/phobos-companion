@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  byRecord,
   canDecide,
   chosenLabel,
   firstChoice,
@@ -24,6 +25,26 @@ const decision: Decision = {
 };
 
 describe("decisions", () => {
+  it("groups by the record that asked, in the order first met", () => {
+    const from = (id: string, record: string) => ({
+      ...decision,
+      id,
+      from: record,
+    });
+    const parts = byRecord([
+      from("a", "docs/one.md"),
+      from("b", "docs/two.md"),
+      from("c", " docs/one.md "),
+      from("d", ""),
+    ]);
+    expect(parts.map((p) => p.record)).toEqual([
+      "docs/one.md",
+      "docs/two.md",
+      "",
+    ]);
+    expect(parts[0].decisions.map((d) => d.id)).toEqual(["a", "c"]);
+  });
+
   it("opens on the owner's answer, else the lean", () => {
     expect(firstChoice(decision)).toBe("renumber");
     expect(

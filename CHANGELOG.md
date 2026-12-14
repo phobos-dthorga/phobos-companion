@@ -4,6 +4,17 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.181.0] - 2026-12-15
+
+**The Decisions page groups each repository's questions by the record that asked them** (your go-ahead of 15 Dec 2026, after
+answering cards with no idea which session they belonged to).
+
+### Added
+
+- **Each record's questions together, open and answered**, under "Asked in" and the record's path. Under the answered ones, a line
+  says they belong to the record, not to one session: the next agent session in that repository is told of them as it starts (the
+  tool kit's decisions brief, run by a start-up hook) and acts on them.
+
 ## [0.180.0] - 2026-12-15
 
 **Workshop picture tiles with no picture go to the night queue** (your cards of 14 Dec 2026: "Send gaps to the night queue",

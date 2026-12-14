@@ -4,6 +4,11 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+### Changed
+
+- **Tool kit 1.256.2, from 1.256.0.** Only the shared rules changed: a repository gets the decisions brief start-up hook in the
+  commit that gives it its first decisions file. Nothing in the program changes.
+
 ## [0.184.0] - 2026-12-15
 
 **Four new themes: Dragonself, Radio shack, Open sea and Black lacquer** (your choice of 15 Dec 2026, all four).

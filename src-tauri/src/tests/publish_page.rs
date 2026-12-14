@@ -278,3 +278,59 @@ fn the_batch_logs_folder_is_found_as_the_kit_finds_it() {
     );
     assert_eq!(batch_logs_folder(named(&[])), None);
 }
+
+#[test]
+fn the_pictures_tab_asks_the_kit_for_one_card_list() {
+    let root = Path::new("repo");
+    let list = "workshop/Base/cards.json";
+    assert_eq!(
+        pictures::check_arguments(root, list),
+        ["workshop-cards", "check", "--root", "repo", "--list", list, "--no-redact", "--json"]
+    );
+    assert_eq!(
+        pictures::draw_arguments(root, list),
+        ["workshop-cards", "draw", "--root", "repo", "--list", list, "--preview", "--no-redact", "--json"]
+    );
+    assert_eq!(
+        pictures::accept_arguments(root, list, &["header".to_owned(), "facts".to_owned()]),
+        [
+            "workshop-cards",
+            "accept",
+            "--root",
+            "repo",
+            "--list",
+            list,
+            "--card",
+            "header",
+            "--card",
+            "facts",
+            "--no-redact",
+            "--json"
+        ]
+    );
+}
+
+#[test]
+fn a_card_list_and_a_card_name_have_the_kits_shape() {
+    assert!(pictures::plain_list("workshop/Base/cards.json"));
+    assert!(!pictures::plain_list("../cards.json"));
+    assert!(!pictures::plain_list("C:/cards.json"));
+    assert!(!pictures::plain_list("workshop\\Base\\cards.json"));
+    assert!(!pictures::plain_list("workshop/Base/page.bbcode"));
+    assert!(pictures::card_name("radio-facts"));
+    assert!(!pictures::card_name("--list"));
+    assert!(!pictures::card_name("two words"));
+}
+
+#[test]
+fn the_pictures_a_check_names_are_the_only_ones_shown() {
+    let root = Path::new("repo");
+    let data = json!({"lists": [{"cards": [
+        {"card": "a", "file": "workshop/Base/images/a.png", "preview": "K:/cache/a.png"},
+        {"card": "b", "file": "../outside.png", "preview": null},
+    ]}]});
+    assert_eq!(
+        pictures::files_named(root, &data),
+        [root.join("workshop/Base/images/a.png"), PathBuf::from("K:/cache/a.png")]
+    );
+}

@@ -47,6 +47,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 pub(crate) mod gallery;
+pub(crate) mod pictures;
 
 pub const TOOL: &str = "steam-publish";
 const CATALOGUE: [&str; 2] = ["config", "workshop-publishing.json"];

@@ -1,0 +1,358 @@
+<script lang="ts">
+  import { onDestroy, onMount } from "svelte";
+  import { t } from "../i18n/runtime";
+  import { openDialog } from "../navigation/navigation.svelte";
+  import { readShot } from "../gamefiles/shots";
+  import FailurePanel from "../shell/FailurePanel.svelte";
+  import ProgressBar from "../shell/ProgressBar.svelte";
+  import WindowDialog from "../shell/WindowDialog.svelte";
+  import { heard, started, type ProgressState } from "../shell/progress";
+  import type { Failure } from "../shell/types";
+  import { register } from "../shortcuts/registry";
+  import { acceptPictures, drawPictures, readPictures } from "./desktopClient";
+  import {
+    cardsOf,
+    findingWords,
+    previewed,
+    split,
+    type PictureCard,
+    type PicturesReading,
+  } from "./pictures";
+
+  /**
+   * The Pictures tab (0.177.0; the owner's cards of 14 Dec 2026, "the full tab"): each card of the mod's card list with its picture
+   * as it is now and, once drawn, the new one beside it. Draw writes only into the tools' own preview folder; Use the new pictures
+   * puts them in the repository, on a yes. Presentation only: the host runs the kit.
+   */
+  let {
+    game,
+    repository,
+    mod,
+    disabled,
+    onbusy,
+  }: {
+    game: string;
+    repository: string;
+    mod: string;
+    disabled: boolean;
+    onbusy: (value: boolean) => void;
+  } = $props();
+
+  let reading = $state<PicturesReading | null>(null);
+  let working = $state<ProgressState | null>(null);
+  let failure = $state<Failure | null>(null);
+  let message = $state("");
+  let asking = $state<string[] | null>(null);
+  /** Each shown picture's address, by its path and the reading it came with, so a redrawn picture is read again. */
+  let shown = $state<Record<string, string | "failed">>({});
+  let generation = $state(0);
+
+  const cards = $derived(cardsOf(reading));
+  const ready = $derived(previewed(reading));
+  const totals = $derived(reading?.check?.totals ?? null);
+
+  function start(words: string) {
+    onbusy(true);
+    failure = null;
+    message = "";
+    working = started(words);
+  }
+  function finish() {
+    working = null;
+    onbusy(false);
+  }
+  function hear(progress: Parameters<typeof heard>[1]) {
+    if (working) working = heard(working, progress);
+  }
+  function forget() {
+    for (const address of Object.values(shown))
+      if (address !== "failed") URL.revokeObjectURL(address);
+    shown = {};
+  }
+  function take(next: PicturesReading) {
+    forget();
+    generation += 1;
+    reading = next;
+    for (const card of cardsOf(next)) {
+      if (card.current) void show(card.current);
+      if (card.preview) void show(card.preview);
+    }
+  }
+  function key(path: string): string {
+    return `${generation}|${path}`;
+  }
+  async function show(path: string) {
+    const at = generation;
+    const answer = await readShot(path);
+    if (at !== generation) return;
+    shown = {
+      ...shown,
+      [key(path)]:
+        answer.state === "ready"
+          ? URL.createObjectURL(new Blob([answer.bytes as BlobPart]))
+          : "failed",
+    };
+  }
+  async function load() {
+    start(t("publish-pictures-reading"));
+    const answer = await readPictures(game, repository, mod, hear);
+    if (answer.state === "ready") take(answer.value);
+    else failure = answer.failure;
+    finish();
+  }
+  async function draw() {
+    start(t("publish-pictures-drawing"));
+    const answer = await drawPictures(game, repository, mod, hear);
+    if (answer.state === "ready") {
+      take(answer.value.reading);
+      message = answer.value.press.ok
+        ? t("publish-pictures-drawn", {
+            count: previewed(answer.value.reading).length,
+          })
+        : (answer.value.press.refusal ?? t("publish-pictures-not-drawn"));
+    } else failure = answer.failure;
+    finish();
+  }
+  async function accept(chosen: string[]) {
+    asking = null;
+    start(t("publish-pictures-accepting"));
+    const answer = await acceptPictures(game, repository, mod, chosen);
+    if (answer.state === "ready") {
+      take(answer.value.reading);
+      message = answer.value.press.ok
+        ? t("publish-pictures-accepted", {
+            count: chosen.length || ready.length,
+          })
+        : (answer.value.press.refusal ?? t("publish-pictures-not-accepted"));
+    } else failure = answer.failure;
+    finish();
+  }
+  function open(path: string, name: string) {
+    openDialog({ kind: "picture", path, name, taken: 0 });
+  }
+  function heading(card: PictureCard): string {
+    return card.title ?? card.card ?? card.file;
+  }
+
+  onMount(() => {
+    void load();
+  });
+  onDestroy(forget);
+  onMount(() =>
+    register({
+      scope: "publish",
+      inDialog: false,
+      run: {
+        "publish.pictures-draw": () => {
+          if (!disabled && reading?.list) void draw();
+        },
+        "publish.pictures-accept": () => {
+          if (!disabled && ready.length) asking = [];
+        },
+      },
+    }),
+  );
+</script>
+
+{#snippet picture(path: string | null, label: string, empty: string)}
+  <figure>
+    <figcaption>{label}</figcaption>
+    {#if path && shown[key(path)] && shown[key(path)] !== "failed"}
+      <button
+        type="button"
+        class="picture"
+        aria-label={t("publish-pictures-open", { name: label })}
+        onclick={() => open(path, label)}
+        ><img src={shown[key(path)]} alt="" /></button
+      >
+    {:else if path && shown[key(path)] === "failed"}
+      <p class="muted">{t("publish-pictures-unreadable")}</p>
+    {:else if path}
+      <p class="muted">{t("publish-pictures-loading")}</p>
+    {:else}
+      <p class="muted">{empty}</p>
+    {/if}
+  </figure>
+{/snippet}
+
+<section aria-label={t("publish-pictures-title")}>
+  <h3>{t("publish-pictures-title")}</h3>
+  <p>{t("publish-pictures-how")}</p>
+  {#if failure}<FailurePanel {failure} onretry={load} />{/if}
+  {#if working}<ProgressBar
+      progress={working}
+      fallback={t("publish-pictures-reading")}
+    />{/if}
+  {#if message}<p role="status">{message}</p>{/if}
+  {#if reading && !reading.list}
+    <p>{t("publish-pictures-no-list")}</p>
+  {:else if reading?.check && totals}
+    <p>
+      {t("publish-pictures-summary", {
+        list: reading.list ?? "",
+        stale: totals.stale,
+        pictures: totals.pictures,
+        tiles: totals.emptyTiles,
+      })}
+    </p>
+    <p class="muted">{t("publish-pictures-commit")}</p>
+    <div class="buttons">
+      <button class="action" type="button" {disabled} onclick={draw}
+        >{t("publish-pictures-draw")}</button
+      >
+      <button
+        class="action strong"
+        type="button"
+        disabled={disabled || ready.length === 0}
+        onclick={() => (asking = [])}>{t("publish-pictures-accept-all")}</button
+      >
+      <button class="action" type="button" {disabled} onclick={load}
+        >{t("publish-pictures-read-again")}</button
+      >
+    </div>
+    <ol class="cards">
+      {#each cards as card (card.file)}
+        {@const parts = split(card)}
+        <li>
+          <h4>
+            {heading(card)}
+            <span class={card.stale ? "chip stale" : "chip"}
+              >{card.stale
+                ? t("publish-pictures-out-of-date")
+                : t("publish-pictures-matches")}</span
+            >
+          </h4>
+          <p class="muted">
+            {card.drawn
+              ? t("publish-pictures-drawn-on", {
+                  date: card.drawn,
+                  file: card.file,
+                })
+              : card.file}
+          </p>
+          {#if parts.stale.length || parts.hints.length}
+            <ul class="findings">
+              {#each parts.stale as finding}
+                {@const words = findingWords(finding.kind)}
+                <li>
+                  <strong>{words ? t(words) : finding.kind}:</strong>
+                  {finding.detail}
+                </li>
+              {/each}
+              {#each parts.hints as finding}
+                {@const words = findingWords(finding.kind)}
+                <li class="muted">
+                  {words ? t(words) : finding.kind}: {finding.detail}
+                </li>
+              {/each}
+            </ul>
+          {/if}
+          <div class="pair">
+            {@render picture(
+              card.current,
+              t("publish-pictures-now"),
+              t("publish-pictures-none-now"),
+            )}
+            {@render picture(
+              card.preview,
+              t("publish-pictures-new"),
+              t("publish-pictures-none-new"),
+            )}
+          </div>
+          {#if card.card && card.preview}
+            <div class="buttons">
+              <button
+                class="action"
+                type="button"
+                {disabled}
+                aria-label={t("publish-pictures-accept-one-label", {
+                  name: heading(card),
+                })}
+                onclick={() => (asking = [card.card as string])}
+                >{t("publish-pictures-accept-one")}</button
+              >
+            </div>
+          {/if}
+        </li>
+      {/each}
+    </ol>
+  {/if}
+</section>
+{#if asking}
+  <WindowDialog
+    kicker={t("publish-pictures-title")}
+    title={t("publish-pictures-accept-question")}
+    closeLabel={t("publish-cancel")}
+    onclose={() => (asking = null)}
+    width={640}
+    height="fit-content"
+  >
+    <p>
+      {t("publish-pictures-accept-body", {
+        count: asking.length || ready.length,
+        list: reading?.list ?? "",
+      })}
+    </p>
+    <div class="buttons">
+      <button
+        class="action strong"
+        type="button"
+        onclick={() => accept(asking ?? [])}
+        >{t("publish-pictures-confirm")}</button
+      ><button class="action" type="button" onclick={() => (asking = null)}
+        >{t("publish-cancel")}</button
+      >
+    </div>
+  </WindowDialog>
+{/if}
+
+<style>
+  .cards {
+    padding-inline-start: 0;
+    list-style: none;
+  }
+  .cards > li {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--colour-line);
+  }
+  .findings {
+    margin: 8px 0;
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+  }
+  figure {
+    margin: 0;
+  }
+  figcaption {
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .picture {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    padding: 0;
+    border: 1px solid var(--colour-line);
+    background: none;
+    cursor: zoom-in;
+  }
+  .picture img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .chip {
+    font-size: 0.8em;
+    font-weight: 600;
+    padding: 2px 8px;
+    border: 1px solid var(--colour-line);
+    border-radius: 999px;
+    margin-inline-start: 8px;
+  }
+  .chip.stale {
+    border-color: var(--colour-risk);
+  }
+</style>

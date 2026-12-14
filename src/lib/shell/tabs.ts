@@ -101,6 +101,7 @@ export const PAGE_TABS: Partial<Record<PageName, Tab[]>> = {
     { id: "steam", words: "publish-tab-steam" },
     { id: "history", words: "publish-tab-history" },
     { id: "gallery", words: "publish-tab-gallery" },
+    { id: "pictures", words: "publish-tab-pictures" },
   ],
   // 0.129.0: Code health's two tools, each a tab.
   codehealth: [

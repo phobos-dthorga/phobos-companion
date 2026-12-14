@@ -4,6 +4,22 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.177.0] - 2026-12-14
+
+**Redraw your Workshop page pictures on the Publish page** (your cards of 14 Dec 2026: "the full tab"; tool kit 1.249.0, from 1.247.2).
+
+### Added
+
+- **A Pictures tab on each mod's Publish card.** It lists every picture in the mod's Workshop description, drawn from the card
+  list beside its page, each marked **Out of date** or **Matches its card**, with what moved since drawing (a picture it uses
+  changed, its words changed, a figure moved) and, as hints, tiles without a picture and the versions since. **Draw new pictures**
+  (Shift + D) draws them all into the tools' own folder, each beside the one you have now; **Use this one** or **Use the new
+  pictures** (Shift + N) puts them in the repository on your yes, only while each still matches its card. Commit them before
+  you prepare an upload. The Guide's new task, "Redraw a mod's Workshop page pictures", walks through it. Editing a card's tiles,
+  the text under each picture and sending gaps to the night queue come next.
+- **The installer carries the image library Pillow** (12.3.0, MIT-CMU) in its own Python, so the tab draws on a PC with no Python
+  of its own.
+
 ## [0.176.3] - 2026-12-14
 
 **Uploads carry setup cards made the right way** (tool kit 1.247.2, from 1.246.1).

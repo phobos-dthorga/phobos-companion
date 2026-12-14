@@ -259,6 +259,10 @@ last listing, the Explorer's snapshot, each game's last log faults (`logs_page::
 (`changes_page::remember`), each repository's last update check (`other_code_page::remember_check`), and the one question last
 prepared for an AI service (`ai_help.rs`). A press is refused for anything this run was not shown.
 
+The Publish page's Pictures tab (0.177.0) keeps each mod's card list, as its page reading named it, and the card names its last
+check named: Draw takes only that list, and Use the new pictures only those cards; the pictures it shows, current and previewed,
+join the screenshot whitelist. The previews are the kit's, in its cache; the host writes none itself.
+
 The Publish gallery also keeps its last shown fingerprint per mod, consumed by a send; screenshot paths from the kit and the
 Open dialog join the existing screenshot whitelist. Plans, copies, downloads and gallery receipts are the kit's local state,
 outside the repository, described in its `docs/workshop-publishing.md`; the host writes none of those itself.

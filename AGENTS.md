@@ -132,7 +132,11 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
   it `owner-press` (Steam shows the owner playing the game meanwhile), and **Check public pages** only while Workshop pages is on;
   **Start over** runs `start-over --apply` on a press and yes, while the manifest calls it `writes`, **only for mods the owner's own
   Steam client named gone in this run**. **Open in Steam** opens only an item the last card named. **The preview's pictures** (0.171.0) are read only from files the
-  mod's last page reading or check named, inside the repository; nothing is fetched. Names are checked: a repository of the game that keeps
+  mod's last page reading or check named, inside the repository; nothing is fetched. **Pictures** (0.177.0; the owner's cards of
+  14 Dec 2026): **Draw new pictures** runs the kit's `workshop-cards draw --preview`, which writes only its own preview folder, and
+  **Use the new pictures** its `accept`, which writes the previewed pictures and their records into the card list's folder in the
+  repository, on a press and a yes, each while the manifest calls it `writes`; only the card list the mod's page reading named, and
+  only cards its last check named. Names are checked: a repository of the game that keeps
   `config/workshop-publishing.json`, a mod the last reading named.
 - **Memory page: a watch of the running game, only on the owner's press and confirmation** (owner, 19 Nov 2026: memory profiling
   "will be done from the Companion"; design record "Memory"). The game's `memory-watch` tool attaches Microsoft's dotnet-counters

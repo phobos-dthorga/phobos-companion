@@ -1584,6 +1584,39 @@ async fn publish_gallery_accepted(
     blocking(move || publish_page::gallery::accepted(&game, &repository, &mod_name)).await
 }
 
+/// A mod's Workshop page pictures, card by card, with what moved since each was drawn (0.177.0). Only reads.
+#[tauri::command]
+async fn publish_pictures_read(
+    game: String,
+    repository: String,
+    mod_name: String,
+    on_progress: Channel<kit::Progress>,
+) -> Result<serde_json::Value, Failure> {
+    blocking(move || publish_page::pictures::read(&game, &repository, &mod_name, Some(&hearing(on_progress)))).await
+}
+
+/// Draws a mod's page pictures into the kit's preview folder, on the owner's press (0.177.0).
+#[tauri::command]
+async fn publish_pictures_draw(
+    game: String,
+    repository: String,
+    mod_name: String,
+    on_progress: Channel<kit::Progress>,
+) -> Result<serde_json::Value, Failure> {
+    blocking(move || publish_page::pictures::draw(&game, &repository, &mod_name, Some(&hearing(on_progress)))).await
+}
+
+/// Puts a mod's previewed page pictures in place, on the owner's press (0.177.0).
+#[tauri::command]
+async fn publish_pictures_accept(
+    game: String,
+    repository: String,
+    mod_name: String,
+    cards: Vec<String>,
+) -> Result<serde_json::Value, Failure> {
+    blocking(move || publish_page::pictures::accept(&game, &repository, &mod_name, cards)).await
+}
+
 #[tauri::command]
 async fn publish_open_in_steam(number: String) -> Result<(), Failure> {
     blocking(move || publish_page::open_in_steam(&number)).await
@@ -3050,6 +3083,9 @@ pub fn run() {
             publish_gallery_send,
             publish_gallery_choose,
             publish_gallery_accepted,
+            publish_pictures_read,
+            publish_pictures_draw,
+            publish_pictures_accept,
             publish_uploads_setting,
             publish_choose_uploads,
             publish_batch_checks,

@@ -7,6 +7,7 @@ import {
 import type { OnProgress } from "../shell/progress";
 import type { Failed } from "../shell/types";
 import type { Gallery, OrderEntry } from "./gallery";
+import type { PicturesPress, PicturesReading } from "./pictures";
 import type { Shot } from "../gamefiles/shots";
 import type {
   BatchChecks,
@@ -108,6 +109,46 @@ export function acceptedGalleryPictures(
     { list: Shot[]; available: boolean },
     Ready<{ list: Shot[]; available: boolean }>
   >("publish_gallery_accepted", { game, repository, modName }, ready);
+}
+
+/** A mod's Workshop page pictures, card by card (0.177.0, kit 1.249.0 `workshop-cards check`). Only reads. */
+export function readPictures(
+  game: string,
+  repository: string,
+  modName: string,
+  onProgress?: OnProgress,
+) {
+  return ask<PicturesReading, Ready<PicturesReading>>(
+    "publish_pictures_read",
+    { game, repository, modName, onProgress: progressChannel(onProgress) },
+    ready,
+  );
+}
+/** Draws the mod's pictures into the kit's preview folder, on the owner's press; the repository is unchanged. */
+export function drawPictures(
+  game: string,
+  repository: string,
+  modName: string,
+  onProgress?: OnProgress,
+) {
+  return ask<PicturesPress, Ready<PicturesPress>>(
+    "publish_pictures_draw",
+    { game, repository, modName, onProgress: progressChannel(onProgress) },
+    ready,
+  );
+}
+/** Puts the previewed pictures of these cards in place in the repository, on the owner's press. */
+export function acceptPictures(
+  game: string,
+  repository: string,
+  modName: string,
+  cards: string[],
+) {
+  return ask<PicturesPress, Ready<PicturesPress>>(
+    "publish_pictures_accept",
+    { game, repository, modName, cards },
+    ready,
+  );
 }
 
 /** Every repository of the game that keeps a Workshop catalogue. Only reads. */

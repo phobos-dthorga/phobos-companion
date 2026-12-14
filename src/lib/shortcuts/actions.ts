@@ -579,6 +579,18 @@ export const ACTIONS: Action[] = [
     words: "shortcut-publish-gallery-send",
   },
   {
+    id: "publish.pictures-draw",
+    scope: "publish",
+    defaultKey: "Shift+d",
+    words: "shortcut-publish-pictures-draw",
+  },
+  {
+    id: "publish.pictures-accept",
+    scope: "publish",
+    defaultKey: "Shift+n",
+    words: "shortcut-publish-pictures-accept",
+  },
+  {
     id: "connections.around",
     scope: "connections",
     defaultKey: "a",

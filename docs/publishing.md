@@ -8,6 +8,27 @@ checklist for the first uploads** (a private and a public Ostranauts update as p
 [first-upload.md](first-upload.md). **The plan as it was, its build order and the planned-against-built table are history:
 [history/publishing-plan.md](history/publishing-plan.md).**
 
+## Pictures (0.177.0, kit 1.249.0)
+
+The owner, 14 Dec 2026: the descriptive pictures in the Workshop descriptions "REALLY need updating", and "why not make this a
+functional part of Companion?"; their cards chose **the full tab**, pictures loaded from **the release tag** once public, and the
+empty tiles filled from **shipped textures first**. The plan and its five steps are
+[handoff-2026-12-14-workshop-picture-cards.md](handoff-2026-12-14-workshop-picture-cards.md); this is step 4's first slice.
+
+- **How it works.** The kit's page reading names the card list beside the page (`steam-publish page`, `cards`). The tab reads it
+  with `workshop-cards check` (reads), shows each card's picture now and what moved; **Draw new pictures** runs `draw --preview`
+  (writes only the kit's preview folder, in its cache); **Use the new pictures** and **Use this one** run `accept` (writes the
+  pictures and their records into the list's folder in the repository), on a yes. The kit refuses a preview whose card or sources
+  changed since drawing, with nothing copied. The window sends only the game, the repository, the mod and card names the last
+  check named; the host joins each picture's whole path and hands it over through the screenshot reader.
+- **What it lets the person do:** redraw a page's pictures and compare before anything changes. **What it stops:** nothing.
+  **How it changes things:** a picture moves only on a press and a yes, and git keeps the old one until a commit. **What else
+  notices:** the upload: preparing refuses a picture not committed (kit 1.243.0), so **commit new pictures before preparing**.
+- **Every game:** a page with no `cards.json` beside it says so. **Pillow** draws the pictures; the installer carries it in its
+  portable Python (kit 1.249.0's `lsp runtime`), and beside the repository the PC's own Python needs it.
+- **Next slices:** editing a card's tiles in a form, the text under each picture on the page, and sending tiles with no picture
+  to the night queue (the plan's step 4, the rest of it).
+
 ## The preview's pictures (0.171.0, kit 1.233.0)
 
 The owner's screen note of 7 Dec 2026 ("we could improve this page and its layout, visually, by quite a fair margin") showed the

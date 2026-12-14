@@ -27,6 +27,7 @@
   import BatchPanel from "./BatchPanel.svelte";
   import PageEditor from "./PageEditor.svelte";
   import GalleryPanel from "./GalleryPanel.svelte";
+  import PicturesPanel from "./PicturesPanel.svelte";
   import {
     cardsOf,
     goneOf,
@@ -787,6 +788,16 @@
                       repository={chosenRepository.repository}
                       mod={chosen.mod}
                       {uploads}
+                      disabled={busy}
+                      onbusy={(value) => (busy = value)}
+                    />
+                  {/key}
+                {:else if tab === "pictures"}
+                  {#key `${chosenRepository.repository}/${chosen.mod}`}
+                    <PicturesPanel
+                      game={game.id}
+                      repository={chosenRepository.repository}
+                      mod={chosen.mod}
                       disabled={busy}
                       onbusy={(value) => (busy = value)}
                     />

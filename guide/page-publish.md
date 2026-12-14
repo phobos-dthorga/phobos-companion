@@ -4,7 +4,7 @@ kind: page
 page: publish
 go: publish
 words: publish, workshop, steam, upload, gone, deleted, start over, still on steam, release, several, batch, all mods, page, description, change note, bbcode, public, private, steamcmd
-see: task-publish-mod, task-publish-several, task-publish-start-over, task-going-online, page-settings, task-ask-session, term-tool-lines
+see: task-publish-mod, task-publish-pictures, task-publish-several, task-publish-start-over, task-going-online, page-settings, task-ask-session, term-tool-lines
 ---
 **Your mods' place on the Steam Workshop, and the steps to send them**, for every repository of the game that keeps a Workshop catalogue (`config/workshop-publishing.json`).
 
@@ -15,6 +15,7 @@ Each mod has a card, dependencies first, in three lines: its name and next step;
 - **On Steam**: the item, its visibility, tags, Required items, cover, any hold, and what is still to do on Steam.
 - **Uploads**: each upload sent from this PC.
 - **Gallery**: [choose and reorder screenshots](task-publish-gallery), inspect smaller copies, and send pictures alone or with the next version.
+- **Pictures**: the pictures in the mod's Workshop description, each with what moved since it was drawn; [draw new ones beside them and use the ones you want](task-publish-pictures).
 
 **Prepare** (**E**) writes the release notes and stages a checked copy, without reaching Steam. **Upload privately** or **Send the update** (**Shift + U**) and **Make public** (**Shift + M**) ask first; making an item public asks twice. **Send several at once** ({key:publish.several}) ticks the mods with a version waiting, shows what would go up, libraries first, and why any is left out, then [sends them on your yes](task-publish-several); while it is on, it takes the place of the cards and the mod in view. **Read Steam back** (**B**) reads your items' state from Steam's public pages.
 

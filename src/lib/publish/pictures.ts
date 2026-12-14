@@ -67,6 +67,11 @@ export type NightTile = {
   subject: string | null;
   shipsAs: string | null;
   tries: number;
+  /** The first twelve tries, as paths in the repository (kit 1.256.0), and as whole paths the host named (0.182.0). */
+  tryFiles?: string[];
+  tryWhole?: string[];
+  /** The Picks page's id for the tries, once the repository offers them there; null until then. */
+  pick?: string | null;
   references: string[];
 };
 

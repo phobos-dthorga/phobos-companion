@@ -1,6 +1,9 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onDestroy, onMount } from "svelte";
   import { t } from "../i18n/runtime";
+  import { readShot } from "../gamefiles/shots";
+  import { go, here, openDialog } from "../navigation/navigation.svelte";
+  import { place } from "../navigation/place";
   import FailurePanel from "../shell/FailurePanel.svelte";
   import WindowDialog from "../shell/WindowDialog.svelte";
   import type { Failure } from "../shell/types";
@@ -45,6 +48,41 @@
   let asking = $state(false);
   let askingFill = $state(false);
   let failure = $state<Failure | null>(null);
+  /** Each try's picture, by its whole path (0.182.0; the owner's answer "Show them on the tab too"). */
+  let shown = $state<Record<string, string | "failed">>({});
+
+  function forget() {
+    for (const address of Object.values(shown))
+      if (address !== "failed") URL.revokeObjectURL(address);
+    shown = {};
+  }
+  async function show(path: string) {
+    const answer = await readShot(path);
+    if (path in shown) return;
+    shown = {
+      ...shown,
+      [path]:
+        answer.state === "ready"
+          ? URL.createObjectURL(new Blob([answer.bytes as BlobPart]))
+          : "failed",
+    };
+  }
+  /** A fresh reading may name other tries: each is read once, and those it no longer names are let go. */
+  $effect(() => {
+    const wanted = new Set(
+      (reading.gaps?.tiles ?? []).flatMap((tile) => tile.tryWhole ?? []),
+    );
+    for (const [path, address] of Object.entries(shown))
+      if (!wanted.has(path)) {
+        if (address !== "failed") URL.revokeObjectURL(address);
+        delete shown[path];
+      }
+    for (const path of wanted) if (!(path in shown)) void show(path);
+  });
+  onDestroy(forget);
+  function openPick(id: string) {
+    go(place("picks", here().game, { pick: `${repository}/${id}` }));
+  }
 
   const gaps = $derived(reading.gaps ?? null);
   const ready = $derived(sendable(reading, subjects));
@@ -178,6 +216,51 @@
             </p>
             {#if tile.state === "tried"}
               <p>{t("publish-pictures-night-tries", { count: tile.tries })}</p>
+              {#if tile.tryWhole?.length}
+                <ul class="tries">
+                  {#each tile.tryWhole as path, index (path)}
+                    {@const name = t("publish-pictures-night-try", {
+                      name: tile.label,
+                      number: index + 1,
+                    })}
+                    <li>
+                      {#if shown[path] && shown[path] !== "failed"}
+                        <button
+                          type="button"
+                          class="try"
+                          aria-label={t("publish-pictures-open", { name })}
+                          onclick={() =>
+                            openDialog({
+                              kind: "picture",
+                              path,
+                              name,
+                              taken: 0,
+                            })}><img src={shown[path]} alt="" /></button
+                        >
+                      {:else if shown[path] === "failed"}
+                        <p class="muted">{t("publish-pictures-unreadable")}</p>
+                      {:else}
+                        <p class="muted">{t("publish-pictures-loading")}</p>
+                      {/if}
+                    </li>
+                  {/each}
+                </ul>
+              {/if}
+              {#if tile.pick}
+                <div class="buttons">
+                  <button
+                    class="action"
+                    type="button"
+                    aria-label={t("publish-pictures-night-pick-label", {
+                      name: tile.label,
+                    })}
+                    onclick={() => openPick(tile.pick as string)}
+                    >{t("publish-pictures-night-pick")}</button
+                  >
+                </div>
+              {:else}
+                <p class="muted">{t("publish-pictures-night-not-offered")}</p>
+              {/if}
             {:else if tile.state === "arrived"}
               <p>
                 {t("publish-pictures-night-in", { file: tile.shipsAs ?? "" })}
@@ -308,5 +391,26 @@
   }
   .chip.waiting {
     border-color: var(--colour-accent);
+  }
+  .tries {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-inline-start: 0;
+    list-style: none;
+  }
+  .try {
+    display: block;
+    width: 96px;
+    height: 96px;
+    padding: 0;
+    border: 1px solid var(--colour-line);
+    background: var(--colour-surface-soft);
+    cursor: zoom-in;
+  }
+  .try img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
   }
 </style>

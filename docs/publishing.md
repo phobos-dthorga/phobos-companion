@@ -46,7 +46,10 @@ empty tiles filled from **shipped textures first**. The plan and its five steps 
   the owner typed; the kit adds entries to the next night's file and never starts a run. **Put the picks in their tiles** is
   `workshop-cards fill` (writes), naming each shipped pick as its tile's icon. How a game's requests are made is its own
   `config/workshop-night.json`. The plan's step 4 is now built whole.
-- **Open, on the Decisions page:** which night a request goes into, and whether the tab shows each tile's tries.
+- **The owner's answers (15 Dec 2026):** a request goes into **the next free night, shared by every mod** (as built), and the tab
+  **shows each tile's tries too** (0.182.0, kit 1.256.0): `gaps` lists each tile's first twelve `tryFiles` and its `pick` once
+  `config/picks.json` offers it; the host names each try as a whole path only inside the repository (`tryWhole`) for the
+  screenshot reader, and **Pick on the Picks page** opens `picks` at `repository/id`.
 
 ## The preview's pictures (0.171.0, kit 1.233.0)
 

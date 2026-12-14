@@ -17,6 +17,10 @@ Decisions page, 15 Dec 2026; tool kit 1.256.0, from 1.253.0).
   recording, at who called the method. Only a method's name is searched, never the recording's label, so a word in a label doesn't
   match every method in it. On your recordings that is 80,448 methods, indexed in about 10 seconds, built again only when you keep
   or remove a recording.
+- **The Pictures tab shows each tile's tries** (your answer: "Show them on the tab too"). A tile with tries made shows them as
+  thumbnails; open one to see it whole. **Pick on the Picks page** opens that tile's pick, once its tries are offered there; until
+  then the tile says a session has yet to put them there. Night 31's 108 tries are not on the Picks page yet. A request still goes
+  into the next free night, shared by every mod, as you chose.
 
 ## [0.181.0] - 2026-12-15
 

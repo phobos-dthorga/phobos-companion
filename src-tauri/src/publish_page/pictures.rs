@@ -86,6 +86,32 @@ pub fn fill_arguments(root: &Path, list: &str) -> Vec<String> {
     cards_base(root, "fill", list).flag("--no-redact").json()
 }
 
+/// The most tries shown for one tile (0.182.0): the kit lists twelve at most.
+const MAX_TRIES_SHOWN: usize = 12;
+
+/// Each tile's tries as whole paths (`tryWhole`, 0.182.0; the owner's answer "Show them on the tab too"), when each is a plain
+/// path inside the repository and is there: the window reads them through the screenshot reader and never joins a folder itself.
+pub fn with_tries(root: &Path, mut gaps: Value) -> (Value, Vec<PathBuf>) {
+    let mut files = Vec::new();
+    if let Some(tiles) = gaps["tiles"].as_array_mut() {
+        for tile in tiles {
+            let whole: Vec<PathBuf> = tile["tryFiles"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(Value::as_str)
+                .filter(|file| plain_file(file))
+                .map(|file| root.join(file))
+                .filter(|path| path.is_file())
+                .take(MAX_TRIES_SHOWN)
+                .collect();
+            tile["tryWhole"] = json!(whole.iter().map(|path| path.to_string_lossy().into_owned()).collect::<Vec<_>>());
+            files.extend(whole);
+        }
+    }
+    (gaps, files)
+}
+
 /// The tiles a gaps reading calls gaps, by card and label: the only ones the window may send.
 pub fn gap_keys(gaps: &Value) -> BTreeSet<(String, String)> {
     gaps["tiles"]
@@ -172,6 +198,8 @@ fn checked(root: &Path, mod_: &str, list: &str, listener: Option<kit::Listener>)
         .filter(|answer| answer["data"]["ok"] == true)
         .map(|answer| answer["data"].clone())
         .unwrap_or(Value::Null);
+    let (gaps, tries) = with_tries(root, gaps);
+    game_files_page::remember_shots(tries, Vec::new());
     if let Ok(mut lists) = LISTS.lock() {
         lists.insert((root.to_path_buf(), mod_.to_owned()), (list.to_owned(), card_names(&data), gap_keys(&gaps)));
     }

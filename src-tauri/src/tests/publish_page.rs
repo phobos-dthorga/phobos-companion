@@ -402,3 +402,17 @@ fn the_night_queue_asks_the_kit_and_sends_only_gaps_the_reading_named() {
     assert!(pictures::sendable(&[tile("Coast station", " ")], &gaps).is_err());
     assert!(pictures::sendable(&[tile("Coast station", &"x".repeat(301))], &gaps).is_err());
 }
+
+#[test]
+fn a_tiles_tries_are_named_only_inside_the_repository() {
+    let root = std::env::temp_dir().join("companion-tries-test");
+    std::fs::create_dir_all(root.join("art")).unwrap();
+    std::fs::write(root.join("art/n1-a-11.png"), b"x").unwrap();
+    let (gaps, files) = pictures::with_tries(
+        &root,
+        json!({"tiles": [{"tryFiles": ["art/n1-a-11.png", "../outside.png", "art/missing.png", "C:/x.png"]}]}),
+    );
+    assert_eq!(files, [root.join("art/n1-a-11.png")]);
+    assert_eq!(gaps["tiles"][0]["tryWhole"].as_array().unwrap().len(), 1);
+    let _ = std::fs::remove_dir_all(&root);
+}

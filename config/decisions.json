@@ -1,47 +1,4 @@
 {
   "schemaVersion": 1,
-  "decisions": [
-    {
-      "id": "night-queue-which-night",
-      "question": "Which night should the Pictures tab's night requests go into?",
-      "context": "Send the tiles to the night queue adds tiles to a night request file. It takes the next night no file is named for yet, and adds to that night until its run has made tries.",
-      "options": [
-        {
-          "id": "next-free",
-          "label": "The next free night, shared by every mod",
-          "detail": "Tiles sent from several mods before a run all go into one file, as night 31 holds every mod's"
-        },
-        {
-          "id": "one-per-mod",
-          "label": "A night file for each mod",
-          "detail": "Each mod's tiles go into a file of their own, so one mod's tiles can be run without the others'"
-        }
-      ],
-      "lean": "next-free",
-      "why": "One night run takes one stop time, and a single file per night is how night 31 was written and run",
-      "from": "docs/publishing.md",
-      "asked": "2026-12-15"
-    },
-    {
-      "id": "night-queue-show-tries",
-      "question": "Should the Pictures tab show each tile's tries once the night run has made them?",
-      "context": "A tile whose run has made tries now says how many, and points to the Picks page, where you pick.",
-      "options": [
-        {
-          "id": "picks-only",
-          "label": "Keep the tries on the Picks page",
-          "detail": "The tab counts them; picking stays in one place"
-        },
-        {
-          "id": "show",
-          "label": "Show them on the tab too",
-          "detail": "Each tile shows its tries as thumbnails, opening the Picks page to pick"
-        }
-      ],
-      "lean": "picks-only",
-      "why": "The Picks page already shows each try exported as it would ship; a second view would show the raw tries, which are not what ships",
-      "from": "docs/publishing.md",
-      "asked": "2026-12-15"
-    }
-  ]
+  "decisions": []
 }

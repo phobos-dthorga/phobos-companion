@@ -4,6 +4,17 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.185.0] - 2026-12-15
+
+**A new theme, Bush night** (your idea of 15 Dec 2026: "Moonlight grey-blue ... with overtones of Green here and there along with
+some whites").
+
+### Added
+
+- **Bush night**, a Gippsland bush by moonlight: grey-blue backgrounds, gum-leaf green for focus, moss and lichen greens, moon-white
+  words, and ghost-gum silver as a page group's colour, with moss into eucalyptus into moonlight as the band. It passes every
+  contrast check.
+
 ### Changed
 
 - **Tool kit 1.256.2, from 1.256.0.** Only the shared rules changed: a repository gets the decisions brief start-up hook in the

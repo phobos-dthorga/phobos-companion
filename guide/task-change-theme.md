@@ -8,10 +8,11 @@ see: term-theme
 1. Open **Settings** (the **S** key), on the **Look and keys** tab, at **Appearance**. Each theme is drawn in its own colours.
 2. Press **Use this** on one. The window changes at once, and it is kept for next time.
 
-The Companion comes with seven, all dark: **House D'thorga** (aubergine and amber, the first choice), **Phobos D'thorga** (crimson),
+The Companion comes with eight, all dark: **House D'thorga** (aubergine and amber, the first choice), **Phobos D'thorga** (crimson),
 **Dragonself** (ember red, crest purple and amber eyes, the tail's green into blue as the band), **Radio shack** (warm black, valve
 amber and phosphor green, a waterfall's blue into yellow as the band), **Open sea** (night navy, sea-foam and a lighthouse's amber,
-port red and starboard green), **Black lacquer** (black, crimson and gold, steel-blue lines) and **High contrast**.
+port red and starboard green), **Black lacquer** (black, crimson and gold, steel-blue lines), **Bush night** (a Gippsland bush by
+moonlight: grey-blue, gum-leaf and moss greens, moon and ghost-gum whites) and **High contrast**.
 
 ### How much colour
 At **How much colour**, above the themes, press **Gentle**, **Medium** (the first choice) or **Bold**. It changes at once, for

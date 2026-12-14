@@ -20,7 +20,8 @@ import {
 } from "./presentation";
 import type { Theme } from "./types";
 
-/** Every theme the Companion comes with (0.33.0): House D'thorga, Phobos D'thorga and High contrast. */
+/** Every theme the Companion comes with (0.33.0; four more in 0.184.0): House D'thorga, Phobos D'thorga, Dragonself, Radio shack,
+    Open sea, Black lacquer and High contrast. */
 const FOLDER = "themes";
 const themes: Theme[] = readdirSync(FOLDER)
   .filter((name) => name.endsWith(".json"))
@@ -40,12 +41,23 @@ describe("contrast", () => {
 });
 
 describe("the Companion's own themes", () => {
-  it("are the three, House D'thorga among them", () => {
+  it("are the seven, House D'thorga among them", () => {
     expect(themes.map((theme) => theme.name).sort()).toEqual([
+      "Black lacquer",
+      "Dragonself",
       "High contrast",
       "House D'thorga",
+      "Open sea",
       "Phobos D'thorga",
+      "Radio shack",
     ]);
+  });
+
+  it("are stark only where the theme is High contrast", () => {
+    for (const theme of themes)
+      expect(isStark(theme.colours), theme.name).toBe(
+        theme.name === "High contrast",
+      );
   });
 
   for (const theme of themes) {

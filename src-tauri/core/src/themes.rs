@@ -125,9 +125,13 @@ pub const CODE_FROM: [(&str, &str); 12] = [
 /// What code is drawn on: the background and removed and added lines.
 pub const CODE_GROUNDS: [&str; 3] = ["canvas", "diff_removed", "diff_added"];
 
-const BUILT_INS: [&str; 3] = [
+const BUILT_INS: [&str; 7] = [
     include_str!("../../../themes/house-dthorga.json"),
     include_str!("../../../themes/phobos-dthorga.json"),
+    include_str!("../../../themes/dragonself.json"),
+    include_str!("../../../themes/radio-shack.json"),
+    include_str!("../../../themes/open-sea.json"),
+    include_str!("../../../themes/black-lacquer.json"),
     include_str!("../../../themes/high-contrast.json"),
 ];
 

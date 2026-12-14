@@ -4,6 +4,22 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.184.0] - 2026-12-15
+
+**Four new themes: Dragonself, Radio shack, Open sea and Black lacquer** (your choice of 15 Dec 2026, all four).
+
+### Added
+
+- **Four new dark themes**, each passing the same contrast checks as the others:
+  - **Dragonself**: your Dragonself's colours, with ember-red backgrounds, crest purple, amber eyes and golden wings, and the
+    tail's green into teal into blue as the band.
+  - **Radio shack**: a radio desk at night, with warm black, valve amber and phosphor green, and an SDR waterfall's blue into
+    yellow as the band.
+  - **Open sea**: night on the water, with deep navy, sea-foam, a lighthouse's amber for focus, and port red and starboard green
+    for what went wrong and what worked.
+  - **Black lacquer**: black lacquer, crimson and gold, with steel-blue lines, after House Kurita's colours (BattleTech's
+    faction name stays out of the theme's own).
+
 ## [0.183.0] - 2026-12-15
 
 **More colour in the themes and the window** (your answers of 15 Dec 2026: the themes felt "too monochrome"; "Both", and High

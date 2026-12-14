@@ -4,6 +4,20 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.182.0] - 2026-12-15
+
+**Search finds the methods in your performance recordings, and the Pictures tab shows each tile's tries** (your answers on the
+Decisions page, 15 Dec 2026; tool kit 1.256.0, from 1.253.0).
+
+### Added
+
+- **Search looks through your performance recordings.** A new source, **Methods in your performance recordings**, holds every
+  method each kept recording saw while it ran, counted by mod, in Play and Everywhere, so "which recording had RadioTick in it?" is
+  one search. Each match says how long the method was on the stack and when it was recorded, and opens Performance on that
+  recording, at who called the method. Only a method's name is searched, never the recording's label, so a word in a label doesn't
+  match every method in it. On your recordings that is 80,448 methods, indexed in about 10 seconds, built again only when you keep
+  or remove a recording.
+
 ## [0.181.0] - 2026-12-15
 
 **The Decisions page groups each repository's questions by the record that asked them** (your go-ahead of 15 Dec 2026, after

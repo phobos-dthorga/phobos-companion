@@ -11,6 +11,7 @@ export type Target =
   | { kind: "def"; name: string; type?: string; patched?: boolean }
   | { kind: "save"; save: string; thing?: string; search?: string }
   | { kind: "log"; signature: string }
+  | { kind: "recording"; recording: string; label?: string; method: string }
   | { kind: "file"; repository: string; path: string; line: number }
   | { kind?: undefined };
 

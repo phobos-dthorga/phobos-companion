@@ -120,5 +120,16 @@ doc-tables tables rather than a RimWorld-only settings reader, so every game wit
 whenever it changed (it grows while the game runs).
 
 **Differences from the design:** the save is checked as a save's name, and the kit finds it only among the game's saves, rather
-than checked against Game files' list in the host; the save chosen on the page, not on Game files. A recording's methods as a
-source is a question on the Decisions page.
+than checked against Game files' list in the host; the save chosen on the page, not on Game files.
+
+## Recordings as a source (0.182.0, kit 1.255.0; the owner's answer of 15 Dec 2026, "Add recordings as a source")
+
+| Part | As built |
+| --- | --- |
+| **The kit** | A fifth source, `recordings`: every method each kept recording saw on its stacks for a millisecond or more, in the mod it belongs to (or the game, or its engine; .NET's and libraries' own left out), labelled with its time and the recording's date. Game-free (`search.recordings_source` over a folder of `sampling` indexes); RimWorld names `rimworld-perf`'s folder |
+| **What is searched** | The method's name and its parts only. **Agent choice, owner to revise:** the recording's label and folder name are kept out of the searched text, since a word in a label would otherwise match every method in that recording; they travel in the match's target instead |
+| **The host** | `recordings` joins the kit's fixed list of sources |
+| **The window** | In Play and Everywhere, and on This page from Performance. A match opens Performance on its recording, at **callers** of that method (focus keys `recording`, `look`, `text`) |
+
+**Measured on the owner's recordings, 15 Dec 2026:** 80,448 methods indexed in about 10 s; "Radio" found 4,724, nearly all in D'thorga
+Radio Framework's own namespace, in about 30 ms inside the kit.

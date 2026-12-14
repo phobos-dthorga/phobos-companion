@@ -79,6 +79,7 @@ fn window_text_reaches_the_kit_as_one_argument_each() {
 #[test]
 fn a_source_group_page_and_save_are_checked() {
     assert!(checked_source("data").is_ok());
+    assert!(checked_source("recordings").is_ok());
     assert!(checked_source("snapshot").is_err());
     assert_eq!(checked_group("").unwrap(), "");
     assert!(checked_group("a\nb").is_err());

@@ -36,13 +36,20 @@ export const PER_PAGE = 25;
 export const MAX_WORDS = 300;
 
 /** The kit's sources, the page each one's matches open on (for This page), and the snapshot's. */
-export const KIT_SOURCES = ["data", "save", "log", "settings"] as const;
+export const KIT_SOURCES = [
+  "data",
+  "save",
+  "log",
+  "settings",
+  "recordings",
+] as const;
 export const SNAPSHOT = "snapshot";
 const SOURCE_PAGE: Record<string, PageName> = {
   data: "reports",
   save: "saves",
   log: "logs",
   settings: "mods",
+  recordings: "performance",
   [SNAPSHOT]: "explorer",
 };
 
@@ -209,6 +216,13 @@ export function placeOfTarget(game: string, target: Target): Place | null {
       );
     case "log":
       return place("logs", game, { signature: target.signature });
+    case "recording":
+      // A method in a kept recording (0.182.0): the Performance page, on that recording, at who called the method.
+      return place("performance", game, {
+        recording: target.recording,
+        look: "callers",
+        text: target.method,
+      });
     default:
       return null;
   }

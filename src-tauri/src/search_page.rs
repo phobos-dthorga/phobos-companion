@@ -34,8 +34,8 @@ pub const MAX_PAGE: u32 = 10_000;
 pub const PER_PAGE: &str = "25";
 pub const MODES: [&str; 2] = ["words", "letters"];
 pub const CONTEXTS: [&str; 5] = ["page", "play", "code", "help", "everywhere"];
-/// The kit's sources, its fixed list.
-pub const KIT_SOURCES: [&str; 4] = ["data", "save", "log", "settings"];
+/// The kit's sources, its fixed list (0.182.0: the methods in kept performance recordings, kit 1.255.0).
+pub const KIT_SOURCES: [&str; 5] = ["data", "save", "log", "settings", "recordings"];
 
 /// What the kit answered, or word that its Search is not there.
 #[derive(Debug, Clone, PartialEq, Serialize)]

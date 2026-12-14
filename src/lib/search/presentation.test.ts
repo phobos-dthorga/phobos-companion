@@ -45,6 +45,9 @@ describe("the Search page", () => {
     expect(sourceIn("save", "page", "saves")).toBe(true);
     expect(sourceIn("log", "page", "saves")).toBe(false);
     expect(sourceIn("snapshot", "page", "explorer")).toBe(true);
+    expect(sourceIn("recordings", "play", undefined)).toBe(true);
+    expect(sourceIn("recordings", "page", "performance")).toBe(true);
+    expect(sourceIn("recordings", "code", undefined)).toBe(false);
   });
 
   it("counts Go to anything's things by kind, then by group, and keeps kinds with none", () => {
@@ -95,6 +98,18 @@ describe("the Search page", () => {
     expect(
       placeOfTarget("rimworld", { kind: "log", signature: "abc" })?.page,
     ).toBe("logs");
+    const recording = placeOfTarget("rimworld", {
+      kind: "recording",
+      recording: "20261118-081449-after-engine-loads",
+      label: "after engine loads",
+      method: "Phobos.Radio.Services.DataChannels.Total",
+    });
+    expect(recording?.page).toBe("performance");
+    expect(recording?.focus).toEqual({
+      recording: "20261118-081449-after-engine-loads",
+      look: "callers",
+      text: "Phobos.Radio.Services.DataChannels.Total",
+    });
     expect(
       placeOfTarget("rimworld", {
         kind: "file",

@@ -334,3 +334,23 @@ fn the_pictures_a_check_names_are_the_only_ones_shown() {
         [root.join("workshop/Base/images/a.png"), PathBuf::from("K:/cache/a.png")]
     );
 }
+
+#[test]
+fn the_card_form_saves_and_offers_through_the_kit() {
+    let root = Path::new("repo");
+    let list = "workshop/Base/cards.json";
+    assert_eq!(
+        pictures::save_arguments(root, list),
+        ["workshop-cards", "save", "--root", "repo", "--list", list, "--stdin", "--no-redact", "--json"]
+    );
+    assert_eq!(
+        pictures::pictures_arguments(root, list),
+        ["workshop-cards", "pictures", "--root", "repo", "--list", list, "--no-redact", "--json"]
+    );
+    let (data, files) = pictures::with_whole(
+        root,
+        json!({"pictures": [{"path": "mods/Base/Textures/a.png"}, {"path": "../outside.png"}]}),
+    );
+    assert_eq!(files, [root.join("mods/Base/Textures/a.png")]);
+    assert_eq!(data["pictures"][1]["whole"], json!(null));
+}

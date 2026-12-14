@@ -1617,6 +1617,37 @@ async fn publish_pictures_accept(
     blocking(move || publish_page::pictures::accept(&game, &repository, &mod_name, cards)).await
 }
 
+/// A mod's card list itself, for the Pictures tab's form (0.178.0). Only reads.
+#[tauri::command]
+async fn publish_pictures_list(
+    game: String,
+    repository: String,
+    mod_name: String,
+) -> Result<serde_json::Value, Failure> {
+    blocking(move || publish_page::pictures::list_text(&game, &repository, &mod_name)).await
+}
+
+/// The pictures a tile may take, as the kit lists them (0.178.0). Only reads.
+#[tauri::command]
+async fn publish_pictures_offered(
+    game: String,
+    repository: String,
+    mod_name: String,
+) -> Result<serde_json::Value, Failure> {
+    blocking(move || publish_page::pictures::offered(&game, &repository, &mod_name)).await
+}
+
+/// Saves a mod's card list from the form, on the owner's press; the kit writes only a sound list (0.178.0).
+#[tauri::command]
+async fn publish_pictures_save(
+    game: String,
+    repository: String,
+    mod_name: String,
+    spec: serde_json::Value,
+) -> Result<serde_json::Value, Failure> {
+    blocking(move || publish_page::pictures::save(&game, &repository, &mod_name, spec)).await
+}
+
 #[tauri::command]
 async fn publish_open_in_steam(number: String) -> Result<(), Failure> {
     blocking(move || publish_page::open_in_steam(&number)).await
@@ -3086,6 +3117,9 @@ pub fn run() {
             publish_pictures_read,
             publish_pictures_draw,
             publish_pictures_accept,
+            publish_pictures_list,
+            publish_pictures_offered,
+            publish_pictures_save,
             publish_uploads_setting,
             publish_choose_uploads,
             publish_batch_checks,

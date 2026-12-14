@@ -26,8 +26,14 @@ empty tiles filled from **shipped textures first**. The plan and its five steps 
   notices:** the upload: preparing refuses a picture not committed (kit 1.243.0), so **commit new pictures before preparing**.
 - **Every game:** a page with no `cards.json` beside it says so. **Pillow** draws the pictures; the installer carries it in its
   portable Python (kit 1.249.0's `lsp runtime`), and beside the repository the PC's own Python needs it.
-- **Next slices:** editing a card's tiles in a form, the text under each picture on the page, and sending tiles with no picture
-  to the night queue (the plan's step 4, the rest of it).
+- **The card form** (0.178.0, kit 1.250.0; the owner's word of 14 Dec 2026, "the tile editing form"): **Edit the cards** reads the
+  list (the host reads only the list the page reading named, inside the repository) and the pictures a tile may take (`workshop-cards
+  pictures`, reads: the mod's own, beside its changelog). It edits headings, lines, tile labels and pictures, and typed figures, with
+  move, remove and add by button; painted tiles and counted figures are kept as they are. **Save the card list** sends the whole list
+  to `workshop-cards save` (writes), which writes it only when the whole list is sound. The window names a tile's picture by its path in
+  the repository; the kit refuses one outside it or not a PNG or JPEG.
+- **Next slices:** the text under each picture on the page, and sending tiles with no picture to the night queue (the plan's step 4,
+  the rest of it).
 
 ## The preview's pictures (0.171.0, kit 1.233.0)
 

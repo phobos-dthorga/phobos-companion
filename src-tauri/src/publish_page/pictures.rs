@@ -175,3 +175,77 @@ pub fn accept(game: &str, name: &str, mod_: &str, cards: Vec<String>) -> Result<
     let reading = checked(&root, mod_, &list, None)?;
     Ok(json!({"press": press, "reading": reading}))
 }
+
+// ---------------------------------------------------------------- the card list's form (0.178.0)
+
+/// The largest card list the form reads or sends: far beyond any real one (the kit's own limit is the same).
+pub const MAX_LIST_BYTES: usize = 1024 * 1024;
+
+pub fn save_arguments(root: &Path, list: &str) -> Vec<String> {
+    cards_base(root, "save", list).flag("--stdin").flag("--no-redact").json()
+}
+
+pub fn pictures_arguments(root: &Path, list: &str) -> Vec<String> {
+    cards_base(root, "pictures", list).flag("--no-redact").json()
+}
+
+/// The card list itself, for the form: only the list the mod's page reading named, still inside the repository. Only reads.
+pub fn list_text(game: &str, name: &str, mod_: &str) -> Result<Value, Failure> {
+    let root = known_mod(game, name, mod_)?;
+    let (list, _) = remembered(&root, mod_)?;
+    let unreadable = |problem: std::io::Error| Failure::refused(format!("{list}: {problem}"));
+    let whole = root.join(&list).canonicalize().map_err(unreadable)?;
+    if !whole.starts_with(root.canonicalize().map_err(unreadable)?) {
+        return Err(Failure::refused(format!("{list} is not inside the repository")));
+    }
+    if std::fs::metadata(&whole).map_err(unreadable)?.len() > MAX_LIST_BYTES as u64 {
+        return Err(Failure::refused(format!("{list} is far larger than any card list")));
+    }
+    let text = std::fs::read_to_string(&whole).map_err(unreadable)?;
+    let spec: Value = serde_json::from_str(&text).map_err(|e| Failure::refused(format!("{list} is not JSON: {e}")))?;
+    Ok(json!({"list": list, "spec": spec}))
+}
+
+/// Each offered picture with its whole path (`whole`), remembered so the window may be handed it as a thumbnail.
+pub fn with_whole(root: &Path, mut data: Value) -> (Value, Vec<PathBuf>) {
+    let mut files = Vec::new();
+    if let Some(pictures) = data["pictures"].as_array_mut() {
+        for picture in pictures {
+            let whole = picture["path"].as_str().filter(|path| plain_file(path)).map(|path| root.join(path));
+            picture["whole"] = json!(whole.as_ref().map(|path| path.to_string_lossy().into_owned()));
+            files.extend(whole);
+        }
+    }
+    (data, files)
+}
+
+/// The pictures a tile may take: the mod's own, as the kit lists them. Only reads.
+pub fn offered(game: &str, name: &str, mod_: &str) -> Result<Value, Failure> {
+    let root = known_mod(game, name, mod_)?;
+    let (list, _) = remembered(&root, mod_)?;
+    kit::reads_only(&kit::read_manifest()?, CARDS_TOOL, "pictures").map_err(Failure::refused)?;
+    let answer = kit::run(CARDS_TOOL, &pictures_arguments(&root, &list))?;
+    Outcome::required(&answer)?;
+    let (data, files) = with_whole(&root, answer["data"].clone());
+    game_files_page::remember_shots(files, Vec::new());
+    Ok(data)
+}
+
+/// Saves the card list the form sends, on the owner's press: the kit writes it only when the whole list is sound. Then the fresh
+/// check, so the cards whose words changed show as out of date.
+pub fn save(game: &str, name: &str, mod_: &str, spec: Value) -> Result<Value, Failure> {
+    let root = known_mod(game, name, mod_)?;
+    let (list, _) = remembered(&root, mod_)?;
+    if !spec.is_object() || !spec["cards"].is_array() {
+        return Err(Failure::refused("that is not a card list"));
+    }
+    let text = serde_json::to_vec(&spec).map_err(|e| Failure::refused(e.to_string()))?;
+    if text.len() > MAX_LIST_BYTES {
+        return Err(Failure::refused("that card list is far larger than any real one"));
+    }
+    kit::allowed_by_manifest(&kit::read_manifest()?, CARDS_TOOL, "save").map_err(Failure::refused)?;
+    let saved = kit::run_with_input(CARDS_TOOL, &save_arguments(&root, &list), None, Some(&text))?;
+    let press = PressResult::of(&saved);
+    let reading = checked(&root, mod_, &list, None)?;
+    Ok(json!({"press": press, "reading": reading}))
+}

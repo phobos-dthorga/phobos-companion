@@ -8,6 +8,7 @@ import type { OnProgress } from "../shell/progress";
 import type { Failed } from "../shell/types";
 import type { Gallery, OrderEntry } from "./gallery";
 import type { PicturesPress, PicturesReading } from "./pictures";
+import type { CardList, Offered } from "./cardsForm";
 import type { Shot } from "../gamefiles/shots";
 import type {
   BatchChecks,
@@ -147,6 +148,42 @@ export function acceptPictures(
   return ask<PicturesPress, Ready<PicturesPress>>(
     "publish_pictures_accept",
     { game, repository, modName, cards },
+    ready,
+  );
+}
+
+/** The mod's card list itself, for the form (0.178.0). Only reads. */
+export function readCardList(
+  game: string,
+  repository: string,
+  modName: string,
+) {
+  return ask<
+    { list: string; spec: CardList },
+    Ready<{ list: string; spec: CardList }>
+  >("publish_pictures_list", { game, repository, modName }, ready);
+}
+/** The pictures a tile may take: the mod's own, as the kit lists them. Only reads. */
+export function offeredPictures(
+  game: string,
+  repository: string,
+  modName: string,
+) {
+  return ask<
+    { pictures: Offered[]; folders: string[]; cut: boolean },
+    Ready<{ pictures: Offered[]; folders: string[]; cut: boolean }>
+  >("publish_pictures_offered", { game, repository, modName }, ready);
+}
+/** Saves the card list from the form, on the owner's press: the kit writes only a sound list. */
+export function saveCardList(
+  game: string,
+  repository: string,
+  modName: string,
+  spec: CardList,
+) {
+  return ask<PicturesPress, Ready<PicturesPress>>(
+    "publish_pictures_save",
+    { game, repository, modName, spec },
     ready,
   );
 }

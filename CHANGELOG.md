@@ -4,6 +4,18 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.178.0] - 2026-12-14
+
+**Edit a mod's Workshop picture cards in a form** (your word of 14 Dec 2026, "the tile editing form"; tool kit 1.250.0, from 1.249.0).
+
+### Added
+
+- **Edit the cards, on the Pictures tab.** Each card's headline and line, each tile's label, line and picture, and each typed
+  figure, in fields; **Move up**, **Move down**, **Remove**, **Add a tile** and **Add a figure** by button. **Choose a picture**
+  offers the mod's own files, filtered by any words of their path, each as a thumbnail you can open whole. Tiles painted from
+  layers and figures counted from the repository are kept as they are. **Save the card list** writes it only when the tools find
+  the whole list sound; the cards whose words changed then show as out of date, ready for **Draw new pictures**.
+
 ## [0.177.0] - 2026-12-14
 
 **Redraw your Workshop page pictures on the Publish page** (your cards of 14 Dec 2026: "the full tab"; tool kit 1.249.0, from 1.247.2).

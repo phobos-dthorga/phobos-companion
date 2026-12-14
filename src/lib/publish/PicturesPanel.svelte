@@ -9,6 +9,7 @@
   import { heard, started, type ProgressState } from "../shell/progress";
   import type { Failure } from "../shell/types";
   import { register } from "../shortcuts/registry";
+  import CardsForm from "./CardsForm.svelte";
   import { acceptPictures, drawPictures, readPictures } from "./desktopClient";
   import {
     cardsOf,
@@ -43,6 +44,8 @@
   let failure = $state<Failure | null>(null);
   let message = $state("");
   let asking = $state<string[] | null>(null);
+  /** Whether the card form shows in place of the pictures (0.178.0). */
+  let editing = $state(false);
   /** Each shown picture's address, by its path and the reading it came with, so a redrawn picture is read again. */
   let shown = $state<Record<string, string | "failed">>({});
   let generation = $state(0);
@@ -186,6 +189,20 @@
   {#if message}<p role="status">{message}</p>{/if}
   {#if reading && !reading.list}
     <p>{t("publish-pictures-no-list")}</p>
+  {:else if editing}
+    <CardsForm
+      {game}
+      {repository}
+      {mod}
+      {disabled}
+      {onbusy}
+      onsaved={(next, words) => {
+        take(next);
+        message = words;
+        editing = false;
+      }}
+      onclose={() => (editing = false)}
+    />
   {:else if reading?.check && totals}
     <p>
       {t("publish-pictures-summary", {
@@ -205,6 +222,15 @@
         type="button"
         disabled={disabled || ready.length === 0}
         onclick={() => (asking = [])}>{t("publish-pictures-accept-all")}</button
+      >
+      <button
+        class="action"
+        type="button"
+        {disabled}
+        onclick={() => {
+          message = "";
+          editing = true;
+        }}>{t("publish-pictures-edit")}</button
       >
       <button class="action" type="button" {disabled} onclick={load}
         >{t("publish-pictures-read-again")}</button

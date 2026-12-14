@@ -4,6 +4,18 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.176.1] - 2026-12-14
+
+**Uploads run the tool kit's newest publishing code** (tool kit 1.245.0, from 1.240.0).
+
+### Fixed
+
+- **An upload from the Publish page freezes its page's pictures at a tag of the version sent, and carries the welcome kit.**
+  Companion's pinned kit was older than both, so your uploads of 14 Dec 2026 (Framework 0.681.1, Signals and Society 0.469.1) went
+  without the tag `<Mod>-v<version>` (kit 1.243) and without the in-game news and setup cards (kit 1.244.0), and their upload
+  history was filled in afterwards. Preparing now also refuses a page picture not committed as it is on disk, and measures the page
+  budget on the page as Steam gets it.
+
 ## [0.176.0] - 2026-12-14
 
 **A renamed mod keeps one history** (your answer of 14 Dec 2026: join a renamed mod's history "by product ID").

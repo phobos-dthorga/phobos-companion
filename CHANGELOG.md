@@ -4,6 +4,16 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.176.3] - 2026-12-14
+
+**Uploads carry setup cards made the right way** (tool kit 1.247.2, from 1.246.1).
+
+### Fixed
+
+- **A Workshop page's bullet with no bold lead no longer becomes a setup card feature** in what an upload sends (Water Tap's page
+  had whole sentences as labels). The `show` report's "Welcome kit" section also ends with a first-steps line now: when the mod's
+  first steps last changed, and how many Added entries came since.
+
 ## [0.176.2] - 2026-12-14
 
 **Every tool runs again in the installed Companion** (tool kit 1.246.1, from 1.245.0).

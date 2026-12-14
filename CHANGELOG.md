@@ -4,6 +4,16 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.176.2] - 2026-12-14
+
+**Every tool runs again in the installed Companion** (tool kit 1.246.1, from 1.245.0).
+
+### Fixed
+
+- **The tools no longer need Pillow to load.** Since kit 1.241.0 the Workshop picture drawer imported Pillow as the kit loaded,
+  and Companion's own Python has none, so with 0.176.1's kit every tool would have failed; its checks on GitHub caught it, and it was
+  never released. Only drawing Workshop pictures needs Pillow now, and it says so in words when it is missing.
+
 ## [0.176.1] - 2026-12-14
 
 **Uploads run the tool kit's newest publishing code** (tool kit 1.245.0, from 1.240.0).

@@ -368,3 +368,37 @@ fn the_card_form_saves_and_offers_through_the_kit() {
     assert_eq!(files, [root.join("mods/Base/Textures/a.png")]);
     assert_eq!(data["pictures"][1]["whole"], json!(null));
 }
+
+#[test]
+fn the_night_queue_asks_the_kit_and_sends_only_gaps_the_reading_named() {
+    let root = Path::new("repo");
+    let list = "workshop/Base/cards.json";
+    assert_eq!(
+        pictures::gaps_arguments(root, list),
+        ["workshop-cards", "gaps", "--root", "repo", "--list", list, "--no-redact", "--json"]
+    );
+    assert_eq!(
+        pictures::request_arguments(root, list),
+        ["workshop-cards", "request", "--root", "repo", "--list", list, "--stdin", "--no-redact", "--json"]
+    );
+    assert_eq!(
+        pictures::fill_arguments(root, list),
+        ["workshop-cards", "fill", "--root", "repo", "--list", list, "--no-redact", "--json"]
+    );
+    let gaps = pictures::gap_keys(&json!({"tiles": [
+        {"card": "grid", "label": "Coast station", "state": "gap"},
+        {"card": "grid", "label": "Mulch", "state": "waiting"},
+        {"card": "--list", "label": "Odd", "state": "gap"}]}));
+    assert_eq!(gaps.len(), 1);
+    let tile = |label: &str, subject: &str| pictures::NightTile {
+        card: "grid".to_owned(),
+        label: label.to_owned(),
+        subject: subject.to_owned(),
+    };
+    assert!(pictures::sendable(&[tile("Coast station", "a small white hut")], &gaps).is_ok());
+    assert!(pictures::sendable(&[], &gaps).is_err());
+    assert!(pictures::sendable(&[tile("Mulch", "a heap of wood chips")], &gaps).is_err());
+    assert!(pictures::sendable(&[tile("Coast station", "a hut"), tile("Coast station", "a hut")], &gaps).is_err());
+    assert!(pictures::sendable(&[tile("Coast station", " ")], &gaps).is_err());
+    assert!(pictures::sendable(&[tile("Coast station", &"x".repeat(301))], &gaps).is_err());
+}

@@ -52,14 +52,104 @@ export type PictureCheck = {
   };
 };
 
-/** The host's answer: the card list the mod's page names (null when it has none) and the kit's check of it. */
+/** Where a tile with no picture is in its night run (0.180.0, kit 1.253.0 `workshop-cards gaps`). */
+export type NightState = "gap" | "waiting" | "tried" | "arrived";
+
+/** One grid tile with no picture, and the night request that names it, if any. */
+export type NightTile = {
+  card: string;
+  index: number;
+  label: string;
+  line: string;
+  state: NightState;
+  request: string | null;
+  entry: string | null;
+  subject: string | null;
+  shipsAs: string | null;
+  tries: number;
+  references: string[];
+};
+
+/** The tiles with no picture in a mod's card list, and where a request would be written. */
+export type NightReading = {
+  list: string;
+  /** The game's night settings file, or null when the repository has none (then nothing can be sent). */
+  settings: string | null;
+  nextNight: number | null;
+  nextFile: string | null;
+  tiles: NightTile[];
+  counts: Record<NightState, number>;
+};
+
+/** The host's answer: the card list the mod's page names (null when it has none), the kit's check of it, and its tiles with no
+ * picture (null when the kit could not say). */
 export type PicturesReading = {
   list: string | null;
   check: PictureCheck | null;
+  gaps?: NightReading | null;
 };
 
 /** A press (Draw, Accept): the kit's word on it, then the fresh reading. */
 export type PicturesPress = { press: PressResult; reading: PicturesReading };
+
+/** What the night request said it wrote (kit 1.253.0 `request`). */
+export type NightWritten = {
+  night: number;
+  file: string;
+  added: string[];
+};
+
+/** Send to the night queue: the kit's word, the fresh reading and what was written. */
+export type NightPress = PicturesPress & { written: Partial<NightWritten> };
+
+/** The shortest subject the kit takes, and the longest (kit 1.253.0). */
+export const MIN_SUBJECT = 8;
+export const MAX_SUBJECT = 300;
+
+/** The words key for each night state, written out whole so the words test finds every key. */
+export const NIGHT_WORDS: Record<NightState, string> = {
+  gap: "publish-pictures-night-gap",
+  waiting: "publish-pictures-night-waiting",
+  tried: "publish-pictures-night-tried",
+  arrived: "publish-pictures-night-arrived",
+};
+
+/** The tiles in one state. */
+export function inState(
+  reading: PicturesReading | null,
+  state: NightState,
+): NightTile[] {
+  return reading?.gaps?.tiles.filter((tile) => tile.state === state) ?? [];
+}
+
+/** A tile's key for the window's subjects: its card and label. */
+export function tileKey(tile: { card: string; label: string }): string {
+  return `${tile.card}\u0000${tile.label}`;
+}
+
+/** Whether a subject is one the kit would take: long enough, short enough, and not the tile's own label. */
+export function subjectFits(subject: string, label: string): boolean {
+  const said = subject.trim().replace(/\s+/g, " ");
+  return (
+    said.length >= MIN_SUBJECT &&
+    said.length <= MAX_SUBJECT &&
+    said.toLowerCase().replace(/[ .]+$/, "") !== label.toLowerCase()
+  );
+}
+
+/** The gaps with a subject that fits, as the host takes them: only these are sent. */
+export function sendable(
+  reading: PicturesReading | null,
+  subjects: Record<string, string>,
+): { card: string; label: string; subject: string }[] {
+  return inState(reading, "gap")
+    .filter((tile) => subjectFits(subjects[tileKey(tile)] ?? "", tile.label))
+    .map((tile) => ({
+      card: tile.card,
+      label: tile.label,
+      subject: (subjects[tileKey(tile)] ?? "").trim().replace(/\s+/g, " "),
+    }));
+}
 
 /** Findings that only hint a card may want work; the rest mean the picture would change if drawn again (kit's `HINTS`). */
 export const HINTS = new Set([

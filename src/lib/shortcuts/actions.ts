@@ -597,6 +597,12 @@ export const ACTIONS: Action[] = [
     words: "shortcut-publish-pictures-write-text",
   },
   {
+    id: "publish.pictures-night",
+    scope: "publish",
+    defaultKey: "Shift+q",
+    words: "shortcut-publish-pictures-night",
+  },
+  {
     id: "connections.around",
     scope: "connections",
     defaultKey: "a",

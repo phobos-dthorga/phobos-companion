@@ -38,7 +38,15 @@ empty tiles filled from **shipped textures first**. The plan and its five steps 
   `accept` now writes the accepted cards' text too. The kit keeps a caption under a picture, leaves a picture the page does not show
   for its author, and refuses a bold lead over 48 characters (the list's `longestLead`), since a welcome kit's setup card reads the
   leads as features. Only the open tab is mounted, and the Page tab reads the page afresh when opened, so it never holds an older copy.
-- **Next slice:** sending tiles with no picture to the night queue (the plan's step 4, the rest of it).
+- **The night queue** (0.180.0, kit 1.253.0; the owner's cards of 14 Dec 2026, from
+  [handoff-2026-12-15-pictures-night-queue.md](handoff-2026-12-15-pictures-night-queue.md)): each reading also asks `workshop-cards
+  gaps` (reads) for the grid tiles with no picture, each **gap**, **waiting**, **tried** or **arrived**, matched against the game's
+  request files by `art_plan.tile` or, for a request written by hand, its `for` line. **Send the tiles to the night queue** is
+  `workshop-cards request --stdin` (writes; on a press and a yes), for tiles the last reading called gaps, each with the subject
+  the owner typed; the kit adds entries to the next night's file and never starts a run. **Put the picks in their tiles** is
+  `workshop-cards fill` (writes), naming each shipped pick as its tile's icon. How a game's requests are made is its own
+  `config/workshop-night.json`. The plan's step 4 is now built whole.
+- **Open, on the Decisions page:** which night a request goes into, and whether the tab shows each tile's tries.
 
 ## The preview's pictures (0.171.0, kit 1.233.0)
 

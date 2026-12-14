@@ -10,6 +10,7 @@
   import type { Failure } from "../shell/types";
   import { register } from "../shortcuts/registry";
   import CardsForm from "./CardsForm.svelte";
+  import NightQueue from "./NightQueue.svelte";
   import {
     acceptPictures,
     drawPictures,
@@ -296,6 +297,21 @@
         >{t("publish-pictures-read-again")}</button
       >
     </div>
+    <NightQueue
+      {game}
+      {repository}
+      {mod}
+      {disabled}
+      {reading}
+      onbusy={(value) => {
+        if (value) start(t("publish-pictures-night-sending"));
+        else finish();
+      }}
+      ontake={(next, words) => {
+        take(next);
+        message = words;
+      }}
+    />
     <ol class="cards">
       {#each cards as card (card.file)}
         {@const parts = split(card)}

@@ -2,10 +2,15 @@ import { describe, expect, it } from "vitest";
 import {
   cardsOf,
   findingWords,
+  inState,
   previewed,
   readable,
+  sendable,
   split,
+  subjectFits,
   textToWrite,
+  tileKey,
+  type NightTile,
   type PictureCard,
   type PicturesReading,
 } from "./pictures";
@@ -151,5 +156,63 @@ describe("the text under each picture (0.179.0)", () => {
     expect(findingWords("text-missing")).toBe(
       "publish-pictures-kind-text-missing",
     );
+  });
+});
+
+describe("the night queue (0.180.0)", () => {
+  const tile = (overrides: Partial<NightTile>): NightTile => ({
+    card: "grid",
+    index: 1,
+    label: "Coast station",
+    line: "",
+    state: "gap",
+    request: null,
+    entry: null,
+    subject: null,
+    shipsAs: null,
+    tries: 0,
+    references: [],
+    ...overrides,
+  });
+  const reading = (tiles: NightTile[]): PicturesReading => ({
+    list: "workshop/Base/cards.json",
+    check: null,
+    gaps: {
+      list: "workshop/Base/cards.json",
+      settings: "config/workshop-night.json",
+      nextNight: 32,
+      nextFile: "requests/night-32-workshop.json",
+      tiles,
+      counts: { gap: 0, waiting: 0, tried: 0, arrived: 0 },
+    },
+  });
+
+  it("sends only gaps whose subject says what is seen", () => {
+    const held = tile({ label: "Held towns" });
+    const waiting = tile({ label: "Mulch", state: "waiting" });
+    const subjects = {
+      [tileKey(tile({}))]: "  a small white hut   with a tall mast ",
+      [tileKey(held)]: "Held towns.",
+      [tileKey(waiting)]: "a heap of brown wood chips",
+    };
+    expect(sendable(reading([tile({}), held, waiting]), subjects)).toEqual([
+      {
+        card: "grid",
+        label: "Coast station",
+        subject: "a small white hut with a tall mast",
+      },
+    ]);
+  });
+
+  it("refuses a subject too short or too long", () => {
+    expect(subjectFits("hut", "Coast station")).toBe(false);
+    expect(subjectFits("x".repeat(301), "Coast station")).toBe(false);
+    expect(subjectFits("a grey stone wall", "Coast station")).toBe(true);
+  });
+
+  it("finds the tiles in each state, and none without a reading", () => {
+    const arrived = tile({ state: "arrived", shipsAs: "a.png" });
+    expect(inState(reading([tile({}), arrived]), "arrived")).toEqual([arrived]);
+    expect(inState(null, "gap")).toEqual([]);
   });
 });

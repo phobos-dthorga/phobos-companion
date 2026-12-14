@@ -7,7 +7,7 @@ import {
 import type { OnProgress } from "../shell/progress";
 import type { Failed } from "../shell/types";
 import type { Gallery, OrderEntry } from "./gallery";
-import type { PicturesPress, PicturesReading } from "./pictures";
+import type { NightPress, PicturesPress, PicturesReading } from "./pictures";
 import type { CardList, Offered } from "./cardsForm";
 import type { Shot } from "../gamefiles/shots";
 import type {
@@ -162,6 +162,33 @@ export function writePictureText(
   return ask<PicturesPress, Ready<PicturesPress>>(
     "publish_pictures_write_text",
     { game, repository, modName, cards },
+    ready,
+  );
+}
+
+/** Writes a night request for these tiles with no picture, on the owner's press; never starts a run (0.180.0). */
+export function sendToNight(
+  game: string,
+  repository: string,
+  modName: string,
+  tiles: { card: string; label: string; subject: string }[],
+) {
+  return ask<NightPress, Ready<NightPress>>(
+    "publish_pictures_night",
+    { game, repository, modName, tiles },
+    ready,
+  );
+}
+
+/** Names each arrived night pick as its tile's icon, on the owner's press (0.180.0). */
+export function fillFromNight(
+  game: string,
+  repository: string,
+  modName: string,
+) {
+  return ask<PicturesPress, Ready<PicturesPress>>(
+    "publish_pictures_fill",
+    { game, repository, modName },
     ready,
   );
 }

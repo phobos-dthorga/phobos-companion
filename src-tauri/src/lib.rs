@@ -1628,6 +1628,27 @@ async fn publish_pictures_write_text(
     blocking(move || publish_page::pictures::write_text(&game, &repository, &mod_name, cards)).await
 }
 
+/// Writes a night request for a mod's tiles with no picture, on the owner's press; never starts a run (0.180.0).
+#[tauri::command]
+async fn publish_pictures_night(
+    game: String,
+    repository: String,
+    mod_name: String,
+    tiles: Vec<publish_page::pictures::NightTile>,
+) -> Result<serde_json::Value, Failure> {
+    blocking(move || publish_page::pictures::send_to_night(&game, &repository, &mod_name, tiles)).await
+}
+
+/// Names each arrived night pick as its tile's icon in a mod's card list, on the owner's press (0.180.0).
+#[tauri::command]
+async fn publish_pictures_fill(
+    game: String,
+    repository: String,
+    mod_name: String,
+) -> Result<serde_json::Value, Failure> {
+    blocking(move || publish_page::pictures::fill(&game, &repository, &mod_name)).await
+}
+
 /// A mod's card list itself, for the Pictures tab's form (0.178.0). Only reads.
 #[tauri::command]
 async fn publish_pictures_list(
@@ -3132,6 +3153,8 @@ pub fn run() {
             publish_pictures_offered,
             publish_pictures_save,
             publish_pictures_write_text,
+            publish_pictures_night,
+            publish_pictures_fill,
             publish_uploads_setting,
             publish_choose_uploads,
             publish_batch_checks,

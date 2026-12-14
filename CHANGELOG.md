@@ -4,6 +4,23 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.180.0] - 2026-12-15
+
+**Workshop picture tiles with no picture go to the night queue** (your cards of 14 Dec 2026: "Send gaps to the night queue",
+shipped textures first and only the rest to a night run; tool kit 1.253.0, from 1.252.0).
+
+### Added
+
+- **Tiles with no picture, on the Pictures tab.** Each grid tile with no picture is listed with where it stands: **Not asked
+  for**, **Waiting for a night run**, **Tries to pick** (pick one on the Picks page) or **Picked: ready to go in**. For a tile not
+  asked for, type what is seen in it, by its plain shapes, materials and colours rather than its name, and press **Send the tiles
+  to the night queue** (Shift+Q). After a yes, the tools add them to the next night's request file. **Nothing is drawn then**: the
+  night run waits for your go, with the game closed, as before. A tile already in a request is never asked for twice, and an entry
+  already in a request file is never changed. **Put the picks in their tiles** names each picked, shipped picture as its tile's
+  icon; draw the pictures again to see them on the page. The RimWorld repository says how its requests are made in its new
+  `config/workshop-night.json`, taken from night 31's entries. All 27 of its tiles with no picture are in night 31, which has run,
+  so today they all show **Tries to pick**. A next game needs that one file and a night runner of its own that reads the entries.
+
 ## [0.179.0] - 2026-12-14
 
 **The text under each Workshop picture, written from its card** (your word of 14 Dec 2026, "the text under each picture"; tool kit

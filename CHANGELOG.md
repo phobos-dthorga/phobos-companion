@@ -4,6 +4,36 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.193.0] - 2026-12-16
+
+**Installing or uninstalling the Companion never deletes your records, and copies them first** (you, 16 Dec 2026, after
+reinstalling 0.191/0.192 emptied the Companion's data folder: your verdicts, history, screen notes, shortcuts and settings; and
+"Deleting personal data must never be possible by blind clicking: never on reinstall or update paths, never a tick box").
+
+### Fixed
+
+- **The uninstaller's "Delete the application data" box deletes nothing.** It was the only place Tauri's installer (2.12.4) deletes
+  the data folder (`%LOCALAPPDATA%\org.phobosdthorga.companion`), and a reinstall runs the old version's uninstaller, box and all,
+  from the "already installed" page. Now the uninstaller clears the box before it is read; if you ticked it, it says your records
+  were kept and where. Nothing in the installer or uninstaller deletes them; delete the folder yourself if you ever want them gone.
+- **Your records are copied before every install and uninstall**, into a new dated folder in `Documents\Dthorga Companion
+  records\Before installs` (agent default): as soon as the installer's window opens, before the "already installed" page can run an
+  old uninstaller, or before installing when it runs with no window, such as an update; and by the uninstaller before it starts.
+  The browser cache is left out. If something cannot be copied, the installer says so and lets you stop. Older versions'
+  uninstallers (0.192.0 and before) still have the working box, so the copy made as this installer opens is what guards the step
+  up to 0.193.0.
+- **The installer waits for the daily safe copies run.** It waited for the Companion's tools by looking at `python.exe`, but the
+  run started at 03:00 uses `pythonw.exe`, which held `runtime\python\_bz2.pyd` open, so the install stopped on "Error opening
+  file for writing". It now looks at `pythonw.exe` too, and asks, as for any tool, whether to wait for it or end it.
+
+### Changed
+
+- **Copies of your records are on from the first start** (tool kit 1.271.0): with no folder chosen under **Copies of the
+  Companion's records** (`recordsBackupPath`, on the Settings page), they go to `Documents\Dthorga Companion records` in your home
+  folder, every few hours while the Companion is open, as before. Your old choice of folder was in the settings file that was wiped,
+  so **choose your NAS folder there again** if you want the copies on it.
+- **Tool kit 1.271.0, from 1.270.0**: the default folder above.
+
 ## [0.192.0] - 2026-12-16
 
 **The daily safe copies can run several times a day** (you, 16 Dec 2026: "there needs to be a sub-setting for it to run multiple

@@ -295,6 +295,12 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
   repository.
 - **Keep the new builds writes only into the tools' archive** (0.28.0): on the owner's press, while the manifest calls it
   `writes`; it never touches the game's or the mods' folders.
+- **Deleting a person's data is never possible by blind clicking** (0.193.0; the owner, 16 Dec 2026, after a reinstall emptied the
+  data folder: "Deleting personal data must never be possible by blind clicking: never on reinstall or update paths, never a tick
+  box; type-to-confirm only, and always back up first"). The installer and uninstaller never delete the data folder: the hooks in
+  `src-tauri/windows/hooks.nsh` copy it to a dated folder first and clear Tauri's "Delete the application data" box. Anything that
+  ever deletes a person's records (verdicts, history, notes, shortcuts, settings, copies) asks them to type what it deletes, and
+  copies it first; never on an install or update path, never by a tick box or a lone button.
 - **Clean up deletes only what the owner chose and confirmed** (owner, 20 Nov 2026: "some kind of ongoing cleanup process", with
   their yes first). It lists by default; it deletes only the groups the owner chose, after **Clean up the chosen** and a
   confirmation, while the manifest calls it `writes`. The kit deletes nothing its listing did not name and never touches saves,

@@ -36,6 +36,8 @@ Function CompanionToolsDone
   ${Do}
     StrCpy $R9 0
     !insertmacro COMPANION_LOOK_AT "$INSTDIR\runtime\python\python.exe"
+    ; The daily safe copies run starts pythonw.exe, which holds the runtime's libraries open while python.exe stays free (0.193.0).
+    !insertmacro COMPANION_LOOK_AT "$INSTDIR\runtime\python\pythonw.exe"
     FindFirst $R5 $R6 "$INSTDIR\runtime\tools\*"
     ${DoUntil} $R6 == ""
       ${If} $R6 != "."

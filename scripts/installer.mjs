@@ -163,6 +163,11 @@ writeFileSync(
     // Windows won't write over a tool still at work from before the Companion closed (0.140.1). Here the Companion itself is closed
     // already, so it starts no more.
     readFileSync(join(repository, "scripts", "installer-wait.nsh"), "utf8"),
+    // The person's data folder is copied before any install or uninstall, and never deleted (0.193.0; the owner, 16 Dec 2026).
+    readFileSync(join(repository, "src-tauri", "windows", "hooks.nsh"), "utf8"),
+    "!macro NSIS_HOOK_PREINSTALL",
+    "  !insertmacro DTHORGA_PREINSTALL",
+    "!macroend",
     "!macro NSIS_HOOK_POSTINSTALL",
     "  Call CompanionWaitForTools",
     // An update writes over the version before it. What that one had and this one hasn't must go first: a game's own tools left from
@@ -176,6 +181,7 @@ writeFileSync(
     '  SetOutPath "$INSTDIR"',
     "!macroend",
     "!macro NSIS_HOOK_PREUNINSTALL",
+    "  !insertmacro DTHORGA_PREUNINSTALL",
     '  RMDir /r "$INSTDIR\\runtime"',
     "!macroend",
     "",

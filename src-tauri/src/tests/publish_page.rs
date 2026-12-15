@@ -388,8 +388,10 @@ fn the_night_queue_asks_the_kit_and_sends_only_gaps_the_reading_named() {
     let gaps = pictures::gap_keys(&json!({"tiles": [
         {"card": "grid", "label": "Coast station", "state": "gap"},
         {"card": "grid", "label": "Mulch", "state": "waiting"},
+        {"card": "grid", "label": "Chart", "state": "declined"},
+        {"card": "grid", "label": "Towns", "state": "tried"},
         {"card": "--list", "label": "Odd", "state": "gap"}]}));
-    assert_eq!(gaps.len(), 1);
+    assert_eq!(gaps.len(), 2, "a gap and a declined tile may be sent; waiting, tried and odd cards never");
     let tile = |label: &str, subject: &str| pictures::NightTile {
         card: "grid".to_owned(),
         label: label.to_owned(),

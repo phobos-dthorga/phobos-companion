@@ -4,6 +4,22 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.188.0] - 2026-12-15
+
+### Added
+
+- **A Workshop tile whose every try you turned down can be asked for again, from the Pictures tab.** You turned down 8 of night
+  31's tiles on the Picks page on 15 Dec 2026, and for Ships on a chart you wrote "this can be done better with the use of
+  actual, charting tools in the mix". Before, the tab still showed such a tile as having tries to pick, with no way to send it
+  again. Now it says **Every try turned down: ask again**, shows your words, and gives the tile a box for new words. **Send the
+  tiles to the night queue** then asks for it on the next night. The words whose tries you turned down are refused, so a send
+  always asks for something new. The host still sends only the tiles the kit's reading allows.
+
+### Changed
+
+- **Tool kit 1.262.0, from 1.261.0.** Its `workshop-cards gaps` reads your "none of these" as a fifth state, declined, and
+  `request` asks for a declined tile again; when several nights name one tile, the latest is read.
+
 ## [0.187.0] - 2026-12-15
 
 **A long page's picture comes in readable parts, and agent sessions are told of your screen notes** (the two faults with Something's

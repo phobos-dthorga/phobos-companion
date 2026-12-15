@@ -52,8 +52,12 @@ export type PictureCheck = {
   };
 };
 
-/** Where a tile with no picture is in its night run (0.180.0, kit 1.253.0 `workshop-cards gaps`). */
-export type NightState = "gap" | "waiting" | "tried" | "arrived";
+/** Where a tile with no picture is in its night run (0.180.0, kit 1.253.0 `workshop-cards gaps`; declined: 0.188.0, kit 1.262.0,
+ * every try turned down on the Picks page). */
+export type NightState = "gap" | "waiting" | "tried" | "declined" | "arrived";
+
+/** The states a tile may be sent to the night queue in: never asked, or every try turned down (0.188.0). */
+export const ASKABLE: readonly NightState[] = ["gap", "declined"];
 
 /** One grid tile with no picture, and the night request that names it, if any. */
 export type NightTile = {
@@ -72,6 +76,8 @@ export type NightTile = {
   tryWhole?: string[];
   /** The Picks page's id for the tries, once the repository offers them there; null until then. */
   pick?: string | null;
+  /** The owner's words when they turned every try down (kit 1.262.0); null when they gave none. */
+  declinedWords?: string | null;
   references: string[];
 };
 
@@ -116,8 +122,14 @@ export const NIGHT_WORDS: Record<NightState, string> = {
   gap: "publish-pictures-night-gap",
   waiting: "publish-pictures-night-waiting",
   tried: "publish-pictures-night-tried",
+  declined: "publish-pictures-night-declined",
   arrived: "publish-pictures-night-arrived",
 };
+
+/** Whether a tile may be sent to the night queue: a gap, or a tile whose every try was turned down. */
+export function askable(tile: { state: NightState }): boolean {
+  return ASKABLE.includes(tile.state);
+}
 
 /** The tiles in one state. */
 export function inState(
@@ -142,13 +154,23 @@ export function subjectFits(subject: string, label: string): boolean {
   );
 }
 
-/** The gaps with a subject that fits, as the host takes them: only these are sent. */
+/** Whether a declined tile's new subject is only its old one again, which the kit refuses (1.262.0). */
+export function sameAsDeclined(subject: string, tile: NightTile): boolean {
+  const tidy = (text: string) => text.trim().replace(/\s+/g, " ").toLowerCase();
+  return (
+    tile.state === "declined" && tidy(subject) === tidy(tile.subject ?? "")
+  );
+}
+
+/** The askable tiles with a subject that fits, as the host takes them: only these are sent. */
 export function sendable(
   reading: PicturesReading | null,
   subjects: Record<string, string>,
 ): { card: string; label: string; subject: string }[] {
-  return inState(reading, "gap")
+  return (reading?.gaps?.tiles ?? [])
+    .filter(askable)
     .filter((tile) => subjectFits(subjects[tileKey(tile)] ?? "", tile.label))
+    .filter((tile) => !sameAsDeclined(subjects[tileKey(tile)] ?? "", tile))
     .map((tile) => ({
       card: tile.card,
       label: tile.label,

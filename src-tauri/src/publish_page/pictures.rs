@@ -112,13 +112,16 @@ pub fn with_tries(root: &Path, mut gaps: Value) -> (Value, Vec<PathBuf>) {
     (gaps, files)
 }
 
-/// The tiles a gaps reading calls gaps, by card and label: the only ones the window may send.
+/// The states a tile may be sent in: a gap, or a tile whose every try the owner turned down (0.188.0, kit 1.262.0).
+pub const ASKABLE: [&str; 2] = ["gap", "declined"];
+
+/// The tiles a gaps reading calls askable, by card and label: the only ones the window may send.
 pub fn gap_keys(gaps: &Value) -> BTreeSet<(String, String)> {
     gaps["tiles"]
         .as_array()
         .into_iter()
         .flatten()
-        .filter(|tile| tile["state"] == "gap")
+        .filter(|tile| tile["state"].as_str().is_some_and(|state| ASKABLE.contains(&state)))
         .filter_map(|tile| Some((tile["card"].as_str()?.to_owned(), tile["label"].as_str()?.to_owned())))
         .filter(|(card, _)| card_name(card))
         .collect()

@@ -10,9 +10,11 @@
   import { register } from "../shortcuts/registry";
   import { fillFromNight, sendToNight } from "./desktopClient";
   import {
+    askable,
     inState,
     MAX_SUBJECT,
     NIGHT_WORDS,
+    sameAsDeclined,
     sendable,
     subjectFits,
     tileKey,
@@ -155,6 +157,7 @@
         gap: gaps.counts.gap,
         waiting: gaps.counts.waiting,
         tried: gaps.counts.tried,
+        declined: gaps.counts.declined,
         arrived: gaps.counts.arrived,
       })}
     </p>
@@ -173,12 +176,27 @@
           <p class="tile-head">
             <strong>{tile.label}</strong>
             <span class="muted">({tile.card})</span>
-            <span class={tile.state === "gap" ? "chip" : "chip waiting"}
+            <span class={askable(tile) ? "chip" : "chip waiting"}
               >{t(NIGHT_WORDS[tile.state])}</span
             >
           </p>
           {#if tile.line}<p class="muted">{tile.line}</p>{/if}
-          {#if tile.state === "gap" && gaps.settings}
+          {#if tile.state === "declined"}
+            <p class="muted">
+              {t("publish-pictures-night-asked", {
+                request: tile.request ?? "",
+                subject: tile.subject ?? "",
+              })}
+            </p>
+            <p>
+              {tile.declinedWords
+                ? t("publish-pictures-night-declined-words", {
+                    words: tile.declinedWords,
+                  })
+                : t("publish-pictures-night-declined-how")}
+            </p>
+          {/if}
+          {#if askable(tile) && gaps.settings}
             <label class="subject">
               <span
                 >{t("publish-pictures-night-subject", {
@@ -199,6 +217,8 @@
             </label>
             {#if (subjects[key] ?? "").trim() && !subjectFits(subjects[key] ?? "", tile.label)}
               <p class="muted">{t("publish-pictures-night-subject-short")}</p>
+            {:else if sameAsDeclined(subjects[key] ?? "", tile)}
+              <p class="muted">{t("publish-pictures-night-subject-same")}</p>
             {/if}
             {#if tile.references.length}
               <p class="muted">
@@ -207,7 +227,7 @@
                 })}
               </p>
             {/if}
-          {:else if tile.state !== "gap"}
+          {:else if !askable(tile)}
             <p class="muted">
               {t("publish-pictures-night-asked", {
                 request: tile.request ?? "",

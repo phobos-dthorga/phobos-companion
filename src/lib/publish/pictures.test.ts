@@ -183,7 +183,7 @@ describe("the night queue (0.180.0)", () => {
       nextNight: 32,
       nextFile: "requests/night-32-workshop.json",
       tiles,
-      counts: { gap: 0, waiting: 0, tried: 0, arrived: 0 },
+      counts: { gap: 0, waiting: 0, tried: 0, declined: 0, arrived: 0 },
     },
   });
 
@@ -200,6 +200,31 @@ describe("the night queue (0.180.0)", () => {
         card: "grid",
         label: "Coast station",
         subject: "a small white hut with a tall mast",
+      },
+    ]);
+  });
+
+  it("sends a tile whose every try was turned down, but only in new words", () => {
+    const chart = tile({
+      label: "Ships on a chart",
+      state: "declined",
+      subject: "a pale blue sea chart with three ship marks",
+    });
+    const tried = tile({ label: "Held towns", state: "tried" });
+    const again = {
+      [tileKey(chart)]: "A pale blue sea chart with  three ship marks",
+      [tileKey(tried)]: "three grey houses behind a wall",
+    };
+    expect(sendable(reading([chart, tried]), again)).toEqual([]);
+    const reworded = {
+      [tileKey(chart)]:
+        "a cream sea chart with steel dividers and a parallel ruler",
+    };
+    expect(sendable(reading([chart, tried]), reworded)).toEqual([
+      {
+        card: "grid",
+        label: "Ships on a chart",
+        subject: "a cream sea chart with steel dividers and a parallel ruler",
       },
     ]);
   });

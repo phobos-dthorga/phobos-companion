@@ -106,6 +106,66 @@ test.describe("After a crash on Home (0.105.0)", () => {
     await audit(page);
   });
 
+  // 0.190.0 (phobos-modkit 1.268.0): Steam took a game's Workshop mods after the cut, as it did on 15 Dec 2026.
+  test("names a game whose Workshop mods went, says how they come back, and points the restore at Decisions", async ({
+    page,
+  }) => {
+    await mockHost(page, {
+      home_status: { result: sampleHome() },
+      kit_status: healthyKit,
+      crash_status: {
+        result: {
+          lastShutdown: "2026-12-15T09:26:00+00:00",
+          lastCheck: null,
+          due: true,
+          days: 3,
+          dumps: [],
+        },
+      },
+      crash_look_now: {
+        result: {
+          lastShutdown: "2026-12-15T09:26:00+00:00",
+          days: 3,
+          files: [],
+          workshop: [
+            {
+              game: "Sample",
+              appId: 999001,
+              folder: "C:\\Steam\\steamapps\\workshop\\content\\999001",
+              items: null,
+              steamRecord: null,
+              copied: 12,
+              copiedAt: "2026-12-15T05:00:00+00:00",
+              restorable: true,
+              problems: ["Its Workshop folder is gone."],
+              recover: [
+                "Steam downloads it again.",
+                "Or from the safe copies (12 mods).",
+              ],
+            },
+          ],
+        },
+      },
+    });
+    await page.goto("/");
+    const gone = page.getByRole("listitem", {
+      name: /Workshop mods are gone/,
+    });
+    await expect(gone).toContainText("Its Workshop folder is gone.");
+    await expect(gone).toContainText("Steam downloads it again.");
+    await expect(gone).toContainText("waits for your answer");
+    await expect(
+      page.getByRole("listitem", { name: "After the unexpected shutdown" }),
+    ).toHaveCount(0);
+    await audit(page);
+    await gone
+      .getByRole("button", { name: "Decide on a restore button" })
+      .click();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(
+      "Decisions",
+    );
+  });
+
   test("says nothing when nothing crashed and no look is due", async ({
     page,
   }) => {

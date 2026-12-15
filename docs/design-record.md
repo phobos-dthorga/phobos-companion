@@ -1620,6 +1620,19 @@ disk for two minutes each time); crashes from the last week show before any was 
   program has no generic way yet to tell which game's program to wait for; the owner can ask for it.
 - Keep it to words: the note says what puts each right; an agent session or the command line puts it back.
 
+**A Workshop folder that has gone (0.190.0; phobos-modkit 1.268.0; the owner's request of 16 Dec 2026).** On 15 Dec 2026 a breaker
+cut at 20:26 led Steam, when it started again at 20:35, to delete all of RimWorld's Workshop folder and its record of it; the look
+said nothing, as it opens only files that are there. The kit's look now counts each listed game's Workshop mods, and Home shows a
+note per game, with what is missing and how the mods come back (Steam's download; the safe copies' restore into a new folder). It
+only reads. **The restore button waits for the owner**: writing into a game's Workshop folder is a new writer, against the kit's
+safety rule that the safe copies never write into a game's folder, so it is asked on the Decisions page (`workshop-restore-writer`),
+and until then the note's **Decide on a restore button** goes there. **For every game**: the kit's row per game
+(`STEAM_WORKSHOPS`) names RimWorld, Project Zomboid, Kenshi and Ostranauts today; a game without a row is never looked at, and a
+Workshop game outside Steam would need a reader of its own. **Agent choices, owner to revise:** a folder counts as emptied at half
+of what Steam's record or the last safe copy lists, and at least five fewer; a game shows only when something says it had Workshop
+mods (Steam's record, the safe copies, or a subscription in Steam's Workshop log); the look runs once per cut as before, so a folder
+Steam deletes after it is not seen until the next look.
+
 ## Look up one definition (built 27 Nov 2026, 0.106.0)
 
 **The owner's request** (27 Nov 2026), the third of four steps chosen together: "Look up a Def page". The question behind the

@@ -20,7 +20,9 @@
    * from the crash dumps Windows kept (never opened here), and, after Windows recorded an unexpected shutdown, one look by itself
    * for files it damaged (since 0.149.0, the kit's power-cut look: empty, zero-filled, PNGs cut short, each saying what is wrong
    * and who was writing a claimed one). Both only read; the look runs once after each crash, in the background. Nothing shows
-   * when there is nothing to say, or when the tools cannot be read.
+   * when there is nothing to say, or when the tools cannot be read. Since 0.190.0 (phobos-modkit 1.268.0) it also names a game
+   * whose Steam Workshop folder went after the cut, with how its mods come back. It only reads: a button restoring them from the
+   * safe copies waits for the owner's answer on the Decisions page (`workshop-restore-writer`), so until then the note points there.
    */
   let { game }: { game: string } = $props();
 
@@ -52,6 +54,15 @@
   function yes() {
     confirming = false;
     void putBackFiles();
+  }
+
+  /** Games whose Workshop went after the cut (0.190.0). */
+  const workshop = $derived(
+    latest.look.state === "done" ? (latest.look.look.workshop ?? []) : [],
+  );
+
+  function decide() {
+    go({ page: "decisions", game, focus: {}, dialog: null });
   }
 
   function gotIt() {
@@ -152,6 +163,43 @@
     {/snippet}
   </NoteRow>
 {/if}
+{#each workshop as gone (gone.game)}
+  <NoteRow title={t("crash-workshop-title", { game: gone.game })} attention>
+    <p>
+      {t("crash-workshop-gone", {
+        game: gone.game,
+        when: formatWhen(
+          latest.look.state === "done" ? latest.look.look.lastShutdown : null,
+        ),
+      })}
+    </p>
+    <ul class="files">
+      {#each gone.problems as problem (problem)}
+        <li>{problem}</li>
+      {/each}
+    </ul>
+    <p class="question">{t("crash-workshop-how")}</p>
+    <ol class="files">
+      {#each gone.recover as step (step)}
+        <li>{step}</li>
+      {/each}
+    </ol>
+    {#if gone.restorable}
+      <p class="small">{t("crash-workshop-restore-waits")}</p>
+    {/if}
+    {#snippet actions()}
+      {#if gone.restorable}
+        <button type="button" class="action" onclick={decide}
+          >{t("crash-workshop-decide")}</button
+        >
+      {/if}
+      <AskSession
+        about={t("crash-ask-workshop")}
+        question={t("crash-ask-workshop-question")}
+      />
+    {/snippet}
+  </NoteRow>
+{/each}
 {#if putBack.state === "done" || putBack.state === "failed"}
   <NoteRow
     title={t("crash-put-back-title")}

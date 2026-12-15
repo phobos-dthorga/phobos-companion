@@ -15,6 +15,11 @@
 //! --apply`, only on the owner's press and their yes on Home, and only while the manifest calls it a write. It writes the last
 //! commit's copy over each zero-filled file git keeps, inside the repositories; a change made since that commit was lost to the
 //! crash already. Nothing else is touched.
+//!
+//! **A Workshop folder that has gone** (0.190.0; phobos-modkit 1.268.0): the same look names a game whose Steam Workshop folder,
+//! or Steam's record of it, went after the cut, as Steam did with all of RimWorld's on 15 Dec 2026, with how its mods come back.
+//! It only reads. A button that restores them from the safe copies into the Workshop folder waits for the owner's answer on the
+//! Decisions page (`config/decisions.json`, `workshop-restore-writer`): the kit's safe copies never write into a game's folder.
 
 use companion_core::args::Args;
 use companion_core::failure::Failure;
@@ -73,6 +78,36 @@ pub struct Zeroed {
     pub claimed_by: Option<String>,
 }
 
+/// A game whose Workshop folder, or Steam's record of it, went after the cut (phobos-modkit 1.268.0), in the kit's words.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WorkshopGone {
+    pub game: String,
+    #[serde(default)]
+    pub app_id: u64,
+    #[serde(default)]
+    pub folder: String,
+    /// The mods in the folder now; none when the folder is gone.
+    #[serde(default)]
+    pub items: Option<u64>,
+    /// The mods Steam's record lists; none when the record is gone.
+    #[serde(default)]
+    pub steam_record: Option<u64>,
+    /// The mods the safe copies hold of it, and when they were last copied.
+    #[serde(default)]
+    pub copied: u64,
+    #[serde(default)]
+    pub copied_at: Option<String>,
+    /// Whether the safe copies can give them back.
+    #[serde(default)]
+    pub restorable: bool,
+    /// What is wrong, and how they come back, each a sentence.
+    #[serde(default)]
+    pub problems: Vec<String>,
+    #[serde(default)]
+    pub recover: Vec<String>,
+}
+
 /// What a look found, and the shutdown it looked after.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -80,6 +115,18 @@ pub struct Look {
     pub last_shutdown: Option<String>,
     pub days: u64,
     pub files: Vec<Zeroed>,
+    /// Games whose Workshop went (0.190.0); empty from a kit before 1.268.0.
+    pub workshop: Vec<WorkshopGone>,
+}
+
+/// The games whose Workshop went, from `zeroed check`'s data; one of the wrong shape is passed over.
+pub fn workshop_of(data: &Value) -> Vec<WorkshopGone> {
+    data["workshop"]
+        .as_array()
+        .map_or(&[][..], Vec::as_slice)
+        .iter()
+        .filter_map(|w| serde_json::from_value(w.clone()).ok())
+        .collect()
 }
 
 /// What Put back did: the files written back, and the zero-filled files a fresh look still finds.
@@ -187,7 +234,8 @@ pub fn look(listener: Option<kit::Listener>) -> Result<Look, Failure> {
         .iter()
         .filter_map(|f| serde_json::from_value(f.clone()).ok())
         .collect();
-    Ok(Look { last_shutdown: now["data"]["lastShutdown"].as_str().map(str::to_owned), days, files })
+    let workshop = workshop_of(&found["data"]);
+    Ok(Look { last_shutdown: now["data"]["lastShutdown"].as_str().map(str::to_owned), days, files, workshop })
 }
 
 #[cfg(test)]

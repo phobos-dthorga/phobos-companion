@@ -30,11 +30,32 @@ export type ZeroedFile = {
   claimedBy: string | null;
 };
 
+/** A game whose Steam Workshop folder, or Steam's record of it, went after the cut (0.190.0; phobos-modkit 1.268.0). */
+export type WorkshopGone = {
+  game: string;
+  appId: number;
+  folder: string;
+  /** The mods in the folder now; null when the folder is gone. */
+  items: number | null;
+  /** The mods Steam's record lists; null when the record is gone. */
+  steamRecord: number | null;
+  /** The mods the safe copies hold of it, and when they were last copied. */
+  copied: number;
+  copiedAt: string | null;
+  /** Whether the safe copies can give them back. */
+  restorable: boolean;
+  /** What is wrong, and how the mods come back, each a sentence in the tools' words. */
+  problems: string[];
+  recover: string[];
+};
+
 /** What a look after a crash found. */
 export type CrashLook = {
   lastShutdown: string | null;
   days: number;
   files: ZeroedFile[];
+  /** Games whose Workshop went (0.190.0); empty from an older kit. */
+  workshop: WorkshopGone[];
 };
 
 /** What Put back did (0.123.0): the files written back from the last commit, and those a fresh look still finds. */

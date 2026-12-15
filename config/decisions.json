@@ -1,4 +1,31 @@
 {
   "schemaVersion": 1,
-  "decisions": []
+  "decisions": [
+    {
+      "id": "workshop-restore-writer",
+      "question": "After a power cut takes a game's Workshop mods, may a button on Home restore them from your safe copies straight into Steam's Workshop folder?",
+      "context": "Since Companion 0.190.0 (phobos-modkit 1.268.0), Home's look after a sudden shutdown names a game whose Workshop folder or Steam's record of it went, as Steam did with all of RimWorld's on 15 Dec 2026, and says how the mods come back. The kit's safety rules say the safe copies never write into a game's folder, so today the note only points at Steam's download and at `safe-copies restore --game G --set workshop-mods --to FOLDER` into a new folder. A button that writes into the Workshop folder is a new writer, and needs your word. Worth knowing: when Steam's own record (appworkshop_<app id>.acf) is gone too, Steam may remove or download again mods it has no record of, so restoring the files alone may not stick; and the safe copies do not keep that record file yet.",
+      "options": [
+        {
+          "id": "write-into-workshop",
+          "label": "Yes: restore straight into the Workshop folder, on my press and yes",
+          "detail": "The kit's restore gains the Workshop folder as a place it may write, only on your press and a yes naming the game and the number of mods, only while Steam and the game are closed, never over a different file, and never deleting anything. The safety rules in phobos-modkit's AGENTS.md and the Companion's say so."
+        },
+        {
+          "id": "beside-then-move",
+          "label": "Restore into a new folder beside it; I move them in myself",
+          "detail": "The button restores into a new folder on K: you pick, and opens it in the file manager. Nothing writes into Steam's folders, so no safety rule changes; the moving is yours."
+        },
+        {
+          "id": "steam-only",
+          "label": "No button: Steam's download is enough",
+          "detail": "The note keeps saying how the mods come back, and the safe copies stay for a mod taken off the Workshop, restored by hand."
+        }
+      ],
+      "lean": "write-into-workshop",
+      "why": "Steam's download brought every mod back on 15 Dec 2026, so the button matters most for mods since taken off the Workshop or broken by an update, and then going straight in saves a fiddly move. Closed-Steam, never-overwrite and never-delete keep it as safe as the Mods page's installs. If you choose it, the safe copies should also keep Steam's record file, so a restore can bring that back too.",
+      "from": "docs/design-record.md",
+      "asked": "2026-12-16"
+    }
+  ]
 }

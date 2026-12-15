@@ -4,6 +4,29 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.190.0] - 2026-12-16
+
+**Home notices when Steam took a game's Workshop mods after a power cut** (your request of 16 Dec 2026, after the cut of 15 Dec).
+
+### Added
+
+- **A note on Home when a game's Workshop mods are gone after a sudden shutdown.** On 15 Dec 2026 a breaker cut at 20:26 led
+  Steam, when it started again at 20:35, to delete all of RimWorld's Workshop mods and its record of them, and Home's look said
+  nothing, as it only opened files that were there. The look (the tool kit's, 1.268.0) now counts each listed game's Workshop mods,
+  and Home shows **RimWorld's Workshop mods are gone** (with the game's name) for a game whose folder or Steam's record went, or whose folder holds at most
+  half of what Steam's record or your safe copies list. It says how they come back: Steam downloads them again (start the game from
+  Steam and wait for Downloads), or your safe copies hold them, with the command that copies them into a new folder. It only reads.
+  **A button that restores them straight into the Workshop folder waits for your answer**: the Decisions page asks it
+  (`workshop-restore-writer`), and the note's **Decide on a restore button** opens it. Checked with the kit's look on this PC over
+  the four games it has rows for (RimWorld, Project Zomboid, Kenshi, Ostranauts): only RimWorld is installed there, and its
+  Workshop is whole again, so nothing showed; the tests stand in a game whose folder went.
+
+### Changed
+
+- **Tool kit 1.268.0, from 1.262.0.** Besides the look above, it brings safe copies of other authors' mods (each game's Workshop
+  folder and own mods folder, 1.267.0), a player guide shown in the game (1.265.0), a save check that reads a game component's
+  saved list (1.264.0), and the shared rule that every session hears of your open screen notes as it starts (1.263.0).
+
 ## [0.189.0] - 2026-12-15
 
 **Every page's panels share one frame, and Settings is tidier** (your screen note of 15 Dec 2026 on Settings: "I feel that this

@@ -74,3 +74,23 @@ fn a_file_says_what_is_wrong_and_who_claimed_it_and_an_older_kits_file_still_rea
     let shown = serde_json::to_value(&files[0]).expect("a file serialises");
     assert_eq!(shown["claimedBy"], "research-round", "the window reads claimedBy");
 }
+
+#[test]
+fn a_workshop_that_went_is_read_and_an_older_kits_look_has_none() {
+    let data = serde_json::json!({
+        "files": [],
+        "workshop": [
+            {"game": "sample", "appId": 999001, "folder": "C:/Steam/steamapps/workshop/content/999001", "manifest": "x.acf",
+             "items": null, "steamRecord": null, "copied": 12, "copiedAt": "2026-12-15T10:00:00+00:00", "copySet": "workshop-mods",
+             "restorable": true, "problems": ["its Workshop folder is gone"], "recover": ["Steam downloads it again."],
+             "restore": "safe-copies restore --game sample --set workshop-mods --to FOLDER"},
+            {"appId": 1},
+        ],
+    });
+    let gone = workshop_of(&data);
+    assert_eq!(gone.len(), 1, "one of the wrong shape is passed over");
+    assert_eq!((gone[0].game.as_str(), gone[0].items, gone[0].copied, gone[0].restorable), ("sample", None, 12, true));
+    let shown = serde_json::to_value(&gone[0]).expect("it serialises");
+    assert_eq!(shown["steamRecord"], serde_json::Value::Null, "the window reads steamRecord");
+    assert!(workshop_of(&serde_json::json!({"files": []})).is_empty());
+}

@@ -423,7 +423,7 @@
     </div>
   {/if}
 
-  <section class="strip" aria-labelledby="publish-sending">
+  <section class="panel" aria-labelledby="publish-sending">
     <h2 id="publish-sending">{t("publish-sending-title")}</h2>
     <!-- One band, two groups side by side (0.173.0): how mods are sent, and what Steam holds. Why a button is off stays in view;
          how each works is folded. -->
@@ -917,14 +917,6 @@
 {/snippet}
 
 <style>
-  .strip {
-    margin-block: 12px;
-    padding: 12px 16px;
-    background: var(--colour-surface-raised);
-    border: 1px solid var(--colour-line);
-    border-radius: 4px;
-  }
-
   h2 {
     margin-bottom: 6px;
     font-family: var(--font-display);

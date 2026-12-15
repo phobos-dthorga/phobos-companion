@@ -278,7 +278,7 @@
 {:else if parts.state === "ready" && !available}
   <p class="lead">{t("saves-none", { game: game.name })}</p>
 {:else}
-  <section class="gotchas" aria-labelledby="saves-gotchas">
+  <section class="panel gotchas" aria-labelledby="saves-gotchas">
     <h2 id="saves-gotchas">{t("saves-gotchas-title")}</h2>
     <ul>
       <li><RichText text={t("saves-gotcha-reads")} /></li>
@@ -547,16 +547,6 @@
 {/if}
 
 <style>
-  .gotchas,
-  .panel {
-    margin-block: 12px;
-    padding: 12px 14px;
-    background: var(--colour-surface-raised);
-    border: 1px solid var(--colour-line);
-    border-radius: 4px;
-    overflow-wrap: anywhere;
-  }
-
   .gotchas {
     border-inline-start: 4px solid var(--colour-accent);
     background-image: linear-gradient(var(--tint-accent), var(--tint-accent));

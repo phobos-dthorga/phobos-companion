@@ -538,14 +538,6 @@
     border-top: 1px solid var(--colour-line);
   }
 
-  .panel {
-    margin-bottom: 16px;
-    padding: 20px 24px;
-    background: var(--colour-surface-raised);
-    border: 1px solid var(--colour-line);
-    border-radius: 4px;
-  }
-
   .stands {
     margin: 4px 0 0;
     padding-inline-start: 10px;

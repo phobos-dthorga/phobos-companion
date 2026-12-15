@@ -389,14 +389,6 @@
     font-family: var(--font-mono, ui-monospace, Consolas, monospace);
   }
 
-  .panel {
-    margin-block: 16px;
-    padding: 12px 14px;
-    background: var(--colour-surface-raised);
-    border: 1px solid var(--colour-line);
-    border-radius: 4px;
-  }
-
   .holders {
     display: flex;
     flex-direction: column;

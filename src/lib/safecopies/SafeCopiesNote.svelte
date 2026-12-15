@@ -30,7 +30,7 @@
 </script>
 
 {#if waiting && (waiting.never > 0 || waiting.changed > 0 || waiting.unsent > 0)}
-  <section class="panel" aria-labelledby="safe-copies-note-title">
+  <section class="panel-part" aria-labelledby="safe-copies-note-title">
     <h2 id="safe-copies-note-title">{t("safe-copies-note-title")}</h2>
     <p>
       {t("safe-copies-note-body", {
@@ -46,13 +46,8 @@
 {/if}
 
 <style>
-  .panel {
-    margin-bottom: 16px;
-    padding: 10px 14px;
-    background: var(--colour-surface);
-    border: 1px solid var(--colour-line);
+  .panel-part {
     border-inline-start: 3px solid var(--colour-accent);
-    border-radius: 4px;
   }
 
   h2 {

@@ -243,14 +243,6 @@
 {/if}
 
 <style>
-  .panel {
-    margin-bottom: 16px;
-    padding: 18px 22px;
-    background: var(--colour-surface-raised);
-    border: 1px solid var(--colour-line);
-    border-radius: 4px;
-  }
-
   h2 {
     margin-bottom: 8px;
     font-family: var(--font-display);

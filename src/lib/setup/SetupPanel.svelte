@@ -153,7 +153,7 @@
 
 <section
   id="settings-setup"
-  class="setup"
+  class="panel"
   aria-labelledby="setup-title"
   data-picture-wait={reading.state === "reading" ? "" : undefined}
 >
@@ -329,22 +329,6 @@
 <SetupAi />
 
 <style>
-  .setup {
-    max-width: 90ch;
-    margin-top: 20px;
-    padding: 12px 16px;
-    background: var(--colour-surface);
-    border: 1px solid var(--colour-line);
-    border-radius: 4px;
-  }
-
-  h2 {
-    margin: 0 0 8px;
-    font-family: var(--font-display);
-    font-size: 1.25rem;
-    font-weight: 600;
-  }
-
   h3 {
     margin: 14px 0 6px;
     font-size: var(--type-body);

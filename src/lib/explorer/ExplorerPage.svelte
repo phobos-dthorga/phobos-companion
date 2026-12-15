@@ -244,7 +244,7 @@
 {:else if !offer.offer.available}
   <p class="lead">{t("explorer-none", { game: game.name })}</p>
 {:else}
-  <section class="sources" aria-labelledby="explorer-sources">
+  <section class="panel sources" aria-labelledby="explorer-sources">
     <h2 id="explorer-sources">{t("explorer-sources-title")}</h2>
     <p><strong>{t("explorer-source-running")}</strong></p>
     <p class="small muted">{t("explorer-source-saves")}</p>
@@ -315,7 +315,7 @@
       <p class="said" role="status">{t("explorer-gone-object")}</p>
     {/if}
   {:else}
-    <section class="gotchas" aria-labelledby="explorer-gotchas">
+    <section class="panel gotchas" aria-labelledby="explorer-gotchas">
       <h2 id="explorer-gotchas">{t("explorer-gotchas-title")}</h2>
       <ul>
         <li><RichText text={t("explorer-gotcha-save")} /></li>
@@ -498,17 +498,6 @@
 {/if}
 
 <style>
-  .gotchas,
-  .panel,
-  .sources {
-    margin-block: 12px;
-    padding: 12px 14px;
-    background: var(--colour-surface-raised);
-    border: 1px solid var(--colour-line);
-    border-radius: 4px;
-    overflow-wrap: anywhere;
-  }
-
   .gotchas {
     border-inline-start: 4px solid var(--colour-accent);
     background-image: linear-gradient(var(--tint-accent), var(--tint-accent));

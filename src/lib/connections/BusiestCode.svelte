@@ -76,7 +76,7 @@
   }
 </script>
 
-<section class="busiest" aria-labelledby="codemap-busiest-title">
+<section class="panel busiest" aria-labelledby="codemap-busiest-title">
   <h2 id="codemap-busiest-title">
     {t("codemap-busiest-title", { days: DAYS })}
   </h2>
@@ -120,12 +120,6 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    margin-block: 16px;
-    padding: 12px;
-    background: var(--colour-surface-raised);
-    border: 1px solid var(--colour-line);
-    border-radius: 4px;
-    overflow-wrap: anywhere;
   }
 
   .busiest h2,

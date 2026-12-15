@@ -84,7 +84,7 @@
 </script>
 
 {#if pluginOn("code-editors") && following.on && (place || following.refused)}
-  <section class="follow" aria-labelledby="follow-title">
+  <section class="panel follow" aria-labelledby="follow-title">
     <div class="top">
       <h2 id="follow-title">{t("follow-title")}</h2>
       <button
@@ -164,13 +164,7 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    margin-block: 0 16px;
-    padding: 12px;
-    background: var(--colour-surface-raised);
-    border: 1px solid var(--colour-line);
     border-inline-start: 3px solid var(--colour-accent);
-    border-radius: 4px;
-    overflow-wrap: anywhere;
   }
 
   .follow p {

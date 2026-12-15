@@ -2063,7 +2063,7 @@ the person's choice in `editor.json` and opens a file: **only a file inside one 
 plain relative path and again once every link is followed, **started directly with its arguments and never through a shell**. On
 Windows only a `.exe` is started: a `.cmd` launcher, such as VS Code's `code.cmd`, is followed to the program beside it, since
 Windows would run a `.cmd` through its command prompt. **Your system's own choice** opens only the text kinds the table names, so a
-press never runs a file. Settings → Look and keys → **Your code editor** chooses; the first found is used until then, VS Code first.
+press never runs a file. Settings → Setup → **Your code editor** (Look and keys before 0.189.0) chooses; the first found is used until then, VS Code first.
 
 **Agent choices, owner to revise:** the name Open in your editor and **Shift + E** (every single letter is taken; E for editor),
 offered only for the one place a view is about (the code viewer's file, the Code map's thing in the middle, the text open), so the

@@ -195,7 +195,7 @@
   });
 </script>
 
-<section class="sound" class:chosen aria-label={label}>
+<section class="panel-part sound" class:chosen aria-label={label}>
   <header>
     <h4>{label}</h4>
     <button
@@ -345,14 +345,6 @@
 </section>
 
 <style>
-  .sound {
-    min-width: 0;
-    padding: 10px 12px;
-    background: var(--colour-surface);
-    border: 1px solid var(--colour-line);
-    border-radius: 4px;
-  }
-
   .sound.chosen {
     border: 2px solid var(--colour-accent);
   }

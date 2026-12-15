@@ -179,7 +179,7 @@
 
 <section
   id="settings-ai-services"
-  class="ai-services"
+  class="panel"
   aria-labelledby="ai-services-title"
 >
   <h2 id="ai-services-title">{t("ai-services-title")}</h2>
@@ -412,21 +412,6 @@
 </section>
 
 <style>
-  .ai-services {
-    margin-bottom: 20px;
-    padding: 16px 20px;
-    background: var(--colour-surface-raised);
-    border: 1px solid var(--colour-line);
-    border-radius: 4px;
-  }
-
-  h2 {
-    margin-bottom: 6px;
-    font-family: var(--font-display);
-    font-size: 1.25rem;
-    font-weight: 600;
-  }
-
   h3 {
     margin: 16px 0 4px;
     font-size: 1rem;

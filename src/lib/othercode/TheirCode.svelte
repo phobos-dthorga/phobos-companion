@@ -100,7 +100,7 @@
   );
 </script>
 
-<section class="their" aria-labelledby="their-title">
+<section class="panel-part their" aria-labelledby="their-title">
   <div class="head">
     <div>
       <div class="eyebrow accent">{t("their-kicker")}</div>
@@ -205,11 +205,6 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
-    margin-block: 12px;
-    padding: 12px 16px;
-    background: var(--colour-surface);
-    border: 1px solid var(--colour-line);
-    border-radius: 4px;
   }
 
   .head {

@@ -131,7 +131,7 @@
   }
 </script>
 
-<section id="settings-games" class="games" aria-labelledby="games-title">
+<section id="settings-games" class="panel" aria-labelledby="games-title">
   <h2 id="games-title">{t("games-title")}</h2>
   <p class="small">{t("games-body")}</p>
 
@@ -290,21 +290,6 @@
 </section>
 
 <style>
-  .games {
-    margin-bottom: 20px;
-    padding: 16px 20px;
-    background: var(--colour-surface-raised);
-    border: 1px solid var(--colour-line);
-    border-radius: 4px;
-  }
-
-  h2 {
-    margin-bottom: 6px;
-    font-family: var(--font-display);
-    font-size: 1.25rem;
-    font-weight: 600;
-  }
-
   h3 {
     margin: 0 0 4px;
     font-size: var(--type-body);

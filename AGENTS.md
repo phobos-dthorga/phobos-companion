@@ -481,6 +481,11 @@ The layers, the folder map, a page's parts, how the kit runs and how to add a pa
   and Save dialogs itself, and falls back to House D'thorga, saying why, when the chosen theme is missing or fails. The window
   sets only `--colour-<role>` from it. A new role is added to the format, every theme file, both checks and the maker in one
   change.
+- **Panels share one frame** (0.189.0; the owner's screen note of 15 Dec 2026, "this page can be made tidier and possibly other
+  pages in a similar vain", and their card "Every page"; the owner, the same day: "We should be using a shared framework/kit
+  wherever possible/reasonable"). `app.css`'s `.panel` draws every panel's box and heading, and `.panel-part` a part inside one;
+  a new panel uses `src/lib/shell/Panel.svelte` or puts `class="panel"` on its section, and styles only what is its own (a
+  layout, a coloured start edge). `src/lib/shell/panels.test.ts` refuses a component that draws a panel's frame itself.
 - **Controls are at least 44 px**, nothing needs a drag or appears only on hover, everything is reachable from the keyboard, and
   the type floor is 12 px. **The page list down the left is the one exception: its rows are 40 px** (the owner's choice of 23 Nov
   2026, so every page shows without scrolling in a window about 940 px high).

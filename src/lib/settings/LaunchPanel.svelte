@@ -32,13 +32,7 @@
 
 <style>
   .panel {
-    margin-block: 12px;
     display: grid;
     gap: 8px;
-  }
-
-  h2 {
-    margin-bottom: 0;
-    font-family: var(--font-display);
   }
 </style>

@@ -9,7 +9,7 @@ see: task-open-in-editor, task-follow-along, page-settings, task-plugins
 or method is declared, every place that names it, its history, and [Follow along](task-follow-along). The Companion comes with the
 add-on and with the Python it needs, so nothing else has to be installed.
 
-1. Open **Settings** (the **S** key), on the **Look and keys** tab, under **Your code editor**, then **Add-ons for your editors**.
+1. Open **Settings** (the **S** key), on the **Setup** tab, under **Your code editor**, then **Add-ons for your editors**.
 2. Beside your editor, press **Install the add-on** (or **Update the add-on** when it has an older one).
 3. **Close your editor and open it again** to start the add-on.
 

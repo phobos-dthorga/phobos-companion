@@ -259,7 +259,7 @@
     {#if tab === "look"}
       <ThemesPanel />
       <LanguagePanel />
-      <section class="keyboard" aria-labelledby="settings-keyboard-title">
+      <section class="panel" aria-labelledby="settings-keyboard-title">
         <h2 id="settings-keyboard-title">{t("settings-keyboard-title")}</h2>
         <p class="small">{t("settings-keyboard-body")}</p>
         <button
@@ -270,9 +270,6 @@
         >
         <KeySetChoice />
       </section>
-      {#if pluginOn("code-editors")}
-        <EditorPanel />
-      {/if}
     {:else if tab === "games"}
       <ReadingAheadPanel />
       <LaunchPanel {games} />
@@ -285,6 +282,11 @@
       />
     {:else if tab === "setup"}
       <SetupPanel />
+      <!-- Your code editor moved here from Look and keys in 0.189.0 (the owner's card): editors are programs on this computer,
+           like the ones Setup finds and fetches. -->
+      {#if pluginOn("code-editors")}
+        <EditorPanel />
+      {/if}
     {:else if tab === "online"}
       <OnlinePanel />
     {:else if tab === "backups"}
@@ -513,13 +515,7 @@
 {/snippet}
 
 <style>
-  h2 {
-    margin: 0 0 6px;
-    font-family: var(--font-display);
-    font-size: 1.375rem;
-    font-weight: 600;
-  }
-
+  /* The panels' frames and headings are app.css's .panel (0.189.0). */
   .where {
     margin-top: 16px;
     overflow-wrap: anywhere;
@@ -552,7 +548,7 @@
   }
 
   .group-name {
-    margin-bottom: 6px;
+    margin: 0 0 6px;
     font-family: var(--font-body);
     font-size: var(--type-caption);
     font-weight: 600;
@@ -659,15 +655,7 @@
     margin-top: 6px;
   }
 
-  .keyboard {
-    margin-block: 18px;
-    padding: 12px 16px;
-    background: var(--colour-surface-raised);
-    border: 1px solid var(--colour-line);
-    border-radius: 4px;
-  }
-
-  .keyboard p {
+  .panel > p {
     margin: 0 0 8px;
   }
 

@@ -200,7 +200,7 @@ test.describe("Setup", () => {
     await expect(confirm).toContainText("administrator's yes");
     await expect(
       (
-        await new AxeBuilder({ page }).include(".setup").analyze()
+        await new AxeBuilder({ page }).include("#settings-setup").analyze()
       ).violations.map((v) => v.id),
     ).toEqual([]);
     await confirm.getByRole("button", { name: "Run it" }).click();
@@ -284,7 +284,9 @@ test.describe("Setup", () => {
       .check();
     await expect(
       (
-        await new AxeBuilder({ page }).include(".repositories").analyze()
+        await new AxeBuilder({ page })
+          .include("#settings-repositories")
+          .analyze()
       ).violations.map((v) => v.id),
     ).toEqual([]);
     await write.click();
@@ -349,7 +351,7 @@ test.describe("Setup", () => {
     await expect(panel).toContainText("The Chat page is switched off.");
     await expect(
       (
-        await new AxeBuilder({ page }).include(".setup-ai").analyze()
+        await new AxeBuilder({ page }).include("#settings-setup-ai").analyze()
       ).violations.map((v) => v.id),
     ).toEqual([]);
   });
@@ -382,7 +384,9 @@ test.describe("Setup", () => {
     await expect(tick).toBeDisabled();
     await expect(
       (
-        await new AxeBuilder({ page }).include(".repositories").analyze()
+        await new AxeBuilder({ page })
+          .include("#settings-repositories")
+          .analyze()
       ).violations.map((v) => v.id),
     ).toEqual([]);
   });

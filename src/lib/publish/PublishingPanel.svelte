@@ -167,17 +167,6 @@
 {/if}
 
 <style>
-  .panel {
-    margin-block: 12px;
-  }
-
-  h2 {
-    margin-bottom: 6px;
-    font-family: var(--font-display);
-    font-size: 1.375rem;
-    font-weight: 600;
-  }
-
   .small {
     margin-bottom: 8px;
     max-width: 80ch;

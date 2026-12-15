@@ -627,14 +627,6 @@
 {/if}
 
 <style>
-  .panel {
-    margin-bottom: 16px;
-    padding: 20px 24px;
-    background: var(--colour-surface-raised);
-    border: 1px solid var(--colour-line);
-    border-radius: 4px;
-  }
-
   .panel.attention {
     border: 2px solid var(--colour-accent);
     padding: 19px 23px;

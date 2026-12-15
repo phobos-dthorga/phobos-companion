@@ -750,12 +750,6 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    margin-block-end: 16px;
-    padding: 16px;
-    background: var(--colour-surface-raised);
-    border: 1px solid var(--colour-line);
-    border-radius: 4px;
-    min-width: 0;
   }
 
   .panel h2 {

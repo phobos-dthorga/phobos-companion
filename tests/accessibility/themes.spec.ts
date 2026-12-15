@@ -260,6 +260,15 @@ test.describe("Appearance", () => {
       },
     });
     const panel = page.getByRole("region", { name: "Appearance" });
+    // 0.189.0: a card's other moves fold under More, and only one card's at a time.
+    await expect(
+      panel.getByRole("button", {
+        name: "Make your own theme from House D'thorga",
+      }),
+    ).toHaveCount(0);
+    await panel
+      .getByRole("button", { name: "More for House D'thorga" })
+      .click();
     await panel
       .getByRole("button", { name: "Make your own theme from House D'thorga" })
       .click();
@@ -295,6 +304,9 @@ test.describe("Appearance", () => {
         document.documentElement.style.getPropertyValue("--colour-accent"),
       ),
     ).toBe("#FFC266");
+    await panel
+      .getByRole("button", { name: "More for House D'thorga, mine" })
+      .click();
     await expect(
       panel.getByRole("button", { name: "Remove House D'thorga, mine" }),
     ).toBeVisible();

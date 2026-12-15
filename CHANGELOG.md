@@ -4,6 +4,29 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.189.0] - 2026-12-15
+
+**Every page's panels share one frame, and Settings is tidier** (your screen note of 15 Dec 2026 on Settings: "I feel that this
+page can be made tidier and possibly other pages in a similar vain", and your four cards that day).
+
+### Changed
+
+- **Every panel on every page has the same frame**, drawn once in the program's shared styles (`app.css`'s `.panel`) and by a
+  small shared `Panel` component for new panels. Before, each panel drew its own: some were boxes and some bare words, their
+  headings came in two sizes and their padding in four. Since 0.183.0 eight bare ones also wore a page-coloured bar with no box
+  under it, the lines floating over Language and Your code editor in your pictures. 73 files moved onto it, about 500 lines fewer.
+  A part inside a panel, such as How much colour, is one shared `.panel-part`; a panel's words stop at 80 characters, so a wide
+  window never makes a line too long to follow. A new check in the gate refuses a panel that draws its own frame again.
+- **The theme cards are smaller, show each name once, and have one main button.** **Use this** stays on the card, and **Make your
+  own from this**, **Save a copy…** and, for a theme of yours, **Remove** fold under **More**. About five cards fit a row in a wide
+  window, and no button breaks onto two lines. The preview inside each card no longer wears the page-coloured bar meant for panels.
+  "Bush night is in use now" and the like now show under the cards rather than at the foot of the panel.
+- **Your code editor moved from Look and keys to Setup**, where the Companion's other programs are found: Settings already had nine
+  tabs, the most a page may have, and you chose Setup over a tenth. An older link to it still lands there. Only the editors on
+  this computer are buttons; the rest are named under one folded line, **Not on this computer (6)** on your PC. The add-ons list
+  does the same, and its button sits beside each editor's words rather than across the window. One **Look again**, at the panel's
+  foot, looks for the editors and their add-ons both, where there were two.
+
 ## [0.188.0] - 2026-12-15
 
 ### Added

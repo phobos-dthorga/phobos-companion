@@ -76,9 +76,39 @@ const guards = {
 test("Settings chooses the editor, and says which is in use", async ({
   page,
 }) => {
+  const zed = {
+    id: "zed",
+    label: "Zed",
+    found: null,
+    goesToLine: true,
+    system: false,
+  };
   await mockHost(page, {
     home_status: { result: sampleHome() },
     kit_status: healthyKit,
+    editors_status: {
+      result: {
+        editors: [
+          {
+            id: "vscode",
+            label: "Visual Studio Code",
+            found: "C:/Sample/Code.exe",
+            goesToLine: true,
+            system: false,
+          },
+          zed,
+          {
+            id: "system",
+            label: "Your system's own choice",
+            found: "",
+            goesToLine: false,
+            system: true,
+          },
+        ],
+        chosen: null,
+        inUse: "vscode",
+      },
+    },
     choose_editor: {
       result: {
         editors: [
@@ -105,9 +135,16 @@ test("Settings chooses the editor, and says which is in use", async ({
   await keepSent(page, ["choose_editor"]);
   await page.goto("/");
   await page.getByRole("button", { name: "Settings", exact: true }).click();
-  await openTab(page, "Look and keys");
+  await openTab(page, "Setup");
   const panel = page.locator("#settings-editor");
   await expect(panel).toContainText("In use now: Visual Studio Code.");
+  // 0.189.0: an editor not on this computer is no button, only a name under one folded line.
+  await expect(panel.getByRole("button", { name: /^Zed/ })).toHaveCount(0);
+  await panel.getByText("Not on this computer (1)").click();
+  await expect(panel).toContainText("Zed");
+  await expect(
+    panel.getByRole("button", { name: "Look again", exact: true }),
+  ).toHaveCount(1);
   await audit(page);
   await panel
     .getByRole("button", { name: /^Your system's own choice/ })

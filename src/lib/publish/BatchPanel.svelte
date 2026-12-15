@@ -196,7 +196,7 @@
   });
 </script>
 
-<section class="batch" aria-labelledby="publish-batch-title">
+<section class="panel" aria-labelledby="publish-batch-title">
   <h2 id="publish-batch-title">{t("publish-batch-title")}</h2>
   <p class="small">{t("publish-batch-body")}</p>
   <div class="buttons">
@@ -416,14 +416,6 @@
 </section>
 
 <style>
-  .batch {
-    margin-block: 12px;
-    padding: 12px 16px;
-    background: var(--colour-surface-raised);
-    border: 1px solid var(--colour-line);
-    border-radius: 4px;
-  }
-
   h2 {
     margin-bottom: 6px;
     font-family: var(--font-display);

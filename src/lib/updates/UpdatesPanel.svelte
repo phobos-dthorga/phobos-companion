@@ -48,7 +48,7 @@
   onDestroy(() => clearTimeout(again));
 </script>
 
-<section class="updates" aria-labelledby="app-update-title">
+<section class="panel-part" aria-labelledby="app-update-title">
   <h2 id="app-update-title">{t("app-update-title")}</h2>
   {#if reading.state === "browser"}
     <p class="muted">{t("app-update-browser")}</p>
@@ -145,15 +145,6 @@
 </section>
 
 <style>
-  .updates {
-    max-width: 90ch;
-    margin-top: 20px;
-    padding: 12px 16px;
-    background: var(--colour-surface);
-    border: 1px solid var(--colour-line);
-    border-radius: 4px;
-  }
-
   h2 {
     margin: 0 0 8px;
     font-family: var(--font-display);

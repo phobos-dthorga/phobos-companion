@@ -205,8 +205,8 @@ under the same manifest check as the press.
 | `screen-notes/<id>/` | Host, `screen_notes.rs` | The Something's off key | Written whole: `picture.png`, `note.json` |
 | `screen-notes/<id>/resolved.json` | Kit, `screen-notes resolve` | A session deals with it | Not this program; never deleted |
 | `shortcuts.json` | Host, `shortcuts.rs` | Save in the shortcuts dialog, or Keys on Settings → Look and keys (0.148.0: which set, usual or easier) | Whole and checked; `prefs` |
-| `editor.json` | Core, `editors.rs` (0.147.0) | Settings → Look and keys → **Your code editor** | An editor `config/editors.json` names, or none (the first found); `prefs` |
-| `follow-along.json` | Core, `follow.rs` (0.147.0) | Settings → Look and keys → **Follow along** | On or off (starts on); `prefs` |
+| `editor.json` | Core, `editors.rs` (0.147.0) | Settings → Setup → **Your code editor** (Look and keys before 0.189.0) | An editor `config/editors.json` names, or none (the first found); `prefs` |
+| `follow-along.json` | Core, `follow.rs` (0.147.0) | Settings → Setup → **Follow along** | On or off (starts on); `prefs` |
 | `editors/following.json`, `editors/open.json` | Kit, `lsp serve` (1.182.0), started by the person's editor | As the editor moves; **Open in D'thorga Companion** | Written whole and swapped in by the kit; this program only reads them, at most 64 KB, of schema 1, every field checked (`companion_core::follow`) |
 | `features.json` | Core, `plugins.rs` | Settings → Plugins | A plugin there is, one of the known choices; `prefs` |
 | `plugins/installed.json` | Core, `plugin_store.rs` (0.134.0) | Settings → Plugins: Install, Allow, Switch, Use … instead, Remove | Ids and versions of the right shape, nothing naming a folder elsewhere; `prefs`. One that can't be read runs nothing and is not written over |

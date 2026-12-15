@@ -224,7 +224,7 @@
     <ProgressBar progress={started()} fallback={t("ask-preparing")} />
   {:else if now.step === "shown"}
     {@const prepared = now.prepared}
-    <section class="card" aria-labelledby={`ask-title-${key}`}>
+    <section class="panel-part" aria-labelledby={`ask-title-${key}`}>
       <h4 id={`ask-title-${key}`}>{t("ask-shown-title")}</h4>
       <p class="small now">{goesWords(prepared)}</p>
       {#if prepared.tools}
@@ -260,7 +260,7 @@
     {/if}
   {:else if now.step === "waiting"}
     {@const call = now.call}
-    <section class="card" aria-labelledby={`ask-wait-${key}`}>
+    <section class="panel-part" aria-labelledby={`ask-wait-${key}`}>
       <h4 id={`ask-wait-${key}`}>
         {t("ask-wait-title", { service: now.prepared.service })}
       </h4>
@@ -286,7 +286,7 @@
     </section>
   {:else if now.step === "answered"}
     {@const answer = now.answer}
-    <section class="card" aria-labelledby={`ask-answer-${key}`}>
+    <section class="panel-part" aria-labelledby={`ask-answer-${key}`}>
       <h4 id={`ask-answer-${key}`}>
         {t("ask-answer-title", {
           service: now.prepared.service,
@@ -332,14 +332,6 @@
 <style>
   .ask {
     margin: 8px 0;
-  }
-
-  .card {
-    margin-top: 6px;
-    padding: 10px 14px;
-    background: var(--colour-surface-raised);
-    border: 1px solid var(--colour-line);
-    border-radius: 4px;
   }
 
   h4 {

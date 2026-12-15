@@ -155,6 +155,52 @@ h1 {
   font-size: var(--type-small);
 }
 
+/* A panel: the one frame every page's panels share (0.189.0; the owner's screen note of 15 Dec 2026, "this page can be made
+   tidier", and their card "Every page"). A component never draws its own frame: it puts `class="panel"` on its section, or uses
+   src/lib/shell/Panel.svelte, and styles only what is its own (a layout, a coloured start edge). A part inside a panel, such as
+   one choice with its words, is `.panel-part`. Words in a panel stop at 80 characters, so a wide window never makes a line too
+   long to follow. The headings and words inside are :where()d, so a component's own rule always outweighs them.
+   src/lib/shell/panels.test.ts holds every component to it. */
+.panel {
+  margin-block: 0 16px;
+  padding: 16px 20px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  background: var(--colour-surface-raised);
+  border: 1px solid var(--colour-line);
+  border-radius: 4px;
+}
+
+:where(.panel) > :where(h2) {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+:where(.panel, .panel-part) :where(h3) {
+  margin: 14px 0 4px;
+  font-size: var(--type-body);
+  font-weight: 600;
+}
+
+:where(.panel-part) > :where(h3:first-child) {
+  margin-top: 0;
+}
+
+:where(.panel, .panel-part) :where(p) {
+  max-width: 80ch;
+}
+
+.panel-part {
+  margin-block: 12px;
+  padding: 12px 14px;
+  min-width: 0;
+  background: var(--colour-surface);
+  border: 1px solid var(--colour-line);
+  border-radius: 4px;
+}
+
 /* One choice among several, shown pressed when chosen (docs/shared-code-audit.md, W3): which facts to show, which changelog,
    which view. A group of them is .toggles; each sets aria-pressed. */
 .toggles {

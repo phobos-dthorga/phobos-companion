@@ -123,7 +123,7 @@
   }
 </script>
 
-<section class="code-colours" aria-labelledby="code-colours-title">
+<section class="panel-part" aria-labelledby="code-colours-title">
   <h3 id="code-colours-title">{t("code-colours-title")}</h3>
   <p class="small">{t("code-colours-body")}</p>
 
@@ -282,18 +282,7 @@
 </section>
 
 <style>
-  .code-colours {
-    margin-top: 18px;
-    padding-top: 12px;
-    border-top: 1px solid var(--colour-line);
-  }
-
-  h3 {
-    margin: 0 0 4px;
-    font-size: var(--type-body);
-    font-weight: 600;
-  }
-
+  /* Its frame and heading are app.css's .panel-part (0.189.0): one part of the Appearance panel, like How much colour. */
   .sets,
   .found {
     display: flex;

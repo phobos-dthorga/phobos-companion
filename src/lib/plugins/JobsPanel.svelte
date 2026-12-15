@@ -57,7 +57,11 @@
   }
 </script>
 
-<section id="settings-plugin-jobs" class="jobs" aria-labelledby="jobs-title">
+<section
+  id="settings-plugin-jobs"
+  class="panel jobs"
+  aria-labelledby="jobs-title"
+>
   <h3 id="jobs-title">{t("jobs-title")}</h3>
   <p class="small">{t("jobs-body")}</p>
   {#if jobs.list.length === 0}
@@ -201,14 +205,6 @@
 </section>
 
 <style>
-  .jobs {
-    margin: 12px 0 0;
-    padding: 16px 20px;
-    background: var(--colour-surface-raised);
-    border: 1px solid var(--colour-line);
-    border-radius: 4px;
-  }
-
   h3 {
     margin-bottom: 6px;
     font-family: var(--font-display);

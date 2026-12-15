@@ -31,7 +31,7 @@
 
 <!-- Always there, at one height: a panel that appeared or grew when a mod took focus moved the list under the pointer
      between a press and its release, so the click landed on another mod. -->
-<section class="preview" aria-label={t("modlist-preview-label")}>
+<section class="panel preview" aria-label={t("modlist-preview-label")}>
   <div class="picture">
     {#if !mod}
       <p class="muted small">{t("modlist-preview-choose")}</p>
@@ -74,12 +74,7 @@
     grid-template-columns: 240px minmax(0, 1fr);
     gap: 18px;
     height: 169px;
-    margin-bottom: 16px;
-    padding: 16px 20px;
     overflow: hidden;
-    background: var(--colour-surface-raised);
-    border: 1px solid var(--colour-line);
-    border-radius: 4px;
   }
 
   .picture {

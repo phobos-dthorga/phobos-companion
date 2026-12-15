@@ -236,7 +236,7 @@
       >
     {/each}
   </div>
-  <section class="warning" aria-labelledby="chat-warning-title">
+  <section class="panel warning" aria-labelledby="chat-warning-title">
     <h2 id="chat-warning-title">{t("chat-warning-title")}</h2>
     <p>
       {t("chat-warning-own", {
@@ -336,7 +336,10 @@
               {/each}
             </ul>
           {:else if entry.kind === "permission"}
-            <section class="ask" aria-labelledby={`chat-ask-${entry.request}`}>
+            <section
+              class="panel ask"
+              aria-labelledby={`chat-ask-${entry.request}`}
+            >
               <h3 id={`chat-ask-${entry.request}`}>
                 {t("chat-asks", {
                   agent: running.started.agent,
@@ -389,7 +392,7 @@
             </section>
           {:else if entry.kind === "write"}
             <section
-              class="ask"
+              class="panel ask"
               aria-labelledby={`chat-write-${entry.request}`}
             >
               <h3 id={`chat-write-${entry.request}`}>
@@ -462,7 +465,7 @@
             </p>
           {:else if entry.kind === "command-ask"}
             <section
-              class="ask"
+              class="panel ask"
               aria-labelledby={`chat-command-${entry.request}`}
             >
               <h3 id={`chat-command-${entry.request}`}>
@@ -610,12 +613,7 @@
 <style>
   .warning,
   .ask {
-    margin: 12px 0;
-    padding: 12px 16px;
-    background: var(--colour-surface-raised);
-    border: 1px solid var(--colour-line);
     border-inline-start: 3px solid var(--colour-risk);
-    border-radius: 4px;
   }
 
   h2,

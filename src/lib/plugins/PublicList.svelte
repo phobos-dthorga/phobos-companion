@@ -49,7 +49,7 @@
 
 <section
   id="settings-plugin-list"
-  class="list"
+  class="panel"
   aria-labelledby="plugin-list-title"
 >
   <h3 id="plugin-list-title">{t("plugin-list-title")}</h3>
@@ -131,14 +131,6 @@
 </section>
 
 <style>
-  .list {
-    margin: 12px 0 0;
-    padding: 16px 20px;
-    background: var(--colour-surface-raised);
-    border: 1px solid var(--colour-line);
-    border-radius: 4px;
-  }
-
   h3 {
     margin-bottom: 6px;
     font-family: var(--font-display);

@@ -458,13 +458,6 @@
     border-radius: 4px;
   }
 
-  .panel {
-    padding: 16px;
-    background: var(--colour-surface-raised);
-    border: 1px solid var(--colour-line);
-    border-radius: 4px;
-  }
-
   .panel h2 {
     margin: 0 0 8px;
     font-size: 1.25rem;

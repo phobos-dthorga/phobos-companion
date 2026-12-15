@@ -1029,7 +1029,7 @@
 {/if}
 
 {#snippet beforePart()}
-  <section class="strip" aria-labelledby="before-you-play" data-ask>
+  <section class="panel" aria-labelledby="before-you-play" data-ask>
     <h2 id="before-you-play">{t("mods-pre-heading")}</h2>
     <ul class="checks">
       {#each checks as check (check.words)}
@@ -1384,7 +1384,7 @@
   {:else if toEncode.length === 0}
     <p class="muted">{t("mods-textures-none")}</p>
   {:else}
-    <section class="textures" aria-labelledby="textures-heading">
+    <section class="panel textures" aria-labelledby="textures-heading">
       <h2 id="textures-heading">{t("mods-textures-heading")}</h2>
       <p class="small">
         {t("mods-textures-lead")}
@@ -1457,17 +1457,7 @@
     font-size: var(--type-small);
   }
 
-  .strip,
   .textures {
-    margin-block: 8px 20px;
-    padding: 14px 18px;
-    background: var(--colour-surface-raised);
-    border: 2px solid var(--colour-accent);
-    border-radius: 4px;
-  }
-
-  .textures {
-    margin-top: 20px;
     border-width: 1px;
     border-color: var(--colour-line);
   }

@@ -90,7 +90,7 @@
   onMount(load);
 </script>
 
-<section id="settings-cleanup" class="cleanup" aria-labelledby="cleanup-title">
+<section id="settings-cleanup" class="panel" aria-labelledby="cleanup-title">
   <h2 id="cleanup-title">{t("cleanup-title")}</h2>
   <p class="small">{t("cleanup-body")}</p>
 
@@ -177,21 +177,6 @@
 </section>
 
 <style>
-  .cleanup {
-    margin-bottom: 20px;
-    padding: 16px 20px;
-    background: var(--colour-surface-raised);
-    border: 1px solid var(--colour-line);
-    border-radius: 4px;
-  }
-
-  h2 {
-    margin-bottom: 6px;
-    font-family: var(--font-display);
-    font-size: 1.25rem;
-    font-weight: 600;
-  }
-
   .groups {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));

@@ -108,7 +108,7 @@
 
 <section
   id="settings-records"
-  class="records"
+  class="panel"
   aria-labelledby="settings-records-title"
 >
   <h2 id="settings-records-title">{t("records-title")}</h2>
@@ -185,21 +185,6 @@
 </section>
 
 <style>
-  .records {
-    margin-bottom: 20px;
-    padding: 16px 20px;
-    background: var(--colour-surface-raised);
-    border: 1px solid var(--colour-line);
-    border-radius: 4px;
-  }
-
-  h2 {
-    margin-bottom: 6px;
-    font-family: var(--font-display);
-    font-size: 1.25rem;
-    font-weight: 600;
-  }
-
   .stale {
     color: var(--colour-accent);
     font-weight: 600;

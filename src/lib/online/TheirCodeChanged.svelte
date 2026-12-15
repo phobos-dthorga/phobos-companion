@@ -84,12 +84,7 @@
 
 <style>
   .panel {
-    margin-bottom: 16px;
-    padding: 20px 24px;
-    background: var(--colour-surface-raised);
-    border: 1px solid var(--colour-line);
     border-inline-start: 3px solid var(--colour-observed);
-    border-radius: 4px;
   }
 
   h2 {

@@ -7,10 +7,13 @@
   import type { AddonRow, AddonsReading } from "./types";
 
   /**
-   * Add-ons for your editors, on Settings → Look and keys (0.151.0; the owner, 6 Dec 2026: "a ready-to-go, installable thingy"):
+   * Add-ons for your editors, on Settings → Setup since 0.189.0 (0.151.0; the owner, 6 Dec 2026: "a ready-to-go, installable thingy"):
    * each editor that takes the D'thorga add-on, whether it is here and which version it has, and a button that installs the one this
    * program came with. The host checks the file and hands it to the editor's own installer; nothing happens without a press.
    */
+  /** The Editor panel's count of looks (0.189.0): its one Look again looks for the add-ons too. */
+  let { looks = 0 }: { looks?: number } = $props();
+
   let reading = $state<AddonsReading>({ state: "reading" });
   let busy = $state<string | null>(null);
   let said = $state<{ ok: boolean; words: string } | null>(null);
@@ -54,6 +57,14 @@
   }
 
   onMount(() => void load());
+
+  let seen = 0;
+  $effect(() => {
+    if (looks !== seen) {
+      seen = looks;
+      void load();
+    }
+  });
 </script>
 
 <h3 id="addons-title">{t("addons-title")}</h3>
@@ -72,7 +83,7 @@
     <p class="small">{t("addons-python")}</p>
   {/if}
   <ul class="rows" aria-labelledby="addons-title">
-    {#each status.rows.filter((row) => row.found || status.carried) as row (row.editor)}
+    {#each status.rows.filter((row) => row.found) as row (row.editor)}
       {@const action = addonAction(row)}
       <li>
         <span
@@ -93,9 +104,14 @@
       </li>
     {/each}
   </ul>
-  <button type="button" class="action" disabled={busy !== null} onclick={load}
-    >{t("addons-look-again")}</button
-  >
+  {@const absent = status.rows.filter((row) => !row.found)}
+  {#if status.carried && absent.length > 0}
+    <p class="small muted">
+      {t("addons-absent", {
+        editors: absent.map((row) => row.label).join(", "),
+      })}
+    </p>
+  {/if}
 {/if}
 <div aria-live="polite">
   {#if said}
@@ -104,15 +120,8 @@
 </div>
 
 <style>
-  h3 {
-    margin-block: 12px 4px;
-    font-size: 1.1rem;
-    font-weight: 600;
-  }
-
   .small {
     margin-bottom: 8px;
-    max-width: 80ch;
   }
 
   .rows {
@@ -124,12 +133,12 @@
     list-style: none;
   }
 
+  /* Each editor's button sits beside its words (0.189.0), not across the window from them. */
   .rows li {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: 8px;
+    gap: 8px 16px;
   }
 
   .said {

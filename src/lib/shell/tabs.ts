@@ -29,7 +29,7 @@ export const PAGE_TABS: Partial<Record<PageName, Tab[]>> = {
     {
       id: "look",
       words: "settings-tab-look",
-      panels: ["themes", "language", "editor"],
+      panels: ["themes", "language"],
     },
     {
       id: "games",
@@ -39,7 +39,8 @@ export const PAGE_TABS: Partial<Record<PageName, Tab[]>> = {
     {
       id: "setup",
       words: "settings-tab-setup",
-      panels: ["setup", "repositories", "setup-ai"],
+      // 0.189.0: Your code editor moved here from Look and keys; an older link's `editor` lands here.
+      panels: ["setup", "repositories", "setup-ai", "editor"],
     },
     { id: "folders", words: "settings-tab-folders", keys: ["key"] },
     { id: "online", words: "settings-tab-online", panels: ["online"] },

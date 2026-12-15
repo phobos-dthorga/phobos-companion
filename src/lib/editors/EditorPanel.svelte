@@ -13,16 +13,25 @@
   import type { EditorsReading } from "./types";
 
   /**
-   * Your code editor, on Settings → Look and keys (0.147.0): which editor Open in your editor uses. Every editor the program knows
-   * for this system is listed, with whether it is here; until one is chosen, the first found is used (VS Code first).
+   * Your code editor, on Settings → Setup since 0.189.0 (Look and keys before; 0.147.0): which editor Open in your editor uses. The
+   * editors found are buttons; the ones the program knows that are not on this computer are folded away under one line (0.189.0,
+   * the owner's card "Found first, rest folded"). Until one is chosen, the first found is used (VS Code first). One Look again,
+   * at the panel's foot, looks for the editors and their add-ons both.
    */
   let reading = $state<EditorsReading>({ state: "reading" });
   let busy = $state(false);
   let said = $state<{ ok: boolean; words: string } | null>(null);
+  /** Counts the looks, so the add-ons look again with the editors (0.189.0). */
+  let looks = $state(0);
 
   async function load() {
     reading = { state: "reading" };
     reading = await readEditors();
+  }
+
+  function lookAgain() {
+    looks += 1;
+    void load();
   }
 
   async function choose(id: string | null) {
@@ -97,7 +106,7 @@
         disabled={busy}
         onclick={() => void choose(null)}>{t("editors-first-found")}</button
       >
-      {#each status.editors as row (row.id)}
+      {#each status.editors.filter((row) => row.found !== null || status.chosen === row.id) as row (row.id)}
         <button
           type="button"
           class="toggle"
@@ -115,6 +124,19 @@
         >
       {/each}
     </div>
+    {@const absent = status.editors.filter(
+      (row) => row.found === null && status.chosen !== row.id,
+    )}
+    {#if absent.length > 0}
+      <details class="absent">
+        <summary class="small"
+          >{t("editors-absent", { count: absent.length })}</summary
+        >
+        <p class="small muted">
+          {absent.map((row) => editorName(row)).join(", ")}
+        </p>
+      </details>
+    {/if}
     <p class="small">
       {status.inUse
         ? t("editors-in-use", {
@@ -127,9 +149,6 @@
           })
         : t("editors-none-here")}
     </p>
-    <button type="button" class="action" disabled={busy} onclick={load}
-      >{t("editors-look-again")}</button
-    >
   {/if}
   <div aria-live="polite">
     {#if said}
@@ -166,24 +185,36 @@
       {/if}
     </div>
   {/if}
-  <AddonsPanel />
+  <AddonsPanel {looks} />
+  {#if reading.state !== "browser"}
+    <button
+      type="button"
+      class="action again"
+      disabled={busy || reading.state === "reading"}
+      onclick={lookAgain}>{t("editors-look-again")}</button
+    >
+  {/if}
 </section>
 
 <style>
-  .panel {
-    margin-block: 12px;
-  }
-
-  h2 {
-    margin-bottom: 6px;
-    font-family: var(--font-display);
-    font-size: 1.375rem;
-    font-weight: 600;
-  }
-
+  /* The panel's frame and headings are app.css's .panel (0.189.0). */
   .small {
     margin-bottom: 8px;
-    max-width: 80ch;
+  }
+
+  .absent {
+    margin-bottom: 8px;
+  }
+
+  .absent summary {
+    min-height: var(--control-min);
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+  }
+
+  .again {
+    margin-top: 8px;
   }
 
   .toggles {
@@ -191,12 +222,6 @@
     flex-wrap: wrap;
     gap: 6px;
     margin-bottom: 8px;
-  }
-
-  h3 {
-    margin-block: 12px 4px;
-    font-size: 1.1rem;
-    font-weight: 600;
   }
 
   .said {

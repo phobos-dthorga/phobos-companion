@@ -27,7 +27,7 @@
 </script>
 
 {#if targets?.data && about.length > 0}
-  <section class="patches" aria-label={t("patches-title", { name })}>
+  <section class="panel patches" aria-label={t("patches-title", { name })}>
     <h4>{t("patches-title", { name })}</h4>
     <ul>
       {#each about as target (target.node)}
@@ -89,11 +89,6 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    padding: 12px;
-    background: var(--colour-surface-raised);
-    border: 1px solid var(--colour-line);
-    border-radius: 4px;
-    overflow-wrap: anywhere;
   }
 
   .patches h4,

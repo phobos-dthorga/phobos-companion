@@ -120,17 +120,6 @@
 </section>
 
 <style>
-  .panel {
-    margin-block: 12px;
-  }
-
-  h2 {
-    margin-bottom: 6px;
-    font-family: var(--font-display);
-    font-size: 1.375rem;
-    font-weight: 600;
-  }
-
   h3 {
     margin-block: 12px 4px;
     font-size: 1.0625rem;

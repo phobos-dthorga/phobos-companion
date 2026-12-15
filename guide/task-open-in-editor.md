@@ -16,7 +16,7 @@ copy and each place a repeat is found), Texts (the text and the code beside it),
 step of a fault's stack that is your own code: it finds the method first, as **Find in the code** does).
 
 ### Choose the editor
-1. Open **Settings** (the **S** key), on the **Look and keys** tab, under **Your code editor**.
+1. Open **Settings** (the **S** key), on the **Setup** tab, under **Your code editor**.
 2. Press the editor you want. Each says whether it is **found** on this computer. **The first one found** uses Visual Studio
    Code first, then the others in the list.
 

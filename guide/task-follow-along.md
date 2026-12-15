@@ -20,7 +20,7 @@ panel on the right, and the editor can open a place in the Companion.
 front at that place. A place the Companion does not know is not opened, and the panel says so.
 
 ### Good to know
-- **Follow along** is on in Settings, **Look and keys**, under **Your code editor**: **On** or **Off**. On by default. Off, the
+- **Follow along** is on in Settings, **Setup**, under **Your code editor**: **On** or **Off**. On by default. Off, the
   Companion does not look at where your editor is; opening a place from the editor still works.
 - **It only reads.** The add-on writes two small files in the Companion's own folder; the Companion reads them, never more than
   every three quarters of a second, and never takes the keyboard from you.

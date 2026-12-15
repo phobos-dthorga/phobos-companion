@@ -209,7 +209,7 @@
       {/if}
 
       <section
-        class="panel"
+        class="panel-part"
         aria-labelledby="atlas-tile-heading"
         aria-live="polite"
       >
@@ -234,7 +234,7 @@
         {/if}
       </section>
 
-      <section class="panel" aria-labelledby="atlas-key-heading">
+      <section class="panel-part" aria-labelledby="atlas-key-heading">
         <h3 id="atlas-key-heading">
           {t("atlas-key", { view: viewLayer?.label ?? "" })}
         </h3>
@@ -291,7 +291,7 @@
     </div>
   </div>
 
-  <section class="panel places" aria-labelledby="atlas-places-heading">
+  <section class="panel-part places" aria-labelledby="atlas-places-heading">
     <h3 id="atlas-places-heading">
       {t("atlas-places", { count: places.length })}
     </h3>
@@ -431,21 +431,14 @@
     border-radius: 4px;
   }
 
-  .panel {
-    padding: 12px 16px;
-    background: var(--colour-surface);
-    border: 1px solid var(--colour-line);
-    border-radius: 4px;
-  }
-
-  .panel h3 {
+  .panel-part h3 {
     margin: 0 0 8px;
     font-family: var(--font-display);
     font-size: 1.125rem;
     font-weight: 600;
   }
 
-  .panel h4 {
+  .panel-part h4 {
     margin: 12px 0 6px;
     font-size: var(--type-small);
   }

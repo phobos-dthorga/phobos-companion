@@ -34,7 +34,7 @@
 
 {#if missing}
   <section
-    class="missing"
+    class="panel missing"
     aria-label={t("game-tools-label", { game: tools.name })}
   >
     <div role="status">
@@ -97,12 +97,7 @@
 
 <style>
   .missing {
-    margin: 10px 0 16px;
-    padding: 10px 16px;
-    background: var(--colour-surface-raised);
-    border: 1px solid var(--colour-line);
     border-inline-start: 3px solid var(--colour-accent);
-    border-radius: 4px;
   }
 
   p {

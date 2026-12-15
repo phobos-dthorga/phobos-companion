@@ -200,7 +200,7 @@
 
 <section
   id="settings-added-plugins"
-  class="added"
+  class="panel"
   aria-labelledby="added-title"
 >
   <h3 id="added-title">{t("added-title")}</h3>
@@ -275,7 +275,7 @@
 {#each added.status?.plugins ?? [] as plugin (plugin.id)}
   {@const name = plugin.name}
   {@const broken = entriesOf(plugin).broken}
-  <section class="added" aria-labelledby={`added-${plugin.id}`}>
+  <section class="panel" aria-labelledby={`added-${plugin.id}`}>
     <h3 id={`added-${plugin.id}`}>{name}</h3>
     {#if plugin.problem}
       <p class="refused-line" role="status">
@@ -473,14 +473,6 @@
 {/snippet}
 
 <style>
-  .added {
-    margin: 12px 0 0;
-    padding: 16px 20px;
-    background: var(--colour-surface-raised);
-    border: 1px solid var(--colour-line);
-    border-radius: 4px;
-  }
-
   h3 {
     margin-bottom: 6px;
     font-family: var(--font-display);

@@ -122,7 +122,7 @@
       </ul>
     </section>
   {:else if stands?.kind === "changes"}
-    <section class="standing" aria-labelledby="about-changes">
+    <section class="panel-part standing" aria-labelledby="about-changes">
       <h2 id="about-changes">{t("about-current-title")}</h2>
       <p>{t("about-changes", { count: stands.commits })}</p>
     </section>
@@ -233,13 +233,6 @@
     font-family: var(--font-display);
     font-size: 1.25rem;
     font-weight: 600;
-  }
-
-  .standing {
-    padding: 12px 16px;
-    background: var(--colour-surface);
-    border: 1px solid var(--colour-line);
-    border-radius: 4px;
   }
 
   .standing.newer {

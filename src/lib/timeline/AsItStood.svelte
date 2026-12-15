@@ -139,7 +139,7 @@
       {#each stood.versions as version (version.version)}
         {@const shown = stoodEntries(version.entries, changedOnly)}
         {#if !changedOnly || shown.length > 0}
-          <section class="version" aria-label={version.version}>
+          <section class="panel" aria-label={version.version}>
             <h3>
               {versionWords(version.version)}
               {#if version.heading}<span class="muted heading-rest"
@@ -223,14 +223,6 @@
     min-height: 0;
     overflow-y: auto;
     padding-inline-end: 6px;
-  }
-
-  .version {
-    margin-top: 12px;
-    padding: 12px 16px;
-    background: var(--colour-surface-raised);
-    border: 1px solid var(--colour-line);
-    border-radius: 4px;
   }
 
   .heading-rest {

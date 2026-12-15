@@ -64,7 +64,7 @@
 </script>
 
 {#if updates && (updates.items.length > 0 || said)}
-  <section class="updates" aria-labelledby="workshop-updates-title">
+  <section class="panel" aria-labelledby="workshop-updates-title">
     <h2 id="workshop-updates-title">
       {t("modlist-updates-title", { count: updates.items.length })}
     </h2>
@@ -101,14 +101,6 @@
 {/if}
 
 <style>
-  .updates {
-    margin-bottom: 16px;
-    padding: 16px 20px;
-    background: var(--colour-surface-raised);
-    border: 1px solid var(--colour-line);
-    border-radius: 4px;
-  }
-
   h2 {
     margin-top: 0;
   }

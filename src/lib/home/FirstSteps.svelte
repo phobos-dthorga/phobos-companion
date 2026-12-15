@@ -53,7 +53,7 @@
 <p class="lead">{t("first-steps-lead")}</p>
 
 {#if !listFound}
-  <section class="step" aria-labelledby="first-steps-one">
+  <section class="panel" aria-labelledby="first-steps-one">
     <h2 id="first-steps-one">{t("first-steps-one-title")}</h2>
     <p>{t("first-steps-one-body")}</p>
     <div class="buttons">
@@ -72,7 +72,7 @@
     </div>
   </section>
 {:else}
-  <section class="step" aria-labelledby="first-steps-two">
+  <section class="panel" aria-labelledby="first-steps-two">
     <h2 id="first-steps-two">{t("first-steps-two-title")}</h2>
     <p>{t("first-steps-two-body")}</p>
     <AddGamePanel taken={[]} {onchanged} />
@@ -96,14 +96,6 @@
 >
 
 <style>
-  .step {
-    margin-bottom: 16px;
-    padding: 16px 20px;
-    background: var(--colour-surface-raised);
-    border: 1px solid var(--colour-line);
-    border-radius: 4px;
-  }
-
   h2 {
     margin-bottom: 6px;
     font-family: var(--font-display);

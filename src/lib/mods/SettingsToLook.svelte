@@ -129,7 +129,7 @@
 </script>
 
 <section
-  class="ledger"
+  class="panel ledger"
   id="settings-to-look"
   aria-labelledby="settings-to-look-title"
 >
@@ -283,12 +283,6 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    margin-block: 16px;
-    padding: 16px;
-    background: var(--colour-surface-raised);
-    border: 1px solid var(--colour-line);
-    border-radius: 4px;
-    overflow-wrap: anywhere;
   }
 
   .ledger > p {

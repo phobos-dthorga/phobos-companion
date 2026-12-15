@@ -36,6 +36,8 @@
   let unread = $state<string | null>(null);
   let busy = $state(false);
   let removing = $state<string | null>(null);
+  /** The theme whose other moves are open under More (0.189.0). */
+  let more = $state<string | null>(null);
   let making = $state<Theme | null>(null);
   let said = $state<{ ok: boolean; words: string } | null>(null);
   let amount = $state<ColourAmount>(keptColourAmount());
@@ -163,7 +165,7 @@
   onMount(load);
 </script>
 
-<section id="settings-themes" class="themes" aria-labelledby="themes-title">
+<section id="settings-themes" class="panel" aria-labelledby="themes-title">
   <h2 id="themes-title">{t("themes-title")}</h2>
   <p class="small">{t("themes-body")}</p>
 
@@ -186,7 +188,7 @@
       />
     {:else}
       <!-- How much colour (0.126.0; the owner's colour round of 29 Nov 2026): one choice for every theme. -->
-      <div class="amount">
+      <div class="panel-part">
         <h3 id="themes-amount-title">{t("themes-amount-title")}</h3>
         <p class="small">{t("themes-amount-body")}</p>
         <div class="toggles" role="group" aria-labelledby="themes-amount-title">
@@ -211,7 +213,7 @@
         </ul>
       </div>
       <!-- Text size (0.168.0; later.md's T8): 100 to 200 %, for every theme. -->
-      <div class="amount">
+      <div class="panel-part">
         <h3 id="themes-size-title">{t("themes-size-title")}</h3>
         <p class="small" id="themes-size-body">{t("themes-size-body")}</p>
         <div class="toggles" role="group" aria-labelledby="themes-size-title">
@@ -238,7 +240,7 @@
               style:border-color={c.line}
               aria-hidden="true"
             >
-              <div class="panel" style:background={c.surface_raised}>
+              <div class="sample" style:background={c.surface_raised}>
                 <span style:color={c.text}>{offered.theme.name}</span>
                 <span style:color={c.text_muted}>{t("themes-sample")}</span>
                 <span class="chips">
@@ -248,12 +250,9 @@
                 </span>
               </div>
             </div>
-            <h3>
-              {offered.theme.name}
-              {#if active}<span class="in-use">· {t("themes-in-use")}</span
-                >{/if}
-            </h3>
-            <p class="muted small">
+            <p class="muted small source">
+              {#if active}<strong class="in-use">{t("themes-in-use")}</strong> ·
+              {/if}
               {offered.built_in
                 ? t("themes-built-in")
                 : offered.plugin
@@ -279,56 +278,82 @@
               <button
                 type="button"
                 class="action"
-                disabled={busy}
-                aria-label={t("themes-make-named", {
+                aria-expanded={more === offered.theme.id}
+                aria-controls={`theme-more-${offered.theme.id}`}
+                aria-label={t("themes-more-named", {
                   name: offered.theme.name,
                 })}
-                onclick={() => (making = offered.theme)}
-                >{t("themes-make")}</button
+                onclick={() =>
+                  (more = more === offered.theme.id ? null : offered.theme.id)}
+                >{t("themes-more")}
+                <span aria-hidden="true"
+                  >{more === offered.theme.id ? "▴" : "▾"}</span
+                ></button
               >
-              <button
-                type="button"
-                class="action"
-                disabled={busy}
-                aria-label={t("themes-export-named", {
-                  name: offered.theme.name,
-                })}
-                onclick={() => saveCopy(offered)}>{t("themes-export")}</button
-              >
-              {#if !offered.built_in && !offered.plugin}
-                {#if removing === offered.theme.id}
-                  <button
-                    type="button"
-                    class="action danger"
-                    disabled={busy}
-                    onclick={() => remove(offered)}
-                    >{t("themes-remove-yes", {
-                      name: offered.theme.name,
-                    })}</button
-                  >
-                  <button
-                    type="button"
-                    class="action"
-                    onclick={() => (removing = null)}
-                    >{t("themes-remove-no")}</button
-                  >
-                {:else}
-                  <button
-                    type="button"
-                    class="action"
-                    disabled={busy}
-                    aria-label={t("themes-remove-named", {
-                      name: offered.theme.name,
-                    })}
-                    onclick={() => (removing = offered.theme.id)}
-                    >{t("themes-remove")}</button
-                  >
-                {/if}
-              {/if}
             </div>
+            {#if more === offered.theme.id}
+              <div class="buttons more" id={`theme-more-${offered.theme.id}`}>
+                <button
+                  type="button"
+                  class="action"
+                  disabled={busy}
+                  aria-label={t("themes-make-named", {
+                    name: offered.theme.name,
+                  })}
+                  onclick={() => (making = offered.theme)}
+                  >{t("themes-make")}</button
+                >
+                <button
+                  type="button"
+                  class="action"
+                  disabled={busy}
+                  aria-label={t("themes-export-named", {
+                    name: offered.theme.name,
+                  })}
+                  onclick={() => saveCopy(offered)}>{t("themes-export")}</button
+                >
+                {#if !offered.built_in && !offered.plugin}
+                  {#if removing === offered.theme.id}
+                    <button
+                      type="button"
+                      class="action danger"
+                      disabled={busy}
+                      onclick={() => remove(offered)}
+                      >{t("themes-remove-yes", {
+                        name: offered.theme.name,
+                      })}</button
+                    >
+                    <button
+                      type="button"
+                      class="action"
+                      onclick={() => (removing = null)}
+                      >{t("themes-remove-no")}</button
+                    >
+                  {:else}
+                    <button
+                      type="button"
+                      class="action"
+                      disabled={busy}
+                      aria-label={t("themes-remove-named", {
+                        name: offered.theme.name,
+                      })}
+                      onclick={() => (removing = offered.theme.id)}
+                      >{t("themes-remove")}</button
+                    >
+                  {/if}
+                {/if}
+              </div>
+            {/if}
           </li>
         {/each}
       </ul>
+      <div aria-live="polite">
+        {#if said}
+          <p class={said.ok ? "told" : "told refused"} role="status">
+            {said.words}
+          </p>
+        {/if}
+      </div>
       <div class="buttons">
         <button type="button" class="action" disabled={busy} onclick={bringIn}
           >{t("themes-import")}</button
@@ -341,51 +366,15 @@
       <CodeColoursPanel themeId={status.active.id} />
     {/if}
   {/if}
-  <div aria-live="polite">
-    {#if said}
-      <p class={said.ok ? "told" : "told refused"} role="status">
-        {said.words}
-      </p>
-    {/if}
-  </div>
 </section>
 
 <style>
-  .themes {
-    margin-bottom: 20px;
-    padding: 16px 20px;
-    background: var(--colour-surface-raised);
-    border: 1px solid var(--colour-line);
-    border-radius: 4px;
-  }
-
-  h2 {
-    margin-bottom: 6px;
-    font-family: var(--font-display);
-    font-size: 1.25rem;
-    font-weight: 600;
-  }
-
-  h3 {
-    margin: 8px 0 2px;
-    font-size: var(--type-body);
-    font-weight: 600;
-  }
-
+  /* The panel's frame, headings and its two parts (How much colour, Text size) are app.css's .panel and .panel-part (0.189.0). */
   .in-use {
     color: var(--colour-accent);
-    font-weight: 400;
   }
 
-  .amount {
-    margin-block: 12px 16px;
-    padding: 12px 14px;
-    background: var(--colour-surface);
-    border: 1px solid var(--colour-line);
-    border-radius: 4px;
-  }
-
-  .amount .toggles {
+  .panel-part .toggles {
     margin-block: 8px;
   }
 
@@ -395,16 +384,22 @@
     font-size: var(--type-small);
   }
 
+  /* About five cards to a row in a wide window (0.189.0): each theme's name shows once, in its own sample. */
   .cards {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
     gap: 12px;
-    margin: 10px 0;
+    margin: 12px 0;
     padding: 0;
     list-style: none;
   }
 
+  /* Each card is as tall as its own words: one card's open More never pushes the others' buttons down (0.189.0). */
   .card {
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
     padding: 10px;
     background: var(--colour-surface);
     border: 1px solid var(--colour-line);
@@ -416,13 +411,17 @@
     box-shadow: 0 0 0 1px var(--colour-accent);
   }
 
+  .source {
+    margin: 0;
+  }
+
   .preview {
     padding: 10px;
     border: 1px solid;
     border-radius: 4px;
   }
 
-  .panel {
+  .sample {
     display: flex;
     flex-direction: column;
     gap: 2px;
@@ -447,7 +446,10 @@
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    margin-top: 6px;
+  }
+
+  .buttons button {
+    white-space: nowrap;
   }
 
   .danger {

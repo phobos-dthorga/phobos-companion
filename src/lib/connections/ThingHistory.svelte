@@ -118,7 +118,10 @@
   }
 </script>
 
-<section class="history" aria-label={t("connections-history-title", { name })}>
+<section
+  class="panel history"
+  aria-label={t("connections-history-title", { name })}
+>
   <h4>{t("connections-history-title", { name })}</h4>
   {#if reading.state === "idle"}
     <p class="muted small">{t("connections-history-why")}</p>
@@ -219,11 +222,6 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    padding: 12px;
-    background: var(--colour-surface-raised);
-    border: 1px solid var(--colour-line);
-    border-radius: 4px;
-    overflow-wrap: anywhere;
   }
 
   .history h4 {

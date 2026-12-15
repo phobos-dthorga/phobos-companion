@@ -584,7 +584,7 @@
       {@render dayPager()}
       {#each pagedDays.items as group (group.day)}
         <section
-          class="day"
+          class="panel day"
           class:focused={focusedDay === group.day}
           aria-labelledby={`timeline-day-${group.day}`}
         >
@@ -1095,14 +1095,6 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 8px 16px;
-  }
-
-  .day {
-    margin-top: 12px;
-    padding: 12px 16px;
-    background: var(--colour-surface-raised);
-    border: 1px solid var(--colour-line);
-    border-radius: 4px;
   }
 
   .day-head {

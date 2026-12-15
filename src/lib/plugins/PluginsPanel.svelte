@@ -92,7 +92,7 @@
   {@const status = plugins.status?.find((p) => p.id === plugin.id)}
   <section
     id={`settings-plugin-${plugin.id}`}
-    class="plugin"
+    class="panel"
     aria-labelledby={`plugin-title-${plugin.id}`}
   >
     <h3 id={`plugin-title-${plugin.id}`}>{t(words.name)}</h3>
@@ -156,14 +156,6 @@
 <AddedPlugins />
 
 <style>
-  .plugin {
-    margin: 12px 0 0;
-    padding: 16px 20px;
-    background: var(--colour-surface-raised);
-    border: 1px solid var(--colour-line);
-    border-radius: 4px;
-  }
-
   h2,
   h3 {
     margin-bottom: 6px;

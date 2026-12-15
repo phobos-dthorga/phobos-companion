@@ -77,15 +77,6 @@
 {/if}
 
 <style>
-  .panel {
-    margin-block: 12px;
-    padding: 12px 14px;
-    background: var(--colour-surface-raised);
-    border: 1px solid var(--colour-line);
-    border-radius: 4px;
-    overflow-wrap: anywhere;
-  }
-
   h2 {
     margin: 0 0 8px;
     font-size: var(--type-body);

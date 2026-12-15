@@ -73,11 +73,7 @@
   onMount(load);
 </script>
 
-<section
-  id="settings-chat"
-  class="chat-panel"
-  aria-labelledby="chat-panel-title"
->
+<section id="settings-chat" class="panel" aria-labelledby="chat-panel-title">
   <h2 id="chat-panel-title">{t("chat-panel-title")}</h2>
   <p class="small">{t("chat-panel-body")}</p>
   <p class="small refused-line">{t("chat-panel-risk")}</p>
@@ -176,21 +172,6 @@
 </section>
 
 <style>
-  .chat-panel {
-    margin-bottom: 20px;
-    padding: 16px 20px;
-    background: var(--colour-surface-raised);
-    border: 1px solid var(--colour-line);
-    border-radius: 4px;
-  }
-
-  h2 {
-    margin-bottom: 6px;
-    font-family: var(--font-display);
-    font-size: 1.25rem;
-    font-weight: 600;
-  }
-
   h3 {
     margin: 16px 0 4px;
     font-size: 1rem;

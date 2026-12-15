@@ -74,7 +74,10 @@
 </script>
 
 {#if rows.length > 0}
-  <section class="watching" aria-label={t("connections-rows-title", { name })}>
+  <section
+    class="panel watching"
+    aria-label={t("connections-rows-title", { name })}
+  >
     <h4>{t("connections-rows-title", { name })}</h4>
     <p class="muted small">{t("connections-rows-why")}</p>
     <div class="rows">
@@ -95,11 +98,6 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    padding: 12px;
-    background: var(--colour-surface-raised);
-    border: 1px solid var(--colour-line);
-    border-radius: 4px;
-    overflow-wrap: anywhere;
   }
 
   .watching h4,

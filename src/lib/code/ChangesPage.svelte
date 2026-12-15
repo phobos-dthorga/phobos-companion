@@ -213,7 +213,7 @@
   {#each paged.items as version (version.version)}
     {@const runs = commitRuns(version.entries)}
     {@const waiting = waitingOn(testLists, chosen.log.product, version.version)}
-    <section class="version" aria-label={version.version} data-ask>
+    <section class="panel" aria-label={version.version} data-ask>
       <div class="version-head">
         <h2>
           {versionWords(version.version)}
@@ -388,14 +388,6 @@
     margin-block: 10px 6px;
     font-size: var(--type-small);
     overflow-wrap: anywhere;
-  }
-
-  .version {
-    margin-top: 14px;
-    padding: 14px 18px;
-    background: var(--colour-surface-raised);
-    border: 1px solid var(--colour-line);
-    border-radius: 4px;
   }
 
   .version-head {

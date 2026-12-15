@@ -2961,6 +2961,14 @@ async fn crash_put_back(days: u64, on_progress: Channel<kit::Progress>) -> Resul
     blocking(move || crash_look::put_back(days, Some(&hearing(on_progress)))).await
 }
 
+#[tauri::command]
+async fn crash_restore_workshop(
+    game: String,
+    on_progress: Channel<kit::Progress>,
+) -> Result<crash_look::WorkshopBack, Failure> {
+    blocking(move || crash_look::restore_workshop(&game, Some(&hearing(on_progress)))).await
+}
+
 /// What the tools, builds and tests left behind, by group. Only reads.
 #[tauri::command]
 async fn cleanup_list(on_progress: Channel<kit::Progress>) -> Result<cleanup_page::Listing, Failure> {
@@ -3035,6 +3043,7 @@ pub fn run() {
             mod_list_write,
             crash_look_now,
             crash_put_back,
+            crash_restore_workshop,
             cleanup_apply,
             mod_list_check,
             mod_list_change,

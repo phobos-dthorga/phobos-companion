@@ -58,5 +58,15 @@ export type CrashLook = {
   workshop: WorkshopGone[];
 };
 
+/** What restoring a game's Workshop mods from the safe copies did (0.191.0). */
+export type WorkshopBack = {
+  game: string;
+  folder: string;
+  restored: number;
+  same: number;
+  kept: number;
+  mods: number;
+};
+
 /** What Put back did (0.123.0): the files written back from the last commit, and those a fresh look still finds. */
 export type PutBack = { restored: string[]; files: ZeroedFile[] };

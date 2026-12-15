@@ -3,6 +3,7 @@ import {
   lookAfterCrash,
   putBackAfterCrash,
   readCrashStatus,
+  restoreWorkshop,
 } from "./desktopClient";
 import type { CrashLook, CrashStatus } from "./types";
 
@@ -78,4 +79,30 @@ export async function putBackFiles(): Promise<void> {
       state: "done",
       look: { ...latest.look.look, files: answer.done.files },
     };
+}
+
+/** What the last restore of a game's Workshop mods said (0.191.0), by game. */
+export const workshopBack = $state<
+  Record<
+    string,
+    | { state: "restoring" }
+    | { state: "done"; restored: number; kept: number; same: number }
+    | { state: "failed"; reason: string }
+  >
+>({});
+
+/** Restores one game's Workshop mods from the safe copies, after the owner's yes on Home (0.191.0). Never by itself. */
+export async function restoreWorkshopMods(game: string): Promise<void> {
+  if (workshopBack[game]?.state === "restoring") return;
+  workshopBack[game] = { state: "restoring" };
+  const answer = await restoreWorkshop(game);
+  workshopBack[game] =
+    answer.state === "ready"
+      ? {
+          state: "done",
+          restored: answer.done.restored,
+          kept: answer.done.kept,
+          same: answer.done.same,
+        }
+      : { state: "failed", reason: answer.failure.detail };
 }

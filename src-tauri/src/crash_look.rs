@@ -18,8 +18,12 @@
 //!
 //! **A Workshop folder that has gone** (0.190.0; phobos-modkit 1.268.0): the same look names a game whose Steam Workshop folder,
 //! or Steam's record of it, went after the cut, as Steam did with all of RimWorld's on 15 Dec 2026, with how its mods come back.
-//! It only reads. A button that restores them from the safe copies into the Workshop folder waits for the owner's answer on the
-//! Decisions page (`config/decisions.json`, `workshop-restore-writer`): the kit's safe copies never write into a game's folder.
+//! It only reads.
+//!
+//! **Restore from the safe copies** (0.191.0; the owner's answer on the Decisions page, 16 Dec 2026, "Yes: restore straight into the
+//! Workshop folder, on my press and yes"): the kit's `safe-copies restore-workshop --game G --apply`, only on the owner's press and
+//! their yes naming the game and its number of mods, only while the manifest calls it a write. The kit refuses while Steam runs,
+//! never replaces a file that differs from the copy, and deletes nothing. **Never by itself.**
 
 use companion_core::args::Args;
 use companion_core::failure::Failure;
@@ -32,6 +36,8 @@ const STATUS: &str = "status";
 const CHECK: &str = "check";
 const RESTORE: &str = "restore";
 const CRASH_DUMP: &str = "crash-dump";
+const SAFE_COPIES: &str = "safe-copies";
+const RESTORE_WORKSHOP: &str = "restore-workshop";
 /// The newest dumps read; older ones were seen long ago.
 const DUMPS_READ: &str = "20";
 /// The furthest a look reaches back, whatever a status says (the kit's own limit too).
@@ -174,6 +180,52 @@ pub fn look_arguments(days: u64) -> Vec<String> {
 /// The arguments that put back every zero-filled file git keeps, reaching back as far as the look did.
 pub fn put_back_arguments(days: u64) -> Vec<String> {
     Args::new(ZEROED, RESTORE).pair("--days", &days.clamp(MIN_DAYS, MAX_DAYS).to_string()).flag("--apply").json()
+}
+
+/// What restoring a game's Workshop mods did, from `safe-copies restore-workshop --apply`'s data.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct WorkshopBack {
+    #[serde(default)]
+    pub game: String,
+    #[serde(default)]
+    pub folder: String,
+    /// Files copied back, files already there unchanged, and files that differ from the copy and were left as they are.
+    #[serde(default)]
+    pub restored: u64,
+    #[serde(default)]
+    pub same: u64,
+    #[serde(default)]
+    pub kept: u64,
+    #[serde(default)]
+    pub mods: u64,
+}
+
+/// A game's name as the kit's rows spell it: small letters, digits and dashes, so nothing else can reach the command line.
+pub fn game_name_ok(game: &str) -> bool {
+    !game.is_empty()
+        && game.len() <= 64
+        && game.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+        && !game.starts_with('-')
+}
+
+/// The arguments that restore one game's Workshop mods; the game's name is checked first.
+pub fn restore_workshop_arguments(game: &str) -> Result<Vec<String>, Failure> {
+    if !game_name_ok(game) {
+        return Err(Failure::refused(format!("{game:?} is not a game's name")));
+    }
+    Ok(Args::new(SAFE_COPIES, RESTORE_WORKSHOP).pair("--game", game).flag("--apply").json())
+}
+
+/// Restores a game's Workshop mods from the safe copies, on the owner's press and yes (0.191.0): only while the manifest calls it a
+/// write. The kit refuses while Steam runs, and says why.
+pub fn restore_workshop(game: &str, listener: Option<kit::Listener>) -> Result<WorkshopBack, Failure> {
+    let arguments = restore_workshop_arguments(game)?;
+    let manifest = kit::read_manifest()?;
+    kit::allowed_by_manifest(&manifest, SAFE_COPIES, RESTORE_WORKSHOP).map_err(Failure::refused)?;
+    let answer = kit::run_hearing(SAFE_COPIES, &arguments, listener)?;
+    kit::Outcome::required(&answer)?;
+    serde_json::from_value(answer["data"].clone())
+        .map_err(|e| Failure::refused(format!("the kit's answer did not read: {e}")))
 }
 
 /// The files written back and those still filled with zeros, from `zeroed restore --apply`'s data.

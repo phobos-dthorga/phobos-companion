@@ -1,7 +1,7 @@
 import { ask, progressChannel } from "../shell/desktopClient";
 import type { OnProgress } from "../shell/progress";
 import type { Failed } from "../shell/types";
-import type { CrashLook, CrashStatus, PutBack } from "./types";
+import type { CrashLook, CrashStatus, PutBack, WorkshopBack } from "./types";
 
 /** The crash dumps kept, and whether a look is due (0.105.0). Quick; only reads. */
 export async function readCrashStatus(): Promise<
@@ -33,6 +33,21 @@ export async function putBackAfterCrash(
   return ask<PutBack, { state: "ready"; done: PutBack }>(
     "crash_put_back",
     { days, onProgress: progressChannel(onProgress) },
+    (done) => ({ state: "ready", done }),
+  );
+}
+
+/**
+ * Restores a game's Workshop mods from the safe copies into its Workshop folder, after the owner's yes (0.191.0). The host checks
+ * the game's name and the manifest; the kit refuses while Steam runs, never replaces a different file and deletes nothing.
+ */
+export async function restoreWorkshop(
+  game: string,
+  onProgress?: OnProgress,
+): Promise<{ state: "ready"; done: WorkshopBack } | Failed> {
+  return ask<WorkshopBack, { state: "ready"; done: WorkshopBack }>(
+    "crash_restore_workshop",
+    { game, onProgress: progressChannel(onProgress) },
     (done) => ({ state: "ready", done }),
   );
 }

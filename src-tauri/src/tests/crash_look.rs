@@ -94,3 +94,19 @@ fn a_workshop_that_went_is_read_and_an_older_kits_look_has_none() {
     assert_eq!(shown["steamRecord"], serde_json::Value::Null, "the window reads steamRecord");
     assert!(workshop_of(&serde_json::json!({"files": []})).is_empty());
 }
+
+#[test]
+fn restoring_a_workshop_names_only_a_checked_game_and_always_applies() {
+    assert_eq!(
+        restore_workshop_arguments("rimworld").expect("a game's name"),
+        ["safe-copies", "restore-workshop", "--game", "rimworld", "--apply", "--json"]
+    );
+    for bad in ["", "--apply", "Rim World", "../x", "rimworld;rm"] {
+        assert!(restore_workshop_arguments(bad).is_err(), "{bad:?} is refused");
+    }
+    let back: WorkshopBack = serde_json::from_value(
+        serde_json::json!({"game": "sample", "restored": 3, "kept": 1, "same": 2, "mods": 2, "other": 1}),
+    )
+    .expect("the kit's answer reads");
+    assert_eq!((back.restored, back.kept, back.same, back.mods), (3, 1, 2, 2));
+}

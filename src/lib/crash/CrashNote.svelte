@@ -11,6 +11,8 @@
     putBack,
     putBackFiles,
     refreshIfStale,
+    restoreWorkshopMods,
+    workshopBack,
   } from "./latest.svelte";
   import { newDumps, newestTime } from "./presentation";
   import { lastSeen, rememberSeen } from "./seenMemory";
@@ -21,8 +23,9 @@
    * for files it damaged (since 0.149.0, the kit's power-cut look: empty, zero-filled, PNGs cut short, each saying what is wrong
    * and who was writing a claimed one). Both only read; the look runs once after each crash, in the background. Nothing shows
    * when there is nothing to say, or when the tools cannot be read. Since 0.190.0 (phobos-modkit 1.268.0) it also names a game
-   * whose Steam Workshop folder went after the cut, with how its mods come back. It only reads: a button restoring them from the
-   * safe copies waits for the owner's answer on the Decisions page (`workshop-restore-writer`), so until then the note points there.
+   * whose Steam Workshop folder went after the cut, with how its mods come back. **Restore from the safe copies** (0.191.0; the
+   * owner's answer on the Decisions page, 16 Dec 2026, "Yes: restore straight into the Workshop folder, on my press and yes")
+   * writes only after the owner's yes on the card naming the game and its number of mods; the kit refuses while Steam runs.
    */
   let { game }: { game: string } = $props();
 
@@ -61,8 +64,12 @@
     latest.look.state === "done" ? (latest.look.look.workshop ?? []) : [],
   );
 
-  function decide() {
-    go({ page: "decisions", game, focus: {}, dialog: null });
+  /** The game whose restore card is open, or null. */
+  let restoring = $state<string | null>(null);
+
+  function restoreYes(name: string) {
+    restoring = null;
+    void restoreWorkshopMods(name);
   }
 
   function gotIt() {
@@ -184,13 +191,55 @@
         <li>{step}</li>
       {/each}
     </ol>
-    {#if gone.restorable}
-      <p class="small">{t("crash-workshop-restore-waits")}</p>
+    {#if restoring === gone.game}
+      <div
+        class="confirm"
+        role="group"
+        aria-label={t("crash-workshop-restore-label")}
+      >
+        <p class="question">
+          {t("crash-workshop-restore-question", {
+            game: gone.game,
+            count: gone.copied,
+          })}
+        </p>
+        <p class="small">{t("crash-workshop-restore-warning")}</p>
+        <div class="buttons">
+          <button
+            type="button"
+            class="action"
+            onclick={() => restoreYes(gone.game)}
+            >{t("crash-workshop-restore-yes")}</button
+          >
+          <button
+            type="button"
+            class="action"
+            onclick={() => (restoring = null)}>{t("crash-put-back-no")}</button
+          >
+        </div>
+      </div>
+    {/if}
+    {@const back = workshopBack[gone.game]}
+    {#if back?.state === "restoring"}
+      <p>{t("crash-workshop-restoring")}</p>
+    {:else if back?.state === "done"}
+      <p>
+        {t("crash-workshop-restored", {
+          count: back.restored,
+          kept: back.kept,
+          same: back.same,
+        })}
+      </p>
+    {:else if back?.state === "failed"}
+      <p>{t("crash-workshop-restore-failed", { reason: back.reason })}</p>
     {/if}
     {#snippet actions()}
-      {#if gone.restorable}
-        <button type="button" class="action" onclick={decide}
-          >{t("crash-workshop-decide")}</button
+      {#if gone.restorable && restoring !== gone.game && workshopBack[gone.game]?.state !== "restoring"}
+        <button
+          type="button"
+          class="action"
+          onclick={() => (restoring = gone.game)}
+          >{t("crash-workshop-restore", { count: gone.copied })}</button
         >
       {/if}
       <AskSession

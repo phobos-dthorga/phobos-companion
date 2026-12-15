@@ -75,7 +75,12 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
   (`kit::reads_only`). **It puts a file back only on the owner's press and yes** (0.123.0; the owner's answer on the Decisions
   page, "A Put back button, after a yes"): the kit's `zeroed restore --apply`, only while the manifest calls it a write, reaching
   back as far as the look; it writes the last commit's copy over each damaged file git keeps a whole copy of, inside the
-  repositories, and nothing else. **Never by itself.** Got it is remembered in the window's own storage.
+  repositories, and nothing else. **Never by itself.** Got it is remembered in the window's own storage. **It restores a game's
+  Workshop mods only on the owner's press and yes** (0.191.0; the owner's answer on the Decisions page, 16 Dec 2026, "Yes: restore
+  straight into the Workshop folder, on my press and yes"): when the look names a game whose Workshop went and the safe copies
+  hold its mods, the kit's `safe-copies restore-workshop --game G --apply`, after a yes naming the game and the number of mods,
+  only while the manifest calls it a write, for a game's name the host checked. The kit refuses while Steam runs, never replaces a
+  file that differs from the copy, and deletes nothing. **Agents and tests never press it** on the owner's computer.
 - **Mods page: the one place the program changes a game's files** (owner, 18 Nov 2026: a part "dedicated to the updating,
   reversing changes, making backups"). May: the kit's `installs build`, `install`, `backup` and `restore` for a repository with
   `config/installs.json`, and the game's texture `encode`, found by the manifest's `textures` surface, never by name, writing into

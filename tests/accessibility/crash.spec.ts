@@ -107,7 +107,7 @@ test.describe("After a crash on Home (0.105.0)", () => {
   });
 
   // 0.190.0 (phobos-modkit 1.268.0): Steam took a game's Workshop mods after the cut, as it did on 15 Dec 2026.
-  test("names a game whose Workshop mods went, says how they come back, and points the restore at Decisions", async ({
+  test("names a game whose Workshop mods went, says how they come back, and restores them from the safe copies after a yes", async ({
     page,
   }) => {
     await mockHost(page, {
@@ -120,6 +120,16 @@ test.describe("After a crash on Home (0.105.0)", () => {
           due: true,
           days: 3,
           dumps: [],
+        },
+      },
+      crash_restore_workshop: {
+        result: {
+          game: "Sample",
+          folder: "C:\\Steam\\steamapps\\workshop\\content\\999001",
+          restored: 40,
+          same: 0,
+          kept: 2,
+          mods: 12,
         },
       },
       crash_look_now: {
@@ -153,17 +163,24 @@ test.describe("After a crash on Home (0.105.0)", () => {
     });
     await expect(gone).toContainText("Its Workshop folder is gone.");
     await expect(gone).toContainText("Steam downloads it again.");
-    await expect(gone).toContainText("waits for your answer");
     await expect(
       page.getByRole("listitem", { name: "After the unexpected shutdown" }),
     ).toHaveCount(0);
     await audit(page);
     await gone
-      .getByRole("button", { name: "Decide on a restore button" })
+      .getByRole("button", {
+        name: "Restore the 12 mods from your safe copies…",
+      })
       .click();
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      "Decisions",
-    );
+    const card = page.getByRole("group", {
+      name: "Restore the Workshop mods from your safe copies?",
+    });
+    await expect(card).toContainText("Close Steam first");
+    await audit(page);
+    await card.getByRole("button", { name: "Yes, restore them" }).click();
+    await expect(gone).toContainText("40 files were copied back.");
+    await expect(gone).toContainText("2 that differ from your copy");
+    await audit(page);
   });
 
   test("says nothing when nothing crashed and no look is due", async ({

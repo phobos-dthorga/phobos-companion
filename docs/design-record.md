@@ -1624,9 +1624,18 @@ disk for two minutes each time); crashes from the last week show before any was 
 cut at 20:26 led Steam, when it started again at 20:35, to delete all of RimWorld's Workshop folder and its record of it; the look
 said nothing, as it opens only files that are there. The kit's look now counts each listed game's Workshop mods, and Home shows a
 note per game, with what is missing and how the mods come back (Steam's download; the safe copies' restore into a new folder). It
-only reads. **The restore button waits for the owner**: writing into a game's Workshop folder is a new writer, against the kit's
-safety rule that the safe copies never write into a game's folder, so it is asked on the Decisions page (`workshop-restore-writer`),
-and until then the note's **Decide on a restore button** goes there. **For every game**: the kit's row per game
+only reads.
+
+**The restore button (0.191.0; the owner's answer on the Decisions page, 16 Dec 2026), the question as put, the answer first:**
+
+- **Chosen: "Yes: restore straight into the Workshop folder, on my press and yes".** As built: the kit's `safe-copies
+  restore-workshop --game G --apply` (1.269.0), the one game folder the kit's safety rules let the safe copies write; on the note's
+  **Restore the … mods from your safe copies…** and a yes naming the game and its number of mods. Refused while Steam runs; a file
+  that differs from the copy is left and counted; nothing is deleted. **Not built from the agent's "why"**: keeping Steam's record
+  file (`appworkshop_<app id>.acf`) in the safe copies, so a restore could bring it back too; the card says Steam may still download
+  again or remove mods it has no record of. The owner can ask for it.
+- Restore into a new folder beside it; the owner moves them in.
+- No button: Steam's download is enough. **For every game**: the kit's row per game
 (`STEAM_WORKSHOPS`) names RimWorld, Project Zomboid, Kenshi and Ostranauts today; a game without a row is never looked at, and a
 Workshop game outside Steam would need a reader of its own. **Agent choices, owner to revise:** a folder counts as emptied at half
 of what Steam's record or the last safe copy lists, and at least five fewer; a game shows only when something says it had Workshop

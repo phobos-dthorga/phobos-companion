@@ -4,6 +4,25 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.191.0] - 2026-12-16
+
+**Your Workshop mods come back from your safe copies on one press** (your answer on the Decisions page, 16 Dec 2026: "Yes:
+restore straight into the Workshop folder, on my press and yes").
+
+### Added
+
+- **Restore the … mods from your safe copies…**, on Home's note when a game's Workshop mods went after a sudden shutdown and your
+  safe copies hold them. It asks first, naming the game and how many mods, and says to close Steam; on **Yes, restore them** the
+  tool kit (1.269.0) copies them back into Steam's Workshop folder, and the note says how many files came back. It is refused while
+  Steam runs; a file that differs from your copy, such as one Steam already downloaded again, is left as it is; nothing is deleted.
+  Steam's own record of the mods is not in your copies, so Steam may still download again or remove some when it starts. Your safe
+  copies hold no Workshop mods yet (the first daily run since kit 1.267.0 has not happened), so the button cannot show on your PC
+  until one has. The tests stand in Steam and the kit.
+
+### Changed
+
+- **Tool kit 1.269.0, from 1.268.0**: the restore above, and the look's advice now names it.
+
 ## [0.190.0] - 2026-12-16
 
 **Home notices when Steam took a game's Workshop mods after a power cut** (your request of 16 Dec 2026, after the cut of 15 Dec).

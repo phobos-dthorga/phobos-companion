@@ -4,6 +4,27 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.187.0] - 2026-12-15
+
+**A long page's picture comes in readable parts, and agent sessions are told of your screen notes** (the two faults with Something's
+off you chose to fix, 15 Dec 2026: "Sessions don't see notes" and "Long pictures unreadable").
+
+### Fixed
+
+- **A long page's picture is saved in parts, top to bottom, each sharp enough to read**, by Save a picture, Something's off and
+  Tell the Companion's makers. Before, a page past 16,384 pixels was shrunk whole to fit one picture: your note of the Mods page
+  was 2,741 by 16,123 pixels, unreadable once anything fitted it to a window. The page is drawn once and cut into even parts about
+  as tall as it is wide; a short page is one picture, as before. Parts are named "part 1 of 3" and on in your Pictures folder, and
+  `picture.png`, `picture-2.png` and on in a screen note. A picture in parts is saved but not copied, since the clipboard holds
+  one picture; the dialogs show the first part and say how many there are, and a report's issue asks for every part to be dragged
+  in.
+
+### Changed
+
+- **Tool kit 1.261.0, from 1.260.1.** Its `screen-notes brief` tells an agent session at its start which open notes concern its
+  repository's game, as a start-up hook (the Guide's Something's off page now says so), and its notes read a picture's parts in
+  order.
+
 ## [0.186.0] - 2026-12-15
 
 **A reworded changelog no longer fills the Mods page with entries taken away and given** (your screen note of 15 Dec 2026, "Meep

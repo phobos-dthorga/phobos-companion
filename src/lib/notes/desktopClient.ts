@@ -1,17 +1,27 @@
+import { joinParts } from "../pictures/capture";
 import { ask } from "../shell/desktopClient";
 import type { Failed } from "../shell/types";
 import type { NoteRequest, Notes, SavedNote } from "./notes";
 
-/** Saves a screen note: the page's picture as the body, what the window knows of the page in a header. The note's name and folder. */
+/**
+ * Saves a screen note: the page's picture as the body, a long page's parts one after another (0.187.0), what the window knows of
+ * the page in a header. The note's name and folder.
+ */
 export async function saveScreenNote(
-  bytes: Uint8Array,
+  parts: Uint8Array[],
   note: NoteRequest,
 ): Promise<{ state: "ready"; saved: SavedNote } | Failed> {
+  const { body, sizes } = joinParts(parts);
   return ask<SavedNote, { state: "ready"; saved: SavedNote }>(
     "save_screen_note",
-    bytes,
+    body,
     (saved) => ({ state: "ready", saved }),
-    { headers: { "x-screen-note": encodeURIComponent(JSON.stringify(note)) } },
+    {
+      headers: {
+        "x-screen-note": encodeURIComponent(JSON.stringify(note)),
+        "x-picture-parts": sizes,
+      },
+    },
   );
 }
 
@@ -48,32 +58,38 @@ export async function readHome(): Promise<string | null> {
 export async function previewReport(
   words: string,
   page: string,
+  parts = 1,
 ): Promise<
   { state: "ready"; report: { title: string; body: string } } | Failed
 > {
   return ask<
     { title: string; body: string },
     { state: "ready"; report: { title: string; body: string } } | Failed
-  >("report_preview", { words, page }, (report) => ({
+  >("report_preview", { words, page, parts }, (report) => ({
     state: "ready",
     report,
   }));
 }
 
-/** Saves the picture in the Pictures folder and opens GitHub's new-issue page, filled in (0.100.0). Returns the picture's name. */
+/**
+ * Saves the picture in the Pictures folder, a long page's in parts (0.187.0), and opens GitHub's new-issue page, filled in
+ * (0.100.0). Returns the first picture's name.
+ */
 export async function openReport(
-  picture: Uint8Array,
+  parts: Uint8Array[],
   words: string,
   page: string,
 ): Promise<{ state: "ready"; picture: string } | Failed> {
+  const { body, sizes } = joinParts(parts);
   return ask<string, { state: "ready"; picture: string } | Failed>(
     "report_open",
-    picture,
+    body,
     (saved) => ({ state: "ready", picture: saved }),
     {
       headers: {
         "x-report-words": encodeURIComponent(words),
         "x-report-page": encodeURIComponent(page),
+        "x-picture-parts": sizes,
       },
     },
   );

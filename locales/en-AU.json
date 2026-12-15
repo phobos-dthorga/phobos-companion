@@ -1465,6 +1465,8 @@
     "picture-drawing": "Drawing the page…",
     "picture-saved-copied": "Saved to { $path }, and copied: paste it straight into a message.",
     "picture-saved": "Saved to { $path }.",
+    "picture-saved-parts": "Saved to { $path } and the parts after it: this page is long, so it comes in { $count } parts, top to bottom, each sharp enough to read. A picture in parts is not copied.",
+    "picture-parts-shown": "The page is long, so its picture is kept in { $count } parts, top to bottom, sharp enough to read: this is the first.",
     "picture-show": "Show it in its folder",
     "picture-failed": "The picture could not be made: { $reason }",
     "picture-failed-unreadable": "a picture on the page could not be read",

@@ -27,8 +27,14 @@ pub struct Report {
 }
 
 /// What the issue says, from the person's words and the page, and the versions this program knows. `picture` names the file
-/// saved for them to drag in, when there is one.
-pub fn report(words: &str, page: &str, versions: &Versions, picture: Option<&str>) -> Result<Report, String> {
+/// saved for them to drag in, when there is one: the first of `parts` when a long page came in several (0.187.0).
+pub fn report(
+    words: &str,
+    page: &str,
+    versions: &Versions,
+    picture: Option<&str>,
+    parts: usize,
+) -> Result<Report, String> {
     let words = words.trim();
     if words.chars().count() > MAX_WORDS {
         return Err(format!("keep it under {MAX_WORDS} characters"));
@@ -48,10 +54,15 @@ pub fn report(words: &str, page: &str, versions: &Versions, picture: Option<&str
         "**What looks wrong**\n\n{said}\n\n**Where**\n\n- Page: {page}\n- D'thorga Companion {}\n- Tool kit {}\n- {}\n",
         versions.companion, versions.kit, versions.system
     );
-    if let Some(name) = picture {
-        body.push_str(&format!(
+    match picture {
+        Some(name) if parts > 1 => body.push_str(&format!(
+            "\n**The picture** is saved in {parts} parts, top to bottom, in your Pictures folder, `{name}` first: drag them all \
+             here before submitting.\n"
+        )),
+        Some(name) => body.push_str(&format!(
             "\n**The picture** is saved as `{name}` in your Pictures folder: drag it here before submitting.\n"
-        ));
+        )),
+        None => {}
     }
     Ok(Report { title, body })
 }
@@ -119,14 +130,15 @@ pub fn hide_home(text: &str, home: Option<&str>) -> String {
     hidden
 }
 
-/// Saves the picture for the person to drag into the issue, and opens the issue in their browser. Returns the picture's file name.
-pub fn open(pictures_folder: &Path, report: &Report, picture: &[u8], picture_name: &str) -> Result<String, Failure> {
-    let name = if picture.is_empty() {
+/// Saves the picture, in its parts when a long page came in several, for the person to drag into the issue, and opens the issue in
+/// their browser. Returns the first picture's file name.
+pub fn open(pictures_folder: &Path, report: &Report, parts: &[&[u8]], picture_name: &str) -> Result<String, Failure> {
+    let parts: Vec<&[u8]> = parts.iter().copied().filter(|part| !part.is_empty()).collect();
+    let name = if parts.is_empty() {
         String::new()
     } else {
-        pictures::check_png(picture).map_err(Failure::refused)?;
-        let saved = pictures::save(pictures_folder, picture_name, picture)?;
-        saved.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()
+        let saved = pictures::save_parts(pictures_folder, picture_name, &parts)?;
+        saved.first().and_then(|first| first.file_name()).map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()
     };
     process::open_address(&address(report))
         .map_err(|problem| Failure::refused(format!("The browser could not be asked to open GitHub: {problem}")))?;

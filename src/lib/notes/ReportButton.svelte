@@ -19,7 +19,7 @@
     | { state: "drawing" }
     | {
         state: "writing" | "opening";
-        bytes: Uint8Array;
+        parts: Uint8Array[];
         preview: string;
         shown: { title: string; body: string } | null;
         problem: string | null;
@@ -43,12 +43,13 @@
     const home = await readHome();
     const putBack = hideHome(main, home);
     try {
-      const bytes = await capture(main);
+      // A long page comes in parts (0.187.0); the dialog shows the first, and every part is saved for the issue.
+      const parts = await capture(main);
       const preview = URL.createObjectURL(
-        new Blob([new Uint8Array(bytes)], { type: "image/png" }),
+        new Blob([new Uint8Array(parts[0])], { type: "image/png" }),
       );
       words = "";
-      report = { state: "writing", bytes, preview, shown: null, problem: null };
+      report = { state: "writing", parts, preview, shown: null, problem: null };
     } catch (problem) {
       report = { state: "failed", reason: String(problem) };
     } finally {
@@ -58,7 +59,7 @@
 
   async function show() {
     if (report.state !== "writing") return;
-    const answer = await previewReport(words, page);
+    const answer = await previewReport(words, page, report.parts.length);
     report =
       answer.state === "ready"
         ? { ...report, shown: answer.report, problem: null }
@@ -69,7 +70,7 @@
     if (report.state !== "writing" || !report.shown) return;
     const taken = report;
     report = { ...taken, state: "opening" };
-    const answer = await openReport(taken.bytes, words, page);
+    const answer = await openReport(taken.parts, words, page);
     URL.revokeObjectURL(taken.preview);
     report =
       answer.state === "ready"
@@ -133,6 +134,11 @@
         src={report.preview}
         alt={t("note-preview", { page })}
       />
+      {#if report.parts.length > 1}
+        <p class="small muted">
+          {t("picture-parts-shown", { count: report.parts.length })}
+        </p>
+      {/if}
       <label for="report-words">{t("report-words-label")}</label>
       <!-- svelte-ignore a11y_autofocus -->
       <textarea

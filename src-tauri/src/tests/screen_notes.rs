@@ -36,10 +36,15 @@ fn a_note_name_is_a_stamp_with_an_optional_count() {
 #[test]
 fn a_note_is_written_whole_and_two_in_one_second_both_keep() {
     let data = data("save");
-    let first =
-        save(&data, &request("20261119-101500", "  The legend hides a bar  "), "0.22.0", &PNG, "2026-11-18T23:15:00Z")
-            .unwrap();
-    let second = save(&data, &request("20261119-101500", ""), "0.22.0", &PNG, "2026-11-18T23:15:00Z").unwrap();
+    let first = save(
+        &data,
+        &request("20261119-101500", "  The legend hides a bar  "),
+        "0.22.0",
+        &[&PNG],
+        "2026-11-18T23:15:00Z",
+    )
+    .unwrap();
+    let second = save(&data, &request("20261119-101500", ""), "0.22.0", &[&PNG], "2026-11-18T23:15:00Z").unwrap();
     assert_eq!(first.id, "20261119-101500");
     assert_eq!(second.id, "20261119-101500-2");
     assert_eq!(PathBuf::from(&first.folder), data.join(FOLDER).join(&first.id));
@@ -53,6 +58,21 @@ fn a_note_is_written_whole_and_two_in_one_second_both_keep() {
 }
 
 #[test]
+fn a_long_pages_picture_is_kept_in_parts_top_to_bottom() {
+    // 0.187.0: the kit reads picture.png, then picture-2.png and on (phobos-modkit 1.261.0).
+    let data = data("parts");
+    let saved = save(&data, &request("20261215-100950", "Meep"), "0.187.0", &[&PNG, &PNG, &PNG], "t").unwrap();
+    let folder = PathBuf::from(&saved.folder);
+    for name in ["picture.png", "picture-2.png", "picture-3.png"] {
+        assert!(folder.join(name).is_file(), "{name}");
+    }
+    assert!(!folder.join("picture-4.png").exists());
+    assert!(save(&data, &request("20261215-100951", ""), "0.187.0", &[], "t").is_err(), "a note needs a picture");
+    assert!(save(&data, &request("20261215-100952", ""), "0.187.0", &[&PNG, b"GIF89a"], "t").is_err());
+    let _ = fs::remove_dir_all(&data);
+}
+
+#[test]
 fn a_question_keeps_the_text_it_is_about_and_a_note_without_a_kind_is_something_off() {
     let data = data("question");
     let asked = NoteRequest {
@@ -60,7 +80,7 @@ fn a_question_keeps_the_text_it_is_about_and_a_note_without_a_kind_is_something_
         shown: " 2 of 605 could not be found ".to_owned(),
         ..request("20261203-051200", "Is this all good?")
     };
-    let saved = save(&data, &asked, "0.130.0", &PNG, "2026-12-02T18:12:00Z").unwrap();
+    let saved = save(&data, &asked, "0.130.0", &[&PNG], "2026-12-02T18:12:00Z").unwrap();
     let note: Value =
         serde_json::from_str(&fs::read_to_string(PathBuf::from(&saved.folder).join(NOTE_FILE)).unwrap()).unwrap();
     assert_eq!(note["kind"], "question");
@@ -71,16 +91,16 @@ fn a_question_keeps_the_text_it_is_about_and_a_note_without_a_kind_is_something_
     let kinds: Vec<Kind> = list(&data).open.iter().map(|n| n.kind).collect();
     assert_eq!(kinds, [Kind::Question, Kind::Off]);
     let long = NoteRequest { shown: "x".repeat(MAX_SHOWN + 1), ..asked };
-    assert!(save(&data, &long, "0.130.0", &PNG, "t").is_err());
+    assert!(save(&data, &long, "0.130.0", &[&PNG], "t").is_err());
     let _ = fs::remove_dir_all(&data);
 }
 
 #[test]
 fn what_is_not_a_png_or_not_a_stamp_is_refused_before_anything_is_written() {
     let data = data("refuse");
-    assert!(save(&data, &request("20261119-101500", ""), "0.22.0", b"GIF89a", "t").is_err());
-    assert!(save(&data, &request("../../elsewhere", ""), "0.22.0", &PNG, "t").is_err());
-    assert!(save(&data, &request("20261119-101500", &"x".repeat(5000)), "0.22.0", &PNG, "t").is_err());
+    assert!(save(&data, &request("20261119-101500", ""), "0.22.0", &[b"GIF89a"], "t").is_err());
+    assert!(save(&data, &request("../../elsewhere", ""), "0.22.0", &[&PNG], "t").is_err());
+    assert!(save(&data, &request("20261119-101500", &"x".repeat(5000)), "0.22.0", &[&PNG], "t").is_err());
     assert!(!data.join(FOLDER).exists() || fs::read_dir(data.join(FOLDER)).unwrap().next().is_none());
 }
 
@@ -88,9 +108,9 @@ fn what_is_not_a_png_or_not_a_stamp_is_refused_before_anything_is_written() {
 fn the_list_splits_open_from_dealt_with_newest_first() {
     let data = data("list");
     assert_eq!(list(&data).open.len(), 0);
-    save(&data, &request("20261119-090000", "older"), "0.22.0", &PNG, "2026-11-18T22:00:00Z").unwrap();
-    save(&data, &request("20261119-100000", "newer"), "0.22.0", &PNG, "2026-11-18T23:00:00Z").unwrap();
-    let done = save(&data, &request("20261119-080000", "fixed"), "0.22.0", &PNG, "2026-11-18T21:00:00Z").unwrap();
+    save(&data, &request("20261119-090000", "older"), "0.22.0", &[&PNG], "2026-11-18T22:00:00Z").unwrap();
+    save(&data, &request("20261119-100000", "newer"), "0.22.0", &[&PNG], "2026-11-18T23:00:00Z").unwrap();
+    let done = save(&data, &request("20261119-080000", "fixed"), "0.22.0", &[&PNG], "2026-11-18T21:00:00Z").unwrap();
     fs::write(data.join(FOLDER).join(&done.id).join(RESOLVED_FILE), r#"{"format":1,"time":"x","how":"Moved it"}"#)
         .unwrap();
     fs::create_dir_all(data.join(FOLDER).join("20261119-110000.partial")).unwrap();

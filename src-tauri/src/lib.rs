@@ -830,8 +830,13 @@ fn pictures_folder(app: &tauri::AppHandle) -> Result<std::path::PathBuf, Failure
     Ok(pictures.join(pictures::FOLDER))
 }
 
-/// Saves a picture of a page: its PNG bytes as the request's body, its name (percent-encoded) in the `x-picture-name` header.
-/// Returns where it went.
+/// The byte sizes of a long page's picture parts, from the `x-picture-parts` header (0.187.0); none when it came whole.
+fn picture_parts_header(request: &tauri::ipc::Request<'_>) -> Option<String> {
+    request.headers().get(pictures::PARTS_HEADER).and_then(|value| value.to_str().ok()).map(str::to_owned)
+}
+
+/// Saves a picture of a page: its PNG bytes as the request's body, its name (percent-encoded) in the `x-picture-name` header; a
+/// long page's parts one after another, their sizes in `x-picture-parts` (0.187.0). Returns where the first went.
 #[tauri::command]
 async fn save_picture(app: tauri::AppHandle, request: tauri::ipc::Request<'_>) -> Result<String, Failure> {
     let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
@@ -843,9 +848,14 @@ async fn save_picture(app: tauri::AppHandle, request: tauri::ipc::Request<'_>) -
         .and_then(|value| value.to_str().ok())
         .map(pictures::decode_name)
         .unwrap_or_default();
-    let bytes = bytes.clone();
+    let (bytes, sizes) = (bytes.clone(), picture_parts_header(&request));
     let folder = pictures_folder(&app)?;
-    blocking(move || pictures::save(&folder, &name, &bytes).map(|path| path.display().to_string())).await
+    blocking(move || {
+        let parts = pictures::split_parts(&bytes, sizes.as_deref()).map_err(Failure::refused)?;
+        let saved = pictures::save_parts(&folder, &name, &parts)?;
+        Ok(saved.first().map(|path| path.display().to_string()).unwrap_or_default())
+    })
+    .await
 }
 
 /// The person's home folder, for the window to hide in a report's picture (0.100.0).
@@ -864,9 +874,11 @@ fn report_versions() -> report_page::Versions {
 
 /// The GitHub issue a report would open, shown whole before anything leaves (0.100.0). Only reads.
 #[tauri::command]
-async fn report_preview(words: String, page: String) -> Result<report_page::Report, Failure> {
+async fn report_preview(words: String, page: String, parts: Option<usize>) -> Result<report_page::Report, Failure> {
+    let parts = parts.unwrap_or(1).clamp(1, pictures::MAX_PARTS);
     blocking(move || {
-        report_page::report(&words, &page, &report_versions(), Some("(the picture's name)")).map_err(Failure::refused)
+        report_page::report(&words, &page, &report_versions(), Some("(the picture's name)"), parts)
+            .map_err(Failure::refused)
     })
     .await
 }
@@ -882,13 +894,19 @@ async fn report_open(app: tauri::AppHandle, request: tauri::ipc::Request<'_>) ->
         request.headers().get(name).and_then(|v| v.to_str().ok()).map(pictures::decode_name).unwrap_or_default()
     };
     let (words, page) = (header("x-report-words"), header("x-report-page"));
-    let bytes = bytes.clone();
+    let (bytes, sizes) = (bytes.clone(), picture_parts_header(&request));
     let folder = pictures_folder(&app)?;
     blocking(move || {
         let name = format!("Something's off, {page}");
-        let draft = report_page::report(&words, &page, &report_versions(), Some(&format!("{name}.png")))
+        let parts = if bytes.is_empty() {
+            Vec::new()
+        } else {
+            pictures::split_parts(&bytes, sizes.as_deref()).map_err(Failure::refused)?
+        };
+        let first = format!("{}.png", pictures::part_name(&name, 1, parts.len()));
+        let draft = report_page::report(&words, &page, &report_versions(), Some(&first), parts.len())
             .map_err(Failure::refused)?;
-        let saved = report_page::open(&folder, &draft, &bytes, &name)?;
+        let saved = report_page::open(&folder, &draft, &parts, &name)?;
         Ok(saved)
     })
     .await
@@ -902,7 +920,8 @@ async fn show_picture(app: tauri::AppHandle, path: String) -> Result<(), Failure
 }
 
 /// Saves a screen note ("something's off"): the page's PNG bytes as the request's body, what the window knows of the page as JSON
-/// (percent-encoded) in the `x-screen-note` header. The host adds the time and its own version. Returns the note's name and folder.
+/// (percent-encoded) in the `x-screen-note` header; a long page's parts one after another, their sizes in `x-picture-parts`
+/// (0.187.0). The host adds the time and its own version. Returns the note's name and folder.
 #[tauri::command]
 async fn save_screen_note(
     app: tauri::AppHandle,
@@ -918,10 +937,14 @@ async fn save_screen_note(
         .map(pictures::decode_name)
         .and_then(|text| serde_json::from_str(&text).ok())
         .ok_or_else(|| Failure::refused("the note's details did not come with it"))?;
-    let bytes = bytes.clone();
+    let (bytes, sizes) = (bytes.clone(), picture_parts_header(&request));
     let data = data_folder(&app)?;
     let version = app.package_info().version.to_string();
-    blocking(move || screen_notes::save(&data, &note, &version, &bytes, &companion_core::time::now_utc())).await
+    blocking(move || {
+        let parts = pictures::split_parts(&bytes, sizes.as_deref()).map_err(Failure::refused)?;
+        screen_notes::save(&data, &note, &version, &parts, &companion_core::time::now_utc())
+    })
+    .await
 }
 
 /// The screen notes: open ones newest first, and the newest dealt with.

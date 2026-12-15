@@ -32,6 +32,28 @@ fn only_a_png_of_a_sensible_size_is_written() {
 }
 
 #[test]
+fn a_long_pages_parts_come_apart_by_their_sizes_and_are_saved_in_order() {
+    // 0.187.0: one picture of the Mods page was 16,123 pixels tall, so a long page now comes in parts.
+    let mut body = PNG.to_vec();
+    body.extend_from_slice(&PNG);
+    body.extend_from_slice(&PNG);
+    assert_eq!(split_parts(&body, Some("12,12,12")).unwrap().len(), 3);
+    assert_eq!(split_parts(&PNG, None).unwrap(), vec![&PNG[..]]);
+    assert!(split_parts(&body, Some("12,12")).is_err(), "sizes that do not add up are refused");
+    assert!(split_parts(&body, Some("12,12,13")).is_err());
+    assert!(split_parts(&body, Some("6,18,12")).is_err(), "a part that is not a PNG is refused");
+    assert!(split_parts(&body, Some("twelve")).is_err());
+    let many = vec!["12"; MAX_PARTS + 1].join(",");
+    assert!(split_parts(&PNG.repeat(MAX_PARTS + 1), Some(&many)).is_err());
+    let folder = folder("parts");
+    let saved = save_parts(&folder, "Mods", &split_parts(&body, Some("12,12,12")).unwrap()).unwrap();
+    let names: Vec<_> = saved.iter().map(|p| p.file_name().unwrap().to_string_lossy().into_owned()).collect();
+    assert_eq!(names, ["Mods, part 1 of 3.png", "Mods, part 2 of 3.png", "Mods, part 3 of 3.png"]);
+    assert_eq!(save_parts(&folder, "Home", &[&PNG]).unwrap()[0].file_name().unwrap(), "Home.png");
+    fs::remove_dir_all(&folder).unwrap();
+}
+
+#[test]
 fn a_picture_is_saved_under_a_free_name_and_shown_only_from_the_folder() {
     let folder = folder("save");
     let first = save(&folder, "Make-up", &PNG).unwrap();

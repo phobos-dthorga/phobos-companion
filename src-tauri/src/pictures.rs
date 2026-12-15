@@ -14,6 +14,10 @@ const PNG_SIGNATURE: [u8; 8] = [0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A];
 /// The largest picture taken: a very long page at twice the screen's resolution stays well under this.
 const MAX_BYTES: usize = 64 * 1024 * 1024;
 const MAX_NAME: usize = 100;
+/// The most parts one picture may come in (0.187.0): the window's `MAX_PARTS` too.
+pub const MAX_PARTS: usize = 40;
+/// The header that says where each part of a picture ends in the request's body: their sizes in bytes, comma-separated.
+pub const PARTS_HEADER: &str = "x-picture-parts";
 const FALLBACK_NAME: &str = "D'thorga Companion";
 
 /// A file name from the window's words: letters, digits, spaces and a few marks kept, the rest made spaces, one line, not too long.
@@ -54,6 +58,56 @@ pub fn check_png(bytes: &[u8]) -> Result<(), String> {
         return Err("that is not a PNG picture".to_owned());
     }
     Ok(())
+}
+
+/// A picture's parts from one request's body (0.187.0; the owner, 15 Dec 2026: one picture of a long page was unreadable): the
+/// window sends a long page's parts one after another, and their sizes in `PARTS_HEADER`. With no header the body is one picture,
+/// as before. Every part must be a PNG, and the sizes must add up to the body exactly.
+pub fn split_parts<'a>(body: &'a [u8], sizes: Option<&str>) -> Result<Vec<&'a [u8]>, String> {
+    let Some(sizes) = sizes.map(str::trim).filter(|s| !s.is_empty()) else {
+        check_png(body)?;
+        return Ok(vec![body]);
+    };
+    let sizes: Vec<usize> = sizes
+        .split(',')
+        .map(|size| size.trim().parse::<usize>().map_err(|_| "the picture's parts are not listed by size".to_owned()))
+        .collect::<Result<_, _>>()?;
+    if sizes.is_empty() || sizes.len() > MAX_PARTS {
+        return Err(format!("a picture comes in 1 to {MAX_PARTS} parts"));
+    }
+    if sizes.iter().try_fold(0usize, |sum, size| sum.checked_add(*size)) != Some(body.len()) {
+        return Err("the picture's parts do not add up to what was sent".to_owned());
+    }
+    let mut parts = Vec::with_capacity(sizes.len());
+    let mut start = 0;
+    for size in sizes {
+        let part = &body[start..start + size];
+        check_png(part)?;
+        parts.push(part);
+        start += size;
+    }
+    Ok(parts)
+}
+
+/// A part's name: the picture's own for one part, else "Name, part 2 of 5".
+pub fn part_name(name: &str, part: usize, of: usize) -> String {
+    if of <= 1 { name.to_owned() } else { format!("{name}, part {part} of {of}") }
+}
+
+/// Writes a picture's parts into the folder, top to bottom, and returns where each went (0.187.0).
+pub fn save_parts(folder: &Path, name: &str, parts: &[&[u8]]) -> Result<Vec<PathBuf>, Failure> {
+    if parts.is_empty() || parts.len() > MAX_PARTS {
+        return Err(Failure::refused(format!("a picture comes in 1 to {MAX_PARTS} parts")));
+    }
+    for part in parts {
+        check_png(part).map_err(Failure::refused)?;
+    }
+    let name = clean_name(name);
+    parts
+        .iter()
+        .enumerate()
+        .map(|(index, part)| save(folder, &part_name(&name, index + 1, parts.len()), part))
+        .collect()
 }
 
 /// A free path in the folder for this name: "Name.png", else "Name 2.png", "Name 3.png"...

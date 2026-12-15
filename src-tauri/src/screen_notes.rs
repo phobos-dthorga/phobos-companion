@@ -128,10 +128,20 @@ fn free_id(folder: &Path, stamp: &str) -> Option<String> {
         .find(|id| !folder.join(id).exists() && !folder.join(format!("{id}.partial")).exists())
 }
 
-/// Writes a note's folder: the picture and `note.json`, beside its place first and then moved, so a half-written note is never
-/// read. `version` is this program's own. Returns the note's name and folder.
-pub fn save(data: &Path, request: &NoteRequest, version: &str, picture: &[u8], time: &str) -> Result<Saved, Failure> {
-    pictures::check_png(picture).map_err(Failure::refused)?;
+/// A part's file in a note's folder: `picture.png` for the first, then `picture-2.png` and on (0.187.0), as the kit reads them.
+pub fn picture_file(part: usize) -> String {
+    if part <= 1 { PICTURE_FILE.to_owned() } else { format!("picture-{part}.png") }
+}
+
+/// Writes a note's folder: the picture's parts, top to bottom, and `note.json`, beside its place first and then moved, so a
+/// half-written note is never read. `version` is this program's own. Returns the note's name and folder.
+pub fn save(data: &Path, request: &NoteRequest, version: &str, parts: &[&[u8]], time: &str) -> Result<Saved, Failure> {
+    if parts.is_empty() || parts.len() > pictures::MAX_PARTS {
+        return Err(Failure::refused(format!("a note's picture comes in 1 to {} parts", pictures::MAX_PARTS)));
+    }
+    for part in parts {
+        pictures::check_png(part).map_err(Failure::refused)?;
+    }
     check(request).map_err(Failure::refused)?;
     let folder = data.join(FOLDER);
     let failed =
@@ -153,7 +163,12 @@ pub fn save(data: &Path, request: &NoteRequest, version: &str, picture: &[u8], t
         "window": {"width": request.width, "height": request.height},
     });
     let written = fs::create_dir_all(&partial)
-        .and_then(|()| fs::write(partial.join(PICTURE_FILE), picture))
+        .and_then(|()| {
+            parts
+                .iter()
+                .enumerate()
+                .try_for_each(|(index, part)| fs::write(partial.join(picture_file(index + 1)), part))
+        })
         .and_then(|()| fs::write(partial.join(NOTE_FILE), format!("{:#}\n", note)))
         .and_then(|()| fs::rename(&partial, folder.join(&id)));
     if let Err(problem) = written {

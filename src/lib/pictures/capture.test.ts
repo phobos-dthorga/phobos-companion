@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  CANVAS_LIMIT_PX,
+  joinParts,
   LOADING_MARK,
+  MAX_PARTS,
+  PART_MIN_PX,
+  partScale,
+  pictureSlices,
   pictureName,
   problemText,
   UNREADABLE_PICTURE,
@@ -57,5 +63,57 @@ describe("pictures of a page", () => {
     expect(looks).toBe(0);
     looks = settledLooks(settledLooks(looks, false), false);
     expect(looks).toBe(SETTLED_LOOKS);
+  });
+
+  it("keeps a short page in one picture, as before parts (0.187.0)", () => {
+    expect(pictureSlices(800, 1600, 2)).toEqual([{ top: 0, height: 800 }]);
+    expect(pictureSlices(1600, 1600, 2)).toEqual([{ top: 0, height: 1600 }]);
+  });
+
+  it("cuts a long page into even parts about as tall as it is wide, top to bottom, none lost", () => {
+    // The owner's Mods page (15 Dec 2026): about 8,000 pixels of page, 1,370 wide.
+    const slices = pictureSlices(8062, 1370, 2);
+    expect(slices).toHaveLength(6);
+    expect(slices[0].top).toBe(0);
+    for (let i = 1; i < slices.length; i++)
+      expect(slices[i].top).toBe(slices[i - 1].top + slices[i - 1].height);
+    const last = slices[slices.length - 1];
+    expect(last.top + last.height).toBe(8062);
+    const heights = slices.map((slice) => slice.height);
+    expect(Math.max(...heights) - Math.min(...heights)).toBeLessThanOrEqual(
+      slices.length,
+    );
+  });
+
+  it("never cuts a part much shorter than its least, nor into more than its most", () => {
+    for (const height of [1400, 2000, 2700, 5000, 9999]) {
+      const slices = pictureSlices(height, 400, 1);
+      expect(slices.every((s) => s.height >= (PART_MIN_PX * 2) / 3)).toBe(true);
+      expect(slices.every((s) => s.height <= PART_MIN_PX * 1.5)).toBe(true);
+    }
+    expect(pictureSlices(2000, 400, 1)).toHaveLength(2);
+    expect(pictureSlices(10_000_000, 1000, 1)).toHaveLength(MAX_PARTS);
+  });
+
+  it("keeps every part inside the canvas limit, lowering the sharpness only for a page too wide", () => {
+    expect(partScale(2, 1600, 1600)).toBe(2);
+    expect(partScale(2, 12000, 1600) * 12000).toBeLessThanOrEqual(
+      CANVAS_LIMIT_PX,
+    );
+    const slices = pictureSlices(60_000, 20_000, 2);
+    const tallest = Math.max(...slices.map((s) => s.height));
+    expect(tallest * partScale(2, 20_000, tallest)).toBeLessThanOrEqual(
+      CANVAS_LIMIT_PX,
+    );
+  });
+
+  it("sends parts as one body with their sizes, for the host to split", () => {
+    const joined = joinParts([
+      new Uint8Array([1, 2]),
+      new Uint8Array([3]),
+      new Uint8Array([4, 5, 6]),
+    ]);
+    expect([...joined.body]).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(joined.sizes).toBe("2,1,3");
   });
 });

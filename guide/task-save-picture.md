@@ -9,4 +9,6 @@ see: task-something-off
 
 The picture holds **the whole window**: the bar on top, the list of pages, the page with every part of it scrolled out of view, and the details beside it.
 
+**A long page is saved in parts**, top to bottom, each sharp enough to read: the file names say "part 1 of 3" and on. Parts are not copied, as the clipboard holds one picture; drag them from the folder instead.
+
 If the page is still loading, the picture waits until it has finished; **Take it now** skips the wait.

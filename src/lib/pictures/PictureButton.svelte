@@ -25,7 +25,7 @@
     | { state: "idle" }
     | { state: "waiting" }
     | { state: "drawing" }
-    | { state: "saved"; path: string; copied: boolean }
+    | { state: "saved"; path: string; copied: boolean; parts: number }
     | { state: "failed"; reason: string };
 
   let result = $state<Result>({ state: "idle" });
@@ -95,15 +95,16 @@
     if (!whole) return;
     result = { state: "drawing" };
     try {
-      const bytes = await capture(whole);
-      const copied = await copyPicture(bytes);
+      const parts = await capture(whole);
+      // A long page's parts are saved, never copied: the clipboard holds one picture (0.187.0).
+      const copied = parts.length === 1 && (await copyPicture(parts[0]));
       const saved = await savePicture(
-        bytes,
+        parts,
         pictureName(game, page, new Date()),
       );
       result =
         saved.state === "ready"
-          ? { state: "saved", path: saved.path, copied }
+          ? { state: "saved", path: saved.path, copied, parts: parts.length }
           : { state: "failed", reason: saved.failure.detail };
     } catch (problem) {
       result = {
@@ -147,9 +148,14 @@
         >
       {:else if result.state === "saved"}
         <span
-          >{result.copied
-            ? t("picture-saved-copied", { path: result.path })
-            : t("picture-saved", { path: result.path })}</span
+          >{result.parts > 1
+            ? t("picture-saved-parts", {
+                path: result.path,
+                count: result.parts,
+              })
+            : result.copied
+              ? t("picture-saved-copied", { path: result.path })
+              : t("picture-saved", { path: result.path })}</span
         >
         <button
           type="button"

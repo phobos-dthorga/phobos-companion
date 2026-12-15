@@ -45,7 +45,7 @@
     | {
         state: "writing" | "sending";
         /** Null where no note can be saved: the AI is never sent the picture. */
-        drawn: { bytes: Uint8Array; preview: string } | null;
+        drawn: { parts: Uint8Array[]; preview: string } | null;
         address: string;
         when: Date;
         about: string;
@@ -89,11 +89,12 @@
   }
 
   async function draw(part: HTMLElement) {
-    const bytes = await capture(part);
+    // A long page comes in parts (0.187.0); the dialog shows the first, the note keeps them all.
+    const parts = await capture(part);
     const preview = URL.createObjectURL(
-      new Blob([new Uint8Array(bytes)], { type: "image/png" }),
+      new Blob([new Uint8Array(parts[0])], { type: "image/png" }),
     );
-    return { bytes, preview };
+    return { parts, preview };
   }
 
   async function begin(asking: AskedAbout | null = null) {
@@ -130,10 +131,10 @@
   async function send() {
     if (note.state !== "writing" || !note.drawn) return;
     const asked = note;
-    const { bytes, preview } = note.drawn;
+    const { parts, preview } = note.drawn;
     note = { ...asked, state: "sending" };
     const sent = { kind, words: words.trim() };
-    const answer = await saveScreenNote(bytes, {
+    const answer = await saveScreenNote(parts, {
       stamp: noteStamp(asked.when),
       game,
       page,
@@ -270,6 +271,11 @@
           src={note.drawn.preview}
           alt={t("note-preview", { page: note.about })}
         />
+        {#if note.drawn.parts.length > 1}
+          <p class="small muted">
+            {t("picture-parts-shown", { count: note.drawn.parts.length })}
+          </p>
+        {/if}
         <div class="kinds" role="group" aria-label={t("note-kind-label")}>
           {#each KINDS as option (option.kind)}
             <button

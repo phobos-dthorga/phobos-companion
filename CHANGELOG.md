@@ -4,6 +4,24 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.193.1] - 2026-12-16
+
+**Find VS Code's themes on this computer lists each theme once** (your screen note on Settings → Look and keys, 16 Dec 2026:
+"There's a lot of repetition in the VS Code themes?").
+
+### Fixed
+
+- **Each VS Code theme is listed once, from its newest copy.** Abyss and VS Code's other themes were listed three times on your
+  computer: once from each of the two version folders the per-user VS Code keeps beside the program while it updates
+  (`b0a88f1ae0` and `c1c08d4bc3`), and once from the copy in Program Files. The list told copies apart only by their file, so three
+  files meant three rows. It now tells a theme by its extension's id (such as `vscode.theme-abyss`) and the theme's own id, and keeps
+  the copy with the highest extension version, then the most recently changed file. The same folds the old versions an extensions
+  folder keeps (`.vscode\extensions` holds two of several extensions), and the same theme from Insiders or an editor built from VS
+  Code. A theme of the same name from another extension stays a row of its own.
+- **The Companion reads versions of editors and their extensions one way.** The theme list and the editor add-ons' "newest
+  installed copy" now share one reader, which also reads a version such as `1.5-beta` as 1.5, where the add-ons' reader made it 1.0
+  by losing a part that has words after its digits.
+
 ## [0.193.0] - 2026-12-16
 
 **Installing or uninstalling the Companion never deletes your records, and copies them first** (you, 16 Dec 2026, after

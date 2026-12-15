@@ -11,15 +11,17 @@
 //! that theme's own colour for the same kind of code, found through the window's scope table, and the status says how many did
 //! (agent's default, the lean of the owner's open decision `code-colours-contrast`).
 
+use crate::editor_addons;
 use crate::failure::{Failure, FailureCode};
 use crate::themes::{self, Theme};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
+use std::time::SystemTime;
 
 pub const SCHEMA_VERSION: u64 = 1;
 /// The largest theme file read. VS Code's own are 4 to 17 KB and an extension's rarely more than 100 KB.
@@ -688,12 +690,20 @@ fn kind_of(ui_theme: &str) -> &'static str {
     }
 }
 
+/// How a copy of a theme ranks: its extension's version, then when its file last changed.
+type Newest = (Vec<u64>, Option<SystemTime>);
+
 /// Every colour theme in the extension folders under `roots` (each a folder of extensions, as VS Code keeps them). Only `.json`
 /// themes inside their own extension's folder are listed; a root that is missing is passed over.
+///
+/// **Each theme is listed once**, by its extension's id (`publisher.name`) and the theme's own id: the same theme is often found
+/// several times, in each version folder an updating VS Code keeps beside the program, in a second install (Program Files and the
+/// user's own), in Insiders or an editor built from VS Code, and in the old versions an extensions folder keeps. The copy kept is
+/// the one with the highest extension version, then the most recently changed file.
 pub fn installed(roots: &[PathBuf]) -> Vec<Installed> {
-    let mut found = Vec::new();
+    let mut best: BTreeMap<(String, String), (Newest, Installed)> = BTreeMap::new();
     let mut seen = BTreeSet::new();
-    for root in roots {
+    'roots: for root in roots {
         let Ok(entries) = fs::read_dir(root) else { continue };
         let mut folders: Vec<PathBuf> =
             entries.filter_map(Result::ok).map(|e| e.path()).filter(|p| p.is_dir()).collect();
@@ -711,6 +721,13 @@ pub fn installed(roots: &[PathBuf]) -> Vec<Installed> {
                 .or(manifest["name"].as_str())
                 .map(|name| label_of(name, &words))
                 .unwrap_or_default();
+            let name = manifest["name"].as_str().unwrap_or_default();
+            let id = match manifest["publisher"].as_str() {
+                Some(publisher) => format!("{publisher}.{name}"),
+                None => name.to_owned(),
+            }
+            .to_lowercase();
+            let version = editor_addons::version_numbers(manifest["version"].as_str().unwrap_or_default());
             let Ok(home) = folder.canonicalize() else { continue };
             for theme in themes {
                 let (Some(label), Some(path)) = (theme["label"].as_str(), theme["path"].as_str()) else { continue };
@@ -721,18 +738,27 @@ pub fn installed(roots: &[PathBuf]) -> Vec<Installed> {
                 if !file.starts_with(&home) || !file.is_file() || !seen.insert(file.clone()) {
                     continue;
                 }
-                found.push(Installed {
+                // Without a name of its own, the extension is told apart by its folder, so nothing is folded by mistake.
+                let extension_id = if id.is_empty() { folder.display().to_string() } else { id.clone() };
+                let key = (extension_id, theme["id"].as_str().unwrap_or(label).to_lowercase());
+                let rank = (version.clone(), fs::metadata(&file).and_then(|m| m.modified()).ok());
+                if best.get(&key).is_some_and(|(kept, _)| *kept >= rank) {
+                    continue;
+                }
+                if !best.contains_key(&key) && best.len() == MAX_INSTALLED {
+                    break 'roots;
+                }
+                let listed = Installed {
                     label: label_of(label, &words),
                     extension: extension.clone(),
                     kind: kind_of(theme["uiTheme"].as_str().unwrap_or_default()).to_owned(),
                     file: file.display().to_string(),
-                });
-                if found.len() == MAX_INSTALLED {
-                    return found;
-                }
+                };
+                best.insert(key, (rank, listed));
             }
         }
     }
+    let mut found: Vec<Installed> = best.into_values().map(|(_, listed)| listed).collect();
     found.sort_by(|a, b| a.label.to_lowercase().cmp(&b.label.to_lowercase()).then(a.file.cmp(&b.file)));
     found
 }

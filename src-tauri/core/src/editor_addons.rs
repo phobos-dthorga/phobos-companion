@@ -183,8 +183,15 @@ pub fn installed_version(pattern: &str, computer: &Computer) -> Option<String> {
 
 /// Versions compared number by number, so 1.198.0 is newer than 1.99.0.
 pub fn newer(a: &str, b: &str) -> std::cmp::Ordering {
-    let parts = |v: &str| v.split('.').map(|p| p.parse::<u64>().unwrap_or(0)).collect::<Vec<_>>();
-    parts(a).cmp(&parts(b))
+    version_numbers(a).cmp(&version_numbers(b))
+}
+
+/// A version as numbers, for telling which copy is newer: "1.35.6" is [1, 35, 6]; a part's words after its digits ("0-insider")
+/// are passed over, and a missing version is the oldest. The one reader of versions for editors and their extensions.
+pub fn version_numbers(text: &str) -> Vec<u64> {
+    text.split('.')
+        .map(|part| part.chars().take_while(char::is_ascii_digit).collect::<String>().parse().unwrap_or(0))
+        .collect()
 }
 
 /// What a press did.

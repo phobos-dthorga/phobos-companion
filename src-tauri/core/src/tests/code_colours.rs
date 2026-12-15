@@ -229,6 +229,44 @@ fn installed_themes_are_found_with_vs_codes_own_labels_and_only_inside_their_ext
     fs::remove_dir_all(&root).unwrap();
 }
 
+fn theme_extension(root: &Path, folder: &str, publisher: &str, name: &str, version: &str, label: &str) {
+    let ext = root.join(folder);
+    fs::create_dir_all(ext.join("themes")).unwrap();
+    let manifest = format!(
+        r#"{{ "name": "{name}", "publisher": "{publisher}", "version": "{version}", "displayName": "{name}",
+            "contributes": {{ "themes": [ {{ "id": "{label}", "label": "{label}", "uiTheme": "vs-dark",
+            "path": "./themes/theme.json" }} ] }} }}"#
+    );
+    fs::write(ext.join("package.json"), manifest).unwrap();
+    fs::write(ext.join("themes").join("theme.json"), "{}").unwrap();
+}
+
+/// The owner's screen note of 16 Dec 2026: Abyss was listed three times, once from each of VS Code's two version folders and once
+/// from the install in Program Files. Each theme is listed once, from its newest copy.
+#[test]
+fn a_theme_found_in_several_installs_is_listed_once_from_its_newest_copy() {
+    let root = folder("installed-twice");
+    let (user_old, user_new, system, own) =
+        (root.join("b0a88f1ae0"), root.join("c1c08d4bc3"), root.join("Program Files"), root.join(".vscode"));
+    theme_extension(&user_old, "theme-abyss", "vscode", "theme-abyss", "9.0.0", "Abyss");
+    theme_extension(&user_new, "theme-abyss", "vscode", "theme-abyss", "10.0.0", "Abyss");
+    theme_extension(&system, "theme-abyss", "vscode", "theme-abyss", "1.0.0", "Abyss");
+    // An extensions folder keeps an old version beside the new one; "2.0.0-insider" counts as 2.0.0.
+    theme_extension(&own, "someone.night-1.9.0", "someone", "night", "1.9.0", "Night");
+    theme_extension(&own, "someone.night-2.0.0", "someone", "night", "2.0.0-insider", "Night");
+    // Another extension's theme of the same name is a different theme, and stays.
+    theme_extension(&own, "other.abyss-1.0.0", "other", "abyss", "1.0.0", "Abyss");
+    let found = installed(&[system.clone(), user_old.clone(), user_new.clone(), own.clone()]);
+    let shown: Vec<(&str, &str)> = found.iter().map(|i| (i.label.as_str(), i.extension.as_str())).collect();
+    assert_eq!(shown, [("Abyss", "abyss"), ("Abyss", "theme-abyss"), ("Night", "night")]);
+    let file_of = |extension: &str| PathBuf::from(&found.iter().find(|i| i.extension == extension).unwrap().file);
+    assert!(file_of("theme-abyss").starts_with(user_new.canonicalize().unwrap()));
+    assert!(file_of("night").starts_with(own.join("someone.night-2.0.0").canonicalize().unwrap()));
+    assert_eq!(editor_addons::version_numbers("1.35.6"), [1, 35, 6]);
+    assert_eq!(editor_addons::version_numbers("1.5-beta"), [1, 5]);
+    fs::remove_dir_all(&root).unwrap();
+}
+
 /// Reads VS Code's own themes on this computer, when the folder holding them is named in `COMPANION_VSCODE_THEMES`: a check run
 /// by hand (`cargo test -p companion-core vs_codes_own -- --ignored`), since no test may depend on what is installed.
 #[test]

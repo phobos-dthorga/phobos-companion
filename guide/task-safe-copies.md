@@ -14,6 +14,8 @@ Training sets, the style models made from them, the notes on which picture was p
 
 **Daily safe copies**, at the foot of the card, runs every list of every game once a day by itself. Press a time (**Every day at 03:00**, and so on) to set it, or **Turn off**. A run missed while the PC was off happens at your next sign-in. It uses no graphics card, so it may run while you play; a save still being written waits for the next run.
 
+**To run it more often**, set a time first, then press one of the **How often** buttons beneath: **Once a day**, **2 times a day**, and so on up to **12 times a day**. The runs are spread evenly through the day from the time you chose: **4 times a day** from 03:00 runs at 03:00, 09:00, 15:00 and 21:00. Each run copies only what changed; the check of every copy still runs once a day, as it takes long.
+
 If a copy could not be sent to the private repository, the card says how many are waiting until a later **Copy now** sends them.
 
 **Kept, no longer copied** lists copies of files the tools no longer take: a save that left your newest pair, or a file gone from its folder. A save that is a folder, as in Kenshi or Ostranauts, is one row. They stay until you press **Let go…** on one and **Remove the copy**; the file it was made from is never touched.

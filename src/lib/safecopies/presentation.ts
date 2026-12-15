@@ -12,6 +12,9 @@ import type {
  */
 export const DAILY_TIMES = ["03:00", "09:00", "13:00", "19:00"] as const;
 
+/** How many runs a day the daily run offers (0.192.0; the kit's `--times`, the host's `RUNS_A_DAY`). */
+export const RUNS_A_DAY = [1, 2, 3, 4, 6, 8, 12] as const;
+
 /** One key for a list on the card: its repository, and whether it is the game's own list that repository keeps (0.44.0). */
 export function listKey(where: ListRef): string {
   return where.list ? `${where.repository}#game` : where.repository;

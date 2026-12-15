@@ -167,11 +167,18 @@ pub fn daily_time(text: &str) -> bool {
         && b[3] < b'6'
 }
 
-/// The daily run's request: how it stands, or set it to a time, or turn it off (`at` None with `off`).
-pub fn schedule_arguments(at: Option<&str>, off: bool, games: &Path) -> Vec<String> {
+/// How many runs a day the daily run may take (0.192.0; the kit's `--times`, 1.270.0; the owner, 16 Dec 2026: "a sub-setting for it
+/// to run multiple times a day, for if the user desires").
+pub const RUNS_A_DAY: [u8; 7] = [1, 2, 3, 4, 6, 8, 12];
+
+/// The daily run's request: how it stands, or set it to a time and a number of runs a day, or turn it off (`at` None with `off`).
+pub fn schedule_arguments(at: Option<&str>, off: bool, games: &Path, times: u8) -> Vec<String> {
     let mut arguments = Args::new(TOOL, SCHEDULE);
     if let Some(at) = at {
         arguments = arguments.given("--at", at).path("--games", games);
+        if times > 1 {
+            arguments = arguments.pair("--times", &times.to_string());
+        }
     } else if off {
         arguments = arguments.flag("--off");
     }
@@ -180,17 +187,20 @@ pub fn schedule_arguments(at: Option<&str>, off: bool, games: &Path) -> Vec<Stri
 
 /// The daily run: whether it is set, at what time, when next, and how the last went. Only reads.
 pub fn daily(listener: Option<kit::Listener>) -> Result<CopyResult, Failure> {
-    Ok(result_of(&kit::run_hearing(TOOL, &schedule_arguments(None, false, &games::list_file()), listener)?))
+    Ok(result_of(&kit::run_hearing(TOOL, &schedule_arguments(None, false, &games::list_file(), 1), listener)?))
 }
 
 /// Sets the daily run to a time the owner pressed, or turns it off (`at` None). It runs every list on the owner's games list,
 /// the one this program reads.
-pub fn set_daily(at: Option<&str>, listener: Option<kit::Listener>) -> Result<CopyResult, Failure> {
+pub fn set_daily(at: Option<&str>, times: u8, listener: Option<kit::Listener>) -> Result<CopyResult, Failure> {
     if at.is_some_and(|at| !daily_time(at)) {
         return Err(Failure::refused("that is not a time of day such as 04:00"));
     }
+    if !RUNS_A_DAY.contains(&times) {
+        return Err(Failure::refused("that is not a number of runs a day the daily run offers"));
+    }
     allowed_by_manifest(&kit::read_manifest()?, TOOL, SCHEDULE).map_err(Failure::refused)?;
-    Ok(result_of(&kit::run_hearing(TOOL, &schedule_arguments(at, at.is_none(), &games::list_file()), listener)?))
+    Ok(result_of(&kit::run_hearing(TOOL, &schedule_arguments(at, at.is_none(), &games::list_file(), times), listener)?))
 }
 
 /// A set's or a training's name, as the kit allows them.

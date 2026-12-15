@@ -102,7 +102,7 @@ const COPIES = [
 ];
 
 /** The daily run as the kit answers (kit 1.71.0): set or not, and how the last run went. */
-function dailyAnswer(at: string | null, lastOk = true) {
+function dailyAnswer(at: string | null, lastOk = true, times = 1) {
   return {
     ok: true,
     title: at ? `Daily safe copies: every day at ${at}` : "not set",
@@ -110,7 +110,7 @@ function dailyAnswer(at: string | null, lastOk = true) {
     data: {
       ok: true,
       schedule: at
-        ? { set: true, supported: true, enabled: true, at }
+        ? { set: true, supported: true, enabled: true, at, times }
         : { set: false, supported: true },
       next: at ? "2026-11-23T03:00" : null,
       last: {
@@ -172,10 +172,15 @@ function withGameList() {
   ];
 }
 
-async function open(page: Page, copies: unknown, daily = dailyAnswer(null)) {
+async function open(
+  page: Page,
+  copies: unknown,
+  daily = dailyAnswer(null),
+  setTo = dailyAnswer("03:00"),
+) {
   await mockHost(page, {
     safe_copies_daily: { result: daily },
-    safe_copies_set_daily: { result: dailyAnswer("03:00") },
+    safe_copies_set_daily: { result: setTo },
     home_status: { result: sampleHome() },
     kit_status: healthyKit,
     safe_copies_status: { result: copies },
@@ -415,6 +420,30 @@ test.describe("Safe copies, its own page since 0.95.0 (0.42.0)", () => {
       daily.getByRole("button", { name: "Every day at 03:00" }),
     ).toHaveAttribute("aria-pressed", "true");
     await expect(daily.getByRole("button", { name: "Turn off" })).toBeVisible();
+    await noViolations(page);
+  });
+
+  test("the daily run can run several times a day (0.192.0)", async ({
+    page,
+  }) => {
+    await open(
+      page,
+      COPIES,
+      dailyAnswer("03:00"),
+      dailyAnswer("03:00", true, 4),
+    );
+    const daily = page.getByRole("group", { name: "Daily safe copies" });
+    const often = daily.getByRole("group", { name: "How often" });
+    await expect(
+      often.getByRole("button", { name: "Once a day" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await often.getByRole("button", { name: "4 times a day" }).click();
+    await expect(daily).toContainText(
+      "4 times a day, every 6 hours from 03:00",
+    );
+    await expect(
+      often.getByRole("button", { name: "4 times a day" }),
+    ).toHaveAttribute("aria-pressed", "true");
     await noViolations(page);
   });
 

@@ -126,14 +126,15 @@ export async function readDaily(
   );
 }
 
-/** Sets the daily run to a time the owner pressed, or turns it off with null (0.44.0). */
+/** Sets the daily run to a time the owner pressed and a number of runs a day (0.192.0), or turns it off with null (0.44.0). */
 export async function setDaily(
   at: string | null,
+  times = 1,
   onProgress?: OnProgress,
 ): Promise<DailyReading> {
   return ask<CopyResult, DailyReading>(
     "safe_copies_set_daily",
-    { at, onProgress: progressChannel(onProgress) },
+    { at, times, onProgress: progressChannel(onProgress) },
     (result) => ({
       state: "ready",
       daily: result.data as unknown as DailyRun,

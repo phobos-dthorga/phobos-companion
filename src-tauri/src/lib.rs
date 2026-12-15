@@ -1016,9 +1016,10 @@ async fn safe_copies_daily(on_progress: Channel<kit::Progress>) -> Result<safe_c
 #[tauri::command]
 async fn safe_copies_set_daily(
     at: Option<String>,
+    times: Option<u8>,
     on_progress: Channel<kit::Progress>,
 ) -> Result<safe_copies::CopyResult, Failure> {
-    blocking(move || safe_copies::set_daily(at.as_deref(), Some(&hearing(on_progress)))).await
+    blocking(move || safe_copies::set_daily(at.as_deref(), times.unwrap_or(1), Some(&hearing(on_progress)))).await
 }
 
 /// Restore: copies one set, or one training of it, into a folder the owner picked, once they confirm (0.43.0).

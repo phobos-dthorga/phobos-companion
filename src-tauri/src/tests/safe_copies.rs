@@ -44,12 +44,27 @@ fn the_daily_run_takes_a_time_of_day_and_the_games_list_this_program_reads() {
         assert!(!daily_time(bad), "{bad}");
     }
     let games = Path::new("D:/list/games.json");
-    assert_eq!(schedule_arguments(None, false, games), ["safe-copies", "schedule", "--no-redact", "--json"]);
+    assert_eq!(schedule_arguments(None, false, games, 1), ["safe-copies", "schedule", "--no-redact", "--json"]);
     assert_eq!(
-        schedule_arguments(Some("04:00"), false, games),
+        schedule_arguments(Some("04:00"), false, games, 1),
         ["safe-copies", "schedule", "--at=04:00", "--games", "D:/list/games.json", "--no-redact", "--json"]
     );
-    assert_eq!(schedule_arguments(None, true, games), ["safe-copies", "schedule", "--off", "--no-redact", "--json"]);
+    assert_eq!(
+        schedule_arguments(Some("04:00"), false, games, 4),
+        [
+            "safe-copies",
+            "schedule",
+            "--at=04:00",
+            "--games",
+            "D:/list/games.json",
+            "--times",
+            "4",
+            "--no-redact",
+            "--json"
+        ]
+    );
+    assert_eq!(schedule_arguments(None, true, games, 4), ["safe-copies", "schedule", "--off", "--no-redact", "--json"]);
+    assert!(RUNS_A_DAY.iter().all(|n| 24 % n == 0), "each number of runs a day is a whole number of hours apart");
 }
 
 #[test]

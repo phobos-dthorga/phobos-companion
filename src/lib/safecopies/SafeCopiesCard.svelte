@@ -21,6 +21,7 @@
     checkCounts,
     copyCounts,
     DAILY_TIMES,
+    RUNS_A_DAY,
     kindKey,
     listKey,
     setName,
@@ -293,10 +294,10 @@
   }
 
   /** The daily run set to a time the owner pressed, or turned off (null). A refusal keeps what was shown and says why. */
-  async function chooseDaily(at: string | null) {
+  async function chooseDaily(at: string | null, times = dailyRuns) {
     dailyBusy = true;
     dailySaid = "";
-    const answer = await setDaily(at);
+    const answer = await setDaily(at, times);
     if (answer.state === "failed")
       dailySaid = t("safe-copies-daily-failed", {
         reason: reasonOf(answer.failure),
@@ -312,6 +313,11 @@
     reading.state === "ready" && Array.isArray(reading.repositories)
       ? unsentOf(reading.repositories)
       : 0,
+  );
+
+  /** How many times a day it runs (0.192.0): once unless the kit says more. */
+  const dailyRuns = $derived(
+    daily.state === "ready" ? (daily.daily.schedule?.times ?? 1) : 1,
   );
 
   /** The daily run's time, when it is set. */
@@ -571,12 +577,19 @@
           <p class="small">{t("safe-copies-daily-windows-only")}</p>
         {:else}
           <p>
-            {dailyAt
-              ? t("safe-copies-daily-set", {
+            {dailyAt && dailyRuns > 1
+              ? t("safe-copies-daily-set-several", {
+                  count: dailyRuns,
+                  hours: 24 / dailyRuns,
                   at: dailyAt,
                   next: daily.daily.next ? formatWhen(daily.daily.next) : "",
                 })
-              : t("safe-copies-daily-off")}
+              : dailyAt
+                ? t("safe-copies-daily-set", {
+                    at: dailyAt,
+                    next: daily.daily.next ? formatWhen(daily.daily.next) : "",
+                  })
+                : t("safe-copies-daily-off")}
           </p>
           {#if daily.daily.last}
             <p class="small">
@@ -617,6 +630,26 @@
               >
             {/if}
           </div>
+          {#if dailyAt}
+            <h4 id="safe-copies-runs-title">{t("safe-copies-runs-title")}</h4>
+            <p class="small">{t("safe-copies-runs-lead")}</p>
+            <div
+              class="buttons"
+              role="group"
+              aria-labelledby="safe-copies-runs-title"
+            >
+              {#each RUNS_A_DAY as runs (runs)}
+                <button
+                  type="button"
+                  class="action"
+                  aria-pressed={dailyRuns === runs}
+                  disabled={dailyBusy}
+                  onclick={() => chooseDaily(dailyAt, runs)}
+                  >{t("safe-copies-runs", { count: runs })}</button
+                >
+              {/each}
+            </div>
+          {/if}
         {/if}
         {#if dailySaid}
           <p class="small" role="status">{dailySaid}</p>

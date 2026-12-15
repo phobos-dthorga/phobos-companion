@@ -77,6 +77,8 @@ export interface DailyRun {
     supported?: boolean;
     enabled?: boolean;
     at?: string | null;
+    /** Runs a day, evenly from `at` (0.192.0; kit 1.270.0); absent or 1 for once a day. */
+    times?: number;
   };
   next: string | null;
   last: {

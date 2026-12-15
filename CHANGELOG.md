@@ -4,6 +4,22 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.192.0] - 2026-12-16
+
+**The daily safe copies can run several times a day** (you, 16 Dec 2026: "there needs to be a sub-setting for it to run multiple
+times a day, for if the user desires").
+
+### Added
+
+- **How often**, under **Daily safe copies** on a game's Safe copies card, once a time is set: **Once a day**, **2**, **3**, **4**,
+  **6**, **8** or **12 times a day**, spread evenly from the time you chose. It starts at once a day, as before. The card then says
+  "4 times a day, every 6 hours from 03:00" and when the next run is. Each run copies only what changed; the check of every copy
+  still runs once a day (the tool kit's `--verify-daily`), as hashing every copy takes long once your Workshop mods are kept.
+
+### Changed
+
+- **Tool kit 1.270.0, from 1.269.0**: `safe-copies schedule --times`, behind the buttons above.
+
 ## [0.191.0] - 2026-12-16
 
 **Your Workshop mods come back from your safe copies on one press** (your answer on the Decisions page, 16 Dec 2026: "Yes:

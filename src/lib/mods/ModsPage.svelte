@@ -605,6 +605,24 @@
   {/if}
 {/snippet}
 
+<!-- Lines a move takes out of an older version both copies hold (kit 1.259.0): words only, folded away like a rewording. -->
+{#snippet trimmed(delta: Delta)}
+  {@const lines = delta.trimmed ?? []}
+  {#if lines.length > 0}
+    <details class="reworded">
+      <summary>{t("mods-trimmed", { count: lines.length })}</summary>
+      <ul class="entries">
+        {#each lines as entry, index (index)}
+          <li>
+            <strong>{entry.version}:</strong>
+            <RichText text={entry.text} />
+          </li>
+        {/each}
+      </ul>
+    </details>
+  {/if}
+{/snippet}
+
 {#snippet deltaView(delta: Delta, key: string, source: Source)}
   {@render saveNotes(delta)}
   {#if delta.gain.length > 0}
@@ -622,7 +640,8 @@
     {@render entryList(delta.lose, delta.summaries, `${key}/lose`, source)}
   {/if}
   {@render reworded(delta)}
-  {#if delta.gain.length === 0 && delta.lose.length === 0 && delta.reworded.length === 0}
+  {@render trimmed(delta)}
+  {#if delta.gain.length === 0 && delta.lose.length === 0 && delta.reworded.length === 0 && (delta.trimmed ?? []).length === 0}
     <p class="muted">{t("mods-no-difference")}</p>
   {/if}
 {/snippet}
@@ -806,6 +825,7 @@
       <p class="muted small">{t("mods-lose-nothing")}</p>
     {/if}
     {@render unlisted(mod.update, key, source)}
+    {@render trimmed(mod.update)}
   </section>
 {/snippet}
 
@@ -1553,7 +1573,8 @@
     color: var(--colour-success);
   }
 
-  .state-docs-only {
+  .state-docs-only,
+  .state-reworded {
     color: var(--colour-text-muted);
   }
 

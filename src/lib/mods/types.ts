@@ -25,6 +25,11 @@ export type Delta = {
   unlisted?: Entry[];
   /** Why, by version: a number used twice, or installed from uncommitted work the repository's changelog no longer lists. */
   unlistedWhy?: Record<string, UnlistedWhy>;
+  /**
+   * Lines the move would take out of an older version both copies hold (kit 1.259.0): the changelog's words, not the mod. They
+   * are not in `lose`.
+   */
+  trimmed?: Entry[];
 };
 
 export type UnlistedWhy = "reused" | "uncommitted";
@@ -70,6 +75,8 @@ export type ModState =
   | "differs"
   /** The only difference is entries the repository's changelog does not hold now, set aside from `lose` (kit 1.53.0). */
   | "unlisted"
+  /** Only the changelog's words differ: entries reworded or trimmed, none new or gone (kit 1.259.0; before, "unlisted"). */
+  | "reworded"
   /** The changelogs agree, and every changed file was only rebuilt from unchanged code (kit 1.26.0). */
   | "rebuilt"
   /** The changelogs agree, but files differ that no entry describes. */

@@ -19,6 +19,7 @@ export const STATE_WORDS: Record<ModState, { label: string; mark: string }> = {
   ahead: { label: "mods-state-ahead", mark: "↓" },
   differs: { label: "mods-state-differs", mark: "⇅" },
   unlisted: { label: "mods-state-unlisted", mark: "#" },
+  reworded: { label: "mods-state-reworded", mark: "≈" },
   rebuilt: { label: "mods-state-rebuilt", mark: "⚙" },
   unlogged: { label: "mods-state-unlogged", mark: "◆" },
 };
@@ -138,7 +139,9 @@ export function docsOnly(mod: ModInstall): boolean {
     total > 0 &&
     (mod.files?.counts.docs ?? 0) === total &&
     !mod.build.needsBuild &&
-    (mod.state === "behind" || mod.state === "unlogged")
+    (mod.state === "behind" ||
+      mod.state === "unlogged" ||
+      mod.state === "reworded")
   );
 }
 

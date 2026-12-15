@@ -321,6 +321,8 @@
     "mods-state-ahead": "Installed copy has entries the repository lacks",
     "mods-state-differs": "Each has entries the other lacks",
     "mods-state-unlisted": "Installed copy has entries the repository's changelog does not hold now",
+    "mods-state-reworded": "Only its changelog's words differ: no entry is new or gone",
+    "mods-trimmed": "{ $count ->\n    [one] One line trimmed from an older version\n   *[other] { $count } lines trimmed from older versions\n  }",
     "mods-unlisted": "{ $count ->\n    [one] One entry not in the repository's changelog now\n   *[other] { $count } entries not in the repository's changelog now\n  }",
     "mods-unlisted-reused": "{ $version } is a number used twice: the repository's { $version } is other work, so this one has been or will be renumbered. Its code may still be there; the changelog cannot say.",
     "mods-unlisted-uncommitted": "{ $version } was installed from changes not committed then, and the repository's changelog does not hold it now: it may have been renumbered, not yet written up again, or set aside. The changelog cannot say whether its code is still there.",

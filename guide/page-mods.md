@@ -15,6 +15,7 @@ Whether anything needs building, installing or encoding, with a button for each:
 At the top, [when only a mod's docs differ](task-docs-only-changes): show it as an update (as before) or quietly. Then each mod, under its repository:
 
 - **Installed now** and **After installing**, side by side: the [changelog entries](term-changelog-entry) each copy has, the files that would change, settings, and in-game tests to look out for.
+- **Only its changelog's words differ** on a mod whose changelog was only reworded, or had lines taken out of older versions: nothing in it is new or gone. The rewordings and the **lines trimmed** are folded away under their own headings; open one to read them.
 - **Install from the repository** and **Back up the installed copy**. Each asks first, in words.
 - **Backups**, newest first. **What going back changes** shows what you would gain and lose; **Go back to this** does it. **Remove repeated backups** deletes backups that repeat the one before them, keeping the oldest of each run.
 

@@ -283,6 +283,8 @@ describe("a change only to docs", () => {
   it("is every changed file a doc, nothing to build, and nothing the installed copy has alone", () => {
     expect(docsOnly(mod({ state: "behind", files: docsFiles }))).toBe(true);
     expect(docsOnly(mod({ state: "unlogged", files: docsFiles }))).toBe(true);
+    // 0.186.0: a changelog only reworded or trimmed (kit 1.259.0) is a docs change like any other.
+    expect(docsOnly(mod({ state: "reworded", files: docsFiles }))).toBe(true);
   });
   it("is not one when code changed too, a build waits, entries would be lost, or nothing changed", () => {
     const mixed = { total: 3, counts: { docs: 2, defs: 1 }, paths: [] };

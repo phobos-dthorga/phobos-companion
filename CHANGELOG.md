@@ -4,6 +4,24 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.186.0] - 2026-12-15
+
+**A reworded changelog no longer fills the Mods page with entries taken away and given** (your screen note of 15 Dec 2026, "Meep
+o..o;;", and your word: "I just want the page to look 'normal' again").
+
+### Changed
+
+- **A mod whose changelog was only reworded says "Only its changelog's words differ: no entry is new or gone"**, in quiet colours,
+  in place of red marks such as "Each has entries the other lacks". After its changelogs were reworded for players, Factory
+  Additions 0.20.0 read as taking away 14 entries and giving 5 when installed over itself. Now the rewordings and any **lines
+  trimmed** from older versions are each folded away under their own heading, and nothing shows as gained or lost. With **Show
+  quietly** chosen under When only a mod's docs differ, such a mod no longer asks to be installed. Checked with the kit's `installs
+  status` on both repositories that keep installs, phobos-rimworld (seven mods only reworded, none losing an entry) and
+  phobos-rimworld-private (all up to date); no other game's repository keeps installs yet, and the kit's own tests name no game.
+- **Tool kit 1.260.1, from 1.256.2.** It brings the pairing behind the change above (1.259.0 and 1.260.1), news pages written for
+  players (1.256.3 to 1.258.1), uploads that commit their own records where a repository's catalogue asks (1.257.0), and the code
+  viewer finding the commit that wrote a change even after its entry was reworded (1.260.0).
+
 ## [0.185.0] - 2026-12-15
 
 **A new theme, Bush night** (your idea of 15 Dec 2026: "Moonlight grey-blue ... with overtones of Green here and there along with

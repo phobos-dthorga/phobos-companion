@@ -29,6 +29,19 @@
         <h2 id="waiting-title">Waiting to be made</h2>
         <ul id="waiting-list" class="cards"></ul>
       </section>
+      <section id="queue" hidden aria-labelledby="queue-title">
+        <h2 id="queue-title">The queue</h2>
+        <p class="muted">
+          Each is made in turn, one after the other, in one job. You read the
+          whole plan, and the most it can cost, and say yes once.
+        </p>
+        <ol id="queue-list" class="lines"></ol>
+        <p id="queue-waits" class="note" hidden>
+          One is being made now. The queue can be planned once it ends, so they
+          run one after the other.
+        </p>
+        <button type="button" id="plan-queue">Plan the queue…</button>
+      </section>
       <section aria-labelledby="own-title">
         <h2 id="own-title" tabindex="-1">Ask for your own</h2>
         <div id="own">
@@ -137,6 +150,7 @@
             </details>
             <div class="row">
               <button type="button" id="plan">Plan it…</button>
+              <button type="button" id="enqueue">Add to the queue</button>
               <button type="button" id="keep">Keep it for later</button>
               <button type="button" id="clear" hidden>Start afresh</button>
             </div>

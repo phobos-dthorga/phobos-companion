@@ -15,7 +15,7 @@ Written for the owner on 8 Dec 2026, at their request, after finding that none o
 | Plugin | Folder | Version | Its page |
 | --- | --- | --- | --- |
 | D'thorga Patch Watch | `own-plugins/patch-watch` | 1.1.0 | Patch watch |
-| Art and Sound | `own-plugins/art-and-sound` | 1.0.0 | Art and sound |
+| Art and Sound | `own-plugins/art-and-sound` | 1.1.0 | Art and sound |
 | Game Runs | `own-plugins/game-runs` | 1.0.0 | Game runs |
 | Mod Review | `own-plugins/mod-review` | 1.1.0 | Mod review |
 | VehicleRaid Lists | `own-plugins/vehicleraid-lists` | 1.0.1 | VehicleRaid lists |

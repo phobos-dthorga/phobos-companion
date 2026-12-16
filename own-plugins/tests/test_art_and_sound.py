@@ -152,6 +152,41 @@ class ArtAndSoundTests(unittest.TestCase):
         self.do("make", self.plan("make", {"repository": "first-mods", "ask": ask}), self.drawn(1))
         self.assertEqual(self.ask("bench")["drafts"], [])
 
+    def test_a_queue_is_made_one_after_the_other_under_one_plan(self):
+        self.allowed()
+        lid = {"title": "A lid", "kind": "picture", "with": "openai/gpt-image-2.6-sunburst", "quality": "low", "prompt": "A lid.", "go_by": [], "tries": 3, "set": "kettle"}
+        for ask in (self.waiting(), lid):
+            self.ask("queue", {"add": {"repository": "first-mods", "ask": ask}})
+        queue = self.ask("bench")["queue"]
+        self.assertEqual([one["ask"]["title"] for one in queue], ["The kettle", "A lid"])
+        self.ask("queue", {"id": queue[0]["id"], "tries": 1})
+        queue = self.ask("queue", {"id": queue[1]["id"], "move": -1})["queue"]
+        self.assertEqual([(one["ask"]["title"], one["ask"]["tries"]) for one in queue], [("A lid", 3), ("The kettle", 1)])
+
+        plan = self.plan("make", {"repository": "first-mods", "asks": [{**one["ask"], "queued": one["id"]} for one in queue]})
+        self.assertEqual([(one["id"], one["tries"]) for one in plan["requests"]], [("picture-1", 3), ("picture-2", 1)])
+        self.assertEqual([one["title"] for one in plan["picks"]], ["A lid", "The kettle"])
+        self.assertIn("one after the other", plan["does"][0])
+        lid_answers = [{**one, "id": "picture-1"} for one in self.drawn(3)]
+        kettle_answers = [{**one, "id": "picture-2"} for one in self.drawn(1, 3)]
+        done = self.do("make", plan, [*lid_answers, *kettle_answers])
+        self.assertEqual([(pick["id"], len(pick["tries"])) for pick in done["picks"]], [("a-lid", 3), ("kettle", 1)])
+        self.assertEqual(self.ask("bench")["queue"], [], "each leaves the queue once it is made")
+
+    def test_a_queue_refuses_one_twice_and_one_that_fails_stops_no_other(self):
+        self.allowed()
+        ask = self.waiting()
+        with self.assertRaises(art.Stop) as twice:
+            self.plan("make", {"repository": "first-mods", "asks": [ask, ask]})
+        self.assertIn("in the queue twice", str(twice.exception))
+        lid = {"title": "A lid", "kind": "picture", "with": "openai/gpt-image-2.6-sunburst", "quality": "low", "prompt": "A lid.", "go_by": [], "tries": 1, "set": "kettle"}
+        plan = self.plan("make", {"repository": "first-mods", "asks": [ask, lid]})
+        # No answer came for the kettle: the lid is still made, and the kettle's trouble is said.
+        out = Path(tempfile.mkdtemp(dir=self.root))
+        done = art.JOBS["make"][1](self.told, {"plan": plan, "out": str(out), "answers": [{**one, "id": "picture-2"} for one in self.drawn(1)]})[1]
+        self.assertEqual([pick["id"] for pick in done["picks"]], ["a-lid"])
+        self.assertTrue(done["said"][0].startswith("The kettle: "))
+
     def test_a_program_that_fails_is_said_and_stops_nothing_else(self):
         self.allowed()
         (self.repository / "tools/art.py").write_text("raise SystemExit('the paint ran out')", encoding="utf-8")

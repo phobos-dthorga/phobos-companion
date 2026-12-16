@@ -435,6 +435,79 @@ test.describe("The art and sound plugin's page", () => {
     ]);
   });
 
+  test("sets how many to make when it is planned, and queues several to be made one after the other", async ({
+    page,
+  }) => {
+    const kettle = repository.waiting[0];
+    const queued = [
+      {
+        id: "q1",
+        repository: "first-mods",
+        ask: { ...kettle, tries: 3 },
+        added: "2026-12-17T10:00",
+      },
+      {
+        id: "q2",
+        repository: "first-mods",
+        ask: {
+          title: "Steam",
+          kind: "sound",
+          seconds: 2,
+          tries: 4,
+          prompt: "a soft hiss",
+          go_by: [],
+        },
+        added: "2026-12-17T10:01",
+      },
+    ];
+    const frame = await open(page, {
+      "ask_for_plugin_page:queue": {
+        result: { report: null, data: { queue: queued } },
+      },
+    });
+    const tries = frame.getByLabel("How many of The kettle to choose from");
+    await tries.first().fill("5");
+    await frame.getByRole("button", { name: "Plan The kettle…" }).click();
+    expect((await planned(page, frame)).input.ask).toMatchObject({
+      key: kettle.key,
+      tries: 5,
+    });
+
+    await frame
+      .getByRole("button", { name: "Add The kettle to the queue" })
+      .click();
+    await expect(frame.getByRole("status")).toContainText(
+      "Added. 1 waits in the queue.",
+    );
+    const queue = frame.locator("#queue");
+    await expect(queue).toContainText("1. The kettle: pictures, by OpenAI");
+    await expect(queue).toContainText("2. Steam: sounds of 2 seconds");
+    await expect(
+      frame.getByRole("button", { name: "Make Steam sooner" }),
+    ).toBeVisible();
+    await audit(page);
+    await page.screenshot({
+      path: "artifacts/art-and-sound-queue.png",
+      fullPage: true,
+    });
+    await frame
+      .getByRole("button", { name: "Add The kettle to the queue" })
+      .click();
+    await expect(frame.getByRole("status")).toContainText(
+      "The kettle is in the queue already.",
+    );
+
+    await frame.getByRole("button", { name: "Plan all 2…" }).click();
+    const { input } = await planned(page, frame);
+    expect(input).toMatchObject({
+      repository: "first-mods",
+      asks: [
+        { key: kettle.key, tries: 3, queued: "q1" },
+        { title: "Steam", tries: 4, queued: "q2" },
+      ],
+    });
+  });
+
   test("makes a sound on this computer, and says what must wait", async ({
     page,
   }) => {

@@ -29,6 +29,11 @@ PICTURES = {".png": "png", ".jpg": "jpeg", ".jpeg": "jpeg", ".webp": "webp"}
 MAX_PICTURE = 4 * 1024 * 1024
 MAX_KEPT = 60
 PAGE = "bench"
+# What the Companion holds one plan to (src-tauri/core/src/plugin_plan.rs): a queue of 12 with 8 tries each stays within its 100 answers.
+MAX_QUEUE = 12
+MAX_TRIES = 8
+MAX_DOES = 40
+MAX_MINUTES = 24 * 60
 
 
 class Stop(Exception):
@@ -204,7 +209,7 @@ def bench(told, _asked):
     made = [one for one in kept(told, "made.json", []) if one.get("repository") in names]
     report = Report("Art and sound")
     report.lines.append(f"{len(data)} of your repositories say how their art is made.")
-    return report, {"repositories": data, "made": made, "drafts": kept(told, "drafts.json", [])}
+    return report, {"repositories": data, "made": made, "drafts": kept(told, "drafts.json", []), "queue": kept(told, "queue.json", [])}
 
 
 def allow(told, asked):
@@ -249,6 +254,39 @@ def keep_draft(told, asked):
     return Report("Kept for later" if draft else "Let go"), {"drafts": drafts[:MAX_KEPT]}
 
 
+def queued(told, asked):
+    """The queue: requests to make one after the other. Adds one, lets one go, moves one, or sets how many tries one has."""
+    asked = asked or {}
+    queue = [one for one in kept(told, "queue.json", []) if isinstance(one, dict) and isinstance(one.get("ask"), dict)]
+    what = asked.get("id")
+    if isinstance(asked.get("add"), dict) and isinstance(asked["add"].get("ask"), dict):
+        if len([one for one in queue if one.get("repository") == asked["add"].get("repository")]) >= MAX_QUEUE:
+            raise Stop(f"The queue holds {MAX_QUEUE} at most. Have those made first.")
+        queue.append({"id": datetime.now().strftime("%Y%m%d-%H%M%S-%f"), "repository": str(asked["add"].get("repository")),
+                      "ask": asked["add"]["ask"], "added": datetime.now().isoformat(timespec="minutes")})
+    elif asked.get("forget"):
+        queue = [one for one in queue if one["id"] != asked["forget"]]
+    elif what and asked.get("tries") is not None:
+        for one in queue:
+            if one["id"] == what:
+                one["ask"]["tries"] = max(1, min(MAX_TRIES, int(asked["tries"])))
+    elif what and asked.get("move") in (-1, 1):
+        at = next((n for n, one in enumerate(queue) if one["id"] == what), None)
+        # It moves past the next one of the same repository, as the page lists each repository's queue apart.
+        others = [n for n, one in enumerate(queue) if at is not None and one["repository"] == queue[at]["repository"]]
+        place = others.index(at) + asked["move"] if at is not None else -1
+        if 0 <= place < len(others):
+            queue[at], queue[others[place]] = queue[others[place]], queue[at]
+    keep(told, "queue.json", queue)
+    return Report("The queue"), {"queue": queue}
+
+
+def forget_queued(told, repository, question):
+    """Once one of the queue is made, it leaves the queue."""
+    if question.get("queued"):
+        keep(told, "queue.json", [one for one in kept(told, "queue.json", []) if not (one.get("id") == question["queued"] and one.get("repository") == repository)])
+
+
 def home(told, _asked):
     """What can go in now, for Home and for Reports. A repository that can't be asked is said, never a failure of the rest."""
     report, rows, notes = Report("Picks that can go in your mods now"), [], []
@@ -276,31 +314,55 @@ def home(told, _asked):
 # ---- having something made ----
 
 def plan_make(told, asked):
-    """The whole request, every file it adds, and what would be sent. Nothing is asked before the person's yes."""
+    """The whole of every request, every file they add, and what would be sent. Nothing is asked before the person's yes.
+
+    `ask` is one request; `asks` is a queue, made one after the other in one job, under one plan and one yes."""
     asked = asked or {}
-    name, question = asked.get("repository"), asked.get("ask")
-    if not isinstance(question, dict):
+    name = asked.get("repository")
+    queue = asked["asks"] if "asks" in asked else [asked.get("ask")]
+    if not isinstance(queue, list) or not queue or not all(isinstance(one, dict) for one in queue):
         raise Stop("Open the page Art and sound, and say there what to make.")
+    if len(queue) > MAX_QUEUE:
+        raise Stop(f"A queue can hold {MAX_QUEUE} at most. Plan these, and the rest after.")
     path, art = chosen(told, name)
-    told_of = ask(path, art, "plan", {"ask": question})
-    kind, numbers, sent = "sound" if question.get("kind") == "sound" else "picture", told_of["tries"], told_of["ask"]
-    plan = {
-        "does": [*told_of["does"], f"Offer {'them' if len(numbers) > 1 else 'it'} on the Picks page of {name}."], "minutes": told_of["minutes"],
-        "files": [{"repository": name, "path": file} for file in told_of["files"]],
-        "picks": [{"repository": name, "id": told_of["pick"]["id"], "title": told_of["pick"]["title"][:200]}],
-        "own": {"repository": name, "kind": kind, "plan": told_of["own"], "pick": told_of["pick"], "ask": question},
-    }
-    if kind == "picture":
-        # The program says what to send; this holds it to the folders the repository names, whatever it says.
-        for file in sent["go_by"]:
-            if inside(path, art.get("send", []), file) is None:
-                raise Stop(f"{file} isn't in a folder whose pictures may be sent.")
-        request = {"id": "picture", "makes": "picture", "with": sent["with"], "prompt": sent["prompt"], "width": sent["width"], "height": sent["height"],
-                   "tries": len(numbers), "go_by": [{"repository": name, "path": file} for file in sent["go_by"]]}
-        if sent.get("quality") and sent["with"].startswith("openai/"):
-            request["quality"] = sent["quality"]
-        plan["requests"] = [request]
-    return Report("A plan to make it"), {"plan": plan}
+    many = len(queue) > 1
+    plan = {"does": [f"Make the {len(queue)} in your queue one after the other, in this order."] if many else [], "minutes": 0, "files": [],
+            "picks": [], "own": {"repository": name, "queue": []}, "requests": []}
+    for number, question in enumerate(queue, 1):
+        title = str(question.get("title") or f"Number {number}")[:200]
+        try:
+            told_of = ask(path, art, "plan", {"ask": question})
+        except Stop as why:
+            raise Stop(f"{title}: {why}" if many else str(why)) from None
+        kind, numbers, sent, pick = "sound" if question.get("kind") == "sound" else "picture", told_of["tries"], told_of["ask"], told_of["pick"]
+        if any(one["id"] == pick["id"] for one in plan["picks"]):
+            raise Stop(f"{pick['title']} is in the queue twice. Have it made once; Ask again then adds more.")
+        plan["does"] += told_of["does"]
+        plan["minutes"] += told_of["minutes"]
+        # Two requests of one file may both change it: the file is put in once, as the last of them left it.
+        plan["files"] += [{"repository": name, "path": file} for file in told_of["files"] if {"repository": name, "path": file} not in plan["files"]]
+        plan["picks"].append({"repository": name, "id": pick["id"], "title": pick["title"][:200]})
+        item = {"kind": kind, "plan": told_of["own"], "pick": pick, "ask": question}
+        if kind == "picture":
+            # The program says what to send; this holds it to the folders the repository names, whatever it says.
+            for file in sent["go_by"]:
+                if inside(path, art.get("send", []), file) is None:
+                    raise Stop(f"{file} isn't in a folder whose pictures may be sent.")
+            request = {"id": f"picture-{number}" if many else "picture", "makes": "picture", "with": sent["with"], "prompt": sent["prompt"],
+                       "width": sent["width"], "height": sent["height"], "tries": len(numbers),
+                       "go_by": [{"repository": name, "path": file} for file in sent["go_by"]]}
+            if sent.get("quality") and sent["with"].startswith("openai/"):
+                request["quality"] = sent["quality"]
+            plan["requests"].append(request)
+            item["request"] = request["id"]
+        plan["own"]["queue"].append(item)
+    plan["does"].append(f"Offer {'them' if many or len(numbers) > 1 else 'it'} on the Picks page of {name}.")
+    if len(plan["does"]) > MAX_DOES:
+        raise Stop("That is more than one plan can say. Plan the first few, and the rest after.")
+    plan["minutes"] = min(plan["minutes"], MAX_MINUTES)
+    if not plan["requests"]:
+        del plan["requests"]
+    return Report("A plan to make it" if not many else f"A plan to make {len(queue)}"), {"plan": plan}
 
 
 def plain(text):
@@ -323,8 +385,30 @@ def tries_before(path, pick, folder):
 
 
 def do_make(told, job):
-    """Once it was said yes to: the repository's program keeps the originals and prepares each try, which is then offered."""
+    """Once it was said yes to: each of the queue in turn. One that fails is said, and the rest are still made."""
     own = job["plan"]["own"]
+    # A plan made before the queue was one request, kept whole under `own`.
+    queue = own["queue"] if "queue" in own else [own]
+    said, offered, failed = [], [], []
+    for item in queue:
+        answers = [one for one in job["answers"] if one.get("id") == item.get("request", one.get("id"))]
+        try:
+            done = make_one(told, own["repository"], item, {**job, "answers": answers})
+        except (Stop, picks.PickError) as why:
+            if len(queue) == 1:
+                raise
+            failed.append(f"{item['pick']['title']}: {why}"[:300])
+            continue
+        said += done["said"]
+        offered += done["picks"]
+    if not offered:
+        raise Stop(" ".join(failed) or "Nothing was made.")
+    return Report("Made"), {"said": [*failed, *said][:20], "picks": offered}
+
+
+def make_one(told, repository, own, job):
+    """One request of the queue: the repository's program keeps the originals and prepares each try, which is then offered."""
+    own = {**own, "repository": repository}
     path, art = chosen(told, own["repository"])
     below = f"picks/{plain(own['repository'])}/{plain(own['pick']['id'])}"
     show = Path(told["folder"], *below.split("/"))
@@ -348,7 +432,8 @@ def do_make(told, job):
                        "ask": own["ask"], "tries": len(made["tries"])})
     keep(told, "made.json", history[:MAX_KEPT])
     keep_draft(told, {"repository": own["repository"], "forget": own["ask"].get("title")})
-    return Report("Made"), {"said": made["said"][:20], "picks": [pick]}
+    forget_queued(told, own["repository"], own["ask"])
+    return {"said": made["said"][:20], "picks": [pick]}
 
 
 # ---- putting picks in ----
@@ -398,7 +483,7 @@ def do_put(told, job):
                                        "session uses it."][:20]}
 
 
-REPORTS = {"bench": bench, "allow": allow, "picture": picture, "keep": keep_draft, "ready": home}
+REPORTS = {"bench": bench, "allow": allow, "picture": picture, "keep": keep_draft, "queue": queued, "ready": home}
 JOBS = {"make": (plan_make, do_make), "put-in": (plan_put, do_put)}
 
 

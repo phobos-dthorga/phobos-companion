@@ -5,7 +5,7 @@
 const by = (id) => document.getElementById(id);
 
 /** What the tool last answered, and the repository shown. */
-let data = { repositories: [], made: [], drafts: [] };
+let data = { repositories: [], made: [], drafts: [], queue: [] };
 let repository = null;
 /** What the form is about besides the person's own words: a request left waiting, or one asked again. Null for a new one. */
 let about = null;
@@ -31,6 +31,8 @@ function say(text) {
 
 /** Runs one thing at a time, says how far it is and what went wrong, and lets the buttons be pressed again after. */
 let busy = false;
+/** Whether a job of this plugin is at work, so the queue waits for it to end. */
+let working = false;
 async function doing(words, act) {
   if (busy) {
     say("Wait until this is done.");
@@ -96,6 +98,7 @@ function show(now) {
   drawWaiting();
   drawMade();
   drawDrafts();
+  drawQueue();
   drawForm(other);
   const ready = now.ready.filter((one) => one.can).length;
   const waiting = now.waiting.filter((one) => !one.why_not).length;
@@ -191,12 +194,23 @@ function drawWaiting() {
           }),
         );
       if (!one.why_not) {
+        // How many to make is set here, when it is planned, whatever the request says.
+        const tries = triesField(
+          one.tries,
+          `How many of ${one.title} to choose from`,
+        );
+        const asked = () => ({
+          ...fromWaiting(one),
+          tries: Number(tries.querySelector("input").value),
+        });
         const row = make("div", null, { className: "row" });
         row.append(
+          tries,
+          button("Plan it…", () => plan(asked()), `Plan ${one.title}…`),
           button(
-            "Plan it…",
-            () => plan(fromWaiting(one)),
-            `Plan ${one.title}…`,
+            "Add to the queue",
+            () => enqueue(asked()),
+            `Add ${one.title} to the queue`,
           ),
           button(
             "Change it first",
@@ -239,6 +253,139 @@ async function plan(ask) {
     "It is being made. The Companion shows how far it is, and the tries come to Picks.",
   );
   if (began) empty();
+}
+
+// ---- the queue
+
+const MOST_TRIES = 8;
+
+/** A box for how many tries, from 1 to 8, labelled for what it is of. Pressing a key changes nothing until it is left or Enter is pressed. */
+function triesField(value, label, changed) {
+  const field = make("label", "How many to choose from ", {
+    className: "tries",
+  });
+  const input = make("input", null, {
+    type: "number",
+    min: 1,
+    max: MOST_TRIES,
+    value: value ?? 2,
+  });
+  input.setAttribute("aria-label", label);
+  if (changed)
+    input.addEventListener("change", () => {
+      const tries = Math.max(1, Math.min(MOST_TRIES, Number(input.value) || 1));
+      input.value = tries;
+      changed(tries);
+    });
+  field.append(input);
+  return field;
+}
+
+const queuedHere = () =>
+  (data.queue ?? []).filter((one) => one.repository === repository.name);
+
+function drawQueue() {
+  const here = queuedHere();
+  by("queue").hidden = here.length === 0;
+  by("queue-list").replaceChildren(
+    ...here.map((one, index) => {
+      const { title, kind, seconds } = one.ask;
+      const line = make("li");
+      line.append(
+        make(
+          "p",
+          `${index + 1}. ${title}: ${kind === "sound" ? `sounds of ${seconds} seconds, made on your computer` : `pictures, by ${maker(one.ask.with)}`}`,
+        ),
+      );
+      const row = make("div", null, { className: "row" });
+      row.append(
+        triesField(
+          one.ask.tries,
+          `How many of ${title} to choose from`,
+          (tries) => changeQueue({ id: one.id, tries }),
+        ),
+      );
+      if (index > 0)
+        row.append(
+          button(
+            "Sooner",
+            () => changeQueue({ id: one.id, move: -1 }),
+            `Make ${title} sooner`,
+          ),
+        );
+      if (index < here.length - 1)
+        row.append(
+          button(
+            "Later",
+            () => changeQueue({ id: one.id, move: 1 }),
+            `Make ${title} later`,
+          ),
+        );
+      row.append(
+        button(
+          "Take it out",
+          () => changeQueue({ forget: one.id }),
+          `Take ${title} out of the queue`,
+        ),
+      );
+      line.append(row);
+      return line;
+    }),
+  );
+  by("plan-queue").textContent =
+    here.length === 1 ? "Plan it…" : `Plan all ${here.length}…`;
+  by("plan-queue").disabled = working;
+  by("queue-waits").hidden = !working;
+}
+
+async function changeQueue(input, words) {
+  const answer = await doing("Changing the queue…", () =>
+    companion.ask("art", { report: "queue", input }),
+  );
+  if (!answer) return false;
+  data.queue = answer.data.queue;
+  drawQueue();
+  const count = queuedHere().length;
+  say(
+    words ??
+      (count === 0
+        ? "The queue is empty."
+        : `${count === 1 ? "1 waits" : `${count} wait`} in the queue.`),
+  );
+  return true;
+}
+
+/** Puts a request at the end of the queue, unless it is there already. */
+async function enqueue(ask) {
+  const there = queuedHere().find((one) =>
+    ask.key ? one.ask.key === ask.key : one.ask.title === ask.title,
+  );
+  if (there) {
+    say(`${ask.title} is in the queue already. Change its tries there.`);
+    return false;
+  }
+  const count = queuedHere().length + 1;
+  return changeQueue(
+    { add: { repository: repository.name, ask } },
+    `Added. ${count === 1 ? "1 waits" : `${count} wait`} in the queue.`,
+  );
+}
+
+async function planQueue() {
+  const asks = queuedHere().map((one) => ({ ...one.ask, queued: one.id }));
+  if (asks.length === 0) return;
+  const began = await doing("Planning…", (onprogress) =>
+    companion.plan("art", "make", {
+      input: { repository: repository.name, asks },
+      onprogress,
+    }),
+  );
+  after(
+    began,
+    asks.length === 1
+      ? "It is being made. The Companion shows how far it is, and the tries come to Picks."
+      : `The ${asks.length} are being made, one after the other. The Companion shows how far it is, and each one's tries come to Picks.`,
+  );
 }
 
 // ---- asking for your own
@@ -307,7 +454,6 @@ function arrange() {
   by("with-label").hidden = sound;
   by("quality-label").hidden = sound || !by("with").value.startsWith("openai/");
   by("seconds-label").hidden = !sound;
-  by("tries-label").hidden = about?.kind === "waiting";
   by("where").hidden = Boolean(about);
   by("place-part").hidden = !place;
   by("new-part").hidden = place;
@@ -455,7 +601,9 @@ function wrongWith(ask) {
 
 /** Opens the form on a request there is: one left waiting, or one asked for again. */
 function open(next) {
-  const ask = next.kind === "waiting" ? fromWaiting(next.one) : next.one.ask;
+  // What was asked before was perhaps in the queue: asked again, it is another request.
+  const { queued: _, ...ask } =
+    next.kind === "waiting" ? fromWaiting(next.one) : next.one.ask;
   about = { kind: next.kind, ask, name: next.one.name };
   byHand = false;
   by("own-title").textContent =
@@ -639,23 +787,35 @@ by("keep").addEventListener("click", () => {
   }
   void keep({ draft: { repository: repository.name, ask } });
 });
-by("plan").addEventListener("click", () => {
+/** The request the form holds, once nothing is missing; otherwise it says what is, and puts the cursor there. */
+function formAsk() {
   const ask = askNow();
   const wrong = wrongWith(ask);
-  if (wrong) {
-    say(wrong[1]);
-    if (wrong[0] === "prompt") by("whole").open = true;
-    by(wrong[0]).focus();
-    return;
-  }
-  void plan(ask);
+  if (!wrong) return ask;
+  say(wrong[1]);
+  if (wrong[0] === "prompt") by("whole").open = true;
+  by(wrong[0]).focus();
+  return null;
+}
+by("plan").addEventListener("click", () => {
+  const ask = formAsk();
+  if (ask) void plan(ask);
 });
+by("enqueue").addEventListener("click", async () => {
+  const ask = formAsk();
+  if (ask && (await enqueue(ask))) {
+    empty();
+    by("queue-title").scrollIntoView({ block: "nearest" });
+  }
+});
+by("plan-queue").addEventListener("click", () => void planQueue());
 
 // Once a job of this plugin has ended, what is ready and what waits may be other than before.
-let working = false;
 companion.onchange(({ jobs }) => {
   const now = jobs.some((one) => one.how === "running");
-  if (working && !now) void look("Looking again…");
+  const ended = working && !now;
   working = now;
+  if (ended) void look("Looking again…");
+  else if (repository?.allowed) drawQueue();
 });
 companion.ready.then(() => look());

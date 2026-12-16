@@ -1,7 +1,8 @@
 # D'thorga Art and Sound: pictures and sounds, asked for and put in from the Companion
 
-**Status (4 Dec 2026):** slices 1 to 3 are built (Companion 0.143.0, the tool kit 1.176.0, the plugin's own 1.0.0, and phobos-rimworld's art
-program). **Not tested on screen, and no paid request was ever sent in making it.** Slices 4 and 5 wait for the owner's go. The plugin is
+**Status (17 Dec 2026):** slices 1 to 3 are built (Companion 0.143.0, the tool kit 1.176.0, the plugin's own 1.0.0, and phobos-rimworld's art
+program), and **the queue and tries set when planned** (the plugin's 1.1.0, the owner's request of 17 Dec 2026). No paid request was sent in
+making it. Slices 4 and 5 wait for the owner's go. The plugin is
 [`own-plugins/art-and-sound`](../own-plugins/art-and-sound). "Let's go ahead with Steps #1 through #3" (the owner, 4 Dec 2026).
 
 ## In four lines
@@ -13,7 +14,7 @@ program). **Not tested on screen, and no paid request was ever sent in making it
 
 ## Read this first (gotchas)
 
-- **It spends money only after a yes, one job at a time, and never by itself.** The price is the Companion's own sum, shown in the yes.
+- **It spends money only after a yes, and never by itself.** A queue is one job under one yes, its requests asked one after the other. The price is the Companion's own sum, shown in the yes.
 - **Only pictures from folders the repository names are ever sent to a service.** The game's own pictures and other authors' must never be in one.
 - **It commits nothing.** Files it adds are changes in your repository, as if you had put them there. A session commits them, and takes the
   originals to the art branches as now.
@@ -69,8 +70,9 @@ One page, **Art and sound**, under **Plugins** in the page list. Four parts, top
 | Part | What is there |
 | --- | --- |
 | **Ready to go in** | Each answered pick: its picture, the file it would become, and **Put it in…**, or why a session must do it. Shown only when there are any, and Home says so too |
-| **Waiting to be made** | Requests sessions wrote that nobody has run: what it is, what it is for, the style, how many tries. **Plan it…**, or **Change it first** |
-| **Ask for your own** | Its name; which style, as large buttons; what it is, in your words; in place of one that is there, or new for a mod. Then the whole request as it would be sent, in a box you can edit. **Plan it…**, or **Keep it for later** |
+| **Waiting to be made** | Requests sessions wrote that nobody has run: what it is, what it is for, the style, and **how many to choose from, which you set there** (1 to 8). **Plan it…**, **Add to the queue**, or **Change it first** |
+| **The queue** | Requests to be made one after the other (17 Dec 2026, the owner: "You should be able to queue up multiple requests, which run one after the other"): each with its own number of tries to change, **Sooner**, **Later** and **Take it out**. **Plan all…** plans them as one job, so you read one plan and say yes once. Kept in the plugin's own folder until each is made, 12 at most. While a job of the plugin is at work it waits, so jobs never run side by side |
+| **Ask for your own** | Its name; which style, as large buttons; what it is, in your words; in place of one that is there, or new for a mod. Then the whole request as it would be sent, in a box you can edit. **Plan it…**, **Add to the queue**, or **Keep it for later** |
 | **What was made** | The newest, and **Ask again** with a place to say what was wrong. What each cost is in Settings, under What plugins did |
 
 **Your own words become a full request without any AI**: the style's opening (how the camera looks), then what you wrote, then the style's
@@ -103,8 +105,8 @@ repository**: what belongs there goes under `out`, at its own path, and the Comp
 | Verb | Asked with | Answers |
 | --- | --- | --- |
 | `look` | nothing | `waiting`, the requests left; `places`, what a new one could take the place of (`kind`, `id`, `path`, `title`, a picture's `width` and `height`); `makers`, who can draw (`id`, `title`) |
-| `plan` | `ask`: what the page was told, with `key` for one left waiting or `again` for one asked before | `does`, `minutes`, `files` (every file it would add), `tries` (their numbers), `pick` (`id`, `title`), `ask` (what is sent: `with`, `quality`, `prompt`, `width`, `height`, `go_by`) and `own`, given back to it later. **It changes nothing** |
-| `made` | `plan` (that `own`), `answers` (each `try` with a `path` or a `problem`), `out`, `show` | The originals and records under `out`; each try as it would ship under `show`. Answers `said`, `tries` (`id`, `label`, `note`, `file` and `also`, each in `show`), `inUse`, `slot`, `context` |
+| `plan` | `ask`: what the page was told, with `key` for one left waiting or `again` for one asked before. **Its `tries` is the person's, for one left waiting too**: make that many (the program's own limit, at most 8), with numbers never used before. A queue asks `plan` once for each, in order, before anything is written | `does`, `minutes`, `files` (every file it would add), `tries` (their numbers), `pick` (`id`, `title`), `ask` (what is sent: `with`, `quality`, `prompt`, `width`, `height`, `go_by`) and `own`, given back to it later. **It changes nothing** |
+| `made` | `plan` (that `own`), `answers` (each `try` with a `path` or a `problem`), `out`, `show` | In a queue, each is asked in turn with the same `out`: **a file an earlier one wrote there is the one to change**, as two requests of one file both change it. The originals and records under `out`; each try as it would ship under `show`. Answers `said`, `tries` (`id`, `label`, `note`, `file` and `also`, each in `show`), `inUse`, `slot`, `context` |
 | `sounds` | `plan`, `out`, `show` | The same for sounds, which it makes itself |
 | `ready` | `picks`: those you answered (`id`, `kind`, `title`, `try`, `path`, `slot`, `from`) | For each, `can`, `why_not`, `files` (exactly those it becomes) and `goes` (the one that counts) |
 | `put` | those `picks`, `out` | Those files under `out`, and `said` |

@@ -4,6 +4,24 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.194.1] - 2026-12-17
+
+**Check what they mean for ours no longer sits at "Checking our XML patches 4 of 5" with no word why** (your screen note on Mods,
+17 Dec 2026: "This seems to have stalled?").
+
+### Fixed
+
+- **The XML step no longer waits behind a second kit that rebuilt the same index.** The step reads an index of every active
+  mod's Defs, kept in the kit's cache on K: and shared by every tool. The Companion's own kit (1.275.0) and the repository's
+  pinned one (1.276.0) each threw the other's index away and built it again, and any other run waited, silent, for up to 20
+  minutes for the build to finish. Kit 1.277.0 shares the index between kits that read it the same way, and the bar now says
+  under "4 of 5" when it is reading every mod's Defs again or waiting for another run that is. Kit 1.276.0 also comes in, so a
+  patch that runs before the one that adds the part it needs is now listed as a problem, not counted as found (none of yours
+  today).
+- **Buttons in a screen note's picture keep their words whole.** The picture drew Build as "Buil" over "d": it keeps each button
+  as wide as on screen, but draws the words in a slightly wider stand-in font, and a panel lets words break anywhere. In the window
+  itself the button has room to spare.
+
 ## [0.194.0] - 2026-12-17
 
 **Publish sends through the Steam client again, and a game's update that changes its Steam library is heard of before you press

@@ -309,11 +309,14 @@ describe("the check after an update", () => {
       row("Bomb", "missing"),
       row("Bomb", "missing"),
       row("Bomb", "node-missing", "no costList"),
+      row("Shell", "loads-late", "a patch that loads after this one adds it"),
       row("Rocket", "found", ""),
+      row("Flare", "patched", ""),
     ]);
     expect(problems.map((p) => [p.def, p.status, p.count])).toEqual([
       ["Bomb", "missing", 3],
       ["Bomb", "node-missing", 1],
+      ["Shell", "loads-late", 1],
     ]);
     expect(new Set(problems.map((p) => p.key)).size).toBe(problems.length);
   });

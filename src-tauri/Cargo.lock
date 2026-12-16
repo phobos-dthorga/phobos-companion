@@ -2917,7 +2917,7 @@ dependencies = [
 
 [[package]]
 name = "phobos-companion"
-version = "0.194.0"
+version = "0.194.1"
 dependencies = [
  "companion-core",
  "getrandom 0.3.4",

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   CANVAS_LIMIT_PX,
   joinParts,
+  keepButtonWordsWhole,
   LOADING_MARK,
   MAX_PARTS,
   PART_MIN_PX,
@@ -17,6 +18,20 @@ import {
 } from "./capture";
 
 describe("pictures of a page", () => {
+  it("keeps a button's word whole in the picture, then puts its own wrapping back (0.194.1: Build drew as Buil over d)", () => {
+    const buttons = [
+      { style: { whiteSpace: "" } },
+      { style: { whiteSpace: "normal" } },
+    ];
+    const putBack = keepButtonWordsWhole(buttons);
+    expect(buttons.map((b) => b.style.whiteSpace)).toEqual([
+      "nowrap",
+      "nowrap",
+    ]);
+    putBack();
+    expect(buttons.map((b) => b.style.whiteSpace)).toEqual(["", "normal"]);
+  });
+
   it("says a picture that would not load in words, never as [object Event]", () => {
     expect(problemText(new Event("error"), "a picture could not be read")).toBe(
       "a picture could not be read",

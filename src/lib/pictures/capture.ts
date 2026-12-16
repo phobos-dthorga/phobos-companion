@@ -110,6 +110,26 @@ export function openScrollingBoxes(element: HTMLElement): () => void {
 }
 
 /**
+ * Keeps each button's words on one line while the picture is taken (0.194.1); returns a function that puts each back. The picture
+ * copies each button's measured width and draws its words without the page's own font, a touch wider, and a panel lets words
+ * break anywhere, so a button's one word split in the picture: the owner's screen note of 17 Dec 2026 showed Build as "Buil" over
+ * "d". Its words may now run a pixel past its edge in the picture instead.
+ */
+export function keepButtonWordsWhole(
+  buttons: Iterable<{ style: { whiteSpace: string } }>,
+): () => void {
+  const changed: { button: { style: { whiteSpace: string } }; was: string }[] =
+    [];
+  for (const button of buttons) {
+    changed.push({ button, was: button.style.whiteSpace });
+    button.style.whiteSpace = "nowrap";
+  }
+  return () => {
+    for (const { button, was } of changed) button.style.whiteSpace = was;
+  };
+}
+
+/**
  * What the picture shows where one of the page's pictures cannot be read (0.69.1): a grey box crossed through, so a gap is seen
  * rather than the whole picture failing, as it did on the Picks page with "[object Event]". Drawn only into the saved picture.
  */
@@ -244,7 +264,14 @@ async function drawPart(
 export async function capture(element: HTMLElement): Promise<Uint8Array[]> {
   const { toSvg } = await import("html-to-image");
   const background = getComputedStyle(document.body).backgroundColor;
-  const putBack = openScrollingBoxes(element);
+  const putBoxesBack = openScrollingBoxes(element);
+  const putButtonsBack = keepButtonWordsWhole(
+    element.querySelectorAll<HTMLElement>("button"),
+  );
+  const putBack = () => {
+    putButtonsBack();
+    putBoxesBack();
+  };
   const width = element.scrollWidth;
   const height = element.scrollHeight + PICTURE_SPARE_PX;
   let drawing: string;

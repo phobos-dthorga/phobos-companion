@@ -180,7 +180,9 @@ export type XmlRow = {
   mod: string;
   file: string;
   def: string;
-  status: "missing" | "node-missing" | "patched" | "made" | "found";
+  /** loads-late (0.194.1; kit 1.276.0): only a patch that loads after this one adds the node, so this one finds nothing. */
+  status:
+    "missing" | "node-missing" | "loads-late" | "patched" | "made" | "found";
   detail: string;
 };
 export type UpdateCheck = {
@@ -256,13 +258,21 @@ export type CheckSummary = {
   } | null;
 };
 
+/** The XML answers that are a fault: the kit's own list, loads-late included since 0.194.1 (kit 1.276.0), so a patch that runs
+ *  before the one adding its node is never shown as found. */
+export const XML_PROBLEMS: XmlRow["status"][] = [
+  "missing",
+  "node-missing",
+  "loads-late",
+];
+
 /** The XML rows that find nothing, identical ones as one row with a count. The check gives a row per patch operation, so a file
  *  with three operations naming one missing Def gave three identical rows; listed by file and Def, they froze the page (the
  *  owner's screen note of 26 Nov 2026, 0.100.1). */
 export function xmlProblems(rows: XmlRow[]): XmlProblem[] {
   const found = new Map<string, XmlProblem>();
   for (const row of rows) {
-    if (row.status !== "missing" && row.status !== "node-missing") continue;
+    if (!XML_PROBLEMS.includes(row.status)) continue;
     const key = JSON.stringify([
       row.mod,
       row.file,

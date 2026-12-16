@@ -4,6 +4,29 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.194.0] - 2026-12-17
+
+**Publish sends through the Steam client again, and a game's update that changes its Steam library is heard of before you press
+it** (your screen note on Publish, 17 Dec 2026: "I have no idea what's going on ;_;", and the same day: "add the update-check
+warning too").
+
+### Added
+
+- **"Since you last played" says whether the game's Steam library still suits Publish.** The check after an update now ends with
+  one line about the game's Steam library, read from its file: ready; newer than Publish has sent through before, which should
+  still work and your next upload will show; or that sending through the Steam client will stop, with what is missing. It also
+  says when the library changed in the window. Today it reads "newer (SteamUtils v011)" until an upload through it works. Kit
+  1.275.0's `steam` answer.
+
+### Fixed
+
+- **Uploads no longer stop on "The game's Steam library has none of the interface versions the tools know".** RimWorld's update
+  of 17 Dec 2026 replaced its `steam_api64.dll` with one whose ISteamUtils is `v011`, and the kit knew only `v010` and `v009`, so
+  PhobosFramework failed and PhobosChemistry, PhobosRadioFramework and PhobosVehicles were skipped behind it. Kit 1.274.1 tries
+  every version from the newest down, so a later raise will not stop Publish again. Nothing went up, so nothing on Steam changed:
+  press **Send these 4** again. PhobosSubmarines stays left out until it has a cover at `About/Preview.png`. Kit 1.271.0 to 1.275.0
+  (1.272.0 to 1.274.0 bring save maps, each map's own cost and place round trips to the kit's tools).
+
 ## [0.193.1] - 2026-12-16
 
 **Find VS Code's themes on this computer lists each theme once** (your screen note on Settings → Look and keys, 16 Dec 2026:

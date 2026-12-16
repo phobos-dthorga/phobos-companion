@@ -15,6 +15,7 @@ import {
   rowKey,
   summarise,
   summariseCheck,
+  STEAM_WORDS,
   tiedUpdates,
   updateSize,
   xmlProblems,
@@ -389,5 +390,45 @@ describe("the check after an update", () => {
   it("names new types with how many more", () => {
     expect(newTypes(update("Harrier", 246))).toBe("PilotLoss, CrashDust +2");
     expect(updateSize(update("Factory", 0, 46))).toBe(46);
+  });
+});
+
+describe("the game's Steam library in the check (0.194.0)", () => {
+  it("says which interface is newer and when the library changed", () => {
+    // RimWorld's update of 17 Dec 2026: SteamUtils v011, uploads checked with v010.
+    const summary = summariseCheck({
+      since: "2026-12-14 18:37",
+      steam: {
+        status: "newer",
+        detail: "",
+        changed: "2026-12-16 18:04",
+        changedInWindow: true,
+        newer: { SteamUtils: 11 },
+        missing: [],
+      },
+    });
+    expect(summary.steam).toEqual({
+      status: "newer",
+      newer: "SteamUtils v011",
+      missing: "",
+      changed: "2026-12-16 18:04",
+    });
+  });
+
+  it("leaves out a change before the window, and an older kit's check has none", () => {
+    const summary = summariseCheck({
+      since: "x",
+      steam: {
+        status: "missing",
+        detail: "",
+        changed: "2026-01-01 00:00",
+        changedInWindow: false,
+        missing: ["SteamAPI_ISteamUGC_SubmitItemUpdate"],
+      },
+    });
+    expect(summary.steam?.changed).toBeNull();
+    expect(summary.steam?.missing).toBe("SteamAPI_ISteamUGC_SubmitItemUpdate");
+    expect(summariseCheck({ since: "x" }).steam).toBeNull();
+    expect(STEAM_WORDS.absent).toBe("check-steam-absent");
   });
 });

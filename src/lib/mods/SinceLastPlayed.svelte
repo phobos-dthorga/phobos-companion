@@ -18,6 +18,7 @@
     patchedDefsNote,
     rowKey,
     summariseCheck,
+    STEAM_WORDS,
     updateSize,
     type CheckSummary,
     type SinceSummary,
@@ -469,6 +470,22 @@
                       })}
                 </p>
               {/if}
+            {/if}
+            {#if found.steam}
+              <p class="small">
+                <span class="mark" aria-hidden="true"
+                  >{found.steam.status === "ok" ? "✓" : "◆"}</span
+                >
+                {t(STEAM_WORDS[found.steam.status], {
+                  newer: found.steam.newer,
+                  missing: found.steam.missing,
+                })}
+                {#if found.steam.changed}
+                  {t("check-steam-changed", {
+                    changed: formatUtcMinute(found.steam.changed),
+                  })}
+                {/if}
+              </p>
             {/if}
             <p class="small muted">{t("check-limits")}</p>
             {#if ai.status?.ready && repositories[0]}

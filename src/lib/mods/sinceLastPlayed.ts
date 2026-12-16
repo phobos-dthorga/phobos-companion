@@ -196,6 +196,28 @@ export type UpdateCheck = {
     patchedDefsHow?: string;
   };
   kit?: CheckKit;
+  steam?: SteamPart;
+};
+
+/** The game's Steam library, as an upload through the Steam client would meet it (0.194.0; phobos-modkit 1.275.0, after RimWorld's
+ *  update of 17 Dec 2026 stopped Publish). `newer` maps an interface to the version the library offers above what uploads were
+ *  checked with. */
+export type SteamPart = {
+  status: "ok" | "newer" | "none" | "missing" | "absent";
+  detail: string;
+  changed?: string;
+  changedInWindow?: boolean;
+  newer?: Record<string, number>;
+  missing?: string[];
+};
+
+/** The words for each state of the game's Steam library, each key named whole so the locale check finds it. */
+export const STEAM_WORDS: Record<SteamPart["status"], string> = {
+  ok: "check-steam-ok",
+  newer: "check-steam-newer",
+  none: "check-steam-none",
+  missing: "check-steam-missing",
+  absent: "check-steam-absent",
 };
 
 /** The file of every definition as patched, when the check read one: when it was written, whether that was before the moment
@@ -225,6 +247,13 @@ export type CheckSummary = {
   } | null;
   /** Only when the kit that ran the check is older than the one the repository pins. */
   olderKit: { runs: string; pins: string } | null;
+  /** The game's Steam library, from a kit that reads it (1.275.0 on); null from an older kit. */
+  steam: {
+    status: SteamPart["status"];
+    newer: string;
+    missing: string;
+    changed: string | null;
+  } | null;
 };
 
 /** The XML rows that find nothing, identical ones as one row with a count. The check gives a row per patch operation, so a file
@@ -294,6 +323,18 @@ export function summariseCheck(data: UpdateCheck, shown = 5): CheckSummary {
       data.kit?.older && data.kit.repositoryPins
         ? { runs: data.kit.runs, pins: data.kit.repositoryPins }
         : null,
+    steam: data.steam
+      ? {
+          status: data.steam.status,
+          newer: Object.entries(data.steam.newer ?? {})
+            .map(([family, n]) => `${family} v${String(n).padStart(3, "0")}`)
+            .join(", "),
+          missing: (data.steam.missing ?? []).join(", "),
+          changed: data.steam.changedInWindow
+            ? (data.steam.changed ?? null)
+            : null,
+        }
+      : null,
   };
 }
 

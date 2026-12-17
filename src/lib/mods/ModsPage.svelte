@@ -6,6 +6,7 @@
   import Placeholder from "../shell/Placeholder.svelte";
   import SettingsToLook from "./SettingsToLook.svelte";
   import SinceLastPlayed from "./SinceLastPlayed.svelte";
+  import CommittedInstall from "./CommittedInstall.svelte";
   import AskSession from "../notes/AskSession.svelte";
   import Pager from "../shell/Pager.svelte";
   import { pageHolding, pageOf } from "../shell/paging";
@@ -122,6 +123,8 @@
   /** How long the page waits before reading again when the window comes back into focus. */
   const FOCUS_READ_AFTER_MS = 15_000;
   const STRIP = "strip";
+  /** The install of only what is committed and safe (0.195.0), while it runs: every other move waits. */
+  const COMMITTED = "committed";
   /** The Textures tab (0.69.1): it lists what wants encoding, so it offers the press too (the owner's screen note of 23 Nov 2026). */
   const TEXTURES = "textures";
 
@@ -1081,6 +1084,21 @@
     {#if asking?.place === STRIP}
       {@render question()}
     {/if}
+    <CommittedInstall
+      game={game.id}
+      gameName={game.name}
+      repositories={repositories.map((r) => r.repository)}
+      {running}
+      held={keptAt !== null || (busy !== null && busy !== COMMITTED)}
+      onStart={() => {
+        busy = COMMITTED;
+        asking = null;
+      }}
+      onDone={async () => {
+        await load(true);
+        busy = null;
+      }}
+    />
     <SinceLastPlayed
       game={game.id}
       repositories={repositories.map((r) => r.repository)}

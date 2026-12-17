@@ -87,7 +87,11 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
   mod folders, Workshop ones included (the owner's choice of 18 Nov 2026). Only when: the owner presses and, except Build (which
   writes only inside the repository), confirms; while the manifest calls it `writes` or `runs`. Guarded: the host checks the
   repository, the move and every name; the kit refuses installing, going back and encoding while the game runs, and never deletes:
-  the install it replaces becomes a backup.
+  the install it replaces becomes a backup. **Install only what's committed and safe** (0.195.0; the owner, 17 Dec 2026, and their
+  cards the same day) reads the kit's `installs committed` on a press, only while the manifest calls it `reads`, and after the
+  owner's yes runs `installs install-committed` with the fingerprint of the plan that yes was given to, only while the manifest
+  calls it `runs`; the host passes nothing but sixteen hexadecimal digits, and the kit refuses a plan that changed since. It builds
+  in the kit's clean copy of the last commit on the upstream, so it only reads the repository.
 - **Mod list page: a game's list of active mods, one change at a time** (0.45.0; the owner, 22 Nov 2026: "our own, third-party,
   mod managing", with fixes "on press + confirm, with backup and undo"; design record "Mod list"). **Never a change by itself.**
   - *Fix and Undo*: only after the owner's yes on the card; only a change the last check offered, or a list it named. The kit

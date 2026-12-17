@@ -4,6 +4,26 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.195.0] - 2026-12-17
+
+**Install only what's committed and safe, on Mods** (your request of 17 Dec 2026: a button that "will only install/compile new
+updates ... that are both safe and are fully commited", for when "the AI has other things in mind" and you want to play).
+
+### Added
+
+- **Install only what's committed and safe, on Before you play.** One press reads each repository first and changes nothing. One
+  question lists each mod that would go in, from the version you have to the new one, and each update that waits, with why: a
+  session holds a claim on its next version; its changelog warns about saves; or installing it would take away changes you have
+  now. **Yes, install these** then builds and installs them. Your choices by card: it builds in **a clean copy of the last commit
+  on GitHub**, so files a session is still changing and commits not pushed never reach the game, and your repository is only
+  read; **safe** means no session's claim, its commits on GitHub and no save warning; and **one yes** first. Every install still
+  keeps the copy it replaces as a backup, in your repository's usual backups folder. **The first press builds every project once
+  in the clean copy**, so it takes longer than later ones. Today it would put six of your RimWorld mods in and hold Signals and
+  Society back for two sessions' claims. It was read on phobos-rimworld only, the one game whose repositories keep
+  `config/installs.json`; no install was run, since RimWorld was open.
+- **A setting for where the clean copies live: Clean copies for installing** (Settings, Folders and files), by default in the tools'
+  cache, on K: for you. Kit 1.278.0 brings it, with `installs committed` and `installs install-committed`.
+
 ## [0.194.2] - 2026-12-17
 
 **A picture or a screen note taken on a plugin's page shows the plugin's page** (your screen note on Art and Sound's bench, 17 Dec

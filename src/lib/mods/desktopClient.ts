@@ -214,3 +214,33 @@ export async function readTexturePairs(
     (found) => ({ state: "ready", found }),
   );
 }
+
+/**
+ * One repository's plan of what is committed, on GitHub and safe to install (0.195.0; phobos-modkit 1.278.0). It only reads;
+ * a refusal (a branch with no upstream) comes back in the kit's words.
+ */
+export async function readCommittedPlan(
+  game: string,
+  repository: string,
+  onProgress?: OnProgress,
+): Promise<MoveReading> {
+  return ask<MoveResult, MoveReading>(
+    "committed_plan",
+    { game, repository, onProgress: progressChannel(onProgress) },
+    (result) => ({ state: "ready", result }),
+  );
+}
+
+/** Installs the plan the owner said yes to, by its fingerprint; the kit refuses one that changed since. */
+export async function installCommitted(
+  game: string,
+  repository: string,
+  fingerprint: string,
+  onProgress?: OnProgress,
+): Promise<MoveReading> {
+  return ask<MoveResult, MoveReading>(
+    "install_committed",
+    { game, repository, fingerprint, onProgress: progressChannel(onProgress) },
+    (result) => ({ state: "ready", result }),
+  );
+}

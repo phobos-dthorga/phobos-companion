@@ -2316,3 +2316,38 @@ the agent's choices and where it differs from the design: [search.md](search.md)
 
 **Credit:** filtering with `mod:`, `id:` and `def:`, and building the index once ahead, are ideas from ZIPender's Needle; none of
 its code is used or read.
+
+## Install only what's committed and safe (built 17 Dec 2026, 0.195.0)
+
+**The owner's request** (17 Dec 2026): "under, 'Mods', there should be a button that when engaged, it will only install/compile new
+updates for you that are both safe and are fully commited to your Git ^ ^ Sometimes I am too impatient or just waiting to start my
+game, but the AI has other things in mind." **Their choices by card the same day:** build from **a clean copy of the last commit**
+(over leaving out mods with uncommitted files, which a session typing during the build could still slip past); **safe means** no
+session holding a claim on the mod's next version, its commits **on GitHub**, and **no save warning** in its update; and **one yes**
+listing what goes and what waits. The kit's side is phobos-modkit 1.278.0's `installs committed` and `installs install-committed`
+(its `docs/installs.md`).
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | Install every finished update on one press while agent sessions keep working, without reading which mods are safe to take |
+| What does it stop them doing? | Installing a session's unfinished work by accident: files not committed, commits not pushed, a version a session holds a claim on, and an update whose changelog warns about saves (those stay one press away on the mod's own card) |
+| How does it change the way they work? | They no longer wait for sessions to finish, or ask them to, before a launch |
+| What outside it notices? | The game, as any install: each installed copy becomes a backup first, in the repository's usual backups folder. The history log records `installed-committed`. A clean copy of each repository waits in the kit's cache (`cleanCopiesPath`), about the size of the repository's files (250 MB for phobos-rimworld), and the repository itself is only read |
+
+**How:** the panel part `CommittedInstall.svelte` reads each repository's plan through the host's `committed_plan` (the kit's
+`committed`, only while the manifest calls it `reads`, on the owner's press so it never waits in the readings' queue), sums them in
+`committed.ts`, and on the yes passes each plan's fingerprint to `install_committed` (only while the manifest calls it `runs`). The
+host refuses anything but sixteen hexadecimal digits; the kit reads the plan again and refuses one that changed since the yes, and
+refuses while the game runs. A repository the kit refuses (a branch with no upstream) is named in the question in the kit's words.
+
+**For a stranger:** it needs git, a remote the branch pushes to, and `config/installs.json` with an install command, as the Mods
+page's other installs do; the claims board, an agent feature, is read only where it holds claims. **Games:** phobos-rimworld and its
+private sibling are the only repositories with `config/installs.json` so far, so it was run on those two of the same game; another
+game's repository gets it with that file. Its plan on phobos-rimworld on 17 Dec 2026 put six mods in and held one for two sessions'
+claims; no install was run, as the game was open.
+
+**Agent choices, owner to revise:** its place, a part of Before you play under the checks, rather than a line among them (it is
+offered, never counted as something left to do); its words; a mod never installed is left out, as Install everything that changed
+leaves it; which save entries count as a warning (the kit's reading: a sentence saying not safe, a new save or colony, something
+lost or failing to load, unless it is about removing the mod; nearly all of phobos-rimworld's say "Safe ..."); the newest commit on
+both the branch and its upstream as last seen from this checkout, with nothing fetched.

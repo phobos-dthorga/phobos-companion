@@ -498,6 +498,29 @@ async fn move_install(
     .await
 }
 
+/// What installing only what is committed, on GitHub and safe would do in one repository (0.195.0): only reads. Read on the
+/// owner's press, so it never waits in the readings' queue.
+#[tauri::command]
+async fn committed_plan(
+    game: String,
+    repository: String,
+    on_progress: Channel<kit::Progress>,
+) -> Result<installs_page::MoveResult, Failure> {
+    blocking(move || installs_page::committed_plan(&game, &repository, Some(&hearing(on_progress)))).await
+}
+
+/// Installs the committed plan the owner said yes to, from a clean copy of the last pushed commit (0.195.0).
+#[tauri::command]
+async fn install_committed(
+    game: String,
+    repository: String,
+    fingerprint: String,
+    on_progress: Channel<kit::Progress>,
+) -> Result<installs_page::MoveResult, Failure> {
+    blocking(move || installs_page::install_committed(&game, &repository, &fingerprint, Some(&hearing(on_progress))))
+        .await
+}
+
 /// Whether any active mod's textures need encoding before the next launch; None for a game with no texture check.
 #[tauri::command]
 async fn texture_status(
@@ -3094,6 +3117,8 @@ pub fn run() {
             record_key_decision,
             mod_installs,
             move_install,
+            committed_plan,
+            install_committed,
             texture_status,
             encode_textures,
             changes_list,

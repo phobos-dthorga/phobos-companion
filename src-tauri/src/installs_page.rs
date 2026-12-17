@@ -31,6 +31,11 @@ const PAIRS: &str = "pairs";
 const PAIRS_SURFACE: &str = "texture-pairs";
 const CONFIG: [&str; 2] = ["config", "installs.json"];
 const MOVES: [&str; 5] = ["build", "install", "backup", "restore", "dedupe"];
+/// The plan of what is committed, on GitHub and safe to install (0.195.0; phobos-modkit 1.278.0): it only reads.
+const COMMITTED: &str = "committed";
+/// Installing that plan from a clean copy of the last pushed commit, after the owner's yes to the plan with this fingerprint.
+const INSTALL_COMMITTED: &str = "install-committed";
+const FINGERPRINT_LENGTH: usize = 16;
 const MAX_MODS: usize = 400;
 
 /// One repository's mods, as the kit reads them.
@@ -162,16 +167,56 @@ pub fn make_move(
     backup: Option<&str>,
     listener: Option<kit::Listener>,
 ) -> Result<MoveResult, Failure> {
-    let found = with_installs(game)?
-        .into_iter()
-        .find(|r| r.name == repository)
-        .ok_or_else(|| Failure::refused(format!("{repository} does not say where its mods are installed")))?;
+    let found = installing(game, repository)?;
     if !MOVES.contains(&action) {
         return Err(Failure::refused(format!("{action:?} is not a move this program makes")));
     }
     allowed_by_manifest(&kit::read_manifest()?, TOOL, action).map_err(Failure::refused)?;
     let arguments = move_arguments(&found.path, action, mods, backup).map_err(Failure::refused)?;
     Ok(result_of(&kit::run_hearing(TOOL, &arguments, listener)?))
+}
+
+/// One of a game's repositories that says where its mods are installed, by name.
+fn installing(game: &str, repository: &str) -> Result<Repository, Failure> {
+    with_installs(game)?
+        .into_iter()
+        .find(|r| r.name == repository)
+        .ok_or_else(|| Failure::refused(format!("{repository} does not say where its mods are installed")))
+}
+
+// ---------------------------------------------------------------- only what is committed and safe (0.195.0)
+
+/// What installing only what is committed, on GitHub and safe would do in one repository (the owner, 17 Dec 2026): each installed
+/// mod goes, waits with its reasons, or is the same, and the plan's fingerprint. Only reads, while the manifest says so; a refusal
+/// (a branch with no upstream) comes back in words.
+pub fn committed_plan(game: &str, repository: &str, listener: Option<kit::Listener>) -> Result<MoveResult, Failure> {
+    let found = installing(game, repository)?;
+    kit::reads_only(&kit::read_manifest()?, TOOL, COMMITTED).map_err(Failure::refused)?;
+    Ok(result_of(&kit::run_hearing(TOOL, &committed_arguments(&found.path, None)?, listener)?))
+}
+
+/// Installs the plan the owner said yes to, from the kit's clean copy of the last pushed commit. The kit reads the plan again and
+/// refuses when its fingerprint changed, and refuses while the game runs.
+pub fn install_committed(
+    game: &str,
+    repository: &str,
+    fingerprint: &str,
+    listener: Option<kit::Listener>,
+) -> Result<MoveResult, Failure> {
+    let found = installing(game, repository)?;
+    allowed_by_manifest(&kit::read_manifest()?, TOOL, INSTALL_COMMITTED).map_err(Failure::refused)?;
+    Ok(result_of(&kit::run_hearing(TOOL, &committed_arguments(&found.path, Some(fingerprint))?, listener)?))
+}
+
+/// The plan's reading, or its install for a fingerprint: sixteen hexadecimal digits, as the kit gives it, and nothing else.
+pub fn committed_arguments(root: &Path, fingerprint: Option<&str>) -> Result<Vec<String>, Failure> {
+    Ok(match fingerprint {
+        None => Args::new(TOOL, COMMITTED).root(root).json(),
+        Some(print) if print.len() == FINGERPRINT_LENGTH && print.bytes().all(|b| b.is_ascii_hexdigit()) => {
+            Args::new(TOOL, INSTALL_COMMITTED).root(root).pair("--plan", print).json()
+        }
+        Some(_) => return Err(Failure::refused("that is not a plan's fingerprint".to_owned())),
+    })
 }
 
 fn mod_arguments(mods: &[String]) -> Result<Vec<String>, String> {

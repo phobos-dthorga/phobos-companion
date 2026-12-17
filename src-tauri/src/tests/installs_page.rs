@@ -110,3 +110,30 @@ fn a_folder_is_counted_all_the_way_down() {
     fs::remove_dir_all(&folder).unwrap();
     assert_eq!(files_of(&folder), (0, None));
 }
+
+#[test]
+fn the_committed_plan_only_reads_and_its_install_runs_only_while_the_kit_says_so() {
+    let manifest = json!({"data": {"commands": [{"name": "installs", "game": null, "reports": [
+        {"name": "committed", "effect": "reads"}, {"name": "install-committed", "effect": "runs"}
+    ]}]}});
+    assert!(kit::reads_only(&manifest, "installs", COMMITTED).is_ok());
+    assert!(allowed_by_manifest(&manifest, "installs", INSTALL_COMMITTED).is_ok());
+    let changed = json!({"data": {"commands": [{"name": "installs", "game": null, "reports": [
+        {"name": "committed", "effect": "writes"}, {"name": "install-committed", "effect": "owner-only"}
+    ]}]}});
+    assert!(kit::reads_only(&changed, "installs", COMMITTED).is_err());
+    assert!(allowed_by_manifest(&changed, "installs", INSTALL_COMMITTED).is_err());
+}
+
+#[test]
+fn a_committed_install_takes_only_a_plans_fingerprint() {
+    let root = Path::new("repo");
+    assert_eq!(committed_arguments(root, None).unwrap(), ["installs", "committed", "--root", "repo", "--json"]);
+    assert_eq!(
+        committed_arguments(root, Some("0123456789abcdef")).unwrap(),
+        ["installs", "install-committed", "--root", "repo", "--plan", "0123456789abcdef", "--json"]
+    );
+    for bad in ["", "0123456789abcde", "0123456789abcdefa", "0123456789abcdeg", "--root elsewhere", "../../../../etc"] {
+        assert!(committed_arguments(root, Some(bad)).is_err(), "{bad:?}");
+    }
+}

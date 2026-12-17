@@ -469,7 +469,7 @@ pub fn open(data: &Path, game: &str, repository: &str, file: &str, line: u32, co
     if !(1..=MAX_LINE).contains(&line) || !(1..=MAX_COLUMN).contains(&column) {
         return Err(Failure::refused("a line and a column are counted from 1"));
     }
-    let root = games::named_repository(game, repository)?.path;
+    let root = games::repository_to_read(game, repository)?.path;
     let whole = inside(&root, file)?;
     let chosen = chosen(data);
     let (editor, program) = this_computer(|computer| in_use(chosen.as_deref(), computer))

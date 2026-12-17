@@ -4,6 +4,24 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.196.0] - 2026-12-17
+
+**A commit that moves a submodule's pin shows what the move brought** (your request of 17 Dec 2026).
+
+### Added
+
+- **Inside, in the code viewer: the commits a moved submodule pin brought, each one opened like any other commit.** A commit that
+  only moved a pin showed one line taken out and one put in, and the code it stood for could not be reached: 0.195.1 moved the
+  tools from 1.278.0 to 1.279.0, and the tools' own commit d77f5de was nowhere to be seen. Now, under the commit's totals,
+  **Inside …** names the submodule, from which commit to which, and lists the commits between, newest first, each with its files,
+  lines added and removed and the changelog entries it wrote. Press one and it opens in the viewer as its own commit: its files,
+  How it connects, names to follow, pictures and Open in your editor all read from the submodule, and Back returns to the commit
+  that moved the pin. A pin moved back lists the commits it took away. Everything is read from the submodule as it is on your
+  computer and nothing is downloaded: a submodule that doesn't hold those commits, or isn't there, says so. Pages that change
+  anything still take only your own repositories, never a submodule. Read on phobos-companion (0.195.1's move) and
+  phobos-rimworld (its pin from 1.276.0 to 1.277.0); phobos-ostranauts' one pin commit added its submodule, and says so. The
+  Guide's **See the code behind a changelog entry** has a new part, **Read what a moved submodule brought**. Kit 1.280.0.
+
 ## [0.195.1] - 2026-12-17
 
 **Changes opens in about half a second instead of nine** (your go-ahead of 17 Dec 2026, after asking what the cache was about).

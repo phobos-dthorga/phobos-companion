@@ -225,3 +225,35 @@ fn a_first_list_is_started_empty_with_the_folder_chosen() {
     assert!(!fs::read_to_string(&path).unwrap().contains("root"));
     fs::remove_dir_all(&folder).unwrap();
 }
+
+#[test]
+fn a_submodule_is_read_only_where_its_holder_lists_it_and_it_is_checked_out() {
+    // 0.196.0: the code viewer's Inside commits read a submodule's checkout, named REPOSITORY/PATH; files only, never git.
+    let root = std::env::temp_dir().join(format!("companion-submodules-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&root);
+    let kit = root.join("external").join("kit");
+    let inner = kit.join("vendor").join("inner");
+    fs::create_dir_all(kit.join(".git")).unwrap();
+    fs::create_dir_all(&inner).unwrap();
+    fs::write(inner.join(".git"), "gitdir: elsewhere\n").unwrap();
+    fs::create_dir_all(root.join("external").join("unlisted").join(".git")).unwrap();
+    fs::write(root.join(".gitmodules"), "[submodule \"kit\"]\n\tpath = external/kit\n\turl = x\n").unwrap();
+    fs::write(kit.join(".gitmodules"), "[submodule \"inner\"]\n\tpath = vendor/inner\n").unwrap();
+    assert_eq!(submodule_inside(&root, "external/kit"), Some(kit.clone()));
+    assert_eq!(submodule_inside(&root, "external/kit/vendor/inner"), Some(inner));
+    for refused in
+        ["external/unlisted", "external", "external/kit/../kit", "../x", "/external/kit", "external/kit/vendor"]
+    {
+        assert_eq!(submodule_inside(&root, refused), None, "{refused}");
+    }
+    fs::remove_dir_all(kit.join(".git")).unwrap();
+    assert_eq!(submodule_inside(&root, "external/kit"), None, "not checked out");
+    let _ = fs::remove_dir_all(&root);
+}
+
+#[test]
+fn a_gitmodules_file_gives_its_plain_paths() {
+    let text =
+        "[submodule \"a\"]\n\tpath = external/a\n[submodule \"b\"]\n  path=\"b\"\n[submodule \"c\"]\n\tpath = ../c\n";
+    assert_eq!(submodule_paths(text), ["external/a", "b"]);
+}

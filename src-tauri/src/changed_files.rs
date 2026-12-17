@@ -147,7 +147,7 @@ fn named_file(game: &str, repository: &str, commit: Option<&str>, path: &str) ->
     if !checks::repository_file(path) {
         return Err(Failure::refused(format!("{path:?} is not a file's path in a repository")));
     }
-    let root = games::named_repository(game, repository)?.path;
+    let root = games::repository_to_read(game, repository)?.path;
     let key = (root.clone(), commit.map(str::to_owned));
     let named = NAMED.lock().ok().and_then(|known| known.get(&key).and_then(|files| files.get(path)).cloned());
     let named = named.ok_or_else(|| Failure::refused("only a file the code viewer listed can be read"))?;

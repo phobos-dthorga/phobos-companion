@@ -5,6 +5,8 @@ import type {
   FileChange,
   FileKind,
   Hunk,
+  InsideCommit,
+  InsideMove,
 } from "./types";
 
 /**
@@ -263,6 +265,47 @@ export function writtenWords(written: string, limit = 110): string {
  * repository does not have simply gives none. The repository's top changelog stands in.
  */
 export const COMMIT_ONLY_CHANGELOG = "CHANGELOG.md";
+
+/**
+ * A code viewer request for one commit inside a submodule whose pin moved (0.196.0): the repository is named
+ * `REPOSITORY/PATH`, which the host reads from the submodule's checkout, so names, connections, pictures and the editor all
+ * work there as in any other commit. The changelog is the first the commit wrote into, so the viewer names its entries.
+ */
+export function insideRequest(
+  repository: string,
+  move: InsideMove,
+  commit: InsideCommit,
+): EntryRequest {
+  return commitRequest(
+    `${repository}/${move.path}`,
+    commit.hash,
+    commit.subject,
+    commit.changelogs[0]?.changelog ?? COMMIT_ONLY_CHANGELOG,
+    move.path,
+  );
+}
+
+/** What a moved pin did, in words, for the moves that list commits; the others say their reason instead. */
+export const INSIDE_WORDS: Record<"forward" | "back" | "sideways", string> = {
+  forward: "code-inside-forward",
+  back: "code-inside-back",
+  sideways: "code-inside-sideways",
+};
+
+/** The words for a move's commits, or null when it lists none (a reason, a submodule added or removed, a pin unmoved). */
+export function insideWords(move: InsideMove): string | null {
+  return move.reason === null &&
+    (move.direction === "forward" ||
+      move.direction === "back" ||
+      move.direction === "sideways")
+    ? INSIDE_WORDS[move.direction]
+    : null;
+}
+
+/** How many entries a commit inside a submodule wrote, in all its changelogs. */
+export function entriesWritten(commit: InsideCommit): number {
+  return commit.changelogs.reduce((sum, log) => sum + log.entries.length, 0);
+}
 
 /** A code viewer request for one whole commit, from anywhere that names a commit but no entry (Home, a thing's history). */
 export function commitRequest(

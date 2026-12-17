@@ -61,6 +61,36 @@ export type FileChange = {
   /** Its bytes before and after the change; null on the side where it did not exist. */
   sizeBefore?: number | null;
   sizeAfter?: number | null;
+  /** The file is a submodule's pin (kit 1.280.0): its commits are listed under Inside. Absent from an older kit. */
+  submodule?: boolean;
+};
+
+/** One commit inside a submodule whose pin moved (kit 1.280.0). */
+export type InsideCommit = {
+  hash: string;
+  time: string | null;
+  author: string;
+  subject: string;
+  files: number;
+  additions: number;
+  deletions: number;
+  /** The first paths it changed, at most 40. */
+  paths: string[];
+  /** The changelog entries it wrote, by changelog, first lines as written. */
+  changelogs: { changelog: string; entries: string[] }[];
+};
+
+/** A submodule whose pin the commit moved, and the submodule's own commits between the pins (kit 1.280.0). */
+export type InsideMove = {
+  path: string;
+  old: string | null;
+  new: string | null;
+  direction:
+    "forward" | "back" | "sideways" | "added" | "removed" | "same" | null;
+  commits: InsideCommit[];
+  commitsInAll: number;
+  /** Why nothing is listed, in words; null when the commits are. */
+  reason: string | null;
 };
 
 export type MediaKind =
@@ -92,6 +122,8 @@ export type EntryCodeData = {
   filesLeftOut: number;
   additions: number;
   deletions: number;
+  /** Each submodule whose pin the commit moved (kit 1.280.0); absent from an older kit. */
+  inside?: InsideMove[];
 };
 
 export type EntryCode = {

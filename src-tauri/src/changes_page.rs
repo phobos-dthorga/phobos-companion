@@ -159,7 +159,7 @@ pub fn entry_code(
     commit: Option<&str>,
     listener: Option<kit::Listener>,
 ) -> Result<EntryCode, Failure> {
-    let found = games::named_repository(game, repository)?;
+    let found = games::repository_to_read(game, repository)?;
     let arguments = match commit {
         Some(commit) => commit_arguments(&found.path, changelog, commit),
         None => entry_arguments(&found.path, changelog, text),

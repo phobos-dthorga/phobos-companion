@@ -194,6 +194,61 @@ pub fn named_repository(id: &str, name: &str) -> Result<Repository, Failure> {
         .ok_or_else(|| Failure::refused(format!("{name} is not one of this game's repositories")))
 }
 
+/// A repository to read from (0.196.0): one of the game's by name, or a submodule's checkout inside one, named
+/// `REPOSITORY/PATH` (the code viewer's "Inside" commits, kit 1.280.0). Only for what reads: a page that changes anything asks
+/// `named_repository`, so a submodule is never written to through it.
+pub fn repository_to_read(id: &str, name: &str) -> Result<Repository, Failure> {
+    let repositories = repositories_of(id)?;
+    if let Some(found) = repositories.iter().find(|repository| repository.name == name) {
+        return Ok(found.clone());
+    }
+    let refused =
+        || Failure::refused(format!("{name} is not one of this game's repositories, nor a submodule inside one"));
+    let path = repositories
+        .iter()
+        .filter_map(|repository| {
+            let inside = name.strip_prefix(repository.name.as_str())?.strip_prefix('/')?;
+            submodule_inside(&repository.path, inside)
+        })
+        .next()
+        .ok_or_else(refused)?;
+    Ok(Repository { name: name.to_owned(), path })
+}
+
+/// `root` joined with `inside` when `inside` is a submodule of root (or of a submodule of it, a level at a time), each listed in
+/// its holder's `.gitmodules` and checked out there; None otherwise. Reads files only, never git.
+pub fn submodule_inside(root: &Path, inside: &str) -> Option<PathBuf> {
+    if !crate::checks::repository_file(inside) {
+        return None;
+    }
+    let mut holder = root.to_path_buf();
+    let mut rest = inside;
+    while !rest.is_empty() {
+        let listed = submodule_paths(&fs::read_to_string(holder.join(".gitmodules")).ok()?);
+        let path = listed
+            .into_iter()
+            .filter(|path| rest == path || rest.starts_with(&format!("{path}/")))
+            .max_by_key(String::len)?;
+        holder = holder.join(&path);
+        if !holder.join(".git").exists() {
+            return None;
+        }
+        rest = rest[path.len()..].trim_start_matches('/');
+    }
+    Some(holder)
+}
+
+/// The `path = ...` lines of a `.gitmodules` file, each a plain path inside the repository.
+fn submodule_paths(text: &str) -> Vec<String> {
+    text.lines()
+        .filter_map(|line| {
+            let (key, value) = line.trim().split_once('=')?;
+            (key.trim() == "path").then(|| value.trim().trim_matches('"').to_owned())
+        })
+        .filter(|path| crate::checks::repository_file(path))
+        .collect()
+}
+
 /// Every repository of every game, each once, in the list's order.
 pub fn every_repository() -> Result<Vec<Repository>, Failure> {
     let mut found: Vec<Repository> = Vec::new();

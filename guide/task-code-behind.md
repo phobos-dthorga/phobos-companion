@@ -2,7 +2,7 @@
 title: See the code behind a changelog entry
 kind: task
 go: changes
-words: code, commit, diff, what changed in code, show the code, calls gone, calls added, ring, translation key, Def, jump, data file
+words: code, commit, diff, submodule, pin, inside, what changed in code, show the code, calls gone, calls added, ring, translation key, Def, jump, data file
 see: term-changelog-entry, page-changes, task-compare-pictures-sounds, term-ring-of-calls, term-rule-for-names
 ---
 1. Find the entry on **Changes** (the **7** key), or on **Mods**.
@@ -59,6 +59,20 @@ An entry not yet committed shows every change not yet committed, new files inclu
 change added. A name's card has **Open in your editor** for its declaration too.
 
 A changed picture, texture or sound is drawn or played instead of lines: see [Compare a changed picture or sound](task-compare-pictures-sounds).
+
+### Read what a moved submodule brought
+A repository can hold another inside it, as a submodule, pinned to one of its commits. A commit that moves the pin changes one line
+of its own, so the code it stood for lives in the other repository's commits.
+
+1. Open the commit that moved the pin. Under its totals, **Inside …** names the submodule, from which commit to which, and how many
+   commits lie between.
+2. Each commit is listed newest first, with its files, lines added and removed, and the changelog entries it wrote.
+3. Press one to open it like any other commit: its files, **How it connects**, names to follow and **Open in your editor** all
+   read from the submodule. **Back** returns to the commit that moved the pin.
+
+A pin moved back lists the commits it took away. The commits are read from the submodule as it is on your computer, and nothing is
+ever downloaded: when it doesn't hold them, or isn't there at all, the section says so; bring it up to date yourself (for example
+`git submodule update`) and open the commit again.
 
 ### Read a Markdown file as a page
 A changed Markdown file (a `.md` file: a README, a guide, a design record) can be read whole, as a page, instead of its changes.

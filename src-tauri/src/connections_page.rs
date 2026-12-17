@@ -104,7 +104,7 @@ pub fn ask(
     question: &Question,
     listener: Option<kit::Listener>,
 ) -> Result<Answer, Failure> {
-    let found = games::named_repository(game, repository)?;
+    let found = games::repository_to_read(game, repository)?;
     let arguments = arguments(&found.path, game, question).map_err(Failure::refused)?;
     let answer = kit::run_hearing(TOOL, &arguments, listener)?;
     Ok(answer_of(&answer))

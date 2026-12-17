@@ -12,8 +12,10 @@ import {
   shownLines,
   sides,
   writtenWords,
+  entriesWritten,
+  insideRequest,
 } from "./presentation";
-import type { FileChange, Hunk } from "./types";
+import type { FileChange, Hunk, InsideMove } from "./types";
 
 function file(
   path: string,
@@ -269,5 +271,60 @@ describe("an entry's words", () => {
       "Sails. Boats have sails.",
     );
     expect(writtenWords("x".repeat(200), 20)).toBe(`${"x".repeat(20)}…`);
+  });
+});
+
+describe("commits inside a submodule (0.196.0)", () => {
+  const move: InsideMove = {
+    path: "external/kit",
+    old: "a".repeat(40),
+    new: "b".repeat(40),
+    direction: "forward",
+    commitsInAll: 2,
+    reason: null,
+    commits: [
+      {
+        hash: "b".repeat(40),
+        time: "2026-12-17T07:13:46+00:00",
+        author: "A",
+        subject: "1.1.1: two boats",
+        files: 1,
+        additions: 1,
+        deletions: 1,
+        paths: ["boats.py"],
+        changelogs: [],
+      },
+      {
+        hash: "c".repeat(40),
+        time: null,
+        author: "A",
+        subject: "1.1.0: reads boats",
+        files: 2,
+        additions: 4,
+        deletions: 0,
+        paths: ["CHANGELOG.md", "boats.py"],
+        changelogs: [
+          { changelog: "docs/CHANGELOG.md", entries: ["**Reads boats.**"] },
+          { changelog: "CHANGELOG.md", entries: ["**One.**", "**Two.**"] },
+        ],
+      },
+    ],
+  };
+
+  it("opens a commit as the submodule's own, on the first changelog it wrote into", () => {
+    const request = insideRequest("outer", move, move.commits[1]);
+    expect(request.repository).toBe("outer/external/kit");
+    expect(request.commit).toBe("c".repeat(40));
+    expect(request.changelog).toBe("docs/CHANGELOG.md");
+    expect(request.product).toBe("external/kit");
+    expect(request.entry.lead).toBe("1.1.0: reads boats");
+  });
+
+  it("falls back to the top changelog for a commit that wrote none, and counts every entry", () => {
+    expect(insideRequest("outer", move, move.commits[0]).changelog).toBe(
+      "CHANGELOG.md",
+    );
+    expect(entriesWritten(move.commits[1])).toBe(3);
+    expect(entriesWritten(move.commits[0])).toBe(0);
   });
 });

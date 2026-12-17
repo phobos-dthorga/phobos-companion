@@ -24,6 +24,7 @@
   import RichText from "../shell/RichText.svelte";
   import WindowDialog from "../shell/WindowDialog.svelte";
   import { register } from "../shortcuts/registry";
+  import { openDialog } from "../navigation/navigation.svelte";
   import CommitConnections from "../connections/CommitConnections.svelte";
   import { plainText } from "../shell/inline";
   import { heard, started } from "../shell/progress";
@@ -40,7 +41,10 @@
     entryParts,
     firstFile,
     formatDay,
+    entriesWritten,
     hunkHtml,
+    insideRequest,
+    insideWords,
     KIND_WORDS,
     LINE_MARKS,
     linesOf,
@@ -507,6 +511,80 @@
           {t("code-left-out", { count: code.filesLeftOut })}
         {/if}
       </p>
+      <!-- Inside a submodule whose pin moved (0.196.0; kit 1.280.0): its own commits, each opened like any other. -->
+      {#each code.inside ?? [] as move (move.path)}
+        {@const words = insideWords(move)}
+        <details class="inside" open>
+          <summary>
+            <span aria-hidden="true">◆</span>
+            {t("code-inside-title", { path: move.path })}
+          </summary>
+          {#if words}
+            <p>
+              {t(words, {
+                count: move.commitsInAll,
+                old: shortHash(move.old ?? ""),
+                new: shortHash(move.new ?? ""),
+              })}
+            </p>
+            <ul class="inside-commits">
+              {#each move.commits as commit (commit.hash)}
+                {@const written = commit.changelogs.flatMap(
+                  (log) => log.entries,
+                )}
+                <li>
+                  <button
+                    type="button"
+                    class="inside-commit"
+                    onclick={() =>
+                      openDialog({
+                        kind: "code",
+                        request: insideRequest(
+                          request.repository,
+                          move,
+                          commit,
+                        ),
+                      })}
+                  >
+                    <span class="subject">{commit.subject}</span>
+                    <span class="muted small"
+                      >{t("code-inside-facts", {
+                        hash: shortHash(commit.hash),
+                        day: formatDay(commit.time),
+                        files: commit.files,
+                        additions: commit.additions,
+                        deletions: commit.deletions,
+                        entries: entriesWritten(commit),
+                      })}</span
+                    >
+                  </button>
+                  {#if written.length > 0}
+                    <ul class="inside-entries">
+                      {#each written as entry, index (index)}
+                        <li>{writtenWords(entry)}</li>
+                      {/each}
+                    </ul>
+                  {/if}
+                </li>
+              {/each}
+            </ul>
+            {#if move.commits.length < move.commitsInAll}
+              <p class="muted">
+                {t("code-inside-more", {
+                  shown: move.commits.length,
+                  count: move.commitsInAll,
+                })}
+              </p>
+            {/if}
+          {:else}
+            <p class="muted">
+              {t("code-inside-none", {
+                reason: move.reason ?? t("code-inside-unmoved"),
+              })}
+            </p>
+          {/if}
+        </details>
+      {/each}
     </div>
 
     {#if code.files.length === 0}
@@ -973,6 +1051,53 @@
 
   .shared ul {
     margin: 0 0 8px;
+    padding-inline-start: 22px;
+    font-size: var(--type-small);
+  }
+
+  /* Inside a submodule (0.196.0): its commits as buttons like the file list's, in a list that scrolls on its own, so the files
+     and their lines keep the room beneath. */
+  .inside summary {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: var(--control-min);
+    font-size: var(--type-small);
+    font-weight: 600;
+    color: var(--colour-accent);
+    cursor: pointer;
+  }
+
+  .inside-commits {
+    max-height: 30vh;
+    overflow-y: auto;
+    margin: 0 0 8px;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .inside-commit {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    min-height: var(--control-min);
+    padding: 4px 10px;
+    font: inherit;
+    font-size: var(--type-small);
+    text-align: start;
+    color: var(--colour-text);
+    background: transparent;
+    border: 1px solid var(--colour-line);
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  .inside-entries {
+    margin: 2px 0 4px;
     padding-inline-start: 22px;
     font-size: var(--type-small);
   }

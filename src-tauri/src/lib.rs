@@ -67,6 +67,7 @@ mod tests_page;
 mod texts_page;
 mod themes_page;
 mod updates;
+mod view_picture;
 mod viewable;
 
 use companion_core::failure::{Failure, FailureCode};
@@ -856,6 +857,13 @@ async fn save_picture(app: tauri::AppHandle, request: tauri::ipc::Request<'_>) -
         Ok(saved.first().map(|path| path.display().to_string()).unwrap_or_default())
     })
     .await
+}
+
+/// A picture of the window as it shows on screen, PNG bytes (0.194.2): for a plugin's page, which the window cannot draw itself.
+/// Only reads.
+#[tauri::command]
+async fn picture_of_view(webview: tauri::Webview) -> Result<tauri::ipc::Response, Failure> {
+    view_picture::take(&webview).await.map(tauri::ipc::Response::new)
 }
 
 /// The person's home folder, for the window to hide in a report's picture (0.100.0).
@@ -3114,6 +3122,7 @@ pub fn run() {
             mod_settings,
             mark_settings,
             save_picture,
+            picture_of_view,
             show_picture,
             save_screen_note,
             screen_notes_list,

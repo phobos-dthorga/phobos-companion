@@ -211,6 +211,201 @@ export function joinParts(parts: Uint8Array[]): {
   return { body, sizes: parts.map((part) => part.length).join(",") };
 }
 
+/** A rectangle in the window's own pixels (CSS pixels, before the screen's sharpness). */
+export type Box = { left: number; top: number; width: number; height: number };
+
+/** Where two boxes overlap, or null where they don't. */
+export function overlap(a: Box, b: Box): Box | null {
+  const left = Math.max(a.left, b.left);
+  const top = Math.max(a.top, b.top);
+  const right = Math.min(a.left + a.width, b.left + b.width);
+  const bottom = Math.min(a.top + a.height, b.top + b.height);
+  if (right <= left || bottom <= top) return null;
+  return { left, top, width: right - left, height: bottom - top };
+}
+
+/** The part of a box the person can see: inside the window and every box around it that cuts off what overflows. */
+export function visiblePart(box: Box, clips: Box[]): Box | null {
+  let seen: Box | null = box;
+  for (const clip of clips) {
+    if (!seen) return null;
+    seen = overlap(seen, clip);
+  }
+  return seen;
+}
+
+/**
+ * A plugin's page in the picture (0.194.2; the owner's screen note of 17 Dec 2026, where the bench came out blank): the page sits
+ * in a locked frame html-to-image cannot read, so its place is taken from the engine's own picture of the window. `from` is the
+ * frame's visible part on screen, in the window's pixels; `to` is where that part goes in the drawing; `whole` is the frame's whole
+ * place in the drawing, crossed through wherever the window's picture does not reach.
+ */
+export type FramePaste = { from: Box | null; to: Box | null; whole: Box };
+
+/** Where a frame's visible part goes, from where the frame is on screen and where it is in the drawing. */
+export function framePaste(
+  onScreen: Box,
+  visible: Box | null,
+  inDrawing: { left: number; top: number },
+): FramePaste {
+  const whole = {
+    ...inDrawing,
+    width: onScreen.width,
+    height: onScreen.height,
+  };
+  if (!visible) return { from: null, to: null, whole };
+  return {
+    from: visible,
+    to: {
+      left: inDrawing.left + visible.left - onScreen.left,
+      top: inDrawing.top + visible.top - onScreen.top,
+      width: visible.width,
+      height: visible.height,
+    },
+    whole,
+  };
+}
+
+/** How many of the window picture's pixels make one of the window's own: the screen's sharpness, as the engine drew it. */
+export function viewRatio(pictureWidth: number, windowWidth: number): number {
+  return windowWidth > 0 && pictureWidth > 0 ? pictureWidth / windowWidth : 1;
+}
+
+/** The engine's picture of the window as it shows (`picture_of_view`), or null where it cannot be had. */
+export type ViewPicture = () => Promise<Uint8Array | null>;
+
+function boxOf(rect: DOMRect): Box {
+  return {
+    left: rect.left,
+    top: rect.top,
+    width: rect.width,
+    height: rect.height,
+  };
+}
+
+/** The boxes around an element that cut off what overflows them, and the window itself. */
+function clipsAround(element: HTMLElement): Box[] {
+  const clips: Box[] = [
+    { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight },
+  ];
+  for (let box = element.parentElement; box; box = box.parentElement) {
+    const style = getComputedStyle(box);
+    if (/(auto|scroll|hidden|clip)/.test(style.overflowX + style.overflowY))
+      clips.push(boxOf(box.getBoundingClientRect()));
+  }
+  return clips;
+}
+
+/** Scrolls each frame wholly into view where it is not and fits, and returns a function that scrolls everything back. */
+async function bringIntoView(frames: HTMLElement[]): Promise<() => void> {
+  const scrolled = new Map<Element, { top: number; left: number }>();
+  for (const frame of frames) {
+    const box = boxOf(frame.getBoundingClientRect());
+    const seen = visiblePart(box, clipsAround(frame));
+    const whole =
+      seen !== null && seen.width >= box.width && seen.height >= box.height;
+    if (whole) continue;
+    for (let at = frame.parentElement; at; at = at.parentElement)
+      if (!scrolled.has(at))
+        scrolled.set(at, { top: at.scrollTop, left: at.scrollLeft });
+    frame.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+  if (scrolled.size > 0)
+    await new Promise((done) =>
+      requestAnimationFrame(() => requestAnimationFrame(done)),
+    );
+  return () => {
+    for (const [box, { top, left }] of scrolled) {
+      box.scrollTop = top;
+      box.scrollLeft = left;
+    }
+  };
+}
+
+/** The engine's picture of the window, and where each frame is in it, taken before the page is opened out for the drawing. */
+async function frameShots(
+  frames: HTMLElement[],
+  view: ViewPicture,
+): Promise<{
+  image: HTMLImageElement;
+  ratio: number;
+  seen: (Box | null)[];
+  onScreen: Box[];
+} | null> {
+  const scrollBack = await bringIntoView(frames);
+  try {
+    const onScreen = frames.map((frame) =>
+      boxOf(frame.getBoundingClientRect()),
+    );
+    const seen = frames.map((frame, at) =>
+      visiblePart(onScreen[at], clipsAround(frame)),
+    );
+    const windowWidth = window.innerWidth;
+    const bytes = await view().catch(() => null);
+    if (!bytes || bytes.length === 0) return null;
+    const url = URL.createObjectURL(
+      new Blob([new Uint8Array(bytes)], { type: "image/png" }),
+    );
+    try {
+      const image = await loadDrawing(url);
+      return {
+        image,
+        ratio: viewRatio(image.naturalWidth, windowWidth),
+        seen,
+        onScreen,
+      };
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  } catch {
+    return null;
+  } finally {
+    scrollBack();
+  }
+}
+
+/** Lays each frame's part of the window's picture into a part of the drawing, crossing through what it does not reach. */
+function pasteFrames(
+  context: CanvasRenderingContext2D,
+  pastes: FramePaste[],
+  view: { image: HTMLImageElement; ratio: number } | null,
+  slice: Slice,
+  scale: number,
+) {
+  for (const paste of pastes) {
+    const at = (box: Box) =>
+      [
+        box.left * scale,
+        (box.top - slice.top) * scale,
+        box.width * scale,
+        box.height * scale,
+      ] as const;
+    const [x, y, w, h] = at(paste.whole);
+    context.save();
+    context.fillStyle = "rgba(128, 128, 128, 0.35)";
+    context.fillRect(x, y, w, h);
+    context.strokeStyle = "#808080";
+    context.lineWidth = 3;
+    context.beginPath();
+    context.moveTo(x, y);
+    context.lineTo(x + w, y + h);
+    context.moveTo(x + w, y);
+    context.lineTo(x, y + h);
+    context.stroke();
+    context.restore();
+    if (!view || !paste.from || !paste.to) continue;
+    const k = view.ratio;
+    context.drawImage(
+      view.image,
+      paste.from.left * k,
+      paste.from.top * k,
+      paste.from.width * k,
+      paste.from.height * k,
+      ...at(paste.to),
+    );
+  }
+}
+
 /** Loads the page's drawing as an image, as html-to-image does, decoded and a frame later so it is whole when drawn. */
 function loadDrawing(url: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -230,6 +425,8 @@ async function drawPart(
   width: number,
   scale: number,
   background: string,
+  pastes: FramePaste[] = [],
+  view: { image: HTMLImageElement; ratio: number } | null = null,
 ): Promise<Uint8Array> {
   const canvas = document.createElement("canvas");
   canvas.width = Math.max(1, Math.round(width * scale));
@@ -249,6 +446,7 @@ async function drawPart(
     canvas.width,
     canvas.height,
   );
+  pasteFrames(context, pastes, view, slice, scale);
   const blob = await new Promise<Blob | null>((done) =>
     canvas.toBlob(done, "image/png"),
   );
@@ -260,10 +458,20 @@ async function drawPart(
  * Draws an element whole, scrolled parts included, as PNG bytes: one picture, or a long page's parts top to bottom (0.187.0).
  * The page is drawn once, as html-to-image's SVG, and each part is cut from that drawing at full sharpness: before, html-to-image
  * shrank a page past 16,384 pixels whole to fit its one canvas.
+ *
+ * A plugin's page in a frame (0.194.2) is taken from `view`, the engine's picture of the window as it shows, before the page is
+ * opened out, and laid in at the frame's place; without `view`, or where the window's picture does not reach, the frame's place is
+ * crossed through, so a gap is seen rather than a blank that looks like an empty page.
  */
-export async function capture(element: HTMLElement): Promise<Uint8Array[]> {
+export async function capture(
+  element: HTMLElement,
+  view: ViewPicture | null = null,
+): Promise<Uint8Array[]> {
   const { toSvg } = await import("html-to-image");
   const background = getComputedStyle(document.body).backgroundColor;
+  const frames = [...element.querySelectorAll<HTMLElement>("iframe")];
+  const shots =
+    frames.length > 0 && view ? await frameShots(frames, view) : null;
   const putBoxesBack = openScrollingBoxes(element);
   const putButtonsBack = keepButtonWordsWhole(
     element.querySelectorAll<HTMLElement>("button"),
@@ -274,8 +482,24 @@ export async function capture(element: HTMLElement): Promise<Uint8Array[]> {
   };
   const width = element.scrollWidth;
   const height = element.scrollHeight + PICTURE_SPARE_PX;
+  let pastes: FramePaste[] = [];
   let drawing: string;
   try {
+    // Where each frame lands in the drawing, measured with the page opened out as it is drawn.
+    const outer = element.getBoundingClientRect();
+    pastes = frames.map((frame, at) => {
+      const box = boxOf(frame.getBoundingClientRect());
+      const inDrawing = {
+        left: box.left - outer.left + element.scrollLeft,
+        top: box.top - outer.top + element.scrollTop,
+      };
+      const onScreen = shots?.onScreen[at] ?? box;
+      return framePaste(
+        { ...onScreen, width: box.width, height: box.height },
+        shots?.seen[at] ?? null,
+        inDrawing,
+      );
+    });
     drawing = await toSvg(element, {
       backgroundColor: background,
       width,
@@ -304,7 +528,9 @@ export async function capture(element: HTMLElement): Promise<Uint8Array[]> {
   );
   const parts: Uint8Array[] = [];
   for (const slice of slices)
-    parts.push(await drawPart(image, slice, width, scale, background));
+    parts.push(
+      await drawPart(image, slice, width, scale, background, pastes, shots),
+    );
   return parts;
 }
 

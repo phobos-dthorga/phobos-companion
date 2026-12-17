@@ -11,7 +11,7 @@
     settledLooks,
     stillLoading,
   } from "./capture";
-  import { savePicture, showPicture } from "./desktopClient";
+  import { pictureOfView, savePicture, showPicture } from "./desktopClient";
 
   /**
    * Save a picture: the whole window, the page's scrolled parts included, saved into the Companion's folder in the owner's Pictures
@@ -95,7 +95,7 @@
     if (!whole) return;
     result = { state: "drawing" };
     try {
-      const parts = await capture(whole);
+      const parts = await capture(whole, pictureOfView);
       // A long page's parts are saved, never copied: the clipboard holds one picture (0.187.0).
       const copied = parts.length === 1 && (await copyPicture(parts[0]));
       const saved = await savePicture(

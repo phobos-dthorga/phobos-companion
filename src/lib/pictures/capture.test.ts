@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   CANVAS_LIMIT_PX,
+  framePaste,
+  overlap,
+  viewRatio,
+  visiblePart,
   joinParts,
   keepButtonWordsWhole,
   LOADING_MARK,
@@ -18,6 +22,59 @@ import {
 } from "./capture";
 
 describe("pictures of a page", () => {
+  it("lays a plugin's page in from the window's picture at the frame's place in the drawing (0.194.2: the bench came out blank)", () => {
+    // The frame shows 200 down the window, the page scrolled 300 down, so it sits 500 down the drawing.
+    const onScreen = { left: 300, top: 200, width: 800, height: 600 };
+    const seen = visiblePart(onScreen, [
+      { left: 0, top: 0, width: 1600, height: 900 },
+    ]);
+    expect(seen).toEqual(onScreen);
+    expect(framePaste(onScreen, seen, { left: 40, top: 500 })).toEqual({
+      from: onScreen,
+      to: { left: 40, top: 500, width: 800, height: 600 },
+      whole: { left: 40, top: 500, width: 800, height: 600 },
+    });
+  });
+
+  it("takes only the part of a frame the window shows, and crosses through the rest", () => {
+    // The window ends 700 down, and the page's own scrolling box cuts it off at 250 across.
+    const onScreen = { left: 100, top: 400, width: 800, height: 600 };
+    const seen = visiblePart(onScreen, [
+      { left: 0, top: 0, width: 1600, height: 700 },
+      { left: 250, top: 0, width: 2000, height: 2000 },
+    ]);
+    expect(seen).toEqual({ left: 250, top: 400, width: 650, height: 300 });
+    const paste = framePaste(onScreen, seen, { left: 10, top: 1000 });
+    expect(paste.to).toEqual({ left: 160, top: 1000, width: 650, height: 300 });
+    expect(paste.whole).toEqual({
+      left: 10,
+      top: 1000,
+      width: 800,
+      height: 600,
+    });
+  });
+
+  it("crosses a frame through whole where the window shows none of it, or there is no picture of the window", () => {
+    const onScreen = { left: 0, top: 1200, width: 800, height: 600 };
+    expect(
+      visiblePart(onScreen, [{ left: 0, top: 0, width: 1600, height: 900 }]),
+    ).toBeNull();
+    expect(
+      overlap(onScreen, { left: 800, top: 1200, width: 10, height: 10 }),
+    ).toBeNull();
+    expect(framePaste(onScreen, null, { left: 0, top: 0 })).toEqual({
+      from: null,
+      to: null,
+      whole: { left: 0, top: 0, width: 800, height: 600 },
+    });
+  });
+
+  it("reads the window's picture at the screen's own sharpness (0.194.2: the owner's 2752-wide window at 125%)", () => {
+    expect(viewRatio(3440, 2752)).toBe(1.25);
+    expect(viewRatio(0, 2752)).toBe(1);
+    expect(viewRatio(3440, 0)).toBe(1);
+  });
+
   it("keeps a button's word whole in the picture, then puts its own wrapping back (0.194.1: Build drew as Buil over d)", () => {
     const buttons = [
       { style: { whiteSpace: "" } },

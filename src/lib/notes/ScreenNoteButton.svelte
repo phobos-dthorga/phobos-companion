@@ -3,6 +3,7 @@
   import { t } from "../i18n/runtime";
   import { register } from "../shortcuts/registry";
   import { capture } from "../pictures/capture";
+  import { pictureOfView } from "../pictures/desktopClient";
   import WindowDialog from "../shell/WindowDialog.svelte";
   import { addressOf } from "../navigation/place";
   import { here } from "../navigation/navigation.svelte";
@@ -90,7 +91,7 @@
 
   async function draw(part: HTMLElement) {
     // A long page comes in parts (0.187.0); the dialog shows the first, the note keeps them all.
-    const parts = await capture(part);
+    const parts = await capture(part, pictureOfView);
     const preview = URL.createObjectURL(
       new Blob([new Uint8Array(parts[0])], { type: "image/png" }),
     );

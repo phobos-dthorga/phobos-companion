@@ -4,6 +4,22 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.194.2] - 2026-12-17
+
+**A picture or a screen note taken on a plugin's page shows the plugin's page** (your screen note on Art and Sound's bench, 17 Dec
+2026: "it looks like the screenshot for this isn't being taken properly either x_x").
+
+### Fixed
+
+- **The plugin's page is in the picture, as you saw it.** The Companion draws its own pages into a picture itself, but a plugin's
+  page sits in a locked frame it cannot read, so that part came out blank. It now asks Windows' window engine for a picture of the
+  window as it shows, and lays the frame's part of it in at the frame's place. Nothing is asked of the plugin, so a plugin cannot
+  put anything else in its place. Where the frame is partly out of view it is scrolled into view for the picture, then back.
+  Where the engine's picture cannot be had, the frame's place is crossed through, so a gap is never mistaken for an empty page.
+  **A report to the Companion's makers on GitHub** still crosses it through, since a plugin's page may show your folders.
+  A larger picture than the window is expected: it holds the whole page, the parts scrolled out of view too, at the screen's own
+  sharpness: the note's 2741 by 1779 fits the page alone, without the page list, in a window 2752 wide drawn at 125%.
+
 ## [0.194.1] - 2026-12-17
 
 **Check what they mean for ours no longer sits at "Checking our XML patches 4 of 5" with no word why** (your screen note on Mods,

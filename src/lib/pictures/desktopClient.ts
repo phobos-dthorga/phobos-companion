@@ -29,3 +29,16 @@ export async function showPicture(
     state: "ready",
   }));
 }
+
+/**
+ * The engine's own picture of the window as it shows, PNG bytes (0.194.2), for a plugin's page in its locked frame, which the
+ * window cannot draw itself; null where it cannot be had (not on Windows, or the engine refused).
+ */
+export async function pictureOfView(): Promise<Uint8Array | null> {
+  const answer = await ask<ArrayBuffer, { state: "ready"; bytes: Uint8Array }>(
+    "picture_of_view",
+    {},
+    (bytes) => ({ state: "ready", bytes: new Uint8Array(bytes) }),
+  );
+  return answer.state === "ready" ? answer.bytes : null;
+}

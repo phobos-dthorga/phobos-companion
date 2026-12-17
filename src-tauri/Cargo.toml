@@ -1,6 +1,6 @@
 [package]
 name = "phobos-companion"
-version = "0.194.1"
+version = "0.194.2"
 description = "D'thorga Companion: one desktop program for every game you mod"
 authors = ["Phobos A. D'thorga"]
 edition = "2024"
@@ -25,6 +25,13 @@ tauri = { version = "~2.12.5", features = [] }
 tauri-plugin-dialog = "~2.8.4"
 tauri-plugin-global-shortcut = "=2.4.1"
 tauri-plugin-updater = "2.14.1"
+
+# A picture of the window as the engine draws it, for a plugin's page the window cannot read (0.194.2, `src/view_picture.rs`);
+# the versions are the ones Tauri uses.
+[target.'cfg(windows)'.dependencies]
+webview2-com = "0.39"
+windows = { version = "0.62", features = ["Win32_System_Com", "Win32_System_Com_StructuredStorage"] }
+windows-core = "0.62"
 
 # The break-out trial hears the window's engine itself; the versions are the ones Tauri uses.
 [target.'cfg(windows)'.dev-dependencies]

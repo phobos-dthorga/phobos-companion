@@ -44,6 +44,8 @@
     const putBack = hideHome(main, home);
     try {
       // A long page comes in parts (0.187.0); the dialog shows the first, and every part is saved for the issue.
+      // A plugin's page is crossed through, never pictured (0.194.2): this picture may go to GitHub, and the home folder is
+      // hidden only in the Companion's own text.
       const parts = await capture(main);
       const preview = URL.createObjectURL(
         new Blob([new Uint8Array(parts[0])], { type: "image/png" }),

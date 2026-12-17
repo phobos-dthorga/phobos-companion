@@ -117,6 +117,85 @@ async function audit(page: Page) {
 }
 
 test.describe("A plugin's own page", () => {
+  test("is in a picture of the window, laid in from the window's own picture at the frame's place (0.194.2)", async ({
+    page,
+  }) => {
+    await open(page, {
+      save_picture: { result: "C:/Pictures/Room used.png" },
+      show_picture: { result: null },
+    });
+    await listed(page).click();
+    await expect(
+      page
+        .frameLocator("iframe")
+        .getByRole("button", { name: "Measure my repositories" }),
+    ).toBeVisible();
+    // The host's picture of the window stands in as one colour the page never uses; the picture sent to be saved is kept.
+    await page.evaluate(() => {
+      const scope = window as unknown as {
+        __TAURI_INTERNALS__: {
+          invoke: (c: string, a: unknown, o: unknown) => Promise<unknown>;
+        };
+        saved: Uint8Array | null;
+      };
+      scope.saved = null;
+      const invoke = scope.__TAURI_INTERNALS__.invoke;
+      scope.__TAURI_INTERNALS__.invoke = async (command, args, options) => {
+        if (command === "picture_of_view") {
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(window.innerWidth * devicePixelRatio);
+          canvas.height = Math.round(window.innerHeight * devicePixelRatio);
+          const context = canvas.getContext("2d")!;
+          context.fillStyle = "#ff00ff";
+          context.fillRect(0, 0, canvas.width, canvas.height);
+          const blob = await new Promise<Blob | null>((done) =>
+            canvas.toBlob(done, "image/png"),
+          );
+          return blob!.arrayBuffer();
+        }
+        if (command === "save_picture" && args instanceof Uint8Array)
+          scope.saved = args.slice();
+        return invoke(command, args, options);
+      };
+    });
+    await page.getByRole("button", { name: "Save a picture" }).click();
+    await expect(
+      page.getByRole("status").filter({ hasText: "Saved to" }),
+    ).toBeVisible();
+    const colours = await page.evaluate(async () => {
+      const scope = window as unknown as { saved: Uint8Array | null };
+      const shell = document.querySelector(".shell")!.getBoundingClientRect();
+      const frame = document.querySelector("iframe")!.getBoundingClientRect();
+      const heading = document.querySelector("h1")!.getBoundingClientRect();
+      const image = await createImageBitmap(
+        new Blob([new Uint8Array(scope.saved!)], { type: "image/png" }),
+      );
+      const canvas = document.createElement("canvas");
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const context = canvas.getContext("2d")!;
+      context.drawImage(image, 0, 0);
+      const scale = image.width / document.querySelector(".shell")!.scrollWidth;
+      const at = (x: number, y: number) =>
+        Array.from(
+          context
+            .getImageData(
+              Math.round((x - shell.left) * scale),
+              Math.round((y - shell.top) * scale),
+              1,
+              1,
+            )
+            .data.slice(0, 3),
+        );
+      return {
+        frame: at(frame.left + frame.width / 2, frame.top + frame.height / 2),
+        heading: at(heading.left + 2, heading.top + heading.height / 2),
+      };
+    });
+    expect(colours.frame).toEqual([255, 0, 255]);
+    expect(colours.heading).not.toEqual([255, 0, 255]);
+  });
+
   test("stands under Plugins, says whose it is, draws in the theme and is answered", async ({
     page,
   }) => {

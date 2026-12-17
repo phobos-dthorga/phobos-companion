@@ -4,6 +4,21 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.195.1] - 2026-12-17
+
+**Changes opens in about half a second instead of nine** (your go-ahead of 17 Dec 2026, after asking what the cache was about).
+
+### Fixed
+
+- **Changes remembers which commit wrote each changelog entry.** To find it, the tools replay every change ever made to each
+  changelog, and that replay was 8.4 of the page's 9.2 seconds on phobos-rimworld. Mods already kept those answers; Changes now
+  shares them, so either page reading a changelog spares the other. A changelog with a new commit, or an edit not committed yet,
+  is read afresh, so an answer is never stale. Measured on phobos-rimworld: 12.3 seconds with nothing remembered, then 0.5, with
+  the same answer to the byte. Opening an entry's code takes its commit from the same answers.
+- **The Companion's tools and your repository's own no longer throw away each other's remembered answers.** Each version of
+  the tools emptied what another version had kept, so whenever a session ran the repository's tools, Mods and Changes worked
+  everything out again on their next reading. The first reading after this update starts once afresh. Kit 1.279.0.
+
 ## [0.195.0] - 2026-12-17
 
 **Install only what's committed and safe, on Mods** (your request of 17 Dec 2026: a button that "will only install/compile new

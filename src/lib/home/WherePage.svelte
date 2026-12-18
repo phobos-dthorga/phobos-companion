@@ -34,6 +34,7 @@
   import type { Claim } from "../claims/types";
   import DecisionsNote from "../decisions/DecisionsNote.svelte";
   import PicksNote from "../picks/PicksNote.svelte";
+  import DesignsNote from "../designs/DesignsNote.svelte";
   import PublishNote from "../publish/PublishNote.svelte";
   import PluginNotes from "../plugins/PluginNotes.svelte";
   import PluginsNote from "../plugins/PluginsNote.svelte";
@@ -224,6 +225,7 @@
     {#if agents.shown}
       <DecisionsNote game={game.id} />
       <PicksNote game={game.id} />
+      <DesignsNote game={game.id} />
     {/if}
     {#if agents.shown && notes && notes.open.length > 0}
       <NoteRow title={t("notes-title")} attention>

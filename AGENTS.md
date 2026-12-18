@@ -211,6 +211,9 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
   that repository, while the manifest calls it `writes`; it removes only those picks (and their slot's other cards) from the
   repository's `config/picks.json`, and the page says which.
 - **Timeline page only reads.** The history log it shows is written by the tools as they work, never by this program.
+- **Designs page only reads** (0.197.0; phobos-rimworld's slice dp-s3): the kit's `design-progress list`, a report its manifest calls
+  `reads`, for every repository on the list that keeps `config/designs`. Home's "Needs you" rows for slices waiting on the owner
+  come from the same reading, and its links only move through the trail.
 - **Settings page writes one file, the central settings file**: only when the owner presses Save or Use the default, or chooses a
   path in Windows' own picker (0.29.0; owner, 20 Nov 2026: "file dialog window pickers ... where ever a directory needs to be
   chosen"); only while the manifest calls it `writes`; only a setting the tools list, as one line. It never writes a repository's

@@ -62,6 +62,7 @@
     safecopies: "page-safecopies",
     decisions: "page-decisions",
     picks: "page-picks",
+    designs: "page-designs",
     about: "page-about",
     guide: "page-guide",
     plugin: "page-plugin",

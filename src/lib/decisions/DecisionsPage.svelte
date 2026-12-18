@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, tick } from "svelte";
+  import { here } from "../navigation/navigation.svelte";
   import { t } from "../i18n/runtime";
   import AskSession from "../notes/AskSession.svelte";
   import FailurePanel from "../shell/FailurePanel.svelte";
@@ -25,6 +26,8 @@
   let busy = $state<string | null>(null);
   let changing = $state<string | null>(null);
   let told = $state<{ ok: boolean; words: string } | null>(null);
+  /** Whether the page has already gone to the card a link named, so reading again after Decide stays put. */
+  let scrolled = false;
 
   async function load() {
     const answer = await readDecisions();
@@ -32,6 +35,15 @@
       answer.state === "ready"
         ? { state: "ready", list: answer.list }
         : { state: "failed", failure: answer.failure };
+    // A link to one card (0.197.0, from the Designs page): `decision` is `repository/id`; the card's id joins them with a dash.
+    const wanted = scrolled ? undefined : here().focus.decision;
+    scrolled = true;
+    if (wanted) {
+      await tick();
+      document
+        .getElementById(`decision-${wanted.replace("/", "-")}`)
+        ?.scrollIntoView({ block: "center" });
+    }
   }
 
   async function decide(

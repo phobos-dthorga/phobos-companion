@@ -1,0 +1,352 @@
+<script lang="ts">
+  import { onMount, tick } from "svelte";
+  import { t } from "../i18n/runtime";
+  import { go, here } from "../navigation/navigation.svelte";
+  import FailurePanel from "../shell/FailurePanel.svelte";
+  import Placeholder from "../shell/Placeholder.svelte";
+  import type { Failure } from "../shell/types";
+  import { readDesigns } from "./desktopClient";
+  import {
+    STEPS,
+    builtPlace,
+    parts,
+    projects,
+    sliceKey,
+    stepDone,
+    totals,
+    waitPlace,
+  } from "./presentation";
+  import type { DesignsList, Slice, Wait } from "./types";
+
+  /**
+   * Designs (0.197.0; phobos-rimworld's slice dp-s3, the owner's go of 19 Dec 2026; DP10): every design project in every repository
+   * that keeps design lists, the most recently worked on first. Each firm slice is a row with its four steps as marks and what it
+   * waits on as links; sketches are greyed below; dropped and merged slices wait behind Show all. The page only reads.
+   */
+  type Reading =
+    | { state: "reading" }
+    | { state: "ready"; list: DesignsList }
+    | { state: "failed"; failure: Failure };
+
+  /** Each step's name, as a message key (written out, so the catalogue check finds each). */
+  const STEP_WORDS: Record<(typeof STEPS)[number], string> = {
+    designed: "designs-step-designed",
+    answered: "designs-step-answered",
+    built: "designs-step-built",
+    seenInPlay: "designs-step-seen",
+  };
+
+  let reading = $state<Reading>({ state: "reading" });
+  let showAll = $state(false);
+
+  async function load() {
+    const answer = await readDesigns();
+    reading =
+      answer.state === "ready"
+        ? { state: "ready", list: answer.list }
+        : { state: "failed", failure: answer.failure };
+    await tick();
+    const wanted = here().focus.slice;
+    if (wanted)
+      document
+        .getElementById(`slice-${wanted}`)
+        ?.scrollIntoView({ block: "center" });
+  }
+
+  const placed = $derived(
+    reading.state === "ready" ? projects(reading.list) : [],
+  );
+  const refused = $derived(
+    reading.state === "ready"
+      ? reading.list.repositories.filter((r) => r.refusal)
+      : [],
+  );
+
+  /** A step's words, said on hover and to a screen reader: done, not yet, or why it cannot be known yet. */
+  function stepWords(slice: Slice, step: (typeof STEPS)[number]): string {
+    const done = stepDone(slice, step);
+    const name = t(STEP_WORDS[step]);
+    if (done === null)
+      return t("designs-step-unknown", {
+        step: name,
+        why:
+          slice.notYet[step as "answered" | "seenInPlay"] ??
+          t("designs-step-unknown-why"),
+      });
+    return done
+      ? t("designs-step-done", { step: name })
+      : t("designs-step-not", { step: name });
+  }
+
+  function open(wait: Wait, repository: string) {
+    const where = waitPlace(wait, repository, here().game);
+    if (where) go(where);
+  }
+
+  onMount(load);
+</script>
+
+<div class="eyebrow accent">{t("designs-kicker")}</div>
+<h1>{t("designs-title")}</h1>
+<p class="lead">{t("designs-lead")}</p>
+
+{#if reading.state === "reading"}
+  <p class="muted">{t("designs-reading")}</p>
+  <Placeholder shape="rows" />
+{:else if reading.state === "failed"}
+  <FailurePanel failure={reading.failure} onretry={load} />
+{:else}
+  {#each refused as repository (repository.repository)}
+    <div class="panel-part refused-file" data-ask>
+      <p class="problem">
+        {t("designs-refused", { repository: repository.repository })}
+      </p>
+      <p>{t("designs-refused-next")}</p>
+      <details>
+        <summary>{t("failure-details")}</summary>
+        <pre>{repository.refusal}</pre>
+      </details>
+    </div>
+  {/each}
+  {#if placed.length === 0}
+    <p class="muted">{t("designs-none")}</p>
+  {:else}
+    <label class="show-all">
+      <input type="checkbox" bind:checked={showAll} />
+      {t("designs-show-all")}
+    </label>
+    {#each placed as { repository, project } (`${repository}/${project.id}`)}
+      {@const shown = parts(project)}
+      {@const sums = totals(project)}
+      <section
+        class="panel"
+        aria-labelledby={`project-${repository}-${project.id}`}
+      >
+        <h2 id={`project-${repository}-${project.id}`}>{project.title}</h2>
+        <p class="small muted">
+          {t("designs-where", {
+            repository,
+            id: project.id,
+            when: project.lastChanged ?? t("designs-not-committed"),
+          })}
+        </p>
+        <p class="totals">
+          {t("designs-totals", {
+            slices: sums.slices,
+            built: sums.built,
+            seen: sums.seen,
+            waiting: sums.waiting,
+          })}
+        </p>
+        {#if project.records.length > 0}
+          <p class="small">
+            {t("designs-records")}
+            {#each project.records as record, n (record)}
+              {#if n > 0},
+              {/if}<code>{record}</code>
+            {/each}
+          </p>
+        {/if}
+
+        {#if shown.firm.length > 0}
+          <table class="slices">
+            <caption class="hidden-words"
+              >{t("designs-table", { title: project.title })}</caption
+            >
+            <thead>
+              <tr>
+                <th scope="col">{t("designs-col-slice")}</th>
+                {#each STEPS as step (step)}
+                  <th scope="col" class="step-col">{t(STEP_WORDS[step])}</th>
+                {/each}
+                <th scope="col">{t("designs-col-waits")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {#each shown.firm as slice (slice.id)}
+                {@const key = sliceKey(repository, slice)}
+                <tr
+                  id={`slice-${key}`}
+                  class:focused={here().focus.slice === key}
+                  class:needs={slice.needsYou}
+                >
+                  <th scope="row">
+                    <code>{slice.id}</code>
+                    <span class="name">{slice.name}</span>
+                    {#if slice.piecesLive > 0}
+                      <span class="small muted"
+                        >{t("designs-pieces", {
+                          built: slice.piecesBuilt,
+                          live: slice.piecesLive,
+                        })}</span
+                      >
+                    {/if}
+                  </th>
+                  {#each STEPS as step (step)}
+                    {@const done = stepDone(slice, step)}
+                    {@const words = stepWords(slice, step)}
+                    <td class="step-col">
+                      <span
+                        class="mark"
+                        class:done={done === true}
+                        class:unknown={done === null}
+                        title={words}
+                        aria-hidden="true"
+                        >{done === true ? "●" : done === null ? "◌" : "○"}</span
+                      ><span class="hidden-words">{words}</span>
+                    </td>
+                  {/each}
+                  <td class="waits">
+                    {#if slice.needsYou}
+                      <span class="needs-word">{t("designs-needs-you")}</span>
+                    {/if}
+                    {#each slice.waitsFor as wait, n (n)}
+                      {#if waitPlace(wait, repository, null)}
+                        <button
+                          type="button"
+                          class="action wait"
+                          class:owner={wait.owner}
+                          onclick={() => open(wait, repository)}
+                          >{wait.words}</button
+                        >
+                      {:else}
+                        <span class="wait plain" class:owner={wait.owner}
+                          >{wait.words}</span
+                        >
+                      {/if}
+                    {/each}
+                    {#each slice.built as built (`${built.mod} ${built.version}`)}
+                      <button
+                        type="button"
+                        class="action wait built"
+                        onclick={() =>
+                          go(builtPlace(built, repository, here().game))}
+                        >{t("designs-built-in", {
+                          mod: built.mod,
+                          version: built.version,
+                        })}</button
+                      >
+                    {/each}
+                  </td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        {/if}
+
+        {#if shown.sketches.length > 0}
+          <h3 class="small">{t("designs-sketches")}</h3>
+          <ul class="sketches">
+            {#each shown.sketches as slice (slice.id)}
+              <li id={`slice-${sliceKey(repository, slice)}`}>
+                <code>{slice.id}</code>
+                {slice.name}
+                {#if slice.waitsFor.length > 0}
+                  <span class="small"
+                    >({t("designs-sketch-waits", {
+                      waits: slice.waitsFor.map((w) => w.words).join("; "),
+                    })})</span
+                  >
+                {/if}
+              </li>
+            {/each}
+          </ul>
+        {/if}
+
+        {#if showAll && shown.gone.length > 0}
+          <h3 class="small">{t("designs-gone")}</h3>
+          <ul class="sketches">
+            {#each shown.gone as slice (slice.id)}
+              <li>
+                <code>{slice.id}</code>
+                {slice.name}:
+                {slice.state === "dropped"
+                  ? t("designs-dropped", { why: slice.why ?? "" })
+                  : t("designs-merged", { into: slice.into ?? "" })}
+              </li>
+            {/each}
+          </ul>
+        {:else if shown.gone.length > 0}
+          <p class="small muted">
+            {t("designs-gone-hidden", { count: shown.gone.length })}
+          </p>
+        {/if}
+      </section>
+    {/each}
+  {/if}
+  <p class="small muted">{t("designs-how")}</p>
+{/if}
+
+<style>
+  .show-all {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    min-height: 44px;
+  }
+  .totals {
+    font-weight: 600;
+  }
+  .slices {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .slices th,
+  .slices td {
+    padding: 6px 8px;
+    border-top: 1px solid var(--colour-line);
+    text-align: start;
+    vertical-align: top;
+  }
+  .slices th[scope="row"] {
+    font-weight: 400;
+  }
+  .name {
+    display: block;
+  }
+  .step-col {
+    text-align: center;
+    width: 6.5em;
+  }
+  .mark {
+    font-size: 1.2rem;
+    color: var(--colour-text-muted);
+  }
+  .mark.done {
+    color: var(--colour-success);
+  }
+  .waits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .wait.owner {
+    font-weight: 600;
+  }
+  .plain {
+    padding: 4px 0;
+  }
+  .needs-word {
+    font-weight: 600;
+    color: var(--colour-accent);
+  }
+  tr.needs {
+    background-image: linear-gradient(var(--tint-accent), var(--tint-accent));
+  }
+  tr.focused {
+    outline: 2px solid var(--colour-accent);
+  }
+  .sketches {
+    color: var(--colour-text-muted);
+    padding-inline-start: 1.2em;
+  }
+  .hidden-words {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>

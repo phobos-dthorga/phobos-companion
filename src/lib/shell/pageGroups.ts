@@ -53,6 +53,7 @@ export const PAGE_GROUPS: PageGroup[] = [
       "safecopies",
       "decisions",
       "picks",
+      "designs",
       "about",
       "guide",
     ],

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { t } from "../i18n/runtime";
+  import { here } from "../navigation/navigation.svelte";
   import { nameOf } from "../notes/notes";
   import AskSession from "../notes/AskSession.svelte";
   import { OTHER, type Decision } from "./types";
@@ -29,10 +30,15 @@
   let words = $state(decision.answer?.words ?? "");
 
   const base = $derived(`decision-${repository}-${decision.id}`);
+  /** The card a link opened the page at (0.197.0: the Designs page's card links), as `repository/id`. */
+  const focused = $derived(
+    here().focus.decision === `${repository}/${decision.id}`,
+  );
 </script>
 
 <article
   class="decision"
+  class:focused
   id={base}
   aria-labelledby={`${base}-question`}
   data-ask
@@ -97,6 +103,9 @@
 </article>
 
 <style>
+  .decision.focused {
+    outline: 2px solid var(--colour-accent);
+  }
   .decision {
     margin-bottom: 14px;
     padding: 16px 20px;

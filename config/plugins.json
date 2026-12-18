@@ -15,8 +15,14 @@
         ],
         "data": ["screen-notes", "decisions"]
       },
-      "pages": ["decisions", "picks"],
-      "commands": ["claims", "decisions", "picks", "screen-notes"],
+      "pages": ["decisions", "picks", "designs"],
+      "commands": [
+        "claims",
+        "decisions",
+        "design-progress",
+        "picks",
+        "screen-notes"
+      ],
       "games": []
     },
     {

@@ -1,0 +1,165 @@
+import { describe, expect, it } from "vitest";
+import {
+  builtPlace,
+  needingYou,
+  ownerWaits,
+  parts,
+  projects,
+  stepDone,
+  totals,
+  waitPlace,
+} from "./presentation";
+import type { DesignsList, Project, Slice, Wait } from "./types";
+
+function slice(id: string, more: Partial<Slice> = {}): Slice {
+  return {
+    id,
+    name: `Slice ${id}`,
+    state: "firm",
+    go: "waits",
+    built: [],
+    pieces: [],
+    steps: { designed: true, answered: true, built: false, seenInPlay: null },
+    notYet: { seenInPlay: "not worked out yet" },
+    piecesBuilt: 0,
+    piecesLive: 0,
+    waitsFor: [],
+    needsYou: false,
+    ...more,
+  };
+}
+
+function project(
+  id: string,
+  lastChanged: string | null,
+  slices: Slice[],
+): Project {
+  return {
+    id,
+    title: id,
+    records: [`docs/${id}.md`],
+    file: `config/designs/${id}.json`,
+    lastChanged,
+    slices,
+  };
+}
+
+const go: Wait = {
+  kind: "go",
+  id: null,
+  done: false,
+  owner: true,
+  words: "a go",
+};
+const card: Wait = {
+  kind: "card",
+  id: "ab-shape",
+  done: false,
+  owner: true,
+  words: "card ab-shape",
+};
+const answered: Wait = {
+  kind: "card",
+  id: "ab-done",
+  done: true,
+  owner: false,
+  words: "card ab-done (answered, to act on)",
+};
+
+const list: DesignsList = {
+  repositories: [
+    {
+      repository: "game-a",
+      root: "/a",
+      projects: [
+        project("old", "2026-12-01", [
+          slice("old-s1", {
+            steps: {
+              designed: true,
+              answered: true,
+              built: true,
+              seenInPlay: null,
+            },
+          }),
+        ]),
+        project("new", "2026-12-18", [
+          slice("new-s1", { waitsFor: [go, answered], needsYou: true }),
+          slice("new-s2", { state: "sketch", waitsFor: [card] }),
+          slice("new-s3", { state: "dropped", why: "not wanted" }),
+        ]),
+      ],
+    },
+    {
+      repository: "game-b",
+      root: "/b",
+      projects: [project("draft", null, [slice("draft-s1")])],
+    },
+  ],
+};
+
+describe("the Designs page", () => {
+  it("puts the most recently worked on project first, a list never committed before all", () => {
+    expect(projects(list).map((p) => p.project.id)).toEqual([
+      "draft",
+      "new",
+      "old",
+    ]);
+  });
+
+  it("keeps firm slices, sketches and dropped or merged ones apart", () => {
+    const found = parts(list.repositories[0]!.projects[1]!);
+    expect(found.firm.map((s) => s.id)).toEqual(["new-s1"]);
+    expect(found.sketches.map((s) => s.id)).toEqual(["new-s2"]);
+    expect(found.gone.map((s) => s.id)).toEqual(["new-s3"]);
+  });
+
+  it("counts firm slices only", () => {
+    expect(totals(list.repositories[0]!.projects[0]!)).toEqual({
+      slices: 1,
+      built: 1,
+      seen: 0,
+      waiting: 0,
+    });
+    expect(totals(list.repositories[0]!.projects[1]!)).toEqual({
+      slices: 1,
+      built: 0,
+      seen: 0,
+      waiting: 1,
+    });
+  });
+
+  it("leaves a step it cannot work out as unknown, never as not done", () => {
+    expect(stepDone(slice("x"), "seenInPlay")).toBeNull();
+    expect(stepDone(slice("x"), "designed")).toBe(true);
+  });
+
+  it("gives Home one row per slice waiting on the owner, and only the owner's waits", () => {
+    const rows = needingYou(list);
+    expect(rows.map((r) => r.slice.id)).toEqual(["new-s1"]);
+    expect(ownerWaits(rows[0]!.slice).map((w) => w.kind)).toEqual(["go"]);
+  });
+
+  it("links a card, a pick and a slice to where each is, and a go to nowhere", () => {
+    expect(waitPlace(card, "game-a", "g")?.page).toBe("decisions");
+    expect(waitPlace(card, "game-a", "g")?.focus).toEqual({
+      decision: "game-a/ab-shape",
+    });
+    expect(
+      waitPlace({ ...card, kind: "pick", id: "kettle" }, "game-a", null)?.focus,
+    ).toEqual({ pick: "game-a/kettle" });
+    expect(
+      waitPlace({ ...card, kind: "slice", id: "new-s0" }, "game-a", null)?.page,
+    ).toBe("designs");
+    expect(waitPlace(go, "game-a", null)).toBeNull();
+  });
+
+  it("opens a built version's changelog in the repository it was built in", () => {
+    expect(
+      builtPlace({ mod: "Kit", repository: "kit" }, "game-a", null).focus,
+    ).toEqual({ repository: "kit", product: "Kit" });
+    expect(builtPlace({ mod: "Mod" }, "game-a", null).focus).toEqual({
+      repository: "game-a",
+      product: "Mod",
+    });
+  });
+});

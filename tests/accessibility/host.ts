@@ -178,6 +178,8 @@ export async function mockHost(
     },
     // Home's Safe copies card (0.42.0) reads on every visit; a test that is not about it sees a game that lists none.
     safe_copies_status: { result: [] },
+    // Home asks for design slices that need you (0.197.0); a test that is not about them sees a PC with no design lists.
+    designs_list: { result: { repositories: [] } },
     // The status bar's activity (0.86.0) is read every second on every page; a test that is not about it sees none yet.
     activity: { result: [] },
     // Kept answers (0.116.0): a test that is not about them has none, so each page reads as before; reading ahead is on, as by

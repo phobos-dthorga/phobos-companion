@@ -38,15 +38,7 @@ pub struct PickResult {
 
 /// Every repository on the owner's list that is on this PC, and this program's own, each once.
 fn roots() -> Result<Vec<(String, PathBuf)>, Failure> {
-    let mut found: Vec<(String, PathBuf)> =
-        games::every_repository()?.into_iter().filter(|r| r.path.is_dir()).map(|r| (r.name, r.path)).collect();
-    let own = companion_core::repository_root();
-    if let Some(name) = own.canonicalize().ok().and_then(|p| p.file_name().map(|n| n.to_string_lossy().into_owned()))
-        && !found.iter().any(|(known, _)| *known == name)
-    {
-        found.push((name, own));
-    }
-    Ok(found)
+    games::every_repository_here_and_own()
 }
 
 /// Whether a repository keeps a picks file: only those are asked.

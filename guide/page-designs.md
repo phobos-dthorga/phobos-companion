@@ -1,0 +1,36 @@
+---
+title: Designs
+kind: page
+page: designs
+go: designs
+words: design, slice, progress, record, built, go, waiting, plan
+see: page-decisions, page-picks, page-changes
+for: agents
+---
+**How far along each design is, slice by slice**, from every repository that keeps design lists. The design most recently
+worked on comes first.
+
+A design record splits its work into **slices**. Each slice is a row with four steps, a mark for each:
+
+1. **Designed**: the slice is firm, not a sketch.
+2. **Answered**: no question on [Decisions](page-decisions) still holds it back.
+3. **Built**: it is in a version. The version's button opens its changelog on [Changes](page-changes).
+4. **Seen in play**: this will come from your verdicts on the test list. Until then its mark stays a dotted ring, which means
+   "not worked out yet", never "not tested".
+
+A filled mark is done and an empty ring is not yet. Point at a mark, or use a screen reader, to hear its words.
+
+**Waits on** says what each slice still needs. A **question** button opens Decisions at that card, a **picture** button opens
+[Picks](page-picks) at that pick, and another slice's button takes you to that slice. Anything that waits on you is in bold,
+and the row says **Needs you:**. Home gives each slice that needs you a row of its own, with **Open in Designs**.
+
+**Sketches** are greyed below each design's table. Dropped and merged slices stay hidden until you tick **Show dropped and
+merged slices too**, so their names are never lost.
+
+The page only reads. A repository starts its lists with a file in `config/designs`; an agent session keeps them up to date.
+
+**A repository whose design lists have a mistake** says so at the top, with the reason under **Technical details**. The
+other repositories show as usual.
+
+### Keys
+- **Shift+L** opens Designs.

@@ -4,6 +4,37 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.197.0] - 2026-12-19
+
+**A new Designs page shows how far along each design is, slice by slice, and Home tells you which slices wait on you**
+(phobos-rimworld's slice dp-s3, your go of 19 Dec 2026: "Go ahead with dp-s3"; your card dp-page: "a Designs page, plus one Home
+'Needs you' row per slice waiting on the owner").
+
+### Added
+
+- **Designs** (Tools group, **Shift+L**): every design project in every repository that keeps design lists (`config/designs`),
+  the most recently worked on first. Each project shows its records and a totals line ("2 slices: 1 built, 0 seen in play, 1
+  waiting"). Each firm slice is a row with its four steps as marks: designed, answered, built and seen in play. A filled mark is done and an
+  empty ring is not yet. A dotted ring means it can't be worked out yet, as seen in play is until your test-list verdicts feed it. Each mark says its
+  words on hover and to a screen reader. **Waits on** links each wait to where it is: a question opens Decisions at that card,
+  a picture opens Picks at that pick, and another slice moves to that slice. A built version opens its changelog on Changes.
+  What waits on you is in bold. Sketches are greyed below, and dropped and merged slices wait behind **Show dropped and merged
+  slices too**. The page only reads. Checked with the kit's list on two games' repositories: phobos-rimworld (one project, three
+  slices waiting on you) and phobos-ostranauts (no lists yet: the page says how a repository starts one).
+- **Home's "Needs you" gives each slice that waits on you a row of its own**: the slice, its design, what it waits on you for
+  (a go, a question you haven't answered, a picture you haven't picked) and **Open in Designs**. Shown where Decisions and Picks
+  are, with the agent-session features.
+- **Decisions opens at one card when a link names it** (focus `decision`, as `repository/id`): the card is marked and scrolled
+  to, once, so answering doesn't move the page.
+
+### Changed
+
+- **The tools are kit 1.285.0** (from 1.282.0, taking in 1.283.0's `design-progress` command and 1.284.0's gate step). 1.285.0
+  says what kind each wait is, which slices wait on you, and when each design list last changed, so the page reads the kit's
+  report and never the lists themselves.
+- **Decisions, Picks and Designs share one list of repositories** (`games::every_repository_here_and_own` in `companion-core`),
+  where Decisions and Picks each had their own copy.
+
 ## [0.196.2] - 2026-12-18
 
 **One repository's broken picks file no longer empties the whole Picks page**, as Decisions was put right in 0.196.1 (your

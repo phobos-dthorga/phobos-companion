@@ -35,6 +35,8 @@ An address is written `dthorga://page/game?key=value`, with `dialog=code`, `dial
 | --- | --- |
 | Changes | `repository`, and `changelog` or `product`; `page` (0.21.0); `commits`, a repository with no changelog whose commits are listed (0.53.0) |
 | Picks | `pick`, as `repository/id` (0.55.0) |
+| Decisions | `decision`, as `repository/id`: the card a link opened it at, marked and scrolled to (0.197.0) |
+| Designs | `slice`, as `repository/id`: the slice a link opened it at, marked and scrolled to (0.197.0) |
 | Publish | `repository`, `mod` (a mod's catalogue name), and `tab` (`page`, `note`, `steam`, `history`, `gallery` or `pictures`) |
 | Code map | `repository`, `node` (a thing's id, `cs:...`, `def:...`, `lua:...`, `py:...`); `their` (another author's type or member, 0.26.0); `update` (a kept file, such as `Vehicles.dll`), `owner` (its mod's id) and `member` (one declaration's change), 0.26.0 |
 | Timeline | `day` (YYYY-MM-DD) |

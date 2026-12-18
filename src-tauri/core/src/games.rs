@@ -262,6 +262,20 @@ pub fn every_repository() -> Result<Vec<Repository>, Failure> {
     Ok(found)
 }
 
+/// Every repository on the list that is on this PC, and this program's own, each once, as (name, folder): the repositories the
+/// Decisions, Picks and Designs pages read (0.197.0, gathered from three copies).
+pub fn every_repository_here_and_own() -> Result<Vec<(String, std::path::PathBuf)>, Failure> {
+    let mut found: Vec<(String, std::path::PathBuf)> =
+        every_repository()?.into_iter().filter(|r| r.path.is_dir()).map(|r| (r.name, r.path)).collect();
+    let own = crate::repository_root();
+    if let Some(name) = own.canonicalize().ok().and_then(|p| p.file_name().map(|n| n.to_string_lossy().into_owned()))
+        && !found.iter().any(|(known, _)| *known == name)
+    {
+        found.push((name, own));
+    }
+    Ok(found)
+}
+
 // ---------------------------------------------------------------- adding a game (0.31.0)
 
 /// The longest id and name a new entry may have.

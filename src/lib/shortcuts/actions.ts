@@ -163,6 +163,14 @@ export const ACTIONS: Action[] = [
     words: "shortcut-page-picks",
     forAgents: true,
   },
+  /** Designs (0.197.0, slice dp-s3; agent's choice of Shift+L, for "sLices", every single letter being taken). */
+  {
+    id: "page.designs",
+    scope: "everywhere",
+    defaultKey: "Shift+l",
+    words: "shortcut-page-designs",
+    forAgents: true,
+  },
   {
     id: "page.chat",
     scope: "everywhere",

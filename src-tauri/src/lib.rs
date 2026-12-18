@@ -17,6 +17,7 @@ mod code_health_page;
 mod connections_page;
 mod crash_look;
 mod decisions_page;
+mod designs_page;
 mod explorer_page;
 mod follow_along;
 mod game_files_page;
@@ -1135,6 +1136,12 @@ async fn pick_path(
 #[tauri::command]
 async fn claims_list() -> Result<serde_json::Value, Failure> {
     blocking(claims_board::read).await
+}
+
+/// How far along each design project is, slice by slice, in every repository that keeps design lists (0.197.0, slice dp-s3).
+#[tauri::command]
+async fn designs_list() -> Result<serde_json::Value, Failure> {
+    blocking(designs_page::read).await
 }
 
 /// The decisions waiting for the owner, in every repository on the list and this program's own.
@@ -3163,6 +3170,7 @@ pub fn run() {
             safe_copies_set_daily,
             claims_list,
             decisions_list,
+            designs_list,
             ai_programs_setup,
             ai_status,
             ai_choose_service,

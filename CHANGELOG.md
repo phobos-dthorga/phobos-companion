@@ -4,6 +4,16 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.196.2] - 2026-12-18
+
+**One repository's broken picks file no longer empties the whole Picks page**, as Decisions was put right in 0.196.1 (your
+answer of 18 Dec 2026, card `decisions-page-refusal`).
+
+### Changed
+
+- **The tools are kit 1.282.0.** Reading the picks keeps a picks file the tools refuse to its own repository, with the reason,
+  and reads every other repository's picks as before.
+
 ## [0.196.1] - 2026-12-18
 
 **One repository's broken decisions file no longer empties the whole Decisions page** (your answers of 18 Dec 2026, cards

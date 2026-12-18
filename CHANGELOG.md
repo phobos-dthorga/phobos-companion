@@ -4,6 +4,17 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.196.1] - 2026-12-18
+
+**One repository's broken decisions file no longer empties the whole Decisions page** (your answers of 18 Dec 2026, cards
+`decisions-page-refusal`, `gate-reads-decisions` and `claims-one-name`).
+
+### Changed
+
+- **The tools are kit 1.281.0.** Every repository's checks now read its decisions and picks files as the Decisions and Picks pages
+  do, and refuse a card they could not show before it is committed; a file claimed on Home's board is named with its repository,
+  so two sessions writing it differently hold one claim.
+
 ## [0.196.0] - 2026-12-17
 
 **A commit that moves a submodule's pin shows what the move brought** (your request of 17 Dec 2026).

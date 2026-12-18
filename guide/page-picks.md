@@ -28,6 +28,10 @@ for the same file show as **one pick**, marked "… cards, one file", with every
 A pick whose try is already in the game is settled by itself when the page reads, and the page says which. The next waiting pick
 opens. An agent session applies it later, and it leaves the list; until then, pressing another changes it.
 
+**A repository whose picks file has a mistake** says so under its name, at the top, with the reason under **Technical
+details**, and every other repository's picks show as usual. Your picks are kept; the next agent session there puts the file
+right, or press **Ask a session** to ask for it.
+
 **Anything to add?** takes your words for the pick: what to change, what to try next, or anything the agent should know. They stay with
 that pick while you look at others, and go with your pick however you make it, by button or by key. Once kept, the line at the top
 says so and repeats them, and the list shows them beside the pick, read back from where they were kept.

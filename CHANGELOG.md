@@ -14,6 +14,15 @@ answer of 18 Dec 2026, card `decisions-page-refusal`).
 - **The tools are kit 1.282.0.** Reading the picks keeps a picks file the tools refuse to its own repository, with the reason,
   and reads every other repository's picks as before.
 
+### Fixed
+
+- **Picks shows every repository's pictures and sounds even when one repository's picks file has a mistake.** A pick the tools
+  refuse (an id such as "Bad Id") in one repository's picks file, not yet committed, stopped the whole page: the tools refused the
+  reading, so no repository's picks showed, and the checks before a commit stop it only once it is committed. Now that
+  repository's name stays at the top of the page with what happened, that your picks are kept, what happens next and **Ask a
+  session**, the tools' reason folded under **Technical details**, and every other repository's picks show as before. The Guide's
+  **Picks** page says so. Kit 1.282.0.
+
 ## [0.196.1] - 2026-12-18
 
 **One repository's broken decisions file no longer empties the whole Decisions page** (your answers of 18 Dec 2026, cards

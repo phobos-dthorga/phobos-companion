@@ -46,6 +46,8 @@ export type PicksList = {
     root: string;
     grounds: Ground[];
     picks: Pick[];
+    /** Why the kit could not read this repository's picks file; it then has no picks (kit 1.282.0; absent when read). */
+    refusal?: string;
   }[];
 };
 

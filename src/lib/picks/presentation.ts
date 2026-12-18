@@ -70,6 +70,21 @@ export function allPicks(list: PicksList): Placed[] {
   ];
 }
 
+/**
+ * The repositories whose picks file the kit refused, each with the reason (0.196.2; the owner's card decisions-page-refusal, as
+ * Decisions in 0.196.1), so the page says why their picks are missing while every other repository's show.
+ */
+export function refusedFiles(
+  list: PicksList,
+): { repository: string; refusal: string }[] {
+  return list.repositories
+    .map((r) => ({
+      repository: r.repository,
+      refusal: r.refusal?.trim() ?? "",
+    }))
+    .filter((r) => r.refusal);
+}
+
 /** A pick's key on the page and in its address: its repository and id. */
 export function keyOf(placed: Pick | Placed, repository?: string): string {
   return "pick" in placed

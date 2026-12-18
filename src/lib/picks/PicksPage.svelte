@@ -3,6 +3,7 @@
   import { t } from "../i18n/runtime";
   import { forgetAddresses } from "../media/addresses";
   import { here, setFocus } from "../navigation/navigation.svelte";
+  import AskSession from "../notes/AskSession.svelte";
   import FailurePanel from "../shell/FailurePanel.svelte";
   import Placeholder from "../shell/Placeholder.svelte";
   import type { Failure } from "../shell/types";
@@ -15,6 +16,7 @@
     allPicks,
     keyOf,
     nextWaiting,
+    refusedFiles,
     stepped,
     wordsShown,
     answerFor,
@@ -215,13 +217,43 @@
   </section>
 {/if}
 
+{#if reading.state === "ready"}
+  <!-- 0.196.2: a repository whose picks file the kit refused says so on its own line; every other repository's picks show. -->
+  {#each refusedFiles(reading.list) as found (found.repository)}
+    <section
+      class="panel-part refused-file"
+      data-ask
+      aria-labelledby={`picks-refused-${found.repository}`}
+    >
+      <h2 id={`picks-refused-${found.repository}`}>{found.repository}</h2>
+      <p class="problem">
+        {t("picks-refused", { repository: found.repository })}
+      </p>
+      <p>{t("picks-refused-safe")}</p>
+      <p>{t("picks-refused-next", { repository: found.repository })}</p>
+      <div class="buttons">
+        <AskSession
+          about={t("picks-refused-ask", { repository: found.repository })}
+          question={t("picks-refused-ask-question")}
+        />
+      </div>
+      <details>
+        <summary>{t("failure-details")}</summary>
+        <pre>{found.refusal}</pre>
+      </details>
+    </section>
+  {/each}
+{/if}
+
 {#if reading.state === "reading"}
   <p class="muted">{t("picks-reading")}</p>
   <Placeholder shape="rows" />
 {:else if reading.state === "failed"}
   <FailurePanel failure={reading.failure} onretry={load} />
 {:else if placed.length === 0}
-  <p class="muted">{t("picks-none-waiting")}</p>
+  {#if refusedFiles(reading.list).length === 0}
+    <p class="muted">{t("picks-none-waiting")}</p>
+  {/if}
 {:else}
   <p class="count">
     {reading.list.waiting > 0
@@ -308,6 +340,53 @@
 
   .count {
     font-weight: 600;
+  }
+
+  .refused-file {
+    max-width: 80ch;
+    margin-bottom: 14px;
+    border-color: var(--colour-risk);
+  }
+
+  .refused-file h2 {
+    margin: 0 0 4px;
+    font-size: var(--type-body);
+  }
+
+  .refused-file .problem {
+    color: var(--colour-risk);
+    font-weight: 600;
+  }
+
+  .refused-file p + p {
+    margin-top: 6px;
+  }
+
+  .refused-file .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .refused-file details {
+    margin-top: 8px;
+    font-size: var(--type-small);
+  }
+
+  .refused-file summary {
+    min-height: var(--control-min);
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+  }
+
+  .refused-file pre {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: var(--type-caption);
+    color: var(--colour-text-muted);
   }
 
   .layout {

@@ -5,6 +5,7 @@ import {
   joinSlots,
   keyOf,
   nextWaiting,
+  refusedFiles,
   stepped,
   wordsShown,
 } from "./presentation";
@@ -131,5 +132,31 @@ describe("picks round two (0.96.0)", () => {
       card("b", ["1"], { answer: { pick: "1", words: "", time: "" } }),
     ]);
     expect(joined[0].answer?.pick).toBe("b.1");
+  });
+});
+
+describe("refusedFiles", () => {
+  it("names a repository whose picks file was refused, with the reason, and keeps the others' picks (0.196.2)", () => {
+    const found: PicksList = {
+      waiting: 1,
+      repositories: [
+        {
+          repository: "bad",
+          root: "",
+          grounds: [],
+          picks: [],
+          refusal: "a pick needs an id of lower-case letters ...",
+        },
+        { repository: "a", root: "", grounds: [], picks: [pick("kettle")] },
+      ],
+    };
+    expect(refusedFiles(found)).toEqual([
+      {
+        repository: "bad",
+        refusal: "a pick needs an id of lower-case letters ...",
+      },
+    ]);
+    expect(allPicks(found).map((p) => p.repository)).toEqual(["a"]);
+    expect(refusedFiles(list)).toEqual([]);
   });
 });

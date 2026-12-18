@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { t } from "../i18n/runtime";
+  import AskSession from "../notes/AskSession.svelte";
   import FailurePanel from "../shell/FailurePanel.svelte";
   import Placeholder from "../shell/Placeholder.svelte";
   import { formatWhen } from "../shell/dates";
@@ -94,6 +95,27 @@
   {#each groups as group (group.repository)}
     <section aria-labelledby={`decisions-${group.repository}`}>
       <h2 id={`decisions-${group.repository}`}>{group.repository}</h2>
+      {#if group.refusal}
+        <div class="panel-part refused-file" data-ask>
+          <p class="problem">
+            {t("decisions-refused", { repository: group.repository })}
+          </p>
+          <p>{t("decisions-refused-safe")}</p>
+          <p>{t("decisions-refused-next")}</p>
+          <div class="buttons">
+            <AskSession
+              about={t("decisions-refused-ask", {
+                repository: group.repository,
+              })}
+              question={t("decisions-refused-ask-question")}
+            />
+          </div>
+          <details>
+            <summary>{t("failure-details")}</summary>
+            <pre>{group.refusal}</pre>
+          </details>
+        </div>
+      {/if}
       {#each byRecord(group.open) as part (part.record)}
         <h3 class="record">
           {part.record
@@ -218,6 +240,46 @@
 
   .answered li:has(:global(article)) {
     align-items: stretch;
+  }
+
+  .refused-file {
+    border-color: var(--colour-risk);
+  }
+
+  .refused-file .problem {
+    color: var(--colour-risk);
+    font-weight: 600;
+  }
+
+  .refused-file p + p {
+    margin-top: 6px;
+  }
+
+  .refused-file .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .refused-file details {
+    margin-top: 8px;
+    font-size: var(--type-small);
+  }
+
+  .refused-file summary {
+    min-height: var(--control-min);
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+  }
+
+  .refused-file pre {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: var(--type-caption);
+    color: var(--colour-text-muted);
   }
 
   .told {

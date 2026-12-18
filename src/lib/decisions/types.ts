@@ -15,7 +15,13 @@ export interface Decision {
 
 export interface DecisionsList {
   waiting: number;
-  repositories: { repository: string; root: string; decisions: Decision[] }[];
+  repositories: {
+    repository: string;
+    root: string;
+    decisions: Decision[];
+    /** Why the kit could not read this repository's decisions file; it then has no decisions (kit 1.281.0; absent when read). */
+    refusal?: string;
+  }[];
 }
 
 export interface AnswerResult {

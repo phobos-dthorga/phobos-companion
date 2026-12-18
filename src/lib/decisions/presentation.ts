@@ -54,13 +54,17 @@ export function byRecord(
   }));
 }
 
-/** Each repository's open and answered decisions, repositories without any left out. */
+/**
+ * Each repository's open and answered decisions, repositories without any left out; one whose file the kit refused stays, with the
+ * reason (0.196.1; the owner's card decisions-page-refusal, 18 Dec 2026), so the page says why its questions are missing.
+ */
 export function grouped(list: DecisionsList) {
   return list.repositories
     .map((r) => ({
       repository: r.repository,
+      refusal: r.refusal?.trim() ?? "",
       open: r.decisions.filter((d) => d.answer === null),
       answered: r.decisions.filter((d) => d.answer !== null),
     }))
-    .filter((r) => r.open.length + r.answered.length > 0);
+    .filter((r) => r.refusal || r.open.length + r.answered.length > 0);
 }

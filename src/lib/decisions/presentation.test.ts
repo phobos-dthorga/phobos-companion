@@ -89,6 +89,26 @@ describe("decisions", () => {
     expect(found.map((r) => r.repository)).toEqual(["a"]);
     expect(found[0].open).toHaveLength(1);
   });
+
+  it("keeps a repository whose file was refused, with the reason, beside the others (0.196.1)", () => {
+    const found = grouped({
+      waiting: 1,
+      repositories: [
+        {
+          repository: "bad",
+          root: "",
+          decisions: [],
+          refusal: "ls-collapse's option id 'x1.5' must be ...",
+        },
+        { repository: "a", root: "", decisions: [decision] },
+      ],
+    });
+    expect(found.map((r) => [r.repository, r.refusal])).toEqual([
+      ["bad", "ls-collapse's option id 'x1.5' must be ..."],
+      ["a", ""],
+    ]);
+    expect(found[1].open).toHaveLength(1);
+  });
 });
 
 describe("questionId", () => {

@@ -15,6 +15,15 @@ Maintained from 9 November 2026.
   do, and refuse a card they could not show before it is committed; a file claimed on Home's board is named with its repository,
   so two sessions writing it differently hold one claim.
 
+### Fixed
+
+- **Decisions shows every repository's questions even when one repository's decisions file has a mistake.** On 18 Dec 2026 one
+  card in phobos-rimworld with an option id the tools refuse ("x1.5") stopped the whole page: the tools refused the reading, so no
+  repository's questions showed. Now that repository's name stays on the page with what happened, that your answers are kept,
+  what happens next and **Ask a session**, the tools' reason folded under **Technical details**, and every other repository's
+  questions show as before. Read on phobos-rimworld and phobos-companion, and on a copy of the broken card. The Guide's
+  **Decisions** page says so. Kit 1.281.0.
+
 ## [0.196.0] - 2026-12-17
 
 **A commit that moves a submodule's pin shows what the move brought** (your request of 17 Dec 2026).

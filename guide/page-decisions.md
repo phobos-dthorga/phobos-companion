@@ -16,6 +16,10 @@ Home says how many are waiting.
 **Questions you raised** from [Code health](page-codehealth) with **Make this a question** are here too, marked as yours, from the
 moment you press it. Answer them the same way; the next agent session writes them into the repository.
 
+**A repository whose decisions file has a mistake** says so under its name, with the reason under **Technical details**,
+and the others' questions show as usual. Your answers are kept; the next agent session there puts the file right, or press
+**Ask a session** to ask for it.
+
 **Not sure what the choices mean?** **Ask a session** on the decision [has them explained](task-ask-session) before you answer.
 
 ### Keys

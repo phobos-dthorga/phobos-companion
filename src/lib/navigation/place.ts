@@ -13,6 +13,7 @@ export const PAGE_NAMES = [
   "performance",
   "gamefiles",
   "saves",
+  "plans",
   "explorer",
   "atlas",
   "changes",

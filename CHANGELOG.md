@@ -4,6 +4,28 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.199.0] - 2026-12-19
+
+**A new Plans page shows who plans against you in your newest save, and what each side knows of the other** (phobos-rimworld's
+slice fa-s6.4, FA124, your go of 19 Dec 2026: "They have my go").
+
+### Added
+
+- **Plans** (Shift+I, under Play): the plans of attack in the newest save, from the game's tools' plans report. It shows who plans,
+  from which town, against which of your places and why, each plan's stages with their days, and what each faction, town or colony
+  knows of the other side, since when and how. A line of totals counts the plans afoot, those ended and those that became an
+  attack, and the things known, and says when anything is worth a look. **Read again** reads the save again after the game saves.
+  The page only reads.
+- **A game whose tools read no plans is told so in words**, and a set of tools (not a game) is told it has no saves to read. The
+  page finds the report by what it does (the manifest's `plans` surface), never by a tool's name, so another game's tools can serve
+  it too. Checked on two games: RimWorld, whose tools read your newest save (10 plans and 9 facts), and Ostranauts, whose tools have
+  no plans report yet, so the kit's manifest offers none and its page says so.
+
+### Changed
+
+- **The tools are kit 1.290.0** (from 1.286.0). It adds the game-free plans report and the RimWorld save reader's `plans` report,
+  save checks that know the world's places and factions (1.290.0), and the design-progress handoff and plan (1.287.0 to 1.289.0).
+
 ## [0.198.0] - 2026-12-19
 
 **Designs now shows which slices you have seen working in play, from your verdicts on the test list** (phobos-rimworld's slice

@@ -47,6 +47,7 @@
     performance: "page-performance",
     gamefiles: "page-gamefiles",
     saves: "page-saves",
+    plans: "page-plans",
     explorer: "page-explorer",
     atlas: "page-atlas",
     changes: "page-changes",

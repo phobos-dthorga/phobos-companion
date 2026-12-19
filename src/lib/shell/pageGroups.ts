@@ -31,6 +31,7 @@ export const PAGE_GROUPS: PageGroup[] = [
       "performance",
       "gamefiles",
       "saves",
+      "plans",
       "explorer",
       "atlas",
     ],

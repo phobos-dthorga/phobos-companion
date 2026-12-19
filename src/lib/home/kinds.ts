@@ -18,6 +18,7 @@ export const GAME_ONLY_PAGES: readonly string[] = [
   "performance",
   "gamefiles",
   "saves",
+  "plans",
   "explorer",
 ];
 

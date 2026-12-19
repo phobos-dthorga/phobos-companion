@@ -47,6 +47,7 @@ mod performance_page;
 mod pick;
 mod picks_page;
 mod pictures;
+mod plans_page;
 pub mod plugin_frame;
 mod plugin_list_page;
 mod plugins_page;
@@ -2982,6 +2983,12 @@ async fn look_up(
     blocking(move || lookup::look_up(&game, &kind, &name, Some(&hearing(on_progress)))).await
 }
 
+/// The plans of attack in a game's newest save, and what each side knows of the other (0.199.0, slice fa-s6). Only reads.
+#[tauri::command]
+async fn plans_read(game: String, on_progress: Channel<kit::Progress>) -> Result<kit::Answer, Failure> {
+    blocking(move || plans_page::read(&game, Some(&hearing(on_progress)))).await
+}
+
 /// The crash dumps kept and whether a look for zero-filled files is due, for Home (0.105.0). Only reads.
 #[tauri::command]
 async fn crash_status() -> Result<crash_look::Status, Failure> {
@@ -3077,6 +3084,7 @@ pub fn run() {
             cleanup_list,
             crash_status,
             look_up,
+            plans_read,
             players_say,
             game_reviews,
             mod_list_write,

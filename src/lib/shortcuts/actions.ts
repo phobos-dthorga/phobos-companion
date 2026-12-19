@@ -225,6 +225,13 @@ export const ACTIONS: Action[] = [
     defaultKey: "Shift+v",
     words: "shortcut-page-saves",
   },
+  /** Plans (0.199.0, slice fa-s6; agent's choice of Shift+I, for "intelligence": what each side knows; changeable like every page key). */
+  {
+    id: "page.plans",
+    scope: "everywhere",
+    defaultKey: "Shift+i",
+    words: "shortcut-page-plans",
+  },
   /** The Explorer (agent's choice of V, an open decision: changeable like every page key). */
   {
     id: "page.explorer",

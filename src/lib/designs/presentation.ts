@@ -63,6 +63,36 @@ export function stepDone(slice: Slice, step: Step): boolean | null {
   return slice.steps[step];
 }
 
+/**
+ * The test rows a slice names, its own then its firm pieces', each once (kit 1.286.0), as seen in play counts them: each opens the
+ * Tests page at that row.
+ */
+export function testRows(slice: Slice): string[] {
+  const rows = [
+    ...(slice.tests ?? []),
+    ...slice.pieces
+      .filter((p) => p.state === "firm")
+      .flatMap((p) => p.tests ?? []),
+  ];
+  return [...new Set(rows)];
+}
+
+/** The count beside seen in play's mark, "2/3", while not every named row has passed; null once all have, or with no count. */
+export function seenCount(slice: Slice): string | null {
+  const seen = slice.seen;
+  if (!seen || slice.steps.seenInPlay !== false) return null;
+  return `${seen.passed}/${seen.named}`;
+}
+
+/** Where a test row leads: the Tests page at that row of the repository's test list. */
+export function testPlace(
+  row: string,
+  repository: string,
+  game: string | null,
+): Place {
+  return { page: "tests", game, focus: { repository, row }, dialog: null };
+}
+
 /** Every slice that waits on the owner, for Home's "Needs you" rows, in the page's order. */
 export function needingYou(
   list: DesignsList,

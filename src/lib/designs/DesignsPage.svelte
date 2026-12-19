@@ -11,8 +11,11 @@
     builtPlace,
     parts,
     projects,
+    seenCount,
     sliceKey,
     stepDone,
+    testPlace,
+    testRows,
     totals,
     waitPlace,
   } from "./presentation";
@@ -72,6 +75,12 @@
         why:
           slice.notYet[step as "answered" | "seenInPlay"] ??
           t("designs-step-unknown-why"),
+      });
+    if (!done && step === "seenInPlay" && slice.seen)
+      return t("designs-step-seen-count", {
+        step: name,
+        passed: slice.seen.passed,
+        named: slice.seen.named,
       });
     return done
       ? t("designs-step-done", { step: name })
@@ -181,6 +190,21 @@
                         })}</span
                       >
                     {/if}
+                    {#if testRows(slice).length > 0}
+                      <span class="tests small"
+                        >{t("designs-test-rows")}
+                        {#each testRows(slice) as row (row)}
+                          <button
+                            type="button"
+                            class="action test-row"
+                            aria-label={t("designs-test-row", { row })}
+                            onclick={() =>
+                              go(testPlace(row, repository, here().game))}
+                            >{row}</button
+                          >
+                        {/each}</span
+                      >
+                    {/if}
                   </th>
                   {#each STEPS as step (step)}
                     {@const done = stepDone(slice, step)}
@@ -193,7 +217,10 @@
                         title={words}
                         aria-hidden="true"
                         >{done === true ? "●" : done === null ? "◌" : "○"}</span
-                      ><span class="hidden-words">{words}</span>
+                      >{#if step === "seenInPlay" && seenCount(slice)}<span
+                          class="count small"
+                          aria-hidden="true">{seenCount(slice)}</span
+                        >{/if}<span class="hidden-words">{words}</span>
                     </td>
                   {/each}
                   <td class="waits">
@@ -307,6 +334,16 @@
   .step-col {
     text-align: center;
     width: 6.5em;
+  }
+  .count {
+    margin-inline-start: 4px;
+  }
+  .tests {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    align-items: center;
+    margin-top: 4px;
   }
   .mark {
     font-size: 1.2rem;

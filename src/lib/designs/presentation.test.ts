@@ -5,7 +5,10 @@ import {
   ownerWaits,
   parts,
   projects,
+  seenCount,
   stepDone,
+  testPlace,
+  testRows,
   totals,
   waitPlace,
 } from "./presentation";
@@ -160,6 +163,46 @@ describe("the Designs page", () => {
     expect(builtPlace({ mod: "Mod" }, "game-a", null).focus).toEqual({
       repository: "game-a",
       product: "Mod",
+    });
+  });
+});
+
+describe("seen in play from the test rows (0.198.0, slice dp-s4)", () => {
+  const seen = { named: 3, passed: 2, partial: 1, failed: 0, missing: [] };
+
+  it("counts while not every row has passed, and says nothing once all have or with no count", () => {
+    const counting = slice("x", {
+      seen,
+      steps: { designed: true, answered: true, built: true, seenInPlay: false },
+    });
+    expect(seenCount(counting)).toBe("2/3");
+    expect(
+      seenCount({
+        ...counting,
+        steps: { ...counting.steps, seenInPlay: true },
+      }),
+    ).toBeNull();
+    expect(seenCount(slice("y"))).toBeNull();
+  });
+
+  it("names its own rows then its firm pieces', each once, and an older kit's slice none", () => {
+    const named = slice("x", {
+      tests: ["5", "6"],
+      pieces: [
+        { id: "x.1", name: "One", state: "firm", built: [], tests: ["6", "7"] },
+        { id: "x.2", name: "Gone", state: "dropped", built: [], tests: ["8"] },
+      ],
+    });
+    expect(testRows(named)).toEqual(["5", "6", "7"]);
+    expect(testRows(slice("y"))).toEqual([]);
+  });
+
+  it("opens Tests at the row, in the slice's repository", () => {
+    expect(testPlace("12", "first-mods", "rimworld")).toEqual({
+      page: "tests",
+      game: "rimworld",
+      focus: { repository: "first-mods", row: "12" },
+      dialog: null,
     });
   });
 });

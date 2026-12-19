@@ -17,13 +17,33 @@ export interface Built {
   repository?: string;
 }
 
+/** How many of the test rows a slice names have passed (kit 1.286.0, `seen`); null when seen in play is not worked out. */
+export interface SeenCount {
+  named: number;
+  passed: number;
+  partial: number;
+  failed: number;
+  /** Named rows the test list does not hold, which can never pass. */
+  missing: string[];
+}
+
 export interface Slice {
   id: string;
   name: string;
   state: "firm" | "sketch" | "dropped" | "merged";
   go: "waits" | { date: string; words: string } | null;
   built: Built[];
-  pieces: { id: string; name: string; state: string; built: Built[] }[];
+  pieces: {
+    id: string;
+    name: string;
+    state: string;
+    built: Built[];
+    tests?: string[];
+  }[];
+  /** The test-list rows it names, by their # (kit 1.286.0; absent from an older kit). */
+  tests?: string[];
+  /** The count behind seen in play (kit 1.286.0); null or absent when it is not worked out. */
+  seen?: SeenCount | null;
   /** Each null when it cannot be worked out yet, with the reason under `notYet`. */
   steps: {
     designed: boolean;

@@ -4,6 +4,26 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.198.0] - 2026-12-19
+
+**Designs now shows which slices you have seen working in play, from your verdicts on the test list** (phobos-rimworld's slice
+dp-s4, your go of 19 Dec 2026: "Create new sessions for the next lot of work"; your card dp-seen: "When every test row it names has
+a passed verdict; counts shown otherwise").
+
+### Added
+
+- **Seen in play is filled in on Designs**: a slice's mark fills once every test row it names has your **Passed** verdict. Until
+  then the ring is empty with a count beside it, such as **1/2**, and its words say "1 of 2 test rows passed". A row passed in
+  part, or only seen working by the game, does not count yet. A slice that names no test rows keeps the dotted ring, "not worked
+  out yet", and the totals line counts each seen slice.
+- **Test rows:** under a slice's name lists the rows it names by number, each a button that opens Tests at that row, where you
+  give your verdict.
+
+### Changed
+
+- **The tools are kit 1.286.0** (from 1.285.0), whose `design-progress list` works out seen in play from the test list and the
+  verdicts you give on Tests, with the count, through the same code as the Tests page's report.
+
 ## [0.197.0] - 2026-12-19
 
 **A new Designs page shows how far along each design is, slice by slice, and Home tells you which slices wait on you**

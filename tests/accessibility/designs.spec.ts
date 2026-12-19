@@ -3,7 +3,10 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { healthyKit, mockHost, sampleHome } from "./host";
 
-/** A made-up design (0.197.0, slice dp-s3): one slice built, one waiting on a go and a question, a sketch and a dropped one. */
+/**
+ * A made-up design (0.197.0, slice dp-s3): one slice built, one waiting on a go and a question, a sketch and a dropped one. The
+ * built one names two test rows, one passed (0.198.0, slice dp-s4).
+ */
 function slice(id: string, name: string, more: Record<string, unknown> = {}) {
   return {
     id,
@@ -40,12 +43,15 @@ const LIST = {
             slice("lamp-s1", "The first lamp", {
               go: { date: "2026-12-17", words: "Go ahead" },
               built: [{ mod: "Sample Mod", version: "1.2.0" }],
+              tests: ["12", "13"],
+              seen: { named: 2, passed: 1, partial: 0, failed: 0, missing: [] },
               steps: {
                 designed: true,
                 answered: true,
                 built: true,
-                seenInPlay: null,
+                seenInPlay: false,
               },
+              notYet: {},
             }),
             slice("lamp-s2", "A coloured lamp", {
               steps: {
@@ -143,6 +149,25 @@ test.describe("Designs", () => {
     await expect(page.getByText("A lamp that sings")).toHaveCount(0);
     await page.getByLabel("Show dropped and merged slices too").check();
     await expect(page.getByText("dropped, too loud")).toBeVisible();
+    await audit(page);
+  });
+
+  test("seen in play counts the passed test rows, and each row is a button for Tests", async ({
+    page,
+  }) => {
+    await open(page);
+    await page.keyboard.press("Shift+L");
+    const row = page.locator("#slice-first-mods\\/lamp-s1");
+    await expect(row).toContainText("1/2");
+    await expect(
+      row.getByText("Seen in play: 1 of 2 test rows passed"),
+    ).toBeAttached();
+    await expect(
+      row.getByRole("button", { name: "Test row 12, on Tests" }),
+    ).toBeVisible();
+    await expect(
+      row.getByRole("button", { name: "Test row 13, on Tests" }),
+    ).toBeVisible();
     await audit(page);
   });
 

@@ -339,6 +339,7 @@ test("Size as installed shows each mod's installed folder beside the repository'
     test_lists: { result: [] },
   });
   await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await page.keyboard.press("m");
   const panel = page.getByRole("region", { name: "Size as installed" });
   await expect(panel).toContainText("Alpha");

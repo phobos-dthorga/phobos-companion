@@ -286,6 +286,7 @@ test.describe("The way back, the search and addresses", () => {
       },
     });
     await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await page.keyboard.press("/");
     const search = page.getByRole("dialog", { name: "Where to?" });
     const box = search.getByLabel("Search for anything, or paste an address");

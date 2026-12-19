@@ -89,6 +89,7 @@ async function open(page: Page, files: unknown = FILES) {
     show_game_file: { result: null },
   });
   await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await page.keyboard.press("w");
 }
 

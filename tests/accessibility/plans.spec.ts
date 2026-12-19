@@ -32,6 +32,8 @@ async function open(page: Page, answer: Record<string, unknown>) {
     plans_read: { result: answer },
   });
   await page.goto("/");
+  // The window must be up before a key reaches it: a key pressed while it loads is lost on a slow machine.
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await page.keyboard.press("Shift+I");
 }
 

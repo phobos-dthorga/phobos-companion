@@ -223,6 +223,7 @@ async function open(
     ...more,
   });
   await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await page.keyboard.press("v");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "Look inside First Sample",

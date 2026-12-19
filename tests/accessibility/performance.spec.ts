@@ -118,6 +118,7 @@ async function open(page: Page, available = true) {
   });
   await keepSentNotes(page);
   await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await page.keyboard.press("Shift+F");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "Where First Sample spends its time",
@@ -240,6 +241,7 @@ for (const [name, viewport] of [
         },
       });
       await page.goto("/");
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await page.keyboard.press("Shift+F");
       const panel = page.getByRole("region", { name: "Whose code it is" });
       await expect(panel).toContainText("Sample Boats");

@@ -249,6 +249,7 @@ async function open(
     },
   });
   await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await page.keyboard.press("Shift+B");
 }
 

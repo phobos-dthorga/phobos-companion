@@ -4,6 +4,18 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.199.1] - 2026-12-20
+
+**The window checks wait for the window to be up before they press a page's key**, so a key pressed while the page still loads is no
+longer lost on GitHub's slower machine. 0.199.0's checks failed there for that reason and it was never published: this version
+carries its Plans page (phobos-rimworld's slice fa-s6.4) unchanged.
+
+### Fixed
+
+- **Fifteen window checks, in eleven pages, pressed a page's key straight after loading the window**, and on a busy machine the key could arrive before
+  the window listened for it, so the check failed at random (the picks page's zoom check, most often). Each now waits for the
+  window's heading first. Nothing in the app itself changed.
+
 ## [0.199.0] - 2026-12-19
 
 **A new Plans page shows who plans against you in your newest save, and what each side knows of the other** (phobos-rimworld's

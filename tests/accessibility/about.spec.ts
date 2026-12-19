@@ -157,6 +157,7 @@ test.describe("About", () => {
       },
     });
     await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await page.keyboard.press("i");
     const bar = page.getByRole("progressbar", {
       name: "Fetching version 0.143.0",
@@ -179,6 +180,7 @@ test.describe("About", () => {
       },
     });
     await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await page.keyboard.press("i");
     const panel = page.getByRole("region", { name: "Updates from GitHub" });
     await expect(panel).toContainText("No version is published on GitHub yet");
@@ -198,6 +200,7 @@ test.describe("About", () => {
       updates_status: { result: { state: "not-set-up" } },
     });
     await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await page.keyboard.press("i");
     const panel = page.getByRole("region", { name: "Updates from GitHub" });
     await expect(panel).toContainText("Updates are not set up yet");

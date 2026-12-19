@@ -301,6 +301,7 @@ for (const [name, viewport] of [
         viewable_file: { result: toneWav(440, 0.5) },
       });
       await page.goto("/");
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await page.keyboard.press("Shift+P");
       await expect(
         page.getByRole("heading", { level: 2, name: "The window" }),
@@ -372,6 +373,8 @@ for (const [name, viewport] of [
       ).toHaveAttribute("aria-pressed", "true");
       // 0.58.0: kept between runs too.
       await page.reload();
+      // The window must be up before a key reaches it (0.199.1): a key pressed while it loads is lost on a slow machine.
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await page.keyboard.press("Shift+P");
       await expect(page.getByRole("button", { name: "2×" })).toHaveAttribute(
         "aria-pressed",

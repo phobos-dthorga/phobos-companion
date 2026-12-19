@@ -69,6 +69,7 @@ async function open(page: Page, running: boolean) {
     memory_report: report,
   });
   await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await page.keyboard.press("u");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("memory");
 }

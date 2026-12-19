@@ -1,5 +1,6 @@
+import { commitRequest } from "../code/presentation";
 import type { Place } from "../navigation/place";
-import type { DesignsList, Project, Slice, Wait } from "./types";
+import type { Built, DesignsList, Project, Slice, Wait } from "./types";
 
 /** A project with the repository it is in, as the page shows it. */
 export interface Placed {
@@ -129,18 +130,39 @@ export function waitPlace(
   return null;
 }
 
-/** Where a built version leads: the Changes page at that mod's changelog, in the repository it was built in. */
+/**
+ * Where a build leads: a version to the Changes page at that mod's changelog, a commit (kit 1.292.0) to the code viewer on that
+ * commit over the Changes page; each in the repository it was built in.
+ */
 export function builtPlace(
-  built: { mod: string; repository?: string },
+  built: Built,
   repository: string,
   game: string | null,
 ): Place {
+  const where = built.repository ?? repository;
+  if ("commit" in built)
+    return {
+      page: "changes",
+      game,
+      focus: { repository: where },
+      dialog: {
+        kind: "code",
+        request: commitRequest(where, built.commit, built.commit),
+      },
+    };
   return {
     page: "changes",
     game,
-    focus: { repository: built.repository ?? repository, product: built.mod },
+    focus: { repository: where, product: built.mod },
     dialog: null,
   };
+}
+
+/** A build's key in a list: a commit and a version never share one. */
+export function builtKey(built: Built): string {
+  return "commit" in built
+    ? `commit ${built.commit}`
+    : `${built.mod} ${built.version}`;
 }
 
 /** A slice's key on the page and in an address. */

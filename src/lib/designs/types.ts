@@ -10,12 +10,27 @@ export interface Wait {
   words: string;
 }
 
-export interface Built {
+/** A slice built in a version of a mod or tool. */
+export interface BuiltVersion {
   mod: string;
   version: string;
   /** Another repository the slice was built in (kit 1.284.0); absent when it is the list's own. */
   repository?: string;
 }
+
+/**
+ * A slice built by a commit (kit 1.292.0): work that changed no product's files, such as design lists and records, names its commit
+ * instead of a version. Absent from the page before 0.201.0, which then could not draw a list holding one (the owner's screen note of
+ * 20 Dec 2026).
+ */
+export interface BuiltCommit {
+  commit: string;
+  /** Another repository the commit is in; absent when it is the list's own. */
+  repository?: string;
+}
+
+/** Where a slice was built: a version, or a commit. */
+export type Built = BuiltVersion | BuiltCommit;
 
 /** How many of the test rows a slice names have passed (kit 1.286.0, `seen`); null when seen in play is not worked out. */
 export interface SeenCount {

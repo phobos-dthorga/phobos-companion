@@ -4,6 +4,29 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.201.0] - 2026-12-20
+
+**The Designs page opens again, with a progress bar while it reads** (the owner's screen note of 20 Dec 2026: "I think this has
+stalled? It definitely needs some kind of progress bar"). Since 0.200.0 it stayed on "Reading the design lists…" for good, even
+after closing the program.
+
+### Fixed
+
+- **A slice built by a commit stopped the whole Designs page from drawing.** Tool kit 1.292.0 (in this program since 0.200.0) lets a
+  slice that changed no mod's files name the commit that built it instead of a version, and phobos-rimworld's slice ho-s5 was the
+  first. The page expected every build to name a mod and a version, so drawing that row failed, and the page was left showing
+  "Reading" with nothing to say why. A commit build now shows as **Commit 240f656e7**, a button that opens the code viewer on that
+  commit; a version opens its changelog as before. src/lib/designs/types.ts, presentation.ts, DesignsPage.svelte,
+  locales/en-AU.json; the window checks now draw a slice built by a commit beside a version, which the old page froze on.
+- **A design list the page cannot draw now says so**, with what went wrong and **Read again**, as the Timeline has since 0.117.1,
+  never a page left reading. src/lib/designs/DesignsPage.svelte, locales/en-AU.json.
+
+### Added
+
+- **Designs shows a progress bar while it reads**, with the tool kit's words, as other pages do. Home's "Needs you" rows read the
+  same way. src-tauri/src/designs_page.rs, src-tauri/src/lib.rs, src/lib/designs/desktopClient.ts, DesignsPage.svelte,
+  guide/page-designs.md. Checked on phobos-rimworld, the only repository on this PC that keeps design lists so far.
+
 ## [0.200.0] - 2026-12-20
 
 **Tests has a Seen often shelf** (phobos-rimworld's card rv-judging-pace, the owner's "Both", 20 Dec 2026): rows the game noted

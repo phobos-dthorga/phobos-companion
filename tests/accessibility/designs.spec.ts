@@ -78,6 +78,19 @@ const LIST = {
               ],
               needsYou: true,
             }),
+            // Built by a commit and a version (kit 1.292.0), as phobos-rimworld's ho-s5 is: 0.200.0 could not draw it.
+            slice("lamp-s5", "The lamp's record", {
+              built: [
+                { commit: "240f656e7" },
+                { mod: "Sample Kit", version: "1.0.0", repository: "kit" },
+              ],
+              steps: {
+                designed: true,
+                answered: true,
+                built: true,
+                seenInPlay: null,
+              },
+            }),
             slice("lamp-s3", "A lamp that dims", { state: "sketch" }),
             slice("lamp-s4", "A lamp that sings", {
               state: "dropped",
@@ -123,7 +136,7 @@ test.describe("Designs", () => {
       "How far along each design is",
     );
     await expect(
-      page.getByText("2 slices: 1 built, 0 seen in play, 1 waiting"),
+      page.getByText("3 slices: 2 built, 0 seen in play, 1 waiting"),
     ).toBeVisible();
     await expect(page.locator("#slice-first-mods\\/lamp-s2")).toHaveClass(
       /focused/,
@@ -167,6 +180,21 @@ test.describe("Designs", () => {
     ).toBeVisible();
     await expect(
       row.getByRole("button", { name: "Test row 13, on Tests" }),
+    ).toBeVisible();
+    await audit(page);
+  });
+
+  test("a slice built by a commit draws beside a version (0.201.0, the owner's screen note of 20 Dec 2026)", async ({
+    page,
+  }) => {
+    await open(page);
+    await page.keyboard.press("Shift+L");
+    const row = page.locator("#slice-first-mods\\/lamp-s5");
+    await expect(
+      row.getByRole("button", { name: "Commit 240f656e7" }),
+    ).toBeVisible();
+    await expect(
+      row.getByRole("button", { name: "Sample Kit 1.0.0" }),
     ).toBeVisible();
     await audit(page);
   });

@@ -24,14 +24,15 @@ pub fn list_arguments(roots: &[PathBuf]) -> Vec<String> {
     Args::new(TOOL, LIST).roots(roots.iter().map(PathBuf::as_path)).json()
 }
 
-/// Every design project in every repository that keeps them; an empty list of repositories when none does.
-pub fn read() -> Result<Value, Failure> {
+/// Every design project in every repository that keeps them; an empty list of repositories when none does. The kit's progress
+/// reaches the page's bar (0.201.0).
+pub fn read(listener: Option<kit::Listener>) -> Result<Value, Failure> {
     let paths: Vec<PathBuf> =
         games::every_repository_here_and_own()?.into_iter().map(|(_, path)| path).filter(|p| has_designs(p)).collect();
     if paths.is_empty() {
         return Ok(serde_json::json!({ "repositories": [] }));
     }
-    Ok(kit::run(TOOL, &list_arguments(&paths))?["data"].clone())
+    Ok(kit::run_hearing(TOOL, &list_arguments(&paths), listener)?["data"].clone())
 }
 
 #[cfg(test)]

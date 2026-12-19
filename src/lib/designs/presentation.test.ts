@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  builtKey,
   builtPlace,
   needingYou,
   ownerWaits,
@@ -158,12 +159,38 @@ describe("the Designs page", () => {
 
   it("opens a built version's changelog in the repository it was built in", () => {
     expect(
-      builtPlace({ mod: "Kit", repository: "kit" }, "game-a", null).focus,
+      builtPlace(
+        { mod: "Kit", version: "1.0.0", repository: "kit" },
+        "game-a",
+        null,
+      ).focus,
     ).toEqual({ repository: "kit", product: "Kit" });
-    expect(builtPlace({ mod: "Mod" }, "game-a", null).focus).toEqual({
+    expect(
+      builtPlace({ mod: "Mod", version: "1.0.0" }, "game-a", null).focus,
+    ).toEqual({
       repository: "game-a",
       product: "Mod",
     });
+  });
+
+  it("opens a slice built by a commit in the code viewer on that commit (kit 1.292.0; 0.201.0)", () => {
+    const place = builtPlace({ commit: "240f656e7" }, "game-a", null);
+    expect(place.page).toBe("changes");
+    expect(place.focus).toEqual({ repository: "game-a" });
+    expect(place.dialog?.kind).toBe("code");
+    expect(
+      builtPlace({ commit: "abc1234", repository: "kit" }, "game-a", null)
+        .focus,
+    ).toEqual({ repository: "kit" });
+  });
+
+  it("keys a commit and a version apart, so a slice may hold both", () => {
+    const keys = [
+      builtKey({ commit: "240f656e7" }),
+      builtKey({ mod: "Kit", version: "1.292.0", repository: "kit" }),
+    ];
+    expect(new Set(keys).size).toBe(2);
+    expect(keys[0]).not.toContain("undefined");
   });
 });
 

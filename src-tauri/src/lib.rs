@@ -1141,8 +1141,8 @@ async fn claims_list() -> Result<serde_json::Value, Failure> {
 
 /// How far along each design project is, slice by slice, in every repository that keeps design lists (0.197.0, slice dp-s3).
 #[tauri::command]
-async fn designs_list() -> Result<serde_json::Value, Failure> {
-    blocking(designs_page::read).await
+async fn designs_list(on_progress: Channel<kit::Progress>) -> Result<serde_json::Value, Failure> {
+    blocking(move || designs_page::read(Some(&hearing(on_progress)))).await
 }
 
 /// The decisions waiting for the owner, in every repository on the list and this program's own.

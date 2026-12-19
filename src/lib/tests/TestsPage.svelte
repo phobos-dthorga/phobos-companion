@@ -36,7 +36,9 @@
     concerns,
     DECISION_WORDS,
     formatDay,
+    howOften,
     lastSighting,
+    OFTEN_WORDS,
     onShelf,
     partsSummary,
     shelfCount,
@@ -350,6 +352,7 @@
         {#each pagedRows.items as row (row.id)}
           {@const key = `${list.repository}/${row.id}`}
           {@const seen = lastSighting(row)}
+          {@const often = howOften(row.steady)}
           {@const what = steps(row)}
           {@const parts = partsSummary(row)}
           {@const worries = concerns(row)}
@@ -381,6 +384,18 @@
                     detail: seen.detail || "—",
                     made: `${seen.mod} ${seen.version}`.trim(),
                   })}
+                </p>
+              {/if}
+              {#if often}
+                <p class="seen">
+                  {t(OFTEN_WORDS[often.where], {
+                    notes: often.notes,
+                    days: often.days,
+                    count: often.count,
+                  })}
+                  {#if row.steady?.often}
+                    {t("tests-often-reached")}
+                  {/if}
                 </p>
               {/if}
               {#if parts}

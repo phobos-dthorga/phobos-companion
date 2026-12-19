@@ -4,6 +4,22 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.200.0] - 2026-12-20
+
+**Tests has a Seen often shelf** (phobos-rimworld's card rv-judging-pace, the owner's "Both", 20 Dec 2026): rows the game noted
+working many times, on several days, in more than one save, stand apart from rows seen once, so the rows most worth your word come
+first. It is a step before your verdict, never one. Tool kit 1.290.0 to 1.293.0.
+
+### Added
+
+- **A Seen often shelf, first on Tests**, from the tool kit's new judgment of how steadily each row was seen (kit 1.293.0: by
+  default 10 notes on 3 days, from 2 saves or on 2 things, every part seen and nothing out of order). The page opens on it when it
+  holds anything. Seen working keeps the rows seen less often. The waiting count on Home and the page list counts both shelves, and
+  Changes and Make-up count a row seen often as seen. src/lib/tests/presentation.ts, types.ts, links.ts,
+  src/lib/makeup/presentation.ts, src/lib/shell/waiting.svelte.ts, locales/en-AU.json, guide/page-tests.md.
+- **Each row seen working says how often**: "Noted 14 times on 5 days, in 2 saves", or on so many things where the notes name no
+  save, and "That is seen often, a step before your word" once it is. src/lib/tests/TestsPage.svelte, locales/en-AU.json.
+
 ## [0.199.1] - 2026-12-20
 
 **The window checks wait for the window to be up before they press a page's key**, so a key pressed while the page still loads is no

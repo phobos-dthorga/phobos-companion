@@ -40,6 +40,19 @@ export type PartCheck = {
   stale_version: string;
 };
 
+/**
+ * How steadily a row was seen working (kit 1.293.0): its counting notes, the days and saves they came on, the things they were
+ * seen on, whether that reaches the bar for seen often, and in words what it falls short in. A step before a verdict, never one.
+ */
+export type Steady = {
+  notes: number;
+  days: number;
+  saves: number;
+  things: number;
+  often: boolean;
+  short: string[];
+};
+
 /** A note that came without the one that should come before it on the same thing. */
 export type OrderProblem = {
   rule: string;
@@ -65,6 +78,7 @@ export type TestRow = {
   evidence_keys: string[];
   parts?: PartCheck[];
   kinds?: string[];
+  steady?: Steady | null;
   versions?: Record<string, string>;
   order_problems?: OrderProblem[];
   verdict: Verdict | null;

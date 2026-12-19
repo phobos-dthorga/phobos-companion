@@ -28,7 +28,7 @@ import { scanWatched } from "../reports/watched.svelte";
 import { readPicks } from "../picks/desktopClient";
 import { keptTestLists, readTestLists } from "../tests/desktopClient";
 import type { TestsReading } from "../tests/types";
-import { shelfCount } from "../tests/presentation";
+import { seenCount } from "../tests/presentation";
 import { aheadOn } from "./ahead.svelte";
 import { counted, onceAtATime, withPart, type Parts } from "./waiting";
 
@@ -167,8 +167,7 @@ async function scanTests(game: string, ahead: boolean, keep: Keep) {
   await keptThenAhead<TestsReading>(
     keptTestLists(game),
     ahead ? () => readTestLists(game, true) : null,
-    (answer) =>
-      answer.state === "ready" ? shelfCount(answer.lists, "seen") : null,
+    (answer) => (answer.state === "ready" ? seenCount(answer.lists) : null),
     (count) => keep("tests", "seen", count),
   );
 }

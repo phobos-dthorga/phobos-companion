@@ -219,7 +219,7 @@ export function testState(row: TestList["rows"][number]): TestState {
   if (verdict === "passed" || row.status === "passed") return "passed";
   if (verdict === "failed" || row.status === "failed") return "failed";
   const shelf = shelfOf(row);
-  return shelf === "seen" ? "seen" : "waiting";
+  return shelf === "seen" || shelf === "often" ? "seen" : "waiting";
 }
 
 /**

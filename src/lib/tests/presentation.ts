@@ -3,6 +3,7 @@ import type {
   DecisionWord,
   PartCheck,
   Sighting,
+  Steady,
   TestList,
   TestRow,
   VerdictWord,
@@ -10,12 +11,17 @@ import type {
 
 /**
  * The shelves of the Tests page, in the order they are shown. "check" and "unrowed" came with the kit's judged evidence (0.9.0):
- * rows whose notes don't stand as evidence, and notes no row names.
+ * rows whose notes don't stand as evidence, and notes no row names. "often" (0.200.0, kit 1.293.0): rows seen working many times,
+ * on several days, in more than one save, apart from those seen once; a step before your verdict, never one.
  */
 export type Shelf =
-  "seen" | "check" | "waiting" | "judged" | "done" | "unrowed";
+  "often" | "seen" | "check" | "waiting" | "judged" | "done" | "unrowed";
+
+/** Shelves of rows seen working and waiting for your word: seen often, and seen. */
+export const SEEN_SHELVES: Shelf[] = ["often", "seen"];
 
 export const SHELVES: Shelf[] = [
+  "often",
   "seen",
   "check",
   "waiting",
@@ -26,6 +32,7 @@ export const SHELVES: Shelf[] = [
 
 /** Each shelf's button and the line under it, as message keys. */
 export const SHELF_WORDS: Record<Shelf, { label: string; note: string }> = {
+  often: { label: "tests-shelf-often", note: "tests-shelf-often-note" },
   seen: { label: "tests-shelf-seen", note: "tests-shelf-seen-note" },
   check: { label: "tests-shelf-check", note: "tests-shelf-check-note" },
   waiting: { label: "tests-shelf-waiting", note: "tests-shelf-waiting-note" },
@@ -115,13 +122,14 @@ export function partsSummary(
 
 /**
  * Where a row belongs: judged when you have given a verdict the test list doesn't hold yet; done when the test list already says
- * passed or failed, or holds your verdict; seen when the game has seen it working and nobody has judged it; to look into when
- * notes came but none stands as evidence; waiting otherwise.
+ * passed or failed, or holds your verdict; seen often when the game has seen it working often enough by the kit's bar, and seen
+ * when less, nobody having judged it; to look into when notes came but none stands as evidence; waiting otherwise.
  */
 export function shelfOf(row: TestRow): Shelf {
   if (row.verdict) return row.pending ? "judged" : "done";
   if (row.status === "passed" || row.status === "failed") return "done";
-  if (row.seen.length > 0 || row.status === "seen") return "seen";
+  if (row.seen.length > 0 || row.status === "seen")
+    return row.steady?.often ? "often" : "seen";
   if (concerns(row).length > 0) return "check";
   return "waiting";
 }
@@ -140,6 +148,43 @@ export function shelfCount(lists: TestList[], shelf: Shelf): number {
         : onShelf(list.rows, shelf).length),
     0,
   );
+}
+
+/** Rows seen working and waiting for your word, across the lists: seen often and seen once together. */
+export function seenCount(lists: TestList[]): number {
+  return SEEN_SHELVES.reduce((sum, shelf) => sum + shelfCount(lists, shelf), 0);
+}
+
+/** A row's how-often line, by what its notes name: saves, else things, else neither. */
+export const OFTEN_WORDS = {
+  saves: "tests-often-saves",
+  things: "tests-often-things",
+  none: "tests-often-none",
+} as const;
+
+/** How often a row was seen, for its line: notes, days, and saves or else things, whichever the notes say; null when none counts. */
+export function howOften(steady: Steady | null | undefined): {
+  notes: number;
+  days: number;
+  where: "saves" | "things" | "none";
+  count: number;
+} | null {
+  if (!steady) return null;
+  if (steady.saves > 0)
+    return {
+      notes: steady.notes,
+      days: steady.days,
+      where: "saves",
+      count: steady.saves,
+    };
+  if (steady.things > 0)
+    return {
+      notes: steady.notes,
+      days: steady.days,
+      where: "things",
+      count: steady.things,
+    };
+  return { notes: steady.notes, days: steady.days, where: "none", count: 0 };
 }
 
 /** A test list's cells hold Markdown; the page shows plain words. */

@@ -1,7 +1,7 @@
 import type { TestList, TestRow } from "./types";
 import { shelfOf, type Shelf } from "./presentation";
 
-const STILL_WAITING = new Set<Shelf>(["waiting", "seen", "check"]);
+const STILL_WAITING = new Set<Shelf>(["waiting", "often", "seen", "check"]);
 
 /** Where the code notes a key (kit 1.36.0 `test-pass code`): the string's place, the thing holding it, the rows it stands for. */
 export type CodePlace = {

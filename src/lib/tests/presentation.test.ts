@@ -3,10 +3,12 @@ import {
   concerns,
   figures,
   formatDay,
+  howOften,
   lastSighting,
   onShelf,
   partsSummary,
   plainText,
+  seenCount,
   shelfCount,
   shelfOf,
   steps,
@@ -175,6 +177,61 @@ function row(extra: Partial<TestRow> = {}): TestRow {
     ...extra,
   };
 }
+
+describe("seen often (kit 1.293.0)", () => {
+  const steady = (often: boolean, saves = 2, things = 5) => ({
+    notes: 14,
+    days: 5,
+    saves,
+    things,
+    often,
+    short: often ? [] : ["2 of 3 days"],
+  });
+
+  it("puts a row seen often on its own shelf, before seen once", () => {
+    const seen = [sighting("2026-11-17T10:00:00Z")];
+    expect(shelfOf(row({ seen, steady: steady(true) }))).toBe("often");
+    expect(shelfOf(row({ seen, steady: steady(false) }))).toBe("seen");
+    expect(shelfOf(row({ seen }))).toBe("seen");
+  });
+
+  it("never lets seen often outrank your verdict", () => {
+    const judged = row({
+      seen: [sighting("2026-11-17T10:00:00Z")],
+      steady: steady(true),
+      verdict: { verdict: "failed", time: "t", note: "" },
+      pending: "**Failed: the owner, 17 Nov 2026.**",
+    });
+    expect(shelfOf(judged)).toBe("judged");
+  });
+
+  it("counts both seen shelves together for the waiting badge", () => {
+    const seen = [sighting("2026-11-17T10:00:00Z")];
+    const lists: TestList[] = [
+      {
+        repository: "r",
+        title: "t",
+        rows: [
+          row({ id: "1", seen, steady: steady(true) }),
+          row({ id: "2", seen, steady: steady(false) }),
+          row({ id: "3" }),
+        ],
+        unrowed: [],
+        order_problems: [],
+        command_line: "",
+      },
+    ];
+    expect(seenCount(lists)).toBe(2);
+    expect(shelfCount(lists, "often")).toBe(1);
+  });
+
+  it("says saves where the notes name them, else things, else neither", () => {
+    expect(howOften(steady(true))?.where).toBe("saves");
+    expect(howOften(steady(true, 0))?.where).toBe("things");
+    expect(howOften(steady(true, 0, 0))?.where).toBe("none");
+    expect(howOften(null)).toBeNull();
+  });
+});
 
 describe("shelves", () => {
   it("puts a row the game has seen working first", () => {

@@ -42,7 +42,7 @@ after closing the program.
 ### Fixed
 
 - **A slice built by a commit stopped the whole Designs page from drawing.** Tool kit 1.292.0 (in this program since 0.200.0) lets a
-  slice that changed no mod's files name the commit that built it instead of a version, and phobos-rimworld's slice ho-s5 was the
+  slice that changed no mod's files name the commit that built it instead of a version, and phobos-rimworld's ho-s5 was the
   first. The page expected every build to name a mod and a version, so drawing that row failed, and the page was left showing
   "Reading" with nothing to say why. A commit build now shows as **Commit 240f656e7**, a button that opens the code viewer on that
   commit; a version opens its changelog as before. src/lib/designs/types.ts, presentation.ts, DesignsPage.svelte,

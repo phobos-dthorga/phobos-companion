@@ -1,6 +1,16 @@
 import { commitRequest } from "../code/presentation";
 import type { Place } from "../navigation/place";
-import type { Built, DesignsList, Project, Slice, Wait } from "./types";
+import type {
+  Built,
+  Clash,
+  DesignsList,
+  PlanSliceRef,
+  Project,
+  ReportBlock,
+  Report,
+  Slice,
+  Wait,
+} from "./types";
 
 /** A project with the repository it is in, as the page shows it. */
 export interface Placed {
@@ -168,4 +178,111 @@ export function builtKey(built: Built): string {
 /** A slice's key on the page and in an address. */
 export function sliceKey(repository: string, slice: Slice): string {
   return `${repository}/${slice.id}`;
+}
+
+/** What the kit writes for a part with nothing in it (phobos-modkit `report.py`, NOTHING). */
+const NOTHING = "None.";
+
+function blockLines(block: ReportBlock): string[] {
+  switch (block.type) {
+    case "text":
+      return [(block as { text: string }).text];
+    case "bullets":
+      return (block as { items: string[] }).items.map((item) => `- ${item}`);
+    case "findings": {
+      const items = (block as { items: { text: string }[] }).items;
+      return items.length ? items.map((item) => `- ${item.text}`) : [NOTHING];
+    }
+    case "code": {
+      const code = block as { language: string; lines: string[] };
+      return ["```" + code.language, ...code.lines, "```"];
+    }
+    case "table": {
+      const table = block as { headers: string[]; rows: unknown[][] };
+      if (table.rows.length === 0) return [NOTHING];
+      const row = (cells: unknown[]) =>
+        `| ${cells.map((c) => String(c ?? "").replaceAll("|", "\\|")).join(" | ")} |`;
+      return [
+        row(table.headers),
+        `| ${table.headers.map(() => "---").join(" | ")} |`,
+        ...table.rows.map(row),
+      ];
+    }
+    default:
+      return [];
+  }
+}
+
+/**
+ * A kit report written out as Markdown, as the kit's own `render_markdown` writes it, so the handoff copied here is the prompt
+ * `design-progress handoff ID` prints (0.202.0, HO7: Copy). The handoff uses words and bullets; tables and code are kept plain.
+ */
+export function reportMarkdown(report: Report): string {
+  const out = [`# ${report.title}`, ""];
+  if (report.facts.length)
+    out.push(report.facts.map((f) => `${f.label}: ${f.value}`).join("; "), "");
+  if (report.lines.length) out.push(...report.lines, "");
+  for (const block of report.blocks) out.push(...blockLines(block), "");
+  for (const section of report.sections) {
+    out.push(`${"#".repeat(section.level)} ${section.heading}`, "");
+    const blocks: ReportBlock[] = section.blocks.length
+      ? section.blocks
+      : [{ type: "text", text: NOTHING }];
+    for (const block of blocks) out.push(...blockLines(block), "");
+  }
+  return out.join("\n");
+}
+
+/**
+ * What a firm slice's row offers (HO8): Hand off when it has a go, Hand off to plan when it has none (HO2), and nothing for a slice
+ * already built, which the kit would refuse, with its reason in words.
+ */
+export function handoffOffer(slice: Slice): "build" | "plan" | "built" {
+  if (slice.steps.built) return "built";
+  return slice.go !== null && typeof slice.go === "object" ? "build" : "plan";
+}
+
+/** A plan entry's slice and project in the list the page read, for its record and rows; null when the list does not hold it. */
+export function inList(
+  list: DesignsList | null,
+  repository: string,
+  id: string,
+): { project: Project; slice: Slice } | null {
+  const found = list?.repositories.find((r) => r.repository === repository);
+  for (const project of found?.projects ?? []) {
+    const slice = project.slices.find((s) => s.id === id);
+    if (slice) return { project, slice };
+  }
+  return null;
+}
+
+/**
+ * One slice in words for Ask a session (HO6): its repository and ID, its record and the rows it builds, so a session can read what
+ * each design says. A slice the list does not hold is named alone.
+ */
+export function askWords(list: DesignsList | null, ref: PlanSliceRef): string {
+  const found = inList(list, ref.repository, ref.id);
+  const where = `${ref.repository} ${ref.id}`;
+  if (!found) return where;
+  const records = found.project.records.join(", ");
+  const rows = (found.slice.rows ?? []).join(", ");
+  const parts = [records && `record ${records}`, rows && `rows ${rows}`].filter(
+    Boolean,
+  );
+  return parts.length ? `${where} (${parts.join("; ")})` : where;
+}
+
+/** Every slice a clash names: the one it holds back, and the other one when there is one. */
+export function clashSlices(clash: Clash): PlanSliceRef[] {
+  return clash.with ? [clash.slice, clash.with] : [clash.slice];
+}
+
+/** A clash's key in a slice's list: its kind, its words and the other slice. */
+export function clashKey(clash: Clash): string {
+  return `${clash.kind} ${clash.with?.repository ?? ""}/${clash.with?.id ?? ""} ${clash.words}`;
+}
+
+/** A plan entry's key on the page. */
+export function entryKey(entry: PlanSliceRef): string {
+  return `${entry.repository}/${entry.id}`;
 }

@@ -8,10 +8,13 @@
   import { heard, started } from "../shell/progress";
   import type { Failure } from "../shell/types";
   import { readDesigns } from "./desktopClient";
+  import HandoffPanel from "./HandoffPanel.svelte";
+  import RunTogether from "./RunTogether.svelte";
   import {
     STEPS,
     builtKey,
     builtPlace,
+    handoffOffer,
     parts,
     projects,
     seenCount,
@@ -44,6 +47,17 @@
 
   let reading = $state<Reading>({ state: "reading" });
   let showAll = $state(false);
+  /** Run together (0.202.0, HO8): the waves in place of the projects, read when switched on. */
+  let together = $state(false);
+  /** The slice whose handoff is open under its row, by its key; one at a time. */
+  let handingOff = $state<string | null>(null);
+
+  /** Each offer's words, as a message key (written out, so the catalogue check finds each). */
+  const OFFER_WORDS = {
+    build: "designs-hand-off",
+    plan: "designs-hand-off-plan",
+    built: "designs-hand-off-built",
+  } as const;
   let progress = $state(started());
   let request = 0;
 
@@ -157,10 +171,22 @@
     {#if placed.length === 0}
       <p class="muted">{t("designs-none")}</p>
     {:else}
-      <label class="show-all">
-        <input type="checkbox" bind:checked={showAll} />
-        {t("designs-show-all")}
-      </label>
+      <div class="switches">
+        <label class="show-all">
+          <input type="checkbox" bind:checked={together} />
+          {t("designs-run-together")}
+        </label>
+        {#if !together}
+          <label class="show-all">
+            <input type="checkbox" bind:checked={showAll} />
+            {t("designs-show-all")}
+          </label>
+        {/if}
+      </div>
+    {/if}
+    {#if together && placed.length > 0}
+      <RunTogether list={reading.list} />
+    {:else if placed.length > 0}
       {#each placed as { repository, project } (`${repository}/${project.id}`)}
         {@const shown = parts(project)}
         {@const sums = totals(project)}
@@ -211,6 +237,7 @@
               <tbody>
                 {#each shown.firm as slice (slice.id)}
                   {@const key = sliceKey(repository, slice)}
+                  {@const offer = handoffOffer(slice)}
                   <tr
                     id={`slice-${key}`}
                     class:focused={here().focus.slice === key}
@@ -227,6 +254,21 @@
                           })}</span
                         >
                       {/if}
+                      <span class="handoff-offer">
+                        <button
+                          type="button"
+                          class="action"
+                          disabled={offer === "built"}
+                          aria-expanded={offer === "built"
+                            ? undefined
+                            : handingOff === key}
+                          onclick={() =>
+                            (handingOff = handingOff === key ? null : key)}
+                          >{t(OFFER_WORDS[offer])}</button
+                        >{#if offer === "built"}<span class="small muted"
+                            >{t("designs-hand-off-built-why")}</span
+                          >{/if}
+                      </span>
                       {#if testRows(slice).length > 0}
                         <span class="tests small"
                           >{t("designs-test-rows")}
@@ -294,6 +336,17 @@
                       {/each}
                     </td>
                   </tr>
+                  {#if handingOff === key}
+                    <tr class="handoff-row">
+                      <td colspan={STEPS.length + 2}>
+                        <HandoffPanel
+                          {repository}
+                          slice={slice.id}
+                          onclose={() => (handingOff = null)}
+                        />
+                      </td>
+                    </tr>
+                  {/if}
                 {/each}
               </tbody>
             </table>
@@ -344,6 +397,18 @@
 </svelte:boundary>
 
 <style>
+  .switches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+  }
+  .handoff-offer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    margin-top: 4px;
+  }
   .show-all {
     display: inline-flex;
     gap: 8px;

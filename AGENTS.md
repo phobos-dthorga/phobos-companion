@@ -215,7 +215,11 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
 - **Timeline page only reads.** The history log it shows is written by the tools as they work, never by this program.
 - **Designs page only reads** (0.197.0; phobos-rimworld's slice dp-s3): the kit's `design-progress list`, a report its manifest calls
   `reads`, for every repository on the list that keeps `config/designs`. Home's "Needs you" rows for slices waiting on the owner
-  come from the same reading, and its links only move through the trail.
+  come from the same reading, and its links only move through the trail. **Hand off and Run together only read and copy** (0.202.0;
+  phobos-rimworld's slice ho-s4): the kit's `design-progress handoff ID` for a repository that keeps design lists and a slice ID
+  the host checked, and `design-progress plan` over every such repository, each only while the manifest calls it `reads`. Copy puts
+  the prompt on the clipboard. **Save to the queue** runs the kit's `design-progress queue-add` on a press, only while the manifest
+  calls it `writes`: it writes one handoff's file in this program's handoffs folder. The page never writes a list, a card or a claim.
 - **Settings page writes one file, the central settings file**: only when the owner presses Save or Use the default, or chooses a
   path in Windows' own picker (0.29.0; owner, 20 Nov 2026: "file dialog window pickers ... where ever a directory needs to be
   chosen"); only while the manifest calls it `writes`; only a setting the tools list, as one line. It never writes a repository's

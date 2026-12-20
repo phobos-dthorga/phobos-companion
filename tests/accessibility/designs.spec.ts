@@ -1,7 +1,14 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { healthyKit, mockHost, sampleHome } from "./host";
+import {
+  asks,
+  healthyKit,
+  keepSentNotes,
+  mockHost,
+  sampleHome,
+  sentNote,
+} from "./host";
 
 /**
  * A made-up design (0.197.0, slice dp-s3): one slice built, one waiting on a go and a question, a sketch and a dropped one. The
@@ -77,6 +84,7 @@ const LIST = {
                 },
               ],
               needsYou: true,
+              rows: ["L2", "L3"],
             }),
             // Built by a commit and a version (kit 1.292.0), as phobos-rimworld's ho-s5 is: 0.200.0 could not draw it.
             slice("lamp-s5", "The lamp's record", {
@@ -103,13 +111,153 @@ const LIST = {
   ],
 };
 
+/** lamp-s2's handoff to plan, as the kit's `design-progress handoff` gives it (0.202.0, slice ho-s4). */
+const HANDOFF = {
+  report: {
+    title: "Hand off to plan: lamp-s2, A coloured lamp",
+    facts: [],
+    lines: [
+      "A handoff for a session in first-mods, from config/designs/lamp.json.",
+      "**lamp-s2 has no go from the owner. Plan it and write its cards; never build it.**",
+    ],
+    blocks: [],
+    sections: [
+      {
+        heading: "1. What to build",
+        level: 2,
+        blocks: [
+          {
+            type: "bullets",
+            items: [
+              "lamp-s2: A coloured lamp",
+              "Record docs/lamps.md, rows L2, L3",
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  data: {
+    ok: true,
+    mode: "plan",
+    stops: [],
+    repository: "first-mods",
+    slice: { id: "lamp-s2", name: "A coloured lamp", rows: ["L2", "L3"] },
+    project: {
+      id: "lamp",
+      title: "Sample lamps",
+      file: "config/designs/lamp.json",
+      records: ["docs/lamps.md"],
+    },
+  },
+};
+
+function entry(
+  id: string,
+  name: string,
+  wave: number,
+  clashes: unknown[] = [],
+  more: Record<string, unknown> = {},
+) {
+  return {
+    repository: "first-mods",
+    project: "lamp",
+    projectTitle: "Sample lamps",
+    id,
+    name,
+    file: "config/designs/lamp.json",
+    touches: ["src/Lamps/"],
+    knowsTouches: true,
+    clashes,
+    wave,
+    ...more,
+  };
+}
+
+/** Two waves: lamp-s2 now, and a slice changing the same files after it, with a claim held on the mod's next version. */
+const PLAN = {
+  waves: [
+    [
+      entry("lamp-s2", "A coloured lamp", 1, [
+        {
+          kind: "held",
+          hard: false,
+          by: "another-session",
+          hours: 0.2,
+          words: "Held by another-session, 12 min: first-mods Sample Mod 1.3.0",
+          slice: { repository: "first-mods", id: "lamp-s2" },
+          with: null,
+        },
+      ]),
+      entry("lamp-s7", "A lamp with no list of files", 1, [], {
+        touches: [],
+        knowsTouches: false,
+      }),
+    ],
+    [
+      entry("lamp-s6", "A brighter lamp", 2, [
+        {
+          kind: "files",
+          hard: true,
+          words: "Both change src/Lamps/ (with first-mods lamp-s2)",
+          slice: { repository: "first-mods", id: "lamp-s6" },
+          with: { repository: "first-mods", id: "lamp-s2" },
+        },
+      ]),
+    ],
+  ],
+  heldBack: [
+    {
+      repository: "first-mods",
+      project: "lamp",
+      projectTitle: "Sample lamps",
+      id: "lamp-s8",
+      name: "A lamp in a picture",
+      waitsOn: ["a picture request"],
+    },
+  ],
+  waitingForGo: [
+    {
+      repository: "first-mods",
+      project: "lamp",
+      projectTitle: "Sample lamps",
+      id: "lamp-s9",
+      name: "A lamp that waits",
+    },
+  ],
+  sameMod: [
+    {
+      mod: "Sample Mod",
+      repository: null,
+      slices: [
+        { repository: "first-mods", id: "lamp-s2", wave: 1 },
+        { repository: "first-mods", id: "lamp-s6", wave: 2 },
+      ],
+    },
+  ],
+  limit: "The waves are a greedy sort.",
+};
+
 async function open(page: Page) {
   await mockHost(page, {
     home_status: { result: sampleHome() },
     kit_status: healthyKit,
     designs_list: { result: LIST },
+    designs_handoff: { result: HANDOFF },
+    designs_plan: { result: PLAN },
+    designs_queue_add: {
+      result: {
+        ok: true,
+        handoff: {
+          id: "20261220-101500-lamp-s2",
+          repository: "first-mods",
+          slice: "lamp-s2",
+        },
+      },
+    },
     decisions_list: { result: { waiting: 0, repositories: [] } },
   });
+  await keepSentNotes(page);
   await page.goto("/");
 }
 
@@ -206,5 +354,125 @@ test.describe("Designs", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       "Decisions waiting for you",
     );
+  });
+
+  test("Hand off opens the slice's prompt under its row and copies it; a built slice says why it has none (0.202.0)", async ({
+    page,
+  }) => {
+    await page
+      .context()
+      .grantPermissions(["clipboard-read", "clipboard-write"]);
+    await open(page);
+    await page.keyboard.press("Shift+L");
+    const built = page.locator("#slice-first-mods\\/lamp-s1");
+    await expect(
+      built.getByRole("button", { name: "Hand off" }),
+    ).toBeDisabled();
+    await expect(built.getByText("Built: nothing to hand off.")).toBeVisible();
+    const row = page.locator("#slice-first-mods\\/lamp-s2");
+    await row.getByRole("button", { name: "Hand off to plan" }).click();
+    const handoff = page.getByRole("region", {
+      name: "The handoff for lamp-s2",
+    });
+    await expect(handoff).toContainText(
+      "A handoff to plan: there is no go yet",
+    );
+    await expect(handoff.getByLabel("The prompt")).toContainText(
+      "## 1. What to build",
+    );
+    await audit(page);
+    await handoff.getByRole("button", { name: "Copy the prompt" }).click();
+    await expect(
+      handoff.getByText("Copied: paste it into a new session."),
+    ).toBeVisible();
+    // The clipboard on Windows gives line ends back as CR LF.
+    const copied = (
+      await page.evaluate(() => navigator.clipboard.readText())
+    ).replaceAll("\r\n", "\n");
+    expect(copied).toBe(
+      [
+        "# Hand off to plan: lamp-s2, A coloured lamp",
+        "",
+        "A handoff for a session in first-mods, from config/designs/lamp.json.",
+        "**lamp-s2 has no go from the owner. Plan it and write its cards; never build it.**",
+        "",
+        "## 1. What to build",
+        "",
+        "- lamp-s2: A coloured lamp",
+        "- Record docs/lamps.md, rows L2, L3",
+        "",
+      ].join("\n"),
+    );
+    // The queue (kit 1.295.0): a press saves it, and the page says under which ID and who will be told.
+    await handoff.getByRole("button", { name: "Save to the queue" }).click();
+    await expect(
+      handoff.getByText(
+        "Saved to the queue as 20261220-101500-lamp-s2. The next agent session that starts in first-mods is told of it.",
+      ),
+    ).toBeVisible();
+    await audit(page);
+    await handoff.getByRole("button", { name: "Close the handoff" }).click();
+    await expect(handoff).toHaveCount(0);
+  });
+
+  test("Run together shows one block per wave, each clash in words under the slice it holds back, and asks about a wave or a clash (0.202.0)", async ({
+    page,
+  }) => {
+    await open(page);
+    await page.keyboard.press("Shift+L");
+    await page
+      .getByLabel(
+        "Run together: show which ready slices can be built side by side",
+      )
+      .check();
+    const first = page.getByRole("region", { name: "Wave 1: 2 slices" });
+    await expect(first).toContainText("A coloured lamp");
+    await expect(first).toContainText("docs/lamps.md, rows L2, L3");
+    await expect(first).toContainText(
+      "Held now (mind it): Held by another-session, 12 min",
+    );
+    await expect(first).toContainText("does not say which files it changes");
+    const second = page.getByRole("region", { name: "Wave 2: 1 slice" });
+    await expect(second).toContainText(
+      "Same files (keeps them apart): Both change src/Lamps/",
+    );
+    await expect(
+      page.getByText("1 slice has a go but is held back"),
+    ).toBeVisible();
+    await expect(
+      page.getByText("1 slice waits only for your go"),
+    ).toBeVisible();
+    await expect(
+      page.getByText(
+        "Sample Mod: first-mods lamp-s2 (wave 1); first-mods lamp-s6 (wave 2)",
+      ),
+    ).toBeVisible();
+    await expect(page.getByRole("table")).toHaveCount(0);
+    await audit(page);
+    await asks(
+      page,
+      "wave 1 of the slices that can run together",
+      "Do these slices' designs agree in meaning, so they can be built side by side? first-mods lamp-s2 (record docs/lamps.md; rows L2, L3); first-mods lamp-s7",
+    );
+    // A claim held now is not a question of meaning: only the clash between two designs is asked about.
+    await expect(
+      first.getByRole("button", {
+        name: /^Ask an agent session about the clash/,
+      }),
+    ).toHaveCount(0);
+    await second
+      .getByRole("button", {
+        name: "Ask an agent session about the clash between lamp-s6 and lamp-s2",
+      })
+      .click();
+    const dialog = page.getByRole("dialog", {
+      name: "A question about the clash between lamp-s6 and lamp-s2",
+    });
+    await expect(dialog.getByLabel("What do you want to ask?")).toHaveValue(
+      "Do these slices' designs agree in meaning? first-mods lamp-s6; first-mods lamp-s2 (record docs/lamps.md; rows L2, L3). The plan says: Both change src/Lamps/ (with first-mods lamp-s2)",
+    );
+    await dialog.getByRole("button", { name: "Save the note" }).click();
+    const note = await sentNote(page);
+    expect(note.shown).toContain("Both change src/Lamps/");
   });
 });

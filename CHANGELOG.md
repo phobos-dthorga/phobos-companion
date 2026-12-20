@@ -4,6 +4,35 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.202.0] - 2026-12-20
+
+**Designs hands a slice to a session, and shows which slices can run together** (phobos-rimworld's slice ho-s4.2, HO6 to HO8 of
+its design-handoffs record, beside the kit's queue in ho-s4.1; the owner's go of 20 Dec 2026, given by starting the session).
+Tool kit 1.293.0 to 1.295.1.
+
+### Added
+
+- **Hand off on each firm slice's row**, or **Hand off to plan** when it has no go. It opens the slice's prompt under the row,
+  read from the tool kit's `design-progress handoff`, and **Copy the prompt** puts it on the clipboard. The page says first whether
+  the handoff is to build, to plan, or to build with a warning. A built slice's button is greyed, with the words "Built: nothing
+  to hand off." The copied text is exactly what the kit prints. src-tauri/src/designs_page.rs, src-tauri/src/lib.rs,
+  src/lib/designs/HandoffPanel.svelte, presentation.ts.
+- **Save to the queue**, beside Copy where agent sessions are in use, keeps the handoff in this program's handoffs folder through
+  the kit's `design-progress queue-add` (kit 1.295.0), on a press, so the next session that starts in that repository is told of
+  it. A slice already queued and not taken is refused, with the kit's words.
+- **A Run together switch** puts the kit's `design-progress plan` in place of the projects: one block per wave, each slice with
+  its project, its record and rows, and each clash in words under the slice it holds back ("Same files (keeps them apart): ...").
+  A mod raised by more than one slice is listed once at the top (kit 1.295.0's `sameMod`). A slice that names no files is marked
+  as never safe. The plan takes some seconds, so it shows the same progress bar as the lists. src/lib/designs/RunTogether.svelte.
+- **Ask a session beside a wave, a clash between two slices and a shared mod**, naming the slices with their records and rows, for
+  the one question no list can answer: whether the designs agree in meaning. A claim held now gets no Ask button, because it is not
+  a question of meaning (an agent choice for the owner to revise). guide/page-designs.md, locales/en-AU.json.
+
+The page still never writes a list, a card or a claim. The handoff and the plan run only while the kit's manifest calls them
+`reads`, and the queue only while it calls it `writes`, each for a repository that keeps design lists and a slice ID the host
+checked. Checked with the kit's plan across phobos-rimworld, phobos-modkit and
+phobos-companion; phobos-rimworld is the only one with ready slices so far.
+
 ## [0.201.0] - 2026-12-20
 
 **The Designs page opens again, with a progress bar while it reads** (the owner's screen note of 20 Dec 2026: "I think this has

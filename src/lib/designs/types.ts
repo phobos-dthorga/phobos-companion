@@ -55,6 +55,8 @@ export interface Slice {
     built: Built[];
     tests?: string[];
   }[];
+  /** The record rows it builds, such as "HO6" (absent from an older kit); Ask a session names them (0.202.0). */
+  rows?: string[];
   /** The test-list rows it names, by their # (kit 1.286.0; absent from an older kit). */
   tests?: string[];
   /** The count behind seen in play (kit 1.286.0); null or absent when it is not worked out. */
@@ -95,3 +97,104 @@ export interface DesignsList {
     refusal?: string;
   }[];
 }
+
+/** A block of a kit report, as the handoff uses them (the kit's report format 1): words, bullets, a table or code. */
+export type ReportBlock =
+  | { type: "text"; text: string }
+  | { type: "bullets"; items: string[] }
+  | { type: "findings"; items: { text: string }[] }
+  | { type: "table"; headers: string[]; rows: unknown[][] }
+  | { type: "code"; language: string; lines: string[] }
+  | { type: string };
+
+/** A kit report: the handoff's prompt is this, written out as Markdown (0.202.0). */
+export interface Report {
+  title: string;
+  facts: { label: string; value: string }[];
+  lines: string[];
+  blocks: ReportBlock[];
+  sections: { heading: string; level: number; blocks: ReportBlock[] }[];
+}
+
+/**
+ * One slice's handoff (kit 1.288.0, `design-progress handoff ID`; phobos-rimworld's slice ho-s4, HO8): a prompt to build, a
+ * planning prompt when there is no go, a build prompt with its warnings when other waits are open, or nothing for a built slice.
+ */
+export interface Handoff {
+  report: Report;
+  data:
+    | { ok: false; refusal: string }
+    | {
+        ok: true;
+        mode: "build" | "warn" | "plan" | "built";
+        /** The waits not cleared, which a warning handoff names first. */
+        stops: string[];
+        repository: string;
+        slice: { id: string; name: string; rows: string[] };
+        project: { id: string; title: string; file: string; records: string[] };
+      };
+}
+
+/** A slice as the plan names it, in another's clash. */
+export interface PlanSliceRef {
+  repository: string;
+  id: string;
+}
+
+/** Why two slices should not be built side by side, or one waits (kit 1.289.0, HO4). */
+export interface Clash {
+  kind: "after" | "mod" | "files" | "held" | string;
+  /** A hard clash keeps two slices apart; a soft one (same mod, held now) only needs minding. */
+  hard: boolean;
+  words: string;
+  slice: PlanSliceRef;
+  with: PlanSliceRef | null;
+}
+
+/** A ready slice in a wave. */
+export interface PlanEntry {
+  repository: string;
+  project: string;
+  projectTitle: string;
+  id: string;
+  name: string;
+  file: string;
+  touches: string[];
+  /** Whether the slice says what it changes; one that does not clashes with nothing it can know, never read as safe. */
+  knowsTouches: boolean;
+  clashes: Clash[];
+  wave: number;
+}
+
+/** A slice not ready, and why: what it waits on, or only a go. */
+export interface PlanWaiting {
+  repository: string;
+  project: string;
+  projectTitle: string;
+  id: string;
+  name: string;
+  waitsOn?: string[];
+}
+
+/** What can run together (kit 1.289.0, `design-progress plan`; HO4, HO8): the ready slices in waves, and what is held back. */
+export interface Plan {
+  waves: PlanEntry[][];
+  heldBack: PlanWaiting[];
+  waitingForGo: PlanWaiting[];
+  /** Each mod two or more ready slices raise, once (kit 1.295.0); before it, each slice's clashes said so as kind "mod". */
+  sameMod?: SameMod[];
+  /** How the waves are sorted, in words. */
+  limit?: string;
+}
+
+/** A mod raised by two or more ready slices (kit 1.295.0): a soft clash, one after the other or one shared version. */
+export interface SameMod {
+  mod: string;
+  repository: string | null;
+  slices: (PlanSliceRef & { wave: number })[];
+}
+
+/** What saving a handoff to the queue answered (kit 1.295.0, `design-progress queue-add`). */
+export type Queued =
+  | { ok: true; handoff: { id: string; repository: string; slice: string } }
+  | { ok: false; refusal: string; existing?: string };

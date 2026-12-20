@@ -3,7 +3,7 @@ title: Designs
 kind: page
 page: designs
 go: designs
-words: design, slice, progress, record, built, go, waiting, plan, seen, verdict
+words: design, slice, progress, record, built, go, waiting, plan, seen, verdict, hand off, handoff, prompt, run together, wave, clash
 see: page-decisions, page-picks, page-changes, page-tests
 for: agents
 ---
@@ -34,10 +34,35 @@ and the row says **Needs you:**. Home gives each slice that needs you a row of i
 **Sketches** are greyed below each design's table. Dropped and merged slices stay hidden until you tick **Show dropped and
 merged slices too**, so their names are never lost.
 
+**Hand off** on a slice's row gives the prompt to start an agent session on it: what to build, where it stands, its questions,
+what to read first, what to claim and what finishing means. A slice with your go gets **Hand off**. A slice without one gets
+**Hand off to plan**, which tells the session to plan it and write its questions, and build nothing. When the slice has a go but
+something it waits on is still open, the prompt warns first and says where to stop. Press **Copy the prompt** and paste it into
+a new session. A built slice has nothing to hand off, and says so.
+
+Where agent sessions are in use, **Save to the queue** keeps the handoff for later instead. The next agent session that starts in
+that repository is told it is waiting, so you can say "take handoff" there rather than paste. A slice already waiting in the queue
+is not saved twice.
+
+**Run together** shows the slices that are ready to build in **waves**. The slices in one wave can be built side by side, and a
+later wave comes once the one before is built. Under each slice, every **clash** is written out in words:
+
+- **Comes after**: build the other slice first.
+- **Same files**: both change the same files, so they are kept apart.
+- **Held now**: a session holds a claim on something the slice needs.
+
+**Mods raised by more than one slice** are listed once each, at the top. Those slices can be built one after the other, or share
+one version. A slice that does not say which files it changes is marked, because a clash with it cannot be known. Below the waves,
+the slices held back and those waiting only for your go are listed. Working out the waves takes some seconds, and the bar shows it.
+
+Whether two slices' designs agree in meaning is the one thing no list can say. **Ask a session** beside a wave, a clash or a shared
+mod asks that question, naming the slices, their records and rows. Where agent sessions are off, it asks your chosen AI instead.
+
 While it reads, a bar shows how it is going. If the lists were read but could not be shown, the page says why: press **Read
 again**, and if it happens again, press **!** to report the page.
 
-The page only reads. A repository starts its lists with a file in `config/designs`; an agent session keeps them up to date.
+Apart from the queue, the page only reads and copies: it never changes a list, a question or a claim. A repository starts its lists with a file in
+`config/designs`; an agent session keeps them up to date.
 
 **A repository whose design lists have a mistake** says so at the top, with the reason under **Technical details**. The
 other repositories show as usual.

@@ -1145,6 +1145,26 @@ async fn designs_list(on_progress: Channel<kit::Progress>) -> Result<serde_json:
     blocking(move || designs_page::read(Some(&hearing(on_progress)))).await
 }
 
+/// One slice's handoff, the prompt the Designs page copies for a session (0.202.0, phobos-rimworld's slice ho-s4). Only reads.
+#[tauri::command]
+async fn designs_handoff(repository: String, slice: String) -> Result<serde_json::Value, Failure> {
+    blocking(move || designs_page::handoff(&repository, &slice)).await
+}
+
+/// Saves one slice's handoff in the queue, on the owner's press (0.202.0): one file in this program's handoffs folder, which the
+/// session-start hook lists.
+#[tauri::command]
+async fn designs_queue_add(repository: String, slice: String) -> Result<serde_json::Value, Failure> {
+    blocking(move || designs_page::queue_add(&repository, &slice)).await
+}
+
+/// What can run together: the ready slices' waves and clashes across every repository that keeps design lists (0.202.0). Only
+/// reads; it takes some seconds, so its progress reaches the page's bar.
+#[tauri::command]
+async fn designs_plan(on_progress: Channel<kit::Progress>) -> Result<serde_json::Value, Failure> {
+    blocking(move || designs_page::plan(Some(&hearing(on_progress)))).await
+}
+
 /// The decisions waiting for the owner, in every repository on the list and this program's own.
 #[tauri::command]
 async fn decisions_list() -> Result<serde_json::Value, Failure> {
@@ -3179,6 +3199,9 @@ pub fn run() {
             claims_list,
             decisions_list,
             designs_list,
+            designs_handoff,
+            designs_plan,
+            designs_queue_add,
             ai_programs_setup,
             ai_status,
             ai_choose_service,

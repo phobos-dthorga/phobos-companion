@@ -2,6 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   builtKey,
   builtPlace,
+  askWords,
+  clashSlices,
+  handoffOffer,
+  inList,
+  reportMarkdown,
   needingYou,
   ownerWaits,
   parts,
@@ -13,7 +18,7 @@ import {
   totals,
   waitPlace,
 } from "./presentation";
-import type { DesignsList, Project, Slice, Wait } from "./types";
+import type { Clash, DesignsList, Project, Report, Slice, Wait } from "./types";
 
 function slice(id: string, more: Partial<Slice> = {}): Slice {
   return {
@@ -231,5 +236,123 @@ describe("seen in play from the test rows (0.198.0, slice dp-s4)", () => {
       focus: { repository: "first-mods", row: "12" },
       dialog: null,
     });
+  });
+});
+
+describe("handoffs (0.202.0, slice ho-s4)", () => {
+  it("writes a report out as the kit's own Markdown: title, lines, then each section with its blocks", () => {
+    const report: Report = {
+      title: "Hand off: ab-s1, The first lamp",
+      facts: [],
+      lines: ["A handoff for a session.", "**Plan it.**"],
+      blocks: [],
+      sections: [
+        {
+          heading: "1. What to build",
+          level: 2,
+          blocks: [
+            {
+              type: "bullets",
+              items: ["ab-s1: The first lamp", "Record docs/ab.md"],
+            },
+          ],
+        },
+        { heading: "2. Empty", level: 2, blocks: [] },
+        {
+          heading: "3. Words",
+          level: 2,
+          blocks: [{ type: "text", text: "Only words." }],
+        },
+      ],
+    };
+    expect(reportMarkdown(report)).toBe(
+      [
+        "# Hand off: ab-s1, The first lamp",
+        "",
+        "A handoff for a session.",
+        "**Plan it.**",
+        "",
+        "## 1. What to build",
+        "",
+        "- ab-s1: The first lamp",
+        "- Record docs/ab.md",
+        "",
+        "## 2. Empty",
+        "",
+        "None.",
+        "",
+        "## 3. Words",
+        "",
+        "Only words.",
+        "",
+      ].join("\n"),
+    );
+  });
+
+  it("offers Hand off with a go, Hand off to plan without one, and nothing for a built slice", () => {
+    expect(
+      handoffOffer(slice("a", { go: { date: "2026-12-20", words: "Go" } })),
+    ).toBe("build");
+    expect(handoffOffer(slice("a", { go: "waits" }))).toBe("plan");
+    expect(handoffOffer(slice("a", { go: null }))).toBe("plan");
+    expect(
+      handoffOffer(
+        slice("a", {
+          go: { date: "2026-12-20", words: "Go" },
+          steps: {
+            designed: true,
+            answered: true,
+            built: true,
+            seenInPlay: null,
+          },
+        }),
+      ),
+    ).toBe("built");
+  });
+
+  it("names a slice for Ask a session by its repository, ID, record and rows", () => {
+    const list: DesignsList = {
+      repositories: [
+        {
+          repository: "first-mods",
+          root: "C:\\x",
+          projects: [
+            project("ab", null, [
+              slice("ab-s1", { rows: ["AB1", "AB2"] }),
+              slice("ab-s2"),
+            ]),
+          ],
+        },
+      ],
+    };
+    expect(inList(list, "first-mods", "ab-s2")?.slice.id).toBe("ab-s2");
+    expect(inList(list, "other", "ab-s2")).toBeNull();
+    expect(askWords(list, { repository: "first-mods", id: "ab-s1" })).toBe(
+      "first-mods ab-s1 (record docs/ab.md; rows AB1, AB2)",
+    );
+    expect(askWords(list, { repository: "first-mods", id: "ab-s2" })).toBe(
+      "first-mods ab-s2 (record docs/ab.md)",
+    );
+    expect(askWords(null, { repository: "first-mods", id: "ab-s9" })).toBe(
+      "first-mods ab-s9",
+    );
+  });
+
+  it("a clash names the slice it holds back, and the other one when there is one", () => {
+    const held: Clash = {
+      kind: "held",
+      hard: false,
+      words: "Held",
+      slice: { repository: "r", id: "a" },
+      with: null,
+    };
+    expect(clashSlices(held)).toEqual([{ repository: "r", id: "a" }]);
+    expect(
+      clashSlices({
+        ...held,
+        kind: "files",
+        with: { repository: "r", id: "b" },
+      }),
+    ).toHaveLength(2);
   });
 });

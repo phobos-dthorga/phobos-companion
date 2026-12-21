@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   allPicks,
   answerFor,
+  answeredChoices,
   joinSlots,
+  movedChoice,
+  rankedAnswerFor,
+  toggledChoice,
   keyOf,
   nextWaiting,
   refusedFiles,
@@ -158,5 +162,69 @@ describe("refusedFiles", () => {
     ]);
     expect(allPicks(found).map((p) => p.repository)).toEqual(["a"]);
     expect(refusedFiles(list)).toEqual([]);
+  });
+});
+
+describe("several tries, ranked (0.203.0)", () => {
+  const card = (id: string, tries: string[], slot?: string): Pick => ({
+    ...pick(id),
+    slot,
+    tries: tries.map((t) => ({
+      id: t,
+      label: `Try ${t}`,
+      path: `${id}-${t}.png`,
+      note: "",
+      there: true,
+    })),
+  });
+
+  it("adds a choice at the end, takes it out again, and moves it to a place", () => {
+    expect(toggledChoice(["1"], "3")).toEqual(["1", "3"]);
+    expect(toggledChoice(["1", "3"], "1")).toEqual(["3"]);
+    expect(movedChoice(["1", "2", "3"], "3", 0)).toEqual(["3", "1", "2"]);
+    expect(movedChoice(["1", "2", "3"], "1", 1)).toEqual(["2", "1", "3"]);
+    expect(movedChoice(["1", "2"], "9", 0)).toEqual(["1", "2"]);
+    expect(movedChoice(["1", "2"], "2", 5)).toEqual(["1", "2"]);
+  });
+
+  it("sends several tries of one pick best first, and refuses a slot's choices from two cards", () => {
+    expect(rankedAnswerFor(card("kettle", ["1", "2"]), ["2", "1"])).toEqual({
+      id: "kettle",
+      picks: ["2", "1"],
+    });
+    const [joined] = joinSlots([
+      card("a", ["1", "2"], "mods/Purge.png"),
+      card("b", ["1"], "mods/Purge.png"),
+    ]);
+    expect(rankedAnswerFor(joined, ["a.2", "a.1"])).toEqual({
+      id: "a",
+      picks: ["2", "1"],
+    });
+    expect(rankedAnswerFor(joined, ["a.2", "b.1"])).toBeNull();
+    expect(rankedAnswerFor(joined, [])).toBeNull();
+  });
+
+  it("shows an answer's choices again only when it picked several, a slot's with their card", () => {
+    const answered = (ranked: string[]): Pick => ({
+      ...card("kettle", ["1", "2"]),
+      answer: { pick: ranked[0], ranked, use: "all", words: "", time: "" },
+    });
+    expect(answeredChoices(answered(["2", "1"]))).toEqual(["2", "1"]);
+    expect(answeredChoices(answered(["2"]))).toEqual([]);
+    expect(answeredChoices(card("kettle", ["1"]))).toEqual([]);
+    const [joined] = joinSlots([
+      {
+        ...card("a", ["1", "2"], "mods/Purge.png"),
+        answer: {
+          pick: "2",
+          ranked: ["2", "1"],
+          use: "top",
+          words: "",
+          time: "",
+        },
+      },
+      card("b", ["1"], "mods/Purge.png"),
+    ]);
+    expect(answeredChoices(joined)).toEqual(["a.2", "a.1"]);
   });
 });

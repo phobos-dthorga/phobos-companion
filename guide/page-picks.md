@@ -3,7 +3,7 @@ title: Picks
 kind: page
 page: picks
 go: picks
-words: pick, art, picture, sound, try, tries, card, choose, review
+words: pick, art, picture, sound, try, tries, card, choose, review, several, rank, order, variants
 see: task-pick-art, task-compare-pictures-sounds
 for: agents
 ---
@@ -28,6 +28,17 @@ for the same file show as **one pick**, marked "… cards, one file", with every
 A pick whose try is already in the game is settled by itself when the page reads, and the page says which. The next waiting pick
 opens. An agent session applies it later, and it leaves the list; until then, pressing another changes it.
 
+**To pick several tries, in order** (since 0.203.0): on each try you like, press **Add Try … to your choices** (**A**). Each one
+shows its place, **Choice 1**, **Choice 2** and so on, under **Your choices, best first**. **Drag them into order**, or use
+**Up** and **Down**; **Take out** removes one. With two or more, choose **What they mean:**
+
+1. **Only the first ships; the rest guide the next tries**: your top choice goes into the game, and the others tell the next tries
+   what you liked, in that order.
+2. **Every one ships, as variants, in this order**: all of them go in, as a sound's several takes or a picture that varies.
+
+Then press **Pick these …, in this order** (or {key:picks.choose}). Your choices stay with the pick while you look at others, and an
+answered pick shows them again when it opens. For cards made for one file, every choice must come from the same card.
+
 **A repository whose picks file has a mistake** says so under its name, at the top, with the reason under **Technical
 details**, and every other repository's picks show as usual. Your picks are kept; the next agent session there puts the file
 right, or press **Ask a session** to ask for it.
@@ -39,4 +50,5 @@ says so and repeats them, and the list shows them beside the pick, read back fro
 ### Keys
 - **Shift + P** opens Picks.
 - **J** and **K** step through the tries; **Shift + J** and **Shift + K** through the picks.
-- {key:picks.choose} picks the try in focus; **Shift + N** says none of these.
+- {key:picks.choose} picks the try in focus, or your choices when you have made some; **Shift + N** says none of these.
+- {key:picks.add-choice} adds the try in focus to your choices, or takes it out.

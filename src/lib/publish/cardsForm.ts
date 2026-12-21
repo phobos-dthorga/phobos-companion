@@ -66,15 +66,7 @@ export function withField<T extends Record<string, unknown>>(
   return next as T;
 }
 
-/** An item moved from one place to another; the same list when either end is outside it. */
-export function moved<T>(items: T[], from: number, to: number): T[] {
-  if (from < 0 || to < 0 || from >= items.length || to >= items.length)
-    return items;
-  const next = [...items];
-  const [item] = next.splice(from, 1);
-  next.splice(to, 0, item);
-  return next;
-}
+export { moved } from "../shell/order";
 
 /** A tile with this picture, or with none: a painted tile is left as it is. */
 export function withPicture(tile: Tile, path: string | null): Tile {

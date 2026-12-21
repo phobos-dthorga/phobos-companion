@@ -24,8 +24,17 @@ export type Pick = {
   context: string;
   from: string;
   asked: string;
-  /** The owner's pick so far: a try's id or "none"; the last one decides. */
-  answer: { pick: string; words: string; time: string } | null;
+  /**
+   * The owner's pick so far: a try's id or "none"; the last one decides. Since kit 1.302.0 (0.203.0) also every try picked, best
+   * first (`ranked`, whose first is `pick`), and what they mean (`use`).
+   */
+  answer: {
+    pick: string;
+    ranked?: string[];
+    use?: Use;
+    words: string;
+    time: string;
+  } | null;
   /** The file it ships as (kit 1.125.0): cards of one slot are one pick (0.96.0). */
   slot?: string;
   /** Its picked try is the file in use, byte for byte (kit 1.125.0). */
@@ -55,3 +64,11 @@ export type PickResult = { ok: boolean; refusal: string | null };
 
 /** The answer kept when none of the tries will do. */
 export const NONE = "none";
+
+/**
+ * What several tries picked mean (0.203.0, kit 1.302.0; the owner's choice each time): "top", the first ships and the rest steer
+ * the next tries, or "all", every one ships, as variants, in that order.
+ */
+export type Use = "top" | "all";
+export const TOP: Use = "top";
+export const ALL: Use = "all";

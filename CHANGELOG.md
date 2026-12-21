@@ -4,6 +4,29 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.203.0] - 2026-12-22
+
+**Picks takes several tries, ranked, and asks what they mean** (the owner, 22 Dec 2026: "Within the, "Picks", area of
+Companion, I am sometimes left desiring the ability to choose multiple things", then "Maybe give the ability to rank those multiple
+choices, too?"; their choices by card the same day: what the choices mean is theirs to say each time, and they are ranked by
+dragging). Tool kit 1.295.1 to 1.302.0.
+
+### Added
+
+- **Add Try … to your choices** under the tries, or the key **A**, puts the try in focus into **Your choices, best first**, and
+  each try shows its place (**Choice 1**, **Choice 2**). **Drag them into order**; **Up**, **Down** and **Take out** do the same
+  from the keyboard, since nothing on a page needs a drag. With two or more, **What they mean:** offers **Only the first ships; the
+  rest guide the next tries** (the default) and **Every one ships, as variants, in this order**. **Pick these …, in this order**,
+  or Ctrl+Enter, keeps them through the kit's `picks answer` (kit 1.302.0's ranked `--pick` and `--use`). An answered pick shows
+  its choices again when opened, and the "You picked" line names them and what they mean. A slot's cards are answered one card at
+  a time, so choices from two cards are refused, in words. src/lib/picks/PickView.svelte, PicksPage.svelte, presentation.ts,
+  src-tauri/src/picks_page.rs, locales/en-AU.json, guide/page-picks.md.
+
+### Changed
+
+- **One copy of the function that moves an item in a list**, `src/lib/shell/order.ts`, for the Picks choices and the Publish
+  page's gallery and cards, which each kept their own.
+
 ## [0.202.0] - 2026-12-20
 
 **Designs hands a slice to a session, and shows which slices can run together** (phobos-rimworld's slice ho-s4.2, HO6 to HO8 of

@@ -1419,10 +1419,11 @@ async fn picks_list() -> Result<serde_json::Value, Failure> {
 async fn answer_pick(
     repository: String,
     id: String,
-    pick: String,
+    picks: Vec<String>,
+    used: String,
     words: String,
 ) -> Result<picks_page::PickResult, Failure> {
-    blocking(move || picks_page::answer(&repository, &id, &pick, &words)).await
+    blocking(move || picks_page::answer(&repository, &id, &picks, &used, &words)).await
 }
 
 /// Every repository of the game that keeps a Workshop catalogue, with its status and what waits (0.69.0). Only reads.

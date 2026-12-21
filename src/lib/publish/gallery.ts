@@ -36,13 +36,7 @@ export function orderOf(entries: GalleryEntry[]): OrderEntry[] {
   );
 }
 
-export function moved<T>(entries: T[], from: number, to: number): T[] {
-  if (from < 0 || from >= entries.length || to < 0 || to >= entries.length)
-    return entries;
-  const copy = [...entries];
-  copy.splice(to, 0, copy.splice(from, 1)[0]);
-  return copy;
-}
+export { moved } from "../shell/order";
 
 export function pictureOf(entry: GalleryEntry, position: number): Shot | null {
   const path = entry.prepared ?? entry.picture ?? entry.source;

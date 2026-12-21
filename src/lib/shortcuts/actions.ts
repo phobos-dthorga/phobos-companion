@@ -515,6 +515,14 @@ export const ACTIONS: Action[] = [
     words: "shortcut-picks-none",
     forAgents: true,
   },
+  // 0.203.0: several tries picked, ranked; A is free wherever Picks is on screen.
+  {
+    id: "picks.add-choice",
+    scope: "picks",
+    defaultKey: "a",
+    words: "shortcut-picks-add-choice",
+    forAgents: true,
+  },
   {
     id: "publish.next-mod",
     scope: "publish",

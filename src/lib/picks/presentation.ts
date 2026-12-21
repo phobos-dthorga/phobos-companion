@@ -1,3 +1,4 @@
+import { moved } from "../shell/order";
 import { NONE, type Pick, type PicksList } from "./types";
 
 /** A pick together with the repository it belongs to and that repository's grounds. */
@@ -39,6 +40,7 @@ export function joinSlots(picks: Pick[]): Pick[] {
         ? {
             ...picked.answer!,
             pick: `${picked.id}.${picked.answer!.pick}`,
+            ranked: picked.answer!.ranked?.map((one) => `${picked.id}.${one}`),
           }
         : pick.answer,
       inGame: cards.some((c) => c.inGame),
@@ -128,6 +130,42 @@ export function answerFor(
   return found?.card && found.cardTry
     ? { id: found.card, pick: found.cardTry }
     : { id: pick.id, pick: chosen };
+}
+
+/**
+ * Several tries sent as one answer (0.203.0), best first: for a slot's one pick every one must be of the same card, since the
+ * kit answers a card; null when they are not.
+ */
+export function rankedAnswerFor(
+  pick: Pick,
+  chosen: string[],
+): { id: string; picks: string[] } | null {
+  const sent = chosen.map((one) => answerFor(pick, one));
+  if (sent.length === 0 || sent.some((one) => one.id !== sent[0].id))
+    return null;
+  return { id: sent[0].id, picks: sent.map((one) => one.pick) };
+}
+
+/** The owner's choices with a try put in at the end, or taken out when it is there already (0.203.0). */
+export function toggledChoice(chosen: string[], id: string): string[] {
+  return chosen.includes(id)
+    ? chosen.filter((one) => one !== id)
+    : [...chosen, id];
+}
+
+/** The owner's choices with one moved to another place, by drag or by Up and Down (0.203.0). */
+export function movedChoice(
+  chosen: string[],
+  id: string,
+  to: number,
+): string[] {
+  return moved(chosen, chosen.indexOf(id), to);
+}
+
+/** The choices an answer already holds, to show again when the pick is opened: only when it picked several (0.203.0). */
+export function answeredChoices(pick: Pick): string[] {
+  const ranked = pick.answer?.ranked ?? [];
+  return ranked.length > 1 ? ranked : [];
 }
 
 /** The quick reasons offered when "none of these" has no words yet (0.96.0; the owner: "Ask, but let me skip"), as message keys. */

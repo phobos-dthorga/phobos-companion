@@ -7,6 +7,10 @@
 //! presses a pick, only for a repository the list names, and only while the kit's manifest still calls that report `writes`.
 //! Nothing in a repository changes on a press: a session applies the pick and settles it in a commit.
 //!
+//! **Several tries may be picked, ranked** (0.203.0, kit 1.302.0; the owner, 22 Dec 2026: "the ability to choose multiple things",
+//! "the ability to rank those multiple choices, too"): each is one `--pick`, best first, with `--use`, the owner's choice of what
+//! they mean: `top` (the first ships) or `all` (every one ships, as variants).
+//!
 //! **A pick already in the game settles by itself** (0.96.0; the owner's answer "Settle it by itself", Picks round two): when the
 //! list says a repository has an answered pick whose try is the file in use byte for byte (kit 1.125.0's `inGame`), the host runs
 //! the kit's `picks settle --applied` for that repository, while the manifest calls it `writes`, and reads the list again. It is
@@ -28,6 +32,10 @@ const SETTLE: &str = "settle";
 const CONFIG: [&str; 2] = ["config", "picks.json"];
 const MAX_ID: usize = 80;
 const MAX_WORDS: usize = 4000;
+/// As many tries as a pick may have (the kit's MAX_TRIES).
+const MAX_RANKED: usize = 40;
+/// What several picks mean, as the kit names them: the first ships, or every one ships.
+const USES: [&str; 2] = ["top", "all"];
 
 /// What a press of a pick did.
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -58,14 +66,29 @@ pub fn pick_id(id: &str) -> bool {
         && id.as_bytes()[0].is_ascii_alphanumeric()
 }
 
-pub fn answer_arguments(root: &Path, id: &str, pick: &str, words: &str) -> Result<Vec<String>, String> {
-    if !pick_id(id) || !pick_id(pick) {
+pub fn answer_arguments(
+    root: &Path,
+    id: &str,
+    picks: &[String],
+    used: &str,
+    words: &str,
+) -> Result<Vec<String>, String> {
+    if !pick_id(id) || picks.is_empty() || picks.len() > MAX_RANKED || !picks.iter().all(|pick| pick_id(pick)) {
         return Err("that is not a pick or one of its tries".to_owned());
+    }
+    if !USES.contains(&used) {
+        return Err("several picks mean the first ships, or every one ships".to_owned());
     }
     if words.chars().count() > MAX_WORDS {
         return Err(format!("keep the words under {MAX_WORDS} characters"));
     }
-    let arguments = Args::new(TOOL, ANSWER).root(root).given("--id", id).given("--pick", pick);
+    let mut arguments = Args::new(TOOL, ANSWER).root(root).given("--id", id);
+    for pick in picks {
+        arguments = arguments.given("--pick", pick);
+    }
+    if picks.len() > 1 {
+        arguments = arguments.given("--use", used);
+    }
     let words = checks::one_line(words);
     Ok(if words.is_empty() { arguments.json() } else { arguments.given("--words", &words).json() })
 }
@@ -134,8 +157,8 @@ pub fn read() -> Result<Value, Failure> {
     Ok(data)
 }
 
-/// Records the owner's pick, a try or "none", in one repository.
-pub fn answer(repository: &str, id: &str, pick: &str, words: &str) -> Result<PickResult, Failure> {
+/// Records the owner's pick in one repository: a try, "none", or several tries best first, with what they mean.
+pub fn answer(repository: &str, id: &str, picks: &[String], used: &str, words: &str) -> Result<PickResult, Failure> {
     if !checks::plain_name(repository) {
         return Err(Failure::refused("that is not a repository's name"));
     }
@@ -145,7 +168,7 @@ pub fn answer(repository: &str, id: &str, pick: &str, words: &str) -> Result<Pic
         .map(|(_, path)| path)
         .ok_or_else(|| Failure::refused(format!("{repository} is not on the list")))?;
     kit::allowed_by_manifest(&kit::read_manifest()?, TOOL, ANSWER).map_err(Failure::refused)?;
-    let arguments = answer_arguments(&root, id, pick, words).map_err(Failure::refused)?;
+    let arguments = answer_arguments(&root, id, picks, used, words).map_err(Failure::refused)?;
     let outcome = Outcome::of(&kit::run(TOOL, &arguments)?);
     Ok(PickResult { ok: outcome.ok, refusal: outcome.refusal })
 }

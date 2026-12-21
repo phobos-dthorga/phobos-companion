@@ -19,11 +19,13 @@
     refusedFiles,
     stepped,
     wordsShown,
-    answerFor,
+    answeredChoices,
+    rankedAnswerFor,
+    toggledChoice,
     NONE_REASONS,
     type Placed,
   } from "./presentation";
-  import { NONE, type PicksList, type PickTry } from "./types";
+  import { NONE, TOP, type PicksList, type PickTry, type Use } from "./types";
 
   /**
    * Picks (0.55.0; the owner, 23 Nov 2026: "Go ahead and build the picks page"): every picture and sound a repository's art tools
@@ -47,6 +49,13 @@
    * and "none of these" send it as the buttons do; they used to send nothing.
    */
   let wordsOf = $state<Record<string, string>>({});
+  /**
+   * The tries the owner has chosen for each pick, best first, and what they mean, by its key, until kept (0.203.0; the owner, 22
+   * Dec 2026: "the ability to choose multiple things", "the ability to rank those multiple choices, too"). Until touched, a pick
+   * shows the choices its answer holds.
+   */
+  let choicesOf = $state<Record<string, string[]>>({});
+  let useOf = $state<Record<string, Use>>({});
 
   /** The words typed for the pick open now. */
   function typed(): string {
@@ -68,6 +77,24 @@
       null
     );
   });
+
+  const choices = $derived(
+    chosen ? (choicesOf[keyOf(chosen)] ?? answeredChoices(chosen.pick)) : [],
+  );
+  const used = $derived(
+    chosen ? (useOf[keyOf(chosen)] ?? chosen.pick.answer?.use ?? TOP) : TOP,
+  );
+
+  /** The try in focus put into the choices, or taken out (the key A, and the button under the tries). */
+  function toggleFocus() {
+    if (!chosen || !focus || !focus.there) return;
+    choicesOf[keyOf(chosen)] = toggledChoice(choices, focus.id);
+  }
+
+  /** What the main press sends: the choices when there are any, else the try in focus. */
+  function pressed(): string[] {
+    return choices.length > 0 ? choices : focus?.there ? [focus.id] : [];
+  }
 
   async function load() {
     const answer = await readPicks();
@@ -104,23 +131,34 @@
   /** "None of these" with no words yet asks what was wrong first, with quick reasons and a way to skip (0.96.0). */
   let askingWhy = $state(false);
 
-  function choose(pick: string, words: string) {
-    if (pick === NONE && !words.trim() && !askingWhy) {
+  function choose(picks: string[], words: string) {
+    if (picks[0] === NONE && !words.trim() && !askingWhy) {
       askingWhy = true;
       return;
     }
     askingWhy = false;
-    void keep(pick, words);
+    void keep(picks, words);
   }
 
-  async function keep(pick: string, words: string) {
-    if (!chosen || busy) return;
+  async function keep(picks: string[], words: string) {
+    if (!chosen || busy || picks.length === 0) return;
     const was = chosen;
+    const sent = rankedAnswerFor(was.pick, picks);
+    if (!sent) {
+      told = { ok: false, words: t("picks-one-card-only") };
+      return;
+    }
+    const meant = picks.length > 1 ? used : TOP;
     busy = true;
     told = null;
     askingWhy = false;
-    const sent = answerFor(was.pick, pick);
-    const answer = await answerPick(was.repository, sent.id, sent.pick, words);
+    const answer = await answerPick(
+      was.repository,
+      sent.id,
+      sent.picks,
+      meant,
+      words,
+    );
     busy = false;
     if (answer.state !== "done" || !answer.result.ok) {
       const reason =
@@ -130,19 +168,29 @@
       told = { ok: false, words: t("picks-failed", { reason }) };
       return;
     }
-    const label =
+    const labelOf = (pick: string) =>
       was.pick.tries.find((found) => found.id === pick)?.label ?? pick;
     // Say what was kept, the words with it (0.76.1); the list below is read back from the kept file, so it shows they were saved.
     const kept = wordsShown(words);
     told = {
       ok: true,
       words:
-        (pick === NONE
+        (picks[0] === NONE
           ? t("picks-done-none", { title: was.pick.title })
-          : t("picks-done", { title: was.pick.title, label })) +
-        (kept ? " " + t("picks-done-words", { words: kept }) : ""),
+          : picks.length > 1
+            ? t("picks-done-ranked", {
+                title: was.pick.title,
+                labels: picks.map(labelOf).join(", "),
+                use: meant,
+              })
+            : t("picks-done", {
+                title: was.pick.title,
+                label: labelOf(picks[0]),
+              })) + (kept ? " " + t("picks-done-words", { words: kept }) : ""),
     };
     delete wordsOf[keyOf(was)];
+    delete choicesOf[keyOf(was)];
+    delete useOf[keyOf(was)];
     await load();
     open(nextWaiting(placed, keyOf(was)), false);
   }
@@ -157,10 +205,9 @@
         "picks.previous-try": () => stepTry(-1),
         "picks.next-pick": () => stepPick(1),
         "picks.previous-pick": () => stepPick(-1),
-        "picks.choose": () => {
-          if (focus?.there) void keep(focus.id, typed());
-        },
-        "picks.none": () => choose(NONE, typed()),
+        "picks.choose": () => void keep(pressed(), typed()),
+        "picks.none": () => choose([NONE], typed()),
+        "picks.add-choice": () => toggleFocus(),
       },
     });
   });
@@ -201,14 +248,14 @@
           type="button"
           class="action"
           disabled={busy}
-          onclick={() => void keep(NONE, t(reason))}>{t(reason)}</button
+          onclick={() => void keep([NONE], t(reason))}>{t(reason)}</button
         >
       {/each}
       <button
         type="button"
         class="action"
         disabled={busy}
-        onclick={() => void keep(NONE, "")}>{t("picks-why-skip")}</button
+        onclick={() => void keep([NONE], "")}>{t("picks-why-skip")}</button
       >
       <button type="button" class="action" onclick={() => (askingWhy = false)}
         >{t("picks-why-back")}</button
@@ -308,10 +355,18 @@
             if (chosen) wordsOf[keyOf(chosen)] = value;
           }
         }
+        {choices}
+        {used}
         onfocus={(found) => {
           if (chosen) tryOf[keyOf(chosen)] = found.id;
         }}
-        onpick={(pick, words) => choose(pick, words)}
+        onchoices={(next) => {
+          if (chosen) choicesOf[keyOf(chosen)] = next;
+        }}
+        onuse={(next) => {
+          if (chosen) useOf[keyOf(chosen)] = next;
+        }}
+        onpick={(picks, words) => choose(picks, words)}
       />
     {/if}
   </div>

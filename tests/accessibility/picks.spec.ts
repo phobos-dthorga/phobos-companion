@@ -263,6 +263,50 @@ for (const [name, viewport] of [
         "Your words were kept with it: “Both, with different specs”",
       );
     });
+    test("several tries are chosen with A, put in order, given a meaning and kept together (0.203.0)", async ({
+      page,
+    }) => {
+      await open(page);
+      await page.keyboard.press("Shift+P");
+      await expect(
+        page.getByRole("heading", { level: 2, name: "The billy kettle" }),
+      ).toBeVisible();
+      await page.keyboard.press("a");
+      await page.keyboard.press("j");
+      await page
+        .getByRole("button", { name: "Add Try 4 to your choices" })
+        .click();
+      const choices = page.getByRole("region", {
+        name: "Your choices, best first",
+      });
+      await expect(choices.getByRole("listitem")).toHaveText([
+        /Choice 1\s*Try 3/,
+        /Choice 2\s*Try 4/,
+      ]);
+      await choices.getByRole("button", { name: "Move Try 4 up" }).click();
+      await expect(choices.getByRole("listitem").first()).toContainText(
+        "Try 4",
+      );
+      await expect(
+        page.getByRole("button", {
+          name: "Only the first ships; the rest guide the next tries",
+        }),
+      ).toHaveAttribute("aria-pressed", "true");
+      await page
+        .getByRole("button", {
+          name: "Every one ships, as variants, in this order",
+        })
+        .click();
+      await audit(page);
+      await page
+        .getByRole("button", { name: "Pick these 2, in this order" })
+        .click();
+      await expect(
+        page.getByRole("status").filter({ hasText: "Kept:" }),
+      ).toContainText(
+        "Kept: Try 4, Try 3 for The billy kettle, every one to ship, in that order.",
+      );
+    });
     test("which sound Y plays starts again on each sound, never carried from the last (0.68.1)", async ({
       page,
     }) => {

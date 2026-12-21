@@ -15,13 +15,29 @@ fn picks_and_tries_have_the_kits_shape() {
 
 #[test]
 fn a_pick_is_asked_for_as_arguments_of_its_own() {
-    let arguments = answer_arguments(Path::new("repo"), "billy-kettle", "3", "  the spout\n shows ").unwrap();
+    let one = |pick: &str| vec![pick.to_owned()];
+    let arguments =
+        answer_arguments(Path::new("repo"), "billy-kettle", &one("3"), "top", "  the spout\n shows ").unwrap();
     assert_eq!(
         arguments,
         ["picks", "answer", "--root", "repo", "--id=billy-kettle", "--pick=3", "--words=the spout shows", "--json"]
     );
-    assert!(answer_arguments(Path::new("repo"), "billy-kettle", "--apply", "").is_err());
-    assert!(answer_arguments(Path::new("repo"), "billy-kettle", "3", &"x".repeat(MAX_WORDS + 1)).is_err());
+    assert!(answer_arguments(Path::new("repo"), "billy-kettle", &one("--apply"), "top", "").is_err());
+    assert!(answer_arguments(Path::new("repo"), "billy-kettle", &one("3"), "top", &"x".repeat(MAX_WORDS + 1)).is_err());
+}
+
+#[test]
+fn several_picks_go_best_first_with_what_they_mean() {
+    let ranked = vec!["5".to_owned(), "3".to_owned()];
+    assert_eq!(
+        answer_arguments(Path::new("repo"), "billy-kettle", &ranked, "all", "").unwrap(),
+        ["picks", "answer", "--root", "repo", "--id=billy-kettle", "--pick=5", "--pick=3", "--use=all", "--json"]
+    );
+    assert!(answer_arguments(Path::new("repo"), "billy-kettle", &ranked, "some", "").is_err());
+    assert!(answer_arguments(Path::new("repo"), "billy-kettle", &[], "top", "").is_err());
+    assert!(
+        answer_arguments(Path::new("repo"), "billy-kettle", &vec!["1".to_owned(); MAX_RANKED + 1], "top", "").is_err()
+    );
 }
 
 #[test]

@@ -4,6 +4,19 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.203.1] - 2026-12-22
+
+**Workshop uploads commit their own records, and a version Steam refused can be sent again** (the owner, 22 Dec 2026: "Bring
+Companion to the latest version and publish"). Tool kit 1.302.0 to 1.303.0.
+
+### Fixed
+
+- **An upload's record is committed by the upload again**, where every one since 15 Dec 2026 had been left for a session to commit
+  by hand. An earlier record left behind goes in with the next, and a line saying a record was not committed or pushed now starts
+  "Warning:", so the run's lines mark it (kit 1.301.0). The Publish page runs the same uploader.
+- **A version whose upload Steam refused after its pictures' tag was pushed can be uploaded again**, the tag kept while its pictures
+  are unchanged (kit 1.303.0): phobos-rimworld's Farming 0.22.0 had failed at every batch since 20 Dec 2026.
+
 ## [0.203.0] - 2026-12-22
 
 **Picks takes several tries, ranked, and asks what they mean** (the owner, 22 Dec 2026: "Within the, "Picks", area of

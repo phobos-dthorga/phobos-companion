@@ -4,6 +4,18 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.209.0] - 2026-12-22
+
+**A design slice built in another repository is handed to a session there** (phobos-rimworld's design row HO10; the owner's go of
+22 Dec 2026). Tool kit 1.311.0 to 1.312.0.
+
+### Changed
+
+- **Hand off's prompt is for the repository the slice is built in**, with that repository's rules, checks and release steps, where
+  all of the slice is built there. Before, it was always for the repository the design list is in.
+- **Save to the queue tells a session starting in that repository**, and the words after saving name it. They named the design
+  list's repository. src/lib/designs/HandoffPanel.svelte.
+
 ## [0.208.0] - 2026-12-22
 
 **The Companion times how long its own pages take to open, and ranks them for you** (phobos-rimworld's slice sp-s1.2; the owner's

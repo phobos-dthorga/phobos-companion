@@ -30,6 +30,7 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 | 4 | Run together (0.202.0) | Tick **Run together** on Designs | After a bar, the ready slices stand in waves, and each clash is said in words under the slice it holds back |
 | 5 | Save to the queue (0.202.0) | Open a handoff and press **Save to the queue**, then press it again | The first press says it is saved, with its name. The second says it is waiting already, and saves nothing |
 | 6 | A slice's rows in another repository (0.206.0) | On Designs, find **dp-s6** under **Design progress**, and press **phobos-companion 6** | Tests opens under **D'thorga Tools**, at this row. **Back** returns to Designs |
+| 14 | A slice built in another repository (0.209.0) | On Designs, find **sp-s2** under **D'thorga Companion's own speed**, press **Hand off**, then **Save to the queue** | The prompt says it is for a session in phobos-companion, and the words after saving name phobos-companion, not phobos-rimworld |
 
 ## Tests
 

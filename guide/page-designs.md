@@ -42,9 +42,13 @@ what to read first, what to claim and what finishing means. A slice with your go
 something it waits on is still open, the prompt warns first and says where to stop. Press **Copy the prompt** and paste it into
 a new session. A built slice has nothing to hand off, and says so.
 
+**The prompt names the repository the slice is built in**, and that is where to start the session. It is usually the one the design
+list is in. Where all of a slice is built in another repository, the prompt is for a session there and follows that repository's rules.
+A prompt to plan always stays with the design list's repository.
+
 Where agent sessions are in use, **Save to the queue** keeps the handoff for later instead. The next agent session that starts in
-that repository is told it is waiting, so you can say "take handoff" there rather than paste. A slice already waiting in the queue
-is not saved twice. With the [D'thorga add-on](task-install-editor-add-on) in VS Code or Visual Studio, the queue is also listed in
+the repository the slice is built in is told it is waiting, so you can say "take handoff" there rather than paste. The page names
+that repository once it is saved. A slice already waiting in the queue is not saved twice. With the [D'thorga add-on](task-install-editor-add-on) in VS Code or Visual Studio, the queue is also listed in
 your editor, under **Handoffs**, where you can copy a handoff, open its record or mark it taken.
 
 **Run together** shows the slices that are ready to build in **waves**. The slices in one wave can be built side by side, and a

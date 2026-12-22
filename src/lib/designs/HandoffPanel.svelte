@@ -12,8 +12,8 @@
    * One slice's handoff (0.202.0; phobos-rimworld's slice ho-s4, HO7 and HO8 of its `docs/development/design-handoffs.md`): the
    * kit's `design-progress handoff ID` as the prompt a session is given, with Copy. It says first whether it hands off to build, to
    * plan (no go yet) or to build with warnings. **Save to the queue** (kit 1.295.0), shown where agent sessions are in use, keeps
-   * the handoff in this program's handoffs folder on a press, so a session starting in that repository is told of it. It never
-   * writes a list, a card or a claim.
+   * the handoff in this program's handoffs folder on a press, so a session starting in the repository the slice is built in is told
+   * of it: the list's own, or another where all of it is built there (kit 1.312.0). It never writes a list, a card or a claim.
    */
   let {
     repository,
@@ -39,7 +39,7 @@
   /** What saving to the queue said: being saved, saved under an ID, refused with the kit's reason, or a failure. */
   let queued = $state<
     | { state: "saving" }
-    | { state: "saved"; id: string }
+    | { state: "saved"; id: string; repository: string }
     | { state: "refused"; reason: string }
     | { state: "failed"; failure: Failure }
     | null
@@ -50,9 +50,10 @@
     const answer = await saveToQueue(repository, slice);
     if (answer.state !== "ready")
       queued = { state: "failed", failure: answer.failure };
-    else if (answer.queued.ok)
-      queued = { state: "saved", id: answer.queued.handoff.id };
-    else queued = { state: "refused", reason: answer.queued.refusal };
+    else if (answer.queued.ok) {
+      const { id, repository: builtIn } = answer.queued.handoff;
+      queued = { state: "saved", id, repository: builtIn };
+    } else queued = { state: "refused", reason: answer.queued.refusal };
   }
 
   async function load() {
@@ -126,7 +127,7 @@
                 "designs-handoff-queue-saving",
               )}{:else if queued?.state === "saved"}{t(
                 "designs-handoff-queued",
-                { id: queued.id, repository },
+                { id: queued.id, repository: queued.repository },
               )}{:else if queued?.state === "refused"}{t(
                 "designs-handoff-queue-refused",
                 { reason: queued.reason },

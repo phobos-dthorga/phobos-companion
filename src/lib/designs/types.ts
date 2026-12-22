@@ -123,6 +123,17 @@ export interface Report {
   sections: { heading: string; level: number; blocks: ReportBlock[] }[];
 }
 
+/** Another repository a slice is wholly built in, and what a session there follows (kit 1.312.0, HO10). */
+export interface HandoffBuiltIn {
+  repository: string;
+  /** Whether it was found on this PC; when it was not, the handoff stays with the list's repository. */
+  onThisPc: boolean;
+  gate: string | null;
+  changelogs: string[];
+  release: { words: string; document: string | null } | null;
+  pin: string | null;
+}
+
 /**
  * One slice's handoff (kit 1.288.0, `design-progress handoff ID`; phobos-rimworld's slice ho-s4, HO8): a prompt to build, a
  * planning prompt when there is no go, a build prompt with its warnings when other waits are open, or nothing for a built slice.
@@ -136,7 +147,12 @@ export interface Handoff {
         mode: "build" | "warn" | "plan" | "built";
         /** The waits not cleared, which a warning handoff names first. */
         stops: string[];
+        /** Where the session is: the list's repository, or the other one all of the slice is built in (kit 1.312.0). */
         repository: string;
+        /** The repository whose list holds the slice (kit 1.312.0; absent from an older kit). */
+        listRepository?: string;
+        /** What the other repository asks for; null when the slice is built in the list's own (absent from an older kit). */
+        builtIn?: HandoffBuiltIn | null;
         slice: { id: string; name: string; rows: string[] };
         project: { id: string; title: string; file: string; records: string[] };
       };
@@ -203,5 +219,15 @@ export interface SameMod {
 
 /** What saving a handoff to the queue answered (kit 1.295.0, `design-progress queue-add`). */
 export type Queued =
-  | { ok: true; handoff: { id: string; repository: string; slice: string } }
+  | {
+      ok: true;
+      handoff: {
+        id: string;
+        /** Where the slice is built: a session starting there is told of it. */
+        repository: string;
+        /** The repository whose list holds the slice (kit 1.312.0; absent from an older kit). */
+        listRepository?: string;
+        slice: string;
+      };
+    }
   | { ok: false; refusal: string; existing?: string };

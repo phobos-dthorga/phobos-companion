@@ -266,7 +266,7 @@ function homeWithTools() {
   return { ...home, games: [...home.games, tools] };
 }
 
-async function open(page: Page) {
+async function open(page: Page, more: Parameters<typeof mockHost>[1] = {}) {
   await mockHost(page, {
     home_status: { result: homeWithTools() },
     test_lists: { result: [] },
@@ -285,6 +285,7 @@ async function open(page: Page) {
       },
     },
     decisions_list: { result: { waiting: 0, repositories: [] } },
+    ...more,
   });
   await keepSentNotes(page);
   await page.goto("/");
@@ -466,6 +467,66 @@ test.describe("Designs", () => {
     await audit(page);
     await handoff.getByRole("button", { name: "Close the handoff" }).click();
     await expect(handoff).toHaveCount(0);
+  });
+
+  test("a slice built wholly in another repository: the prompt and the queue name that one, not the list's (0.209.0)", async ({
+    page,
+  }) => {
+    await open(page, {
+      designs_handoff: {
+        result: {
+          report: {
+            ...HANDOFF.report,
+            title: "Hand off: lamp-s2, A coloured lamp",
+            lines: [
+              "A handoff for a session in lamp-tools, its own checkout. The list is config/designs/lamp.json in first-mods.",
+            ],
+          },
+          data: {
+            ...HANDOFF.data,
+            mode: "build",
+            repository: "lamp-tools",
+            listRepository: "first-mods",
+            builtIn: {
+              repository: "lamp-tools",
+              onThisPc: true,
+              gate: "python scripts/check-all.py",
+              changelogs: ["CHANGELOG.md"],
+              release: null,
+              pin: null,
+            },
+          },
+        },
+      },
+      designs_queue_add: {
+        result: {
+          ok: true,
+          handoff: {
+            id: "20261222-101500-lamp-s2",
+            repository: "lamp-tools",
+            listRepository: "first-mods",
+            slice: "lamp-s2",
+          },
+        },
+      },
+    });
+    await page.keyboard.press("Shift+L");
+    await page
+      .locator("#slice-first-mods\\/lamp-s2")
+      .getByRole("button", { name: "Hand off to plan" })
+      .click();
+    const handoff = page.getByRole("region", {
+      name: "The handoff for lamp-s2",
+    });
+    await expect(handoff.getByLabel("The prompt")).toContainText(
+      "A handoff for a session in lamp-tools",
+    );
+    await handoff.getByRole("button", { name: "Save to the queue" }).click();
+    await expect(
+      handoff.getByText(
+        "Saved to the queue as 20261222-101500-lamp-s2. The next agent session that starts in lamp-tools is told of it.",
+      ),
+    ).toBeVisible();
   });
 
   test("Run together shows one block per wave, each clash in words under the slice it holds back, and asks about a wave or a clash (0.202.0)", async ({

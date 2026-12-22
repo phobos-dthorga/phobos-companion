@@ -4,6 +4,18 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.204.1] - 2026-12-22
+
+**Pages no longer stall at "Waiting for other readings to finish"** (the owner's screen notes of 22 Dec 2026, 20261222-142949 on
+Make-up, "It seems this page has stalled", and 20261222-144759 on Mods, "This is stalling too"). Tool kit 1.307.0 to 1.308.1.
+
+### Fixed
+
+- **A reading of a repository's code that never ended no longer holds up every other page.** A C# class built on another of the same
+  name (`Net<T> : Net`), new in phobos-rimworld that day, sent the kit's reader round for ever. The Companion runs three slow readings
+  at once, so once they were all stuck or waiting on the stuck one, every other page waited for a turn that never came. The mods were
+  not at fault, and earlier versions of the Companion stall on the same code (kit 1.308.1).
+
 ## [0.204.0] - 2026-12-22
 
 **The handoffs you save from Designs show in your code editor** (the owner, 22 Dec 2026: "Move the kit pin in phobos-companion to

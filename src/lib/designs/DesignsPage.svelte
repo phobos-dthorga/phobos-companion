@@ -14,6 +14,7 @@
     STEPS,
     builtKey,
     builtPlace,
+    gameOf,
     handoffOffer,
     parts,
     projects,
@@ -21,6 +22,7 @@
     sliceKey,
     stepDone,
     testPlace,
+    testRowKey,
     testRows,
     totals,
     waitPlace,
@@ -101,6 +103,13 @@
         why:
           slice.notYet[step as "answered" | "seenInPlay"] ??
           t("designs-step-unknown-why"),
+      });
+    if (!done && step === "seenInPlay" && slice.seen?.unread?.length)
+      return t("designs-step-seen-unread", {
+        step: name,
+        passed: slice.seen.passed,
+        named: slice.seen.named,
+        unread: slice.seen.unread.length,
       });
     if (!done && step === "seenInPlay" && slice.seen)
       return t("designs-step-seen-count", {
@@ -190,6 +199,7 @@
       {#each placed as { repository, project } (`${repository}/${project.id}`)}
         {@const shown = parts(project)}
         {@const sums = totals(project)}
+        {@const list = reading.list}
         <section
           class="panel"
           aria-labelledby={`project-${repository}-${project.id}`}
@@ -272,15 +282,29 @@
                       {#if testRows(slice).length > 0}
                         <span class="tests small"
                           >{t("designs-test-rows")}
-                          {#each testRows(slice) as row (row)}
-                            <button
-                              type="button"
-                              class="action test-row"
-                              aria-label={t("designs-test-row", { row })}
-                              onclick={() =>
-                                go(testPlace(row, repository, here().game))}
-                              >{row}</button
-                            >
+                          {#each testRows(slice) as row (testRowKey(row))}
+                            {@const where = testPlace(
+                              list,
+                              row,
+                              repository,
+                              here().game,
+                            )}
+                            {#if where}
+                              <button
+                                type="button"
+                                class="action test-row"
+                                aria-label={row.repository === null
+                                  ? t("designs-test-row", { row: row.row })
+                                  : t("designs-test-row-in", {
+                                      row: row.row,
+                                      repository: row.repository,
+                                    })}
+                                onclick={() => go(where)}
+                                >{testRowKey(row)}</button
+                              >
+                            {:else}
+                              <span class="muted">{testRowKey(row)}</span>
+                            {/if}
                           {/each}</span
                         >
                       {/if}
@@ -330,8 +354,14 @@
                           type="button"
                           class="action wait built"
                           onclick={() =>
-                            go(builtPlace(built, repository, here().game))}
-                          >{builtWords(built)}</button
+                            go(
+                              builtPlace(
+                                built,
+                                repository,
+                                gameOf(list, built.repository ?? repository) ??
+                                  here().game,
+                              ),
+                            )}>{builtWords(built)}</button
                         >
                       {/each}
                     </td>

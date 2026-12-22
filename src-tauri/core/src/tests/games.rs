@@ -18,6 +18,20 @@ fn works_without_a_root() {
 }
 
 #[test]
+fn each_repository_is_under_the_first_entry_that_names_it() {
+    let games = parse(
+        r#"{"schema_version":1,"root":"/work","games":[
+            {"id":"a","name":"A","repositories":["one","shared"]},
+            {"id":"tools","name":"Tools","kind":"tools","repositories":["shared","two"]}]}"#,
+    )
+    .unwrap();
+    let found = by_repository(games);
+    assert_eq!(found.get("one").map(String::as_str), Some("a"));
+    assert_eq!(found.get("shared").map(String::as_str), Some("a"));
+    assert_eq!(found.get("two").map(String::as_str), Some("tools"));
+}
+
+#[test]
 fn accepts_a_byte_order_mark() {
     assert!(parse("\u{feff}{\"schema_version\":1,\"games\":[]}").unwrap().is_empty());
 }

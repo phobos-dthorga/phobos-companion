@@ -2396,3 +2396,27 @@ yes, as stopping a reading changes nothing; a run of someone else's (an agent se
 **What it does not do yet:** on Linux and macOS a crash can leave a reading behind, as there is no such job there; closing does not. A
 page whose request takes no progress shows its plain bar while it waits. The Explorer's long-running kit has its own limit
 (`LIMIT_SECONDS`). **Games:** nothing here is about one game; the tests use a made-up kit with none.
+
+## The Companion's own test list (built 22 Dec 2026, 0.206.0; kit 1.310.0)
+
+**The owner's choice** (22 Dec 2026, phobos-rimworld's card `sp-seen-on-screen`, "Companion gets its own test list"; its slice
+`dp-s6`, whose go was starting the session). Not chosen: a slice built here stops at built, or its rows go in RimWorld's list.
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | Say of the Companion itself what worked on screen, on the same page and with the same press as for a mod, and see a design slice built here reach its last step |
+| What does it stop them doing? | Losing what they saw work in the Companion, which had nowhere to be written |
+| How does it change the way they work? | A new version comes with a few rows to look at, so "what is there to see?" has an answer on the Tests page |
+| What outside it notices? | A design list in any repository can name these rows, and its Designs row counts the verdicts given here |
+
+**How:** [`test-list.md`](test-list.md) and `config/test-evidence.json`, read by the kit's `test-pass` as every other list is. A
+design list names a row elsewhere as `{"repository": ..., "row": ...}` (kit 1.310.0). The host adds to the Designs answer which entry
+on the owner's list each repository is under (`games`), so a row or a build in another repository opens under its own entry; until
+now a build in another repository opened Changes under whichever game was chosen. A repository on no entry gets no button.
+
+**For a stranger:** any repository on the games list can do this, with a Markdown list and one small file; nothing is about this
+program. **Games:** run on phobos-rimworld's list, whose slices name rows here and at home, and on this repository's own.
+
+**Agent choices, owner to revise:** the list starts with the pages design slices built and the newest changes, not every page; the
+column is still headed "Seen in play" for a tool; the Companion writes no seen-working notes about itself, so every row waits on the
+owner's word; a verdict here keeps no version, as the kit reads installed versions only for games.

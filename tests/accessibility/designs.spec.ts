@@ -35,6 +35,7 @@ function slice(id: string, name: string, more: Record<string, unknown> = {}) {
 }
 
 const LIST = {
+  games: { "first-mods": "first", kit: "tools" },
   repositories: [
     {
       repository: "first-mods",
@@ -92,12 +93,26 @@ const LIST = {
                 { commit: "240f656e7" },
                 { mod: "Sample Kit", version: "1.0.0", repository: "kit" },
               ],
+              // Rows in other repositories' test lists (kit 1.310.0, slice dp-s6): one on the list, one not on this PC.
+              tests: [
+                { repository: "kit", row: "3" },
+                { repository: "gone", row: "4" },
+              ],
+              seen: {
+                named: 2,
+                passed: 0,
+                partial: 0,
+                failed: 0,
+                missing: [],
+                unread: ["gone 4"],
+              },
               steps: {
                 designed: true,
                 answered: true,
                 built: true,
-                seenInPlay: null,
+                seenInPlay: false,
               },
+              notYet: {},
             }),
             slice("lamp-s3", "A lamp that dims", { state: "sketch" }),
             slice("lamp-s4", "A lamp that sings", {
@@ -238,9 +253,23 @@ const PLAN = {
   limit: "The waves are a greedy sort.",
 };
 
+/** The sample home, with a set of tools beside its games: the entry "kit" is under. */
+function homeWithTools() {
+  const home = sampleHome();
+  const tools = {
+    ...home.games[0],
+    id: "tools",
+    name: "Sample Tools",
+    kind: "tools",
+    repositories: ["kit"],
+  };
+  return { ...home, games: [...home.games, tools] };
+}
+
 async function open(page: Page) {
   await mockHost(page, {
-    home_status: { result: sampleHome() },
+    home_status: { result: homeWithTools() },
+    test_lists: { result: [] },
     kit_status: healthyKit,
     designs_list: { result: LIST },
     designs_handoff: { result: HANDOFF },
@@ -330,6 +359,30 @@ test.describe("Designs", () => {
       row.getByRole("button", { name: "Test row 13, on Tests" }),
     ).toBeVisible();
     await audit(page);
+  });
+
+  test("a row in another repository's test list opens Tests under that repository's entry, and one not on this PC is only words (0.206.0)", async ({
+    page,
+  }) => {
+    await open(page);
+    await page.keyboard.press("Shift+L");
+    const row = page.locator("#slice-first-mods\\/lamp-s5");
+    await expect(
+      row.getByText(
+        "Seen in play: 0 of 2 test rows passed, 1 in a repository or test list not on this computer",
+      ),
+    ).toBeAttached();
+    await expect(row.getByText("gone 4", { exact: true })).toBeVisible();
+    await expect(row.getByRole("button", { name: /gone 4/ })).toHaveCount(0);
+    await row
+      .getByRole("button", {
+        name: "kit 3: test row 3 of kit, on Tests",
+      })
+      .click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "What's waiting for you in Sample Tools",
+    );
+    await expect(page.getByText("Things to look at on screen")).toBeVisible();
   });
 
   test("a slice built by a commit draws beside a version (0.201.0, the owner's screen note of 20 Dec 2026)", async ({

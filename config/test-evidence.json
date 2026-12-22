@@ -1,0 +1,5 @@
+{
+  "description": "This program's own test list, for its Tests page and the Designs page's seen in play (docs/test-list.md says how a row is written). The program writes no seen-in-play notes about itself, so no row has evidence here: only the owner's verdict counts.",
+  "doc": "docs/test-list.md",
+  "rows": {}
+}

@@ -25,7 +25,9 @@ A design record splits its work into **slices**. Each slice is a row with four s
 A filled mark is done and an empty ring is not yet. Point at a mark, or use a screen reader, to hear its words.
 
 **Test rows:** under a slice's name lists the rows it names by number. Each is a button that opens Tests at that row, where you
-give your verdict.
+give your verdict. A slice built in another repository names rows in that repository's test list, shown with its name, such as
+**a-tool 12**. When that repository is not on this computer, its rows cannot be counted: the mark says how many, and the row has no
+button.
 
 **Waits on** says what each slice still needs. A **question** button opens Decisions at that card, a **picture** button opens
 [Picks](page-picks) at that pick, and another slice's button takes you to that slice. Anything that waits on you is in bold,

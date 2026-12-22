@@ -262,6 +262,22 @@ pub fn every_repository() -> Result<Vec<Repository>, Failure> {
     Ok(found)
 }
 
+/// Which entry on the list each repository is under, by names (0.206.0): a link into another repository opens that entry's pages. The
+/// first entry naming a repository has it.
+pub fn game_of_each_repository() -> Result<BTreeMap<String, String>, Failure> {
+    Ok(by_repository(load()?.unwrap_or_default()))
+}
+
+fn by_repository(games: Vec<Game>) -> BTreeMap<String, String> {
+    let mut found = BTreeMap::new();
+    for game in games {
+        for repository in game.repositories {
+            found.entry(repository.name).or_insert_with(|| game.id.clone());
+        }
+    }
+    found
+}
+
 /// Every repository on the list that is on this PC, and this program's own, each once, as (name, folder): the repositories the
 /// Decisions, Picks and Designs pages read (0.197.0, gathered from three copies).
 pub fn every_repository_here_and_own() -> Result<Vec<(String, std::path::PathBuf)>, Failure> {

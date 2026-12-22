@@ -14,6 +14,7 @@ import {
   seenCount,
   stepDone,
   testPlace,
+  testRowKey,
   testRows,
   totals,
   waitPlace,
@@ -225,17 +226,50 @@ describe("seen in play from the test rows (0.198.0, slice dp-s4)", () => {
         { id: "x.2", name: "Gone", state: "dropped", built: [], tests: ["8"] },
       ],
     });
-    expect(testRows(named)).toEqual(["5", "6", "7"]);
+    expect(testRows(named).map(testRowKey)).toEqual(["5", "6", "7"]);
     expect(testRows(slice("y"))).toEqual([]);
   });
 
-  it("opens Tests at the row, in the slice's repository", () => {
-    expect(testPlace("12", "first-mods", "rimworld")).toEqual({
+  it("takes the same number in another repository's list as another row (0.206.0, slice dp-s6)", () => {
+    const elsewhere = { repository: "a-tool", row: "5" };
+    const named = slice("x", {
+      tests: ["5", elsewhere, { ...elsewhere }],
+      pieces: [
+        { id: "x.1", name: "", state: "firm", built: [], tests: [elsewhere] },
+      ],
+    });
+    expect(testRows(named).map(testRowKey)).toEqual(["5", "a-tool 5"]);
+  });
+
+  it("opens Tests at the row, under the entry its repository is in", () => {
+    const list = {
+      repositories: [],
+      games: { "first-mods": "rimworld", "a-tool": "tools" },
+    };
+    const own = { repository: null, row: "12" };
+    expect(testPlace(list, own, "first-mods", "kenshi")).toEqual({
       page: "tests",
       game: "rimworld",
       focus: { repository: "first-mods", row: "12" },
       dialog: null,
     });
+    expect(
+      testPlace(list, { repository: "a-tool", row: "3" }, "first-mods", "x"),
+    ).toMatchObject({
+      game: "tools",
+      focus: { repository: "a-tool", row: "3" },
+    });
+  });
+
+  it("falls back to the entry chosen for its own row, and leads nowhere for a repository not on the list", () => {
+    const list = { repositories: [] };
+    const own = { repository: null, row: "12" };
+    expect(testPlace(list, own, "first-mods", "rimworld")?.game).toBe(
+      "rimworld",
+    );
+    expect(
+      testPlace(list, { repository: "gone", row: "3" }, "first-mods", "x"),
+    ).toBeNull();
   });
 });
 

@@ -578,6 +578,11 @@ The layers, the folder map, a page's parts, how the kit runs and how to add a pa
   tests that fit, and safe behaviour when it fails. Record it in `THIRD_PARTY_NOTICES.md`.
 - **A new page follows the checklist in `docs/architecture.md`, "How to add a page"**, so it reaches every list it belongs to.
 
+- **What a version adds to see gets a row in this repository's own test list, in the same commit** (0.206.0; the owner, 22 Dec 2026,
+  by card: "Companion gets its own test list"): [`docs/test-list.md`](docs/test-list.md), which says how a row is written, and which
+  the Tests page shows. A design slice built here names its rows in its design list, so Designs can count it as seen in play. End a
+  session that wrote rows with the kit's `test-pass brief`, as the shared rule says. **Never label anything untested.**
+
 ## Names
 
 Names people see, and every public page, follow the shared `external/phobos-modkit/rules/brand.md`.

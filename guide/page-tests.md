@@ -8,6 +8,9 @@ see: task-pass-test, term-test-row, term-seen-working, term-last-reading, task-a
 ---
 **The in-game tests waiting for you**, from each repository's test list, where it keeps one (see [make a repository ready](task-repository-ready)).
 
+**A set of tools has a test list too**, where its repository keeps one: things to look at on screen. The tools write no notes
+about themselves, so their rows go straight from **Waiting** to your verdict.
+
 The rows are on shelves:
 
 - **Seen often:** seen working many times, on several days, in more than one save or on more than one thing, with every part seen and nothing out of order (by default 10 notes on 3 days; the tool kit's `test-pass` sets the bar). The rows most worth your word: it is a step before your verdict, never one.

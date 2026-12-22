@@ -233,7 +233,9 @@
 
 <div class="eyebrow accent">{t("tests-kicker")}</div>
 <h1>{t("tests-title", { game: game.name })}</h1>
-<p class="lead">{t("tests-lead")}</p>
+<p class="lead">
+  {game.kind === "tools" ? t("tests-lead-tools") : t("tests-lead")}
+</p>
 
 <p class="status" role="status" aria-live="polite">{said}</p>
 

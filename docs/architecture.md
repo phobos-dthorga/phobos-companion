@@ -409,7 +409,7 @@ The mechanism behind each page's rule in `AGENTS.md`. Every change also passes t
 - **Safe copies** (`safe_copies.rs`): `safe-copies run`, `verify`, `restore`, `let-go --apply` and `schedule`; set names and
   times of day are checked.
 - **Tests** (`tests_page.rs`): a repository of the game that keeps a test list; the row, the verdict and the note checked,
-  the note made one line.
+  the note made one line. This repository keeps one of its own, [`test-list.md`](test-list.md) (0.206.0).
 - **Decisions** (`decisions_page.rs`): as Picks: a plain repository name on the list, ids checked, words made one line.
 - **Game files** (`game_files_page.rs`): `game-files report` only reads; Show in folder only for a file inside a folder the last
   report named.

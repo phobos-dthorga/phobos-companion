@@ -1,5 +1,5 @@
 import { commitRequest } from "../code/presentation";
-import type { Place } from "../navigation/place";
+import { place, type Place } from "../navigation/place";
 import type {
   Built,
   Clash,
@@ -74,18 +74,44 @@ export function stepDone(slice: Slice, step: Step): boolean | null {
   return slice.steps[step];
 }
 
+/** A test row a slice names: its number, and the other repository whose test list holds it, or null for the list's own. */
+export interface TestRow {
+  repository: string | null;
+  row: string;
+}
+
 /**
  * The test rows a slice names, its own then its firm pieces', each once (kit 1.286.0), as seen in play counts them: each opens the
- * Tests page at that row.
+ * Tests page at that row. One may be in another repository's test list (kit 1.310.0); the same number there is another row.
  */
-export function testRows(slice: Slice): string[] {
-  const rows = [
+export function testRows(slice: Slice): TestRow[] {
+  const named = [
     ...(slice.tests ?? []),
     ...slice.pieces
       .filter((p) => p.state === "firm")
       .flatMap((p) => p.tests ?? []),
   ];
-  return [...new Set(rows)];
+  const rows = new Map<string, TestRow>();
+  for (const one of named) {
+    const row =
+      typeof one === "string" ? { repository: null, row: one } : { ...one };
+    const key = testRowKey(row);
+    if (!rows.has(key)) rows.set(key, row);
+  }
+  return [...rows.values()];
+}
+
+/** A test row's words, which are its key too: 12, or "a-tool 12" in another repository's list. */
+export function testRowKey(row: TestRow): string {
+  return row.repository === null ? row.row : `${row.repository} ${row.row}`;
+}
+
+/**
+ * The entry on the owner's list a repository is under, so a link opens that entry's pages; for the page's own repository, the one
+ * chosen now when the list does not say.
+ */
+export function gameOf(list: DesignsList, repository: string): string | null {
+  return list.games?.[repository] ?? null;
 }
 
 /** The count beside seen in play's mark, "2/3", while not every named row has passed; null once all have, or with no count. */
@@ -95,13 +121,21 @@ export function seenCount(slice: Slice): string | null {
   return `${seen.passed}/${seen.named}`;
 }
 
-/** Where a test row leads: the Tests page at that row of the repository's test list. */
+/**
+ * Where a test row leads: the Tests page at that row of its repository's test list. Null for a row in another repository the owner's
+ * list does not hold (0.206.0): no page here could show it.
+ */
 export function testPlace(
-  row: string,
-  repository: string,
-  game: string | null,
-): Place {
-  return { page: "tests", game, focus: { repository, row }, dialog: null };
+  list: DesignsList,
+  row: TestRow,
+  home: string,
+  chosen: string | null,
+): Place | null {
+  const repository = row.repository ?? home;
+  const game =
+    gameOf(list, repository) ?? (repository === home ? chosen : null);
+  if (game === null && repository !== home) return null;
+  return place("tests", game, { repository, row: row.row });
 }
 
 /** Every slice that waits on the owner, for Home's "Needs you" rows, in the page's order. */

@@ -40,7 +40,12 @@ export interface SeenCount {
   failed: number;
   /** Named rows the test list does not hold, which can never pass. */
   missing: string[];
+  /** Named rows that could not be looked up, their repository not being on this PC (kit 1.310.0; absent from an older kit). */
+  unread?: string[];
 }
+
+/** A test row a slice names: its # in the list's own repository, or a row in another's test list (kit 1.310.0). */
+export type NamedTest = string | { repository: string; row: string };
 
 export interface Slice {
   id: string;
@@ -53,12 +58,12 @@ export interface Slice {
     name: string;
     state: string;
     built: Built[];
-    tests?: string[];
+    tests?: NamedTest[];
   }[];
   /** The record rows it builds, such as "HO6" (absent from an older kit); Ask a session names them (0.202.0). */
   rows?: string[];
-  /** The test-list rows it names, by their # (kit 1.286.0; absent from an older kit). */
-  tests?: string[];
+  /** The test-list rows it names (kit 1.286.0; absent from an older kit). */
+  tests?: NamedTest[];
   /** The count behind seen in play (kit 1.286.0); null or absent when it is not worked out. */
   seen?: SeenCount | null;
   /** Each null when it cannot be worked out yet, with the reason under `notYet`. */
@@ -89,6 +94,8 @@ export interface Project {
 }
 
 export interface DesignsList {
+  /** The entry on the owner's list each repository is under, by its id (0.206.0), for links into another repository. */
+  games?: Record<string, string>;
   repositories: {
     repository: string;
     root: string;

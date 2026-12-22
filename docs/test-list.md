@@ -1,0 +1,57 @@
+# Test list: what to look at on screen
+
+Started 22 Dec 2026 (0.206.0; phobos-rimworld's slice `dp-s6`, the owner's card `sp-seen-on-screen`: "Companion gets its own test
+list"). Each row is one thing to look at in D'thorga Companion, for the owner's word.
+
+## Read this first
+
+- **To answer**: open **Tests** (key 4), choose **D'thorga Tools**, and press **Passed** or **Failed** on a row. Or tell a session
+  "2 yes", or "2 no: what you saw".
+- **A row with no verdict means no verdict has been given**, and nothing more.
+- **Only the owner's verdict passes a row.** The checks in the gate run in a browser with made-up answers, so they pass none.
+
+## For whoever writes a row
+
+- **A version that adds or changes something to see adds its row in the same commit**, under its page. A fix with nothing to see
+  needs none.
+- **The `#` is the next number not yet used**, and is never used again: verdicts and design lists name rows by it.
+- **A row can be done in a minute or two**: what to press, then what the screen shows when it works. It names the version it needs.
+- **A slice built here names its rows in its design list**: `"tests": [{"repository": "phobos-companion", "row": "6"}]` from another
+  repository's list (phobos-modkit `docs/design-progress.md`, "Seen in play"). Designs then counts them.
+- **The list starts with the pages design slices built, and the newest changes.** Older pages get a row when they next change.
+
+## Designs
+
+| # | What it shows | What to do | What passes |
+| --- | --- | --- | --- |
+| 1 | The Designs page (0.197.0, its bar 0.201.0) | Press **Shift+L** | A bar shows while it reads. Then each design is a panel, the one worked on last first, and each slice is a row with four marks and what it waits on |
+| 2 | Seen in play, and the test rows (0.198.0) | On Designs, find a slice with **Test rows:** under its name. Point at its last mark, then press one of its row numbers | The mark has a count beside it such as 0/2, or is filled once every row passed. The button opens Tests at that very row |
+| 3 | Hand off (0.202.0) | Press **Hand off** or **Hand off to plan** on a slice not built yet, then **Copy the prompt**, and paste it somewhere | The prompt opens under the row, says first whether it is to build or to plan, and the pasted text is the same |
+| 4 | Run together (0.202.0) | Tick **Run together** on Designs | After a bar, the ready slices stand in waves, and each clash is said in words under the slice it holds back |
+| 5 | Save to the queue (0.202.0) | Open a handoff and press **Save to the queue**, then press it again | The first press says it is saved, with its name. The second says it is waiting already, and saves nothing |
+| 6 | A slice's rows in another repository (0.206.0) | On Designs, find **dp-s6** under **Design progress**, and press **phobos-companion 6** | Tests opens under **D'thorga Tools**, at this row. **Back** returns to Designs |
+
+## Tests
+
+| # | What it shows | What to do | What passes |
+| --- | --- | --- | --- |
+| 7 | The Companion's own rows (0.206.0) | Open **Tests** (key 4), choose **D'thorga Tools** and the **Waiting** shelf, and press **Passed** on a row you have seen work | The rows of this list show, each with what to do and what passes. The verdict stays after you leave the page and come back, and Designs counts it on the slice that names the row |
+| 8 | The Seen often shelf (0.200.0) | Open **Tests** for RimWorld | **Seen often** is the first shelf, and each row on it says how many times, on how many days and in how many saves |
+
+## Plans
+
+| # | What it shows | What to do | What passes |
+| --- | --- | --- | --- |
+| 9 | Plans of attack in your newest save (0.199.0) | Choose RimWorld and press **Shift+I** | It shows who plans, from which town, against which place and why, each plan's stages with their days, and what each side knows |
+
+## Picks
+
+| # | What it shows | What to do | What passes |
+| --- | --- | --- | --- |
+| 10 | Several tries, ranked (0.203.0) | On a card in **Picks**, press **Add Try … to your choices** on two tries, and swap them with **Up** | Each try shows its place, the two swap, and **What they mean:** is asked before you pick |
+
+## Everywhere
+
+| # | What it shows | What to do | What passes |
+| --- | --- | --- | --- |
+| 11 | What a waiting bar waits for (0.205.0) | Open **Make-up**, then **Mods** and **Code health** straight after, so the readings queue | A bar that waits names each reading in its way and for how long, with **Stop it**, and no page waits for good |

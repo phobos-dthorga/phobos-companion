@@ -4,6 +4,27 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.206.0] - 2026-12-22
+
+**The Companion has a test list of its own, so a design built in it can be seen in play** (phobos-rimworld's slice dp-s6; the
+owner's card sp-seen-on-screen, 22 Dec 2026: "Companion gets its own test list"). Tool kit 1.309.0 to 1.310.0. docs/test-list.md;
+docs/design-record.md.
+
+### Added
+
+- **Tests shows the Companion's own rows, under D'thorga Tools**: eleven things to look at on screen, from the pages design slices
+  built and the newest changes, each with what to do and what passes. Press **Passed** or **Failed** as for a mod. Each later
+  version adds its own rows. docs/test-list.md, config/test-evidence.json, src/lib/tests/TestsPage.svelte.
+- **On Designs, a slice can name test rows in another repository's list**, shown with that repository's name, and your verdicts
+  there count towards **Seen in play**. The button opens Tests at that row, under the right entry. When that repository is not on
+  this computer, the mark says how many rows it could not look up. src/lib/designs/DesignsPage.svelte, presentation.ts, types.ts.
+
+### Fixed
+
+- **A version button on Designs opens the changelog of the repository it was built in**, even when that is under another entry on
+  your list. It opened Changes under the game you had chosen, which could not show it. src-tauri/src/designs_page.rs,
+  src-tauri/core/src/games.rs.
+
 ## [0.205.0] - 2026-12-22
 
 **One stuck reading no longer freezes every page** (the owner, 22 Dec 2026: "Can we defend against this sort of thing in the

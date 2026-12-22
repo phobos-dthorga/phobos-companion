@@ -58,13 +58,18 @@ pub fn plan_arguments(roots: &[PathBuf]) -> Vec<String> {
 }
 
 /// Every design project in every repository that keeps them; an empty list of repositories when none does. The kit's progress
-/// reaches the page's bar (0.201.0).
+/// reaches the page's bar (0.201.0). `games` gives the entry each repository on the owner's list is under (0.206.0), so a test row or a
+/// build in another repository opens that entry's Tests or Changes page.
 pub fn read(listener: Option<kit::Listener>) -> Result<Value, Failure> {
     let paths: Vec<PathBuf> = repositories()?.into_iter().map(|(_, path)| path).collect();
     if paths.is_empty() {
         return Ok(serde_json::json!({ "repositories": [] }));
     }
-    Ok(kit::run_hearing(TOOL, &list_arguments(&paths), listener)?["data"].clone())
+    let mut answer = kit::run_hearing(TOOL, &list_arguments(&paths), listener)?["data"].clone();
+    if let Some(data) = answer.as_object_mut() {
+        data.insert("games".to_owned(), serde_json::json!(games::game_of_each_repository()?));
+    }
+    Ok(answer)
 }
 
 /// Which repository a name means, among those that keep design lists: the host's check before anything is run for it.

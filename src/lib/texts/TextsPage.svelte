@@ -32,7 +32,7 @@
   import type { Answers, Reading, Text } from "./types";
   import { thisPage } from "../shell/thisPage.svelte";
 
-  const { here, setFocus, offerKeys, keepWhile } = thisPage();
+  const { here, setFocus, offerKeys, keepWhile, readsAgain } = thisPage();
 
   /**
    * Texts (0.146.0; the owner, 5 Dec 2026: "translatable strings are verified for their accuracy, notability, etc.", and by card
@@ -108,6 +108,8 @@
         ? { state: "ready", reading: answer.reading }
         : { state: "failed", failure: answer.failure };
   }
+
+  readsAgain(["repositories"], load);
 
   /** Another repository starts afresh: its folders and texts are its own. */
   $effect(() => {

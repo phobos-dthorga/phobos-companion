@@ -40,7 +40,8 @@
   import type { Card, PressResult, PublishReading, Sender } from "./types";
   import { thisPage } from "../shell/thisPage.svelte";
 
-  const { here, setFocus, offerKeys, keepWhile } = thisPage();
+  const { here, setFocus, offerKeys, keepWhile, readsAgain } = thisPage();
+  readsAgain(["repositories"]);
 
   /**
    * Publish (0.69.0; the owner, 23 Nov 2026: Ostranauts' publishing scripts "in a visual way for the user to modify and upload their

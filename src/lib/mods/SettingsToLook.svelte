@@ -10,6 +10,7 @@
   import { pageOf } from "../shell/paging";
   import { formatDay } from "../shell/dates";
   import type { Failure } from "../shell/types";
+  import { thisPage } from "../shell/thisPage.svelte";
   import { markSettings, readLedger } from "./desktopClient";
   import { remember, remembered } from "./ledgerMemory";
   import {
@@ -26,6 +27,8 @@
    * undone from the list of those looked at. The same changes are on the Timeline, on the day each was made.
    */
   let { game }: { game: string } = $props();
+
+  const { readsAgain, locked } = thisPage();
 
   const PER_PAGE = 10;
 
@@ -72,6 +75,7 @@
   }
 
   onMount(read);
+  readsAgain(["repositories"], read);
 
   const ledgers = $derived(reading.state === "ready" ? reading.ledgers : []);
   const parts = $derived(split(ledgers));
@@ -146,7 +150,7 @@
       <button
         type="button"
         class="action"
-        disabled={busy}
+        disabled={busy || locked()}
         onclick={() => mark(parts.toLook, true)}
         >{t("ledger-mark-all", { count: parts.toLook.length })}</button
       >
@@ -258,7 +262,7 @@
           <button
             type="button"
             class="action"
-            disabled={busy}
+            disabled={busy || locked()}
             aria-label={toLook
               ? t("ledger-look-for", {
                   name: item.change.label ?? item.change.key,

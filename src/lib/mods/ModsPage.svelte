@@ -11,6 +11,8 @@
   import Pager from "../shell/Pager.svelte";
   import { pageHolding, pageOf } from "../shell/paging";
   import { reveal } from "../shell/reveal";
+  import { lookForChanges } from "../shell/desktopClient";
+  import { changedIn, type Look, type Part } from "../shell/looks";
   import { openDialog } from "../navigation/navigation.svelte";
   import { onMount, untrack } from "svelte";
   import type { GameHome } from "../home/types";
@@ -30,7 +32,6 @@
   } from "../shell/progress";
   import {
     encodeTextures,
-    glanceInstalls,
     keptInstalls,
     keptTextures,
     makeMove,
@@ -92,7 +93,16 @@
   } from "./types";
   import { thisPage } from "../shell/thisPage.svelte";
 
-  const { here, setFocus, inFront, whileShown, keepWhile } = thisPage();
+  const {
+    here,
+    setFocus,
+    inFront,
+    whileShown,
+    keepWhile,
+    readsAgain,
+    quietly,
+    locked,
+  } = thisPage();
 
   let { game }: { game: GameHome } = $props();
 
@@ -136,7 +146,8 @@
   /** When the installs on screen were read, while they are the last answer kept (0.116.0); null once fresh. */
   let keptAt = $state<string | null>(null);
   /** The quick look taken after the last read (0.116.0), to tell on coming back whether anything changed. */
-  let glanced: string | null = null;
+  let glanced: Look | null = null;
+  const READS: readonly Part[] = ["repositories", "installed"];
   let asking = $state<Asking | null>(null);
   let busy = $state<string | null>(null);
   let said = $state("");
@@ -234,7 +245,9 @@
 
   /** Reads again. A quiet read keeps what is on screen until the answer arrives. */
   async function load(quiet = false) {
-    if (quiet) refreshing = started(t("mods-reading-again"));
+    // Coming back to the page (0.210.0) is not coming back to the window: it has its own words, and a failure is shown.
+    const back = quietly();
+    if (quiet && !back) refreshing = started(t("mods-reading-again"));
     if (!quiet) {
       reading = { state: "reading" };
       textures = { state: "reading" };
@@ -260,12 +273,14 @@
         textureProgress = heard(textureProgress, message);
       }),
     ]);
-    if (!quiet || nextInstalls.state === "ready") reading = nextInstalls;
-    if (!quiet || nextTextures.state === "ready") textures = nextTextures;
+    if (!quiet || back || nextInstalls.state === "ready")
+      reading = nextInstalls;
+    if (!quiet || back || nextTextures.state === "ready")
+      textures = nextTextures;
     readAt = Date.now();
     refreshing = null;
     keptAt = null;
-    glanced = await glanceInstalls(game.id);
+    glanced = await lookForChanges(game.id, READS);
   }
 
   /**
@@ -282,8 +297,8 @@
       Date.now() - readAt <= FOCUS_READ_AFTER_MS
     )
       return;
-    const now = await glanceInstalls(game.id);
-    if (now !== null && now === glanced) return;
+    const now = await lookForChanges(game.id, READS);
+    if (!changedIn(READS, glanced, now)) return;
     void load(true);
   }
 
@@ -519,6 +534,12 @@
     return () => window.removeEventListener("focus", onFocus);
   });
 
+  // While the first reading is still under way it answers for this one too.
+  readsAgain(READS, async () => {
+    if (busy === null && refreshing === null && keptAt === null)
+      await load(true);
+  });
+
   // A build, an install, a backup or an encoding under way.
   keepWhile(() => busy !== null || working !== null);
 </script>
@@ -741,7 +762,7 @@
         <button
           type="button"
           class="move-button"
-          disabled={keptAt !== null || busy !== null}
+          disabled={keptAt !== null || locked() || busy !== null}
           onclick={confirm}
         >
           {now.kind === "all"
@@ -759,7 +780,7 @@
         <button
           type="button"
           class="action"
-          disabled={keptAt !== null || busy !== null}
+          disabled={keptAt !== null || locked() || busy !== null}
           onclick={() => (asking = null)}
         >
           {t("mods-action-cancel")}
@@ -780,7 +801,7 @@
   <button
     type="button"
     class="move-button"
-    disabled={keptAt !== null || busy !== null || blocked !== null}
+    disabled={keptAt !== null || locked() || busy !== null || blocked !== null}
     aria-pressed={asking?.place === place}
     onclick={() => ask({ kind: "mod", place, repository, mod, move, backup })}
   >
@@ -1066,7 +1087,10 @@
             <button
               type="button"
               class="move-button"
-              disabled={keptAt !== null || busy !== null || blocked !== null}
+              disabled={keptAt !== null ||
+                locked() ||
+                busy !== null ||
+                blocked !== null}
               aria-pressed={asking?.place === STRIP &&
                 ((check.action === "install-all" &&
                   asking.kind === "all" &&
@@ -1115,7 +1139,10 @@
       <button
         type="button"
         class="action"
-        disabled={keptAt !== null || busy !== null || refreshing !== null}
+        disabled={keptAt !== null ||
+          locked() ||
+          busy !== null ||
+          refreshing !== null}
         onclick={() => load(true)}
       >
         {refreshing !== null
@@ -1126,7 +1153,7 @@
         <button
           type="button"
           class="action"
-          disabled={keptAt !== null || busy !== null}
+          disabled={keptAt !== null || locked() || busy !== null}
           onclick={build}
         >
           {busy === "build" ? t("mods-building") : t("mods-action-build")}
@@ -1379,7 +1406,7 @@
         <button
           type="button"
           class="move-button"
-          disabled={keptAt !== null || busy !== null}
+          disabled={keptAt !== null || locked() || busy !== null}
           aria-pressed={asking?.place === place}
           onclick={() =>
             ask({
@@ -1443,7 +1470,10 @@
         <button
           type="button"
           class="move-button"
-          disabled={keptAt !== null || busy !== null || running.length > 0}
+          disabled={keptAt !== null ||
+            locked() ||
+            busy !== null ||
+            running.length > 0}
           aria-pressed={asking?.place === TEXTURES && asking.kind === "encode"}
           onclick={() =>
             ask({ kind: "encode", place: TEXTURES, mods: toEncode })}

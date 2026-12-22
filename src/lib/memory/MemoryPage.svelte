@@ -39,8 +39,15 @@
   import { beginWatch, startedFor } from "./watching.svelte";
   import { thisPage } from "../shell/thisPage.svelte";
 
-  const { here, setFocus, inFront, onReturn, offerKeys, keepWhile } =
-    thisPage();
+  const {
+    here,
+    setFocus,
+    inFront,
+    onReturn,
+    offerKeys,
+    keepWhile,
+    readsAgain,
+  } = thisPage();
 
   /**
    * The Memory page (0.23.0; owner, 19 Nov 2026: memory profiling "will be done from the Companion"): a short watch of the game's
@@ -189,9 +196,9 @@
     if (!live || !inFront()) return;
     return every(POLL_MS, () => read(true));
   });
-  onReturn(() => {
-    if (live) void read(true);
-  });
+  // A watch a session started or ended is seen on coming back, which no look tells (0.210.0).
+  readsAgain([]);
+  onReturn(() => void read(true));
 
   // The chosen (or newest) kept watch's whole report, read once each time it changes.
   $effect(() => {

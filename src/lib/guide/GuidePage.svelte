@@ -20,7 +20,9 @@
   import { keyFor } from "../shortcuts/state.svelte";
   import { thisPage } from "../shell/thisPage.svelte";
 
-  const { here } = thisPage();
+  const { here, readsAgain } = thisPage();
+  // The Guide comes with the program, so it never changes while the program runs.
+  readsAgain([]);
 
   /**
    * The Guide (0.34.0): How do I…? answers, an entry for every page, and the Companion's own words. F1 opens it at the page shown;

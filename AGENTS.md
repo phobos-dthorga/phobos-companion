@@ -572,6 +572,13 @@ The layers, the folder map, a page's parts, how the kit runs and how to add a pa
      that returns; shortcuts go through `offerKeys`; a chart, the globe or anything else that draws or holds the graphics card is
      drawn only while `inFront()`; `onReturn` catches up. **The one exception is asking after a job the page itself started.**
   3. **It is never let go while it holds unsaved work or a running job**: the part that holds it says so with `keepWhile`.
+  4. **It says what it reads, and how it reads that again** (0.210.0): `readsAgain(parts, run)`. A kept page comes back as it was
+     left, a quick look (`look_for_changes`) asks whether one of its parts changed, and only then `run` reads again. In `run` the
+     page leaves out its "Reading…" (`quietly()`), and shows a failure like any other. Without `run` it is made afresh; with no
+     parts it comes back as it was. **A button that changes something is disabled while `locked()`.** A page that says nothing is
+     made afresh when anything changed, which is safe and slow.
+  **Pages kept in memory** (0.210.0; the owner's cards of 22 Dec 2026): Settings → Games, 0, 1, 3 or 5, starting at 1. Which stay is
+  `src/lib/shell/keep.ts` alone; `keeping.svelte.ts` holds them for the App.
   `PageFrame.svelte` takes a hidden page **out of the document**, so nothing that looks for words, ids or dialogs finds it: a page
   keeps no element it looks up itself across being hidden. **What the owner chose to end on leaving a page still ends**: Chat's
   agent, Explorer's snapshot, Memory's key in the game. **An added plugin's page is not kept at first.** The gate's "code guards"

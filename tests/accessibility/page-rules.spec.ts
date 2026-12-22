@@ -4,8 +4,8 @@ import { readFileSync } from "node:fs";
 import { healthyKit, mockHost, sampleHome, type Answer } from "./host";
 
 /**
- * The page rules (AGENTS.md; phobos-rimworld's slice sp-s2.1), on the real pages kept alive side by side by tests/kept, which the
- * program itself does not do yet: while a page is hidden its place holds still, it runs nothing, nobody finds it, and it says when
+ * The page rules (AGENTS.md; phobos-rimworld's slice sp-s2.1), on the real pages kept alive side by side by tests/kept, more
+ * of them than the program itself keeps: while a page is hidden its place holds still, it runs nothing, nobody finds it, and it says when
  * it holds something that would be lost.
  */
 const KEPT = "http://127.0.0.1:4174/tests/kept/";

@@ -6,6 +6,7 @@ import {
   formatTook,
   history,
   measuringCost,
+  memoryOfAPage,
   ranked,
   type SpeedRow,
   type SpeedVersion,
@@ -122,5 +123,35 @@ describe("how fast pages open (0.208.0)", () => {
         formatTook(ms, "en-AU"),
       ),
     ).toEqual(["0.021 ms", "85 ms", "1 s", "1.4 s", "1 min 0 s", "2 min 5 s"]);
+  });
+});
+
+describe("what a page holds in memory (0.210.0)", () => {
+  const version = (...pages: SpeedRow[]): SpeedVersion[] => [
+    { version: "1.0.0", last: "2026-12-01", pages },
+  ];
+
+  it("is the middle page's and the heaviest's, above the lightest", () => {
+    expect(
+      memoryOfAPage(
+        version(
+          row("home", { memoryBytes: 100 }),
+          row("tests", { memoryBytes: 130 }),
+          row("mods", { memoryBytes: 300 }),
+        ),
+      ),
+    ).toEqual({ usual: 30, most: 200, page: "mods" });
+  });
+
+  it("is not known from fewer than three pages with enough openings", () => {
+    expect(
+      memoryOfAPage(
+        version(
+          row("home", { memoryBytes: 100 }),
+          row("tests", { memoryBytes: 130 }),
+          row("mods", { memoryBytes: 300, openings: 1 }),
+        ),
+      ),
+    ).toBeNull();
   });
 });

@@ -11,6 +11,7 @@
   import { readPlans } from "./desktopClient";
   import { counts, empty } from "./presentation";
   import type { PlansData } from "./types";
+  import { thisPage } from "../shell/thisPage.svelte";
 
   /**
    * Plans (0.199.0; phobos-rimworld's slice fa-s6, FA124, the owner's go of 19 Dec 2026): which plans of attack are afoot in the
@@ -18,6 +19,8 @@
    * manifest's `plans` surface). A game whose tools read none is told so in words. Only reads.
    */
   let { game }: { game: GameHome } = $props();
+
+  const { readsAgain, quietly } = thisPage();
 
   let reading = $state<
     | { state: "running" }
@@ -30,7 +33,8 @@
   /** Reads the newest save; a newer request wins, so a slow answer can't replace the one on screen. */
   async function load() {
     const mine = ++request;
-    reading = { state: "running" };
+    // Read again on coming back (0.210.0), what is on screen stays until the answer is in.
+    if (!quietly()) reading = { state: "running" };
     progress = started();
     const answer = await readPlans(game.id, (m) => {
       if (mine === request) progress = heard(progress, m);
@@ -43,6 +47,7 @@
   );
 
   onMount(load);
+  readsAgain(["game"], load);
 </script>
 
 <div class="eyebrow accent">{t("plans-kicker")}</div>

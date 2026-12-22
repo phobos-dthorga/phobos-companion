@@ -14,6 +14,7 @@
   import ShotStrip from "./ShotStrip.svelte";
   import { go } from "../navigation/navigation.svelte";
   import { place as placeAt } from "../navigation/place";
+  import { thisPage } from "../shell/thisPage.svelte";
 
   /**
    * Game files (0.22.0; docs/later.md, item 5), for any Steam game: what changed since you last played, the saves, the
@@ -22,6 +23,8 @@
   let { game }: { game: GameHome } = $props();
 
   const SAVES_PER_PAGE = 10;
+  const { readsAgain, quietly } = thisPage();
+
   const SHOTS_SHOWN = 12;
   const MODS_SHOWN = 30;
   const SPACE_ROWS = 12;
@@ -42,7 +45,8 @@
   let shown = $state<string | null>(null);
 
   async function load() {
-    reading = { state: "reading" };
+    // Read again on coming back (0.210.0), what is on screen stays until the answer is in.
+    if (!quietly()) reading = { state: "reading" };
     const answer = await readGameFiles(game.id, sinceMoment(since, new Date()));
     reading =
       answer.state === "ready"
@@ -60,6 +64,7 @@
     void since;
     void load();
   });
+  readsAgain(["game"], load);
 
   const size = (bytes: number | null | undefined) =>
     bytes == null ? "" : formatSize(bytes, LOCALE);

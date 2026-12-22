@@ -16,7 +16,7 @@
 
   /**
    * Every page of the Companion, kept alive after it is left, for the check of the page rules (AGENTS.md, "The page rules";
-   * tests/accessibility/page-rules.spec.ts). The program itself keeps none yet. `home` stands empty here: the page in front while
+   * tests/accessibility/page-rules.spec.ts). The program itself keeps only the last few (tests/accessibility/kept-pages.spec.ts). `home` stands empty here: the page in front while
    * another is hidden.
    */
   const files = import.meta.glob<{ default: Component<never> }>(

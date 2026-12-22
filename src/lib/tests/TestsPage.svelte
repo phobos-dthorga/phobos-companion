@@ -59,7 +59,7 @@
     VerdictWord,
   } from "./types";
 
-  const { here, setFocus, keepWhile } = thisPage();
+  const { here, setFocus, keepWhile, readsAgain, quietly, locked } = thisPage();
 
   let { game }: { game: GameHome } = $props();
   /** Ctrl + F's filter over every shelf's rows (0.110.0). */
@@ -95,6 +95,15 @@
   }
 
   async function load() {
+    // Read again on coming back (0.210.0): what is on screen stays, and its verdicts wait, until the answer is in.
+    if (quietly()) {
+      const fresh = await readTestLists(game.id);
+      // A failure is shown as well: what was there may no longer be so.
+      reading = fresh;
+      if (fresh.state === "ready")
+        for (const list of fresh.lists) void readCode(list.repository);
+      return;
+    }
     keptAt = null;
     reading = { state: "reading" };
     const kept = await keptTestLists(game.id);
@@ -176,6 +185,7 @@
   }
 
   onMount(load);
+  readsAgain(["repositories"], load);
 
   /** Performance recordings kept for the game (0.119.0, B9), so a row names those made for it. */
   let recordings = $state<Summary[]>([]);
@@ -320,7 +330,7 @@
                     <button
                       type="button"
                       class="action"
-                      disabled={busy !== null || keptAt !== null}
+                      disabled={busy !== null || keptAt !== null || locked()}
                       onclick={() => decide(list, item, "cleared")}
                     >
                       {t("tests-action-undo")}
@@ -329,7 +339,7 @@
                     <button
                       type="button"
                       class="verdict-button"
-                      disabled={busy !== null || keptAt !== null}
+                      disabled={busy !== null || keptAt !== null || locked()}
                       onclick={() => decide(list, item, "make-row")}
                     >
                       {t("tests-action-make-row")}
@@ -337,7 +347,7 @@
                     <button
                       type="button"
                       class="verdict-button"
-                      disabled={busy !== null || keptAt !== null}
+                      disabled={busy !== null || keptAt !== null || locked()}
                       onclick={() => decide(list, item, "no-row")}
                     >
                       {t("tests-action-no-row")}
@@ -517,7 +527,7 @@
                 <button
                   type="button"
                   class="verdict-button passed"
-                  disabled={busy !== null || keptAt !== null}
+                  disabled={busy !== null || keptAt !== null || locked()}
                   onclick={() => judge(list, row, "passed")}
                 >
                   <span aria-hidden="true">✓</span>
@@ -526,7 +536,7 @@
                 <button
                   type="button"
                   class="verdict-button failed"
-                  disabled={busy !== null || keptAt !== null}
+                  disabled={busy !== null || keptAt !== null || locked()}
                   onclick={() => judge(list, row, "failed")}
                 >
                   <span aria-hidden="true">✕</span>
@@ -545,7 +555,7 @@
                   <button
                     type="button"
                     class="action"
-                    disabled={busy !== null || keptAt !== null}
+                    disabled={busy !== null || keptAt !== null || locked()}
                     onclick={() => judge(list, row, "cleared")}
                   >
                     {t("tests-action-undo")}

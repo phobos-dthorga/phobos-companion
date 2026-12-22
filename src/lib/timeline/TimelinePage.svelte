@@ -54,7 +54,7 @@
   import type { Fact, FactKind, StoodRequest, TimelineReading } from "./types";
   import { thisPage } from "../shell/thisPage.svelte";
 
-  const { here, setFocus } = thisPage();
+  const { here, setFocus, readsAgain, quietly } = thisPage();
 
   /**
    * What happened to a game's products over time: an overview with one lane a product and a mark on each day something happened,
@@ -284,13 +284,15 @@
   async function load() {
     void loadShots();
     void loadSaves();
-    reading = { state: "reading" };
+    // Read again on coming back (0.210.0), what is on screen stays until the answer is in.
+    const quiet = quietly();
+    if (!quiet) reading = { state: "reading" };
     progress = started();
     reading = await readTimeline(game.id, (message) => {
       progress = heard(progress, message);
     });
     await tick();
-    if (scroller) scroller.scrollLeft = scroller.scrollWidth;
+    if (scroller && !quiet) scroller.scrollLeft = scroller.scrollWidth;
   }
 
   /** Opens a day in the list below and puts the keyboard on its heading. */
@@ -357,6 +359,7 @@
   }
 
   onMount(load);
+  readsAgain(["repositories", "installed", "game"], load);
 
   /** A day the place names (a link, or Back) is opened once the facts are read. */
   const focusDay = $derived(here().focus.day ?? null);

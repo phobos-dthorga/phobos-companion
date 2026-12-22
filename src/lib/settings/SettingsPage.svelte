@@ -34,6 +34,7 @@
   import { pluginOn } from "../plugins/state.svelte";
   import PublishingPanel from "../publish/PublishingPanel.svelte";
   import ReadingAheadPanel from "./ReadingAheadPanel.svelte";
+  import PagesKeptPanel from "./PagesKeptPanel.svelte";
   import EditorPanel from "../editors/EditorPanel.svelte";
   import LaunchPanel from "./LaunchPanel.svelte";
   import OnlinePanel from "../online/OnlinePanel.svelte";
@@ -43,7 +44,7 @@
   import type { Setting, SettingsReading } from "./types";
   import { thisPage } from "../shell/thisPage.svelte";
 
-  const { here, setFocus, goTab, keepWhile } = thisPage();
+  const { here, setFocus, goTab, keepWhile, readsAgain, quietly } = thisPage();
 
   /**
    * Every folder and file the tools read, for every game, with where each value comes from; and a way to change one for every
@@ -127,7 +128,8 @@
   }
 
   async function load() {
-    reading = { state: "reading" };
+    // Read again on coming back (0.210.0), what is on screen stays until the answer is in.
+    if (!quietly()) reading = { state: "reading" };
     progress = started();
     reading = await readSettings((message) => {
       progress = heard(progress, message);
@@ -222,6 +224,7 @@
   }
 
   onMount(load);
+  readsAgain(["own"], load);
 
   /**
    * A panel the place names (Home's notes, the Guide's Take me there, Home's gate lights and About): its tab shows (Tabs reads the
@@ -277,6 +280,7 @@
       </section>
     {:else if tab === "games"}
       <ReadingAheadPanel />
+      <PagesKeptPanel />
       <LaunchPanel {games} />
       <AddGamePanel
         taken={games.map((game) => game.id)}

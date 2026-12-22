@@ -37,7 +37,7 @@
   } from "./types";
   import { thisPage } from "../shell/thisPage.svelte";
 
-  const { here, setFocus } = thisPage();
+  const { here, setFocus, readsAgain, quietly } = thisPage();
 
   /**
    * What each of a game's repositories' changelogs say changed lately, with the code behind any entry a press away. It reads
@@ -120,7 +120,8 @@
   }
 
   async function load() {
-    reading = { state: "reading" };
+    // Read again on coming back (0.210.0), what is on screen stays until the answer is in.
+    if (!quietly()) reading = { state: "reading" };
     progress = started();
     reading = await readChanges(game.id, (message) => {
       progress = heard(progress, message);
@@ -162,14 +163,18 @@
     });
   }
 
+  async function loadLists() {
+    const read = await readTestLists(game.id);
+    if (read.state === "ready") testLists = read.lists;
+  }
+
   onMount(() => {
     void load();
     // Summarise this version shows only once an AI service and its model are ready (0.72.0, Settings → AI).
     void loadAi();
-    void readTestLists(game.id).then((read) => {
-      if (read.state === "ready") testLists = read.lists;
-    });
+    void loadLists();
   });
+  readsAgain(["repositories"], () => Promise.all([load(), loadLists()]));
 </script>
 
 <div class="eyebrow accent">{t("changes-kicker")}</div>

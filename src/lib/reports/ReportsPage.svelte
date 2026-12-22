@@ -21,7 +21,7 @@
   import type { CatalogueReading, ReportEntry, RunReading } from "./types";
   import { thisPage } from "../shell/thisPage.svelte";
 
-  const { here, setFocus } = thisPage();
+  const { here, setFocus, readsAgain, quietly } = thisPage();
 
   let { game }: { game: GameHome } = $props();
 
@@ -37,7 +37,7 @@
   let request = 0;
 
   async function load() {
-    catalogue = { state: "reading" };
+    if (!quietly()) catalogue = { state: "reading" };
     catalogue = await readCatalogue(game.id);
   }
 
@@ -88,6 +88,10 @@
   }
 
   onMount(load);
+  // On coming back (0.210.0), the report open runs again beside the one on screen; with none open, the list is read.
+  readsAgain(["repositories", "installed", "game"], () =>
+    open ? show(open, top) : load(),
+  );
 
   /** A report the place names (a link, or Back) is run once the list of reports is read; none named closes it. */
   const focusReport = $derived(

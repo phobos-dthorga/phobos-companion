@@ -124,6 +124,10 @@
       "files": ["src/**/*.svelte", "src/**/*.ts"],
       "except": [
         {
+          "path": "src/lib/shell/keeping.svelte.ts",
+          "why": "the window's own look at the PC's free memory, which decides whether pages are kept, whichever page is in front"
+        },
+        {
           "path": "src/lib/activity/ActivityMeters.svelte",
           "why": "a part of the window, which belongs to no page"
         },

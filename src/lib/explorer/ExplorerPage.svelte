@@ -35,7 +35,10 @@
   import type { ChecksAnswer, OfferReading } from "./types";
   import { thisPage } from "../shell/thisPage.svelte";
 
-  const { here, inFront, whileShown, offerKeys, keepWhile } = thisPage();
+  const { here, inFront, whileShown, offerKeys, keepWhile, readsAgain } =
+    thisPage();
+  // What it read is of a moment that has passed, so it stays as it was read (the owner's card of 22 Dec 2026).
+  readsAgain([]);
 
   /**
    * The Explorer (owner's choice, 20 Nov 2026: "one explorer, two sources"; docs/debugging.md, layer 1): a look inside the running

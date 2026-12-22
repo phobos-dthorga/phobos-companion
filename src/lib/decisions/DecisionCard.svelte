@@ -6,7 +6,7 @@
   import { canDecide, firstChoice } from "./presentation";
   import { thisPage } from "../shell/thisPage.svelte";
 
-  const { here, keepWhile } = thisPage();
+  const { here, keepWhile, locked } = thisPage();
 
   /**
    * One decision: the question, what it is about, its options as plain radio buttons (the agent's lean marked, and chosen to begin
@@ -95,7 +95,7 @@
     <button
       type="button"
       class="action"
-      disabled={busy || !canDecide(choice, words)}
+      disabled={busy || locked() || !canDecide(choice, words)}
       onclick={() => choice && ondecide(choice, words.trim())}
       >{busy ? t("decisions-saving") : t("decisions-decide")}</button
     >

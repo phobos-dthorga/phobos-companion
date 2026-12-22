@@ -17,7 +17,7 @@
   import type { GuardsReading, Held, RepeatsData } from "./types";
   import { thisPage } from "../shell/thisPage.svelte";
 
-  const { here, setFocus, goTab, offerKeys } = thisPage();
+  const { here, setFocus, goTab, offerKeys, readsAgain } = thisPage();
 
   /**
    * Code health (0.129.0; the owner's cards of 1 Dec 2026): for one of the game's repositories, the rules it keeps in one place
@@ -83,11 +83,11 @@
   }
 
   /** Both readings again; what is on screen stays while they read. */
-  function readAgain() {
+  function readAgain(): Promise<unknown> | void {
     if (!repository || guardsBusy || repeatsBusy) return;
-    void loadGuards(repository);
-    void loadRepeats(repository);
+    return Promise.all([loadGuards(repository), loadRepeats(repository)]);
   }
+  readsAgain(["repositories"], readAgain);
 
   $effect(() => {
     const name = repository;

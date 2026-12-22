@@ -124,6 +124,30 @@ fn write_setting(data: &Path, on: bool, at_once: usize) -> Result<(), Failure> {
     prefs::write_json(&data.join(SETTING_FILE), &json!({"version": 1, SETTING_KEY: on, AT_ONCE_KEY: at_once}))
 }
 
+/// How many pages may stay in memory after they are left (0.210.0; the owner's choices of 22 Dec 2026: 0, 1, 3 or 5, starting at 1).
+pub const PAGES_CHOICES: [usize; 4] = [0, 1, 3, 5];
+pub const PAGES_DEFAULT: usize = 1;
+const PAGES_FILE: &str = "pages-kept.json";
+const PAGES_KEY: &str = "pages";
+
+/// How many pages the window keeps in memory.
+pub fn pages_kept(data: &Path) -> usize {
+    let kept = match prefs::read_json(&data.join(PAGES_FILE)) {
+        Ok(Some(value)) => value[PAGES_KEY].as_u64(),
+        _ => None,
+    };
+    kept.and_then(|n| usize::try_from(n).ok()).filter(|n| PAGES_CHOICES.contains(n)).unwrap_or(PAGES_DEFAULT)
+}
+
+/// Keeps the person's choice, one of those offered, written whole.
+pub fn choose_pages_kept(data: &Path, pages: usize) -> Result<usize, Failure> {
+    if !PAGES_CHOICES.contains(&pages) {
+        return Err(Failure::refused("0, 1, 3 or 5 pages are kept in memory"));
+    }
+    prefs::write_json(&data.join(PAGES_FILE), &json!({"version": 1, PAGES_KEY: pages}))?;
+    Ok(pages_kept(data))
+}
+
 /// A reading asked ahead is refused while the setting is off: the window never asks one then, and the host holds it to that.
 pub fn allowed_ahead(data: &Path, ahead: bool) -> Result<(), Failure> {
     if ahead && !reading_ahead_on(data) {

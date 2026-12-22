@@ -7,6 +7,9 @@
   import { readHandoff, saveToQueue } from "./desktopClient";
   import { reportMarkdown } from "./presentation";
   import type { Handoff } from "./types";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { locked } = thisPage();
 
   /**
    * One slice's handoff (0.202.0; phobos-rimworld's slice ho-s4, HO7 and HO8 of its `docs/development/design-handoffs.md`): the
@@ -119,7 +122,7 @@
           <button
             type="button"
             class="action"
-            disabled={queued?.state === "saving"}
+            disabled={queued?.state === "saving" || locked()}
             onclick={queue}>{t("designs-handoff-queue")}</button
           >
           <span class="small" role="status"

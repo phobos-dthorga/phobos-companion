@@ -85,6 +85,14 @@ describe("how long a page takes to open (0.208.0)", () => {
     ]);
   });
 
+  it("marks a return to a page kept in memory, so it never counts as an opening", () => {
+    openings.choose("home", null);
+    openings.asked("a", {})();
+    draw();
+    openings.choose("mods", null, true);
+    expect(told.at(-1)).toEqual(["opening", 2, "mods", "kept"]);
+  });
+
   it("does not time a page that opened while the window was hidden", () => {
     openings.choose("home", null);
     openings.hidden();

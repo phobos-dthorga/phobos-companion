@@ -60,20 +60,6 @@ export function keptInstalls(game: string) {
   );
 }
 
-/**
- * A quick look at what the Mods page reads (0.116.0; the owner's choice of 28 Nov 2026, "Only if something changed"): a
- * fingerprint of the repositories and the installed mods' folders, taken without the tools; null before a first read this run.
- */
-export async function glanceInstalls(game: string): Promise<string | null> {
-  if (inBrowser()) return null;
-  const answer = await ask<string | null, string | null>(
-    "installs_glance",
-    { game },
-    (print) => print,
-  );
-  return typeof answer === "string" ? answer : null;
-}
-
 /** Asks the host to make one move. The host and the kit both check it first. */
 export async function makeMove(
   game: string,

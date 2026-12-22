@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   amendLeft,
+  askWhichAreKept,
   back,
   go,
   goPage,
@@ -44,5 +45,26 @@ describe("Where a page was left", () => {
 
   it("is told apart from a page never left", () => {
     expect(leftAt("atlas", "one")).toBeNull();
+  });
+});
+
+describe("Going to a page kept in memory (0.210.0)", () => {
+  it("finds it where it was left, unless a choice is named or it is not kept", () => {
+    askWhichAreKept((page) => page === "mods");
+    go(place("mods", "one", { mod: "A", tab: "textures" }));
+    goPage("logs");
+    goPage("mods");
+    expect(here().focus).toEqual({ mod: "A", tab: "textures" });
+    goPage("mods");
+    expect(here().focus).toEqual({});
+    go(place("mods", "one", { mod: "A" }));
+    goPage("logs");
+    goPage("mods", { mod: "B" });
+    expect(here().focus).toEqual({ mod: "B" });
+    askWhichAreKept(() => false);
+    go(place("mods", "one", { mod: "A" }));
+    goPage("logs");
+    goPage("mods");
+    expect(here().focus).toEqual({});
   });
 });

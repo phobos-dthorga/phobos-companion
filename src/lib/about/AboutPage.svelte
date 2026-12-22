@@ -18,7 +18,7 @@
   import { tabsOf } from "../shell/tabs";
   import { thisPage } from "../shell/thisPage.svelte";
 
-  const { here } = thisPage();
+  const { here, readsAgain, quietly } = thisPage();
 
   /**
    * About (0.25.0; the owner: "I keep forgetting which version I have installed"): the version running, what it was built from
@@ -30,7 +30,7 @@
   let reading = $state<AboutReading>({ state: "reading" });
 
   async function load() {
-    reading = { state: "reading" };
+    if (!quietly()) reading = { state: "reading" };
     reading = await readAbout();
   }
 
@@ -61,6 +61,7 @@
   );
 
   onMount(load);
+  readsAgain(["everywhere"], load);
 </script>
 
 <div class="eyebrow accent">{t("about-kicker")}</div>

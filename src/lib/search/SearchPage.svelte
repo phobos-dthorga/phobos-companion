@@ -53,7 +53,8 @@
   } from "./types";
   import { thisPage } from "../shell/thisPage.svelte";
 
-  const { here, setFocus, offerKeys } = thisPage();
+  const { here, setFocus, offerKeys, readsAgain } = thisPage();
+  readsAgain(["installed", "game"]);
 
   /**
    * Search (0.160.0; the owner's request of 21 Nov 2026 for "some sort of global, search functionality", their cards of the same

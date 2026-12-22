@@ -2437,8 +2437,36 @@ Agent choices, for the owner to revise:
 - **The globe gives its graphics memory back while hidden**, and is drawn again from where it was looked at.
 - **The check keeps every page alive at once**, on made-up answers, from a test page of its own that is not in the program.
 
-**Left for `sp-s2.2`**: how far the whole page was scrolled (boxes inside a page keep theirs), Back and Forward over kept pages, and
-what a kept page checks on return.
+**Left for `sp-s2.2`**, and built in 0.210.0 (below): how far the whole page was scrolled (boxes inside a page keep theirs), Back and
+Forward over kept pages, and what a kept page checks on return.
+
+## Pages kept in memory (built 22 Dec 2026, 0.210.0; phobos-rimworld's slices sp-s2 and sp-s4)
+
+**The design is phobos-rimworld's `docs/development/companion-speed.md`, SP4, SP5 and SP13**, which holds the owner's cards with
+every option. How it works is in [architecture.md](architecture.md), "Pages kept in memory".
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | Go back to the page they were on at once, with its tab, filters, choice and place as they left them |
+| What does it stop them doing? | Nothing. At 0 every page is read afresh, as before |
+| How does it change the way they work? | Looking something up on another page and coming back no longer costs a wait |
+| What outside it notices? | The window's memory, which grows by what each kept page holds; the timings on About, which mark such a return apart |
+
+**Risk: low.** A kept page could show an old fact as a new one: it takes no press until the look is in, and the buttons that change
+something wait until what changed is read again. What cannot be told counts as changed.
+
+**The owner's answers (22 Dec 2026):** built before the memory figure is known, with the panel showing the cost from the person's own
+openings; Explorer's snapshot is let go on leaving, as before; pages are let go under 10% free memory; the check on return built with it.
+
+**Agent choices, owner to revise:**
+
+- **Pressing a page's name goes back to where it was left** while it is kept; pressing it again on the page itself goes to its start.
+- **Five pages come back as left, unchecked**: Guide and Explorer read nothing that changes under them, Chat is a conversation, and
+  Performance and Memory ask for themselves on return.
+- **Seven are made afresh when something changed**, at the same place, since they have no quiet way to read again: Home, Code map,
+  Saves, Search, Publish, Mod list and Safe copies.
+- **A page holding something unsaved is told, not read again.**
+- **A game's kept pages go when another game is shown**, unless they hold something.
 
 ## How fast pages open (built 22 Dec 2026, 0.208.0; kit 1.311.0; phobos-rimworld's slice sp-s1.2)
 

@@ -15,6 +15,7 @@
     back,
     canGoBack,
     canGoForward,
+    askWhichAreKept,
     closeDialog,
     copyAddress,
     forward,
@@ -42,7 +43,7 @@
   import { VERSION } from "./lib/about/version";
   import { readHome } from "./lib/home/desktopClient";
   import { formatTime } from "./lib/home/presentation";
-  import type { HomeReading } from "./lib/home/types";
+  import type { GameHome, HomeReading } from "./lib/home/types";
   import { t } from "./lib/i18n/runtime";
   import PageNeeds from "./lib/setup/PageNeeds.svelte";
   import AtlasPage from "./lib/atlas/AtlasPage.svelte";
@@ -99,6 +100,18 @@
   import FirstSteps from "./lib/home/FirstSteps.svelte";
   import Crest from "./lib/shell/Crest.svelte";
   import PageFrame from "./lib/shell/PageFrame.svelte";
+  import {
+    isKept,
+    keepsPages,
+    letPagesGo,
+    pageFails,
+    pageHolds,
+    pagesFor,
+    remake,
+    settlePages,
+    startKeeping,
+  } from "./lib/shell/keeping.svelte";
+  import { FOR_ANY_GAME, keyOf } from "./lib/shell/keep";
   import { pageHue } from "./lib/shell/pageGroups";
   import FailurePanel from "./lib/shell/FailurePanel.svelte";
   import FollowAlong from "./lib/editors/FollowAlong.svelte";
@@ -119,7 +132,8 @@
   tellOpenings();
   $effect.pre(() => {
     const { page: next, game } = place;
-    untrack(() => openings.choose(next, game));
+    // One kept in memory is there already (0.210.0), so nothing is opened.
+    untrack(() => openings.choose(next, game, isKept(next, game)));
   });
 
   // The open page's colour (0.126.0, the colour round): its group's, on the root so dialogs and the page list draw with it too.
@@ -143,6 +157,15 @@
     games.find((game) => game.id === place.game) ?? games[0] ?? null,
   );
 
+  /** The pages drawn (0.210.0): the one in front, and those kept in memory after they were left, hidden and asleep. */
+  const frontGame = $derived(selected?.id ?? null);
+  const drawn = $derived(pagesFor(page, frontGame));
+  $effect.pre(() => {
+    const now = drawn;
+    untrack(() => settlePages(now));
+  });
+  askWhichAreKept(isKept);
+
   /** Keeps what is on screen until the new reading arrives, so looking again doesn't blank the page. */
   async function refresh() {
     looking = true;
@@ -150,6 +173,8 @@
     kit = nextKit;
     home = nextHome;
     now = new Date();
+    // The games were read again, so a page kept from before would show what they were (0.210.0).
+    letPagesGo();
     looking = false;
     lookedAgain += 1;
   }
@@ -241,20 +266,8 @@
     ["page.guide", "guide"],
   ];
 
-  /** The plugin the page, or the game shown, waits on while it is off (0.133.0): said in words, never a blank. */
-  const pageWithout = $derived(offForPage(page));
+  /** The plugin the game shown waits on while it is off (0.133.0): said in words, never a blank. */
   const gameWithout = $derived(selected ? offForGame(selected.id) : null);
-  /** The pages that are the same whichever game is shown, so a game's missing tools are not their business. */
-  const FOR_ANY_GAME: readonly string[] = [
-    "settings",
-    "about",
-    "guide",
-    "decisions",
-    "picks",
-    "designs",
-    "plugin",
-  ];
-
   /**
    * A game's own tools where the installer left them out (0.137.0): asked for at the start, and when the list of games or the plugins
    * that are on change, since either may be what wants them. Once they come in, the game's pages are read again from the start.
@@ -270,7 +283,8 @@
     if (gameTools.changes > 0) untrack(() => void refresh());
   });
   const toolsWanted = $derived(toolsMissing(selected?.id ?? null));
-  const shownFor = $derived(`${selected?.id} ${gameTools.changes}`);
+  /** A game's page is read again from the start for another game, and once its tools come in. */
+  const shownFor = (game: GameHome) => `${game.id} ${gameTools.changes}`;
 
   /** Moves to the game before or after the one shown, in the list's order. */
   function stepGame(step: 1 | -1) {
@@ -285,6 +299,7 @@
   onMount(() => {
     void refresh();
     void loadShortcuts();
+    const stopKeeping = startKeeping();
     // Follow along (0.147.0): where the person's editor is, and places it asks to open, for as long as the window is open.
     void startFollowing();
     const unregister = register({
@@ -352,6 +367,7 @@
     };
     document.addEventListener("visibilitychange", seen);
     return () => {
+      stopKeeping();
       document.removeEventListener("visibilitychange", seen);
       unregister();
       unregisterInDialog();
@@ -477,141 +493,23 @@
       {#if toolsWanted && !FOR_ANY_GAME.includes(page)}
         <ToolsOfGame tools={toolsWanted} />
       {/if}
-      <!-- Everything a page draws, told which page it is in (the page rules, AGENTS.md). -->
-      <PageFrame {page} game={selected?.id ?? null}>
-        {#if pageWithout}
-          <PluginOff plugin={pageWithout} page={t(`page-${page}`)} />
-        {:else if selected && !pageServes(selected.kind, page)}
-          <NotForTools game={selected} {page} />
-        {:else if page === "settings" && home.state !== "reading"}
-          <SettingsPage {games} ongameadded={() => void refresh()} />
-        {:else if page === "about"}
-          <AboutPage {games} {kit} />
-        {:else if page === "guide"}
-          <GuidePage game={selected} />
-        {:else if page === "plugin"}
-          {#key `${place.focus.plugin} ${place.focus.show}`}
-            <PluginPage
-              plugin={place.focus.plugin ?? ""}
-              show={place.focus.show ?? ""}
-              game={selected}
-            />
-          {/key}
-        {:else if page === "decisions" && home.state !== "reading"}
-          <DecisionsPage />
-        {:else if page === "picks" && home.state !== "reading"}
-          <PicksPage />
-        {:else if page === "designs" && home.state !== "reading"}
-          <DesignsPage />
-        {:else if selected && page === "reports"}
-          {#key shownFor}
-            <ReportsPage game={selected} />
-          {/key}
-        {:else if selected && page === "tests"}
-          {#key shownFor}
-            <TestsPage game={selected} />
-          {/key}
-        {:else if selected && page === "changes"}
-          {#key shownFor}
-            <ChangesPage game={selected} />
-          {/key}
-        {:else if selected && page === "timeline"}
-          {#key shownFor}
-            <TimelinePage game={selected} />
-          {/key}
-        {:else if selected && page === "codemap"}
-          {#key shownFor}
-            <CodeMapPage game={selected} />
-          {/key}
-        {:else if selected && page === "makeup"}
-          {#key shownFor}
-            <MakeupPage game={selected} />
-          {/key}
-        {:else if selected && page === "codehealth"}
-          {#key shownFor}
-            <CodeHealthPage game={selected} />
-          {/key}
-        {:else if selected && page === "texts"}
-          {#key shownFor}
-            <TextsPage game={selected} />
-          {/key}
-        {:else if selected && page === "publish"}
-          {#key shownFor}
-            <PublishPage game={selected} />
-          {/key}
-        {:else if selected && page === "modlist"}
-          {#key shownFor}
-            <ModListPage game={selected} />
-          {/key}
-        {:else if selected && page === "gamefiles"}
-          {#key shownFor}
-            <GameFilesPage game={selected} />
-          {/key}
-        {:else if selected && page === "safecopies"}
-          {#key shownFor}
-            <SafeCopiesPage game={selected} />
-          {/key}
-        {:else if selected && page === "memory"}
-          {#key shownFor}
-            <MemoryPage game={selected} />
-          {/key}
-        {:else if selected && page === "performance"}
-          {#key shownFor}
-            <PerformancePage game={selected} />
-          {/key}
-        {:else if selected && page === "search"}
-          {#key shownFor}
-            <SearchPage game={selected} />
-          {/key}
-        {:else if selected && page === "saves"}
-          {#key shownFor}
-            <SaveExplorerPage game={selected} />
-          {/key}
-        {:else if selected && page === "plans"}
-          {#key shownFor}
-            <PlansPage game={selected} />
-          {/key}
-        {:else if selected && page === "explorer"}
-          {#key shownFor}
-            <ExplorerPage game={selected} />
-          {/key}
-        {:else if selected && page === "chat"}
-          {#key shownFor}
-            <ChatPage game={selected} />
-          {/key}
-        {:else if selected && page === "logs"}
-          {#key shownFor}
-            <LogsPage game={selected} />
-          {/key}
-        {:else if selected && page === "mods"}
-          {#key shownFor}
-            <ModsPage game={selected} />
-          {/key}
-        {:else if selected && page === "atlas"}
-          {#key shownFor}
-            <AtlasPage game={selected} />
-          {/key}
-        {:else if selected}
-          <WherePage game={selected} {games} {now} />
-        {:else if home.state === "reading"}
-          <div class="eyebrow accent">{t("home-kicker")}</div>
-          <h1>{t("home-reading")}</h1>
-        {:else if home.state === "browser"}
-          <div class="eyebrow accent">{t("home-kicker")}</div>
-          <h1>{t("home-browser-title")}</h1>
-          <p class="lead">{t("home-browser-body")}</p>
-        {:else if home.state === "failed"}
-          <div class="eyebrow accent">{t("home-kicker")}</div>
-          <h1>{t("home-failed-title")}</h1>
-          <FailurePanel failure={home.failure} onretry={refresh} />
-        {:else}
-          <FirstSteps
-            listFound={home.home.list_found}
-            listFile={home.home.list_file ?? ""}
-            onchanged={() => void refresh()}
-          />
-        {/if}
-      </PageFrame>
+      <!-- Everything a page draws, told which page it is in (the page rules, AGENTS.md); those kept in memory are hidden (0.210.0). -->
+      {#each drawn as one (`${one.key} ${one.round}`)}
+        <PageFrame
+          page={one.page}
+          game={one.game}
+          shown={one.key === keyOf(page, frontGame)}
+          checks={keepsPages()}
+          onholding={(now) => pageHolds(one.key, now)}
+          onfailing={(now) => pageFails(one.key, now)}
+          onremake={() => remake(one.key)}
+        >
+          {@render whole(
+            one.page,
+            games.find((game) => game.id === one.game) ?? selected,
+          )}
+        </PageFrame>
+      {/each}
     </main>
 
     <aside class="inspector" aria-label={t("details-label")}>
@@ -769,6 +667,143 @@
     </span>
   </footer>
 </div>
+
+<!-- What a page draws, for its own game: the page in front and those kept in memory alike. -->
+{#snippet whole(page: Page, selected: GameHome | null)}
+  {@const pageWithout = offForPage(page)}
+  {#if pageWithout}
+    <PluginOff plugin={pageWithout} page={t(`page-${page}`)} />
+  {:else if selected && !pageServes(selected.kind, page)}
+    <NotForTools game={selected} {page} />
+  {:else if page === "settings" && home.state !== "reading"}
+    <SettingsPage {games} ongameadded={() => void refresh()} />
+  {:else if page === "about"}
+    <AboutPage {games} {kit} />
+  {:else if page === "guide"}
+    <GuidePage game={selected} />
+  {:else if page === "plugin"}
+    {#key `${place.focus.plugin} ${place.focus.show}`}
+      <PluginPage
+        plugin={place.focus.plugin ?? ""}
+        show={place.focus.show ?? ""}
+        game={selected}
+      />
+    {/key}
+  {:else if page === "decisions" && home.state !== "reading"}
+    <DecisionsPage />
+  {:else if page === "picks" && home.state !== "reading"}
+    <PicksPage />
+  {:else if page === "designs" && home.state !== "reading"}
+    <DesignsPage />
+  {:else if selected && page === "reports"}
+    {#key shownFor(selected)}
+      <ReportsPage game={selected} />
+    {/key}
+  {:else if selected && page === "tests"}
+    {#key shownFor(selected)}
+      <TestsPage game={selected} />
+    {/key}
+  {:else if selected && page === "changes"}
+    {#key shownFor(selected)}
+      <ChangesPage game={selected} />
+    {/key}
+  {:else if selected && page === "timeline"}
+    {#key shownFor(selected)}
+      <TimelinePage game={selected} />
+    {/key}
+  {:else if selected && page === "codemap"}
+    {#key shownFor(selected)}
+      <CodeMapPage game={selected} />
+    {/key}
+  {:else if selected && page === "makeup"}
+    {#key shownFor(selected)}
+      <MakeupPage game={selected} />
+    {/key}
+  {:else if selected && page === "codehealth"}
+    {#key shownFor(selected)}
+      <CodeHealthPage game={selected} />
+    {/key}
+  {:else if selected && page === "texts"}
+    {#key shownFor(selected)}
+      <TextsPage game={selected} />
+    {/key}
+  {:else if selected && page === "publish"}
+    {#key shownFor(selected)}
+      <PublishPage game={selected} />
+    {/key}
+  {:else if selected && page === "modlist"}
+    {#key shownFor(selected)}
+      <ModListPage game={selected} />
+    {/key}
+  {:else if selected && page === "gamefiles"}
+    {#key shownFor(selected)}
+      <GameFilesPage game={selected} />
+    {/key}
+  {:else if selected && page === "safecopies"}
+    {#key shownFor(selected)}
+      <SafeCopiesPage game={selected} />
+    {/key}
+  {:else if selected && page === "memory"}
+    {#key shownFor(selected)}
+      <MemoryPage game={selected} />
+    {/key}
+  {:else if selected && page === "performance"}
+    {#key shownFor(selected)}
+      <PerformancePage game={selected} />
+    {/key}
+  {:else if selected && page === "search"}
+    {#key shownFor(selected)}
+      <SearchPage game={selected} />
+    {/key}
+  {:else if selected && page === "saves"}
+    {#key shownFor(selected)}
+      <SaveExplorerPage game={selected} />
+    {/key}
+  {:else if selected && page === "plans"}
+    {#key shownFor(selected)}
+      <PlansPage game={selected} />
+    {/key}
+  {:else if selected && page === "explorer"}
+    {#key shownFor(selected)}
+      <ExplorerPage game={selected} />
+    {/key}
+  {:else if selected && page === "chat"}
+    {#key shownFor(selected)}
+      <ChatPage game={selected} />
+    {/key}
+  {:else if selected && page === "logs"}
+    {#key shownFor(selected)}
+      <LogsPage game={selected} />
+    {/key}
+  {:else if selected && page === "mods"}
+    {#key shownFor(selected)}
+      <ModsPage game={selected} />
+    {/key}
+  {:else if selected && page === "atlas"}
+    {#key shownFor(selected)}
+      <AtlasPage game={selected} />
+    {/key}
+  {:else if selected}
+    <WherePage game={selected} {games} {now} />
+  {:else if home.state === "reading"}
+    <div class="eyebrow accent">{t("home-kicker")}</div>
+    <h1>{t("home-reading")}</h1>
+  {:else if home.state === "browser"}
+    <div class="eyebrow accent">{t("home-kicker")}</div>
+    <h1>{t("home-browser-title")}</h1>
+    <p class="lead">{t("home-browser-body")}</p>
+  {:else if home.state === "failed"}
+    <div class="eyebrow accent">{t("home-kicker")}</div>
+    <h1>{t("home-failed-title")}</h1>
+    <FailurePanel failure={home.failure} onretry={refresh} />
+  {:else}
+    <FirstSteps
+      listFound={home.home.list_found}
+      listFile={home.home.list_file ?? ""}
+      onchanged={() => void refresh()}
+    />
+  {/if}
+{/snippet}
 
 <style>
   /* The bar on top, the activity strip, the workspace (the one row that stretches) and the status bar. The strip had no row of its

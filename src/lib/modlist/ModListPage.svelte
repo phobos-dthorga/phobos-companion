@@ -41,7 +41,8 @@
   import type { ModFix, ModListCheck, ModListInfo } from "./types";
   import { thisPage } from "../shell/thisPage.svelte";
 
-  const { here, offerKeys, keepWhile } = thisPage();
+  const { here, offerKeys, keepWhile, readsAgain } = thisPage();
+  readsAgain(["installed", "game"]);
 
   /**
    * Mod list (0.45.0; the owner, 22 Nov 2026: "our own, third-party, mod managing", better than RimSort's "1 missing mod"): what is

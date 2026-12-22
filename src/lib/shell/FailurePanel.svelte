@@ -3,9 +3,13 @@
   import AskSession from "../notes/AskSession.svelte";
   import { failureWords } from "./presentation";
   import type { Failure } from "./types";
+  import { thisPage } from "./thisPage.svelte";
 
   let { failure, onretry }: { failure: Failure; onretry: () => void } =
     $props();
+
+  // A page kept in memory with this on it is let go when it is left, so opening it again tries again (0.210.0).
+  thisPage().failsHere();
 
   const words = $derived(failureWords(failure.code));
 </script>

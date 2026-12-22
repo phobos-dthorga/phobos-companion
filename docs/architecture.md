@@ -179,6 +179,20 @@ been silent and at work: past `Limits::aside` it gives up its turn to one that w
 `waiting`, and `ProgressBar.svelte` lists what is in the way with Stop it (`stop_reading`). A run that is more than a reading is
 followed with no limit.
 
+**Pages kept in memory** (0.210.0; `src/lib/shell/keep.ts`, `keeping.svelte.ts`, `PageFrame.svelte`). The App draws one `PageFrame`
+for the page in front and one for each page kept; a hidden one is out of the document and asleep (the page rules, `AGENTS.md`).
+
+- **As it opens, a page takes a look at what it reads; as it comes back, another.** `look_for_changes` (`changed_look.rs`, over
+  `companion_core::changed`) gives one fingerprint for each part asked: `repositories` (the game's: a git run each, eight at once),
+  `everywhere` (every listed repository), `installed` (the installed mods' folders), `game` (its log, saves and mod list) and `own`
+  (named files of this program's folder). It only reads and starts no tool. **None means it can't be told, and counts as changed.**
+- **The same: nothing is read.** Different: only the readings that named that part run again, the page staying on screen, or the page
+  is made afresh where it can't. A page holding something unsaved is only told, with **Read again now**.
+- **Pages go** beyond the number chosen, when the game shown changes, when the games are read again, and while less than a tenth of
+  the PC's memory is free. One that holds something stays; one whose reading failed, and a plugin's own, never do.
+- **It can't see** a program starting or stopping, or anything online. The Mods page uses the same look when the window comes back.
+- A return to a kept page is a capture marked `kept`, and counts in none of the usual figures.
+
 **A page's opening, timed** (0.208.0; `page_times.rs` in the core, `src/lib/shell/openings.ts` in the window). The App tells
 `openings` each place shown; a new page, or another game, begins an opening, and `ask` counts what the page asks. It is over when
 every answer is in and drawn. The window sends `page_opening`, then `page_opened` (or `page_put_aside` when it was hidden). In the host,
@@ -236,6 +250,7 @@ under the same manifest check as the press.
 | `online.json` | Core, `online.rs` | Settings → Going online | A kind from `KINDS` (`updates` since 0.85.0); `prefs` |
 | `publishing.json` | Host, `publish_page.rs` | Settings → Publishing | `prefs` |
 | `reading-ahead.json` | Host, `kept_answers.rs` (0.116.0) | Settings → Games, Read the slow pages ahead | On or off (starts on); `prefs` |
+| `pages-kept.json` | Host, `kept_answers.rs` (0.210.0) | Settings → Games, Pages kept in memory | 0, 1, 3 or 5 (starts at 1); `prefs` |
 | `page-speed.json` | Core, `page_times.rs` (0.208.0) | Each page opened, **without a press** | Written whole through `prefs`; one it can't read is left alone, never written over. A record: it cannot be made again |
 | `<timings folder>/companion-speed/<version>/<time>-<page>.json` (outside the data folder: the setting `companionSpeedPath`, else the tools' cache) | Core, `page_times.rs` (0.208.0), by Phobos Scope's recorder | Each page opened, **without a press** | Never replaces a file; page names of small letters only. Clean up lists those of a version unused for two weeks |
 | `answers/<command>/<key>.json` | Host, `kept_answers.rs` (0.116.0) | After each slow reading `KEPT` names, **without a press** | Only those commands, keys of plain names; written whole and moved into place; never a record (the kit's `records` leaves it out) |

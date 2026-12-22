@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount, tick } from "svelte";
+  import { onMount, tick, untrack } from "svelte";
   import { t } from "../i18n/runtime";
   import AskSession from "../notes/AskSession.svelte";
   import FailurePanel from "../shell/FailurePanel.svelte";
@@ -12,7 +12,7 @@
   import { answerDecision, readDecisions } from "./desktopClient";
   import { thisPage } from "../shell/thisPage.svelte";
 
-  const { here } = thisPage();
+  const { here, readsAgain } = thisPage();
 
   /**
    * Decisions (0.22.0; docs/later.md, item 4): every question the agents left for the owner, in every repository, with options and
@@ -28,8 +28,6 @@
   let busy = $state<string | null>(null);
   let changing = $state<string | null>(null);
   let told = $state<{ ok: boolean; words: string } | null>(null);
-  /** Whether the page has already gone to the card a link named, so reading again after Decide stays put. */
-  let scrolled = false;
 
   async function load() {
     const answer = await readDecisions();
@@ -37,16 +35,22 @@
       answer.state === "ready"
         ? { state: "ready", list: answer.list }
         : { state: "failed", failure: answer.failure };
-    // A link to one card (0.197.0, from the Designs page): `decision` is `repository/id`; the card's id joins them with a dash.
-    const wanted = scrolled ? undefined : here().focus.decision;
-    scrolled = true;
-    if (wanted) {
-      await tick();
-      document
-        .getElementById(`decision-${wanted.replace("/", "-")}`)
-        ?.scrollIntoView({ block: "center" });
-    }
   }
+
+  /**
+   * A link to one card (0.197.0, from the Designs page): `decision` is `repository/id`; the card's id joins them with a dash. Gone to
+   * once for each link, on a page kept in memory too (0.210.0), so reading again after Decide stays put.
+   */
+  const wanted = $derived(here().focus.decision ?? null);
+  const listed = $derived(reading.state === "ready");
+  $effect(() => {
+    if (!wanted || !listed) return;
+    const id = `decision-${wanted.replace("/", "-")}`;
+    untrack(async () => {
+      await tick();
+      document.getElementById(id)?.scrollIntoView({ block: "center" });
+    });
+  });
 
   async function decide(
     repository: string,
@@ -81,6 +85,7 @@
   );
 
   onMount(load);
+  readsAgain(["everywhere", "own"], load);
 </script>
 
 <div class="eyebrow accent">{t("decisions-kicker")}</div>

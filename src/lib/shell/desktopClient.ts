@@ -3,6 +3,7 @@ import type { OnProgress, ProgressMessage } from "./progress";
 import type { Failed, Failure, KitReading, KitStatus } from "./types";
 import { begin, end, hear } from "./activity.svelte";
 import { openings } from "./openings";
+import type { Look, Part } from "./looks";
 
 /** What a page shows outside the desktop program, where there is no host to ask. */
 export const BROWSER = { state: "browser" } as const;
@@ -105,6 +106,50 @@ export async function readKept<T, R>(
   );
   if (!kept || "state" in kept) return null;
   return { reading: ready(kept.answer), at: kept.at };
+}
+
+/** How long a look may take before the page counts it as "cannot tell" and reads again. */
+const LOOK_MS = 5000;
+
+/**
+ * One look at whether anything a page reads has changed (0.210.0), taken without the tools: a fingerprint for each part named; null
+ * outside the program, or when it cannot be taken in time.
+ */
+export async function lookForChanges(
+  game: string | null,
+  parts: readonly Part[],
+): Promise<Look | null> {
+  if (inBrowser()) return null;
+  const asked = ask<Look, { state: "ready"; look: Look }>(
+    "look_for_changes",
+    { game, parts },
+    (look) => ({ state: "ready", look }),
+  );
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<null>((done) => {
+    timer = setTimeout(() => done(null), LOOK_MS);
+  });
+  const answer = await Promise.race([asked, late]);
+  clearTimeout(timer);
+  return answer?.state === "ready" ? answer.look : null;
+}
+
+/** How many pages stay in memory after they are left (0.210.0; 1 by default); null outside the program or when it cannot be read. */
+export async function readPagesKept(): Promise<number | null> {
+  if (inBrowser()) return null;
+  const answer = await ask<number, number>("pages_kept", {}, (n) => n);
+  return typeof answer === "number" ? answer : null;
+}
+
+/** Keeps the person's choice of how many pages stay in memory; the setting as it now stands, or the failure. */
+export async function choosePagesKept(
+  pages: number,
+): Promise<{ state: "ready"; pages: number } | Failed> {
+  return ask<number, { state: "ready"; pages: number }>(
+    "choose_pages_kept",
+    { pages },
+    (kept) => ({ state: "ready", pages: kept }),
+  );
 }
 
 /** Whether the window reads the slow pages ahead (0.116.0; on by default; outside the program, never). */

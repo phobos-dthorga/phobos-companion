@@ -38,7 +38,8 @@
   import type { ListReading, LookKind, ReportReading } from "./types";
   import { thisPage } from "../shell/thisPage.svelte";
 
-  const { here, setFocus, offerKeys, keepWhile } = thisPage();
+  const { here, setFocus, offerKeys, keepWhile, onReturn, readsAgain } =
+    thisPage();
 
   /**
    * The Performance page (0.118.0; the owner's ask of 28 Nov 2026 for "relevant, compiled, condensed information and how it
@@ -148,6 +149,9 @@
   onMount(() => {
     void read();
   });
+  // The game's key records whichever page is in front, and no look sees it: the list is read on each return (0.210.0).
+  readsAgain([]);
+  onReturn(() => void read(true));
   offerKeys({
     scope: "performance",
     inDialog: false,

@@ -35,7 +35,10 @@
   import type { ChatOption, ChatStarted, CommandAnswer } from "./types";
   import { thisPage } from "../shell/thisPage.svelte";
 
-  const { here, setFocus, inFront, whileShown, keepWhile } = thisPage();
+  const { here, setFocus, inFront, whileShown, keepWhile, readsAgain } =
+    thisPage();
+  // The talk is the page: nothing outside it changes it.
+  readsAgain([]);
 
   /**
    * The Chat page (0.74.0; `docs/ai.md`, A3; the owner, 23 Nov 2026: "go ahead with A3"): a whole agent, chosen in Settings → AI,

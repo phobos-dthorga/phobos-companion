@@ -7,6 +7,7 @@
   import ProgressBar from "../shell/ProgressBar.svelte";
   import { heard, started } from "../shell/progress";
   import type { Failure } from "../shell/types";
+  import { thisPage } from "../shell/thisPage.svelte";
   import { readPlan } from "./desktopClient";
   import {
     askWords,
@@ -29,6 +30,8 @@
    * side by side, each slice with its project, and each clash as words under the slice it holds back. Ask a session sits beside a
    * wave and a clash, for the one question no list can answer: whether the designs agree in meaning. It only shows.
    */
+  const { readsAgain, quietly } = thisPage();
+
   let { list }: { list: DesignsList | null } = $props();
 
   type Reading =
@@ -50,7 +53,7 @@
 
   async function load() {
     const mine = ++request;
-    reading = { state: "reading" };
+    if (!quietly()) reading = { state: "reading" };
     progress = started();
     const answer = await readPlan((m) => {
       if (mine === request) progress = heard(progress, m);
@@ -89,6 +92,7 @@
   }
 
   onMount(load);
+  readsAgain(["everywhere", "own"], load);
 </script>
 
 {#if reading.state === "reading"}

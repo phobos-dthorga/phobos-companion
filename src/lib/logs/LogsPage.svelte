@@ -34,7 +34,7 @@
   import { ai, loadAi } from "../ai/state.svelte";
   import { thisPage } from "../shell/thisPage.svelte";
 
-  const { here, setFocus } = thisPage();
+  const { here, setFocus, readsAgain, quietly } = thisPage();
 
   /** Explain this fault shows only once an AI service and its model are ready (0.71.0, Settings → AI). */
   onMount(() => void loadAi());
@@ -60,9 +60,12 @@
   let places = $state<ReportPlace[]>([]);
 
   async function read() {
-    reading = { state: "reading" };
+    // Read again on coming back (0.210.0), what is on screen stays until the answer is in.
+    if (!quietly()) {
+      reading = { state: "reading" };
+      places = [];
+    }
     progress = started();
-    places = [];
     reading = await readLog(game.id, (message) => {
       progress = heard(progress, message);
     });
@@ -86,6 +89,7 @@
   }
 
   void read();
+  readsAgain(["game"], read);
 
   const data = $derived(
     reading.state === "ready" && reading.reading.available

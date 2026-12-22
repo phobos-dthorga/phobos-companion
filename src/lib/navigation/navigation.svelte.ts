@@ -1,6 +1,7 @@
 import {
   addressOf,
   place,
+  samePage,
   type Dialog,
   type PageName,
   type Place,
@@ -23,18 +24,41 @@ let left = $state.raw<Record<string, Place>>({});
 const leftKey = (page: PageName, game: string | null) =>
   `${page} ${game ?? ""}`;
 
+/** How far down each page was scrolled as it was left (0.210.0), for `scrollLeftAt`. */
+const scrolls = new Map<string, number>();
+
+/** Which pages are in memory, as `keeping.svelte.ts` tells it: a page's name then leads back to the place it was left at. */
+let inMemory: (page: PageName, game: string | null) => boolean = () => false;
+export function askWhichAreKept(kept: typeof inMemory) {
+  inMemory = kept;
+}
+
 /** Every change of the trail: leaving a page, for another or for the same page of another game, notes where it was left. */
 function move(next: trails.Trail) {
   const was = here();
   const now = trails.here(next);
-  if (was.page !== now.page || was.game !== now.game)
+  if (was.page !== now.page || was.game !== now.game) {
+    if (typeof window !== "undefined")
+      scrolls.set(leftKey(was.page, was.game), window.scrollY);
     left = { ...left, [leftKey(was.page, was.game)]: { ...was, dialog: null } };
+  }
   nav.trail = next;
 }
 
 /** Where a page was left, or null when it has not been. */
 export function leftAt(page: PageName, game: string | null): Place | null {
   return left[leftKey(page, game)] ?? null;
+}
+
+/** How far down a page was as it was left; null when it is shown at another place now, since a link chose that. */
+export function scrollLeftAt(
+  page: PageName,
+  game: string | null,
+): number | null {
+  const was = leftAt(page, game);
+  return was && samePage(was, here())
+    ? (scrolls.get(leftKey(page, game)) ?? null)
+    : null;
 }
 
 /** A choice a hidden page made (a late answer): kept where it was left and in its step of the trail; the page in front stays. */
@@ -64,9 +88,16 @@ export function settleGame(game: string) {
   if (here().game === null) move(trails.amend(nav.trail, { game }));
 }
 
-/** Another page, for the game shown now. */
+/** Another page, for the game shown now: named alone, a page kept in memory is found where it was left (0.210.0). */
 export function goPage(page: PageName, focus: Record<string, string> = {}) {
-  go({ page, game: here().game, focus, dialog: null });
+  const was = here();
+  const asLeft =
+    page !== was.page &&
+    Object.keys(focus).length === 0 &&
+    inMemory(page, was.game)
+      ? leftAt(page, was.game)
+      : null;
+  go(asLeft ?? { page, game: was.game, focus, dialog: null });
 }
 
 /** Another game, keeping the page. Which plugin's page it is stays too: the page is told of the game (0.135.0). */

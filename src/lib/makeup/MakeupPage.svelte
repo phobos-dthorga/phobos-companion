@@ -50,7 +50,7 @@
   } from "./types";
   import { thisPage } from "../shell/thisPage.svelte";
 
-  const { here, setFocus } = thisPage();
+  const { here, setFocus, readsAgain, quietly } = thisPage();
 
   /**
    * What a game's repositories are made of (the owner's request, 19 Nov 2026): every committed file by product and kind, how it
@@ -83,20 +83,26 @@
   let lists = $state<TestList[] | null>(null);
 
   async function load(name: string) {
-    now = { state: "reading" };
-    growth = { state: "reading" };
-    churn = { state: "reading" };
-    census = { state: "reading" };
+    // Read again on coming back (0.210.0), what is on screen stays until the answer is in.
+    if (!quietly()) {
+      now = { state: "reading" };
+      growth = { state: "reading" };
+      churn = { state: "reading" };
+      census = { state: "reading" };
+    }
     progress = started();
     now = await askMakeup<MadeNow>(game.id, name, "now", {
       onProgress: (message) => (progress = heard(progress, message)),
     });
-    void askMakeup<Growth>(game.id, name, "growth").then((r) => (growth = r));
-    void askMakeup<Churn>(game.id, name, "churn", { days: CHURN_DAYS }).then(
-      (r) => (churn = r),
-    );
-    void askMakeup<Census>(game.id, name, "census").then((r) => (census = r));
+    await Promise.all([
+      askMakeup<Growth>(game.id, name, "growth").then((r) => (growth = r)),
+      askMakeup<Churn>(game.id, name, "churn", { days: CHURN_DAYS }).then(
+        (r) => (churn = r),
+      ),
+      askMakeup<Census>(game.id, name, "census").then((r) => (census = r)),
+    ]);
   }
+  readsAgain(["repositories"], () => repository && load(repository));
 
   $effect(() => {
     const name = repository;

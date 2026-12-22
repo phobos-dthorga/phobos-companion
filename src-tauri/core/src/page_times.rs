@@ -83,6 +83,8 @@ pub enum Came {
     Game,
     /// The program's first page.
     Start,
+    /// The page was kept in memory, so nothing was opened (0.210.0).
+    Kept,
 }
 
 impl Came {
@@ -91,6 +93,7 @@ impl Came {
             Came::Page => "page",
             Came::Game => "game",
             Came::Start => "start",
+            Came::Kept => "kept",
         }
     }
 }

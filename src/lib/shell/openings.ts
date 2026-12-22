@@ -4,8 +4,8 @@
  * to say, and the host keeps both (`src-tauri/core/src/page_times.rs`).
  */
 
-/** How a page came to be opened: only `page` counts towards its usual figures. */
-export type Came = "page" | "game" | "start";
+/** How a page came to be opened: only `page` counts towards its usual figures; one kept in memory (`kept`, 0.210.0) opens nothing. */
+export type Came = "page" | "game" | "start" | "kept";
 
 /** Who keeps the times: the host, told by `tellOpenings`. */
 export type Listener = {
@@ -27,14 +27,16 @@ type Opening = {
 };
 
 /**
- * Asked for by the program itself, so no page waits for them: the times' own messages, and the status bar's meters, which ask again
- * each second.
+ * Asked for by the program itself, so no page waits for them: the times' own messages, the status bar's meters, which ask again
+ * each second, and what pages kept in memory ask (0.210.0).
  */
 const NOT_THE_PAGES: readonly string[] = [
   "page_opening",
   "page_opened",
   "page_put_aside",
   "activity",
+  "pages_kept",
+  "look_for_changes",
 ];
 
 /** The answer is on screen once the frame after the one that drew it begins. */
@@ -77,11 +79,11 @@ export function makeOpenings(clock: Clock = BROWSER_CLOCK) {
     },
 
     /** The place shown is now this one. The same page with other things chosen on it is no opening, nor is the first game named. */
-    choose(page: string, game: string | null) {
+    choose(page: string, game: string | null, kept = false) {
       const before = last;
       last = { page, game };
       if (!before) begin(page, "start");
-      else if (before.page !== page) begin(page, "page");
+      else if (before.page !== page) begin(page, kept ? "kept" : "page");
       else if (before.game !== null && before.game !== game)
         begin(page, "game");
     },

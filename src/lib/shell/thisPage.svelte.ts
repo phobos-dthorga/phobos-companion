@@ -1,4 +1,4 @@
-import { getContext, setContext, untrack } from "svelte";
+import { getContext, onDestroy, setContext, untrack } from "svelte";
 import { SvelteSet } from "svelte/reactivity";
 import {
   amendLeft,
@@ -13,6 +13,7 @@ import {
   type PageName,
   type Place,
 } from "../navigation/place";
+import type { Part } from "./looks";
 import { register, type Handlers } from "../shortcuts/registry";
 
 /**
@@ -23,6 +24,8 @@ import { register, type Handlers } from "../shortcuts/registry";
  * 1. `here`, `setFocus` and `goTab` are the page's own place, which holds still while the page is hidden.
  * 2. `whileShown`, `offerKeys` and `inFront` put what the page runs to sleep while it is hidden; `onReturn` catches up.
  * 3. `keepWhile` says the page holds unsaved work or a running job, so it is never let go.
+ * 4. `readsAgain` says what the page reads and how it reads it again on coming back; `locked` that a button which changes something
+ *    waits meanwhile (0.210.0).
  *
  * Call `thisPage()` while the component is being made, as any Svelte context. A part of the window itself (a dialog the App draws,
  * the bar on top) stands in no page: it is always shown and its place is the window's.
@@ -44,12 +47,32 @@ export type ThisPage = {
   offerKeys: (handlers: Handlers | (() => Handlers)) => void;
   /** Says when this part holds something that would be lost with it: unsaved work, or a job it started and listens to. */
   keepWhile: (holds: () => boolean) => void;
+  /**
+   * What this part of the page reads, and how it reads that again when it changed while the page was hidden: `run` keeps what is on
+   * screen until the answer is in, and ends when it is. Without `run` the page is made afresh, at the same place. No parts at all: it
+   * reads nothing that is ever checked, and comes back as it was. A page that says nothing is made afresh when anything changed.
+   */
+  readsAgain: (parts: readonly Part[], run?: () => unknown) => void;
+  /** True while a `readsAgain` is being started: a reading then leaves out its "Reading…", so the page stays as it is. */
+  quietly: () => boolean;
+  /** The page has come back and is not sure yet that what it shows still holds: a button that changes something waits. */
+  locked: () => boolean;
+  /** This part says that a reading failed: the page is not kept, so opening it again tries again. */
+  failsHere: () => void;
 };
+
+/** One thing a page reads: its parts, and how it is read again. */
+export type Reads = { parts: readonly Part[]; run: (() => unknown) | null };
 
 const KEY = Symbol("this page");
 
-type Kept = Pick<ThisPage, "here" | "setFocus" | "goTab" | "inFront"> & {
+type Kept = Pick<
+  ThisPage,
+  "here" | "setFocus" | "goTab" | "inFront" | "locked" | "quietly"
+> & {
   holds: SvelteSet<() => boolean>;
+  reads: Set<Reads>;
+  fails: SvelteSet<object>;
 };
 
 /** Tells every part drawn inside which page it is in. `PageFrame.svelte` alone calls it. */
@@ -57,8 +80,19 @@ export function providePage(of: {
   page: () => PageName;
   game: () => string | null;
   shown: () => boolean;
-}): { holding: () => boolean } {
+  locked: () => boolean;
+}): {
+  holding: () => boolean;
+  failing: () => boolean;
+  reads: () => Reads[];
+  /** Starts these readings again, each told to leave the page as it is. */
+  quietly: (which: Reads[]) => unknown[];
+} {
   const holds = new SvelteSet<() => boolean>();
+  const fails = new SvelteSet<object>();
+  // Not watched: it is only looked through when the page opens and comes back.
+  const reads = new Set<Reads>();
+  let quiet = false;
   let last: Place | null = null;
   // The same place stays the same object, so coming back to it runs nothing again.
   const at = $derived.by(() => {
@@ -79,21 +113,39 @@ export function providePage(of: {
       if (of.shown()) goTabLive(tab);
       else amendLeft(of.page(), of.game(), { tab, panel: "" });
     },
+    locked: of.locked,
+    quietly: () => quiet,
     holds,
+    reads,
+    fails,
   });
-  return { holding: () => [...holds].some((one) => one()) };
+  return {
+    holding: () => [...holds].some((one) => one()),
+    failing: () => fails.size > 0,
+    reads: () => [...reads],
+    quietly: (which) => {
+      quiet = true;
+      try {
+        return which.map((one) => one.run?.());
+      } finally {
+        quiet = false;
+      }
+    },
+  };
 }
 
-const WINDOW: Omit<Kept, "holds"> = {
+const WINDOW: Omit<Kept, "holds" | "reads" | "fails"> = {
   here: hereLive,
   setFocus: setFocusLive,
   goTab: goTabLive,
   inFront: () => true,
+  locked: () => false,
+  quietly: () => false,
 };
 
 export function thisPage(): ThisPage {
   const page = getContext<Kept | undefined>(KEY);
-  const { here, setFocus, goTab, inFront } = page ?? WINDOW;
+  const { here, setFocus, goTab, inFront, locked, quietly } = page ?? WINDOW;
   const whileShown = (run: () => void | (() => void)) => {
     $effect(() => {
       if (inFront()) return untrack(run) ?? undefined;
@@ -112,10 +164,33 @@ export function thisPage(): ThisPage {
         seen = true;
       });
     },
-    offerKeys: (handlers) =>
-      whileShown(() =>
-        register(typeof handlers === "function" ? handlers() : handlers),
-      ),
+    // A key may change something as a button does, so none is offered until the page is sure of what it shows.
+    offerKeys: (handlers) => {
+      $effect(() => {
+        if (inFront() && !locked())
+          return untrack(() =>
+            register(typeof handlers === "function" ? handlers() : handlers),
+          );
+      });
+    },
+    locked,
+    quietly,
+    readsAgain: (parts, run) => {
+      if (!page) return;
+      const one: Reads = { parts, run: run ?? null };
+      page.reads.add(one);
+      onDestroy(() => page.reads.delete(one));
+    },
+    failsHere: () => {
+      if (!page) return;
+      const one = {};
+      $effect(() => {
+        untrack(() => page.fails.add(one));
+        return () => {
+          page.fails.delete(one);
+        };
+      });
+    },
     keepWhile: (holds) => {
       if (!page) return;
       $effect(() => {

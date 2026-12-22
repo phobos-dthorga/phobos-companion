@@ -4,6 +4,27 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.210.0] - 2026-12-22
+
+**Going back to the page you left is instant, and it is just as you left it** (phobos-rimworld's slice sp-s2.2 and slice sp-s4; the
+owner's go and choices of 22 Dec 2026). **One new setting:** Settings → Games, **Pages kept in memory**: **0**, **1**, **3** or
+**5**, starting at **1**. docs/design-record.md.
+
+### Added
+
+- **Pages kept in memory**: the last page you left keeps its tab, filters, choice and place. More can stay, for more of the PC's
+  memory; the panel says what a page usually holds here, once enough have been opened. src/lib/shell/keep.ts, keeping.svelte.ts.
+- **A page that comes back checks whether anything it shows has changed**, and reads again only then, with the old answer still
+  there to read. Buttons that change something wait until it has. src-tauri/core/src/changed.rs, src/lib/shell/PageFrame.svelte.
+- **A page with something unfinished on it is never read again by itself**: it says that something changed, and most offer **Read
+  again now**.
+- **Kept pages are let go** when you change game, and while less than a tenth of the PC's memory is free.
+
+### Changed
+
+- **Pressing a kept page's name returns to where you left it.** Pressing it again on the page goes to its start.
+- **The Mods page's look when you come back to the window** is now the same one, so there is one such look in the program.
+
 ## [0.209.0] - 2026-12-22
 
 **A design slice built in another repository is handed to a session there** (phobos-rimworld's design row HO10; the owner's go of

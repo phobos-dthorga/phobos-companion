@@ -81,3 +81,15 @@ fn readings_ahead_start_two_at_once_and_keep_one_of_the_choices() {
     assert!(!reading_ahead_on(&data));
     fs::remove_dir_all(&data).unwrap();
 }
+
+#[test]
+fn one_page_is_kept_in_memory_to_start_with_and_only_a_choice_offered_is_taken() {
+    let data = folder("pages");
+    assert_eq!(pages_kept(&data), 1);
+    assert_eq!(choose_pages_kept(&data, 5).unwrap(), 5);
+    assert!(choose_pages_kept(&data, 2).is_err());
+    assert_eq!(pages_kept(&data), 5);
+    assert_eq!(choose_pages_kept(&data, 0).unwrap(), 0);
+    assert_eq!(pages_kept(&data), 0);
+    fs::remove_dir_all(&data).unwrap();
+}

@@ -39,7 +39,8 @@
   } from "./types";
   import { thisPage } from "../shell/thisPage.svelte";
 
-  const { keepWhile } = thisPage();
+  const { keepWhile, readsAgain } = thisPage();
+  readsAgain(["repositories", "game", "own"]);
 
   /** A move waiting for the owner's yes on the card (0.43.0): restoring a set into a picked folder, or letting a copy go. */
   type Pending =

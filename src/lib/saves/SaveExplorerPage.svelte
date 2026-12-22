@@ -17,7 +17,8 @@
   import type { Part, Reading } from "./types";
   import { thisPage } from "../shell/thisPage.svelte";
 
-  const { here, setFocus } = thisPage();
+  const { here, setFocus, readsAgain } = thisPage();
+  readsAgain(["game"]);
 
   /**
    * The Save explorer (0.121.0; the owner's question of 20 Nov 2026 and their card of 28 Nov 2026, "Save explorer, first slice";

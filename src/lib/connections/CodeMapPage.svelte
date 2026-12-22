@@ -17,7 +17,8 @@
   import type { Found, Summary, Thing } from "./types";
   import { thisPage } from "../shell/thisPage.svelte";
 
-  const { here, setFocus } = thisPage();
+  const { here, setFocus, readsAgain } = thisPage();
+  readsAgain(["repositories"]);
 
   /**
    * The Code map: search a repository's code for any class, method, Def or function, then follow how it connects. Every game's

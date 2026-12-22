@@ -3,7 +3,7 @@ title: Find which of the Companion's pages are slow
 kind: task
 go: about?tab=speed
 words: speed, slow, timing, how long, faster, page, opening, performance of the companion, compare versions
-see: page-about, task-clean-up, task-change-folder
+see: page-about, term-kept-page, task-clean-up, task-change-folder
 ---
 **The Companion times every page you open, by itself.** There is nothing to switch on.
 
@@ -13,6 +13,7 @@ see: page-about, task-clean-up, task-change-folder
 4. Press a page's name to see it version by version.
 
 ### Reading the figures
+- **Going back to a [page kept in memory](term-kept-page)** opens nothing, so it is not counted.
 - **One opening** is the middle one of yours, from your press until the last answer is drawn.
 - **Waiting a turn** is time behind other slow readings. **In the tools** is the tools' own time, which can add up to more than the opening when they run side by side.
 - **Window memory after** is everything the window held, with how far that is above the lightest page.

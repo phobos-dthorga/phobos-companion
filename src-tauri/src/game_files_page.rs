@@ -12,7 +12,7 @@ use companion_core::kit;
 use companion_core::plugin_data::PlaceKind;
 use companion_core::plugin_store::Store;
 use serde_json::Value;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
@@ -23,6 +23,21 @@ const DEPTH: usize = 2;
 
 /// The folders the last report named, which the page may show files from.
 static SHOWN_FROM: Mutex<Vec<PathBuf>> = Mutex::new(Vec::new());
+
+/// The folders the last report of each game named, for this run only.
+static NAMED: Mutex<BTreeMap<String, Vec<PathBuf>>> = Mutex::new(BTreeMap::new());
+
+/// Where a game keeps its files, for the quick look (`changed_look`): as the person's list says, and as its last report found them.
+/// Empty when neither says.
+pub fn places(game: &str) -> Result<Vec<PathBuf>, Failure> {
+    let mut found: Vec<PathBuf> =
+        games::places_of(game)?.map(|known| known.places.into_values().collect()).unwrap_or_default();
+    let named = NAMED.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    found.extend(named.get(game).into_iter().flatten().cloned());
+    found.sort();
+    found.dedup();
+    Ok(found)
+}
 
 /// One of the tool's reports for a game: its name, Steam's number for it and the places the person's own list gives of these kinds.
 pub(crate) fn named(report: &str, game: &GamePlaces, kinds: &[&str]) -> Args {
@@ -103,6 +118,7 @@ pub fn read(game: &str, since: Option<String>) -> Result<Value, Failure> {
     if let Ok(mut shown) = SHOWN_FROM.lock() {
         *shown = named_folders(&data);
     }
+    NAMED.lock().unwrap_or_else(std::sync::PoisonError::into_inner).insert(game.to_owned(), named_folders(&data));
     remember_shots(listed_shots(&data["screenshots"]["list"]), Vec::new());
     Ok(data)
 }

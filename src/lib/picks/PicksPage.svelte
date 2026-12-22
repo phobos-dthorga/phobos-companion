@@ -26,7 +26,8 @@
   import { NONE, TOP, type PicksList, type PickTry, type Use } from "./types";
   import { thisPage } from "../shell/thisPage.svelte";
 
-  const { here, setFocus, offerKeys, keepWhile } = thisPage();
+  const { here, setFocus, offerKeys, keepWhile, readsAgain, locked } =
+    thisPage();
 
   /**
    * Picks (0.55.0; the owner, 23 Nov 2026: "Go ahead and build the picks page"): every picture and sound a repository's art tools
@@ -199,6 +200,7 @@
   onMount(() => {
     void load();
   });
+  readsAgain(["everywhere", "own"], load);
   offerKeys({
     scope: "picks",
     inDialog: false,
@@ -256,14 +258,14 @@
         <button
           type="button"
           class="action"
-          disabled={busy}
+          disabled={busy || locked()}
           onclick={() => void keep([NONE], t(reason))}>{t(reason)}</button
         >
       {/each}
       <button
         type="button"
         class="action"
-        disabled={busy}
+        disabled={busy || locked()}
         onclick={() => void keep([NONE], "")}>{t("picks-why-skip")}</button
       >
       <button type="button" class="action" onclick={() => (askingWhy = false)}
@@ -357,7 +359,7 @@
       <PickView
         placed={chosen}
         {focus}
-        {busy}
+        busy={busy || locked()}
         bind:words={
           typed,
           (value) => {

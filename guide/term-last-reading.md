@@ -2,7 +2,7 @@
 title: The last reading, and reading ahead
 kind: term
 words: slow, sluggish, speed, last reading, kept, read ahead, reading ahead, old answer, checking for changes, waiting for other readings, stuck, stalled, stop it, took too long, ended
-see: page-tests, page-mods, page-modlist, page-settings
+see: page-tests, page-mods, page-modlist, page-settings, term-kept-page
 ---
 **The slow pages open with what they found last time, and read again behind it.** **Tests**, **Mods** and **Mod list** each keep their last reading. Opening one shows it at once, with a line saying when it was read and a bar for the fresh reading. **Buttons that change something wait** until the fresh reading is in, so you never act on an old one.
 

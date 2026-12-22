@@ -187,10 +187,12 @@ export async function mockHost(
     page_opened: { result: null },
     page_put_aside: { result: null },
     // Kept answers (0.116.0): a test that is not about them has none, so each page reads as before; reading ahead is on, as by
-    // default, so the page list's numbers are read as before too; and the Mods page's quick look has nothing to compare.
+    // default, so the page list's numbers are read as before too; and the quick look has nothing to compare.
     kept_answer: { result: null },
     reading_ahead: { result: true },
-    installs_glance: { result: null },
+    // Pages kept in memory (0.210.0): a test that is not about them keeps none, so each page reads as it opens.
+    pages_kept: { result: 0 },
+    look_for_changes: { result: {} },
     // The Memory page takes the key that marks from the game while a watch runs (0.98.0).
     memory_take_game_key: { result: null },
     memory_release_game_key: { result: null },

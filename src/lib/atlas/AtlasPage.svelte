@@ -17,6 +17,9 @@
   import { heard, started } from "../shell/progress";
   import { hideLayer, layerKey, layersOf, showLayer } from "./layers.svelte";
   import MapLayers from "./MapLayers.svelte";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { readsAgain, quietly } = thisPage();
 
   const GLOBE = "globe";
   /** About the globe's own height on a large window, so the page does not jump when it arrives. */
@@ -40,7 +43,9 @@
   let progress = $state(started());
 
   async function load() {
-    page = { state: "reading" };
+    // Read again on coming back (0.210.0), what is on screen stays until the answer is in.
+    const quiet = quietly();
+    if (!quiet) page = { state: "reading" };
     progress = started();
     const catalogue = await readCatalogue(game.id);
     if (catalogue.state === "browser") return (page = { state: "browser" });
@@ -50,7 +55,7 @@
     const entry = catalogue.entries.find((e) => e.surface === GLOBE);
     own = catalogue.entries.filter((e) => e.plugin && e.surface === ATLAS);
     if (!entry) return (page = { state: "none" });
-    page = { state: "running", entry };
+    if (!quiet) page = { state: "running", entry };
     const run = await runReport(game.id, entry, DEFAULT_TOP, (message) => {
       progress = heard(progress, message);
     });
@@ -88,6 +93,7 @@
   });
 
   onMount(load);
+  readsAgain(["game"], load);
 </script>
 
 <!-- The title and Read again on one line, and what the map shows under them once it has been read (0.24.0). -->

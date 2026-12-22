@@ -8,6 +8,7 @@ mod ai_help;
 mod ai_programs;
 mod ai_tools;
 mod changed_files;
+mod changed_look;
 mod changes_page;
 mod chat_page;
 mod claims_board;
@@ -155,10 +156,29 @@ async fn kept_answer(
     blocking(move || kept_answers::read(&data, &command, &key)).await
 }
 
-/// The Mods page's quick look on coming back to the window (0.116.0): a fingerprint of what its reading reads, or None before one.
+/// One look at whether anything a page reads has changed (0.210.0, `changed_look`): a fingerprint for each part it names.
 #[tauri::command]
-async fn installs_glance(game: String) -> Result<Option<String>, Failure> {
-    blocking(move || Ok(installs_page::glance(&game))).await
+async fn look_for_changes(
+    app: tauri::AppHandle,
+    game: Option<String>,
+    parts: Vec<changed_look::Part>,
+) -> Result<changed_look::Look, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || changed_look::look(&data, game.as_deref(), &parts)).await
+}
+
+/// How many pages the window keeps in memory after they are left (0.210.0; Settings, 1 by default).
+#[tauri::command]
+async fn pages_kept(app: tauri::AppHandle) -> Result<usize, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || Ok(kept_answers::pages_kept(&data))).await
+}
+
+/// Keeps the person's choice of how many pages stay in memory.
+#[tauri::command]
+async fn choose_pages_kept(app: tauri::AppHandle, pages: usize) -> Result<usize, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || kept_answers::choose_pages_kept(&data, pages)).await
 }
 
 /// Whether the window reads the slow pages ahead (0.116.0; Settings, on by default).
@@ -3111,7 +3131,9 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             about,
             kept_answer,
-            installs_glance,
+            look_for_changes,
+            pages_kept,
+            choose_pages_kept,
             reading_ahead,
             choose_reading_ahead,
             ahead_at_once,

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount, tick } from "svelte";
+  import { onMount, tick, untrack } from "svelte";
   import { t } from "../i18n/runtime";
   import { go } from "../navigation/navigation.svelte";
   import FailurePanel from "../shell/FailurePanel.svelte";
@@ -30,7 +30,7 @@
   import { thisPage } from "../shell/thisPage.svelte";
   import type { Built, DesignsList, Slice, Wait } from "./types";
 
-  const { here } = thisPage();
+  const { here, readsAgain, quietly } = thisPage();
 
   /**
    * Designs (0.197.0; phobos-rimworld's slice dp-s3, the owner's go of 19 Dec 2026; DP10): every design project in every repository
@@ -69,7 +69,8 @@
   /** Reads the design lists; a newer request wins, so a slow answer can't replace the one on screen. */
   async function load() {
     const mine = ++request;
-    reading = { state: "reading" };
+    // Read again on coming back (0.210.0), what is on screen stays until the answer is in.
+    if (!quietly()) reading = { state: "reading" };
     progress = started();
     const answer = await readDesigns((m) => {
       if (mine === request) progress = heard(progress, m);
@@ -79,13 +80,19 @@
       answer.state === "ready"
         ? { state: "ready", list: answer.list }
         : { state: "failed", failure: answer.failure };
-    await tick();
-    const wanted = here().focus.slice;
-    if (wanted)
-      document
-        .getElementById(`slice-${wanted}`)
-        ?.scrollIntoView({ block: "center" });
   }
+
+  /** A slice a link names is gone to once the lists are read, on a page kept in memory too (0.210.0). */
+  const wanted = $derived(here().focus.slice ?? null);
+  const listed = $derived(reading.state === "ready");
+  $effect(() => {
+    if (!wanted || !listed) return;
+    const id = `slice-${wanted}`;
+    untrack(async () => {
+      await tick();
+      document.getElementById(id)?.scrollIntoView({ block: "center" });
+    });
+  });
 
   const placed = $derived(
     reading.state === "ready" ? projects(reading.list) : [],
@@ -138,6 +145,7 @@
   }
 
   onMount(load);
+  readsAgain(["everywhere", "own"], load);
 </script>
 
 <div class="eyebrow accent">{t("designs-kicker")}</div>

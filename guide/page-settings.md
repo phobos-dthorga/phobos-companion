@@ -4,12 +4,12 @@ kind: page
 page: settings
 go: settings
 words: language, options, preferences, folders, paths, keys, easier keys, theme, backup, games, plugins, agents, online, internet, workshop uploads, publishing, AI, MCP
-see: task-set-up, task-change-folder, task-change-key, task-change-theme, task-change-language, task-plugins, task-agent-features, task-going-online, task-records-backup, task-add-game, task-clean-up, task-ai-services, task-ai-programs, task-chat-agent, term-last-reading
+see: task-set-up, task-change-folder, task-change-key, task-change-theme, task-change-language, task-plugins, task-agent-features, task-going-online, task-records-backup, task-add-game, task-clean-up, task-ai-services, task-ai-programs, task-chat-agent, term-last-reading, term-kept-page
 ---
 **How the Companion works for you, and where the tools keep and find things**, in nine tabs:
 
 - **Look and keys:** [choose or make a theme](task-change-theme), [choose the Companion's language](task-change-language), [change any key, or turn one off](task-change-key), **Keys**, **Usual keys** or **Easier keys**: [easier keys need no F-keys and no Ctrl](task-change-key), only **Alt** and a key near it on the left where a usual key would need more (Usual keys by default; your own key changes win over either).
-- **Games:** **Read the slow pages ahead**, **On** or **Off**: whether the Companion [reads the slow pages by itself](term-last-reading), so they open at once. On by default. While it is on, **Slow readings ahead at once** (**1**, **2** or **3**; **2** by default) says how many of them run at the same time. And [add a game Steam has installed](task-add-game).
+- **Games:** **Read the slow pages ahead**, **On** or **Off**: whether the Companion [reads the slow pages by itself](term-last-reading), so they open at once. On by default. While it is on, **Slow readings ahead at once** (**1**, **2** or **3**; **2** by default) says how many of them run at the same time. **Pages kept in memory** (**0**, **1**, **3** or **5**; **1** by default) says how many pages [stay as you left them](term-kept-page) after you go to another. And [add a game Steam has installed](task-add-game).
 - **Setup:** every program the pages use beyond the Companion, whether each is here, and [a way to fetch a missing one](task-set-up):
   the command is shown first and runs only when you press **Run it**. Then **Your code editor**: [which editor Open in your editor
   uses](task-open-in-editor), or the first one found (the editors on this computer are buttons; the others are listed under **Not

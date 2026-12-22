@@ -137,3 +137,28 @@ export function formatTook(ms: number, locale: string): string {
   const seconds = Math.round(ms / 1000);
   return `${number(Math.floor(seconds / 60), 0)} min ${seconds % 60} s`;
 }
+
+export type MemoryOfAPage = { usual: number; most: number; page: string };
+
+/**
+ * What a page adds to the window's memory (0.210.0): the middle page's, and the heaviest's, above the lightest, over every version.
+ * An estimate: the window's memory is read whole, so earlier pages are in it. Null until three pages have enough openings.
+ */
+export function memoryOfAPage(versions: SpeedVersion[]): MemoryOfAPage | null {
+  const rows = ranked(versions, EVERY, "in-all").filter(
+    (row) =>
+      row.page !== "start" &&
+      row.openings >= ENOUGH &&
+      row.memoryBytes !== null,
+  );
+  if (rows.length < 3) return null;
+  const above = rows
+    .map((row) => ({ page: row.page, bytes: aboveLightest(row, rows) ?? 0 }))
+    .sort((a, b) => a.bytes - b.bytes);
+  const most = above[above.length - 1];
+  return {
+    usual: above[Math.floor(above.length / 2)].bytes,
+    most: most.bytes,
+    page: most.page,
+  };
+}

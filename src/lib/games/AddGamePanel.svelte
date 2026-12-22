@@ -9,6 +9,9 @@
   import { addGame, readSteamGames } from "./desktopClient";
   import { idFor, idProblem, offered, preview } from "./presentation";
   import type { NewGame, SteamGame, SteamGames } from "./types";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { keepWhile } = thisPage();
 
   /**
    * Add a game from Steam (0.31.0; `docs/later.md` item 5, the owner's yes of 19 Nov 2026), on the Settings page: every game Steam
@@ -129,6 +132,9 @@
     reading = { state: "closed" };
     onchanged();
   }
+
+  // A game being added.
+  keepWhile(() => chosen !== null || adding);
 </script>
 
 <section id="settings-games" class="panel" aria-labelledby="games-title">

@@ -7,7 +7,6 @@
   import ProgressBar from "../shell/ProgressBar.svelte";
   import { heard, started } from "../shell/progress";
   import type { Failure } from "../shell/types";
-  import { register } from "../shortcuts/registry";
   import CommunityLists from "./CommunityLists.svelte";
   import {
     addRule,
@@ -35,6 +34,9 @@
     RulesListing,
     SortAnswer,
   } from "./types";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { offerKeys, keepWhile } = thisPage();
 
   /**
    * Sort (0.47.0; the owner's choices of 22 Nov 2026: both sorts, chosen at the press; RimSort's rules read as they are, plus the
@@ -196,12 +198,15 @@
 
   onMount(() => {
     void load();
-    return register({
-      scope: "everywhere",
-      inDialog: false,
-      run: { "look-again": () => void load() },
-    });
   });
+  offerKeys({
+    scope: "everywhere",
+    inDialog: false,
+    run: { "look-again": () => void load() },
+  });
+
+  // A sort under way.
+  keepWhile(() => busy);
 </script>
 
 {#if said}

@@ -19,6 +19,9 @@
     VISIBILITY_WORDS,
   } from "./presentation";
   import type { BatchPlan, BatchResult, Sender } from "./types";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { keepWhile } = thisPage();
 
   /**
    * Several at once (0.156.0; the owner, 7 Dec 2026: "some method of publishing and updating ALL or MULTIPLE mods in one go, with
@@ -194,6 +197,9 @@
     void ask(null);
     return () => clearTimeout(timer);
   });
+
+  // Several mods being sent.
+  keepWhile(() => sending !== null);
 </script>
 
 <section class="panel" aria-labelledby="publish-batch-title">

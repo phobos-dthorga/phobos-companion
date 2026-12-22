@@ -11,6 +11,9 @@
   import { keep } from "./latest.svelte";
   import { chosenBytes, DAEMONS, firstChoice } from "./presentation";
   import type { CleanupListing } from "./types";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { keepWhile } = thisPage();
 
   /**
    * Clean up (0.27.0; the owner: "some kind of ongoing cleanup process"): what the tools, builds and tests left behind, by group,
@@ -88,6 +91,9 @@
   }
 
   onMount(load);
+
+  // A clean-up under way.
+  keepWhile(() => working);
 </script>
 
 <section id="settings-cleanup" class="panel" aria-labelledby="cleanup-title">

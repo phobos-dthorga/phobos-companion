@@ -28,6 +28,9 @@
     OwnJob,
     Standing,
   } from "./types";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { keepWhile } = thisPage();
 
   /**
    * Plugins a person adds (0.134.0, `docs/plugins.md`, slice 2), from a file or the public list (0.136.0), under the ones that come
@@ -196,6 +199,9 @@
   }
 
   onMount(loadInstalled);
+
+  // A plugin looked at and waiting for its yes, or being brought in.
+  keepWhile(() => busy || looked !== null);
 </script>
 
 <section

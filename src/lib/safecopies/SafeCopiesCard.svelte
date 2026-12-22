@@ -37,6 +37,9 @@
     SafeCopiesReading,
     SafeSet,
   } from "./types";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { keepWhile } = thisPage();
 
   /** A move waiting for the owner's yes on the card (0.43.0): restoring a set into a picked folder, or letting a copy go. */
   type Pending =
@@ -326,6 +329,9 @@
       ? (daily.daily.schedule.at ?? null)
       : null,
   );
+
+  // Copies being made, checked or put back.
+  keepWhile(() => busy !== null || dailyBusy);
 </script>
 
 {#if reading.state === "ready" || reading.state === "failed"}

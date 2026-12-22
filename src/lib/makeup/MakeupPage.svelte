@@ -4,7 +4,6 @@
   import { untrack } from "svelte";
   import { LOCALE, t } from "../i18n/runtime";
   import type { GameHome } from "../home/types";
-  import { here, setFocus } from "../navigation/navigation.svelte";
   import FailurePanel from "../shell/FailurePanel.svelte";
   import ProgressBar from "../shell/ProgressBar.svelte";
   import { heard, started } from "../shell/progress";
@@ -49,6 +48,9 @@
     Measure,
     Reading,
   } from "./types";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { here, setFocus } = thisPage();
 
   /**
    * What a game's repositories are made of (the owner's request, 19 Nov 2026): every committed file by product and kind, how it

@@ -1,4 +1,4 @@
-import { go, here } from "../navigation/navigation.svelte";
+import { goPage } from "../navigation/navigation.svelte";
 import type { OnProgress } from "../shell/progress";
 import {
   askSnapshot,
@@ -194,31 +194,27 @@ export async function letGo(reason: LetGoReason = "asked"): Promise<void> {
 
 /** Opens a kind of the held snapshot, as a step on the trail. */
 export function openKind(type: string) {
-  go({ ...here(), focus: { view: "kind", kind: type }, dialog: null });
+  goPage("explorer", { view: "kind", kind: type });
 }
 
 /** Opens an object of the held snapshot, as a step on the trail; the trail keeps its token, never its address. */
 export function openObject(object: Opened) {
   const held = explorer.held;
   if (!held) return;
-  go({
-    ...here(),
-    focus: {
-      view: "object",
-      snapshot: String(held.snapshot),
-      object: tokenFor(object),
-    },
-    dialog: null,
+  goPage("explorer", {
+    view: "object",
+    snapshot: String(held.snapshot),
+    object: tokenFor(object),
   });
 }
 
 /** The live checks, asked of the held snapshot (0.91.0): a step on the trail; the answer is remembered while it is held. */
 export function openChecks() {
   if (!explorer.held) return;
-  go({ ...here(), focus: { view: "checks" }, dialog: null });
+  goPage("explorer", { view: "checks" });
 }
 
 /** Back to the overview of the held snapshot (or the start, with none held), as a step on the trail. */
 export function openOverview() {
-  go({ ...here(), focus: {}, dialog: null });
+  goPage("explorer");
 }

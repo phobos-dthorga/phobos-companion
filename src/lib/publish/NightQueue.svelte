@@ -2,12 +2,11 @@
   import { onDestroy, onMount } from "svelte";
   import { t } from "../i18n/runtime";
   import { readShot } from "../gamefiles/shots";
-  import { go, here, openDialog } from "../navigation/navigation.svelte";
+  import { go, openDialog } from "../navigation/navigation.svelte";
   import { place } from "../navigation/place";
   import FailurePanel from "../shell/FailurePanel.svelte";
   import WindowDialog from "../shell/WindowDialog.svelte";
   import type { Failure } from "../shell/types";
-  import { register } from "../shortcuts/registry";
   import { fillFromNight, sendToNight } from "./desktopClient";
   import {
     askable,
@@ -20,6 +19,9 @@
     tileKey,
     type PicturesReading,
   } from "./pictures";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { here, offerKeys, keepWhile } = thisPage();
 
   /**
    * The Pictures tab's night queue (0.180.0, kit 1.253.0; the owner's cards of 14 Dec 2026: shipped textures first, only the rest
@@ -136,17 +138,18 @@
     );
   }
 
-  onMount(() =>
-    register({
-      scope: "publish",
-      inDialog: false,
-      run: {
-        "publish.pictures-night": () => {
-          if (canSend) asking = true;
-        },
+  offerKeys({
+    scope: "publish",
+    inDialog: false,
+    run: {
+      "publish.pictures-night": () => {
+        if (canSend) asking = true;
       },
-    }),
-  );
+    },
+  });
+
+  // Words typed for pictures not asked for yet.
+  keepWhile(() => Object.values(subjects).some((words) => words.trim() !== ""));
 </script>
 
 {#if gaps && gaps.tiles.length}

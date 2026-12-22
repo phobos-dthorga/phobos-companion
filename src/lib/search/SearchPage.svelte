@@ -7,7 +7,7 @@
   import { t } from "../i18n/runtime";
   import { Gathered } from "../navigation/gather.svelte";
   import type { Candidate } from "../navigation/goto";
-  import { go, here, setFocus } from "../navigation/navigation.svelte";
+  import { go } from "../navigation/navigation.svelte";
   import { place } from "../navigation/place";
   import FailurePanel from "../shell/FailurePanel.svelte";
   import Pager from "../shell/Pager.svelte";
@@ -15,7 +15,6 @@
   import ProgressBar from "../shell/ProgressBar.svelte";
   import { formatWhen } from "../shell/dates";
   import { heard, started } from "../shell/progress";
-  import { register } from "../shortcuts/registry";
   import {
     buildIndexes,
     readAll,
@@ -52,6 +51,9 @@
     SourceState,
     Spans,
   } from "./types";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { here, setFocus, offerKeys } = thisPage();
 
   /**
    * Search (0.160.0; the owner's request of 21 Nov 2026 for "some sort of global, search functionality", their cards of the same
@@ -191,28 +193,27 @@
       if (answer.state === "ready")
         saves = answer.files.saves.list.map((s) => s.name);
     });
-    const unregister = register({
-      scope: "search",
-      inDialog: false,
-      run: {
-        "search.every": () =>
-          chose(
-            view === "all"
-              ? { view: "", page: "" }
-              : { view: "all", page: "", source: "", group: "" },
-            true,
-          ),
-        "search.widen": () => chose({ context: "everywhere" }),
-        "search.mode": () =>
-          chose({ mode: mode === "letters" ? "words" : "letters" }),
-        "look-again": () => void build(true),
-      },
-    });
     return () => {
-      unregister();
       gathered.stop();
       window.clearTimeout(waiting);
     };
+  });
+  offerKeys({
+    scope: "search",
+    inDialog: false,
+    run: {
+      "search.every": () =>
+        chose(
+          view === "all"
+            ? { view: "", page: "" }
+            : { view: "all", page: "", source: "", group: "" },
+          true,
+        ),
+      "search.widen": () => chose({ context: "everywhere" }),
+      "search.mode": () =>
+        chose({ mode: mode === "letters" ? "words" : "letters" }),
+      "look-again": () => void build(true),
+    },
   });
 
   // The words in the address are the words in the box, when Back or Go to anything changes them.

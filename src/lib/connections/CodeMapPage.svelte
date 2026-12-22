@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { go, here, setFocus } from "../navigation/navigation.svelte";
+  import { go } from "../navigation/navigation.svelte";
   import { untrack } from "svelte";
   import type { GameHome } from "../home/types";
   import { t } from "../i18n/runtime";
@@ -15,6 +15,9 @@
   import { askConnections } from "./desktopClient";
   import { kindMark, whereWords } from "./presentation";
   import type { Found, Summary, Thing } from "./types";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { here, setFocus } = thisPage();
 
   /**
    * The Code map: search a repository's code for any class, method, Def or function, then follow how it connects. Every game's

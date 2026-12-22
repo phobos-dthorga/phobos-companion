@@ -2,10 +2,12 @@
   import { onMount } from "svelte";
   import { t } from "../i18n/runtime";
   import type { GameHome } from "../home/types";
-  import { register } from "../shortcuts/registry";
   import { startTheGame } from "./desktopClient";
   import { launches, loadLaunch } from "./launch.svelte";
   import LaunchLine from "./LaunchLine.svelte";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { offerKeys } = thisPage();
 
   /**
    * Start the game (0.117.0; the owner, 28 Nov 2026: "There should be a way to launch games via the Companion, to lessen user
@@ -72,11 +74,11 @@
 
   onMount(() => {
     void loadLaunch(game.id);
-    return register({
-      scope: "everywhere",
-      inDialog: false,
-      run: { "game.start": () => void start() },
-    });
+  });
+  offerKeys({
+    scope: "everywhere",
+    inDialog: false,
+    run: { "game.start": () => void start() },
   });
 </script>
 

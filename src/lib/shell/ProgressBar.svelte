@@ -1,9 +1,13 @@
 <script lang="ts">
+  import { every } from "./every";
   import { onDestroy } from "svelte";
   import { t } from "../i18n/runtime";
   import { stopReading } from "./desktopClient";
   import { fraction, trail, type ProgressState } from "./progress";
   import { estimate, expectedMs, remember } from "./timing";
+  import { thisPage } from "./thisPage.svelte";
+
+  const { inFront } = thisPage();
 
   /**
    * A bar for work in progress. Filled by a count when the work can be counted ("3 of 23"). When it cannot, it fills against how
@@ -49,13 +53,12 @@
     expected && !waiting ? estimate(now - begun, expected) : null,
   );
 
-  /** The clock runs only while something on the bar counts by it. */
+  /** The clock runs only while something on the bar counts by it, and the bar's page is shown. */
   const ticks = $derived(expected !== null || waiting !== null);
   $effect(() => {
-    if (!ticks) return;
+    if (!ticks || !inFront()) return;
     now = Date.now();
-    const timer = setInterval(() => (now = Date.now()), TICK_MS);
-    return () => clearInterval(timer);
+    return every(TICK_MS, () => (now = Date.now()));
   });
 
   /** Those the person has asked to stop. */

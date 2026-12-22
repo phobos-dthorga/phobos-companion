@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { onDestroy, onMount } from "svelte";
   import { t } from "../i18n/runtime";
   import { goPage } from "../navigation/navigation.svelte";
   import FailurePanel from "../shell/FailurePanel.svelte";
@@ -9,6 +8,9 @@
   import { checkUpdates, installUpdate, readUpdates } from "./desktopClient";
   import { busy, megabytes, percent, releaseDay } from "./presentation";
   import type { UpdatesReading } from "./types";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { inFront, whileShown } = thisPage();
 
   /**
    * Updates from GitHub, on About's Version tab (0.85.0; `docs/releases.md`, O1; the owner's "auto-updater", 25 Nov 2026): how
@@ -22,7 +24,7 @@
   async function load() {
     clearTimeout(again);
     reading = await readUpdates();
-    if (reading.state === "ready" && busy(reading.status))
+    if (inFront() && reading.state === "ready" && busy(reading.status))
       again = setTimeout(
         () => void load(),
         reading.status.state === "fetching" ? 400 : 1000,
@@ -44,8 +46,10 @@
       said = t("app-update-failed-press", { reason: answer.failure.detail });
   }
 
-  onMount(load);
-  onDestroy(() => clearTimeout(again));
+  whileShown(() => {
+    void load();
+    return () => clearTimeout(again);
+  });
 </script>
 
 <section class="panel-part" aria-labelledby="app-update-title">

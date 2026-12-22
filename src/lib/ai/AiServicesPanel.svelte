@@ -1,7 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { t } from "../i18n/runtime";
-  import { goTab } from "../navigation/navigation.svelte";
   import FailurePanel from "../shell/FailurePanel.svelte";
   import { dollars } from "../shell/money";
   import AiKey from "./AiKey.svelte";
@@ -18,6 +17,9 @@
   } from "./desktopClient";
   import { ai, useAi } from "./state.svelte";
   import type { AiKind, AiLength, AiServiceStatus, AiStatus } from "./types";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { goTab } = thisPage();
 
   /**
    * Settings → AI, AI services (0.71.0; `docs/ai.md`, A2; the owner's choices of 23 Nov 2026): which service and model answer

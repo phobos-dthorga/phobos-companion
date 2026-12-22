@@ -1,6 +1,5 @@
 <script lang="ts">
   import { onMount, tick } from "svelte";
-  import { here } from "../navigation/navigation.svelte";
   import { t } from "../i18n/runtime";
   import AskSession from "../notes/AskSession.svelte";
   import FailurePanel from "../shell/FailurePanel.svelte";
@@ -11,6 +10,9 @@
   import { byRecord, chosenLabel, grouped } from "./presentation";
   import type { DecisionsList } from "./types";
   import { answerDecision, readDecisions } from "./desktopClient";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { here } = thisPage();
 
   /**
    * Decisions (0.22.0; docs/later.md, item 4): every question the agents left for the owner, in every repository, with options and

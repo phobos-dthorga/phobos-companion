@@ -3,7 +3,7 @@
   import Diagram from "../diagrams/Diagram.svelte";
   import type { GameHome } from "../home/types";
   import { t } from "../i18n/runtime";
-  import { go, here } from "../navigation/navigation.svelte";
+  import { go } from "../navigation/navigation.svelte";
   import { place } from "../navigation/place";
   import { agents } from "../agents/state.svelte";
   import {
@@ -18,6 +18,9 @@
   import { guideEntries } from "../plugins/added.svelte";
   import { keyWords } from "../shortcuts/keys";
   import { keyFor } from "../shortcuts/state.svelte";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { here } = thisPage();
 
   /**
    * The Guide (0.34.0): How do I…? answers, an entry for every page, and the Companion's own words. F1 opens it at the page shown;

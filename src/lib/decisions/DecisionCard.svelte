@@ -1,10 +1,12 @@
 <script lang="ts">
   import { t } from "../i18n/runtime";
-  import { here } from "../navigation/navigation.svelte";
   import { nameOf } from "../notes/notes";
   import AskSession from "../notes/AskSession.svelte";
   import { OTHER, type Decision } from "./types";
   import { canDecide, firstChoice } from "./presentation";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { here, keepWhile } = thisPage();
 
   /**
    * One decision: the question, what it is about, its options as plain radio buttons (the agent's lean marked, and chosen to begin
@@ -33,6 +35,13 @@
   /** The card a link opened the page at (0.197.0: the Designs page's card links), as `repository/id`. */
   const focused = $derived(
     here().focus.decision === `${repository}/${decision.id}`,
+  );
+
+  // An answer begun and not sent.
+  keepWhile(
+    () =>
+      words !== (decision.answer?.words ?? "") ||
+      choice !== firstChoice(decision),
   );
 </script>
 

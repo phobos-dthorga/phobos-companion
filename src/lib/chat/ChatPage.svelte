@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { onDestroy, onMount } from "svelte";
+  import { onMount } from "svelte";
   import type { GameHome } from "../home/types";
   import { t } from "../i18n/runtime";
   import { parseDocument } from "../markdown/document";
   import MarkdownDocument from "../markdown/MarkdownDocument.svelte";
-  import { go, here, setFocus } from "../navigation/navigation.svelte";
+  import { go } from "../navigation/navigation.svelte";
   import ProgressBar from "../shell/ProgressBar.svelte";
   import { started as fresh } from "../shell/progress";
   import {
@@ -33,6 +33,9 @@
   } from "./presentation";
   import { chat, loadChat } from "./state.svelte";
   import type { ChatOption, ChatStarted, CommandAnswer } from "./types";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { here, setFocus, inFront, whileShown, keepWhile } = thisPage();
 
   /**
    * The Chat page (0.74.0; `docs/ai.md`, A3; the owner, 23 Nov 2026: "go ahead with A3"): a whole agent, chosen in Settings → AI,
@@ -73,6 +76,12 @@
       if (event.kind === "ended" && run.state === "running")
         run = { ...run, busy: false };
     });
+    // Left while it was starting: it ends as it would have.
+    if (!inFront()) {
+      void chatEnd();
+      run = { state: "idle" };
+      return;
+    }
     run =
       answer.state === "ready"
         ? { state: "running", started: answer.started, busy: false }
@@ -201,8 +210,14 @@
   }
 
   onMount(() => void loadChat());
-  // Leaving the page ends the agent with every process it started.
-  onDestroy(() => void chatEnd());
+  // Leaving the page ends the agent with every process it started, on a page kept in memory too; the talk stays to be read.
+  whileShown(() => () => {
+    void chatEnd();
+    if (run.state === "running") run = { state: "idle" };
+  });
+
+  // A message not sent yet.
+  keepWhile(() => message.trim() !== "");
 </script>
 
 <div class="eyebrow accent">{t("chat-kicker")}</div>

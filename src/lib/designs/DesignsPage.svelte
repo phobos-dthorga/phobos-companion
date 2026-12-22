@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount, tick } from "svelte";
   import { t } from "../i18n/runtime";
-  import { go, here } from "../navigation/navigation.svelte";
+  import { go } from "../navigation/navigation.svelte";
   import FailurePanel from "../shell/FailurePanel.svelte";
   import Placeholder from "../shell/Placeholder.svelte";
   import ProgressBar from "../shell/ProgressBar.svelte";
@@ -27,7 +27,10 @@
     totals,
     waitPlace,
   } from "./presentation";
+  import { thisPage } from "../shell/thisPage.svelte";
   import type { Built, DesignsList, Slice, Wait } from "./types";
+
+  const { here } = thisPage();
 
   /**
    * Designs (0.197.0; phobos-rimworld's slice dp-s3, the owner's go of 19 Dec 2026; DP10): every design project in every repository

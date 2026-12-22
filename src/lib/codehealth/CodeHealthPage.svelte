@@ -2,11 +2,9 @@
   import { onMount, untrack } from "svelte";
   import { t } from "../i18n/runtime";
   import type { GameHome } from "../home/types";
-  import { goTab, here, setFocus } from "../navigation/navigation.svelte";
   import { heard, started } from "../shell/progress";
   import Tabs from "../shell/Tabs.svelte";
   import { tabsOf } from "../shell/tabs";
-  import { register } from "../shortcuts/registry";
   import {
     keptGuards,
     keptRepeats,
@@ -17,6 +15,9 @@
   import { guardsState, settled, stepped } from "./presentation";
   import RepeatsPart from "./RepeatsPart.svelte";
   import type { GuardsReading, Held, RepeatsData } from "./types";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { here, setFocus, goTab, offerKeys } = thisPage();
 
   /**
    * Code health (0.129.0; the owner's cards of 1 Dec 2026): for one of the game's repositories, the rules it keeps in one place
@@ -131,21 +132,19 @@
     buttons[next].scrollIntoView({ block: "nearest" });
   }
 
-  onMount(() =>
-    register({
-      scope: "codehealth",
-      inDialog: false,
-      run: {
-        "codehealth.next": () => stepFamily(1),
-        "codehealth.previous": () => stepFamily(-1),
-        "codehealth.drifted": () => {
-          driftedOnly = !driftedOnly;
-          if (here().focus.tab !== "repeats") goTab("repeats");
-        },
-        "look-again": readAgain,
+  offerKeys({
+    scope: "codehealth",
+    inDialog: false,
+    run: {
+      "codehealth.next": () => stepFamily(1),
+      "codehealth.previous": () => stepFamily(-1),
+      "codehealth.drifted": () => {
+        driftedOnly = !driftedOnly;
+        if (here().focus.tab !== "repeats") goTab("repeats");
       },
-    }),
-  );
+      "look-again": readAgain,
+    },
+  });
 </script>
 
 <div class="eyebrow accent">{t("codehealth-kicker")}</div>

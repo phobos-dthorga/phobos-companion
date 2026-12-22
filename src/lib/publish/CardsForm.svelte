@@ -24,6 +24,9 @@
     type Tile,
   } from "./cardsForm";
   import type { PicturesReading } from "./pictures";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { keepWhile } = thisPage();
 
   /**
    * The card form (0.178.0; the owner's word of 14 Dec 2026, "the tile editing form"): each card's heading and line, each tile's
@@ -154,6 +157,9 @@
     if (read) list = structuredClone($state.snapshot(read) as CardList);
     refusal = "";
   }
+
+  // A card list changed and not saved.
+  keepWhile(() => dirty);
 </script>
 
 <section aria-label={t("publish-cards-title")}>

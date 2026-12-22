@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { here } from "../navigation/navigation.svelte";
   import { onMount } from "svelte";
   import { t } from "../i18n/runtime";
   import { agents } from "../agents/state.svelte";
@@ -13,7 +12,6 @@
   import { formatWhen } from "../shell/dates";
   import { heard, started } from "../shell/progress";
   import type { Failure } from "../shell/types";
-  import { register } from "../shortcuts/registry";
   import {
     changeModList,
     openInSteam,
@@ -41,6 +39,9 @@
   } from "./presentation";
   import SteamSubscribe from "./SteamSubscribe.svelte";
   import type { ModFix, ModListCheck, ModListInfo } from "./types";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { here, offerKeys, keepWhile } = thisPage();
 
   /**
    * Mod list (0.45.0; the owner, 22 Nov 2026: "our own, third-party, mod managing", better than RimSort's "1 missing mod"): what is
@@ -178,12 +179,15 @@
 
   onMount(() => {
     void load();
-    return register({
-      scope: "everywhere",
-      inDialog: false,
-      run: { "look-again": () => void load() },
-    });
   });
+  offerKeys({
+    scope: "everywhere",
+    inDialog: false,
+    run: { "look-again": () => void load() },
+  });
+
+  // A fix or a check under way.
+  keepWhile(() => busy);
 </script>
 
 <div class="eyebrow accent">{t("modlist-kicker")}</div>

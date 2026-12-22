@@ -55,3 +55,4 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 | # | What it shows | What to do | What passes |
 | --- | --- | --- | --- |
 | 11 | What a waiting bar waits for (0.205.0) | Open **Make-up**, then **Mods** and **Code health** straight after, so the readings queue | A bar that waits names each reading in its way and for how long, with **Stop it**, and no page waits for good |
+| 12 | Every page after the page rules (0.207.0) | Open the **Atlas**, turn the globe, go to **Mods**, choose a mod, then press **Back** and **Forward**. Use a page's own keys on each | Each page opens and answers its keys as it did before, the globe draws, and **Back** and **Forward** return to the same place |

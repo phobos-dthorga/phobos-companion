@@ -2,7 +2,6 @@
   import { onMount } from "svelte";
   import type { GameHome } from "../home/types";
   import { t } from "../i18n/runtime";
-  import { here, setFocus } from "../navigation/navigation.svelte";
   import type { OtherAnswer } from "../othercode/types";
   import FailurePanel from "../shell/FailurePanel.svelte";
   import ProgressBar from "../shell/ProgressBar.svelte";
@@ -16,6 +15,9 @@
     lookKind,
     type LookKind,
   } from "./lookup";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { here, setFocus } = thisPage();
 
   /**
    * Look up (0.106.0; the owner's choice of 27 Nov 2026, "Look up a Def page"), the Reports page's second tab: one definition by

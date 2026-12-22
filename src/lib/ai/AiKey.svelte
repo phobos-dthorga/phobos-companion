@@ -1,6 +1,9 @@
 <script lang="ts">
   import { t } from "../i18n/runtime";
   import type { AiServiceStatus } from "./types";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { keepWhile } = thisPage();
 
   /**
    * One service's key (its own component since 0.142.0): where it is now, and a place to give one. It goes to the host once, is kept in the
@@ -38,6 +41,9 @@
     typed = "";
     onkeep(key);
   }
+
+  // A key typed and not kept yet.
+  keepWhile(() => typed !== "");
 </script>
 
 <p class="small now">{where}</p>

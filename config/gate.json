@@ -32,6 +32,19 @@
           ]
         },
         {
+          "name": "code guards",
+          "cwd": "external/phobos-modkit/python",
+          "run": [
+            "{python}",
+            "-m",
+            "phobos_modkit",
+            "code",
+            "guards",
+            "--root",
+            "../../.."
+          ]
+        },
+        {
           "name": "own plugins",
           "cwd": "own-plugins/tests",
           "run": ["{python}", "-m", "unittest"]

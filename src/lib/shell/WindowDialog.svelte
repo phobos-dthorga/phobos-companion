@@ -3,9 +3,12 @@
 </script>
 
 <script lang="ts">
-  import { onMount, type Snippet } from "svelte";
+  import type { Snippet } from "svelte";
   import { t } from "../i18n/runtime";
   import { copyAddress } from "../navigation/navigation.svelte";
+  import { thisPage } from "./thisPage.svelte";
+
+  const { whileShown } = thisPage();
 
   /**
    * A dialog over the whole window, opened as soon as it is shown: a kicker, a title that names the dialog, a Close button, and
@@ -46,7 +49,11 @@
     copied = (await copyAddress()) ? "yes" : "no";
   }
 
-  onMount(() => dialog.showModal());
+  // A dialog of a page kept in memory left the document with its page, so it is opened again when the page returns.
+  whileShown(() => {
+    dialog.removeAttribute("open");
+    dialog.showModal();
+  });
 </script>
 
 <dialog

@@ -2,7 +2,7 @@
   import { matchesFilter } from "../shell/filter";
   import FilterBox from "../shell/FilterBox.svelte";
   import Placeholder from "../shell/Placeholder.svelte";
-  import { go, here, setFocus } from "../navigation/navigation.svelte";
+  import { go } from "../navigation/navigation.svelte";
   import { readTestLists } from "../tests/desktopClient";
   import { waitingOn } from "../tests/links";
   import type { TestList } from "../tests/types";
@@ -35,6 +35,9 @@
     ChangesReading,
     EntryRequest,
   } from "./types";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { here, setFocus } = thisPage();
 
   /**
    * What each of a game's repositories' changelogs say changed lately, with the code behind any entry a press away. It reads

@@ -11,6 +11,9 @@
   } from "./presentation";
   import { applyTheme } from "./runtime";
   import type { Offered, Theme, ThemeStatus } from "./types";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { keepWhile } = thisPage();
 
   /**
    * Make your own theme (0.33.0, as OnAir's authoring tool): starts from any theme, every colour changed with Windows' colour
@@ -213,6 +216,9 @@
         }
       : { ok: true, words: t("themes-dialog-closed") };
   }
+
+  // A theme being made is unsaved until it is kept, which closes this.
+  keepWhile(() => true);
 </script>
 
 <section class="maker" aria-labelledby="theme-maker-title">

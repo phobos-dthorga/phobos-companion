@@ -278,7 +278,8 @@ page's own, and a plugin never packs them:
 **Gotchas for whoever writes one:**
 
 - **No scripts written in the HTML.** They must be in files. Styles may be written in it.
-- **Nothing is kept between visits.** There is no storage: keep things through a tool, in the folder the plugin asked for.
+- **Nothing is kept between visits.** Your page is closed when the person leaves it, even once the Companion can keep its own pages
+  in memory (the page rules, 0.207.0); a later version may keep yours too, and will then tell it when it is hidden. There is no storage: keep things through a tool, in the folder the plugin asked for.
 - **Nothing from the internet**, not even a font. A tool with a `reads-online` report fetches, and only within a moment of a press
   in the page.
 - **Four requests at once** at most, each held to the same five minutes as any other.

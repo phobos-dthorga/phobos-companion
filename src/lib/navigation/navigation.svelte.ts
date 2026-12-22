@@ -15,18 +15,53 @@ export const nav = $state<{ trail: trails.Trail }>({
   trail: { places: [place("home")], at: 0 },
 });
 
+/**
+ * Where each page was left, by page and game, so a page kept in memory holds still while another is in front (`thisPage`, in
+ * lib/shell/thisPage.svelte.ts).
+ */
+let left = $state.raw<Record<string, Place>>({});
+const leftKey = (page: PageName, game: string | null) =>
+  `${page} ${game ?? ""}`;
+
+/** Every change of the trail: leaving a page, for another or for the same page of another game, notes where it was left. */
+function move(next: trails.Trail) {
+  const was = here();
+  const now = trails.here(next);
+  if (was.page !== now.page || was.game !== now.game)
+    left = { ...left, [leftKey(was.page, was.game)]: { ...was, dialog: null } };
+  nav.trail = next;
+}
+
+/** Where a page was left, or null when it has not been. */
+export function leftAt(page: PageName, game: string | null): Place | null {
+  return left[leftKey(page, game)] ?? null;
+}
+
+/** A choice a hidden page made (a late answer): kept where it was left and in its step of the trail; the page in front stays. */
+export function amendLeft(
+  page: PageName,
+  game: string | null,
+  focus: Record<string, string>,
+) {
+  const was = leftAt(page, game) ?? place(page, game);
+  const now = { ...was, focus: { ...was.focus, ...focus } };
+  left = { ...left, [leftKey(page, game)]: now };
+  nav.trail = trails.amendAway(nav.trail, was, now.focus);
+}
+
+/** The window's live place. A page, or a part that may sit in one, reads `thisPage().here` instead (AGENTS.md, "The page rules"). */
 export function here(): Place {
   return trails.here(nav.trail);
 }
 
 /** Goes to a place: a dialog on another page arrives after its page, so Back closes it first. */
 export function go(next: Place) {
-  nav.trail = trails.arrive(nav.trail, next);
+  move(trails.arrive(nav.trail, next));
 }
 
 /** The game shown, once the list of games is read, for the place where you are when it named none. */
 export function settleGame(game: string) {
-  if (here().game === null) nav.trail = trails.amend(nav.trail, { game });
+  if (here().game === null) move(trails.amend(nav.trail, { game }));
 }
 
 /** Another page, for the game shown now. */
@@ -53,23 +88,23 @@ export function goTab(tab: string) {
 
 /** A choice made on the page where you are: it becomes part of the place, without a new step. */
 export function setFocus(focus: Record<string, string>) {
-  nav.trail = trails.amend(nav.trail, { focus: { ...here().focus, ...focus } });
+  move(trails.amend(nav.trail, { focus: { ...here().focus, ...focus } }));
 }
 
 export function openDialog(dialog: Dialog) {
-  nav.trail = trails.openDialog(nav.trail, dialog);
+  move(trails.openDialog(nav.trail, dialog));
 }
 
 export function closeDialog() {
-  nav.trail = trails.closeDialog(nav.trail);
+  move(trails.closeDialog(nav.trail));
 }
 
 export function back() {
-  nav.trail = trails.back(nav.trail);
+  move(trails.back(nav.trail));
 }
 
 export function forward() {
-  nav.trail = trails.forward(nav.trail);
+  move(trails.forward(nav.trail));
 }
 
 export function canGoBack(): boolean {

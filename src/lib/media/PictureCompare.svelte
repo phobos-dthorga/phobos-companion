@@ -1,7 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { LOCALE, t } from "../i18n/runtime";
-  import { register } from "../shortcuts/registry";
   import type { Ground } from "./source";
   import { themeColour } from "./decode";
   import { findEdges, markedPicture, type Edges } from "./edges";
@@ -23,6 +22,9 @@
     ZOOMS,
     type Backdrop,
   } from "./viewing";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { offerKeys, whileShown } = thisPage();
 
   /**
    * A changed picture, before and after (0.50.0; the owner's choice of 22 Nov 2026: all four ways): side by side, flicking between
@@ -67,7 +69,13 @@
   }
   /** The frame's inside width, measured, and the window's height: the room a fitted picture has. */
   let roomWidth = $state(0);
-  let windowHeight = $state(0);
+  let windowHeight = $state(window.innerHeight);
+  whileShown(() => {
+    const measure = () => (windowHeight = window.innerHeight);
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  });
 
   const both = $derived(before !== null && after !== null);
   const difference = $derived(
@@ -169,16 +177,12 @@
   }
 
   // A scope of its own (0.55.0), whether in a dialog (the code viewer, a screenshot) or on a page (Mods, Picks).
-  onMount(() =>
-    register({
-      scope: "media",
-      inDialog: here?.closest("dialog") != null,
-      run: { "media.flick": flick, "media.zoom": stepZoom },
-    }),
-  );
+  offerKeys(() => ({
+    scope: "media",
+    inDialog: here?.closest("dialog") != null,
+    run: { "media.flick": flick, "media.zoom": stepZoom },
+  }));
 </script>
-
-<svelte:window bind:innerHeight={windowHeight} />
 
 {#snippet picture(raster: Raster, label: string)}
   {@const loose = settings.edges ? edgesOf(raster) : null}

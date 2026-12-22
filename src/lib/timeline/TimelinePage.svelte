@@ -5,7 +5,7 @@
   import { COMMIT_ONLY_CHANGELOG } from "../code/presentation";
   import Pager from "../shell/Pager.svelte";
   import { pageHolding, pageOf } from "../shell/paging";
-  import { here, openDialog, setFocus } from "../navigation/navigation.svelte";
+  import { openDialog } from "../navigation/navigation.svelte";
   import { onMount, tick, untrack } from "svelte";
   import type { EntryRequest } from "../code/types";
   import type { GameHome } from "../home/types";
@@ -52,6 +52,9 @@
   import { place as placeOn } from "../navigation/place";
   import { savesByDay, type SaveOnDay } from "./presentation";
   import type { Fact, FactKind, StoodRequest, TimelineReading } from "./types";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { here, setFocus } = thisPage();
 
   /**
    * What happened to a game's products over time: an overview with one lane a product and a mark on each day something happened,

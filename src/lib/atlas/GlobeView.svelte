@@ -26,7 +26,7 @@
     tileLayers,
     type Pictures,
   } from "./art";
-  import type { GlobeScene } from "./globeScene";
+  import type { CameraPlace, GlobeScene } from "./globeScene";
   import { lineStyles, type LayerLines } from "./layers";
   import {
     placeLabels,
@@ -44,6 +44,9 @@
     waterTiles,
     type Atlas,
   } from "./presentation";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { inFront, whileShown } = thisPage();
 
   type Props = {
     atlas: Atlas;
@@ -90,7 +93,7 @@
   /** Hills lie just above the ground and under rivers and roads, as the game draws them. */
   const SPRITE_LIFT = 0.0002;
 
-  let canvas: HTMLCanvasElement;
+  let canvas = $state<HTMLCanvasElement | null>(null);
   let marks: HTMLCanvasElement;
   /** The game's pictures once they arrive (0.128.0); until then the globe is drawn in plain colours. */
   let pictures = $state.raw<Pictures>(new Map());
@@ -120,7 +123,7 @@
   /** Recomputes the labels after each drawing: places, and region names at a size that suits the zoom. */
   function relabel() {
     const drawn = scene;
-    if (!drawn) return;
+    if (!drawn || !canvas) return;
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     const tilePixels = drawn.tilePixels;
@@ -349,22 +352,26 @@
     });
   }
 
-  onMount(() => {
+  // The scene is the heaviest thing the window holds: a hidden page gives it up, and it is drawn again on return, seen from where
+  // it was left. Its canvas goes with it, since a canvas keeps the graphics it was first given.
+  let seenFrom: CameraPlace | null = null;
+  whileShown(() => {
     let cancelled = false;
     let made: GlobeScene | null = null;
+    const drawnOn = canvas;
     const observer = new ResizeObserver(() =>
       made?.resize(frame.clientWidth, frame.clientHeight),
     );
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     import("./globeScene")
       .then(({ GlobeScene }) => {
-        if (cancelled) return;
+        if (cancelled || !drawnOn) return;
         const style = getComputedStyle(document.documentElement);
         const colour = (name: string) =>
           style.getPropertyValue(`--colour-${name}`).trim();
         const base = coloursFor(view, false);
         if (!base) throw new Error("no view to draw");
-        made = new GlobeScene(canvas, atlas.planet, base, {
+        made = new GlobeScene(drawnOn, atlas.planet, base, {
           background: colour("canvas") || "#150a1f",
           glow: GLOW,
           selection: colour("accent") || "#f2a93b",
@@ -384,6 +391,7 @@
         );
         made.setSun(atlas.globe.light?.sun ?? null, shown.daynight ?? false);
         made.resize(frame.clientWidth, frame.clientHeight);
+        if (seenFrom) made.lookFrom(seenFrom);
         observer.observe(frame);
         scene = made;
         const textures = atlas.globe.textures ?? {};
@@ -402,8 +410,10 @@
     return () => {
       cancelled = true;
       observer.disconnect();
+      seenFrom = made?.lookedFrom() ?? seenFrom;
       made?.dispose();
       scene = null;
+      ready = false;
     };
   });
 
@@ -466,8 +476,12 @@
     scene?.select(selected);
   });
 
+  // Flown to once: coming back to the page keeps the view it was left with.
+  let flownTo: typeof focus = null;
   $effect(() => {
-    if (scene && focus) scene.flyTo(focus.tile);
+    if (!scene || !focus || focus === flownTo) return;
+    flownTo = focus;
+    scene.flyTo(focus.tile);
   });
 
   function keydown(event: KeyboardEvent) {
@@ -505,7 +519,9 @@
     })}
     onkeydown={keydown}
   >
-    <canvas bind:this={canvas} aria-hidden="true"></canvas>
+    {#if inFront()}
+      <canvas bind:this={canvas} aria-hidden="true"></canvas>
+    {/if}
   </div>
   <canvas class="marks" bind:this={marks} aria-hidden="true"></canvas>
   <div class="labels" aria-hidden="true">

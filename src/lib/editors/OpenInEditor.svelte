@@ -1,14 +1,17 @@
 <script lang="ts">
+  import { register } from "../shortcuts/registry";
   import { onMount } from "svelte";
   import { t } from "../i18n/runtime";
   import { pluginOn } from "../plugins/state.svelte";
   import { inBrowser } from "../shell/desktopClient";
-  import { register } from "../shortcuts/registry";
   import { keyWords } from "../shortcuts/keys";
   import { keyFor } from "../shortcuts/state.svelte";
   import { openInEditor } from "./desktopClient";
   import { fileName, openedWords } from "./presentation";
   import type { EditorPlace } from "./types";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { whileShown } = thisPage();
 
   /**
    * Open in your editor (0.147.0; the owner, 5 Dec 2026, by card; phobos-modkit docs/editors.md): opens a file of one of the game's
@@ -52,7 +55,7 @@
           };
   }
 
-  onMount(() => {
+  whileShown(() => {
     if (!keyed) return;
     return register({
       scope: "everywhere",

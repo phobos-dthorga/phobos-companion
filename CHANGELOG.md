@@ -4,6 +4,36 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.207.0] - 2026-12-22
+
+**Every page now follows three rules, so that a later version can keep pages in memory** (phobos-rimworld's slice sp-s2.1; the
+owner's cards sp-first-slice and sp-page-rules-order, 22 Dec 2026). **Nothing is kept yet, no setting is added, and pages look and
+work as before.** Tool kit 1.310.0 to 1.310.1, which stops the Mods page stalling. AGENTS.md, "The page rules";
+docs/design-record.md.
+
+### Added
+
+- **A page's place holds still while the page is hidden.** Its tab, its choices and what it has open stay as they were left, and an
+  answer that comes late never moves the page in front. src/lib/shell/thisPage.svelte.ts, src/lib/navigation/navigation.svelte.ts.
+- **A page is asleep while it is hidden.** Its clocks, polls, listeners, shortcuts, charts and waiting bars stop, and the globe gives
+  back its graphics memory. A hidden page is taken out of the window altogether, so Go to anything, a screen note's picture and a
+  screen reader never meet it. src/lib/shell/PageFrame.svelte.
+- **A page says when it holds unsaved work or a running job**, so it will never be let go with it.
+- **The gate holds the rules**: a new page that reads its place, runs a clock or offers its keys the old way is refused
+  (config/code-guards.json), and a check keeps every page alive at once and looks for anything a hidden one still runs
+  (tests/accessibility/page-rules.spec.ts, tests/kept/).
+
+### Changed
+
+- **An added plugin's page is not kept at first**, and docs/plugin-authors.md says so. Leaving Chat still ends its agent, leaving
+  Explorer still lets its snapshot go, and leaving Memory still gives back its key in the game.
+
+### Fixed
+
+- **The Mods page no longer sits for minutes at a full bar** (the owner's screen note 20261222-173410). While any session was editing
+  code, it read the settings changes again for every installed mod's version, about 18 seconds each. It now reads them only for mods
+  an install would change, and the bar moves and names the mods as it goes (kit 1.310.1).
+
 ## [0.206.0] - 2026-12-22
 
 **The Companion has a test list of its own, so a design built in it can be seen in play** (phobos-rimworld's slice dp-s6; the

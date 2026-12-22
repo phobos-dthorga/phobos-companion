@@ -7,7 +7,6 @@
   import type { Failure } from "../shell/types";
   import { askConnections } from "./desktopClient";
   import { onMount } from "svelte";
-  import { register } from "../shortcuts/registry";
   import {
     curve,
     flowPicture,
@@ -36,6 +35,9 @@
   import { openTheirCode } from "../othercode/navigation";
   import { theirName } from "../othercode/presentation";
   import { patchTargetsOf, riskyNodes, type PatchTargets } from "./patches";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { offerKeys } = thisPage();
 
   /**
    * How one thing connects: drawn around it (each kind of connection a hub, its members beyond), as a flow of calls from callers on
@@ -218,24 +220,22 @@
 
   let frame: HTMLDivElement;
 
-  onMount(() =>
-    register({
-      scope: "connections",
-      inDialog: frame.closest("dialog") !== null,
-      run: {
-        "connections.around": () => choose("radial"),
-        "connections.flow": () => choose("flow"),
-        "connections.list": () => choose("list"),
-        "connections.zoom-in": () => (scale = zoomed(scale, 1)),
-        "connections.zoom-out": () => (scale = zoomed(scale, -1)),
-        "connections.fit": () => {
-          scale = 1;
-          pan = { x: 0, y: 0 };
-        },
-        "connections.back": back,
+  offerKeys(() => ({
+    scope: "connections",
+    inDialog: frame.closest("dialog") !== null,
+    run: {
+      "connections.around": () => choose("radial"),
+      "connections.flow": () => choose("flow"),
+      "connections.list": () => choose("list"),
+      "connections.zoom-in": () => (scale = zoomed(scale, 1)),
+      "connections.zoom-out": () => (scale = zoomed(scale, -1)),
+      "connections.fit": () => {
+        scale = 1;
+        pan = { x: 0, y: 0 };
       },
-    }),
-  );
+      "connections.back": back,
+    },
+  }));
 </script>
 
 <div class="connections" bind:this={frame} data-ask>

@@ -827,6 +827,7 @@ what failed, and exits 0 only when everything passed. It takes about 5 to 8 minu
 | Stage | Step | What it runs |
 | --- | --- | --- |
 | Rules | shared rules | `phobos_modkit rules check`: `CLAUDE.md` imports and `AGENTS.md` names `every-session.md` |
+| Rules | code guards | `phobos_modkit code guards`: no page reads the live place, runs a raw clock or offers its keys past `thisPage()` (`config/code-guards.json`) |
 | Web | web format | Prettier `--check .` (Markdown is left out by `.prettierignore`) |
 | Web | web types | `svelte-check --fail-on-warnings` |
 | Web | web tests | Vitest: 60 `*.test.ts` files under `src/` |
@@ -847,6 +848,10 @@ what failed, and exits 0 only when everything passed. It takes about 5 to 8 minu
   show, and every entry is reached from somewhere.
 - `src/lib/shortcuts/shortcuts.test.ts`: keys that can work together differ; at most one of Shift, Ctrl, Alt.
 - `src/lib/shell/presentation.test.ts`: the version in `package.json` and `src-tauri/Cargo.toml` match.
+- `config/code-guards.json` (the gate's "code guards" step): pages read their place, offer keys and run clocks through
+  `thisPage()`; each exception says why.
+- `tests/accessibility/page-rules.spec.ts`: every page kept alive at once (`tests/kept/`, served by Vite on 127.0.0.1:4174 and
+  never part of the program); a hidden one runs no clock, listener, request, chart or globe, and is not in the document.
 - `tests/accessibility/*.spec.ts`: each page drawn with `mockHost`, checked with axe and by keyboard; `useInstalledPolicy` puts
   the installed program's CSP on the page so a picture it would refuse fails here too.
 - Rust host tests: each module's checks and argument building, with no kit run and no window.
@@ -868,14 +873,15 @@ A checklist, in the order the work usually goes. Each item is something a test o
 4. **The commands.** In `src-tauri/src/lib.rs`: `mod <page>_page;`, one `#[tauri::command]` per request, one line each, an
    `on_progress: Channel<kit::Progress>` where work takes time, and each name in `generate_handler!`.
 5. **The window folder.** `src/lib/<page>/`: `desktopClient.ts` (`ask`, `progressChannel`), `presentation.ts` with its tests,
-   `types.ts`, and the `.svelte` view. Look in `src/lib/shell/` and `src/app.css` before writing a helper or a style.
+   `types.ts`, and the `.svelte` view, written to **the page rules** (`AGENTS.md`: `thisPage()` for its place, its clocks, its
+   shortcuts and its unsaved work). Look in `src/lib/shell/` and `src/app.css` before writing a helper or a style.
 6. **The page's name.** `PAGE_NAMES` (`src/lib/navigation/place.ts:5`), and its plugin's `pages` in `config/plugins.json` if not everyone needs it.
 7. **The page list.** `PageRail.svelte`: its `page-<name>` words and its group; `waiting.svelte.ts` if it counts what waits.
 8. **The App.** `src/App.svelte`: import the view, add its `page.<name>` shortcut to the page map, its branch, its
-   `source-body-<name>` line.
+   `source-body-<name>` line; and the same view in `tests/kept/Kept.svelte`, which checks it sleeps while hidden.
 9. **Tabs**, if it is too long for one scroll: its row in `PAGE_TABS` (`src/lib/shell/tabs.ts:27`), at most nine.
 10. **Shortcuts.** `src/lib/shortcuts/actions.ts`: `page.<name>`, its moves in a scope of its own (added to `SCOPES` and
-    `TOGETHER`), `forAgents` where it applies; the view calls `register`. A single key first where one is free.
+    `TOGETHER`), `forAgents` where it applies; the view calls `offerKeys`. A single key first where one is free.
 11. **Words.** Every key in `locales/en-AU.json`: the page's, its shortcuts' (`shortcut-…`), its scope's, its tabs'.
 12. **The Guide.** `guide/page-<name>.md` (`docs/guide-entries.md` gives the format), any How do I…? entry whose steps change,
     any new word as a `term-` entry; `for: agents` where it applies.

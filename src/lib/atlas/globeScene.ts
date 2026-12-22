@@ -348,6 +348,9 @@ function shaderColour(hex: string): Color {
   return new Color(hex).convertLinearToSRGB();
 }
 
+/** The camera's place, in planet radii from the middle. */
+export type CameraPlace = [number, number, number];
+
 export class GlobeScene {
   private readonly renderer: WebGLRenderer;
   private readonly scene = new Scene();
@@ -728,6 +731,19 @@ export class GlobeScene {
       Math.max(0.05, spherical.phi - north * step),
     );
     this.camera.position.setFromSpherical(spherical);
+    this.camera.lookAt(0, 0, 0);
+    this.controls.update();
+    this.changed();
+  }
+
+  /** Where it is seen from, to look from there again in another scene of the same planet. */
+  lookedFrom(): CameraPlace {
+    const { x, y, z } = this.camera.position;
+    return [x, y, z];
+  }
+
+  lookFrom(place: CameraPlace): void {
+    this.camera.position.set(...place);
     this.camera.lookAt(0, 0, 0);
     this.controls.update();
     this.changed();

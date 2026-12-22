@@ -11,6 +11,9 @@
   import { askTheirCode, decompileAssembly } from "./desktopClient";
   import { isGameItself } from "./presentation";
   import type { Decompiled, Held, Holder, Shown } from "./types";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { keepWhile } = thisPage();
 
   /**
    * Their code (0.26.0; the owner chose "Read and compare, on your press"): another author's type or member, from their public
@@ -98,6 +101,9 @@
   const declaration = $derived(
     view.state === "shown" ? (view.shown.found[chosen] ?? null) : null,
   );
+
+  // A decompile under way.
+  keepWhile(() => view.state === "decompiling");
 </script>
 
 <section class="panel-part their" aria-labelledby="their-title">

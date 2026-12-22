@@ -2,12 +2,10 @@
   import { onMount } from "svelte";
   import { t } from "../i18n/runtime";
   import { forgetAddresses } from "../media/addresses";
-  import { here, setFocus } from "../navigation/navigation.svelte";
   import AskSession from "../notes/AskSession.svelte";
   import FailurePanel from "../shell/FailurePanel.svelte";
   import Placeholder from "../shell/Placeholder.svelte";
   import type { Failure } from "../shell/types";
-  import { register } from "../shortcuts/registry";
   import { keyWords } from "../shortcuts/keys";
   import { keyFor } from "../shortcuts/state.svelte";
   import { answerPick, readPicks } from "./desktopClient";
@@ -26,6 +24,9 @@
     type Placed,
   } from "./presentation";
   import { NONE, TOP, type PicksList, type PickTry, type Use } from "./types";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { here, setFocus, offerKeys, keepWhile } = thisPage();
 
   /**
    * Picks (0.55.0; the owner, 23 Nov 2026: "Go ahead and build the picks page"): every picture and sound a repository's art tools
@@ -197,23 +198,31 @@
 
   onMount(() => {
     void load();
-    return register({
-      scope: "picks",
-      inDialog: false,
-      run: {
-        "picks.next-try": () => stepTry(1),
-        "picks.previous-try": () => stepTry(-1),
-        "picks.next-pick": () => stepPick(1),
-        "picks.previous-pick": () => stepPick(-1),
-        "picks.choose": () => void keep(pressed(), typed()),
-        "picks.none": () => choose([NONE], typed()),
-        "picks.add-choice": () => toggleFocus(),
-      },
-    });
+  });
+  offerKeys({
+    scope: "picks",
+    inDialog: false,
+    run: {
+      "picks.next-try": () => stepTry(1),
+      "picks.previous-try": () => stepTry(-1),
+      "picks.next-pick": () => stepPick(1),
+      "picks.previous-pick": () => stepPick(-1),
+      "picks.choose": () => void keep(pressed(), typed()),
+      "picks.none": () => choose([NONE], typed()),
+      "picks.add-choice": () => toggleFocus(),
+    },
   });
 
   /** The key that picks the try in focus, as the lead names it (0.148.0: Ctrl + Enter, or Alt + C with easier keys). */
   const chooseKey = $derived(keyFor("picks.choose"));
+
+  // Choices made and words typed that are not kept yet.
+  keepWhile(
+    () =>
+      busy ||
+      Object.keys(choicesOf).length > 0 ||
+      Object.values(wordsOf).some((words) => words.trim() !== ""),
+  );
 </script>
 
 <div class="eyebrow accent">{t("picks-kicker")}</div>

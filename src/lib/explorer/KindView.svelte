@@ -1,7 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { t } from "../i18n/runtime";
-  import { setFocus } from "../navigation/navigation.svelte";
   import FailurePanel from "../shell/FailurePanel.svelte";
   import Pager from "../shell/Pager.svelte";
   import Placeholder from "../shell/Placeholder.svelte";
@@ -24,6 +23,9 @@
     remembered,
   } from "./snapshot.svelte";
   import type { AnswerReading, KindPage, Request, WhyAnswer } from "./types";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { setFocus } = thisPage();
 
   /**
    * One kind's objects in the held snapshot, a page at a time, as found or largest first, narrowed by a word in their

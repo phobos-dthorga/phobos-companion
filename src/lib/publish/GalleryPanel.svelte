@@ -9,7 +9,6 @@
   import WindowDialog from "../shell/WindowDialog.svelte";
   import { heard, started, type ProgressState } from "../shell/progress";
   import type { Failure } from "../shell/types";
-  import { register } from "../shortcuts/registry";
   import {
     acceptedGalleryPictures,
     chooseGalleryPicture,
@@ -26,6 +25,9 @@
     type Gallery,
     type GalleryEntry,
   } from "./gallery";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { offerKeys, keepWhile } = thisPage();
 
   let {
     game,
@@ -84,31 +86,29 @@
   onMount(() => {
     void load();
   });
-  onMount(() =>
-    register({
-      scope: "publish",
-      inDialog: false,
-      run: {
-        "publish.gallery-prepare": () => {
-          if (!disabled && dirty) void prepare();
-        },
-        "publish.gallery-refresh": () => {
-          if (!disabled && !dirty && galleryState?.wanted == null)
-            question = "refresh";
-        },
-        "publish.gallery-send": () => {
-          if (
-            !disabled &&
-            uploads &&
-            !dirty &&
-            galleryState?.hasChanges &&
-            galleryState.itemId
-          )
-            question = "send";
-        },
+  offerKeys({
+    scope: "publish",
+    inDialog: false,
+    run: {
+      "publish.gallery-prepare": () => {
+        if (!disabled && dirty) void prepare();
       },
-    }),
-  );
+      "publish.gallery-refresh": () => {
+        if (!disabled && !dirty && galleryState?.wanted == null)
+          question = "refresh";
+      },
+      "publish.gallery-send": () => {
+        if (
+          !disabled &&
+          uploads &&
+          !dirty &&
+          galleryState?.hasChanges &&
+          galleryState.itemId
+        )
+          question = "send";
+      },
+    },
+  });
 
   function open(shot: Shot) {
     openDialog({
@@ -203,6 +203,9 @@
     }
     finish();
   }
+
+  // A gallery changed and not prepared, or being prepared or sent.
+  keepWhile(() => dirty || working !== null);
 </script>
 
 <section aria-label={t("publish-gallery-title")}>

@@ -7,6 +7,9 @@
    */
   import { onMount } from "svelte";
   import type { EChartsCoreOption, EChartsType } from "./echartsCore";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { inFront } = thisPage();
 
   let {
     options,
@@ -26,8 +29,14 @@
   let instance = $state.raw<EChartsType | null>(null);
   let reducedMotion = $state(false);
 
+  const wanted = $derived(options(reducedMotion));
+  let drawnWith: EChartsCoreOption | null = null;
+
+  // A chart on a hidden page keeps its picture and is drawn again on return, only where what it shows has changed.
   $effect(() => {
-    instance?.setOption(options(reducedMotion), { notMerge: true });
+    if (!instance || !inFront() || wanted === drawnWith) return;
+    drawnWith = wanted;
+    instance.setOption(wanted, { notMerge: true });
   });
 
   onMount(() => {
@@ -44,7 +53,10 @@
         drawn.on("click", (event: { dataIndex?: number }) => {
           if (typeof event.dataIndex === "number") onpick?.(event.dataIndex);
         });
-        observer = new ResizeObserver(() => drawn.resize());
+        // Off the screen it has no size to be drawn at.
+        observer = new ResizeObserver(() => {
+          if (container.clientWidth > 0) drawn.resize();
+        });
         observer.observe(container);
         instance = drawn;
       })

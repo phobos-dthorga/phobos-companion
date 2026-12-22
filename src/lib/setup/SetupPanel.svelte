@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { every } from "../shell/every";
   import { onDestroy, onMount } from "svelte";
   import { t } from "../i18n/runtime";
   import { goPage } from "../navigation/navigation.svelte";
@@ -17,6 +18,9 @@
   import { arrived, GROUPS, inGroup, offer, outcome } from "./presentation";
   import { rememberSetup } from "./state.svelte";
   import type { Fetching, SetupReading, SetupRow, SetupState } from "./types";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { keepWhile } = thisPage();
 
   /**
    * Settings → Setup (0.87.0; the owner's choices by card, 25 Nov 2026: a setup check, in a Settings tab, "Show command, run on
@@ -29,7 +33,7 @@
   let asking = $state<string | null>(null);
   let busy = $state(false);
   let said = $state<{ ok: boolean; words: string } | null>(null);
-  let poll: ReturnType<typeof setInterval> | undefined;
+  let stopPoll: (() => void) | undefined;
 
   const rows = $derived(
     reading.state === "ready" ? reading.setup.rows : ([] as SetupRow[]),
@@ -56,10 +60,13 @@
     settle(await readSetup());
   }
 
-  /** While a fetch runs, its output is read each second; when it ends, the setup is read again. */
+  /**
+   * While a fetch runs, its output is read each second, on a hidden page too, since it is this page's own job; when it ends, the
+   * setup is read again.
+   */
   function watch() {
-    if (poll) return;
-    poll = setInterval(() => void tick(), 1000);
+    if (stopPoll) return;
+    stopPoll = every(1000, tick);
   }
 
   async function tick() {
@@ -67,8 +74,8 @@
     if (answer.state !== "ready") return;
     fetching = answer.fetching;
     if (!fetching || outcome(fetching).kind !== "running") {
-      clearInterval(poll);
-      poll = undefined;
+      stopPoll?.();
+      stopPoll = undefined;
       await load();
     }
   }
@@ -148,7 +155,10 @@
   }
 
   onMount(load);
-  onDestroy(() => clearInterval(poll));
+  onDestroy(() => stopPoll?.());
+
+  // A program being fetched for the person.
+  keepWhile(() => running || busy);
 </script>
 
 <section

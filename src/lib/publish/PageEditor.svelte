@@ -14,6 +14,9 @@
   } from "./desktopClient";
   import { pictureViews } from "./presentation";
   import type { PagePicture, PageText } from "./types";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { keepWhile } = thisPage();
 
   /**
    * The Workshop page editor (0.69.0; the owner's choice of 23 Nov 2026: "Edit in Companion"): the page's BBCode on the left, Steam's
@@ -147,6 +150,9 @@
     clearTimeout(timer);
     letPicturesGo();
   });
+
+  // A page changed and not saved.
+  keepWhile(() => changed || busy);
 </script>
 
 {#if reading.state === "reading"}

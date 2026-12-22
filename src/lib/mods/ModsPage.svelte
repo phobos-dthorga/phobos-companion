@@ -10,7 +10,6 @@
   import AskSession from "../notes/AskSession.svelte";
   import Pager from "../shell/Pager.svelte";
   import { pageHolding, pageOf } from "../shell/paging";
-  import { here, setFocus } from "../navigation/navigation.svelte";
   import { reveal } from "../shell/reveal";
   import { openDialog } from "../navigation/navigation.svelte";
   import { onMount, untrack } from "svelte";
@@ -91,6 +90,9 @@
     TextureMod,
     TexturesReading,
   } from "./types";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { here, setFocus, inFront, whileShown, keepWhile } = thisPage();
 
   let { game }: { game: GameHome } = $props();
 
@@ -184,7 +186,7 @@
   const RUNNING_LOOK_MS = 4000;
   $effect(() => {
     const names = running;
-    if (names.length === 0) return;
+    if (names.length === 0 || !inFront()) return;
     let stopped = false;
     const stop = every(RUNNING_LOOK_MS, async () => {
       const still = await programsRunning(names);
@@ -511,9 +513,14 @@
     void texturePairsOffered(game.id).then(
       (offered) => (pairsOffered = offered),
     );
+  });
+  whileShown(() => {
     window.addEventListener("focus", onFocus);
     return () => window.removeEventListener("focus", onFocus);
   });
+
+  // A build, an install, a backup or an encoding under way.
+  keepWhile(() => busy !== null || working !== null);
 </script>
 
 {#snippet entryList(

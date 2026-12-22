@@ -23,7 +23,6 @@
   import ProgressBar from "../shell/ProgressBar.svelte";
   import RichText from "../shell/RichText.svelte";
   import WindowDialog from "../shell/WindowDialog.svelte";
-  import { register } from "../shortcuts/registry";
   import { openDialog } from "../navigation/navigation.svelte";
   import CommitConnections from "../connections/CommitConnections.svelte";
   import { plainText } from "../shell/inline";
@@ -61,6 +60,9 @@
     EntryRequest,
     FileChange,
   } from "./types";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { offerKeys } = thisPage();
 
   /**
    * The code behind one changelog entry, over the whole window: the commit that wrote the entry, the files it changed with code
@@ -426,25 +428,22 @@
       painted = {};
       if (file) open(file);
     });
-    const stopKeys = register({
-      scope: "code",
-      inDialog: true,
-      run: {
-        "code.changes": () => (mode = "changes"),
-        "code.new": () => (mode = "new"),
-        "code.old": () => (mode = "old"),
-        "code.connections": () => (mode = "connections"),
-        "code.next-file": () => stepFile(1),
-        "code.previous-file": () => stepFile(-1),
-        "code.read": () => {
-          if (readable) readAsPage = !readAsPage;
-        },
+    return stopColours;
+  });
+  offerKeys({
+    scope: "code",
+    inDialog: true,
+    run: {
+      "code.changes": () => (mode = "changes"),
+      "code.new": () => (mode = "new"),
+      "code.old": () => (mode = "old"),
+      "code.connections": () => (mode = "connections"),
+      "code.next-file": () => stepFile(1),
+      "code.previous-file": () => stepFile(-1),
+      "code.read": () => {
+        if (readable) readAsPage = !readAsPage;
       },
-    });
-    return () => {
-      stopColours();
-      stopKeys();
-    };
+    },
   });
 </script>
 

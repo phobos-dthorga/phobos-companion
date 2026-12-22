@@ -9,7 +9,7 @@
   import ProgressBar from "../shell/ProgressBar.svelte";
   import { heard, started } from "../shell/progress";
   import { reveal } from "../shell/reveal";
-  import { go, here, setFocus } from "../navigation/navigation.svelte";
+  import { go } from "../navigation/navigation.svelte";
   import { askConnections } from "../connections/desktopClient";
   import type { Found, Thing } from "../connections/types";
   import { openInEditor } from "../editors/desktopClient";
@@ -32,6 +32,9 @@
   import { nameOf } from "../notes/notes";
   import { prepareFault } from "../ai/desktopClient";
   import { ai, loadAi } from "../ai/state.svelte";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { here, setFocus } = thisPage();
 
   /** Explain this fault shows only once an AI service and its model are ready (0.71.0, Settings → AI). */
   onMount(() => void loadAi());

@@ -1,7 +1,10 @@
 <script lang="ts">
   import { t } from "../i18n/runtime";
-  import { go, here } from "../navigation/navigation.svelte";
+  import { go } from "../navigation/navigation.svelte";
   import { place } from "../navigation/place";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { here } = thisPage();
 
   /**
    * A page's way into the Guide (0.37.0): one button, opening one entry as a step of the trail, so Back returns. Pages with nothing

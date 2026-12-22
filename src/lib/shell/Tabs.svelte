@@ -1,11 +1,12 @@
 <script lang="ts">
   import { onMount, tick, type Snippet } from "svelte";
   import { t } from "../i18n/runtime";
-  import { goTab, here } from "../navigation/navigation.svelte";
-  import { register } from "../shortcuts/registry";
   import { keyFor } from "../shortcuts/state.svelte";
   import { keyWords } from "../shortcuts/keys";
   import { MOST_TABS, tabAt, tabBeside, tabShown, type Tab } from "./tabs";
+  import { thisPage } from "./thisPage.svelte";
+
+  const { here, goTab, offerKeys } = thisPage();
 
   /**
    * A page's parts as tabs across it (0.66.0; the owner's choice of 23 Nov 2026), one part shown at a time. The tab shown is the
@@ -50,25 +51,23 @@
     void choose(move(), true);
   }
 
-  onMount(() =>
-    register({
-      scope: "everywhere",
-      inDialog: false,
-      run: {
-        "tab.previous": () => void choose(tabBeside(tabs, shown, -1)),
-        "tab.next": () => void choose(tabBeside(tabs, shown, 1)),
-        ...Object.fromEntries(
-          Array.from({ length: MOST_TABS }, (_, index) => [
-            `tab.${index + 1}`,
-            () => {
-              const next = tabAt(tabs, index + 1);
-              if (next) void choose(next);
-            },
-          ]),
-        ),
-      },
-    }),
-  );
+  offerKeys({
+    scope: "everywhere",
+    inDialog: false,
+    run: {
+      "tab.previous": () => void choose(tabBeside(tabs, shown, -1)),
+      "tab.next": () => void choose(tabBeside(tabs, shown, 1)),
+      ...Object.fromEntries(
+        Array.from({ length: MOST_TABS }, (_, index) => [
+          `tab.${index + 1}`,
+          () => {
+            const next = tabAt(tabs, index + 1);
+            if (next) void choose(next);
+          },
+        ]),
+      ),
+    },
+  });
 </script>
 
 <div class="tabs" role="tablist" aria-label={label}>

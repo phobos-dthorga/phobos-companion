@@ -8,7 +8,6 @@
   import { formatWhen } from "../shell/dates";
   import { heard, started } from "../shell/progress";
   import type { Failure } from "../shell/types";
-  import { register } from "../shortcuts/registry";
   import {
     compareList,
     exportList,
@@ -30,6 +29,9 @@
     MissingMod,
     ModsListing,
   } from "./types";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { offerKeys, keepWhile } = thisPage();
 
   /**
    * Saved lists (0.48.0; the owner's choices of 22 Nov 2026: lists saved by name, kept at each game start, each save's own,
@@ -233,12 +235,15 @@
 
   onMount(() => {
     void load();
-    return register({
-      scope: "everywhere",
-      inDialog: false,
-      run: { "look-again": () => void load() },
-    });
   });
+  offerKeys({
+    scope: "everywhere",
+    inDialog: false,
+    run: { "look-again": () => void load() },
+  });
+
+  // A list being saved or loaded, or a name typed for one.
+  keepWhile(() => busy || name.trim() !== "");
 </script>
 
 {#if said}

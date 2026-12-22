@@ -553,9 +553,25 @@ The layers, the folder map, a page's parts, how the kit runs and how to add a pa
   think that the app ... is broken"), and its button says it is working until it is done.
 - **Quantities are preset buttons or the game's own kind of control**, not sliders.
 - **Every move goes through the window's trail** (owner, 19 Nov 2026: `docs/cross-links.md`, N1 to N3): a link calls `go` or
-  `openDialog` (`src/lib/navigation/navigation.svelte.ts`), a choice on a page calls `setFocus` and reads it back from `here()`,
+  `openDialog` (`src/lib/navigation/navigation.svelte.ts`), a choice on a page calls `setFocus` and reads it back from `here()`
+  (both from `thisPage()`: the page rules, below),
   and the code viewer and the changelog as it stood are drawn by the App from the trail, never by a page. A new page lists the
   focus keys it reads in `docs/cross-links.md`, and a new kind of thing joins Go to anything (`src/lib/navigation/goto.ts`).
+- **The page rules** (0.207.0; the owner's cards of 22 Dec 2026, `sp-first-slice` and `sp-page-rules-order`; phobos-rimworld's
+  `docs/development/companion-speed.md`, SP3). A page can be **hidden and still alive**, so every page, and every part that may sit
+  in one, asks `thisPage()` (`src/lib/shell/thisPage.svelte.ts`) instead of the window:
+  1. **Its place holds still while it is hidden**: `here`, `setFocus` and `goTab` come from `thisPage()`, never from
+     `navigation.svelte.ts`. `go` and `openDialog`, which leave the page, still come from there.
+  2. **It is asleep while it is hidden**: a clock, a poll or a listener on the window starts in `whileShown` and is stopped by what
+     that returns; shortcuts go through `offerKeys`; a chart, the globe or anything else that draws or holds the graphics card is
+     drawn only while `inFront()`; `onReturn` catches up. **The one exception is asking after a job the page itself started.**
+  3. **It is never let go while it holds unsaved work or a running job**: the part that holds it says so with `keepWhile`.
+  `PageFrame.svelte` takes a hidden page **out of the document**, so nothing that looks for words, ids or dialogs finds it: a page
+  keeps no element it looks up itself across being hidden. **What the owner chose to end on leaving a page still ends**: Chat's
+  agent, Explorer's snapshot, Memory's key in the game. **An added plugin's page is not kept at first.** The gate's "code guards"
+  step (`config/code-guards.json`) refuses a new reader of the live place, a new raw clock or listener, and shortcuts offered past
+  `offerKeys`; `tests/accessibility/page-rules.spec.ts` keeps every page alive at once and checks that hidden ones run nothing. A
+  new page joins the harness it reads, `tests/kept/Kept.svelte`.
 - **The Guide is kept with the program** (0.34.0; the owner, 20 Nov 2026: "documentation, or an encyclopedia, into the Companion,
   so I know what to do or how to find something"). **A change that adds or alters a page, a panel or a button updates its entries
   in `guide/` in the same commit**: the page's entry, any How do I…? answer whose steps it changes, and a word it introduces. Each
@@ -564,7 +580,8 @@ The layers, the folder map, a page's parts, how the kit runs and how to add a pa
   `src/lib/guide/entries.test.ts` refuses a page with no entry, a link or See also to no entry, a Take me there a page cannot
   show, and an entry nothing links to.
 - **A page's common moves have keyboard shortcuts** (owner, 19 Nov 2026), listed once in `src/lib/shortcuts/actions.ts` with its
-  default, and offered by the view while it is on screen (`register` in `src/lib/shortcuts/registry.ts`). They never act in a text
+  default, and offered by the view while it is on screen (`offerKeys` from `thisPage()`; the window's own parts use `register` in
+  `src/lib/shortcuts/registry.ts`). They never act in a text
   box or a part that takes keys itself, and every one can be changed or turned off in Settings. A new page adds its moves there in
   the same change. **Once every letter was taken** (all 26 since 0.50.0), the owner allowed two more ways (23 Nov 2026: "repeat
   where never together (while trying to prevent confusion) and just using Shift, Ctrl, Alt, keys"): **a key may repeat in places

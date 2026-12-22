@@ -13,6 +13,9 @@
     AiPrepared,
     AiStep,
   } from "./types";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { keepWhile } = thisPage();
 
   /**
    * One question to an AI service, on any page (0.71.0 for Explain this fault on Logs; shared since 0.72.0 by Summarise this
@@ -195,6 +198,9 @@
       count: call.characters,
     });
   }
+
+  // An answer on its way, or waiting for a yes.
+  keepWhile(() => now.step === "sending" || now.step === "waiting");
 </script>
 
 {#snippet called(calls: AiCallView[])}

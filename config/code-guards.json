@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 1,
+  "description": "Rules this repository keeps in one place. A page's own rules are in AGENTS.md, The page rules.",
+  "guards": [
+    {
+      "id": "page-place",
+      "rule": "A page and its parts read their place, and move it, through the page they are on, so it holds still while the page is hidden (AGENTS.md, The page rules).",
+      "use": "thisPage() (src/lib/shell/thisPage.svelte.ts)",
+      "pattern": "import\\s*\\{[^}]*\\b(?:here|nav|setFocus|goTab)\\b[^}]*\\}\\s*from\\s*\"[^\"]*navigation\\.svelte\"|import\\s*\\*\\s*as\\s+\\w+\\s+from\\s*\"[^\"]*navigation\\.svelte\"",
+      "files": ["src/**/*.svelte", "src/**/*.ts"],
+      "strings": true,
+      "except": [
+        {
+          "path": "src/App.svelte",
+          "why": "the window itself, which shows the live place"
+        },
+        {
+          "path": "src/lib/shell/thisPage.svelte.ts",
+          "why": "the shared place itself"
+        },
+        {
+          "path": "src/lib/notes/ScreenNoteButton.svelte",
+          "why": "a part of the window, which belongs to no page: a screen note is about what is in front"
+        },
+        {
+          "path": "src/lib/editors/FollowAlong.svelte",
+          "why": "a part of the window, which belongs to no page: the editor follows what is in front"
+        },
+        {
+          "path": "src/lib/navigation/navigation.svelte.test.ts",
+          "why": "the check of the live place itself"
+        }
+      ]
+    },
+    {
+      "id": "page-shortcuts",
+      "rule": "A page and its parts offer their shortcuts only while the page is shown (AGENTS.md, The page rules).",
+      "use": "offerKeys from thisPage() (src/lib/shell/thisPage.svelte.ts)",
+      "pattern": "import\\s*\\{[^}]*\\bregister\\b[^}]*\\}\\s*from\\s*\"[^\"]*registry\"",
+      "files": ["src/**/*.svelte", "src/**/*.ts"],
+      "strings": true,
+      "except": [
+        {
+          "path": "src/App.svelte",
+          "why": "the window itself: the page keys work on every page"
+        },
+        {
+          "path": "src/lib/shell/thisPage.svelte.ts",
+          "why": "the shared place itself"
+        },
+        {
+          "path": "src/lib/notes/ScreenNoteButton.svelte",
+          "why": "a part of the window, which belongs to no page"
+        },
+        {
+          "path": "src/lib/notes/ReportButton.svelte",
+          "why": "a part of the window, which belongs to no page"
+        },
+        {
+          "path": "src/lib/pictures/PictureButton.svelte",
+          "why": "a part of the window, which belongs to no page"
+        },
+        {
+          "path": "src/lib/editors/OpenInEditor.svelte",
+          "why": "one key at a time, inside whileShown"
+        },
+        {
+          "path": "src/lib/shortcuts/registry.test.ts",
+          "why": "the check of the registry itself"
+        }
+      ]
+    },
+    {
+      "id": "page-asleep",
+      "rule": "A page's clocks and window listeners stop while the page is hidden (AGENTS.md, The page rules).",
+      "use": "whileShown from thisPage(), with every() for asking again and again (src/lib/shell/thisPage.svelte.ts, every.ts)",
+      "pattern": "\\bsetInterval\\s*\\(|\\b(?:window|document)\\s*\\.\\s*addEventListener\\s*\\(|<svelte:(?:window|document|body)\\b",
+      "files": ["src/**/*.svelte", "src/**/*.ts"],
+      "strings": true,
+      "except": [
+        {
+          "path": "src/App.svelte",
+          "why": "the window itself"
+        },
+        {
+          "path": "src/lib/shell/every.ts",
+          "why": "the shared clock itself; its page callers sit inside whileShown"
+        },
+        {
+          "path": "src/lib/shell/ActivityStrip.svelte",
+          "why": "a part of the window, which belongs to no page"
+        },
+        {
+          "path": "src/lib/pictures/PictureButton.svelte",
+          "why": "a part of the window, which belongs to no page"
+        },
+        {
+          "path": "src/lib/home/GamePicker.svelte",
+          "why": "a part of the window, which belongs to no page"
+        },
+        {
+          "path": "src/lib/plugins/added.svelte.ts",
+          "why": "added plugins' own clock, which runs whichever page is in front"
+        },
+        {
+          "path": "src/lib/plugins/door.ts",
+          "why": "an added plugin's page, which is not kept"
+        },
+        {
+          "path": "src/lib/mods/ModsPage.svelte",
+          "why": "one listener, inside whileShown"
+        },
+        {
+          "path": "src/lib/media/PictureCompare.svelte",
+          "why": "one listener, inside whileShown"
+        }
+      ]
+    },
+    {
+      "id": "page-every",
+      "rule": "A page asks again and again only while it is shown (AGENTS.md, The page rules).",
+      "use": "whileShown from thisPage(), around every() (src/lib/shell/thisPage.svelte.ts)",
+      "pattern": "\\A(?=[\\s\\S]*import\\s*\\{[^}]*\\bevery\\b[^}]*\\}\\s*from\\s*\"[^\"]*every\")(?![\\s\\S]*\\b(?:whileShown|inFront)\\()",
+      "files": ["src/**/*.svelte", "src/**/*.ts"],
+      "except": [
+        {
+          "path": "src/lib/activity/ActivityMeters.svelte",
+          "why": "a part of the window, which belongs to no page"
+        },
+        {
+          "path": "src/lib/setup/SetupPanel.svelte",
+          "why": "asks after the job it started, so a hidden page still hears it end; it holds the page while that runs"
+        },
+        {
+          "path": "src/lib/shell/every.test.ts",
+          "why": "the check of the clock itself"
+        }
+      ],
+      "strings": true
+    }
+  ]
+}

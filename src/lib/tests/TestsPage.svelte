@@ -3,8 +3,9 @@
   import FilterBox from "../shell/FilterBox.svelte";
   import Pager from "../shell/Pager.svelte";
   import { pageHolding, pageOf, type Paged } from "../shell/paging";
-  import { go, here, setFocus } from "../navigation/navigation.svelte";
+  import { go } from "../navigation/navigation.svelte";
   import { reveal } from "../shell/reveal";
+  import { thisPage } from "../shell/thisPage.svelte";
   import { untrack } from "svelte";
   import { onMount } from "svelte";
   import { readList } from "../performance/desktopClient";
@@ -58,6 +59,8 @@
     VerdictWord,
   } from "./types";
 
+  const { here, setFocus, keepWhile } = thisPage();
+
   let { game }: { game: GameHome } = $props();
   /** Ctrl + F's filter over every shelf's rows (0.110.0). */
   let filterText = $state("");
@@ -70,6 +73,10 @@
   let noting = $state<string | null>(null);
   let notes = $state<Record<string, string>>({});
   let busy = $state<string | null>(null);
+  // A verdict on its way, or a note typed and not sent.
+  keepWhile(
+    () => busy !== null || (noting !== null && !!notes[noting]?.trim()),
+  );
   let said = $state("");
   /** Where each repository's code notes its rows (kit 1.36.0), read after the lists; missing while read or when it fails. */
   let code = $state<Record<string, CodePlace[]>>({});

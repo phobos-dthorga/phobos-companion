@@ -10,6 +10,9 @@
     readAutomatic,
     readRecordsStatus,
   } from "./desktopClient";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { whileShown, keepWhile } = thisPage();
 
   /**
    * Back up your records (0.22.0; docs/later.md, item 2), on the Settings page: what a copy holds, where it goes, how old the newest
@@ -50,7 +53,7 @@
     if (fresh) await load();
   }
 
-  onMount(() => {
+  whileShown(() => {
     void lookAtTimer();
     return every(LOOK_MS, lookAtTimer);
   });
@@ -104,6 +107,9 @@
     void saved;
     untrack(() => void load());
   });
+
+  // A backup under way.
+  keepWhile(() => busy);
 </script>
 
 <section

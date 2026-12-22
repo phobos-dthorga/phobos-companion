@@ -2,7 +2,7 @@
   import { onMount } from "svelte";
   import type { GameHome } from "../home/types";
   import { t } from "../i18n/runtime";
-  import { go, goPage, here } from "../navigation/navigation.svelte";
+  import { go, goPage } from "../navigation/navigation.svelte";
   import { place } from "../navigation/place";
   import FailurePanel from "../shell/FailurePanel.svelte";
   import Placeholder from "../shell/Placeholder.svelte";
@@ -15,6 +15,9 @@
   import UpdatesPanel from "../updates/UpdatesPanel.svelte";
   import Tabs from "../shell/Tabs.svelte";
   import { tabsOf } from "../shell/tabs";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { here } = thisPage();
 
   /**
    * About (0.25.0; the owner: "I keep forgetting which version I have installed"): the version running, what it was built from

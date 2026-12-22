@@ -1,16 +1,15 @@
 <script lang="ts">
   import LabelField from "../shell/LabelField.svelte";
-  import { onDestroy, onMount } from "svelte";
+  import { onDestroy, onMount, untrack } from "svelte";
   import type { GameHome } from "../home/types";
   import { t } from "../i18n/runtime";
-  import { here } from "../navigation/navigation.svelte";
   import FailurePanel from "../shell/FailurePanel.svelte";
   import Placeholder from "../shell/Placeholder.svelte";
   import ProgressBar from "../shell/ProgressBar.svelte";
   import RichText from "../shell/RichText.svelte";
   import { heard, started, type ProgressState } from "../shell/progress";
   import type { Failure } from "../shell/types";
-  import { register } from "../shortcuts/registry";
+  import { every } from "../shell/every";
   import { formatClock } from "../memory/presentation";
   import { readOffer, runFrozenChecks } from "./desktopClient";
   import ChecksView from "./ChecksView.svelte";
@@ -34,6 +33,9 @@
     take,
   } from "./snapshot.svelte";
   import type { ChecksAnswer, OfferReading } from "./types";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { here, inFront, whileShown, offerKeys, keepWhile } = thisPage();
 
   /**
    * The Explorer (owner's choice, 20 Nov 2026: "one explorer, two sources"; docs/debugging.md, layer 1): a look inside the running
@@ -100,30 +102,33 @@
       offer = reading;
       if (here().focus.start === "yes") askToStart();
     });
-    const timer = setInterval(() => (now = Date.now()), 1000);
-    const unregister = register({
-      scope: "explorer",
-      inDialog: false,
-      run: {
-        "explorer.look": askToStart,
-        "explorer.release": () => void letGo("asked"),
-        "explorer.overview": () => {
-          if (held) openOverview();
-        },
-        "explorer.checks": () => {
-          if (held) openChecks();
-        },
-        "explorer.frozen": askToFreeze,
-        "explorer.browse-frozen": askToBrowseFrozen,
+  });
+  whileShown(() => {
+    now = Date.now();
+    return every(1000, () => (now = Date.now()));
+  });
+  offerKeys({
+    scope: "explorer",
+    inDialog: false,
+    run: {
+      "explorer.look": askToStart,
+      "explorer.release": () => void letGo("asked"),
+      "explorer.overview": () => {
+        if (held) openOverview();
       },
-    });
-    return () => {
-      clearInterval(timer);
-      unregister();
-    };
+      "explorer.checks": () => {
+        if (held) openChecks();
+      },
+      "explorer.frozen": askToFreeze,
+      "explorer.browse-frozen": askToBrowseFrozen,
+    },
   });
 
-  // Leaving the page lets the snapshot go (owner's choice): it costs the game memory while it is held.
+  // Leaving the page lets the snapshot go (owner's choice): it costs the game memory while it is held. A page kept in memory has
+  // been left too, and so has one whose snapshot was still being taken.
+  $effect(() => {
+    if (!inFront() && explorer.held) untrack(() => void letGo("left"));
+  });
   onDestroy(() => {
     if (explorer.held) void letGo("left");
   });
@@ -156,7 +161,7 @@
     browseConfirming = false;
     frozen = null;
     await startFrozen(game.id);
-    openOverview();
+    if (inFront()) openOverview();
   }
 
   function askToStart() {
@@ -219,9 +224,12 @@
         };
       else if (taken.snapshot === null)
         takeRefusal = taken.refusal || t("explorer-take-no-reason");
-      else openOverview();
+      else if (inFront()) openOverview();
     }
   }
+
+  // A snapshot or a frozen read under way is heard here.
+  keepWhile(() => taking !== null || freezing !== null);
 </script>
 
 <div class="eyebrow accent">{t("explorer-kicker")}</div>

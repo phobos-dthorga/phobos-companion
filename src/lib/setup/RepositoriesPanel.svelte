@@ -5,6 +5,9 @@
   import { previewStarter, writeStarters } from "./desktopClient";
   import { defaults, offered, shownFields } from "./presentation";
   import type { Readiness, Setup, StarterField, StarterState } from "./types";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { keepWhile } = thisPage();
 
   /**
    * Your repositories, on Settings → Setup (0.89.0; the owner's choice by card, 25 Nov 2026: "Starter files for a repository"):
@@ -114,6 +117,9 @@
           };
     onchanged(answer.setup);
   }
+
+  // Starter files being filled in or written.
+  keepWhile(() => open !== null || busy);
 </script>
 
 <section

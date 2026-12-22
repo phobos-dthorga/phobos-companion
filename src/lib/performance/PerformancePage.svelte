@@ -3,7 +3,7 @@
   import { onMount, untrack } from "svelte";
   import type { GameHome } from "../home/types";
   import { t } from "../i18n/runtime";
-  import { go, here, setFocus } from "../navigation/navigation.svelte";
+  import { go } from "../navigation/navigation.svelte";
   import { place } from "../navigation/place";
   import AskSession from "../notes/AskSession.svelte";
   import { nameOf } from "../notes/notes";
@@ -15,7 +15,6 @@
   import ProgressBar from "../shell/ProgressBar.svelte";
   import RichText from "../shell/RichText.svelte";
   import { heard, started } from "../shell/progress";
-  import { register } from "../shortcuts/registry";
   import { keyFor } from "../shortcuts/state.svelte";
   import { readList, readLook, readRecording } from "./desktopClient";
   import {
@@ -37,6 +36,9 @@
   import WhoseCode from "./WhoseCode.svelte";
   import { pageServes } from "../home/kinds";
   import type { ListReading, LookKind, ReportReading } from "./types";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { here, setFocus, offerKeys, keepWhile } = thisPage();
 
   /**
    * The Performance page (0.118.0; the owner's ask of 28 Nov 2026 for "relevant, compiled, condensed information and how it
@@ -145,11 +147,11 @@
 
   onMount(() => {
     void read();
-    return register({
-      scope: "performance",
-      inDialog: false,
-      run: { "performance.record": askToRecord },
-    });
+  });
+  offerKeys({
+    scope: "performance",
+    inDialog: false,
+    run: { "performance.record": askToRecord },
   });
 
   // The recording shown: read once each time it changes.
@@ -227,6 +229,9 @@
   function compareWith(other: string) {
     setFocus({ ...focus, look: "compare", text: other });
   }
+
+  // A recording under way, or a name typed for the next.
+  keepWhile(() => recordingNow || label !== "");
 </script>
 
 <div class="eyebrow accent">{t("performance-kicker")}</div>

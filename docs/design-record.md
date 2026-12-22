@@ -2420,3 +2420,22 @@ program. **Games:** run on phobos-rimworld's list, whose slices name rows here a
 **Agent choices, owner to revise:** the list starts with the pages design slices built and the newest changes, not every page; the
 column is still headed "Seen in play" for a tool; the Companion writes no seen-working notes about itself, so every row waits on the
 owner's word; a verdict here keeps no version, as the kit reads installed versions only for games.
+
+## The page rules (built 22 Dec 2026, 0.207.0; phobos-rimworld's slice sp-s2.1)
+
+**The design is phobos-rimworld's `docs/development/companion-speed.md`, SP3**; the rules are in `AGENTS.md`, "The page rules". The
+owner chose this first (cards `sp-first-slice`, `sp-page-rules-order`) and gave the go by starting the session on 22 Dec 2026. **No
+page is kept yet, and there is no setting**: that is `sp-s2.2`.
+
+Agent choices, for the owner to revise:
+
+- **A hidden page leaves the document**, rather than only being made invisible. Nothing that looks through the window (Go to
+  anything, a screen note's picture, keys, a screen reader, the window checks) then has to know that hidden pages exist.
+- **A hidden page's place is where the trail last left it**, for each game. A choice a hidden page makes late is kept for its return
+  and never moves the page in front.
+- **What the owner asked to end on leaving a page still ends**: Chat's agent, Explorer's snapshot, Memory's key in the game.
+- **The globe gives its graphics memory back while hidden**, and is drawn again from where it was looked at.
+- **The check keeps every page alive at once**, on made-up answers, from a test page of its own that is not in the program.
+
+**Left for `sp-s2.2`**: how far the whole page was scrolled (boxes inside a page keep theirs), Back and Forward over kept pages, and
+what a kept page checks on return.

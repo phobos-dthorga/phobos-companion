@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { goTab, here, setFocus } from "../navigation/navigation.svelte";
   import { reveal } from "../shell/reveal";
   import { untrack } from "svelte";
   import { onMount, tick } from "svelte";
@@ -42,6 +41,9 @@
   import AiServicesPanel from "../ai/AiServicesPanel.svelte";
   import ChatPanel from "../chat/ChatPanel.svelte";
   import type { Setting, SettingsReading } from "./types";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { here, setFocus, goTab, keepWhile } = thisPage();
 
   /**
    * Every folder and file the tools read, for every game, with where each value comes from; and a way to change one for every
@@ -239,6 +241,9 @@
         void reveal(`setting-${focusKey}`);
       });
   });
+
+  // A setting being typed or saved.
+  keepWhile(() => editing !== null || saving);
 </script>
 
 <div class="eyebrow accent">{t("settings-kicker")}</div>

@@ -4,7 +4,6 @@
   import AskSession from "../notes/AskSession.svelte";
   import GuideLink from "../guide/GuideLink.svelte";
   import type { GameHome } from "../home/types";
-  import { here, setFocus } from "../navigation/navigation.svelte";
   import FailurePanel from "../shell/FailurePanel.svelte";
   import Placeholder from "../shell/Placeholder.svelte";
   import ProgressBar from "../shell/ProgressBar.svelte";
@@ -13,7 +12,6 @@
   import Tabs from "../shell/Tabs.svelte";
   import { tabsOf } from "../shell/tabs";
   import type { Failure } from "../shell/types";
-  import { register } from "../shortcuts/registry";
   import {
     checkOnSteam,
     openItem,
@@ -40,6 +38,9 @@
     type ModCard,
   } from "./presentation";
   import type { Card, PressResult, PublishReading, Sender } from "./types";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { here, setFocus, offerKeys, keepWhile } = thisPage();
 
   /**
    * Publish (0.69.0; the owner, 23 Nov 2026: Ostranauts' publishing scripts "in a visual way for the user to modify and upload their
@@ -370,24 +371,27 @@
 
   onMount(() => {
     void load();
-    return register({
-      scope: "publish",
-      inDialog: false,
-      run: {
-        "publish.next-mod": () => stepMod(1),
-        "publish.previous-mod": () => stepMod(-1),
-        "publish.prepare": () => void prepare(),
-        "publish.upload": askUpload,
-        "publish.public": askPublic,
-        "publish.read-back": () => void readBack(),
-        "publish.several": toggleSeveral,
-        "publish.open-steam": () => void openInSteam(),
-        "publish.check-steam": askCheck,
-        "publish.start-over": () =>
-          askStartOver(chosen?.step === "gone" ? [chosen] : []),
-      },
-    });
   });
+  offerKeys({
+    scope: "publish",
+    inDialog: false,
+    run: {
+      "publish.next-mod": () => stepMod(1),
+      "publish.previous-mod": () => stepMod(-1),
+      "publish.prepare": () => void prepare(),
+      "publish.upload": askUpload,
+      "publish.public": askPublic,
+      "publish.read-back": () => void readBack(),
+      "publish.several": toggleSeveral,
+      "publish.open-steam": () => void openInSteam(),
+      "publish.check-steam": askCheck,
+      "publish.start-over": () =>
+        askStartOver(chosen?.step === "gone" ? [chosen] : []),
+    },
+  });
+
+  // A mod being prepared or sent.
+  keepWhile(() => busy || working !== null);
 </script>
 
 <div class="eyebrow accent">{t("publish-kicker")}</div>

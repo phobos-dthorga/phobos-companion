@@ -4,7 +4,6 @@
   import type { GameHome } from "../home/types";
   import { t } from "../i18n/runtime";
   import AskSession from "../notes/AskSession.svelte";
-  import { here, setFocus } from "../navigation/navigation.svelte";
   import { place } from "../navigation/place";
   import ReportView from "../reports/ReportView.svelte";
   import type { Ref } from "../reports/types";
@@ -16,6 +15,9 @@
   import { readSave } from "./desktopClient";
   import { childrenOf, partWords, stepsTo, lastName } from "./presentation";
   import type { Part, Reading } from "./types";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { here, setFocus } = thisPage();
 
   /**
    * The Save explorer (0.121.0; the owner's question of 20 Nov 2026 and their card of 28 Nov 2026, "Save explorer, first slice";

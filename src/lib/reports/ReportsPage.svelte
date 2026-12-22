@@ -1,7 +1,6 @@
 <script lang="ts">
   import { matchesFilter } from "../shell/filter";
   import FilterBox from "../shell/FilterBox.svelte";
-  import { here, setFocus } from "../navigation/navigation.svelte";
   import { onMount, tick, untrack } from "svelte";
   import type { GameHome } from "../home/types";
   import { t } from "../i18n/runtime";
@@ -20,6 +19,9 @@
   import { watched } from "./watched.svelte";
   import { waitingFor } from "./watching";
   import type { CatalogueReading, ReportEntry, RunReading } from "./types";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { here, setFocus } = thisPage();
 
   let { game }: { game: GameHome } = $props();
 

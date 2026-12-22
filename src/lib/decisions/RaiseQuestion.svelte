@@ -1,8 +1,11 @@
 <script lang="ts">
   import { agents } from "../agents/state.svelte";
   import { t } from "../i18n/runtime";
-  import { go, here } from "../navigation/navigation.svelte";
+  import { go } from "../navigation/navigation.svelte";
   import { raiseQuestion } from "./desktopClient";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { here } = thisPage();
 
   /**
    * Make this a question (0.153.0; the owner's answer on the Decisions page, 6 Dec 2026: "The Companion keeps the question; a session

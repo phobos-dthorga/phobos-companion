@@ -7,7 +7,6 @@
   import ProgressBar from "../shell/ProgressBar.svelte";
   import { heard, started } from "../shell/progress";
   import type { Failure } from "../shell/types";
-  import { register } from "../shortcuts/registry";
   import GameStart from "./GameStart.svelte";
   import ModPreview from "./ModPreview.svelte";
   import SteamSubscribe from "./SteamSubscribe.svelte";
@@ -41,6 +40,9 @@
   import { costsOf, loadCosts, modCost } from "../performance/costs.svelte";
   import { shareWords } from "../performance/presentation";
   import CostRanking from "../performance/CostRanking.svelte";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { offerKeys, keepWhile } = thisPage();
 
   /**
    * Edit the list, rebuilt (0.108.0; the owner, 27 Nov 2026: "the mod list page needs a total redo ... take lessons from RimSort",
@@ -468,18 +470,21 @@
 
   onMount(() => {
     void load();
-    return register({
-      scope: "modlist",
-      inDialog: false,
-      run: {
-        "modlist.save": () => void save(),
-        "modlist.undo": undoStep,
-      },
-    });
+  });
+  offerKeys({
+    scope: "modlist",
+    inDialog: false,
+    run: {
+      "modlist.save": () => void save(),
+      "modlist.undo": undoStep,
+    },
   });
 
   // What each mod cost in the newest recording (0.119.0, docs/performance.md B2), read once for the run.
   $effect(() => loadCosts(game.id));
+
+  // Changes to the list not saved yet, or being saved.
+  keepWhile(() => pending || busy);
 </script>
 
 {#snippet costOf(key: string)}

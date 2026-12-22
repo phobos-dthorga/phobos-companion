@@ -2,7 +2,7 @@
   import { onMount } from "svelte";
   import type { GameHome } from "../home/types";
   import { t } from "../i18n/runtime";
-  import { goPage, here } from "../navigation/navigation.svelte";
+  import { goPage } from "../navigation/navigation.svelte";
   import { added, loadInstalled } from "./added.svelte";
   import { askForPage, closePage, openPage } from "./desktopClient";
   import { looks, openDoor, type Door } from "./door";
@@ -10,6 +10,9 @@
   import JobLast from "./JobLast.svelte";
   import { jobs, planFromPage } from "./jobs.svelte";
   import type { OpenedPage } from "./types";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { here } = thisPage();
 
   /**
    * A plugin's own page (0.135.0, `docs/plugins.md`, slice 3), held in a frame that can reach nothing of the Companion: the host

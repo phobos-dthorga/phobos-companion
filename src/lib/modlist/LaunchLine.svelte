@@ -2,6 +2,9 @@
   import { onMount } from "svelte";
   import { t } from "../i18n/runtime";
   import { keepLaunch, launches, loadLaunch } from "./launch.svelte";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { keepWhile } = thisPage();
 
   /**
    * A game's arguments line, to read and change (0.117.0; the owner's card of 28 Nov 2026: one line per game, kept from Settings →
@@ -45,6 +48,9 @@
   }
 
   onMount(() => void loadLaunch(game));
+
+  // A launch line changed and not kept.
+  keepWhile(() => changed || busy);
 </script>
 
 {#if launch?.state === "ready"}

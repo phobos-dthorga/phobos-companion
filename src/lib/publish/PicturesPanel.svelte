@@ -8,7 +8,6 @@
   import WindowDialog from "../shell/WindowDialog.svelte";
   import { heard, started, type ProgressState } from "../shell/progress";
   import type { Failure } from "../shell/types";
-  import { register } from "../shortcuts/registry";
   import CardsForm from "./CardsForm.svelte";
   import NightQueue from "./NightQueue.svelte";
   import {
@@ -27,6 +26,9 @@
     type PictureCard,
     type PicturesReading,
   } from "./pictures";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { offerKeys, keepWhile } = thisPage();
 
   /**
    * The Pictures tab (0.177.0; the owner's cards of 14 Dec 2026, "the full tab"): each card of the mod's card list with its picture
@@ -174,23 +176,24 @@
     void load();
   });
   onDestroy(forget);
-  onMount(() =>
-    register({
-      scope: "publish",
-      inDialog: false,
-      run: {
-        "publish.pictures-draw": () => {
-          if (!disabled && reading?.list) void draw();
-        },
-        "publish.pictures-accept": () => {
-          if (!disabled && ready.length) asking = [];
-        },
-        "publish.pictures-write-text": () => {
-          if (!disabled && unwritten.length) askingText = [];
-        },
+  offerKeys({
+    scope: "publish",
+    inDialog: false,
+    run: {
+      "publish.pictures-draw": () => {
+        if (!disabled && reading?.list) void draw();
       },
-    }),
-  );
+      "publish.pictures-accept": () => {
+        if (!disabled && ready.length) asking = [];
+      },
+      "publish.pictures-write-text": () => {
+        if (!disabled && unwritten.length) askingText = [];
+      },
+    },
+  });
+
+  // Pictures being drawn or put in place.
+  keepWhile(() => working !== null);
 </script>
 
 {#snippet picture(path: string | null, label: string, empty: string)}

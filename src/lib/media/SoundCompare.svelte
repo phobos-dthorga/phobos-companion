@@ -1,9 +1,11 @@
 <script lang="ts">
   import { onMount, untrack } from "svelte";
   import { t } from "../i18n/runtime";
-  import { register } from "../shortcuts/registry";
   import type { SoundReading } from "./decode";
   import SoundSide from "./SoundSide.svelte";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { offerKeys } = thisPage();
 
   type Ready = Extract<SoundReading, { ok: true }>;
 
@@ -62,13 +64,11 @@
   /** The page's own element, to tell whether it sits in a dialog: its keys work only where it is. */
   let here = $state<HTMLElement | null>(null);
 
-  onMount(() =>
-    register({
-      scope: "media",
-      inDialog: here?.closest("dialog") != null,
-      run: { "media.flick": switchSide, "media.play": play },
-    }),
-  );
+  offerKeys(() => ({
+    scope: "media",
+    inDialog: here?.closest("dialog") != null,
+    run: { "media.flick": switchSide, "media.play": play },
+  }));
 </script>
 
 <p class="small" bind:this={here}>{t("media-sound-how")}</p>

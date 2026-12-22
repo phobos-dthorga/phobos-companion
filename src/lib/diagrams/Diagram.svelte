@@ -11,6 +11,9 @@
     readDiagramTheme,
     svgSize,
   } from "./presentation";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { inFront } = thisPage();
 
   let { source }: { source: string } = $props();
 
@@ -71,9 +74,13 @@
     }
   }
 
+  // On a hidden page nothing is drawn; coming back draws again only where the source or the theme has changed.
+  let drawnFor = "";
   $effect(() => {
     const text = source;
-    void themeTurn;
+    const wanted = `${themeTurn} ${text}`;
+    if (!inFront() || wanted === drawnFor) return;
+    drawnFor = wanted;
     untrack(() => void draw(text));
   });
 

@@ -5,6 +5,9 @@
   import { heard, started } from "../shell/progress";
   import { fetchAgain, readWorkshopUpdates } from "./desktopClient";
   import type { WorkshopUpdate, WorkshopUpdates } from "./types";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { keepWhile } = thisPage();
 
   /**
    * Workshop updates waiting (0.114.0; the owner's choice of 28 Nov 2026, the last piece of retiring RimSort): the Workshop items
@@ -61,6 +64,9 @@
   onMount(() => {
     void read();
   });
+
+  // An update under way.
+  keepWhile(() => busy);
 </script>
 
 {#if updates && (updates.items.length > 0 || said)}

@@ -98,6 +98,7 @@
   import GuidePage from "./lib/guide/GuidePage.svelte";
   import FirstSteps from "./lib/home/FirstSteps.svelte";
   import Crest from "./lib/shell/Crest.svelte";
+  import PageFrame from "./lib/shell/PageFrame.svelte";
   import { pageHue } from "./lib/shell/pageGroups";
   import FailurePanel from "./lib/shell/FailurePanel.svelte";
   import FollowAlong from "./lib/editors/FollowAlong.svelte";
@@ -462,138 +463,141 @@
       {#if toolsWanted && !FOR_ANY_GAME.includes(page)}
         <ToolsOfGame tools={toolsWanted} />
       {/if}
-      {#if pageWithout}
-        <PluginOff plugin={pageWithout} page={t(`page-${page}`)} />
-      {:else if selected && !pageServes(selected.kind, page)}
-        <NotForTools game={selected} {page} />
-      {:else if page === "settings" && home.state !== "reading"}
-        <SettingsPage {games} ongameadded={() => void refresh()} />
-      {:else if page === "about"}
-        <AboutPage {games} {kit} />
-      {:else if page === "guide"}
-        <GuidePage game={selected} />
-      {:else if page === "plugin"}
-        {#key `${place.focus.plugin} ${place.focus.show}`}
-          <PluginPage
-            plugin={place.focus.plugin ?? ""}
-            show={place.focus.show ?? ""}
-            game={selected}
+      <!-- Everything a page draws, told which page it is in (the page rules, AGENTS.md). -->
+      <PageFrame {page} game={selected?.id ?? null}>
+        {#if pageWithout}
+          <PluginOff plugin={pageWithout} page={t(`page-${page}`)} />
+        {:else if selected && !pageServes(selected.kind, page)}
+          <NotForTools game={selected} {page} />
+        {:else if page === "settings" && home.state !== "reading"}
+          <SettingsPage {games} ongameadded={() => void refresh()} />
+        {:else if page === "about"}
+          <AboutPage {games} {kit} />
+        {:else if page === "guide"}
+          <GuidePage game={selected} />
+        {:else if page === "plugin"}
+          {#key `${place.focus.plugin} ${place.focus.show}`}
+            <PluginPage
+              plugin={place.focus.plugin ?? ""}
+              show={place.focus.show ?? ""}
+              game={selected}
+            />
+          {/key}
+        {:else if page === "decisions" && home.state !== "reading"}
+          <DecisionsPage />
+        {:else if page === "picks" && home.state !== "reading"}
+          <PicksPage />
+        {:else if page === "designs" && home.state !== "reading"}
+          <DesignsPage />
+        {:else if selected && page === "reports"}
+          {#key shownFor}
+            <ReportsPage game={selected} />
+          {/key}
+        {:else if selected && page === "tests"}
+          {#key shownFor}
+            <TestsPage game={selected} />
+          {/key}
+        {:else if selected && page === "changes"}
+          {#key shownFor}
+            <ChangesPage game={selected} />
+          {/key}
+        {:else if selected && page === "timeline"}
+          {#key shownFor}
+            <TimelinePage game={selected} />
+          {/key}
+        {:else if selected && page === "codemap"}
+          {#key shownFor}
+            <CodeMapPage game={selected} />
+          {/key}
+        {:else if selected && page === "makeup"}
+          {#key shownFor}
+            <MakeupPage game={selected} />
+          {/key}
+        {:else if selected && page === "codehealth"}
+          {#key shownFor}
+            <CodeHealthPage game={selected} />
+          {/key}
+        {:else if selected && page === "texts"}
+          {#key shownFor}
+            <TextsPage game={selected} />
+          {/key}
+        {:else if selected && page === "publish"}
+          {#key shownFor}
+            <PublishPage game={selected} />
+          {/key}
+        {:else if selected && page === "modlist"}
+          {#key shownFor}
+            <ModListPage game={selected} />
+          {/key}
+        {:else if selected && page === "gamefiles"}
+          {#key shownFor}
+            <GameFilesPage game={selected} />
+          {/key}
+        {:else if selected && page === "safecopies"}
+          {#key shownFor}
+            <SafeCopiesPage game={selected} />
+          {/key}
+        {:else if selected && page === "memory"}
+          {#key shownFor}
+            <MemoryPage game={selected} />
+          {/key}
+        {:else if selected && page === "performance"}
+          {#key shownFor}
+            <PerformancePage game={selected} />
+          {/key}
+        {:else if selected && page === "search"}
+          {#key shownFor}
+            <SearchPage game={selected} />
+          {/key}
+        {:else if selected && page === "saves"}
+          {#key shownFor}
+            <SaveExplorerPage game={selected} />
+          {/key}
+        {:else if selected && page === "plans"}
+          {#key shownFor}
+            <PlansPage game={selected} />
+          {/key}
+        {:else if selected && page === "explorer"}
+          {#key shownFor}
+            <ExplorerPage game={selected} />
+          {/key}
+        {:else if selected && page === "chat"}
+          {#key shownFor}
+            <ChatPage game={selected} />
+          {/key}
+        {:else if selected && page === "logs"}
+          {#key shownFor}
+            <LogsPage game={selected} />
+          {/key}
+        {:else if selected && page === "mods"}
+          {#key shownFor}
+            <ModsPage game={selected} />
+          {/key}
+        {:else if selected && page === "atlas"}
+          {#key shownFor}
+            <AtlasPage game={selected} />
+          {/key}
+        {:else if selected}
+          <WherePage game={selected} {games} {now} />
+        {:else if home.state === "reading"}
+          <div class="eyebrow accent">{t("home-kicker")}</div>
+          <h1>{t("home-reading")}</h1>
+        {:else if home.state === "browser"}
+          <div class="eyebrow accent">{t("home-kicker")}</div>
+          <h1>{t("home-browser-title")}</h1>
+          <p class="lead">{t("home-browser-body")}</p>
+        {:else if home.state === "failed"}
+          <div class="eyebrow accent">{t("home-kicker")}</div>
+          <h1>{t("home-failed-title")}</h1>
+          <FailurePanel failure={home.failure} onretry={refresh} />
+        {:else}
+          <FirstSteps
+            listFound={home.home.list_found}
+            listFile={home.home.list_file ?? ""}
+            onchanged={() => void refresh()}
           />
-        {/key}
-      {:else if page === "decisions" && home.state !== "reading"}
-        <DecisionsPage />
-      {:else if page === "picks" && home.state !== "reading"}
-        <PicksPage />
-      {:else if page === "designs" && home.state !== "reading"}
-        <DesignsPage />
-      {:else if selected && page === "reports"}
-        {#key shownFor}
-          <ReportsPage game={selected} />
-        {/key}
-      {:else if selected && page === "tests"}
-        {#key shownFor}
-          <TestsPage game={selected} />
-        {/key}
-      {:else if selected && page === "changes"}
-        {#key shownFor}
-          <ChangesPage game={selected} />
-        {/key}
-      {:else if selected && page === "timeline"}
-        {#key shownFor}
-          <TimelinePage game={selected} />
-        {/key}
-      {:else if selected && page === "codemap"}
-        {#key shownFor}
-          <CodeMapPage game={selected} />
-        {/key}
-      {:else if selected && page === "makeup"}
-        {#key shownFor}
-          <MakeupPage game={selected} />
-        {/key}
-      {:else if selected && page === "codehealth"}
-        {#key shownFor}
-          <CodeHealthPage game={selected} />
-        {/key}
-      {:else if selected && page === "texts"}
-        {#key shownFor}
-          <TextsPage game={selected} />
-        {/key}
-      {:else if selected && page === "publish"}
-        {#key shownFor}
-          <PublishPage game={selected} />
-        {/key}
-      {:else if selected && page === "modlist"}
-        {#key shownFor}
-          <ModListPage game={selected} />
-        {/key}
-      {:else if selected && page === "gamefiles"}
-        {#key shownFor}
-          <GameFilesPage game={selected} />
-        {/key}
-      {:else if selected && page === "safecopies"}
-        {#key shownFor}
-          <SafeCopiesPage game={selected} />
-        {/key}
-      {:else if selected && page === "memory"}
-        {#key shownFor}
-          <MemoryPage game={selected} />
-        {/key}
-      {:else if selected && page === "performance"}
-        {#key shownFor}
-          <PerformancePage game={selected} />
-        {/key}
-      {:else if selected && page === "search"}
-        {#key shownFor}
-          <SearchPage game={selected} />
-        {/key}
-      {:else if selected && page === "saves"}
-        {#key shownFor}
-          <SaveExplorerPage game={selected} />
-        {/key}
-      {:else if selected && page === "plans"}
-        {#key shownFor}
-          <PlansPage game={selected} />
-        {/key}
-      {:else if selected && page === "explorer"}
-        {#key shownFor}
-          <ExplorerPage game={selected} />
-        {/key}
-      {:else if selected && page === "chat"}
-        {#key shownFor}
-          <ChatPage game={selected} />
-        {/key}
-      {:else if selected && page === "logs"}
-        {#key shownFor}
-          <LogsPage game={selected} />
-        {/key}
-      {:else if selected && page === "mods"}
-        {#key shownFor}
-          <ModsPage game={selected} />
-        {/key}
-      {:else if selected && page === "atlas"}
-        {#key shownFor}
-          <AtlasPage game={selected} />
-        {/key}
-      {:else if selected}
-        <WherePage game={selected} {games} {now} />
-      {:else if home.state === "reading"}
-        <div class="eyebrow accent">{t("home-kicker")}</div>
-        <h1>{t("home-reading")}</h1>
-      {:else if home.state === "browser"}
-        <div class="eyebrow accent">{t("home-kicker")}</div>
-        <h1>{t("home-browser-title")}</h1>
-        <p class="lead">{t("home-browser-body")}</p>
-      {:else if home.state === "failed"}
-        <div class="eyebrow accent">{t("home-kicker")}</div>
-        <h1>{t("home-failed-title")}</h1>
-        <FailurePanel failure={home.failure} onretry={refresh} />
-      {:else}
-        <FirstSteps
-          listFound={home.home.list_found}
-          listFile={home.home.list_file ?? ""}
-          onchanged={() => void refresh()}
-        />
-      {/if}
+        {/if}
+      </PageFrame>
     </main>
 
     <aside class="inspector" aria-label={t("details-label")}>

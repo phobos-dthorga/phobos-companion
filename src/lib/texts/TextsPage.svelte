@@ -2,13 +2,11 @@
   import { onMount, untrack } from "svelte";
   import { t } from "../i18n/runtime";
   import type { GameHome } from "../home/types";
-  import { here, setFocus } from "../navigation/navigation.svelte";
   import FailurePanel from "../shell/FailurePanel.svelte";
   import FilterBox from "../shell/FilterBox.svelte";
   import Placeholder from "../shell/Placeholder.svelte";
   import ProgressBar from "../shell/ProgressBar.svelte";
   import { heard, started } from "../shell/progress";
-  import { register } from "../shortcuts/registry";
   import { judgeText, readTexts } from "./desktopClient";
   import {
     ALL_WELL,
@@ -32,6 +30,9 @@
   } from "./presentation";
   import TextView from "./TextView.svelte";
   import type { Answers, Reading, Text } from "./types";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { here, setFocus, offerKeys, keepWhile } = thisPage();
 
   /**
    * Texts (0.146.0; the owner, 5 Dec 2026: "translatable strings are verified for their accuracy, notability, etc.", and by card
@@ -227,17 +228,21 @@
     };
   }
 
-  onMount(() =>
-    register({
-      scope: "texts",
-      inDialog: false,
-      run: {
-        "texts.next": () => show(stepped(texts, open?.id ?? null, 1)),
-        "texts.previous": () => show(stepped(texts, open?.id ?? null, -1)),
-        "texts.well": () => void keep(ALL_WELL, note),
-        "look-again": () => void load(),
-      },
-    }),
+  offerKeys({
+    scope: "texts",
+    inDialog: false,
+    run: {
+      "texts.next": () => show(stepped(texts, open?.id ?? null, 1)),
+      "texts.previous": () => show(stepped(texts, open?.id ?? null, -1)),
+      "texts.well": () => void keep(ALL_WELL, note),
+      "look-again": () => void load(),
+    },
+  });
+
+  // Answers given to texts that are not kept yet.
+  keepWhile(
+    () =>
+      saving || Object.keys(chosen).length > 0 || Object.keys(notes).length > 0,
   );
 </script>
 

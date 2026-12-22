@@ -6,7 +6,6 @@
   import type { GameHome } from "../home/types";
   import { t } from "../i18n/runtime";
   import AskSession from "../notes/AskSession.svelte";
-  import { here, setFocus } from "../navigation/navigation.svelte";
   import ReportView from "../reports/ReportView.svelte";
   import type { ChartBlockData } from "../reports/types";
   import FailurePanel from "../shell/FailurePanel.svelte";
@@ -14,7 +13,6 @@
   import ProgressBar from "../shell/ProgressBar.svelte";
   import RichText from "../shell/RichText.svelte";
   import { heard, started } from "../shell/progress";
-  import { register } from "../shortcuts/registry";
   import { keyFor } from "../shortcuts/state.svelte";
   import {
     markWatch,
@@ -39,6 +37,10 @@
   } from "./presentation";
   import type { ReportReading, StatusData, StatusReading } from "./types";
   import { beginWatch, startedFor } from "./watching.svelte";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { here, setFocus, inFront, onReturn, offerKeys, keepWhile } =
+    thisPage();
 
   /**
    * The Memory page (0.23.0; owner, 19 Nov 2026: memory profiling "will be done from the Companion"): a short watch of the game's
@@ -83,14 +85,16 @@
   );
   /**
    * The key that marks from the game (0.98.0; the owner's answer "Add a key that works in the game"): taken from the system while
-   * a watch runs, let go when it ends or the page goes. Each press marks at once, "Marked from the game".
+   * a watch runs, let go when it ends or the page is left, and taken again on return. Each press marks at once, "Marked from the
+   * game".
    */
   const gameKey = $derived(keyFor("memory.mark-in-game"));
   let gameKeyTaken = $state<string | null>(null);
   let gameKeySaid = $state<string | null>(null);
 
   $effect(() => {
-    const want = liveData && gameKey ? `${game.id} ${gameKey}` : null;
+    const want =
+      inFront() && liveData && gameKey ? `${game.id} ${gameKey}` : null;
     if (want === gameKeyTaken) return;
     untrack(() => {
       if (want && gameKey) {
@@ -169,22 +173,24 @@
 
   onMount(() => {
     void read();
-    const unregister = register({
-      scope: "memory",
-      inDialog: false,
-      run: {
-        "memory.start": askToStart,
-        "memory.mark": beginMark,
-        "memory.stop": () => void stop(),
-      },
-    });
-    return unregister;
+  });
+  offerKeys({
+    scope: "memory",
+    inDialog: false,
+    run: {
+      "memory.start": askToStart,
+      "memory.mark": beginMark,
+      "memory.stop": () => void stop(),
+    },
   });
 
-  // While a watch runs, read it again every few seconds, quietly.
+  // While a watch runs and the page is shown, read it again every few seconds, quietly; coming back reads at once.
   $effect(() => {
-    if (!live) return;
+    if (!live || !inFront()) return;
     return every(POLL_MS, () => read(true));
+  });
+  onReturn(() => {
+    if (live) void read(true);
   });
 
   // The chosen (or newest) kept watch's whole report, read once each time it changes.
@@ -286,6 +292,9 @@
   function choose(watch: string) {
     setFocus({ watch });
   }
+
+  // A watch this window started, or words typed for a mark or a watch.
+  keepWhile(() => myWatchRunning || markText !== "" || label !== "");
 </script>
 
 <div class="eyebrow accent">{t("memory-kicker")}</div>

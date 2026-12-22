@@ -28,6 +28,36 @@ export function amend(trail: Trail, change: Partial<Place>): Trail {
 }
 
 /**
+ * Changes a page's choice while another page is in front: its nearest step, looking back first, and the steps beside that one that
+ * show the same (a dialog over it). Where you are is never changed.
+ */
+export function amendAway(
+  trail: Trail,
+  was: Place,
+  focus: Record<string, string>,
+): Trail {
+  const same = (index: number) =>
+    index !== trail.at &&
+    trail.places[index] !== undefined &&
+    samePage(trail.places[index], was);
+  let nearest = trail.at - 1;
+  while (nearest >= 0 && !same(nearest)) nearest--;
+  if (nearest < 0) {
+    nearest = trail.at + 1;
+    while (nearest < trail.places.length && !same(nearest)) nearest++;
+  }
+  if (!same(nearest)) return trail;
+  let from = nearest;
+  let to = nearest;
+  while (same(from - 1)) from--;
+  while (same(to + 1)) to++;
+  const places = trail.places.map((p, index) =>
+    index >= from && index <= to ? { ...p, focus } : p,
+  );
+  return { places, at: trail.at };
+}
+
+/**
  * Goes to a place by a link: one with a dialog on another page arrives in two steps, the page and then the dialog, so Back closes
  * the dialog and leaves you on its page.
  */

@@ -5,6 +5,9 @@
   import { installAddon, readAddons } from "./desktopClient";
   import { addonAction } from "./presentation";
   import type { AddonRow, AddonsReading } from "./types";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { keepWhile } = thisPage();
 
   /**
    * Add-ons for your editors, on Settings → Setup since 0.189.0 (0.151.0; the owner, 6 Dec 2026: "a ready-to-go, installable thingy"):
@@ -65,6 +68,9 @@
       void load();
     }
   });
+
+  // An add-on being installed.
+  keepWhile(() => busy !== null);
 </script>
 
 <h3 id="addons-title">{t("addons-title")}</h3>

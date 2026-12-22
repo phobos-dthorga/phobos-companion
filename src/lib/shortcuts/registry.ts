@@ -20,6 +20,11 @@ export function register(handlers: Handlers): () => void {
   };
 }
 
+/** Every action offered now: what a page kept in memory must have let go of while it is hidden (tests/kept). */
+export function offeredNow(): string[] {
+  return registered.flatMap((handlers) => Object.keys(handlers.run)).sort();
+}
+
 /**
  * Does what a key press asks, if anything: never while typing in a box or in a part that takes keys itself, never when something
  * else has already handled the press, and while a dialog is open only what that dialog offers. The newest view to offer an

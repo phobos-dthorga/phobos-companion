@@ -2,7 +2,7 @@
 title: Install the D'thorga add-on in your code editor
 kind: task
 go: settings?panel=editor
-words: add-on, extension, plugin, VS Code, Visual Studio, VSCodium, Cursor, vsix, install, language server, pygls, Python, buttons, Editor Link
+words: add-on, extension, plugin, VS Code, Visual Studio, VSCodium, Cursor, vsix, install, language server, pygls, Python, buttons, Editor Link, handoffs
 see: task-open-in-editor, task-follow-along, page-settings, task-plugins
 ---
 **One press puts the D'thorga add-on into your code editor.** It gives the editor buttons for what the Companion knows: where a Def
@@ -21,6 +21,9 @@ Studio, tick **View → Toolbars → D'thorga** once to show its buttons.
   everything. The D'thorga button at the top right of a file opens **What to do here**.
 - **Visual Studio:** the **D'thorga** toolbar, the right-click menu, **Extensions → D'thorga**, and the **D'thorga: Here**
   window.
+- **Handoffs**, where agent sessions are in use: the ones you saved from [Designs](page-designs). In VS Code the list is beside
+  **Here**; in Visual Studio it is the **D'thorga: Handoffs** window. Each can be copied, opened at its record or marked taken. VS
+  Code also has **Start in Claude Code**, which fills in the prompt and leaves the sending to you.
 - The add-on starts when you open an XML, JSON or Lua file of one of your repositories.
 
 ### Good to know

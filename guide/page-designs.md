@@ -4,7 +4,7 @@ kind: page
 page: designs
 go: designs
 words: design, slice, progress, record, built, go, waiting, plan, seen, verdict, hand off, handoff, prompt, run together, wave, clash
-see: page-decisions, page-picks, page-changes, page-tests
+see: page-decisions, page-picks, page-changes, page-tests, task-install-editor-add-on
 for: agents
 ---
 **How far along each design is, slice by slice**, from every repository that keeps design lists. The design most recently
@@ -42,7 +42,8 @@ a new session. A built slice has nothing to hand off, and says so.
 
 Where agent sessions are in use, **Save to the queue** keeps the handoff for later instead. The next agent session that starts in
 that repository is told it is waiting, so you can say "take handoff" there rather than paste. A slice already waiting in the queue
-is not saved twice.
+is not saved twice. With the [D'thorga add-on](task-install-editor-add-on) in VS Code or Visual Studio, the queue is also listed in
+your editor, under **Handoffs**, where you can copy a handoff, open its record or mark it taken.
 
 **Run together** shows the slices that are ready to build in **waves**. The slices in one wave can be built side by side, and a
 later wave comes once the one before is built. Under each slice, every **clash** is written out in words:

@@ -4,6 +4,24 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.204.0] - 2026-12-22
+
+**The handoffs you save from Designs show in your code editor** (the owner, 22 Dec 2026: "Move the kit pin in phobos-companion to
+1.307.0"). Tool kit 1.303.0 to 1.307.0. **Press Update the add-on** in Settings, Setup, Add-ons for your editors, then open your
+editor again.
+
+### Added
+
+- **A Handoffs list in both editor add-ons this version carries**: VS Code's D'thorga side bar (kit 1.306.0), and a **D'thorga:
+  Handoffs** window in Visual Studio (kit 1.307.0). Each handoff can be copied, opened at its record's rows and marked taken. In VS
+  Code, **Start in Claude Code** opens a new panel with the prompt filled in and not sent; in Visual Studio, **Read the prompt**
+  opens it to read. guide/page-designs.md, guide/task-install-editor-add-on.md.
+
+### Fixed
+
+- **A test of the Chat page's permission questions no longer fails on a busy computer**: it now waits for the decision it checks.
+  The Chat page itself is unchanged. src-tauri/core/src/tests/acp.rs.
+
 ## [0.203.1] - 2026-12-22
 
 **Workshop uploads commit their own records, and a version Steam refused can be sent again** (the owner, 22 Dec 2026: "Bring

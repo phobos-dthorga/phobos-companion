@@ -599,6 +599,8 @@ fn the_agents_own_permission_questions_are_sorted_the_same_way() {
     assert_eq!(agent.read()["result"]["outcome"], json!({"outcome": "selected", "optionId": "allow-once"}));
     ask_permission(&mut agent, 91, "git push --force");
     assert_eq!(agent.read()["result"]["outcome"], json!({"outcome": "selected", "optionId": "reject-once"}));
+    // The agent is answered before the page hears of it, so wait for the decision meant, not only for the latest one.
+    last_heard(&agent, |e| matches!(e, Event::Decided { outcome, .. } if outcome == "refused"));
     let outcomes: Vec<String> = agent
         .heard()
         .into_iter()
@@ -620,10 +622,7 @@ fn the_agents_own_permission_questions_are_sorted_the_same_way() {
     assert_eq!(agent.read()["result"]["outcome"]["optionId"], "allow-once", "the agent's own once, never its always");
     ask_permission(&mut agent, 93, "rm   -rf build");
     assert_eq!(agent.read()["result"]["outcome"]["optionId"], "allow-once");
-    assert!(matches!(
-        last_heard(&agent, |e| matches!(e, Event::Decided { .. })),
-        Event::Decided { ref outcome, .. } if outcome == "for-chat"
-    ));
+    last_heard(&agent, |e| matches!(e, Event::Decided { outcome, .. } if outcome == "for-chat"));
     std::fs::remove_dir_all(root).unwrap();
 }
 

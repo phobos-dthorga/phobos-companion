@@ -4,6 +4,35 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.208.0] - 2026-12-22
+
+**The Companion times how long its own pages take to open, and ranks them for you** (phobos-rimworld's slice sp-s1.2; the owner's
+go of 22 Dec 2026). Look under About, **How fast pages open**. It runs by itself, and nothing leaves this PC. **One new setting**,
+for where the timings are kept. Tool kit 1.310.1 to 1.311.0. docs/design-record.md.
+
+### Added
+
+- **How fast pages open, on About**: every page ranked by how long you have waited for it, with your middle opening, the wait for a
+  turn, the time in the tools, the size of their answers, the drawing and the window's memory afterwards. Compare one version with
+  another, or press a page to see it version by version. A change is said only from three openings in each.
+  src/lib/about/PageSpeed.svelte, speed.ts.
+- **Each opening is one Phobos Scope capture**, written by Scope's own recorder, so Scope can open it too. A page you leave early
+  still counts towards the time you waited. src-tauri/core/src/page_times.rs, src/lib/shell/openings.ts.
+- **What the measuring itself costs is shown apart** from the pages' own times.
+- **A setting for the folder**: Settings → Folders and files, **Timings of the Companion's own pages**. Unset, they go in the tools'
+  cache folder. **Clean up** lists those of a version not used for two weeks; the figures themselves stay, and are in the records
+  copy.
+
+### Changed
+
+- **How long a reading usually takes is known in one place**, which the timings and the limits on a stuck reading now share.
+  src-tauri/core/src/watched.rs.
+
+### Fixed
+
+- **A reading that was ended no longer counts as one that answered.** Its time could make the Companion wait far too long before it
+  dealt with the next stuck reading of that kind. src-tauri/core/src/watched.rs.
+
 ## [0.207.0] - 2026-12-22
 
 **Every page now follows three rules, so that a later version can keep pages in memory** (phobos-rimworld's slice sp-s2.1; the

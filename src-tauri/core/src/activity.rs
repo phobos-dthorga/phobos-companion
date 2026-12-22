@@ -54,6 +54,9 @@ pub struct Sample {
     pub net_down: u64,
     pub net_up: u64,
     pub ours: Share,
+    /// Bytes held by the window's own processes, where they can be told apart, for the timings of pages (0.208.0, `page_times`).
+    #[serde(skip)]
+    pub window: Option<u64>,
 }
 
 /// Bytes counted over `elapsed`, as bytes a second.
@@ -88,6 +91,12 @@ pub fn family(root: u32, parents: &HashMap<u32, Option<u32>>) -> HashSet<u32> {
 pub fn loopback(name: &str) -> bool {
     let name = name.to_ascii_lowercase();
     name == "lo" || name.contains("loopback")
+}
+
+/// Whether a program is one the window's engine runs to draw it: WebView2 on Windows, WebKitGTK on Linux.
+pub fn draws_the_window(name: &str) -> bool {
+    let name = name.to_ascii_lowercase();
+    name.starts_with("msedgewebview2") || name.starts_with("webkit")
 }
 
 /// What reads the computer: kept between readings, since every rate is the difference since the last one.
@@ -148,11 +157,15 @@ impl Sampler {
         let processors = self.system.cpus().len();
         let mut share = Share::default();
         let (mut read, mut written) = (0u64, 0u64);
+        let mut window = None;
         for pid in &self.family {
             if let Some(process) = self.system.process(*pid) {
                 let disk = process.disk_usage();
                 share.cpu += of_all(process.cpu_usage(), processors);
                 share.memory += process.memory();
+                if draws_the_window(&process.name().to_string_lossy()) {
+                    window = Some(window.unwrap_or(0) + process.memory());
+                }
                 read += disk.read_bytes;
                 written += disk.written_bytes;
             }
@@ -183,6 +196,7 @@ impl Sampler {
             net_down: per_second(down, elapsed),
             net_up: per_second(up, elapsed),
             ours: share,
+            window,
         }
     }
 }

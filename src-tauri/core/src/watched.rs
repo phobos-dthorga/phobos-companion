@@ -16,11 +16,9 @@ use crate::at_work::{HERE, InTheWay, Reading};
 use crate::failure::{Failure, FailureCode};
 use crate::kit::{Listener, Progress, parse_progress};
 use crate::process::{Tied, end_tree};
-use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::process::{Child, ExitStatus};
 use std::sync::mpsc::{self, RecvTimeoutError};
-use std::sync::{Mutex, PoisonError};
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -54,7 +52,7 @@ const TIMES_ASIDE: u32 = 3;
 const TIMES_ENDED: u32 = 10;
 
 impl Limits {
-    /// The limits of a reading that has taken this long at most.
+    /// The limits of a reading that has taken this long at most (`page_times::usual`).
     pub fn after(self, usual: Option<Duration>) -> Self {
         let usual = usual.unwrap_or_default();
         Self {
@@ -63,19 +61,6 @@ impl Limits {
             whole: self.whole.max(usual * TIMES_ENDED),
         }
     }
-}
-
-/// The longest each kind of reading worked before it answered, in this run of the program. For the limits only, not a record of speed.
-static USUAL: Mutex<Option<HashMap<String, Duration>>> = Mutex::new(None);
-
-pub fn usual(what: &str) -> Option<Duration> {
-    USUAL.lock().unwrap_or_else(PoisonError::into_inner).as_ref()?.get(what).copied()
-}
-
-fn answered(what: &str, worked: Duration) {
-    let mut kept = USUAL.lock().unwrap_or_else(PoisonError::into_inner);
-    let longest = kept.get_or_insert_default().entry(what.to_owned()).or_default();
-    *longest = worked.max(*longest);
 }
 
 /// What to do about a reading now.
@@ -229,8 +214,9 @@ pub fn follow(
     if let Some(tied) = &tied {
         tied.let_go();
     }
-    if let Some(watch) = &watch {
-        answered(&watch.what, patience.worked);
+    // One ended from outside, as the program closes, printed nothing: how long it went on says nothing of what is usual.
+    if let Some(watch) = watch.as_ref().filter(|_| !printed.is_empty()) {
+        crate::page_times::worked(&watch.what, patience.worked);
     }
     Ok(Ended { status, printed, said: hearing.said })
 }

@@ -366,6 +366,7 @@ impl Readings {
         let found = self.asked().get(name).cloned();
         let running = |slot: &Slot| matches!(*slot.phase(), Phase::Running);
         if let Some(slot) = found.as_deref().filter(|slot| running(slot)) {
+            let _waiting = crate::page_times::HERE.wait();
             return slot.answer();
         }
         let answer = within(Lane::Read, work);

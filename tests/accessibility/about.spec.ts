@@ -210,6 +210,138 @@ test.describe("About", () => {
     );
   });
 
+  test("ranks the pages by how long they took to open, against the version before (0.208.0)", async ({
+    page,
+  }) => {
+    const row = (name: string, over: object) => ({
+      page: name,
+      openings: 5,
+      left: 0,
+      inAllMs: 6_000,
+      readyMs: 1_200,
+      slowestMs: 2_500,
+      runs: 2,
+      waitedMs: 40,
+      kitMs: 900,
+      answerBytes: 51_200,
+      drawMs: 60,
+      memoryBytes: 300 * 1024 * 1024,
+      recordingMs: 0.02,
+      ...over,
+    });
+    await mockHost(page, {
+      home_status: { result: sampleHome() },
+      kit_status: healthyKit,
+      about: { result: about(false) },
+      page_speed: {
+        result: {
+          measuring: true,
+          version: "9.1.0",
+          folder: "C:\\Data\\companion-speed",
+          problem: null,
+          versions: [
+            {
+              version: "9.0.0",
+              last: "2026-12-01",
+              pages: [row("tests", { readyMs: 3_200 }), row("mods", {})],
+            },
+            {
+              version: "9.1.0",
+              last: "2026-12-02",
+              pages: [
+                row("tests", {}),
+                row("mods", {
+                  openings: 2,
+                  left: 1,
+                  inAllMs: 9_000,
+                  memoryBytes: 340 * 1024 * 1024,
+                }),
+                row("start", { openings: 1, inAllMs: 2_000 }),
+              ],
+            },
+          ],
+        },
+      },
+    });
+    await page.goto("/");
+    await page.keyboard.press("i");
+    await openTab(page, "How fast pages open");
+    const table = page.getByRole("table").first();
+    const names = table.getByRole("rowheader");
+    await expect(names).toHaveText(["Mods", "Tests", "The program's start"]);
+    const tests = table.getByRole("row", { name: "Tests" });
+    await expect(tests).toContainText("2 s faster");
+    const mods = table.getByRole("row", { name: "Mods" });
+    await expect(mods).toContainText("Too few to say");
+    await expect(mods).toContainText("2, and 1 left early");
+    await expect(mods).toContainText("340 MB (+40 MB)");
+    await names.getByRole("button", { name: "Tests" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Tests, version by version" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("table").nth(1).getByRole("rowheader"),
+    ).toHaveText(["9.1.0", "9.0.0"]);
+    await audit(page);
+    await page.getByLabel("Put first").selectOption("one");
+    await page
+      .getByRole("combobox", { name: /^Version/ })
+      .selectOption("every");
+    await expect(page.getByLabel("Compare with")).toHaveCount(0);
+    await expect(names.first()).toHaveText("Tests");
+  });
+
+  test("every page opened is told to the host as it is chosen and once it is drawn (0.208.0)", async ({
+    page,
+  }) => {
+    await mockHost(page, {
+      home_status: { result: sampleHome() },
+      kit_status: healthyKit,
+      about: { result: about(false) },
+    });
+    await page.addInitScript(() => {
+      type Invoke = (c: string, a: Record<string, unknown>) => Promise<unknown>;
+      const scope = window as unknown as {
+        __TAURI_INTERNALS__: { invoke: Invoke };
+        told: string[];
+      };
+      scope.told = [];
+      const invoke = scope.__TAURI_INTERNALS__.invoke;
+      scope.__TAURI_INTERNALS__.invoke = (
+        command: string,
+        args: Record<string, unknown>,
+        ...rest: unknown[]
+      ) => {
+        if (command.startsWith("page_open"))
+          scope.told.push(
+            [command, args.id, args.page, args.came].filter(Boolean).join(" "),
+          );
+        return (invoke as (...all: unknown[]) => Promise<unknown>)(
+          command,
+          args,
+          ...rest,
+        );
+      };
+    });
+    const told = () =>
+      page.evaluate(() => (window as unknown as { told: string[] }).told);
+    await page.goto("/");
+    await expect
+      .poll(told)
+      .toEqual(["page_opening 1 home start", "page_opened 1"]);
+    await page.keyboard.press("i");
+    // Another tab of the same page is no opening.
+    await openTab(page, "Built with");
+    await expect
+      .poll(told)
+      .toEqual([
+        "page_opening 1 home start",
+        "page_opened 1",
+        "page_opening 2 about page",
+        "page_opened 2",
+      ]);
+  });
+
   test("says a newer version is waiting and where its installer is", async ({
     page,
   }) => {

@@ -15,6 +15,7 @@ first release anyone else can install.
 | [Tauri's global shortcut plugin](https://github.com/tauri-apps/plugins-workspace) (`tauri-plugin-global-shortcut` 2.4.1) | MIT OR Apache-2.0 | A memory mark from the game (0.98.0): one key held with Ctrl or Alt, taken from the system only while a watch runs. Only `src-tauri/src/game_key.rs` uses it, from the host, so the window is given no permission of its own. Chosen over our own calls to each system's hotkey API because it covers Windows, Linux and macOS, and Tauri keeps it working |
 | [Tauri's updater plugin](https://github.com/tauri-apps/plugins-workspace) (`tauri-plugin-updater` 2.14.1) | MIT OR Apache-2.0 | The updater (0.85.0, `docs/releases.md`): reads `latest.json` from the latest published GitHub release, checks a newer installer's signature against the owner's public key, and runs it. Only `src-tauri/src/updates.rs` uses it, from the host, so the window is given no permission of its own. Chosen over an updater of our own because checking a signed update and handing over to Windows' installer is exactly what it is for, and Tauri keeps it working on each Windows |
 | [sysinfo](https://github.com/GuillaumeGomez/sysinfo) (`sysinfo` 0.40.1, its `system`, `disk` and `network` parts only) | MIT | The status bar's system activity (0.86.0): the whole computer's CPU, memory, disk and network, and the Companion's own processes', read once a second on a thread of the host's (`companion_core::activity`). Chosen over our own calls to each system because it reads all four on Windows, Linux and macOS alike, and it is widely used |
+| [csv](https://github.com/BurntSushi/rust-csv) (`csv` 1, which Phobos Scope's core brings, with `csv-core` and `ryu`) | Unlicense OR MIT; `ryu` Apache-2.0 OR BSL-1.0 | Part of Phobos Scope's core; the Companion writes no CSV with it |
 | [windows-rs](https://github.com/microsoft/windows-rs) (`windows` 0.62.2, on Windows only, its foundation, security and job object parts) | MIT OR Apache-2.0 | A reading ends with the Companion even when it crashes (0.205.0): Windows' job objects. Only `src-tauri/core/src/process.rs` uses it. Tauri already carried it |
 | [Fluent](https://projectfluent.org/) (`@fluent/bundle`) | Apache-2.0 | Words in one catalogue, with counts said properly |
 | [serde](https://serde.rs/), `serde_json` | MIT OR Apache-2.0 | Reading the tools' answers |
@@ -53,6 +54,9 @@ first release anyone else can install.
 ## Our own
 
 [phobos-modkit](https://github.com/phobos-dthorga/phobos-modkit), MIT, pinned as a submodule at `external/phobos-modkit`.
+
+[Phobos Scope](https://github.com/phobos-dthorga/phobos-scope)'s core, MIT, pinned by commit in `src-tauri/core/Cargo.toml`: it records
+how long the program's own pages take to open (0.208.0).
 
 The kit optionally invokes an owner-installed [FFmpeg](https://ffmpeg.org/legal.html) to make smaller JPEG copies for Workshop
 galleries. Its build's LGPL/GPL licence applies; no FFmpeg executable is bundled in the Companion.

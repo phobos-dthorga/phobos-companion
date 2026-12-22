@@ -6,6 +6,7 @@ use crate::pending::{self, PendingRelease};
 use companion_core::failure::Failure;
 use companion_core::games::{self, Game, GameKind, Repository};
 use companion_core::git::{self, ReadFailure, Reading, RepositoryProblem};
+use companion_core::page_times;
 use serde::Serialize;
 use std::cmp::Reverse;
 use std::collections::HashMap;
@@ -87,7 +88,9 @@ pub fn read_home() -> Result<Home, Failure> {
     };
     let repositories: Vec<&Repository> = listed.iter().flat_map(|game| &game.repositories).collect();
     let (pending, mut games) = thread::scope(|scope| {
-        let pending = scope.spawn(|| pending::read_all(&repositories));
+        // The kit's runs there belong to the page that asked, as this thread's do (`page_times`).
+        let (opening, there) = (page_times::here(), &repositories);
+        let pending = scope.spawn(move || page_times::within(opening, || pending::read_all(there)));
         let games: Vec<GameHome> = listed.iter().map(read_game).collect();
         (pending.join().unwrap_or_default(), games)
     });

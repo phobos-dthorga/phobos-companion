@@ -104,7 +104,8 @@
   import FollowAlong from "./lib/editors/FollowAlong.svelte";
   import ProgressBar from "./lib/shell/ProgressBar.svelte";
   import { started } from "./lib/shell/progress";
-  import { readKit } from "./lib/shell/desktopClient";
+  import { readKit, tellOpenings } from "./lib/shell/desktopClient";
+  import { openings } from "./lib/shell/openings";
   import type { KitReading } from "./lib/shell/types";
 
   let kit = $state<KitReading>({ state: "reading" });
@@ -113,6 +114,13 @@
   /** Where the owner is: the trail's place (docs/cross-links.md, N1). */
   const place = $derived(here());
   const page = $derived(place.page);
+
+  // How long each page takes to open is timed from here (0.208.0): before anything of the page is drawn or asked for.
+  tellOpenings();
+  $effect.pre(() => {
+    const { page: next, game } = place;
+    untrack(() => openings.choose(next, game));
+  });
 
   // The open page's colour (0.126.0, the colour round): its group's, on the root so dialogs and the page list draw with it too.
   $effect(() => {
@@ -338,7 +346,13 @@
         document.querySelector("dialog[open]") !== null,
       );
     window.addEventListener("keydown", listen);
+    // A hidden window draws nothing, so a page that was opening meanwhile is not timed.
+    const seen = () => {
+      if (document.hidden) openings.hidden();
+    };
+    document.addEventListener("visibilitychange", seen);
     return () => {
+      document.removeEventListener("visibilitychange", seen);
       unregister();
       unregisterInDialog();
       window.removeEventListener("mouseup", sideButtons);

@@ -1,6 +1,7 @@
 //! The one way to the tools: run the pinned phobos-modkit as a process and read its JSON envelope.
 
 use crate::failure::{Failure, FailureCode};
+use crate::page_times::{self, HERE};
 use crate::process::hide_console;
 use crate::watched::{self, Limits, Watch};
 use serde::{Deserialize, Serialize};
@@ -176,10 +177,12 @@ pub fn run_with_input(
     // A slow reading waits its turn (0.116.0, `lanes`); the page's bar says so meanwhile, and names what is in the way (0.205.0).
     // Held until the run has answered, or has gone on for so long that it lets another go.
     let (mut waited, mut tell) = (false, crate::watched::telling(listener));
+    let waiting = HERE.wait();
     let _turn = crate::lanes::turn(|| {
         waited = true;
         tell();
     });
+    drop(waiting);
     if let Some(hear) = listener.filter(|_| waited) {
         hear(Progress::default());
     }
@@ -201,14 +204,17 @@ pub fn run_with_input(
     if input.is_some() {
         command.stdin(Stdio::piped());
     }
+    let timed = HERE.run(&what);
     let child = command.spawn().map_err(not_started)?;
     let watch = reading.map(|reading| {
         let least =
             if tool == MANIFEST { watched::MANIFEST } else { *LEAST.read().unwrap_or_else(PoisonError::into_inner) };
-        let limits = least.after(watched::usual(&what));
+        let limits = least.after(page_times::usual(&what));
         Watch { reading, what, limits }
     });
     let ended = watched::follow(child, watch, listener, input.map(<[u8]>::to_vec))?;
+    drop(timed);
+    HERE.answered(ended.printed.len());
     match parse_envelope(&ended.printed, tool) {
         Err(_) if !ended.status.success() => {
             Err(Failure::new(FailureCode::ToolFailed, why_stopped(tool, &ended.said, ended.status, &ended.printed)))

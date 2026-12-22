@@ -2,6 +2,7 @@ import { Channel, invoke, isTauri } from "@tauri-apps/api/core";
 import type { OnProgress, ProgressMessage } from "./progress";
 import type { Failed, Failure, KitReading, KitStatus } from "./types";
 import { begin, end, hear } from "./activity.svelte";
+import { openings } from "./openings";
 
 /** What a page shows outside the desktop program, where there is no host to ask. */
 export const BROWSER = { state: "browser" } as const;
@@ -24,6 +25,8 @@ export async function ask<T, R>(
 ): Promise<R | Failed> {
   // Every request is a job on the activity strip while it runs (0.21.0), hearing the same progress its page hears.
   const job = begin(command);
+  // And, while a page opens, one of the answers the page waits for (0.208.0, `openings.ts`).
+  const answered = openings.asked(command, args);
   const channel = args instanceof Uint8Array ? undefined : args.onProgress;
   if (channel instanceof Channel) {
     const before = channel.onmessage;
@@ -38,6 +41,7 @@ export async function ask<T, R>(
     return { state: "failed", failure: failure as Failure };
   } finally {
     end(job);
+    answered();
   }
 }
 
@@ -56,6 +60,19 @@ export function progressChannel(
 /** Stops one of the Companion's own readings, on the person's press (0.205.0); whoever asked it hears that it was stopped. */
 export async function stopReading(id: number): Promise<void> {
   await ask<boolean, boolean>("stop_reading", { id }, (stopped) => stopped);
+}
+
+/** Tells the host how a page's opening goes (0.208.0): the host keeps the times, and the page's opening never waits for this. */
+export function tellOpenings(): void {
+  if (inBrowser()) return;
+  const tell = (command: string, args: Record<string, unknown>) =>
+    void ask<null, null>(command, args, () => null);
+  openings.listen({
+    opening: (id, page, came) => tell("page_opening", { id, page, came }),
+    opened: (id, readyMs, drawMs) =>
+      tell("page_opened", { id, readyMs, drawMs }),
+    aside: (id) => tell("page_put_aside", { id }),
+  });
 }
 
 /** Asks the host how the tools are. The only place the window talks to the host about them. */

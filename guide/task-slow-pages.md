@@ -1,0 +1,21 @@
+---
+title: Find which of the Companion's pages are slow
+kind: task
+go: about?tab=speed
+words: speed, slow, timing, how long, faster, page, opening, performance of the companion, compare versions
+see: page-about, task-clean-up, task-change-folder
+---
+**The Companion times every page you open, by itself.** There is nothing to switch on.
+
+1. Use the Companion as you usually do. Three openings of a page are enough to compare it with another version.
+2. Open **About** (the **I** key), on the **How fast pages open** tab. The page that has cost you the most time is first.
+3. Under **Compare with**, choose another version. Each page says how much faster or slower it opens now, or **Too few to say**.
+4. Press a page's name to see it version by version.
+
+### Reading the figures
+- **One opening** is the middle one of yours, from your press until the last answer is drawn.
+- **Waiting a turn** is time behind other slow readings. **In the tools** is the tools' own time, which can add up to more than the opening when they run side by side.
+- **Window memory after** is everything the window held, with how far that is above the lightest page.
+
+### What it keeps
+One small file for each opening, in a folder you can change in **Settings → Folders and files**, **Timings of the Companion's own pages**. They hold the names of pages and tools, never of your games or repositories, and never leave this PC. [Clean up](task-clean-up) lists the ones of versions you no longer use; the figures stay.

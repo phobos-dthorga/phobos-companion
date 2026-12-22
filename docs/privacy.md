@@ -34,6 +34,8 @@ LM Studio) sends nothing anywhere.
 ## What it never does
 
 - Its window never goes online by itself: the part that draws it has no network at all. A plugin's own page is drawn there too.
+- It times how long its own pages take to open (0.208.0), and keeps that on your computer: the names of its pages and tools, the times,
+  sizes and memory, never the name of a game, a repository or a file. About shows it all.
 - It never sends your files, saves, logs, notes or pictures anywhere by itself.
 - **Something's off** opens a GitHub issue in your browser, filled in, for you to read and send yourself; the Companion sends
   nothing, and your home folder's name is hidden in its picture.

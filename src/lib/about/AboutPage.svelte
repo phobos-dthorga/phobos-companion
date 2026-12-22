@@ -11,6 +11,7 @@
   import { readAbout } from "./desktopClient";
   import { listedWith, standing } from "./presentation";
   import type { About, AboutReading } from "./types";
+  import PageSpeed from "./PageSpeed.svelte";
   import AboutOnline from "../online/AboutOnline.svelte";
   import UpdatesPanel from "../updates/UpdatesPanel.svelte";
   import Tabs from "../shell/Tabs.svelte";
@@ -81,6 +82,8 @@
         {@render where(about)}
       {:else if tab === "online"}
         <AboutOnline />
+      {:else if tab === "speed"}
+        <PageSpeed />
       {:else if tab === "built"}
         {@render builtWith(about)}
       {:else}

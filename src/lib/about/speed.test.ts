@@ -1,0 +1,126 @@
+import { describe, expect, it } from "vitest";
+import {
+  aboveLightest,
+  changed,
+  EVERY,
+  formatTook,
+  history,
+  measuringCost,
+  ranked,
+  type SpeedRow,
+  type SpeedVersion,
+} from "./speed";
+
+function row(page: string, over: Partial<SpeedRow> = {}): SpeedRow {
+  return {
+    page,
+    openings: 4,
+    left: 0,
+    inAllMs: 4_000,
+    readyMs: 1_000,
+    slowestMs: 2_000,
+    runs: 2,
+    waitedMs: 0,
+    kitMs: 800,
+    answerBytes: 1_000,
+    drawMs: 30,
+    memoryBytes: null,
+    recordingMs: 0.01,
+    ...over,
+  };
+}
+
+const VERSIONS: SpeedVersion[] = [
+  {
+    version: "1.0.0",
+    last: "2026-12-01",
+    pages: [
+      row("tests", { openings: 1, readyMs: 400, inAllMs: 400 }),
+      row("mods", { readyMs: 5_000, inAllMs: 9_000, memoryBytes: 500 }),
+    ],
+  },
+  {
+    version: "1.1.0",
+    last: "2026-12-02",
+    pages: [
+      row("tests", {
+        openings: 3,
+        left: 2,
+        readyMs: 800,
+        inAllMs: 20_000,
+        slowestMs: 900,
+      }),
+      row("mods", { readyMs: 3_000, inAllMs: 8_000 }),
+    ],
+  },
+];
+
+describe("how fast pages open (0.208.0)", () => {
+  it("puts the page that cost the most first, by all its waits or by one opening", () => {
+    const names = (chosen: string, order: "in-all" | "one") =>
+      ranked(VERSIONS, chosen, order).map((one) => one.page);
+    expect(names("1.1.0", "in-all")).toEqual(["tests", "mods"]);
+    expect(names("1.1.0", "one")).toEqual(["mods", "tests"]);
+    expect(names("0.9.0", "one")).toEqual([]);
+  });
+
+  it("takes every version together by how many openings each had", () => {
+    const every = ranked(VERSIONS, EVERY, "in-all");
+    const tests = every.find((one) => one.page === "tests");
+    expect(tests).toMatchObject({
+      openings: 4,
+      left: 2,
+      inAllMs: 20_400,
+      readyMs: 700,
+      slowestMs: 2_000,
+    });
+    // A version whose memory was not read does not pull the figure down.
+    expect(every.find((one) => one.page === "mods")?.memoryBytes).toBe(500);
+  });
+
+  it("says a change only when both versions have enough openings and a person could tell", () => {
+    const now = row("mods", { readyMs: 3_000 });
+    expect(changed(now, undefined)).toEqual({ kind: "none" });
+    expect(changed(now, row("mods", { openings: 2 }))).toEqual({
+      kind: "few",
+    });
+    expect(changed(now, row("mods", { readyMs: 3_200 }))).toEqual({
+      kind: "same",
+    });
+    expect(changed(now, row("mods", { readyMs: 5_000 }))).toEqual({
+      kind: "faster",
+      ms: 2_000,
+    });
+    expect(changed(now, row("mods", { readyMs: 1_000 }))).toEqual({
+      kind: "slower",
+      ms: 2_000,
+    });
+  });
+
+  it("sets a page's memory against the lightest page's", () => {
+    const rows = [
+      row("a", { memoryBytes: 300 }),
+      row("b", { memoryBytes: 100 }),
+      row("c"),
+    ];
+    expect(rows.map((one) => aboveLightest(one, rows))).toEqual([200, 0, null]);
+  });
+
+  it("gives a page version by version, and what measuring cost at most", () => {
+    expect(history(VERSIONS, "tests").map((one) => one.version)).toEqual([
+      "1.1.0",
+      "1.0.0",
+    ]);
+    expect(history(VERSIONS, "atlas")).toEqual([]);
+    expect(measuringCost([])).toBe(0);
+    expect(measuringCost([row("a"), row("b", { recordingMs: 0.5 })])).toBe(0.5);
+  });
+
+  it("writes a time as a person reads it", () => {
+    expect(
+      [0.0213, 85.4, 1_000, 1_449, 59_960, 125_000].map((ms) =>
+        formatTook(ms, "en-AU"),
+      ),
+    ).toEqual(["0.021 ms", "85 ms", "1 s", "1.4 s", "1 min 0 s", "2 min 5 s"]);
+  });
+});

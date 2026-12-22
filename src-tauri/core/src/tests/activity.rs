@@ -25,6 +25,13 @@ fn the_companions_share_is_it_and_everything_it_started() {
 }
 
 #[test]
+fn only_the_windows_own_engine_counts_as_the_window() {
+    assert!(draws_the_window("msedgewebview2.exe"));
+    assert!(draws_the_window("WebKitWebProcess"));
+    assert!(!draws_the_window("python.exe"));
+}
+
+#[test]
 fn the_loopback_carries_nothing_over_a_network() {
     assert!(loopback("Loopback Pseudo-Interface 1"));
     assert!(loopback("lo"));

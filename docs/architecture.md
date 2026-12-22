@@ -179,6 +179,13 @@ been silent and at work: past `Limits::aside` it gives up its turn to one that w
 `waiting`, and `ProgressBar.svelte` lists what is in the way with Stop it (`stop_reading`). A run that is more than a reading is
 followed with no limit.
 
+**A page's opening, timed** (0.208.0; `page_times.rs` in the core, `src/lib/shell/openings.ts` in the window). The App tells
+`openings` each place shown; a new page, or another game, begins an opening, and `ask` counts what the page asks. It is over when
+every answer is in and drawn. The window sends `page_opening`, then `page_opened` (or `page_put_aside` when it was hidden). In the host,
+`blocking` hands the opening under way to the worker thread (`page_times::within`), so `kit::run_with_input` and `lanes` know which
+runs are the page's; work moved to another thread takes `page_times::here()` with it. **Phobos Scope's recorder writes the
+capture**, one for each opening; this program never writes its JSON. A development build times nothing.
+
 **The Explorer's long-running kit** (`serve.rs`; `src-tauri/src/explorer_page.rs`):
 
 1. `Served::start` (`serve.rs:96`) runs the game's `look-serve` (found by the `look-inside` surface, `runs`) with its input kept
@@ -229,6 +236,8 @@ under the same manifest check as the press.
 | `online.json` | Core, `online.rs` | Settings → Going online | A kind from `KINDS` (`updates` since 0.85.0); `prefs` |
 | `publishing.json` | Host, `publish_page.rs` | Settings → Publishing | `prefs` |
 | `reading-ahead.json` | Host, `kept_answers.rs` (0.116.0) | Settings → Games, Read the slow pages ahead | On or off (starts on); `prefs` |
+| `page-speed.json` | Core, `page_times.rs` (0.208.0) | Each page opened, **without a press** | Written whole through `prefs`; one it can't read is left alone, never written over. A record: it cannot be made again |
+| `<timings folder>/companion-speed/<version>/<time>-<page>.json` (outside the data folder: the setting `companionSpeedPath`, else the tools' cache) | Core, `page_times.rs` (0.208.0), by Phobos Scope's recorder | Each page opened, **without a press** | Never replaces a file; page names of small letters only. Clean up lists those of a version unused for two weeks |
 | `answers/<command>/<key>.json` | Host, `kept_answers.rs` (0.116.0) | After each slow reading `KEPT` names, **without a press** | Only those commands, keys of plain names; written whole and moved into place; never a record (the kit's `records` leaves it out) |
 | `setup.json` | Host, `setup_page.rs` | Settings → Setup, I don't need it (0.87.0) | Keys of programs the tools list, sorted, each once; `prefs` |
 | `chat.json` | Host, `chat_page.rs` | Settings → AI, Chat with an agent | On or off (starts off), an agent from `config/chat-agents.json`, and since 0.84.0 how its commands are handled (`refused`, `ask`, `automatic`; Ask when absent), sorted by `companion_core::commands` from `config/chat-commands.json` and run by `companion_core::terminals`; `prefs` |

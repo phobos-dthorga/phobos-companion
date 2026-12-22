@@ -75,6 +75,7 @@ mod viewable;
 use companion_core::failure::{Failure, FailureCode};
 use companion_core::kit;
 use companion_core::lanes;
+use companion_core::page_times;
 use tauri::Manager;
 use tauri::ipc::Channel;
 
@@ -84,7 +85,9 @@ where
     T: Send + 'static,
     F: FnOnce() -> Result<T, Failure> + Send + 'static,
 {
-    tauri::async_runtime::spawn_blocking(work)
+    // The page being opened, if one is, is whose this is (0.208.0, `companion_core::page_times`).
+    let opening = page_times::under_way();
+    tauri::async_runtime::spawn_blocking(move || page_times::within(opening, work))
         .await
         .map_err(|problem| Failure::new(FailureCode::ToolFailed, problem.to_string()))?
 }
@@ -318,6 +321,8 @@ async fn run_report(
 /// What closing the program does first: a snapshot of the running game is never left held (owner's choice, 20 Nov 2026), and an
 /// agent ends with everything it started. Install now (0.85.0) does it too, before the installer takes over.
 fn before_exit() {
+    // The page being timed is kept (0.208.0).
+    page_times::HERE.end();
     explorer_page::release_at_exit();
     let _ = chat_page::end();
     companion_core::plugin_tools::stop_all();
@@ -335,6 +340,31 @@ async fn programs_running(names: Vec<String>) -> Result<Vec<String>, Failure> {
 #[tauri::command]
 async fn activity() -> Vec<companion_core::activity::Sample> {
     companion_core::activity::recent()
+}
+
+/// A page was chosen, so its opening is timed (0.208.0, `companion_core::page_times`). It runs at once, on the window's own thread and
+/// before anything the page asks, so what the page asks is counted as its own.
+#[tauri::command]
+fn page_opening(id: u64, page: String, came: page_times::Came) {
+    page_times::opening(id, &page, came);
+}
+
+/// The window has drawn the page: how long that took, and how long after the last answer (0.208.0).
+#[tauri::command]
+fn page_opened(id: u64, ready_ms: f64, draw_ms: f64) {
+    page_times::opened(id, ready_ms, draw_ms);
+}
+
+/// The window was hidden while the page opened, so its time is not kept (0.208.0).
+#[tauri::command]
+fn page_put_aside(id: u64) {
+    page_times::put_aside(id);
+}
+
+/// How long the Companion's own pages took to open, version by version (0.208.0). Only reads.
+#[tauri::command]
+async fn page_speed() -> Result<page_times::Report, Failure> {
+    blocking(|| Ok(page_times::HERE.report())).await
 }
 
 /// How the updater stands (0.85.0, `docs/releases.md`). Only reads.
@@ -3293,6 +3323,10 @@ pub fn run() {
             performance_costs,
             save_explorer_read,
             programs_running,
+            page_opening,
+            page_opened,
+            page_put_aside,
+            page_speed,
             performance_report,
             performance_look,
             performance_record,
@@ -3391,6 +3425,8 @@ pub fn run() {
                 lanes::QUEUE.set_ahead(kept_answers::ahead_at_once(&data));
             }
             if let (Ok(resources), Ok(data)) = (app.path().resource_dir(), app.path().app_local_data_dir()) {
+                // How long the program's own pages take to open is kept from here on (0.208.0).
+                page_times::start(&data, env!("CARGO_PKG_VERSION"));
                 companion_core::set_installed(resources.join("runtime"), data, env!("CARGO_PKG_VERSION"));
                 // A game's own tools that came apart from the installer (0.137.0): older ones go before anything reads them.
                 game_tools_page::start();

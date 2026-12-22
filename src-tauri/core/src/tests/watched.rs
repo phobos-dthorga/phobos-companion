@@ -1,4 +1,5 @@
 use super::*;
+use crate::page_times::{usual, worked};
 
 const LIMITS: Limits =
     Limits { aside: Duration::from_secs(6), quiet: Duration::from_secs(20), whole: Duration::from_secs(60) };
@@ -50,8 +51,8 @@ fn a_reading_that_is_usually_slow_is_given_longer() {
     assert_eq!(LEAST.after(Some(SECOND)), LEAST, "never less than the least");
     let slow = LEAST.after(Some(Duration::from_secs(5 * 60)));
     assert_eq!((slow.aside, slow.quiet), (Duration::from_secs(15 * 60), Duration::from_secs(50 * 60)));
-    answered("watched-test slow", SECOND * 9);
-    answered("watched-test slow", SECOND * 2);
+    worked("watched-test slow", SECOND * 9);
+    worked("watched-test slow", SECOND * 2);
     assert_eq!(usual("watched-test slow"), Some(SECOND * 9), "the longest is what it may take again");
     assert_eq!(usual("watched-test other"), None);
 }

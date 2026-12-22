@@ -113,6 +113,7 @@ export const PAGE_TABS: Partial<Record<PageName, Tab[]>> = {
     { id: "version", words: "about-tab-version" },
     { id: "where", words: "about-tab-where" },
     { id: "online", words: "about-tab-online", panels: ["online"] },
+    { id: "speed", words: "about-tab-speed", keys: ["opened"] },
     { id: "built", words: "about-tab-built" },
   ],
 };

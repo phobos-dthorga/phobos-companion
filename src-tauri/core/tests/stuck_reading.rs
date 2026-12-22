@@ -6,6 +6,7 @@ use companion_core::at_work::HERE;
 use companion_core::failure::{Failure, FailureCode};
 use companion_core::kit::{self, Progress};
 use companion_core::lanes::{Lane, QUEUE, within};
+use companion_core::page_times;
 use companion_core::watched::Limits;
 use serde_json::Value;
 use std::path::{Path, PathBuf};
@@ -158,6 +159,12 @@ fn endless_readings_leave_the_other_pages_working() {
     }
     assert!(all_gone(&pids), "nothing of theirs is left, their helpers included");
     assert_eq!(QUEUE.running(), (0, 0, 0));
+    assert_eq!(
+        page_times::usual("boats endless"),
+        None,
+        "one that was ended never answered, so its time is not its usual one"
+    );
+    assert!(page_times::usual("boats quick").is_some());
 }
 
 #[test]

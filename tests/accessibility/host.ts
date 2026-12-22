@@ -182,6 +182,10 @@ export async function mockHost(
     designs_list: { result: { repositories: [] } },
     // The status bar's activity (0.86.0) is read every second on every page; a test that is not about it sees none yet.
     activity: { result: [] },
+    // Every page's opening is timed (0.208.0); a test that is not about it hears nothing back.
+    page_opening: { result: null },
+    page_opened: { result: null },
+    page_put_aside: { result: null },
     // Kept answers (0.116.0): a test that is not about them has none, so each page reads as before; reading ahead is on, as by
     // default, so the page list's numbers are read as before too; and the Mods page's quick look has nothing to compare.
     kept_answer: { result: null },

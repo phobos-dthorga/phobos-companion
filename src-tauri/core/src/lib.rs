@@ -31,6 +31,7 @@ pub mod git;
 pub mod kit;
 pub mod lanes;
 pub mod online;
+pub mod page_times;
 pub mod plugin_adds;
 pub mod plugin_data;
 pub mod plugin_diary;

@@ -484,6 +484,12 @@ The layers, the folder map, a page's parts, how the kit runs and how to add a pa
   never answer is ended, in words, on its page. **Only what the kit's manifest says `reads` is ever ended, stopped or listed with
   Stop it** (`kit::only_reads`); a run that builds, installs or writes has no limit. `src-tauri/core/tests/stuck_reading.rs` shows it
   with real processes. A new way of running a kit tool that only reads goes through `kit::run_hearing`, or keeps these rules itself.
+- **Every page's opening is timed** (0.208.0; phobos-rimworld's slice `sp-s1.2`; `companion_core::page_times`,
+  `src/lib/shell/openings.ts`), so a new page needs nothing of its own. **A new way of running a kit tool that only reads tells
+  `page_times::HERE`** (`run`, `wait`, `answered`), as `kit::run_with_input` does, and **work handed to another thread takes its
+  opening with it** (`page_times::here`, then `within`). What the window asks by itself, whichever page is in front, is named in
+  `openings.ts`, or it counts against the page. How long a reading usually takes is `page_times::usual`, never a second figure. The
+  captures and the trend hold names of pages and tools only, never a game's, a repository's or a file's.
 - **Code more than one part uses lives once** (owner, 19 Nov 2026; `docs/history/shared-code-audit.md`): in the host, the `companion-core`
   crate (`src-tauri/core`), which holds no Tauri; in the window, `src/lib/shell/`, `src/lib/changelog/` and `src/app.css`. A
   page's own module keeps only what is its own. Every request goes through `ask` (and `BROWSER` outside the program), every kit

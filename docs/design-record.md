@@ -2439,3 +2439,37 @@ Agent choices, for the owner to revise:
 
 **Left for `sp-s2.2`**: how far the whole page was scrolled (boxes inside a page keep theirs), Back and Forward over kept pages, and
 what a kept page checks on return.
+
+## How fast pages open (built 22 Dec 2026, 0.208.0; kit 1.311.0; phobos-rimworld's slice sp-s1.2)
+
+**The design is phobos-rimworld's `docs/development/companion-speed.md`, SP1 and SP2.** The owner gave the go for this piece by
+starting the session on 22 Dec 2026. How it works is in [architecture.md](architecture.md), "A page's opening, timed".
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | See which pages cost them the most time, why, and whether a new version made them faster |
+| What does it stop them doing? | Nothing. A speed-up can no longer be claimed without a figure |
+| How does it change the way they work? | Nothing to switch on: they use the program, then look |
+| What outside it notices? | The watch on stuck readings takes its usual times from here; Clean up, the records copy, one setting, and Phobos Scope, which can open any capture |
+
+**Risk: low.** It only watches. What it costs is Scope's own figure for each opening, shown under the table, beside two short
+messages from the window and one small file. When a page is not opening, nothing is recorded.
+
+**What a figure means:** *One opening* runs from the choice of the page until its last answer is drawn, told by the window as a gauge,
+since it crosses threads. *In the tools* adds the kit's runs up, waits for another run's lock included, so runs side by side can pass
+the whole opening. *Window memory after* is the working memory of the window engine's processes, read a moment later: it holds what
+earlier pages left too, so only many openings say what a page costs.
+
+**Agent choices, owner to revise:**
+
+- **One capture for each opening**, so each can be opened in Scope by itself, and an opening cut short spoils no other.
+- **The middle opening stands for the page**, not the average, and a change is said only from three openings in both versions, and
+  only past a tenth and 50 ms.
+- **Ranked by the time waited in all**, so a page opened often counts for more than a slow one opened once; the other order is a choice.
+- **The program's start is a row of its own**, and a change of game on a page is kept but counted nowhere.
+- **An opening while the window was hidden is not timed**, since a hidden window draws nothing. What is read ahead counts for no page.
+- **No switch**: it is small, local, and holds no names of games or repositories.
+- **Captures of a version unused for two weeks are offered on Clean up**; the figures stay in `page-speed.json`.
+
+**For a stranger, and other games:** nothing here is about a game or this PC. Memory is told on Windows and Linux only; elsewhere
+that column is a dash.

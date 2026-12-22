@@ -167,10 +167,17 @@ repository's `external/phobos-modkit/python` with `python` on the PATH; else the
 
 **Progress.** The window makes a channel (`progressChannel`, `src/lib/shell/desktopClient.ts:48`) and sends it as `onProgress`.
 The command wraps it with `hearing` (`lib.rs:66`). `run_hearing` sets `PHOBOS_MODKIT_PROGRESS=1`, reads standard error line by
-line, and passes each line that opens `{"progress":` to the listener as `Progress { label, step, of, detail }`; anything else is
+line, and passes each line that opens `{"progress":` to the listener as `Progress { label, step, of, detail, waiting }`; anything else is
 kept for a failure's detail. Standard output is read on its own thread, so neither pipe can stall the other. `ProgressBar.svelte`
 draws it: filled when `of` is known, moving when not, always with words. The line format is phobos-modkit `docs/manifest.md`,
 Progress.
+
+**A reading's time** (0.205.0; `watched.rs`, `at_work.rs`, `lanes::step_aside`). `run_with_input` asks the manifest whether a run
+only reads. If so, `at_work::HERE` lists it, `process::Tied` holds it to the program, and `watched::follow` watches how long it has
+been silent and at work: past `Limits::aside` it gives up its turn to one that waits, past `quiet` or `whole` it is ended
+(`took_too_long`). While a page waits, for a turn or for a lock another run holds (the kit's `holder`), its progress carries
+`waiting`, and `ProgressBar.svelte` lists what is in the way with Stop it (`stop_reading`). A run that is more than a reading is
+followed with no limit.
 
 **The Explorer's long-running kit** (`serve.rs`; `src-tauri/src/explorer_page.rs`):
 
@@ -476,7 +483,7 @@ Dates read from a repository are drawn in the `observed` colour; "how long ago",
 | The bundle | Tauri's NSIS target (`bundle.targets: ["nsis"]`), run by `npm run installer` with build output outside the repository; for the current user, no administrator. `productName` carries a curly apostrophe, since Tauri's NSIS script quotes the shortcut name with straight ones. The gate builds with `--no-bundle` |
 | The runtime | `scripts/installer.mjs`: Python 3.14.10's portable build, pinned to python.org's SHA-256, unpacked with a `._pth` naming the kit beside it, and the plain kit: the submodule's without any game's own tools (0.137.0, the kit's `game-tools split`). All in the build folder, outside the repository |
 | Into the installer | NSIS installer hooks copy it to `<install folder>\runtime`, after clearing the kit and tools of the version before (0.137.0), and remove it on uninstall. Not Tauri's resources: Tauri drops the drive letter from an absolute resource path, and a copy inside the repository would be synced |
-| Tools still at work | `scripts/installer-wait.nsh` (0.140.1), put in the same hooks: before it writes over the runtime, the installer waits until neither the installed Python nor a compiled tool is running, as Windows won't write over one that is. After ten seconds (0.142.1; a minute before) it asks whether to wait on or end them, and again each minute; a silent install ends them after a minute. **The Companion ends its own readings as it closes** (0.142.1, `at_work.rs`): what the kit's manifest says only reads, and never a tool that builds, installs or writes. Only what runs from `<install folder>\runtime` is ended |
+| Tools still at work | `scripts/installer-wait.nsh` (0.140.1), put in the same hooks: before it writes over the runtime, the installer waits until neither the installed Python nor a compiled tool is running, as Windows won't write over one that is. After ten seconds (0.142.1; a minute before) it asks whether to wait on or end them, and again each minute; a silent install ends them after a minute. **The Companion ends its own readings as it closes** (0.142.1, `at_work.rs`), and Windows does when it crashes (0.205.0, `process::Tied`): what the kit's manifest says only reads, and never a tool that builds, installs or writes. Only what runs from `<install folder>\runtime` is ended |
 | The compiled tools | The same `game-tools split` builds them (`programs bundle`) with this PC's cargo and .NET 10 SDK, into `<runtime>\tools`, and those only one game uses into its package; a failure stops the installer before anything is built. The installed kit's `native.bundled_dir` is `<install folder>\runtime\tools`, looked in first. The reader is framework-dependent (about 0.25 MB, needing the .NET 10 runtime) |
 | The games list | `games::list_path_from`: the same order as `kit::locate`; then the list the settings name (`companionGamesPath`), while it is there (0.137.1); else `games.json` in the person's own data folder. `games::start` begins an empty one |
 | First steps | `FirstSteps.svelte`, on Home while no game is listed: the folder projects are kept in (or none), then Add a game from Steam |

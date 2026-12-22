@@ -26,6 +26,7 @@ describe("progress", () => {
       of: 4,
       detail: "copied 4 files",
       done: [],
+      waiting: null,
     });
   });
 
@@ -40,7 +41,19 @@ describe("progress", () => {
       of: null,
       detail: "",
       done: ["Building A"],
+      waiting: null,
     });
+  });
+
+  it("says what it waits for, since when, until the next message", () => {
+    const reading = heard(started(), { label: "Reading A", step: 2, of: 4 });
+    const one = { id: 7, what: "boats list", doing: "", seconds: 90 };
+    const waits = heard(reading, { waiting: [one] }, 100_000);
+    expect(waits.waiting).toEqual([{ ...one, since: 10_000 }]);
+    expect(waits).toMatchObject({ label: "Reading A", step: 2, of: 4 });
+    expect(heard(waits, { waiting: [] }).waiting).toEqual([]);
+    expect(heard(waits, { waiting: null }).waiting).toBeNull();
+    expect(heard(waits, { label: "Reading B" }).waiting).toBeNull();
   });
 
   it("never runs past the end", () => {

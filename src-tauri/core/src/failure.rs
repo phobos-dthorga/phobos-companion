@@ -12,6 +12,10 @@ pub enum FailureCode {
     ListUnreadable,
     Refused,
     WriteFailed,
+    /// The person stopped it (0.205.0).
+    Stopped,
+    /// A reading went on far past its usual time, and was ended (0.205.0, `watched`).
+    TookTooLong,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]

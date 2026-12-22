@@ -10,6 +10,13 @@ describe("failure words", () => {
     });
   });
 
+  it("tells a reading that was stopped from one that took too long", () => {
+    expect(failureWords("stopped").happened).toBe("failure-stopped");
+    expect(failureWords("took_too_long").happened).toBe(
+      "failure-took-too-long",
+    );
+  });
+
   it("treats an unknown failure as an unreadable answer", () => {
     expect(failureWords("something_new")).toEqual(failureWords("unreadable"));
   });

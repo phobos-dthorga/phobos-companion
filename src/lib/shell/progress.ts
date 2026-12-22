@@ -1,9 +1,21 @@
+/** Something the work waits for (0.205.0): the tool and its report, what it last said it does, and for how long it has. */
+export type InTheWay = {
+  /** What Stop it sends back; null for a run that is not the Companion's to stop. */
+  id: number | null;
+  /** Empty for a run of someone else's. */
+  what: string;
+  doing: string;
+  seconds: number;
+};
+
 /** One progress line from a working tool, as the host passes it on (phobos-modkit's progress lines). */
 export type ProgressMessage = {
   label?: string | null;
   step?: number | null;
   of?: number | null;
   detail?: string | null;
+  /** What the work waits for: none when that isn't known, null or left out when it doesn't wait. */
+  waiting?: InTheWay[] | null;
 };
 
 /**
@@ -16,6 +28,8 @@ export type ProgressState = {
   of: number | null;
   detail: string;
   done: string[];
+  /** What it waits for now, each with when that began on this window's clock; null while it doesn't wait (0.205.0). */
+  waiting: (InTheWay & { since: number })[] | null;
 };
 
 /** Hears progress as it comes. */
@@ -26,7 +40,7 @@ const DONE_KEPT = 24;
 
 /** Work that has started and said nothing yet: the bar moves, with the words its caller gives it. */
 export function started(label = ""): ProgressState {
-  return { label, step: null, of: null, detail: "", done: [] };
+  return { label, step: null, of: null, detail: "", done: [], waiting: null };
 }
 
 /**
@@ -38,7 +52,14 @@ export function started(label = ""): ProgressState {
 export function heard(
   state: ProgressState,
   message: ProgressMessage,
+  now = Date.now(),
 ): ProgressState {
+  // Any later message says whether it still waits, so one that says nothing of it ends the wait.
+  const waiting =
+    message.waiting?.map((one) => ({
+      ...one,
+      since: now - one.seconds * 1000,
+    })) ?? null;
   const counted =
     typeof message.step === "number" &&
     typeof message.of === "number" &&
@@ -59,6 +80,7 @@ export function heard(
       of: counted ? message.of! : null,
       detail: message.detail ?? "",
       done: finished,
+      waiting,
     };
   }
   return {
@@ -67,6 +89,7 @@ export function heard(
     of: counted ? message.of! : state.of,
     detail: message.detail ?? state.detail,
     done: state.done,
+    waiting,
   };
 }
 

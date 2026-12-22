@@ -53,6 +53,7 @@ pub mod starters;
 pub mod terminals;
 pub mod themes;
 pub mod time;
+pub mod watched;
 
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;

@@ -572,6 +572,7 @@ dependencies = [
  "sha2 0.11.1",
  "sysinfo",
  "ureq",
+ "windows",
  "windows-native-keyring-store",
  "zbus-secret-service-keyring-store",
  "zip",
@@ -2917,7 +2918,7 @@ dependencies = [
 
 [[package]]
 name = "phobos-companion"
-version = "0.204.1"
+version = "0.205.0"
 dependencies = [
  "companion-core",
  "getrandom 0.3.4",

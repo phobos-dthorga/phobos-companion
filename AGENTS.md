@@ -479,6 +479,11 @@ The layers, the folder map, a page's parts, how the kit runs and how to add a pa
   never take turns about. **As many readings ahead run at once as the person chose** (0.158.0; the owner's card of 7 Dec 2026, "As a
   setting": Settings → Games, 1, 2 or 3, starting at 2; `lanes::AHEAD_AT_ONCE`). A page's reading never waits behind one, and
   **joins the same reading already running ahead** (`lanes::READINGS`) rather than reading it twice. The kit's manifest is kept in memory until the kit's files change (`kit::read_manifest`).
+- **One stuck reading never freezes every page** (0.205.0; the owner, 22 Dec 2026: "Can we defend against this sort of thing in the
+  future?"; `companion_core::watched`). A reading long past its usual time gives up its turn to one that waits, and one that will
+  never answer is ended, in words, on its page. **Only what the kit's manifest says `reads` is ever ended, stopped or listed with
+  Stop it** (`kit::only_reads`); a run that builds, installs or writes has no limit. `src-tauri/core/tests/stuck_reading.rs` shows it
+  with real processes. A new way of running a kit tool that only reads goes through `kit::run_hearing`, or keeps these rules itself.
 - **Code more than one part uses lives once** (owner, 19 Nov 2026; `docs/history/shared-code-audit.md`): in the host, the `companion-core`
   crate (`src-tauri/core`), which holds no Tauri; in the window, `src/lib/shell/`, `src/lib/changelog/` and `src/app.css`. A
   page's own module keeps only what is its own. Every request goes through `ask` (and `BROWSER` outside the program), every kit

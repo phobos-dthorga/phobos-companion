@@ -31,6 +31,14 @@ const FAILURES: Record<FailureCode, FailureWords> = {
     happened: "failure-write-failed",
     next: "failure-write-failed-next",
   },
+  stopped: {
+    happened: "failure-stopped",
+    next: "failure-stopped-next",
+  },
+  took_too_long: {
+    happened: "failure-took-too-long",
+    next: "failure-took-too-long-next",
+  },
 };
 
 /** The message keys for a failure: what happened and what to do. An unknown code reads as an unreadable answer. */

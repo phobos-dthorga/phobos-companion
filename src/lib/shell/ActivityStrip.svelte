@@ -88,7 +88,8 @@
       : null,
   );
 
-  function words(command: string, label: string): string {
+  function words(command: string, label: string, waits = false): string {
+    if (waits) return t("progress-waiting");
     return label || t(JOB_WORDS[command] ?? "activity-working");
   }
 
@@ -96,7 +97,11 @@
   const kinds = $derived.by(() => {
     const counts = new Map<string, number>();
     for (const each of showing) {
-      const what = words(each.command, each.progress.label);
+      const what = words(
+        each.command,
+        each.progress.label,
+        each.progress.waiting !== null,
+      );
       counts.set(what, (counts.get(what) ?? 0) + 1);
     }
     return [...counts.entries()]
@@ -131,7 +136,7 @@
   <p class="words" role="status" aria-live="polite">
     {#if job}
       <span class="dot" aria-hidden="true"></span>
-      {words(job.command, job.progress.label)}
+      {words(job.command, job.progress.label, job.progress.waiting !== null)}
       {#if showing.length > 1}
         <span class="muted"
           >· {t("activity-jobs", { count: showing.length })}</span

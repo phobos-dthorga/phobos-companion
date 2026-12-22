@@ -365,7 +365,7 @@ pub fn ask_all(round: &Round) -> Result<Vec<Value>, String> {
                 label: Some(format!("Asking {}: {}", service.name, request.id())),
                 step: Some(step),
                 of: Some(total),
-                detail: None,
+                ..Progress::default()
             });
             let answer = match over.get(service.id.as_str()) {
                 Some(why) => Err(Trouble::new(why.clone())),

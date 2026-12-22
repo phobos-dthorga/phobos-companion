@@ -1908,6 +1908,15 @@ four done at 28.0 s (mean landing 17.8 s); **two at once, 15.8 s (mean 10.2 s)**
 that joins a reading ahead hears no progress lines from it (its bar fills against the time it took before); Look again while a
 scan still reads lets that scan finish rather than starting another.
 
+### Round three: pages kept in memory, and what else is left (designed 22 Dec 2026, not built)
+
+**The owner's request** (22 Dec 2026): where the Companion's own speed can still be improved, "maybe by even caching things",
+and one new setting, to keep the page just left in memory so going back does not reload it. **Designed, nothing built:** the
+record is phobos-rimworld's `docs/development/companion-speed.md` (rows SP1 to SP13), its slices are that repository's
+`config/designs/sp.json`, where this program's other designs are listed, and eleven `sp-` cards wait on the Decisions page. **It
+gives every page three rules** (its place holds still while hidden, it sleeps while hidden, it is never let go with unsaved work
+or a running job), which go in `AGENTS.md` in the commit that builds them.
+
 ## Starting the game, with arguments (built 28 Nov 2026, 0.117.0; kit 1.150.0)
 
 **The owner's request** (28 Nov 2026): "How do you start the game from the Mod List page though? There should also be a way to
@@ -2351,3 +2360,39 @@ offered, never counted as something left to do); its words; a mod never installe
 leaves it; which save entries count as a warning (the kit's reading: a sentence saying not safe, a new save or colony, something
 lost or failing to load, unless it is about removing the mod; nearly all of phobos-rimworld's say "Safe ..."); the newest commit on
 both the branch and its upstream as last seen from this checkout, with nothing fetched.
+
+## One stuck reading never freezes every page (built 22 Dec 2026, 0.205.0; kit 1.309.0)
+
+**The owner's request** (22 Dec 2026, after two pages stood still): "Can we defend against this sort of thing in the future?" One C#
+class sent the kit's code reader round for ever (fixed in kit 1.308.1). It held the kit's build lock and one of the three turns for
+slow readings; two more readings waited for that lock and held the other two, so every page waited for ever.
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | Go on using every other page while one reading is stuck, see which reading is in the way and for how long, and stop it |
+| What does it stop them doing? | Letting a reading run for hours on end: one is ended after ten minutes of silence or two hours of work, or ten times as long as it ever took since the Companion opened, whichever is longer |
+| How does it change the way they work? | A stalled page explains itself, so they no longer have to close the Companion or ask a session to look |
+| What outside it notices? | Readings no longer stay behind when the Companion closes in its first seconds, or crashes, so none holds the kit's build lock from an agent session's run or keeps an update's installer waiting |
+
+**How:** three things, each useful without the others.
+
+1. **A reading gives up its turn before it is ended.** After a minute, or three times its usual time, a waiting reading goes first and
+   the slow one reads on. The time it waits for a lock counts here, since readings that wait for a stuck one's lock would otherwise
+   fill the turns, as they did that day.
+2. **It is ended when it will never answer.** Waiting for a lock counts for nothing here, as the one that waits is not stuck: the kit
+   says so while it waits (`holder`, kit 1.309.0). Nor does time the computer slept. A reading that asks the kit for progress is
+   heard to be alive, so all of them now ask.
+3. **Windows ends it with the Companion.** Each reading is in a job that ends when the Companion's last hold on it goes, however that
+   comes. A reading that answered by itself is let go of first, so a compiler's server it started stays for other builds.
+
+**Why two readings outlived the Companion:** they had begun in its first two seconds, before the kit's manifest was in memory.
+`only_reads` answered no for want of it, so they were never listed and closing the program missed them. It now reads the manifest
+first. `stuck_reading.rs` shows a reading left behind when that is taken out again.
+
+**Agent defaults, owner to revise:** a minute, ten minutes, two hours, and the three and ten times (`watched::LEAST`,
+`TIMES_ASIDE`, `TIMES_ENDED`); how long a reading usually takes is kept only while the Companion runs; no setting; Stop it asks for no
+yes, as stopping a reading changes nothing; a run of someone else's (an agent session's) is named as such and has no Stop it.
+
+**What it does not do yet:** on Linux and macOS a crash can leave a reading behind, as there is no such job there; closing does not. A
+page whose request takes no progress shows its plain bar while it waits. The Explorer's long-running kit has its own limit
+(`LIMIT_SECONDS`). **Games:** nothing here is about one game; the tests use a made-up kit with none.

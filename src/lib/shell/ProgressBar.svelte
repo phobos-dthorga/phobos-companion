@@ -1,6 +1,7 @@
 <script lang="ts">
-  import { onDestroy, onMount } from "svelte";
+  import { onDestroy } from "svelte";
   import { t } from "../i18n/runtime";
+  import { stopReading } from "./desktopClient";
   import { fraction, trail, type ProgressState } from "./progress";
   import { estimate, expectedMs, remember } from "./timing";
 
@@ -12,6 +13,9 @@
    *
    * While a bar is on screen, Save a picture waits for it to go (0.24.0), so a picture shows the page and not its loading.
    * `holdsPicture` is false for a bar that stays up for minutes while the page is already there to see (a memory watch).
+   *
+   * While the work waits for another reading, it names each one in the way and for how long, with Stop it for the Companion's own
+   * (0.205.0): only readings are ever named with one, and stopping a reading changes nothing.
    *
    * `amount` fills it by a measure other than steps (0.142.2: a download's megabytes): how full, from 0 to 1, and the words for it.
    */
@@ -30,7 +34,10 @@
   const TICK_MS = 250;
 
   const share = $derived(fraction(progress));
-  const label = $derived(progress.label || fallback);
+  const waiting = $derived(progress.waiting);
+  const label = $derived(
+    waiting ? t("progress-waiting") : progress.label || fallback,
+  );
   const finished = $derived(trail(progress));
 
   // svelte-ignore state_referenced_locally
@@ -38,16 +45,42 @@
   const begun = Date.now();
   const expected = expectedMs(task);
   let now = $state(Date.now());
-  let timer: ReturnType<typeof setInterval> | null = null;
-  const guess = $derived(expected ? estimate(now - begun, expected) : null);
+  const guess = $derived(
+    expected && !waiting ? estimate(now - begun, expected) : null,
+  );
 
-  onMount(() => {
-    if (expected) timer = setInterval(() => (now = Date.now()), TICK_MS);
+  /** The clock runs only while something on the bar counts by it. */
+  const ticks = $derived(expected !== null || waiting !== null);
+  $effect(() => {
+    if (!ticks) return;
+    now = Date.now();
+    const timer = setInterval(() => (now = Date.now()), TICK_MS);
+    return () => clearInterval(timer);
   });
+
+  /** Those the person has asked to stop. */
+  let stopped = $state<number[]>([]);
+  function stop(id: number): void {
+    stopped = [...stopped, id];
+    void stopReading(id);
+  }
+
+  type InTheWay = NonNullable<ProgressState["waiting"]>[number];
+  function named(one: InTheWay): string {
+    if (!one.what) return t("progress-waiting-other");
+    return one.doing ? `${one.doing} (${one.what})` : one.what;
+  }
+  /** Seconds while they mean something, then minutes. */
+  const LONG_MS = 2 * 60 * 1000;
+  function sofar(one: InTheWay): string {
+    const ms = Math.max(0, now - one.since);
+    return ms < LONG_MS
+      ? t("activity-seconds", { seconds: Math.floor(ms / 1000) })
+      : t("activity-minutes", { count: Math.floor(ms / 60_000) });
+  }
 
   // The bar goes when its work is done: how long it took is kept for next time.
   onDestroy(() => {
-    if (timer) clearInterval(timer);
     remember(task, Date.now() - begun);
   });
 </script>
@@ -73,6 +106,8 @@
     {#if amount}
       <!-- The bar itself says it to a screen reader, so a download does not speak at every change. -->
       <span class="count" aria-hidden="true">{amount.words}</span>
+    {:else if waiting}
+      <!-- What is in the way is said below. -->
     {:else if progress.step !== null && progress.of !== null}
       <span class="count"
         >{t("progress-count", { step: progress.step, of: progress.of })}</span
@@ -97,7 +132,7 @@
     >
       <div class="fill" style:width="{Math.max(2, amount.share * 100)}%"></div>
     </div>
-  {:else if share !== null}
+  {:else if share !== null && !waiting}
     <div
       class="track"
       role="progressbar"
@@ -135,6 +170,29 @@
     >
       <div class="fill moving"></div>
     </div>
+  {/if}
+  {#if waiting && waiting.length > 0}
+    <ul class="in-the-way" aria-label={t("progress-in-the-way")}>
+      {#each waiting as one, index (one.id ?? `other-${index}`)}
+        <li>
+          <span class="named">{named(one)}</span>
+          <span class="muted">{sofar(one)}</span>
+          {#if one.id !== null}
+            {@const id = one.id}
+            <button
+              type="button"
+              class="action"
+              disabled={stopped.includes(id)}
+              aria-label={t("progress-stop-named", { what: named(one) })}
+              onclick={() => stop(id)}
+              >{stopped.includes(id)
+                ? t("progress-stopping")
+                : t("progress-stop")}</button
+            >
+          {/if}
+        </li>
+      {/each}
+    </ul>
   {/if}
   <p class="detail muted" aria-hidden="true">{progress.detail || " "}</p>
 </div>
@@ -244,6 +302,25 @@
     to {
       margin-inline-start: 66%;
     }
+  }
+
+  .in-the-way {
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--type-small);
+  }
+
+  .in-the-way li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    min-height: var(--control-min);
+  }
+
+  .in-the-way .named {
+    overflow-wrap: anywhere;
   }
 
   .detail {

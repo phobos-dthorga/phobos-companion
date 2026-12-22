@@ -12,7 +12,9 @@ export type FailureCode =
   | "unreadable"
   | "list_unreadable"
   | "refused"
-  | "write_failed";
+  | "write_failed"
+  | "stopped"
+  | "took_too_long";
 
 export type Failure = { code: FailureCode; detail: string };
 

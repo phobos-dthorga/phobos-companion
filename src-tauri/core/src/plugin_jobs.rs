@@ -758,6 +758,7 @@ fn heard(before: Option<Progress>, said: Progress) -> Progress {
         step: said.step.or(before.step),
         of: said.of.or(before.of),
         detail: said.detail.or(before.detail),
+        ..Progress::default()
     }
 }
 

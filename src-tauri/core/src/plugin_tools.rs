@@ -14,7 +14,7 @@ use crate::plugin_facts;
 use crate::plugin_file::{Command as Declared, READS, READS_ONLINE, Report};
 use crate::plugin_settings;
 use crate::plugin_store::{Held, Store};
-use crate::process::{end_tree, hide_console, own_group};
+use crate::process::{Tied, end_tree, hide_console, own_group};
 use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::env;
@@ -312,7 +312,13 @@ pub(crate) fn run_held(
     let context =
         serde_json::to_vec(&context).map_err(|problem| Failure::new(FailureCode::ToolFailed, problem.to_string()))?;
     let started = start(held, &command.program, arguments)?;
-    follow(started, going.run, going.limit, context, &command.name, going.listener)
+    // A report ends with this program, even when it crashes (0.205.0); a job may be in the middle of its work.
+    let tied = going.job.is_none().then(|| Tied::to(&started)).flatten();
+    let answer = follow(started, going.run, going.limit, context, &command.name, going.listener);
+    if let Some(tied) = tied {
+        tied.let_go();
+    }
+    answer
 }
 
 /// The report these arguments ask for: the word after the command's name, or the command's only unnamed one.
@@ -429,6 +435,10 @@ fn follow(
             if ended_for.is_some() {
                 end_tree(&mut child);
                 break child.wait();
+            }
+            // Past a minute, one that is slow lets another reading go (0.205.0).
+            if until.saturating_duration_since(Instant::now()) + crate::watched::LEAST.aside < limit {
+                crate::lanes::step_aside();
             }
             thread::sleep(LOOK_EVERY);
         };

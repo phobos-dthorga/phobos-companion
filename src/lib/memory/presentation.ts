@@ -1,5 +1,5 @@
 import { LOCALE } from "../i18n/runtime";
-import type { ProgressState } from "../shell/progress";
+import { started, type ProgressState } from "../shell/progress";
 import type { KeptWatch, Latest, StatusData, WatchState } from "./types";
 
 /** The lengths offered, in minutes; the host refuses any other. The owner found 60 "a bit generous" and 15 to 20 workable. */
@@ -80,8 +80,7 @@ export function progressFromStatus(
   status: StatusData,
   label: string,
 ): ProgressState {
-  if (status.state === "none")
-    return { label, step: null, of: null, detail: "", done: [] };
+  if (status.state === "none") return started(label);
   const counted = status.state === "running" && status.seconds > 0;
   return {
     label,
@@ -91,6 +90,7 @@ export function progressFromStatus(
       ? `${formatMemory(status.latest.claimed)} · ${formatMemory(status.latest.in_ram)}`
       : "",
     done: [],
+    waiting: null,
   };
 }
 

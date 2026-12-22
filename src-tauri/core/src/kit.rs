@@ -2,13 +2,14 @@
 
 use crate::failure::{Failure, FailureCode};
 use crate::process::hide_console;
+use crate::watched::{self, Limits, Watch};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::env;
-use std::io::{BufRead, BufReader, ErrorKind, Read};
+use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitStatus, Stdio};
-use std::thread;
+use std::sync::{Mutex, PoisonError, RwLock};
 
 const ENVELOPE_FORMAT: u64 = 1;
 const KIT_FOLDER_VARIABLE: &str = "PHOBOS_COMPANION_KIT";
@@ -20,11 +21,9 @@ const MANIFEST: &str = "manifest";
 const GAMES_VARIABLE: &str = "PHOBOS_MODKIT_GAMES";
 pub(crate) const PROGRESS_VARIABLE: &str = "PHOBOS_MODKIT_PROGRESS";
 const PROGRESS_OPENING: &str = "{\"progress\":";
-/// What a waiting reading's bar says, as the kit's own progress lines do (in the kit's words, not the window's).
-const WAITING_LABEL: &str = "Waiting for other readings to finish";
 
 /// One progress line from a working tool (phobos-modkit `docs/manifest.md`, Progress): what it is doing now, how far along when
-/// it can count, and a line of the work's own output.
+/// it can count, and a line of the work's own output. While it waits for another run to let go of a lock, that run's process (kit 1.309.0).
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub struct Progress {
     #[serde(default)]
@@ -35,6 +34,12 @@ pub struct Progress {
     pub of: Option<u64>,
     #[serde(default)]
     pub detail: Option<String>,
+    #[serde(default, skip_serializing)]
+    pub holder: Option<u32>,
+    /// What the work waits for, told by the host itself (0.205.0): the readings in the way, none of them when it can't say, or null
+    /// when it does not wait.
+    #[serde(default, skip_deserializing)]
+    pub waiting: Option<Vec<crate::at_work::InTheWay>>,
 }
 
 /// Something that hears progress as it comes.
@@ -166,66 +171,66 @@ pub fn run_with_input(
     listener: Option<Listener>,
     input: Option<&[u8]>,
 ) -> Result<Value, Failure> {
-    // A slow reading waits its turn (0.116.0, `lanes`); the page's bar says so meanwhile. Held until the run has answered.
+    let plugin = crate::plugin_tools::named(tool).map(|(plugin, _)| plugin.to_owned());
+    let reads = plugin.is_some() || only_reads(arguments);
+    // A slow reading waits its turn (0.116.0, `lanes`); the page's bar says so meanwhile, and names what is in the way (0.205.0).
+    // Held until the run has answered, or has gone on for so long that it lets another go.
+    let (mut waited, mut tell) = (false, crate::watched::telling(listener));
     let _turn = crate::lanes::turn(|| {
-        if let Some(hear) = listener {
-            hear(Progress { label: Some(WAITING_LABEL.to_owned()), ..Progress::default() });
-        }
+        waited = true;
+        tell();
     });
+    if let Some(hear) = listener.filter(|_| waited) {
+        hear(Progress::default());
+    }
+    let what = name_of(tool, arguments);
+    // One that only reads is ended as the program closes (0.142.1), when the person stops it, and when it will never answer (0.205.0).
+    let reading = reads.then(|| crate::at_work::HERE.begin(what.clone(), plugin.clone(), crate::lanes::place()));
     // An installed plugin's command (0.134.0): its own program answers, held to what the person allowed. None takes input yet.
-    if crate::plugin_tools::named(tool).is_some() {
+    if plugin.is_some() {
         return match input {
-            None => crate::plugin_tools::run(tool, arguments, listener),
+            None => crate::plugin_tools::run(tool, arguments, listener).map_err(|failure| {
+                let stopped = reading.as_ref().is_some_and(crate::at_work::Reading::stopped);
+                if stopped { Failure::new(FailureCode::Stopped, failure.detail) } else { failure }
+            }),
             Some(_) => Err(Failure::refused(format!("{tool} is a plugin's, and takes no text"))),
         };
     }
-    let mut command = kit_command(arguments, listener.is_some())?;
+    // Progress is asked of every reading, heard or not: one that talks is not stuck.
+    let mut command = kit_command(arguments, listener.is_some() || reads)?;
     if input.is_some() {
         command.stdin(Stdio::piped());
     }
-    let mut child = command.spawn().map_err(not_started)?;
-    // One that only reads is ended as the program closes (0.142.1). Let go of before the process is, as it is the later one here.
-    let _at_work = only_reads(arguments).then(|| crate::at_work::HERE.begin(child.id()));
-    let writer = match (input, child.stdin.take()) {
-        (Some(bytes), Some(mut stdin)) => {
-            let bytes = bytes.to_vec();
-            Some(thread::spawn(move || {
-                use std::io::Write;
-                let _ = stdin.write_all(&bytes);
-            }))
-        }
-        _ => None,
-    };
-    let failed = |problem: std::io::Error| Failure::new(FailureCode::ToolFailed, problem.to_string());
-    let mut stdout = child.stdout.take().expect("standard output was piped");
-    let stderr = child.stderr.take().expect("standard error was piped");
-    let answer = thread::spawn(move || {
-        let mut bytes = Vec::new();
-        stdout.read_to_end(&mut bytes).map(|_| bytes)
+    let child = command.spawn().map_err(not_started)?;
+    let watch = reading.map(|reading| {
+        let least =
+            if tool == MANIFEST { watched::MANIFEST } else { *LEAST.read().unwrap_or_else(PoisonError::into_inner) };
+        let limits = least.after(watched::usual(&what));
+        Watch { reading, what, limits }
     });
-    let mut said = String::new();
-    let mut reader = BufReader::new(stderr);
-    let mut raw = Vec::new();
-    while reader.read_until(b'\n', &mut raw).map_err(failed)? > 0 {
-        let line = String::from_utf8_lossy(&raw);
-        match (parse_progress(&line), listener) {
-            (Some(progress), Some(hear)) => hear(progress),
-            (Some(_), None) => {}
-            (None, _) => said.push_str(&line),
-        }
-        raw.clear();
-    }
-    let status = child.wait().map_err(failed)?;
-    if let Some(writer) = writer {
-        let _ = writer.join();
-    }
-    let bytes = answer.join().map_err(|_| Failure::new(FailureCode::ToolFailed, "the answer could not be read"))?;
-    let bytes = bytes.map_err(failed)?;
-    match parse_envelope(&bytes, tool) {
-        Err(_) if !status.success() => {
-            Err(Failure::new(FailureCode::ToolFailed, why_stopped(tool, &said, status, &bytes)))
+    let ended = watched::follow(child, watch, listener, input.map(<[u8]>::to_vec))?;
+    match parse_envelope(&ended.printed, tool) {
+        Err(_) if !ended.status.success() => {
+            Err(Failure::new(FailureCode::ToolFailed, why_stopped(tool, &ended.said, ended.status, &ended.printed)))
         }
         answer => answer,
+    }
+}
+
+/// How long a reading may go on, at the least (`watched::Limits`).
+static LEAST: RwLock<Limits> = RwLock::new(watched::LEAST);
+
+/// For tests, which cannot wait ten minutes.
+#[doc(hidden)]
+pub fn limit_readings(least: Limits) {
+    *LEAST.write().unwrap_or_else(PoisonError::into_inner) = least;
+}
+
+/// A run as the page names it: the tool and its report, never its options, which hold folders.
+fn name_of(tool: &str, arguments: &[String]) -> String {
+    match arguments.get(1).filter(|word| !word.starts_with('-')) {
+        Some(report) => format!("{tool} {report}"),
+        None => tool.to_owned(),
     }
 }
 
@@ -373,20 +378,29 @@ fn effect_in(manifest: &Value, command: &str, report: &str) -> Option<String> {
         .map(|r| r["effect"].as_str().unwrap_or_default().to_owned())
 }
 
-/// Whether the manifest last read says a run with these arguments only reads (0.142.1), so that ending it early costs nothing. What it
-/// doesn't know counts as more than that, and so does anything told to apply what it found.
+/// Whether the manifest says a run with these arguments only reads (0.142.1), so that ending it early costs nothing. What it doesn't
+/// know counts as more than that, and so does anything told to write. **The manifest is read first when there is none yet**
+/// (0.205.0): the readings begun in the first seconds, before it was in, were taken for ones that might write, so closing the program
+/// left them running (22 Dec 2026).
 fn only_reads(arguments: &[String]) -> bool {
-    let kept = KEPT_MANIFEST.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-    arguments.first().is_some_and(|tool| tool == MANIFEST)
-        || kept.as_ref().is_some_and(|(_, manifest)| reads_by(manifest, arguments))
+    if arguments.first().is_some_and(|tool| tool == MANIFEST) {
+        return true;
+    }
+    if let Some((_, manifest)) = kept_manifest().as_ref() {
+        return reads_by(manifest, arguments);
+    }
+    whole_manifest().is_ok_and(|manifest| reads_by(&manifest, arguments))
 }
+
+/// Options that make a report write something: a run given one is never ended early.
+const WRITING: [&str; 3] = ["--apply", "--write", "--out"];
 
 fn reads_by(manifest: &Value, arguments: &[String]) -> bool {
     let Some((command, rest)) = arguments.split_first() else { return false };
     let report = rest.first().filter(|first| !first.starts_with('-')).map_or("", String::as_str);
     let effect = effect_in(manifest, command, report).or_else(|| effect_in(manifest, command, ""));
     effect.is_some_and(|effect| effect == "reads" || effect == "reads-online")
-        && !rest.iter().any(|argument| argument.starts_with("--apply"))
+        && !rest.iter().any(|argument| WRITING.iter().any(|option| argument.starts_with(option)))
 }
 
 /// Where a game's tools offer a report a page needs, found by what it does (its surface), never by a tool's name (0.26.0).
@@ -447,23 +461,33 @@ fn whole_manifest() -> Result<Value, Failure> {
     let key = kit_fingerprint(&runtime.kit.join(PACKAGE)).map(|print| {
         format!("{}|{}|{print}|{:?}", runtime.kit.display(), runtime.python, crate::game_tools::folders())
     });
-    if let Some(key) = &key
-        && let Some((kept_key, manifest)) =
-            KEPT_MANIFEST.lock().unwrap_or_else(std::sync::PoisonError::into_inner).as_ref()
-        && kept_key == key
-    {
-        return Ok(manifest.clone());
+    let kept = || {
+        kept_manifest().as_ref().filter(|(kept, _)| Some(kept) == key.as_ref()).map(|(_, manifest)| manifest.clone())
+    };
+    if let Some(manifest) = kept() {
+        return Ok(manifest);
+    }
+    // One asks, and the others that need it meanwhile take its answer (0.205.0): a dozen readings begin as the program opens.
+    let _asking = ASKING.lock().unwrap_or_else(PoisonError::into_inner);
+    if let Some(manifest) = kept() {
+        return Ok(manifest);
     }
     let arguments = [MANIFEST.to_owned(), "--json".to_owned()];
     let manifest = crate::lanes::within(crate::lanes::Lane::Free, || run(MANIFEST, &arguments))?;
     if let Some(key) = key {
-        *KEPT_MANIFEST.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = Some((key, manifest.clone()));
+        *kept_manifest() = Some((key, manifest.clone()));
     }
     Ok(manifest)
 }
 
+static ASKING: Mutex<()> = Mutex::new(());
+
+fn kept_manifest() -> std::sync::MutexGuard<'static, Option<(String, Value)>> {
+    KEPT_MANIFEST.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
 /// The manifest last read, with the fingerprint of the kit it came from.
-static KEPT_MANIFEST: std::sync::Mutex<Option<(String, Value)>> = std::sync::Mutex::new(None);
+static KEPT_MANIFEST: Mutex<Option<(String, Value)>> = std::sync::Mutex::new(None);
 
 /// A fingerprint of the kit's Python files: how many, and each one's path, size and time, folded together. None when the folder
 /// cannot be read, so the manifest is asked afresh.

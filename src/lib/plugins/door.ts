@@ -134,8 +134,11 @@ export function openDoor(
   async function hear(own: MessagePort, data: unknown) {
     const kind = (data as { kind?: unknown } | null)?.kind;
     if (kind === "leave") with_.leave();
-    const progressOf = (id: number) => (progress: ProgressMessage) =>
-      own.postMessage({ kind: "progress", id, progress: { ...progress } });
+    // What a reading waits for names the Companion's other readings, which are not a plugin's to hear of.
+    const progressOf = (id: number) => (progress: ProgressMessage) => {
+      const { waiting: _, ...told } = progress;
+      own.postMessage({ kind: "progress", id, progress: told });
+    };
     if (kind === "plan") {
       const request = plans(data);
       if (!request) return;

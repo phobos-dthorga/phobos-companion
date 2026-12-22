@@ -53,6 +53,11 @@ export function progressChannel(
   return channel;
 }
 
+/** Stops one of the Companion's own readings, on the person's press (0.205.0); whoever asked it hears that it was stopped. */
+export async function stopReading(id: number): Promise<void> {
+  await ask<boolean, boolean>("stop_reading", { id }, (stopped) => stopped);
+}
+
 /** Asks the host how the tools are. The only place the window talks to the host about them. */
 export async function readKit(): Promise<KitReading> {
   if (inBrowser()) return BROWSER;

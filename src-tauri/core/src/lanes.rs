@@ -14,14 +14,18 @@
 //!   running twice; a page's reading joins one already running ahead, and runs at once, in the Read lane, for one still waiting
 //!   its turn, whose answer it then gives that one too.
 //!
+//! - **A turn can be given up early** (0.205.0, [`step_aside`]): a run far past its usual time lets a waiting one go, and reads on
+//!   without its turn, so one that is stuck never holds up every page (`watched`).
+//!
 //! The lane belongs to the worker thread running the request (`within`), so the modules below the commands never pass it along.
 
 use crate::failure::Failure;
 use serde_json::Value;
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
-use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::{Arc, Condvar, LazyLock, Mutex, MutexGuard};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::{Arc, Condvar, LazyLock, Mutex, MutexGuard, Weak};
+use std::time::Duration;
 
 /// How many slow readings run at once.
 pub const READS_AT_ONCE: usize = 3;
@@ -30,6 +34,8 @@ pub const READS_AT_ONCE: usize = 3;
 pub const AHEAD_AT_ONCE: usize = 2;
 /// The choices offered for it.
 pub const AHEAD_CHOICES: [usize; 3] = [1, 2, 3];
+/// How often one that waits is told again, since what holds the turns changes while it waits (0.205.0).
+const TELL_EVERY: Duration = Duration::from_secs(1);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Lane {
@@ -42,6 +48,8 @@ thread_local! {
     static LANE: Cell<Lane> = const { Cell::new(Lane::Free) };
     /// Whether this thread already holds a turn for its whole reading (`whole`), so its kit runs take none of their own.
     static HELD: Cell<bool> = const { Cell::new(false) };
+    /// The turn this thread runs on now, its whole reading's or one run's own (0.205.0).
+    static PLACE: RefCell<Weak<Place>> = const { RefCell::new(Weak::new()) };
 }
 
 /// Runs `work` with this thread's kit runs in `lane`, then puts the thread's lane back.
@@ -70,7 +78,7 @@ pub fn whole<T>(lane: Lane, work: impl FnOnce() -> T) -> T {
 }
 
 /// Runs `work` in `lane` while `turn` is held, then lets the turn go and puts the thread back as it was.
-fn holding<T>(lane: Lane, turn: Option<Turn<'_>>, work: impl FnOnce() -> T) -> T {
+fn holding<T>(lane: Lane, turn: Option<Turn>, work: impl FnOnce() -> T) -> T {
     let held = HELD.with(|cell| cell.replace(turn.is_some()));
     let answer = within(lane, work);
     HELD.with(|cell| cell.set(held));
@@ -88,39 +96,85 @@ struct Counts {
     serving: usize,
 }
 
+impl Counts {
+    /// Whether anything waits for a turn.
+    fn waited_for(&self) -> bool {
+        self.reads_waiting > 0 || self.next_ticket > self.serving
+    }
+}
+
 /// Turns for the slow lanes: a count of what runs and waits, and a signal when a turn ends.
 #[derive(Debug)]
 pub struct Queue {
     limit: usize,
     /// How many readings ahead run at once (0.158.0), from 1 to `limit`.
     ahead: AtomicUsize,
+    shared: Arc<Shared>,
+}
+
+/// What every turn of a queue needs to end.
+#[derive(Debug, Default)]
+struct Shared {
     counts: Mutex<Counts>,
     ended: Condvar,
 }
 
+impl Shared {
+    fn counts(&self) -> MutexGuard<'_, Counts> {
+        self.counts.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+}
+
+/// One place among those that run at once, until it is let go of: by the turn's end, or early.
+#[derive(Debug)]
+pub struct Place {
+    shared: Arc<Shared>,
+    lane: Lane,
+    gone: AtomicBool,
+}
+
+impl Place {
+    /// Whether it still counts among those that run.
+    pub fn held(&self) -> bool {
+        !self.gone.load(Ordering::SeqCst)
+    }
+
+    fn let_go(&self) {
+        if self.gone.swap(true, Ordering::SeqCst) {
+            return;
+        }
+        let mut counts = self.shared.counts();
+        match self.lane {
+            Lane::Read => counts.reads -= 1,
+            Lane::Background => counts.background -= 1,
+            Lane::Free => {}
+        }
+        drop(counts);
+        self.shared.ended.notify_all();
+    }
+}
+
 /// A turn held while a run goes on; ending it, by drop, lets the next one go.
 #[derive(Debug)]
-pub struct Turn<'a> {
-    queue: &'a Queue,
-    lane: Lane,
+pub struct Turn(Arc<Place>);
+
+impl Drop for Turn {
+    fn drop(&mut self) {
+        self.0.let_go();
+    }
 }
 
 impl Queue {
     pub fn new(limit: usize) -> Self {
         let limit = limit.max(1);
-        Self {
-            limit,
-            ahead: AtomicUsize::new(AHEAD_AT_ONCE.clamp(1, limit)),
-            counts: Mutex::new(Counts::default()),
-            ended: Condvar::new(),
-        }
+        Self { limit, ahead: AtomicUsize::new(AHEAD_AT_ONCE.clamp(1, limit)), shared: Arc::default() }
     }
 
     /// Lets this many readings ahead run at once, from 1 to the queue's limit (0.158.0); those waiting look again at once.
     pub fn set_ahead(&self, at_once: usize) {
         self.ahead.store(at_once.clamp(1, self.limit), Ordering::SeqCst);
         drop(self.counts());
-        self.ended.notify_all();
+        self.shared.ended.notify_all();
     }
 
     /// How many readings ahead may run at once now.
@@ -129,45 +183,62 @@ impl Queue {
     }
 
     fn counts(&self) -> MutexGuard<'_, Counts> {
-        self.counts.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+        self.shared.counts()
+    }
+
+    /// Waits until there is room, telling the one that waits each time it looks. It is told with the counts let go of, as it may take
+    /// a moment and looks at who holds the turns.
+    fn until_free<'a>(
+        &'a self,
+        mut counts: MutexGuard<'a, Counts>,
+        full: &dyn Fn(&Counts) -> bool,
+        told: &mut dyn FnMut(),
+    ) -> MutexGuard<'a, Counts> {
+        while full(&counts) {
+            drop(counts);
+            told();
+            counts = self.counts();
+            if full(&counts) {
+                let waited = self.shared.ended.wait_timeout(counts, TELL_EVERY);
+                counts = waited.unwrap_or_else(std::sync::PoisonError::into_inner).0;
+            }
+        }
+        counts
     }
 
     /// A turn in this lane, waiting for it first when the lane is full; None in the Free lane, which never waits. `told` hears
-    /// once, when it has to wait, so a page can say why.
-    pub fn take(&self, lane: Lane, told: impl FnOnce()) -> Option<Turn<'_>> {
-        let mut told = Some(told);
+    /// when it has to wait, and again each second while it does, so a page can say why.
+    pub fn take(&self, lane: Lane, mut told: impl FnMut()) -> Option<Turn> {
         let mut counts = self.counts();
         match lane {
             Lane::Free => return None,
             Lane::Read => {
                 counts.reads_waiting += 1;
-                while counts.reads >= self.limit {
-                    if let Some(tell) = told.take() {
-                        tell();
-                    }
-                    counts = self.ended.wait(counts).unwrap_or_else(std::sync::PoisonError::into_inner);
-                }
+                let full = |counts: &Counts| counts.reads >= self.limit;
+                counts = self.until_free(counts, &full, &mut told);
                 counts.reads_waiting -= 1;
                 counts.reads += 1;
             }
             Lane::Background => {
                 let ticket = counts.next_ticket;
                 counts.next_ticket += 1;
-                while ticket != counts.serving
-                    || counts.background >= self.ahead()
-                    || counts.reads_waiting > 0
-                    || counts.reads + counts.background >= self.limit
-                {
-                    if let Some(tell) = told.take() {
-                        tell();
-                    }
-                    counts = self.ended.wait(counts).unwrap_or_else(std::sync::PoisonError::into_inner);
-                }
+                let full = |counts: &Counts| {
+                    ticket != counts.serving
+                        || counts.background >= self.ahead()
+                        || counts.reads_waiting > 0
+                        || counts.reads + counts.background >= self.limit
+                };
+                counts = self.until_free(counts, &full, &mut told);
                 counts.background += 1;
                 counts.serving += 1;
             }
         }
-        Some(Turn { queue: self, lane })
+        drop(counts);
+        // The next one in order may go now too.
+        self.shared.ended.notify_all();
+        let place = Arc::new(Place { shared: self.shared.clone(), lane, gone: AtomicBool::new(false) });
+        PLACE.with(|cell| cell.replace(Arc::downgrade(&place)));
+        Some(Turn(place))
     }
 
     /// (reads running, readings ahead running, reads waiting), for tests and the activity strip.
@@ -177,29 +248,30 @@ impl Queue {
     }
 }
 
-impl Drop for Turn<'_> {
-    fn drop(&mut self) {
-        let mut counts = self.queue.counts();
-        match self.lane {
-            Lane::Read => counts.reads -= 1,
-            Lane::Background => counts.background -= 1,
-            Lane::Free => {}
-        }
-        drop(counts);
-        self.queue.ended.notify_all();
-    }
-}
-
 /// The program's one queue.
 pub static QUEUE: LazyLock<Queue> = LazyLock::new(|| Queue::new(READS_AT_ONCE));
 
 /// A turn for this thread's lane in the program's queue, waiting for it when it must; None in the Free lane, and None while the
 /// thread already holds one for its whole reading.
-pub fn turn(told: impl FnOnce()) -> Option<Turn<'static>> {
+pub fn turn(told: impl FnMut()) -> Option<Turn> {
     if HELD.with(Cell::get) {
         return None;
     }
     QUEUE.take(current(), told)
+}
+
+/// The place this thread runs on now, when it holds a turn (0.205.0).
+pub fn place() -> Option<Arc<Place>> {
+    PLACE.with(|cell| cell.borrow().upgrade()).filter(|place| place.held())
+}
+
+/// Gives up this thread's turn early when another waits for one (0.205.0): the run goes on without it.
+pub fn step_aside() {
+    if let Some(place) = place()
+        && place.shared.counts().waited_for()
+    {
+        place.let_go();
+    }
 }
 
 /// Where one asked reading stands.

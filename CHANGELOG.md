@@ -4,6 +4,27 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.205.0] - 2026-12-22
+
+**One stuck reading no longer freezes every page** (the owner, 22 Dec 2026: "Can we defend against this sort of thing in the
+future?"). Tool kit 1.308.1 to 1.309.0. guide/term-last-reading.md; docs/design-record.md.
+
+### Added
+
+- **A bar that waits names what is in the way, and for how long, with Stop it.** Under "Waiting for other readings to finish" is each
+  reading it waits for: those holding the three turns, or the one using something it needs. **Stop it** ends one of the Companion's
+  own readings, and the page that asked for it says so. A run started elsewhere, such as an agent session's, is listed without it.
+  src/lib/shell/ProgressBar.svelte, src-tauri/core/src/at_work.rs.
+- **A reading that will never answer is ended, and its page says so.** After a minute it lets a waiting reading go first and reads on.
+  After ten minutes of silence, or two hours in all, it is ended. One that is usually slow gets more time.
+  **Nothing that builds, installs or writes is ever ended or stopped this way.** src-tauri/core/src/watched.rs, lanes.rs.
+- **On Windows, readings end with the Companion even if it crashes.** src-tauri/core/src/process.rs.
+
+### Fixed
+
+- **A reading begun in the Companion's first seconds no longer stays behind when you close it.** Until the tool kit had said what each
+  report does, the Companion took such a reading for one that might write, and left it running. src-tauri/core/src/kit.rs.
+
 ## [0.204.1] - 2026-12-22
 
 **Pages no longer stall at "Waiting for other readings to finish"** (the owner's screen notes of 22 Dec 2026, 20261222-142949 on

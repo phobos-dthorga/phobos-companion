@@ -186,6 +186,13 @@ async fn choose_ahead_at_once(app: tauri::AppHandle, at_once: usize) -> Result<u
     blocking(move || kept_answers::choose_ahead_at_once(&data, at_once).inspect(|&n| lanes::QUEUE.set_ahead(n))).await
 }
 
+/// Stops one of the program's own readings, on the person's press beside a bar that waits for it (0.205.0). Only readings are ever
+/// listed there, so nothing that builds, installs or writes can be stopped so. False when it was done already.
+#[tauri::command]
+async fn stop_reading(id: u64) -> Result<bool, Failure> {
+    blocking(move || Ok(companion_core::at_work::HERE.stop(id))).await
+}
+
 /// Every code editor the program knows, whether each is on this computer, the person's choice and the one in use (0.147.0). Only
 /// looks: Visual Studio's own finder is the one program it may start.
 #[tauri::command]
@@ -3079,6 +3086,7 @@ pub fn run() {
             choose_reading_ahead,
             ahead_at_once,
             choose_ahead_at_once,
+            stop_reading,
             editors_status,
             choose_editor,
             open_in_editor,

@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { keptChanges } from "./desktopClient";
+  import KeptNote from "../shell/KeptNote.svelte";
+  import { toShowAtOnce, type KeptMark } from "../shell/desktopClient";
   import { matchesFilter } from "../shell/filter";
   import FilterBox from "../shell/FilterBox.svelte";
   import Placeholder from "../shell/Placeholder.svelte";
@@ -37,7 +40,7 @@
   } from "./types";
   import { thisPage } from "../shell/thisPage.svelte";
 
-  const { here, setFocus, readsAgain, quietly } = thisPage();
+  const { here, setFocus, readsAgain, quietly, lockWhile } = thisPage();
 
   /**
    * What each of a game's repositories' changelogs say changed lately, with the code behind any entry a press away. It reads
@@ -48,6 +51,9 @@
   type Choice = { repository: string; log: ChangelogList };
 
   let reading = $state<ChangesReading>({ state: "reading" });
+  /** When what is on screen was read, while it is the last answer kept and a fresh one is read (0.213.0). */
+  let keptAt = $state<KeptMark | null>(null);
+  lockWhile(() => keptAt !== null);
   let progress = $state(started());
   /** The chosen changelog is part of the place, so Back returns to it and an address names it. */
   const chosenKey = $derived(
@@ -119,13 +125,24 @@
     return `${choice.repository}/${choice.log.changelog}`;
   }
 
-  async function load() {
+  async function load(fresh = false) {
     // Read again on coming back (0.210.0), what is on screen stays until the answer is in.
     if (!quietly()) reading = { state: "reading" };
     progress = started();
-    reading = await readChanges(game.id, (message) => {
-      progress = heard(progress, message);
-    });
+    const kept = quietly() ? null : keptChanges(game.id);
+    const old = kept && (await toShowAtOnce(kept));
+    if (old) {
+      reading = old.reading;
+      keptAt = old;
+    }
+    reading = await readChanges(
+      game.id,
+      (message) => {
+        progress = heard(progress, message);
+      },
+      fresh,
+    );
+    keptAt = null;
   }
 
   function show(choice: Choice, entry: ChangelogEntry) {
@@ -181,6 +198,9 @@
 <h1>{t("changes-title", { game: game.name })}</h1>
 <p class="lead">{t("changes-lead")}</p>
 
+{#if keptAt}
+  <KeptNote kept={keptAt} {progress} fallback={t("changes-reading")} />
+{/if}
 {#if reading.state === "reading"}
   <ProgressBar {progress} fallback={t("changes-reading")} />
   <Placeholder shape="rows" rows={6} />
@@ -206,7 +226,7 @@
       repository: chosen.repository,
       path: chosen.log.changelog,
     })}
-    <button type="button" class="action" onclick={load}>
+    <button type="button" class="action" onclick={() => load(true)}>
       {t("changes-read-again")}
     </button>
   </p>

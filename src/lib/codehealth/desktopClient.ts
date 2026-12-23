@@ -12,16 +12,16 @@ const repeatsReady = (data: RepeatsData): Repeats => ({
   data,
 });
 
-/** A repository's code guards, read by the host through the kit (only reads); `ahead` when the window reads it ahead. */
+/** A repository's code guards, read by the host through the kit (only reads); `ahead` when the window reads it ahead, `fresh` on Read again. */
 export async function readGuards(
   game: string,
   repository: string,
   onProgress?: OnProgress,
-  ahead = false,
+  options: { ahead?: boolean; fresh?: boolean } = {},
 ): Promise<Guards | Failed> {
   return ask<GuardsReading, Guards>(
     "code_guards",
-    { game, repository, ahead, onProgress: progressChannel(onProgress) },
+    { game, repository, ...options, onProgress: progressChannel(onProgress) },
     guardsReady,
   );
 }
@@ -40,11 +40,11 @@ export async function readRepeats(
   game: string,
   repository: string,
   onProgress?: OnProgress,
-  ahead = false,
+  options: { ahead?: boolean; fresh?: boolean } = {},
 ): Promise<Repeats | Failed> {
   return ask<RepeatsData, Repeats>(
     "code_repeats",
-    { game, repository, ahead, onProgress: progressChannel(onProgress) },
+    { game, repository, ...options, onProgress: progressChannel(onProgress) },
     repeatsReady,
   );
 }

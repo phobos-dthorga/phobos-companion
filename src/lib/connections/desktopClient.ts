@@ -1,7 +1,7 @@
-import { ask, progressChannel } from "../shell/desktopClient";
+import { ask, progressChannel, readKept } from "../shell/desktopClient";
 import type { OnProgress } from "../shell/progress";
 import type { Failed } from "../shell/types";
-import type { Answer, Calls, Changed, Names, Question } from "./types";
+import type { Answer, Calls, Changed, Names, Question, Summary } from "./types";
 import type { PatchTargets } from "./patches";
 
 /**
@@ -13,7 +13,11 @@ export async function askConnections<T>(
   repository: string,
   kind: Question,
   value: string | null,
-  options: { depth?: number; commit?: string; onProgress?: OnProgress } = {},
+  options: {
+    depth?: number;
+    commit?: string;
+    onProgress?: OnProgress;
+  } = {},
 ): Promise<{ state: "ready"; answer: Answer<T> } | Failed> {
   return ask<Answer<T>, { state: "ready"; answer: Answer<T> }>(
     "connections",
@@ -122,5 +126,14 @@ export async function readPatchTargets(
     "patch_targets",
     { game, repository, ahead, onProgress: progressChannel() },
     (answer) => answer,
+  );
+}
+
+/** What the Code map opens with, as last read (0.213.0); null when none was kept. */
+export function keptSummary(game: string, repository: string) {
+  return readKept<Answer<Summary>, { state: "ready"; answer: Answer<Summary> }>(
+    "connections_summary",
+    [game, repository],
+    (answer) => ({ state: "ready", answer }),
   );
 }

@@ -416,10 +416,11 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
     when it's open, and if the schedule is missed, the soonest next opportunity"), under the same check, and Home says when one
     failed and why. **It belongs to no plugin** (0.138.0; the owner, 3 Dec 2026), so nothing switches it off. **It is the one record this program writes without a press;**
   - **Kept answers** (0.116.0; the owner's choices of 28 Nov 2026, `docs/design-record.md`, "Speed"): after each of the slow
-    readings `kept_answers::KEPT` names, its answer is written whole into `answers/` in this program's folder, without a press, so
-    the page shows it at once next time while it reads again. **Never a record**: the kit's `records` leaves the folder out. A page
-    showing one **holds every button that changes something until the fresh answer lands**; a new slow reading that keeps its
-    answer does the same. **Reading ahead** (Settings → Games, on by default: it only reads) has the window ask those readings by
+    readings `config/kept-answers.json` names, its answer is written whole into `answers/` in this program's folder, without a
+    press, so the page shows it at once next time while it reads again, **where the reading usually takes over a second** (0.213.0). **Never a record**: the kit's `records` leaves the folder out. A page
+    showing one **holds every button that changes something until the fresh answer lands** (`lockWhile` from `thisPage()`); a new
+    slow reading that keeps its answer does the same. **An answer's layout number is raised when its types change** so that an older
+    one could no longer be drawn: `keptLayouts.test.ts` fails until the file says so, and one of another layout is never shown. **Reading ahead** (Settings → Games, on by default: it only reads) has the window ask those readings by
     itself, in the Background lane; the host refuses one asked ahead while it is off;
   - **Copy now** (0.42.0), for a repository with `config/safe-copies.json`, while the manifest calls it `writes`: into the folders
     the owner chose and marked, and a push of the private repository the owner chose. It deletes nothing at a source and lets go
@@ -478,7 +479,10 @@ The layers, the folder map, a page's parts, how the kit runs and how to add a pa
   and watched reports too), and **a reading ahead holds one turn for the whole reading, in the order asked** (0.157.0), so they
   never take turns about. **As many readings ahead run at once as the person chose** (0.158.0; the owner's card of 7 Dec 2026, "As a
   setting": Settings → Games, 1, 2 or 3, starting at 2; `lanes::AHEAD_AT_ONCE`). A page's reading never waits behind one, and
-  **joins the same reading already running ahead** (`lanes::READINGS`) rather than reading it twice. The kit's manifest is kept in memory until the kit's files change (`kit::read_manifest`).
+  **joins the same reading already running**, ahead or for a page (`lanes::READINGS`), rather than reading it twice, unless something
+  changed after that one began (0.213.0). **A reading in `kept_answers::STEADY` is answered from memory while a look says nothing it
+  reads has changed**, and Read again always reads (`fresh`). Add one there only when its parts show everything it reads: never one
+  that says whether a program runs, or that goes online. The kit's manifest is kept in memory until the kit's files change (`kit::read_manifest`).
 - **One stuck reading never freezes every page** (0.205.0; the owner, 22 Dec 2026: "Can we defend against this sort of thing in the
   future?"; `companion_core::watched`). A reading long past its usual time gives up its turn to one that waits, and one that will
   never answer is ended, in words, on its page. **Only what the kit's manifest says `reads` is ever ended, stopped or listed with

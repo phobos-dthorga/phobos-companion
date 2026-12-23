@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { toShowAtOnce } from "../shell/desktopClient";
   import { onMount, untrack } from "svelte";
   import { t } from "../i18n/runtime";
   import type { GameHome } from "../home/types";
@@ -42,52 +43,65 @@
   let repeatsProgress = $state(started());
   let driftedOnly = $state(false);
 
-  async function loadGuards(name: string) {
+  async function loadGuards(name: string, fresh = false) {
     guardsBusy = true;
     guardsProgress = started(t("codehealth-guards-reading"));
-    const kept = await keptGuards(game.id, name);
+    const kept = await toShowAtOnce(keptGuards(game.id, name));
     if (name !== repository) return;
     if (kept?.reading.state === "ready" && guards.state === "reading")
       guards = {
         state: "ready",
         data: kept.reading.data,
-        keptAt: kept.at,
+        keptAt: kept,
         again: null,
       };
-    const fresh = await readGuards(game.id, name, (message) => {
-      guardsProgress = heard(guardsProgress, message);
-    });
+    const now = await readGuards(
+      game.id,
+      name,
+      (message) => {
+        guardsProgress = heard(guardsProgress, message);
+      },
+      { fresh },
+    );
     if (name !== repository) return;
-    guards = settled(guards, fresh);
+    guards = settled(guards, now);
     guardsBusy = false;
   }
 
-  async function loadRepeats(name: string) {
+  async function loadRepeats(name: string, fresh = false) {
     repeatsBusy = true;
     repeatsProgress = started(t("codehealth-repeats-reading"));
-    const kept = await keptRepeats(game.id, name);
+    const kept = await toShowAtOnce(keptRepeats(game.id, name));
     if (name !== repository) return;
     if (kept?.reading.state === "ready" && repeats.state === "reading")
       repeats = {
         state: "ready",
         data: kept.reading.data,
-        keptAt: kept.at,
+        keptAt: kept,
         again: null,
       };
-    const fresh = await readRepeats(game.id, name, (message) => {
-      repeatsProgress = heard(repeatsProgress, message);
-    });
+    const now = await readRepeats(
+      game.id,
+      name,
+      (message) => {
+        repeatsProgress = heard(repeatsProgress, message);
+      },
+      { fresh },
+    );
     if (name !== repository) return;
-    repeats = settled(repeats, fresh);
+    repeats = settled(repeats, now);
     repeatsBusy = false;
   }
 
-  /** Both readings again; what is on screen stays while they read. */
-  function readAgain(): Promise<unknown> | void {
+  /** Both readings again; what is on screen stays while they read. `fresh` on the person's press: nothing from memory. */
+  function readAgain(fresh: boolean): Promise<unknown> | void {
     if (!repository || guardsBusy || repeatsBusy) return;
-    return Promise.all([loadGuards(repository), loadRepeats(repository)]);
+    return Promise.all([
+      loadGuards(repository, fresh),
+      loadRepeats(repository, fresh),
+    ]);
   }
-  readsAgain(["repositories"], readAgain);
+  readsAgain(["repositories"], () => readAgain(false));
 
   $effect(() => {
     const name = repository;
@@ -142,7 +156,7 @@
         driftedOnly = !driftedOnly;
         if (here().focus.tab !== "repeats") goTab("repeats");
       },
-      "look-again": readAgain,
+      "look-again": () => readAgain(true),
     },
   });
 </script>
@@ -175,7 +189,7 @@
       type="button"
       class="action"
       disabled={guardsBusy || repeatsBusy}
-      onclick={readAgain}
+      onclick={() => readAgain(true)}
       >{guardsBusy || repeatsBusy
         ? t("codehealth-reading-again")
         : t("codehealth-read-again")}</button
@@ -192,7 +206,7 @@
           game={game.id}
           {repository}
           bind:driftedOnly
-          onretry={() => void loadRepeats(repository)}
+          onretry={() => void loadRepeats(repository, true)}
         />
       {:else}
         <GuardsPart
@@ -201,7 +215,7 @@
           progress={guardsProgress}
           game={game.id}
           {repository}
-          onretry={() => void loadGuards(repository)}
+          onretry={() => void loadGuards(repository, true)}
         />
       {/if}
     {/snippet}

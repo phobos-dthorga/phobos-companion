@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { keptSettings } from "./desktopClient";
+  import KeptNote from "../shell/KeptNote.svelte";
+  import { toShowAtOnce, type KeptMark } from "../shell/desktopClient";
   import { reveal } from "../shell/reveal";
   import { untrack } from "svelte";
   import { onMount, tick } from "svelte";
@@ -44,7 +47,16 @@
   import type { Setting, SettingsReading } from "./types";
   import { thisPage } from "../shell/thisPage.svelte";
 
-  const { here, setFocus, goTab, keepWhile, readsAgain, quietly } = thisPage();
+  const {
+    here,
+    setFocus,
+    goTab,
+    keepWhile,
+    readsAgain,
+    quietly,
+    locked,
+    lockWhile,
+  } = thisPage();
 
   /**
    * Every folder and file the tools read, for every game, with where each value comes from; and a way to change one for every
@@ -58,6 +70,9 @@
   }: { games: GameHome[]; ongameadded?: () => void } = $props();
 
   let reading = $state<SettingsReading>({ state: "reading" });
+  /** When what is on screen was read, while it is the last answer kept and a fresh one is read (0.213.0). */
+  let keptAt = $state<KeptMark | null>(null);
+  lockWhile(() => keptAt !== null);
   let progress = $state(started());
   let editing = $state<string | null>(null);
   let draft = $state("");
@@ -131,9 +146,16 @@
     // Read again on coming back (0.210.0), what is on screen stays until the answer is in.
     if (!quietly()) reading = { state: "reading" };
     progress = started();
+    const kept = quietly() ? null : keptSettings();
+    const old = kept && (await toShowAtOnce(kept));
+    if (old) {
+      reading = old.reading;
+      keptAt = old;
+    }
     reading = await readSettings((message) => {
       progress = heard(progress, message);
     });
+    keptAt = null;
   }
 
   async function edit(setting: Setting) {
@@ -329,6 +351,9 @@
 
 {#snippet folders()}
   <p class="small">{t("settings-lead")}</p>
+  {#if keptAt}
+    <KeptNote kept={keptAt} {progress} fallback={t("settings-reading")} />
+  {/if}
   {#if reading.state === "reading"}
     <ProgressBar {progress} fallback={t("settings-reading")} />
     <Placeholder shape="rows" rows={5} />
@@ -454,14 +479,14 @@
                         <button
                           type="submit"
                           class="action"
-                          disabled={saving || !sendable(draft)}
+                          disabled={saving || locked() || !sendable(draft)}
                         >
                           {saving ? t("settings-saving") : t("settings-save")}
                         </button>
                         <button
                           type="button"
                           class="action"
-                          disabled={saving}
+                          disabled={saving || locked()}
                           onclick={() => (editing = null)}
                         >
                           {t("settings-cancel")}
@@ -476,7 +501,7 @@
                         aria-label={t("settings-browse-for", {
                           key: setting.key,
                         })}
-                        disabled={saving}
+                        disabled={saving || locked()}
                         onclick={() => browse(setting)}
                         >{setting.kind === "folder"
                           ? t("settings-browse-folder")
@@ -488,7 +513,7 @@
                         aria-label={t("settings-change-for", {
                           key: setting.key,
                         })}
-                        disabled={saving}
+                        disabled={saving || locked()}
                         onclick={() => edit(setting)}
                         >{t("settings-change")}</button
                       >
@@ -499,7 +524,7 @@
                           aria-label={t("settings-use-default-for", {
                             key: setting.key,
                           })}
-                          disabled={saving}
+                          disabled={saving || locked()}
                           onclick={() => save(setting.key, null)}
                           >{t("settings-use-default")}</button
                         >

@@ -17,7 +17,7 @@ use std::time::SystemTime;
 
 /// What the Companion's own folder holds that a session, the kit or a person puts there and a page shows. Named one by one: the rest
 /// changes by itself (its cache, the kept answers, the tools' history, the page timings).
-pub const OWN: [&str; 23] = [
+pub const OWN: [&str; 24] = [
     "ai.json",
     "chat.json",
     "claims.json",
@@ -35,6 +35,7 @@ pub const OWN: [&str; 23] = [
     "publishing.json",
     "safe-copies",
     "screen-notes",
+    "settings-seen",
     "settings.json",
     "setup.json",
     "test-key-decisions",

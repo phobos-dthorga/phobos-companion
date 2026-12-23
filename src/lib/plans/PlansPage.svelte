@@ -1,4 +1,6 @@
 <script lang="ts">
+  import KeptNote from "../shell/KeptNote.svelte";
+  import { toShowAtOnce, type KeptMark } from "../shell/desktopClient";
   import { onMount } from "svelte";
   import type { GameHome } from "../home/types";
   import { t } from "../i18n/runtime";
@@ -8,7 +10,7 @@
   import ProgressBar from "../shell/ProgressBar.svelte";
   import { heard, started } from "../shell/progress";
   import type { Failed } from "../shell/types";
-  import { readPlans } from "./desktopClient";
+  import { keptPlans, readPlans } from "./desktopClient";
   import { counts, empty } from "./presentation";
   import type { PlansData } from "./types";
   import { thisPage } from "../shell/thisPage.svelte";
@@ -20,7 +22,7 @@
    */
   let { game }: { game: GameHome } = $props();
 
-  const { readsAgain, quietly } = thisPage();
+  const { readsAgain, quietly, lockWhile } = thisPage();
 
   let reading = $state<
     | { state: "running" }
@@ -29,6 +31,9 @@
   >({ state: "running" });
   let progress = $state(started());
   let request = 0;
+  /** When what is on screen was read, while it is the last answer kept and a fresh one is read (0.213.0). */
+  let keptAt = $state<KeptMark | null>(null);
+  lockWhile(() => keptAt !== null);
 
   /** Reads the newest save; a newer request wins, so a slow answer can't replace the one on screen. */
   async function load() {
@@ -36,10 +41,19 @@
     // Read again on coming back (0.210.0), what is on screen stays until the answer is in.
     if (!quietly()) reading = { state: "running" };
     progress = started();
+    const kept = quietly() ? null : keptPlans(game.id);
+    const old = kept && (await toShowAtOnce(kept));
+    if (mine !== request) return;
+    if (old) {
+      reading = old.reading;
+      keptAt = old;
+    }
     const answer = await readPlans(game.id, (m) => {
       if (mine === request) progress = heard(progress, m);
     });
-    if (mine === request) reading = answer;
+    if (mine !== request) return;
+    reading = answer;
+    keptAt = null;
   }
 
   const found = $derived(
@@ -54,6 +68,9 @@
 <h1>{t("plans-title", { game: game.name })}</h1>
 <p class="lead">{t("plans-lead")}</p>
 
+{#if keptAt}
+  <KeptNote kept={keptAt} {progress} fallback={t("plans-reading")} />
+{/if}
 {#if reading.state === "running"}
   <ProgressBar {progress} fallback={t("plans-reading")} />
 {:else if reading.state === "failed"}

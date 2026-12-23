@@ -4,10 +4,32 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.213.0] - 2026-12-23
+
+**More pages open with what they found last time, and nothing is read twice** (phobos-rimworld's slice sp-s3.5; the owner's go and
+cards of 23 Dec 2026). No new setting. docs/design-record.md.
+
+### Added
+
+- **The last answer at once, on every page that usually takes over a second**: Changes, Timeline, Code map, Code health, Make-up,
+  Logs, Texts, Plans, Publish, Designs and Settings, as Tests, Mods and Mod list did. A line says when it was read, and buttons that
+  change something wait for the fresh one. From the second opening on. config/kept-answers.json, src/lib/shell/KeptNote.svelte.
+- **The line says when another version of the tool kit made that answer.** One this version could not show properly is left out.
+- **Tests says when the game's own notes report a fault** in something a row waits for, under **Look into this** (tool kit 1.315.0).
+  src/lib/tests/presentation.ts.
+
 ### Changed
 
+- **Going back to Changes, Code map, Code health, Make-up or Texts reads nothing when nothing has changed.** Read again always reads.
+  What is held is let go when the PC runs short of memory. src-tauri/core/src/held_answers.rs.
+- **A page takes the answer of the same reading already running**, whoever asked for it. Before, only one read ahead could be shared.
+  src-tauri/core/src/lanes.rs.
 - **The Guide and the test list say what the shared rule on testing now says**: only your word makes a row tested or passed, and a
-  test list may also mark a row accepted, by proof or as seen often (phobos-rimworld's slice ta-s1). docs/test-list.md.
+  test list may also mark a row accepted, by proof or as seen often (toward slice ta-s1 of phobos-rimworld). docs/test-list.md.
+
+### Fixed
+
+- **Opening Mods read the installed mods and the textures twice**: once for the page, once for the number beside its name.
 
 ## [0.211.0] - 2026-12-23
 

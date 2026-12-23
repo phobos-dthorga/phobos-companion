@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { toShowAtOnce, type KeptMark } from "../shell/desktopClient";
   import { onMount } from "svelte";
   import { t } from "../i18n/runtime";
   import { agents } from "../agents/state.svelte";
@@ -84,16 +85,16 @@
   }
 
   /** When the check on screen was read, while it is the last one kept and a fresh one is read (0.116.0); null once fresh. */
-  let keptAt = $state<string | null>(null);
+  let keptAt = $state<KeptMark | null>(null);
 
   async function load() {
     busy = true;
     if (reading.state === "reading") {
       // The last check kept, at once (0.116.0); every button waits, as it does for any read, until the fresh one is in.
-      const kept = await keptModList(game.id, online);
+      const kept = await toShowAtOnce(keptModList(game.id, online));
       if (kept?.reading.state === "ready" && reading.state === "reading") {
         reading = { state: "ready", check: kept.reading.check };
-        keptAt = kept.at;
+        keptAt = kept;
       }
     }
     // 0.112.0: the community lists over a week old, fetched once a run before the first check reads them.
@@ -259,7 +260,7 @@
       >
     </div>
     {#if busy && keptAt}
-      <KeptNote at={keptAt} {progress} fallback={t("modlist-reading")} />
+      <KeptNote kept={keptAt} {progress} fallback={t("modlist-reading")} />
     {:else if busy}
       <ProgressBar {progress} fallback={t("modlist-reading")} />
     {/if}

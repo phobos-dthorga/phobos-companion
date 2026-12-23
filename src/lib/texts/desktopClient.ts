@@ -1,4 +1,4 @@
-import { ask, progressChannel } from "../shell/desktopClient";
+import { ask, progressChannel, readKept } from "../shell/desktopClient";
 import type { OnProgress } from "../shell/progress";
 import type { Failed } from "../shell/types";
 import type { Answers, JudgeResult, TextsReading, Wanted } from "./types";
@@ -9,10 +9,19 @@ export async function readTexts(
   repository: string,
   wanted: Wanted,
   onProgress?: OnProgress,
+  /** Whether nothing narrows them yet, so the answer is kept for the next opening; and whether **Read again** asked. */
+  how: { opens?: boolean; fresh?: boolean } = {},
 ): Promise<{ state: "ready"; reading: TextsReading } | Failed> {
   return ask<TextsReading, { state: "ready"; reading: TextsReading }>(
     "texts_list",
-    { game, repository, wanted, onProgress: progressChannel(onProgress) },
+    {
+      game,
+      repository,
+      wanted,
+      opens: how.opens ?? false,
+      fresh: how.fresh ?? false,
+      onProgress: progressChannel(onProgress),
+    },
     (reading) => ({ state: "ready", reading }),
   );
 }
@@ -30,5 +39,14 @@ export async function judgeText(
     "judge_text",
     { game, repository, judged: { id, hash, ...answers, note } },
     (result) => ({ state: "done", result }),
+  );
+}
+
+/** The texts the page opens with, as last read (0.213.0); null when none were kept. */
+export function keptTexts(game: string, repository: string) {
+  return readKept<TextsReading, { state: "ready"; reading: TextsReading }>(
+    "texts_list",
+    [game, repository],
+    (reading) => ({ state: "ready", reading }),
   );
 }

@@ -57,6 +57,8 @@ export type ThisPage = {
   quietly: () => boolean;
   /** The page has come back and is not sure yet that what it shows still holds: a button that changes something waits. */
   locked: () => boolean;
+  /** Says when this part shows an old answer while the fresh one is read (0.213.0): meanwhile the page is `locked`. */
+  lockWhile: (old: () => boolean) => void;
   /** This part says that a reading failed: the page is not kept, so opening it again tries again. */
   failsHere: () => void;
 };
@@ -71,6 +73,7 @@ type Kept = Pick<
   "here" | "setFocus" | "goTab" | "inFront" | "locked" | "quietly"
 > & {
   holds: SvelteSet<() => boolean>;
+  olds: SvelteSet<() => boolean>;
   reads: Set<Reads>;
   fails: SvelteSet<object>;
 };
@@ -89,6 +92,7 @@ export function providePage(of: {
   quietly: (which: Reads[]) => unknown[];
 } {
   const holds = new SvelteSet<() => boolean>();
+  const olds = new SvelteSet<() => boolean>();
   const fails = new SvelteSet<object>();
   // Not watched: it is only looked through when the page opens and comes back.
   const reads = new Set<Reads>();
@@ -113,9 +117,10 @@ export function providePage(of: {
       if (of.shown()) goTabLive(tab);
       else amendLeft(of.page(), of.game(), { tab, panel: "" });
     },
-    locked: of.locked,
+    locked: () => of.locked() || [...olds].some((one) => one()),
     quietly: () => quiet,
     holds,
+    olds,
     reads,
     fails,
   });
@@ -134,7 +139,7 @@ export function providePage(of: {
   };
 }
 
-const WINDOW: Omit<Kept, "holds" | "reads" | "fails"> = {
+const WINDOW: Omit<Kept, "holds" | "olds" | "reads" | "fails"> = {
   here: hereLive,
   setFocus: setFocusLive,
   goTab: goTabLive,
@@ -142,6 +147,16 @@ const WINDOW: Omit<Kept, "holds" | "reads" | "fails"> = {
   locked: () => false,
   quietly: () => false,
 };
+
+/** Keeps what a part says among the page's for as long as the part is there. */
+function standsIn(all: SvelteSet<() => boolean>, one: () => boolean) {
+  $effect(() => {
+    untrack(() => all.add(one));
+    return () => {
+      all.delete(one);
+    };
+  });
+}
 
 export function thisPage(): ThisPage {
   const page = getContext<Kept | undefined>(KEY);
@@ -191,14 +206,7 @@ export function thisPage(): ThisPage {
         };
       });
     },
-    keepWhile: (holds) => {
-      if (!page) return;
-      $effect(() => {
-        untrack(() => page.holds.add(holds));
-        return () => {
-          page.holds.delete(holds);
-        };
-      });
-    },
+    keepWhile: (holds) => page && standsIn(page.holds, holds),
+    lockWhile: (old) => page && standsIn(page.olds, old),
   };
 }

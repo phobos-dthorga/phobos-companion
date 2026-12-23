@@ -193,6 +193,8 @@ export async function mockHost(
     // Pages kept in memory (0.210.0): a test that is not about them keeps none, so each page reads as it opens.
     pages_kept: { result: 0 },
     look_for_changes: { result: {} },
+    // The answers held in memory (0.213.0) are let go when the PC runs short of it.
+    let_answers_go: { result: null },
     // The Memory page takes the key that marks from the game while a watch runs (0.98.0).
     memory_take_game_key: { result: null },
     memory_release_game_key: { result: null },

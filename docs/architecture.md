@@ -193,6 +193,21 @@ for the page in front and one for each page kept; a hidden one is out of the doc
 - **It can't see** a program starting or stopping, or anything online. The Mods page uses the same look when the window comes back.
 - A return to a kept page is a capture marked `kept`, and counts in none of the usual figures.
 
+**Last answers, and the same question asked twice** (0.213.0; `reading` in `lib.rs`, `kept_answers.rs`, and `held_answers.rs` and
+`lanes.rs` in the core). A page's first reading goes through `reading`, which tries three things in this order:
+
+1. **Memory.** For the readings `STEADY` names, a *print* is taken: the kit that would answer, the look above at each part it reads,
+   this program's own files, and the day. The answer held under the same print is given without running the kit. Up to 32 MB of
+   answers' text is held, the least recently used let go first, and all of it when under a tenth of the PC's memory is free.
+2. **The same reading already running** is joined, whether a page or the program asked for it, unless `kit::changes()` or this
+   program's own files moved after it began: then it is asked again.
+3. **The kit**, in the queue. The answer is kept in `answers/` and, where it is steady, in memory.
+
+**Meanwhile the window shows the last answer kept** (`readKept`, `toShowAtOnce`, `KeptNote.svelte`), when the middle one of its last
+five readings took over a second. It says when it was read, and that another version of the tool kit made it when one did.
+`lockWhile` holds the page's changing buttons. **Each answer has a layout number** in `config/kept-answers.json`;
+`keptLayouts.test.ts` works out the shape of its types and fails when they changed and the file was not told.
+
 **A page's opening, timed** (0.208.0; `page_times.rs` in the core, `src/lib/shell/openings.ts` in the window). The App tells
 `openings` each place shown; a new page, or another game, begins an opening, and `ask` counts what the page asks. It is over when
 every answer is in and drawn. The window sends `page_opening`, then `page_opened` (or `page_put_aside` when it was hidden). In the host,
@@ -253,7 +268,7 @@ under the same manifest check as the press.
 | `pages-kept.json` | Host, `kept_answers.rs` (0.210.0) | Settings → Games, Pages kept in memory | 0, 1, 3 or 5 (starts at 1); `prefs` |
 | `page-speed.json` | Core, `page_times.rs` (0.208.0) | Each page opened, **without a press** | Written whole through `prefs`; one it can't read is left alone, never written over. A record: it cannot be made again |
 | `<timings folder>/companion-speed/<version>/<time>-<page>.json` (outside the data folder: the setting `companionSpeedPath`, else the tools' cache) | Core, `page_times.rs` (0.208.0), by Phobos Scope's recorder | Each page opened, **without a press** | Never replaces a file; page names of small letters only. Clean up lists those of a version unused for two weeks |
-| `answers/<command>/<key>.json` | Host, `kept_answers.rs` (0.116.0) | After each slow reading `KEPT` names, **without a press** | Only those commands, keys of plain names; written whole and moved into place; never a record (the kit's `records` leaves it out) |
+| `answers/<command>/<key>.json` | Host, `kept_answers.rs` (0.116.0) | After each slow reading `config/kept-answers.json` names, **without a press** | Only those commands, keys of plain names; with its layout, the kit that made it and how long its last five readings took (0.213.0); written whole and moved into place; never a record (the kit's `records` leaves it out) |
 | `setup.json` | Host, `setup_page.rs` | Settings → Setup, I don't need it (0.87.0) | Keys of programs the tools list, sorted, each once; `prefs` |
 | `chat.json` | Host, `chat_page.rs` | Settings → AI, Chat with an agent | On or off (starts off), an agent from `config/chat-agents.json`, and since 0.84.0 how its commands are handled (`refused`, `ask`, `automatic`; Ask when absent), sorted by `companion_core::commands` from `config/chat-commands.json` and run by `companion_core::terminals`; `prefs` |
 | `ai.json` | Core, `ai.rs` | Settings → AI services: a service, a model, a length | A service from `config/ai-services.json`; a model of one line; `prefs` |
@@ -616,7 +631,7 @@ the repository, `create_new`, the folder checked to be the repository's after it
 | Part | How |
 | --- | --- |
 | The facts | The kit's `code guards --all` and `code repeats --top 0 --all` (1.164.0), by `code_health_page.rs`, each only while the manifest calls it `reads`; guards only where `config/code-guards.json` is |
-| Speed | Both answers kept (`kept_answers::KEPT`) by game and repository; the repeat finder keeps each file's reading in the kit's cache |
+| Speed | Both answers kept (`config/kept-answers.json`) by game and repository, and held in memory; the repeat finder keeps each file's reading in the kit's cache |
 
 ### Texts (0.146.0)
 

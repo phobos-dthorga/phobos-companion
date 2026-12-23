@@ -26,9 +26,10 @@ export type SeenNote = {
 
 /**
  * What the notes say of one part of a row (kit 1.19.0): none; seen; expected (seen, with the figures the row expects); off (seen,
- * never with them); stale (seen only on a version older than the row).
+ * never with them); stale (seen only on a version older than the row); fault (a note of it says something went wrong; kit 1.315.0).
  */
-export type PartState = "none" | "seen" | "expected" | "off" | "stale";
+export type PartState =
+  "none" | "seen" | "expected" | "off" | "stale" | "fault";
 
 export type PartCheck = {
   name: string;

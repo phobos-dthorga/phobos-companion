@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { keptPlan } from "./desktopClient";
+  import KeptNote from "../shell/KeptNote.svelte";
+  import { toShowAtOnce, type KeptMark } from "../shell/desktopClient";
   import { onMount } from "svelte";
   import { t } from "../i18n/runtime";
   import AskSession from "../notes/AskSession.svelte";
@@ -30,7 +33,7 @@
    * side by side, each slice with its project, and each clash as words under the slice it holds back. Ask a session sits beside a
    * wave and a clash, for the one question no list can answer: whether the designs agree in meaning. It only shows.
    */
-  const { readsAgain, quietly } = thisPage();
+  const { readsAgain, quietly, lockWhile } = thisPage();
 
   let { list }: { list: DesignsList | null } = $props();
 
@@ -51,14 +54,26 @@
   let progress = $state(started());
   let request = 0;
 
+  /** When what is on screen was read, while it is the last answer kept and a fresh one is read (0.213.0). */
+  let keptAt = $state<KeptMark | null>(null);
+  lockWhile(() => keptAt !== null);
+
   async function load() {
     const mine = ++request;
     if (!quietly()) reading = { state: "reading" };
     progress = started();
+    const kept = quietly() ? null : keptPlan();
+    const old = kept && (await toShowAtOnce(kept));
+    if (mine !== request) return;
+    if (old) {
+      reading = old.reading;
+      keptAt = old;
+    }
     const answer = await readPlan((m) => {
       if (mine === request) progress = heard(progress, m);
     });
     if (mine !== request) return;
+    keptAt = null;
     reading =
       answer.state === "ready"
         ? { state: "ready", plan: answer.plan }
@@ -95,6 +110,9 @@
   readsAgain(["everywhere", "own"], load);
 </script>
 
+{#if keptAt}
+  <KeptNote kept={keptAt} {progress} fallback={t("designs-plan-reading")} />
+{/if}
 {#if reading.state === "reading"}
   <ProgressBar {progress} fallback={t("designs-plan-reading")} />
   <Placeholder shape="rows" />

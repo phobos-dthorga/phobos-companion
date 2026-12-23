@@ -85,6 +85,15 @@ describe("judged evidence (kit 1.19.0)", () => {
     expect(concerns(row)[1]).toMatchObject({ on: "M1A2Abrams" });
   });
 
+  it("says when the notes themselves say a part went wrong", () => {
+    const row = baseRow({
+      parts: [part("a boiler's steam", { state: "fault" })],
+    });
+    expect(concerns(row)).toEqual([
+      { kind: "fault", part: "a boiler's steam" },
+    ]);
+  });
+
   it("says which parts were seen and which are still to see", () => {
     const row = baseRow({
       parts: [

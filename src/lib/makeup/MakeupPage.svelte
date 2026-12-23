@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { keptMakeup, type MakeupQuestion } from "./desktopClient";
+  import KeptNote from "../shell/KeptNote.svelte";
+  import { toShowAtOnce, type KeptMark } from "../shell/desktopClient";
   import Placeholder from "../shell/Placeholder.svelte";
   import { countUp } from "../shell/countUp";
   import { untrack } from "svelte";
@@ -50,7 +53,7 @@
   } from "./types";
   import { thisPage } from "../shell/thisPage.svelte";
 
-  const { here, setFocus, readsAgain, quietly } = thisPage();
+  const { here, setFocus, readsAgain, quietly, lockWhile } = thisPage();
 
   /**
    * What a game's repositories are made of (the owner's request, 19 Nov 2026): every committed file by product and kind, how it
@@ -82,6 +85,10 @@
   let census = $state<Reading<Census>>({ state: "reading" });
   let lists = $state<TestList[] | null>(null);
 
+  /** When what is on screen was read, while it is the last answer kept and a fresh one is read (0.213.0). */
+  let keptAt = $state<KeptMark | null>(null);
+  lockWhile(() => keptAt !== null);
+
   async function load(name: string) {
     // Read again on coming back (0.210.0), what is on screen stays until the answer is in.
     if (!quietly()) {
@@ -91,6 +98,23 @@
       census = { state: "reading" };
     }
     progress = started();
+    if (!quietly()) {
+      // The four parts as last read, each at once where it is slow to read (0.213.0).
+      const at = <T,>(kind: MakeupQuestion, days?: number) =>
+        toShowAtOnce(keptMakeup<T>(game.id, name, kind, days));
+      const [n, g, c, s] = await Promise.all([
+        at<MadeNow>("now"),
+        at<Growth>("growth"),
+        at<Churn>("churn", CHURN_DAYS),
+        at<Census>("census"),
+      ]);
+      if (name !== repository) return;
+      if (n) now = n.reading;
+      if (g) growth = g.reading;
+      if (c) churn = c.reading;
+      if (s) census = s.reading;
+      keptAt = n ?? g ?? c ?? s;
+    }
     now = await askMakeup<MadeNow>(game.id, name, "now", {
       onProgress: (message) => (progress = heard(progress, message)),
     });
@@ -101,6 +125,7 @@
       ),
       askMakeup<Census>(game.id, name, "census").then((r) => (census = r)),
     ]);
+    if (name === repository) keptAt = null;
   }
   readsAgain(["repositories"], () => repository && load(repository));
 
@@ -285,6 +310,9 @@
     </div>
   </div>
 
+  {#if keptAt}
+    <KeptNote kept={keptAt} {progress} fallback={t("makeup-reading")} />
+  {/if}
   {#if now.state === "reading"}
     <ProgressBar {progress} fallback={t("makeup-reading")} />
     <Placeholder shape="blocks" height={TREE_PX * 0.7} />

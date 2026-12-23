@@ -1,4 +1,4 @@
-import { ask, progressChannel } from "../shell/desktopClient";
+import { ask, progressChannel, readKept } from "../shell/desktopClient";
 import type { OnProgress } from "../shell/progress";
 import type { Failed } from "../shell/types";
 import type { DesignsList, Handoff, Plan, Queued } from "./types";
@@ -52,5 +52,23 @@ export async function saveToQueue(
     "designs_queue_add",
     { repository, slice },
     (queued) => ({ state: "ready", queued }),
+  );
+}
+
+/** The design lists as last read (0.213.0); null when none were kept. */
+export function keptDesigns() {
+  return readKept<DesignsList, { state: "ready"; list: DesignsList }>(
+    "designs_list",
+    ["all"],
+    (list) => ({ state: "ready", list }),
+  );
+}
+
+/** What can run together, as last read (0.213.0); null when none was kept. */
+export function keptPlan() {
+  return readKept<Plan, { state: "ready"; plan: Plan }>(
+    "designs_plan",
+    ["all"],
+    (plan) => ({ state: "ready", plan }),
   );
 }

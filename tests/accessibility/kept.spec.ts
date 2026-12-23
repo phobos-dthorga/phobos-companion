@@ -43,6 +43,8 @@ async function open(page: Page) {
       result: {
         at: "2026-11-27T10:00:00Z",
         answer: lists("Boats floated last time"),
+        olderKit: false,
+        slow: true,
       },
     },
     // The fresh reading takes a moment, so the kept one is seen first.
@@ -77,4 +79,83 @@ test("a slow page shows its last answer at once, holds its changes, then shows t
   ).toBeVisible();
   await expect(page.getByText(/^Shown from the last reading/)).toHaveCount(0);
   await expect(passed).toBeEnabled();
+});
+
+/** One changelog with one entry of an invented mod, named so the old answer and the fresh one are told apart. */
+function changes(what: string) {
+  return [
+    {
+      repository: "first-mods",
+      changelogs: [
+        {
+          changelog: "mods/Sample Mod/CHANGELOG.md",
+          product: "Sample Mod",
+          versionsInAll: 1,
+          versions: [
+            {
+              version: "1.3.0",
+              heading: "2026-11-18 - Draft",
+              summary: "Boats",
+              entries: [
+                {
+                  version: "1.3.0",
+                  section: "Added",
+                  text: `**${what}**`,
+                  lead: what,
+                  aboutSaves: false,
+                  commit: "aaaaaaaaaaaa",
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ];
+}
+
+async function openChanges(
+  page: Page,
+  kept: { olderKit: boolean; slow: boolean },
+) {
+  await mockHost(page, {
+    home_status: { result: sampleHome() },
+    kit_status: healthyKit,
+    "kept_answer:changes_list": {
+      result: {
+        at: "2026-12-22T10:00:00Z",
+        answer: changes("Boats floated last time."),
+        ...kept,
+      },
+    },
+    changes_list: {
+      result: changes("Boats float now."),
+      progress: [{}],
+      pauseMs: 1500,
+    },
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Changes", exact: true }).click();
+}
+
+test("a page that reads for over a second shows its last answer, and says when another tool kit made it", async ({
+  page,
+}) => {
+  await openChanges(page, { olderKit: true, slow: true });
+  await expect(page.getByText("Boats floated last time.")).toBeVisible();
+  const note = page.getByText(/^Shown from the last reading/);
+  await expect(note).toContainText("tool kit");
+  await expect(page.getByText("Boats float now.")).toBeVisible();
+  await expect(note).toHaveCount(0);
+});
+
+test("a page that is usually quick waits for its fresh answer and never flashes the old one", async ({
+  page,
+}) => {
+  await openChanges(page, { olderKit: false, slow: false });
+  // The kept answer has been asked for by now, and the fresh one is still being read.
+  await expect(page.getByRole("progressbar").first()).toBeVisible();
+  await expect(page.getByText("Boats floated last time.")).toHaveCount(0);
+  await expect(page.getByText(/^Shown from the last reading/)).toHaveCount(0);
+  await expect(page.getByText("Boats float now.")).toBeVisible();
 });

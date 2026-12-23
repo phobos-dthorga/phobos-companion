@@ -192,7 +192,7 @@ describe("a reading once the fresh answer is in", () => {
     const kept = {
       state: "ready" as const,
       data: 1,
-      keptAt: "2026-12-01T00:00:00Z",
+      keptAt: { at: "2026-12-01T00:00:00Z", olderKit: false },
       again: null,
     };
     expect(settled(kept, { state: "ready", data: 2 })).toEqual({

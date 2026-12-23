@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { keptSummary } from "./desktopClient";
+  import KeptNote from "../shell/KeptNote.svelte";
+  import { toShowAtOnce, type KeptMark } from "../shell/desktopClient";
   import { go } from "../navigation/navigation.svelte";
   import { untrack } from "svelte";
   import type { GameHome } from "../home/types";
@@ -17,7 +20,7 @@
   import type { Found, Summary, Thing } from "./types";
   import { thisPage } from "../shell/thisPage.svelte";
 
-  const { here, setFocus, readsAgain } = thisPage();
+  const { here, setFocus, readsAgain, lockWhile } = thisPage();
   readsAgain(["repositories"]);
 
   /**
@@ -51,6 +54,9 @@
   let found = $state<Reading<Found>>({ state: "idle" });
   let progress = $state(started());
   let search = $state("");
+  /** When what is on screen was read, while it is the last answer kept and a fresh one is read (0.213.0). */
+  let keptAt = $state<KeptMark | null>(null);
+  lockWhile(() => keptAt !== null);
 
   const current = $derived(repository ?? repositories[0] ?? null);
 
@@ -59,9 +65,17 @@
     summary = { state: "reading" };
     progress = started();
     found = { state: "idle" };
+    keptAt = null;
+    const name = current;
+    const old = await toShowAtOnce(keptSummary(game.id, name));
+    if (name !== current) return;
+    if (old?.reading.answer.ok) {
+      summary = { state: "ready", data: old.reading.answer.data };
+      keptAt = old;
+    }
     const asked = await askConnections<Summary>(
       game.id,
-      current,
+      name,
       "summary",
       null,
       {
@@ -70,6 +84,8 @@
         },
       },
     );
+    if (name !== current) return;
+    keptAt = null;
     summary =
       asked.state === "failed"
         ? asked
@@ -125,6 +141,9 @@
     </div>
   {/if}
 
+  {#if keptAt}
+    <KeptNote kept={keptAt} {progress} fallback={t("codemap-reading")} />
+  {/if}
   {#if summary.state === "reading"}
     <ProgressBar {progress} fallback={t("codemap-reading")} />
     <Placeholder shape="rows" rows={6} />

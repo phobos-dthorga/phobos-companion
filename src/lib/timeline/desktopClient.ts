@@ -3,6 +3,7 @@ import {
   BROWSER,
   inBrowser,
   progressChannel,
+  readKept,
 } from "../shell/desktopClient";
 import type { OnProgress } from "../shell/progress";
 import type {
@@ -43,5 +44,17 @@ export async function readAsItStood(
       onProgress: progressChannel(onProgress),
     },
     (found) => ({ state: "ready", found }),
+  );
+}
+
+/** The timeline as last read (0.213.0); null when none was kept. */
+export function keptTimeline(game: string) {
+  return readKept<Timeline, TimelineReading>(
+    "timeline",
+    [game],
+    (timeline) => ({
+      state: "ready",
+      timeline,
+    }),
   );
 }

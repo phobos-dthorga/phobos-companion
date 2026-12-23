@@ -1,6 +1,6 @@
 import type { PageName } from "../navigation/place";
 import { readActivity } from "../activity/desktopClient";
-import { readPagesKept } from "./desktopClient";
+import { letAnswersGo, readPagesKept } from "./desktopClient";
 import { every } from "./every";
 import { arranged, keyOf, runsShort, type KeptPage } from "./keep";
 
@@ -73,7 +73,8 @@ export function startKeeping(): () => void {
     if (count !== null) pagesChosen(count);
   });
   return every(LOOK_AT_MEMORY_MS, async () => {
-    if (keeping.most > 0)
-      keeping.short = runsShort((await readActivity()).at(-1));
+    const short = runsShort((await readActivity()).at(-1));
+    if (short && !keeping.short) void letAnswersGo();
+    keeping.short = short;
   });
 }

@@ -3,6 +3,7 @@ import {
   BROWSER,
   inBrowser,
   progressChannel,
+  readKept,
 } from "../shell/desktopClient";
 import type { OnProgress } from "../shell/progress";
 import type { Failed } from "../shell/types";
@@ -47,5 +48,14 @@ export async function saveSetting(
     "set_setting",
     { key, value, onProgress: progressChannel(onProgress) },
     (result) => ({ state: "done", result }),
+  );
+}
+
+/** The settings as last read (0.213.0); null when none were kept. */
+export function keptSettings() {
+  return readKept<SettingsList, SettingsReading>(
+    "settings_list",
+    ["all"],
+    (list) => ({ state: "ready", list }),
   );
 }

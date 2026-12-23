@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { toShowAtOnce, type KeptMark } from "../shell/desktopClient";
   import { matchesFilter } from "../shell/filter";
   import FilterBox from "../shell/FilterBox.svelte";
   import Pager from "../shell/Pager.svelte";
@@ -85,7 +86,7 @@
    * When the lists on screen were read, while they are the last answer kept and a fresh one is coming (0.116.0; the owner's choice
    * of 28 Nov 2026, "Old at once, then fresh"); null once the fresh answer is in. Every verdict and decision waits for it.
    */
-  let keptAt = $state<string | null>(null);
+  let keptAt = $state<KeptMark | null>(null);
 
   function firstShelf(lists: TestList[]): Shelf {
     return (
@@ -106,10 +107,10 @@
     }
     keptAt = null;
     reading = { state: "reading" };
-    const kept = await keptTestLists(game.id);
+    const kept = await toShowAtOnce(keptTestLists(game.id));
     if (kept && kept.reading.state === "ready" && reading.state === "reading") {
       reading = kept.reading;
-      keptAt = kept.at;
+      keptAt = kept;
       shelf = firstShelf(kept.reading.lists);
     }
     const fresh = await readTestLists(game.id);
@@ -124,7 +125,7 @@
 
   /** Where a repository's code notes its rows: as kept at once, then fresh. */
   async function readCode(repository: string) {
-    const kept = await keptTestCode(game.id, repository);
+    const kept = await toShowAtOnce(keptTestCode(game.id, repository));
     if (kept && kept.reading.state === "ready" && !(repository in code))
       code = { ...code, [repository]: kept.reading.code.places };
     const answer = await readTestCode(game.id, repository);
@@ -269,7 +270,7 @@
 {:else}
   {@const lists = reading.lists}
   {#if keptAt}
-    <KeptNote at={keptAt} fallback={t("tests-reading")} />
+    <KeptNote kept={keptAt} fallback={t("tests-reading")} />
   {/if}
   <div class="toggles" role="group" aria-label={t("tests-shelves-label")}>
     {#each SHELVES as which (which)}
@@ -497,6 +498,10 @@
                           {t("tests-concern-stale", {
                             part: worry.part || t("tests-the-row"),
                             version: worry.version,
+                          })}
+                        {:else if worry.kind === "fault"}
+                          {t("tests-concern-fault", {
+                            part: worry.part || t("tests-the-row"),
                           })}
                         {:else}
                           {t("tests-concern-order", {

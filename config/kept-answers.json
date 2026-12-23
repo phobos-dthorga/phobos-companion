@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "description": "The slow page readings whose last answer is kept, so a page shows it at once while it reads again (0.116.0; phobos-rimworld's slice sp-s3.5). layout is raised when a page could no longer draw an older answer: one of another layout is never shown. types are what the window takes the answer to be, and shape is what they look like now: src/lib/shell/keptLayouts.test.ts works it out, and says what to write here when it changed.",
+  "readings": {
+    "changes_list": {
+      "layout": 1,
+      "types": ["code/types.ts#RepositoryChanges"],
+      "shape": "ff28acc7c64dc81c"
+    },
+    "code_guards": {
+      "layout": 1,
+      "types": ["codehealth/types.ts#GuardsReading"],
+      "shape": "a28b3e238e848907"
+    },
+    "code_repeats": {
+      "layout": 1,
+      "types": ["codehealth/types.ts#RepeatsData"],
+      "shape": "4e14139c7cfd1a6e"
+    },
+    "connections_summary": {
+      "layout": 1,
+      "types": ["connections/types.ts#Answer", "connections/types.ts#Summary"],
+      "shape": "ce9120e5dc64d5cf"
+    },
+    "designs_list": {
+      "layout": 1,
+      "types": ["designs/types.ts#DesignsList"],
+      "shape": "7c94e2acf5447569"
+    },
+    "designs_plan": {
+      "layout": 1,
+      "types": ["designs/types.ts#Plan"],
+      "shape": "7e3674318456068a"
+    },
+    "makeup": {
+      "layout": 1,
+      "types": [
+        "makeup/types.ts#MadeNow",
+        "makeup/types.ts#Growth",
+        "makeup/types.ts#Churn",
+        "makeup/types.ts#Census"
+      ],
+      "shape": "8429c40cd94ba9e9"
+    },
+    "mod_installs": {
+      "layout": 1,
+      "types": ["mods/types.ts#RepositoryInstalls"],
+      "shape": "895539dc4d4e809b"
+    },
+    "mod_list_check": {
+      "layout": 1,
+      "types": ["modlist/types.ts#ModListCheck"],
+      "shape": "f430c8e674a7a89e"
+    },
+    "mod_settings": {
+      "layout": 1,
+      "types": ["mods/ledger.ts#Ledger"],
+      "shape": "4ad5b0b57ad4ca4c"
+    },
+    "plans_read": {
+      "layout": 1,
+      "types": ["othercode/types.ts#OtherAnswer", "plans/types.ts#PlansData"],
+      "shape": "8d46dad767b832a0"
+    },
+    "publish_read": {
+      "layout": 1,
+      "types": ["publish/types.ts#PublishReading"],
+      "shape": "b7f9a8dedf33a354"
+    },
+    "read_log": {
+      "layout": 1,
+      "types": ["logs/types.ts#LogReading"],
+      "shape": "5936533a575b87fd"
+    },
+    "settings_list": {
+      "layout": 1,
+      "types": ["settings/types.ts#SettingsList"],
+      "shape": "8707fd850c838ecb"
+    },
+    "test_code": {
+      "layout": 1,
+      "types": ["tests/links.ts#CodePlaces"],
+      "shape": "3c4cbf6024015572"
+    },
+    "test_lists": {
+      "layout": 1,
+      "types": ["tests/types.ts#TestList"],
+      "shape": "eab69f4cfedb49f1"
+    },
+    "texts_list": {
+      "layout": 1,
+      "types": ["texts/types.ts#TextsReading"],
+      "shape": "269348dd2099cc07"
+    },
+    "texture_status": {
+      "layout": 1,
+      "types": ["mods/types.ts#TexturesStatus"],
+      "shape": "ce09ef0c588464df"
+    },
+    "timeline": {
+      "layout": 1,
+      "types": ["timeline/types.ts#Timeline"],
+      "shape": "3622f86c5695c572"
+    }
+  }
+}

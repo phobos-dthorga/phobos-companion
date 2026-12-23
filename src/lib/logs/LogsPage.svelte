@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { keptLog } from "./desktopClient";
+  import KeptNote from "../shell/KeptNote.svelte";
+  import { toShowAtOnce, type KeptMark } from "../shell/desktopClient";
   import Placeholder from "../shell/Placeholder.svelte";
   import { onMount, untrack } from "svelte";
   import Pager from "../shell/Pager.svelte";
@@ -34,7 +37,7 @@
   import { ai, loadAi } from "../ai/state.svelte";
   import { thisPage } from "../shell/thisPage.svelte";
 
-  const { here, setFocus, readsAgain, quietly } = thisPage();
+  const { here, setFocus, readsAgain, quietly, lockWhile } = thisPage();
 
   /** Explain this fault shows only once an AI service and its model are ready (0.71.0, Settings → AI). */
   onMount(() => void loadAi());
@@ -48,6 +51,9 @@
   let { game }: { game: GameHome } = $props();
 
   let reading = $state<LogPageReading>({ state: "reading" });
+  /** When what is on screen was read, while it is the last answer kept and a fresh one is read (0.213.0). */
+  let keptAt = $state<KeptMark | null>(null);
+  lockWhile(() => keptAt !== null);
   let progress = $state(started());
   let hidden = $state(new Set<string>());
   let opened = $state(new Set<string>());
@@ -66,9 +72,16 @@
       places = [];
     }
     progress = started();
+    const kept = quietly() ? null : keptLog(game.id);
+    const old = kept && (await toShowAtOnce(kept));
+    if (old) {
+      reading = old.reading;
+      keptAt = old;
+    }
     reading = await readLog(game.id, (message) => {
       progress = heard(progress, message);
     });
+    keptAt = null;
     if (reading.state === "ready" && reading.reading.data) {
       const mods = [
         ...new Set(
@@ -275,6 +288,9 @@
 <h1>{t("logs-title", { game: game.name })}</h1>
 <p class="lead">{t("logs-lead")}</p>
 
+{#if keptAt}
+  <KeptNote kept={keptAt} {progress} fallback={t("logs-reading")} />
+{/if}
 {#if reading.state === "reading"}
   <ProgressBar {progress} fallback={t("logs-reading")} />
   <Placeholder shape="rows" rows={6} />

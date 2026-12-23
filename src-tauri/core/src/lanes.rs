@@ -12,14 +12,16 @@
 //!   late; they start in the order asked.
 //! - **Joined** (0.157.0, [`Readings`]): a reading asked again while the same one is already asked ahead joins it rather than
 //!   running twice; a page's reading joins one already running ahead, and runs at once, in the Read lane, for one still waiting
-//!   its turn, whose answer it then gives that one too.
+//!   its turn, whose answer it then gives that one too. Since 0.213.0 a page's reading is joined as well, by another page's part or
+//!   by one asked ahead a moment later, **unless something changed after it began** (`stands`): a reading asked after a press never
+//!   takes an answer from before it.
 //!
 //! - **A turn can be given up early** (0.205.0, [`step_aside`]): a run far past its usual time lets a waiting one go, and reads on
 //!   without its turn, so one that is stuck never holds up every page (`watched`).
 //!
 //! The lane belongs to the worker thread running the request (`within`), so the modules below the commands never pass it along.
 
-use crate::failure::Failure;
+use crate::failure::{Failure, FailureCode};
 use serde_json::Value;
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
@@ -278,7 +280,8 @@ pub fn step_aside() {
 #[derive(Debug)]
 enum Phase {
     Waiting,
-    Running,
+    /// Reading, begun while things stood so (the caller's own word for it).
+    Running(String),
     Done(Result<Value, Failure>),
 }
 
@@ -293,6 +296,15 @@ impl Slot {
         self.phase.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
     }
 
+    /// Whether one asked while things stand as `now` may take its answer: always while it has not begun, else only when nothing
+    /// changed since.
+    fn joinable(&self, now: &str) -> bool {
+        match &*self.phase() {
+            Phase::Running(began) => began == now,
+            Phase::Waiting | Phase::Done(_) => true,
+        }
+    }
+
     /// The answer, once whoever reads it has one.
     fn answer(&self) -> Result<Value, Failure> {
         let mut phase = self.phase();
@@ -305,8 +317,32 @@ impl Slot {
     }
 }
 
-/// The readings asked ahead and not answered yet, by name (the command and its key), so the same answer is never read twice at
-/// once (0.157.0).
+/// Gives a reading's joiners an answer whatever becomes of it, so one that broke off never leaves them waiting.
+struct Settling<'a> {
+    readings: &'a Readings,
+    name: &'a str,
+    slot: &'a Arc<Slot>,
+    settled: bool,
+}
+
+impl Settling<'_> {
+    fn with(mut self, answer: &Result<Value, Failure>) {
+        self.settled = true;
+        self.readings.settle(self.name, self.slot, answer);
+    }
+}
+
+impl Drop for Settling<'_> {
+    fn drop(&mut self) {
+        if !self.settled {
+            let broke_off = Failure::new(FailureCode::ToolFailed, format!("{} broke off", self.name));
+            self.readings.settle(self.name, self.slot, &Err(broke_off));
+        }
+    }
+}
+
+/// The readings asked and not answered yet, by name (the command and its key), so the same answer is never read twice at once
+/// (0.157.0; a page's too since 0.213.0).
 #[derive(Debug, Default)]
 pub struct Readings {
     asked: Mutex<HashMap<String, Arc<Slot>>>,
@@ -329,16 +365,19 @@ impl Readings {
     }
 
     /// A reading the program asks by itself: joins the same one already asked, or waits its turn in the Background lane and
-    /// reads, held for the whole reading, unless a page's reading brought the answer meanwhile.
+    /// reads, held for the whole reading, unless a page's reading brought the answer meanwhile. `stands` says how things stand, in
+    /// any words: it is asked as the reading begins, and one begun when they stood otherwise is not joined.
     pub fn ahead(
         &self,
         queue: &Queue,
         name: &str,
+        stands: impl Fn() -> String,
         work: impl FnOnce() -> Result<Value, Failure>,
     ) -> Result<Value, Failure> {
+        let now = stands();
         let slot = {
             let mut asked = self.asked();
-            if let Some(found) = asked.get(name) {
+            if let Some(found) = asked.get(name).filter(|slot| slot.joinable(&now)) {
                 let found = Arc::clone(found);
                 drop(asked);
                 return found.answer();
@@ -353,23 +392,38 @@ impl Readings {
             if let Phase::Done(answer) = &*phase {
                 return answer.clone();
             }
-            *phase = Phase::Running;
+            *phase = Phase::Running(stands());
         }
+        let settling = Settling { readings: self, name, slot: &slot, settled: false };
         let answer = holding(Lane::Background, turn, work);
-        self.settle(name, &slot, &answer);
+        settling.with(&answer);
         answer
     }
 
-    /// A reading for the page on screen, in the Read lane: never behind a reading ahead. It joins the same one already running
-    /// ahead, and gives its answer to one still waiting for its turn, which then never runs.
-    pub fn page(&self, name: &str, work: impl FnOnce() -> Result<Value, Failure>) -> Result<Value, Failure> {
-        let found = self.asked().get(name).cloned();
-        let running = |slot: &Slot| matches!(*slot.phase(), Phase::Running);
-        if let Some(slot) = found.as_deref().filter(|slot| running(slot)) {
+    /// A reading for the page on screen, in `lane`: never behind a reading ahead. It joins the same one already running, whoever
+    /// asked it, and gives its answer to one still waiting for its turn, which then never runs.
+    pub fn page(
+        &self,
+        lane: Lane,
+        name: &str,
+        stands: impl Fn() -> String,
+        work: impl FnOnce() -> Result<Value, Failure>,
+    ) -> Result<Value, Failure> {
+        let now = stands();
+        let mut asked = self.asked();
+        let found = asked.get(name).cloned();
+        let running = |slot: &Slot| matches!(*slot.phase(), Phase::Running(_));
+        if let Some(slot) = found.as_deref().filter(|slot| running(slot) && slot.joinable(&now)) {
+            drop(asked);
             let _waiting = crate::page_times::HERE.wait();
             return slot.answer();
         }
-        let answer = within(Lane::Read, work);
+        let slot = Arc::new(Slot { phase: Mutex::new(Phase::Running(now)), settled: Condvar::new() });
+        asked.insert(name.to_owned(), Arc::clone(&slot));
+        drop(asked);
+        let settling = Settling { readings: self, name, slot: &slot, settled: false };
+        let answer = within(lane, work);
+        settling.with(&answer);
         let waiting = |slot: &Slot| matches!(*slot.phase(), Phase::Waiting);
         if let Some(slot) = found.filter(|slot| waiting(slot)) {
             self.settle(name, &slot, &answer);
@@ -378,7 +432,7 @@ impl Readings {
     }
 }
 
-/// The program's readings asked ahead.
+/// The program's readings under way.
 pub static READINGS: LazyLock<Readings> = LazyLock::new(Readings::default);
 
 #[cfg(test)]

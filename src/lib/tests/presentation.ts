@@ -62,6 +62,7 @@ export const DECISION_WORDS: Record<DecisionWord, string> = {
 export type Concern =
   | { kind: "off"; part: string; saw: string; expects: string }
   | { kind: "stale"; part: string; version: string }
+  | { kind: "fault"; part: string }
   | { kind: "order"; rule: string; on: string; time: string; detail: string };
 
 /** A note's figures as "W 0.09, loadsA 0"; empty when it has none. */
@@ -72,7 +73,7 @@ export function figures(values: Record<string, number> | undefined): string {
     .join(", ");
 }
 
-/** Everything about a row's notes to look into: figures off, seen only before the row changed, out of order. */
+/** Everything about a row's notes to look into: figures off, seen only before the row changed, gone wrong, out of order. */
 export function concerns(row: TestRow): Concern[] {
   const found: Concern[] = [];
   for (const part of row.parts ?? []) {
@@ -89,6 +90,8 @@ export function concerns(row: TestRow): Concern[] {
         part: part.name,
         version: part.stale_version,
       });
+    } else if (part.state === "fault") {
+      found.push({ kind: "fault", part: part.name });
     }
   }
   for (const problem of row.order_problems ?? []) {

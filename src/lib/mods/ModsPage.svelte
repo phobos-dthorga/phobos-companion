@@ -11,7 +11,11 @@
   import Pager from "../shell/Pager.svelte";
   import { pageHolding, pageOf } from "../shell/paging";
   import { reveal } from "../shell/reveal";
-  import { lookForChanges } from "../shell/desktopClient";
+  import {
+    lookForChanges,
+    toShowAtOnce,
+    type KeptMark,
+  } from "../shell/desktopClient";
   import { changedIn, type Look, type Part } from "../shell/looks";
   import { openDialog } from "../navigation/navigation.svelte";
   import { onMount, untrack } from "svelte";
@@ -144,7 +148,7 @@
   let textures = $state<TexturesReading>({ state: "reading" });
   let readAt = 0;
   /** When the installs on screen were read, while they are the last answer kept (0.116.0); null once fresh. */
-  let keptAt = $state<string | null>(null);
+  let keptAt = $state<KeptMark | null>(null);
   /** The quick look taken after the last read (0.116.0), to tell on coming back whether anything changed. */
   let glanced: Look | null = null;
   const READS: readonly Part[] = ["repositories", "installed"];
@@ -255,12 +259,12 @@
       textureProgress = started();
       // The last answers kept, shown at once while the fresh ones are read (0.116.0); every move waits for the fresh ones.
       const [installs, kept] = await Promise.all([
-        keptInstalls(game.id),
-        keptTextures(game.id),
+        toShowAtOnce(keptInstalls(game.id)),
+        toShowAtOnce(keptTextures(game.id)),
       ]);
       if (installs?.reading.state === "ready" && reading.state === "reading") {
         reading = installs.reading;
-        keptAt = installs.at;
+        keptAt = installs;
       }
       if (kept && textures.state === "reading") textures = kept.reading;
     }
@@ -1026,7 +1030,11 @@
 {:else if refreshing !== null}
   <ProgressBar progress={refreshing} fallback={t("mods-reading-again")} />
 {:else if keptAt !== null}
-  <KeptNote at={keptAt} progress={readProgress} fallback={t("mods-reading")} />
+  <KeptNote
+    kept={keptAt}
+    progress={readProgress}
+    fallback={t("mods-reading")}
+  />
 {:else}
   <p class="status" role="status" aria-live="polite">{said}</p>
 {/if}

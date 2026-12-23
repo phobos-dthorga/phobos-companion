@@ -1,5 +1,5 @@
 import type { OtherAnswer } from "../othercode/types";
-import { ask, progressChannel } from "../shell/desktopClient";
+import { ask, progressChannel, readKept } from "../shell/desktopClient";
 import type { OnProgress } from "../shell/progress";
 import type { Failed } from "../shell/types";
 import type { PlansData } from "./types";
@@ -17,4 +17,12 @@ export async function readPlans(
     { game, onProgress: progressChannel(onProgress) },
     (answer) => ({ state: "ready", answer }),
   );
+}
+
+/** The plans as last read (0.213.0); null when none were kept. */
+export function keptPlans(game: string) {
+  return readKept<
+    OtherAnswer<PlansData>,
+    { state: "ready"; answer: OtherAnswer<PlansData> }
+  >("plans_read", [game], (answer) => ({ state: "ready", answer }));
 }

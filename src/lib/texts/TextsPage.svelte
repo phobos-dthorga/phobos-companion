@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { keptTexts } from "./desktopClient";
+  import KeptNote from "../shell/KeptNote.svelte";
+  import { toShowAtOnce, type KeptMark } from "../shell/desktopClient";
   import { onMount, untrack } from "svelte";
   import { t } from "../i18n/runtime";
   import type { GameHome } from "../home/types";
@@ -32,7 +35,8 @@
   import type { Answers, Reading, Text } from "./types";
   import { thisPage } from "../shell/thisPage.svelte";
 
-  const { here, setFocus, offerKeys, keepWhile, readsAgain } = thisPage();
+  const { here, setFocus, offerKeys, keepWhile, readsAgain, lockWhile } =
+    thisPage();
 
   /**
    * Texts (0.146.0; the owner, 5 Dec 2026: "translatable strings are verified for their accuracy, notability, etc.", and by card
@@ -67,6 +71,9 @@
 
   /** Each reading has a number, and only the newest one's answer is shown. */
   let asked = 0;
+  /** When what is on screen was read, while it is the last answer kept and a fresh one is read (0.213.0). */
+  let keptAt = $state<KeptMark | null>(null);
+  lockWhile(() => keptAt !== null);
 
   const data = $derived(
     reading.state === "ready" ? reading.reading.data : null,
@@ -87,12 +94,22 @@
       : "",
   );
 
-  async function load() {
+  async function load(fresh = false) {
     if (!repository) return;
     const name = repository;
     const number = ++asked;
     busy = true;
     progress = started(t("texts-reading"));
+    const opens =
+      part === "look" && !finding && !folder && !find.trim() && top === PAGE;
+    if (opens && reading.state === "reading") {
+      const old = await toShowAtOnce(keptTexts(game.id, name));
+      if (number !== asked) return;
+      if (old) {
+        reading = old.reading;
+        keptAt = old;
+      }
+    }
     const answer = await readTexts(
       game.id,
       name,
@@ -100,9 +117,11 @@
       (message) => {
         if (number === asked) progress = heard(progress, message);
       },
+      { opens, fresh },
     );
     if (number !== asked) return;
     busy = false;
+    keptAt = null;
     reading =
       answer.state === "ready"
         ? { state: "ready", reading: answer.reading }
@@ -116,6 +135,7 @@
     if (!repository) return;
     untrack(() => {
       reading = { state: "reading" };
+      keptAt = null;
       chosen = {};
       notes = {};
       folder = "";
@@ -237,7 +257,7 @@
       "texts.next": () => show(stepped(texts, open?.id ?? null, 1)),
       "texts.previous": () => show(stepped(texts, open?.id ?? null, -1)),
       "texts.well": () => void keep(ALL_WELL, note),
-      "look-again": () => void load(),
+      "look-again": () => void load(true),
     },
   });
 
@@ -282,7 +302,7 @@
       type="button"
       class="action"
       disabled={busy}
-      onclick={() => void load()}
+      onclick={() => void load(true)}
       >{busy
         ? t("codehealth-reading-again")
         : t("codehealth-read-again")}</button
@@ -341,7 +361,9 @@
       >
     </div>
     <FilterBox bind:value={find} label={t("texts-find")} />
-    {#if busy}
+    {#if keptAt}
+      <KeptNote kept={keptAt} {progress} fallback={t("texts-reading")} />
+    {:else if busy}
       <ProgressBar {progress} fallback={t("texts-reading")} />
     {/if}
     {#if data.unread.length > 0}

@@ -3,6 +3,7 @@ import {
   BROWSER,
   inBrowser,
   progressChannel,
+  readKept,
 } from "../shell/desktopClient";
 import type { OnProgress } from "../shell/progress";
 import type { Failed } from "../shell/types";
@@ -18,11 +19,12 @@ import type {
 export async function readChanges(
   game: string,
   onProgress?: OnProgress,
+  fresh = false,
 ): Promise<ChangesReading> {
   if (inBrowser()) return BROWSER;
   return ask<RepositoryChanges[], ChangesReading>(
     "changes_list",
-    { game, onProgress: progressChannel(onProgress) },
+    { game, fresh, onProgress: progressChannel(onProgress) },
     (repositories) => ({ state: "ready", repositories }),
   );
 }
@@ -124,5 +126,14 @@ export async function readCommits(
     "repository_commits",
     { game, repository, skip, onProgress: progressChannel(onProgress) },
     (found) => ({ state: "ready", found }),
+  );
+}
+
+/** What changed lately, as last read (0.213.0); null when none was kept. */
+export function keptChanges(game: string) {
+  return readKept<RepositoryChanges[], ChangesReading>(
+    "changes_list",
+    [game],
+    (repositories) => ({ state: "ready", repositories }),
   );
 }

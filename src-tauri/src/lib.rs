@@ -74,9 +74,8 @@ mod view_picture;
 mod viewable;
 
 use companion_core::failure::{Failure, FailureCode};
-use companion_core::kit;
-use companion_core::lanes;
-use companion_core::page_times;
+use companion_core::{changed, held_answers, kit, lanes, page_times};
+use std::time::Instant;
 use tauri::Manager;
 use tauri::ipc::Channel;
 
@@ -112,14 +111,44 @@ where
     blocking(move || in_lane(ahead, work)).await
 }
 
-/// A slow reading whose answer is kept (0.116.0, `kept_answers`): queued as above, refused ahead while reading ahead is off, and
-/// its answer kept for the page to show at once next time. A failure to keep it is only a slower next start. Since 0.157.0 the
-/// same reading asked again while one is asked ahead joins it (`lanes::READINGS`), and a page's reading never waits behind it.
-async fn reading<T, F>(
-    app: &tauri::AppHandle,
+/// What a slow reading asks: its command, and what its kept answer is named by.
+struct Question {
     command: &'static str,
     key: Vec<String>,
+    /// What narrows it beyond what its page opens with (0.213.0): such an answer is never kept as the page's last one.
+    narrowed: Option<String>,
+}
+
+impl Question {
+    fn new(command: &'static str, key: &[&str]) -> Self {
+        Self { command, key: key.iter().map(|&part| part.to_owned()).collect(), narrowed: None }
+    }
+
+    fn name(&self) -> String {
+        format!("{}/{}/{}", self.command, self.key.join("/"), self.narrowed.as_deref().unwrap_or_default())
+    }
+}
+
+/// How a slow reading was asked for.
+#[derive(Clone, Copy, Default)]
+struct Asked {
+    /// By the program itself.
     ahead: Option<bool>,
+    /// By **Read again**: it always reads (0.213.0).
+    fresh: Option<bool>,
+}
+
+/// Readings of about a second, which never wait behind the slow ones.
+const NEVER_QUEUED: [&str; 2] = ["designs_list", "settings_list"];
+
+/// A slow reading whose answer is kept (0.116.0, `kept_answers`): queued as above, refused ahead while reading ahead is off, and
+/// its answer kept for the page to show at once next time. A failure to keep it is only a slower next start. The same reading asked
+/// again while one runs joins it (`lanes::READINGS`; a page's too since 0.213.0), unless something changed after it began, and a
+/// page's reading never waits behind one asked ahead. A steady one is answered from memory while nothing it reads has changed.
+async fn reading<T, F>(
+    app: &tauri::AppHandle,
+    question: Question,
+    asked: Asked,
     work: F,
 ) -> Result<serde_json::Value, Failure>
 where
@@ -127,22 +156,45 @@ where
     F: FnOnce() -> Result<T, Failure> + Send + 'static,
 {
     let data = data_folder(app)?;
-    kept_answers::allowed_ahead(&data, ahead == Some(true))?;
-    let name = format!("{command}/{}", key.join("/"));
+    kept_answers::allowed_ahead(&data, asked.ahead == Some(true))?;
     blocking(move || {
-        let read = move || {
+        let name = question.name();
+        let print = kept_answers::print(&data, question.command, question.key.first().map(String::as_str));
+        if asked.fresh != Some(true)
+            && let Some(answer) = print.as_deref().and_then(|print| held_answers::HERE.get(&name, print))
+        {
+            return Ok(answer);
+        }
+        // How things stand: what the kit was told to do in this run, and what the program and the person put in its own folder.
+        let stands = || format!("{}|{}", kit::changes(), changed::own(&data));
+        let read = || {
+            let begun = Instant::now();
             let answer = serde_json::to_value(work()?)
                 .map_err(|problem| Failure::new(FailureCode::ToolFailed, problem.to_string()))?;
-            let _ = kept_answers::keep(&data, command, &key, &answer);
+            let kept = match question.narrowed {
+                None => kept_answers::keep(&data, question.command, &question.key, &answer, begun.elapsed()).ok(),
+                Some(_) => print.is_some().then(|| answer.to_string().len()),
+            };
+            if let (Some(print), Some(bytes)) = (print, kept) {
+                held_answers::HERE.put(&name, print, &answer, bytes);
+            }
             Ok(answer)
         };
-        if ahead == Some(true) {
-            lanes::READINGS.ahead(&lanes::QUEUE, &name, read)
+        if asked.ahead == Some(true) {
+            lanes::READINGS.ahead(&lanes::QUEUE, &name, stands, read)
         } else {
-            lanes::READINGS.page(&name, read)
+            let quick = NEVER_QUEUED.contains(&question.command);
+            lanes::READINGS.page(if quick { lanes::Lane::Free } else { lanes::Lane::Read }, &name, stands, read)
         }
     })
     .await
+}
+
+/// Lets go of the answers held in memory (0.213.0): the window says when the PC runs short of it.
+#[tauri::command]
+async fn let_answers_go() -> Result<(), Failure> {
+    held_answers::HERE.clear();
+    Ok(())
 }
 
 /// A slow reading's last answer and when it was read, for the page to show while it reads again (0.116.0).
@@ -496,7 +548,10 @@ fn data_folder(app: &tauri::AppHandle) -> Result<std::path::PathBuf, Failure> {
 #[tauri::command]
 async fn test_lists(app: tauri::AppHandle, game: String, ahead: Option<bool>) -> Result<serde_json::Value, Failure> {
     let data = data_folder(&app)?;
-    reading(&app, "test_lists", vec![game.clone()], ahead, move || tests_page::read(&game, &data)).await
+    reading(&app, Question::new("test_lists", &[&game]), Asked { ahead, fresh: None }, move || {
+        tests_page::read(&game, &data)
+    })
+    .await
 }
 
 /// Records the owner's verdict on one test row, in this program's own folder.
@@ -535,7 +590,7 @@ async fn mod_installs(
     ahead: Option<bool>,
     on_progress: Channel<kit::Progress>,
 ) -> Result<serde_json::Value, Failure> {
-    reading(&app, "mod_installs", vec![game.clone()], ahead, move || {
+    reading(&app, Question::new("mod_installs", &[&game]), Asked { ahead, fresh: None }, move || {
         installs_page::read(&game, Some(&hearing(on_progress)))
     })
     .await
@@ -588,8 +643,7 @@ async fn texture_status(
     ahead: Option<bool>,
     on_progress: Channel<kit::Progress>,
 ) -> Result<serde_json::Value, Failure> {
-    let key = vec![game.clone()];
-    reading(&app, "texture_status", key, ahead, move || {
+    reading(&app, Question::new("texture_status", &[&game]), Asked { ahead, fresh: None }, move || {
         installs_page::read_textures(&game, Some(&hearing(on_progress)))
     })
     .await
@@ -608,10 +662,16 @@ async fn encode_textures(
 /// What each repository's changelogs say changed lately, for any game.
 #[tauri::command]
 async fn changes_list(
+    app: tauri::AppHandle,
     game: String,
+    fresh: Option<bool>,
     on_progress: Channel<kit::Progress>,
-) -> Result<Vec<changes_page::RepositoryChanges>, Failure> {
-    blocking(move || changes_page::read(&game, Some(&hearing(on_progress)))).await
+) -> Result<serde_json::Value, Failure> {
+    let asked = Asked { ahead: None, fresh };
+    reading(&app, Question::new("changes_list", &[&game]), asked, move || {
+        changes_page::read(&game, Some(&hearing(on_progress)))
+    })
+    .await
 }
 
 /// The code behind one changelog entry: the commit that wrote it, and what that commit changed.
@@ -708,8 +768,15 @@ async fn repository_commits(
 
 /// Every fact about a game's products over time: from git, and from this PC's history log.
 #[tauri::command]
-async fn timeline(game: String, on_progress: Channel<kit::Progress>) -> Result<history_page::Timeline, Failure> {
-    queued(None, move || history_page::read(&game, Some(&hearing(on_progress)))).await
+async fn timeline(
+    app: tauri::AppHandle,
+    game: String,
+    on_progress: Channel<kit::Progress>,
+) -> Result<serde_json::Value, Failure> {
+    reading(&app, Question::new("timeline", &[&game]), Asked::default(), move || {
+        history_page::read(&game, Some(&hearing(on_progress)))
+    })
+    .await
 }
 
 /// A changelog as it stood at a commit, or at a moment when no commit is named.
@@ -737,8 +804,14 @@ async fn as_it_stood(
 
 /// Every setting the tools read, with where each value comes from.
 #[tauri::command]
-async fn settings_list(on_progress: Channel<kit::Progress>) -> Result<settings_page::SettingsReading, Failure> {
-    blocking(move || settings_page::read(Some(&hearing(on_progress)))).await
+async fn settings_list(
+    app: tauri::AppHandle,
+    on_progress: Channel<kit::Progress>,
+) -> Result<serde_json::Value, Failure> {
+    reading(&app, Question::new("settings_list", &["all"]), Asked::default(), move || {
+        settings_page::read(Some(&hearing(on_progress)))
+    })
+    .await
 }
 
 /// Sets one setting in the central settings file, or clears it when no value is given, once the owner presses the button.
@@ -754,7 +827,9 @@ async fn set_setting(
 /// One question about how a repository's code connects: summary, find, around, flow, changed, history, or the names in one C#
 /// file (0.79.0, with the commit to read it at). The host checks it first.
 #[tauri::command]
+#[allow(clippy::too_many_arguments)]
 async fn connections(
+    app: tauri::AppHandle,
     game: String,
     repository: String,
     kind: String,
@@ -762,18 +837,31 @@ async fn connections(
     depth: Option<u8>,
     commit: Option<String>,
     on_progress: Channel<kit::Progress>,
-) -> Result<connections_page::Answer, Failure> {
-    queued(None, move || {
-        let question = connections_page::question(&kind, value, depth, commit)?;
-        connections_page::ask(&game, &repository, &question, Some(&hearing(on_progress)))
-    })
-    .await
+) -> Result<serde_json::Value, Failure> {
+    let question = connections_page::question(&kind, value, depth, commit)?;
+    let opens = matches!(question, connections_page::Question::Summary);
+    let (asking, about) = (game.clone(), repository.clone());
+    let ask = move || connections_page::ask(&asking, &about, &question, Some(&hearing(on_progress)));
+    if opens {
+        // What the Code map opens with: the one answer of these that is kept (0.213.0).
+        let kept = Question::new("connections_summary", &[&game, &repository]);
+        return reading(&app, kept, Asked::default(), ask).await;
+    }
+    let answer = queued(None, ask).await?;
+    serde_json::to_value(answer).map_err(|problem| Failure::new(FailureCode::ToolFailed, problem.to_string()))
 }
 
 /// The game's log, grouped and compared with the run before, by the game's own log reader; says when the game has none yet.
 #[tauri::command]
-async fn read_log(game: String, on_progress: Channel<kit::Progress>) -> Result<logs_page::LogReading, Failure> {
-    blocking(move || logs_page::read(&game, Some(&hearing(on_progress)))).await
+async fn read_log(
+    app: tauri::AppHandle,
+    game: String,
+    on_progress: Channel<kit::Progress>,
+) -> Result<serde_json::Value, Failure> {
+    reading(&app, Question::new("read_log", &[&game]), Asked::default(), move || {
+        logs_page::read(&game, Some(&hearing(on_progress)))
+    })
+    .await
 }
 
 /// Where a repository's code notes each of its test rows, and in which method (cross-links L3).
@@ -785,9 +873,10 @@ async fn test_code(
     ahead: Option<bool>,
     on_progress: Channel<kit::Progress>,
 ) -> Result<serde_json::Value, Failure> {
-    let key = vec![game.clone(), repository.clone()];
-    reading(&app, "test_code", key, ahead, move || tests_page::code(&game, &repository, Some(&hearing(on_progress))))
-        .await
+    reading(&app, Question::new("test_code", &[&game, &repository]), Asked { ahead, fresh: None }, move || {
+        tests_page::code(&game, &repository, Some(&hearing(on_progress)))
+    })
+    .await
 }
 
 /// New copies of a rule one of a game's repositories keeps in one place, and each guard (0.129.0): only reads, its answer kept.
@@ -797,10 +886,10 @@ async fn code_guards(
     game: String,
     repository: String,
     ahead: Option<bool>,
+    fresh: Option<bool>,
     on_progress: Channel<kit::Progress>,
 ) -> Result<serde_json::Value, Failure> {
-    let key = vec![game.clone(), repository.clone()];
-    reading(&app, "code_guards", key, ahead, move || {
+    reading(&app, Question::new("code_guards", &[&game, &repository]), Asked { ahead, fresh }, move || {
         code_health_page::guards(&game, &repository, Some(&hearing(on_progress)))
     })
     .await
@@ -813,10 +902,10 @@ async fn code_repeats(
     game: String,
     repository: String,
     ahead: Option<bool>,
+    fresh: Option<bool>,
     on_progress: Channel<kit::Progress>,
 ) -> Result<serde_json::Value, Failure> {
-    let key = vec![game.clone(), repository.clone()];
-    reading(&app, "code_repeats", key, ahead, move || {
+    reading(&app, Question::new("code_repeats", &[&game, &repository]), Asked { ahead, fresh }, move || {
         code_health_page::repeats(&game, &repository, Some(&hearing(on_progress)))
     })
     .await
@@ -825,12 +914,22 @@ async fn code_repeats(
 /// The texts one of a game's repositories shows its players, the ones most worth looking at first (0.146.0): only reads.
 #[tauri::command]
 async fn texts_list(
+    app: tauri::AppHandle,
     game: String,
     repository: String,
     wanted: texts_page::Wanted,
+    opens: Option<bool>,
+    fresh: Option<bool>,
     on_progress: Channel<kit::Progress>,
-) -> Result<texts_page::TextsReading, Failure> {
-    blocking(move || texts_page::list(&game, &repository, &wanted, Some(&hearing(on_progress)))).await
+) -> Result<serde_json::Value, Failure> {
+    let mut question = Question::new("texts_list", &[&game, &repository]);
+    if opens != Some(true) {
+        question.narrowed = Some(format!("{wanted:?}"));
+    }
+    reading(&app, question, Asked { ahead: None, fresh }, move || {
+        texts_page::list(&game, &repository, &wanted, Some(&hearing(on_progress)))
+    })
+    .await
 }
 
 /// Keeps the owner's answer about one text in this program's folder, or takes it back, once they press.
@@ -863,15 +962,17 @@ async fn kit_pins(game: String) -> Result<serde_json::Value, Failure> {
 /// One question about what a repository is made of: now, growth, churn (with how many days back) or census.
 #[tauri::command]
 async fn makeup(
+    app: tauri::AppHandle,
     game: String,
     repository: String,
     kind: String,
     days: Option<u32>,
     on_progress: Channel<kit::Progress>,
 ) -> Result<serde_json::Value, Failure> {
-    queued(None, move || {
-        let question = makeup_page::question(&kind, days)?;
-        makeup_page::ask(&game, &repository, &question, Some(&hearing(on_progress)))
+    let asked = makeup_page::question(&kind, days)?;
+    let question = Question::new("makeup", &[&game, &repository, &makeup_page::name(&asked)]);
+    reading(&app, question, Asked::default(), move || {
+        makeup_page::ask(&game, &repository, &asked, Some(&hearing(on_progress)))
     })
     .await
 }
@@ -885,9 +986,10 @@ async fn mod_settings(
     on_progress: Channel<kit::Progress>,
 ) -> Result<serde_json::Value, Failure> {
     let data = data_folder(&app)?;
-    let key = vec![game.clone()];
-    reading(&app, "mod_settings", key, ahead, move || settings_ledger::read(&game, &data, Some(&hearing(on_progress))))
-        .await
+    reading(&app, Question::new("mod_settings", &[&game]), Asked { ahead, fresh: None }, move || {
+        settings_ledger::read(&game, &data, Some(&hearing(on_progress)))
+    })
+    .await
 }
 
 /// Marks settings as looked at, or not, for one repository; the time it was written.
@@ -1198,8 +1300,14 @@ async fn claims_list() -> Result<serde_json::Value, Failure> {
 
 /// How far along each design project is, slice by slice, in every repository that keeps design lists (0.197.0, slice dp-s3).
 #[tauri::command]
-async fn designs_list(on_progress: Channel<kit::Progress>) -> Result<serde_json::Value, Failure> {
-    blocking(move || designs_page::read(Some(&hearing(on_progress)))).await
+async fn designs_list(
+    app: tauri::AppHandle,
+    on_progress: Channel<kit::Progress>,
+) -> Result<serde_json::Value, Failure> {
+    reading(&app, Question::new("designs_list", &["all"]), Asked::default(), move || {
+        designs_page::read(Some(&hearing(on_progress)))
+    })
+    .await
 }
 
 /// One slice's handoff, the prompt the Designs page copies for a session (0.202.0, phobos-rimworld's slice ho-s4). Only reads.
@@ -1218,8 +1326,14 @@ async fn designs_queue_add(repository: String, slice: String) -> Result<serde_js
 /// What can run together: the ready slices' waves and clashes across every repository that keeps design lists (0.202.0). Only
 /// reads; it takes some seconds, so its progress reaches the page's bar.
 #[tauri::command]
-async fn designs_plan(on_progress: Channel<kit::Progress>) -> Result<serde_json::Value, Failure> {
-    blocking(move || designs_page::plan(Some(&hearing(on_progress)))).await
+async fn designs_plan(
+    app: tauri::AppHandle,
+    on_progress: Channel<kit::Progress>,
+) -> Result<serde_json::Value, Failure> {
+    reading(&app, Question::new("designs_plan", &["all"]), Asked::default(), move || {
+        designs_page::plan(Some(&hearing(on_progress)))
+    })
+    .await
 }
 
 /// The decisions waiting for the owner, in every repository on the list and this program's own.
@@ -1487,7 +1601,8 @@ async fn answer_pick(
 #[tauri::command]
 async fn publish_read(app: tauri::AppHandle, game: String) -> Result<serde_json::Value, Failure> {
     let data = data_folder(&app)?;
-    blocking(move || publish_page::read(&game, &data)).await
+    reading(&app, Question::new("publish_read", &[&game]), Asked::default(), move || publish_page::read(&game, &data))
+        .await
 }
 
 /// How many versions wait for an upload across the game's repositories, for Home's note (0.69.0). Only reads.
@@ -2806,8 +2921,8 @@ async fn mod_list_check(
     on_progress: Channel<kit::Progress>,
 ) -> Result<serde_json::Value, Failure> {
     let data = data_folder(&app)?;
-    let key = vec![game.clone(), (if online { "online" } else { "offline" }).to_owned()];
-    reading(&app, "mod_list_check", key, ahead, move || {
+    let question = Question::new("mod_list_check", &[&game, if online { "online" } else { "offline" }]);
+    reading(&app, question, Asked { ahead, fresh: None }, move || {
         mod_list_page::read(&data, &game, online, Some(&hearing(on_progress)))
     })
     .await
@@ -3073,8 +3188,15 @@ async fn look_up(
 
 /// The plans of attack in a game's newest save, and what each side knows of the other (0.199.0, slice fa-s6). Only reads.
 #[tauri::command]
-async fn plans_read(game: String, on_progress: Channel<kit::Progress>) -> Result<kit::Answer, Failure> {
-    blocking(move || plans_page::read(&game, Some(&hearing(on_progress)))).await
+async fn plans_read(
+    app: tauri::AppHandle,
+    game: String,
+    on_progress: Channel<kit::Progress>,
+) -> Result<serde_json::Value, Failure> {
+    reading(&app, Question::new("plans_read", &[&game]), Asked::default(), move || {
+        plans_page::read(&game, Some(&hearing(on_progress)))
+    })
+    .await
 }
 
 /// The crash dumps kept and whether a look for zero-filled files is due, for Home (0.105.0). Only reads.
@@ -3141,6 +3263,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             about,
             kept_answer,
+            let_answers_go,
             look_for_changes,
             pages_kept,
             choose_pages_kept,

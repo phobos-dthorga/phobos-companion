@@ -1,4 +1,6 @@
 <script lang="ts">
+  import KeptNote from "../shell/KeptNote.svelte";
+  import { toShowAtOnce, type KeptMark } from "../shell/desktopClient";
   import { onMount, tick, untrack } from "svelte";
   import { t } from "../i18n/runtime";
   import { go } from "../navigation/navigation.svelte";
@@ -7,7 +9,7 @@
   import ProgressBar from "../shell/ProgressBar.svelte";
   import { heard, started } from "../shell/progress";
   import type { Failure } from "../shell/types";
-  import { readDesigns } from "./desktopClient";
+  import { keptDesigns, readDesigns } from "./desktopClient";
   import HandoffPanel from "./HandoffPanel.svelte";
   import RunTogether from "./RunTogether.svelte";
   import {
@@ -30,7 +32,7 @@
   import { thisPage } from "../shell/thisPage.svelte";
   import type { Built, DesignsList, Slice, Wait } from "./types";
 
-  const { here, readsAgain, quietly } = thisPage();
+  const { here, readsAgain, quietly, lockWhile } = thisPage();
 
   /**
    * Designs (0.197.0; phobos-rimworld's slice dp-s3, the owner's go of 19 Dec 2026; DP10): every design project in every repository
@@ -65,6 +67,9 @@
   } as const;
   let progress = $state(started());
   let request = 0;
+  /** When what is on screen was read, while it is the last answer kept and a fresh one is read (0.213.0). */
+  let keptAt = $state<KeptMark | null>(null);
+  lockWhile(() => keptAt !== null);
 
   /** Reads the design lists; a newer request wins, so a slow answer can't replace the one on screen. */
   async function load() {
@@ -72,10 +77,18 @@
     // Read again on coming back (0.210.0), what is on screen stays until the answer is in.
     if (!quietly()) reading = { state: "reading" };
     progress = started();
+    const kept = quietly() ? null : keptDesigns();
+    const old = kept && (await toShowAtOnce(kept));
+    if (mine !== request) return;
+    if (old) {
+      reading = old.reading;
+      keptAt = old;
+    }
     const answer = await readDesigns((m) => {
       if (mine === request) progress = heard(progress, m);
     });
     if (mine !== request) return;
+    keptAt = null;
     reading =
       answer.state === "ready"
         ? { state: "ready", list: answer.list }
@@ -170,6 +183,9 @@
       }}>{t("designs-read-again")}</button
     >
   {/snippet}
+  {#if keptAt}
+    <KeptNote kept={keptAt} {progress} fallback={t("designs-reading")} />
+  {/if}
   {#if reading.state === "reading"}
     <ProgressBar {progress} fallback={t("designs-reading")} />
     <Placeholder shape="rows" />

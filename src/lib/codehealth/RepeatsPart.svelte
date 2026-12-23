@@ -68,7 +68,7 @@
 {:else if data}
   {#if reading.keptAt && busy}
     <KeptNote
-      at={reading.keptAt}
+      kept={reading.keptAt}
       {progress}
       fallback={t("codehealth-repeats-reading")}
     />

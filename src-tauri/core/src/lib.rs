@@ -29,6 +29,7 @@ pub mod follow;
 pub mod game_tools;
 pub mod games;
 pub mod git;
+pub mod held_answers;
 pub mod kit;
 pub mod lanes;
 pub mod online;

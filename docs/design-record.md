@@ -2501,3 +2501,34 @@ earlier pages left too, so only many openings say what a page costs.
 
 **For a stranger, and other games:** nothing here is about a game or this PC. Memory is told on Windows and Linux only; elsewhere
 that column is a dash.
+
+## More pages show their last answer, and nothing is read twice (built 23 Dec 2026, 0.213.0; phobos-rimworld's slice sp-s3.5)
+
+**The design is phobos-rimworld's `docs/development/companion-speed.md`, SP18**, which holds the owner's cards with every option. How
+it works is in [architecture.md](architecture.md), "Last answers, and the same question asked twice".
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | Read a page's last answer at once instead of a bar, on every page whose reading usually takes over a second |
+| What does it stop them doing? | Changing something from an old answer: those buttons wait, as they did on Tests, Mods and Mod list |
+| How does it change the way they work? | Going back and forth between pages while nothing changes costs no reading |
+| What outside it notices? | A few more small files in `answers/`, and up to 32 MB of answers' text in memory |
+
+**Risk: low.** An old answer could be taken for a new one: it says when it was read, its buttons wait, and one held in memory is given
+only when a look at everything it reads found nothing changed. **Read again** always reads.
+
+**The owner's answers (23 Dec 2026):** every page that usually takes over a second; an answer from an older tool kit is still shown,
+unless its layout changed.
+
+**What was found asked twice:** as the Mods page opened, the page list's own scan asked for the installed mods and the textures a
+moment later, and only readings asked ahead could be joined. A page's can be now.
+
+**Agent choices, owner to revise:**
+
+- **"Usually" is the middle one of the last five readings on this PC.** So a page's first opening after this version shows no old answer.
+- **Seven readings are held in memory**: Changes, both of Code health's, what the Code map opens with, Make-up, where the code notes
+  each test, and what Texts opens with. The installed mods say whether the game runs, the Timeline reads this PC's history log and
+  Tests reads the game's notes, which no look sees whole, so those are always read.
+- **32 MB of text** at most, all let go when under a tenth of the PC's memory is free.
+- **Designs and Settings never wait in the queue**: each takes about a second or less.
+- **Saves and Search show no last answer**, since they read what the person chose there; nor does Game files, which is quick.

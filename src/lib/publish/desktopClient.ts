@@ -3,6 +3,7 @@ import {
   BROWSER,
   inBrowser,
   progressChannel,
+  readKept,
 } from "../shell/desktopClient";
 import type { OnProgress } from "../shell/progress";
 import type { Failed } from "../shell/types";
@@ -511,4 +512,13 @@ export async function chooseUploads(
   on: boolean,
 ): Promise<Ready<boolean> | Failed> {
   return ask<boolean, Ready<boolean>>("publish_choose_uploads", { on }, ready);
+}
+
+/** The Publish page as last read (0.213.0); null when none was kept. */
+export function keptPublishing(game: string) {
+  return readKept<PublishReading, Ready<PublishReading>>(
+    "publish_read",
+    [game],
+    ready,
+  );
 }

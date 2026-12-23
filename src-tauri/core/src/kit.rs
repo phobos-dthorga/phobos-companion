@@ -10,6 +10,7 @@ use std::env;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitStatus, Stdio};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Mutex, PoisonError, RwLock};
 
 const ENVELOPE_FORMAT: u64 = 1;
@@ -174,6 +175,7 @@ pub fn run_with_input(
 ) -> Result<Value, Failure> {
     let plugin = crate::plugin_tools::named(tool).map(|(plugin, _)| plugin.to_owned());
     let reads = plugin.is_some() || only_reads(arguments);
+    let _changes = (!reads).then(Changes::begin);
     // A slow reading waits its turn (0.116.0, `lanes`); the page's bar says so meanwhile, and names what is in the way (0.205.0).
     // Held until the run has answered, or has gone on for so long that it lets another go.
     let (mut waited, mut tell) = (false, crate::watched::telling(listener));
@@ -220,6 +222,29 @@ pub fn run_with_input(
             Err(Failure::new(FailureCode::ToolFailed, why_stopped(tool, &ended.said, ended.status, &ended.printed)))
         }
         answer => answer,
+    }
+}
+
+/// How often the kit was told to do something that is not a reading, counted as it begins and as it ends (0.213.0).
+static CHANGES: AtomicU64 = AtomicU64::new(0);
+
+/// A word for how things stand, as far as the kit's own changes go: a reading asked after one never joins a reading begun before it.
+pub fn changes() -> u64 {
+    CHANGES.load(Ordering::SeqCst)
+}
+
+struct Changes;
+
+impl Changes {
+    fn begin() -> Self {
+        CHANGES.fetch_add(1, Ordering::SeqCst);
+        Self
+    }
+}
+
+impl Drop for Changes {
+    fn drop(&mut self) {
+        CHANGES.fetch_add(1, Ordering::SeqCst);
     }
 }
 
@@ -459,6 +484,12 @@ pub fn read_manifest() -> Result<Value, Failure> {
         Some(store) => store.joined(manifest),
         None => manifest,
     })
+}
+
+/// A word for the kit in use: its files' fingerprint, and the folders games' own tools come from. None when it cannot be read.
+pub fn made_by() -> Option<String> {
+    kit_fingerprint(&kit_folder().join(PACKAGE))
+        .map(|print| crate::changed::print((print, crate::game_tools::folders())))
 }
 
 /// The kit's manifest as it describes itself, every plugin's commands included.

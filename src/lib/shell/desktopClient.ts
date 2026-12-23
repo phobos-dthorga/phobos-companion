@@ -86,7 +86,13 @@ export async function readKit(): Promise<KitReading> {
 }
 
 /** A slow reading's last answer and when it was read (0.116.0). */
-export type KeptAnswer<T> = { at: string; answer: T };
+export type KeptAnswer<T> = KeptMark & { answer: T; slow: boolean };
+
+/** What a page says of the last answer it shows: when it was read, and whether another version of the tool kit made it (0.213.0). */
+export type KeptMark = { at: string; olderKit: boolean };
+
+/** A kept answer shaped as its page's own reading. */
+export type KeptReading<R> = KeptMark & { reading: R; slow: boolean };
 
 /**
  * The last answer the host kept for a slow reading (0.116.0; the owner's choice of 28 Nov 2026, "Old at once, then fresh"), shaped
@@ -97,7 +103,7 @@ export async function readKept<T, R>(
   command: string,
   key: string[],
   ready: (answer: T) => R,
-): Promise<{ reading: R; at: string } | null> {
+): Promise<KeptReading<R> | null> {
   if (inBrowser()) return null;
   const kept = await ask<KeptAnswer<T> | null, KeptAnswer<T> | null>(
     "kept_answer",
@@ -105,7 +111,24 @@ export async function readKept<T, R>(
     (answer) => answer,
   );
   if (!kept || "state" in kept) return null;
-  return { reading: ready(kept.answer), at: kept.at };
+  const { at, answer, olderKit, slow } = kept;
+  return { reading: ready(answer), at, olderKit, slow };
+}
+
+/**
+ * A kept answer for its page to show at once: null where the reading is usually quick (0.213.0; the owner's card of 23 Dec 2026,
+ * "Every page that usually takes over a second"), since a quick page would only flash the old one.
+ */
+export async function toShowAtOnce<R>(
+  kept: Promise<KeptReading<R> | null>,
+): Promise<KeptReading<R> | null> {
+  const answer = await kept;
+  return answer?.slow ? answer : null;
+}
+
+/** Lets go of the answers the host holds in memory (0.213.0): the PC runs short of it. */
+export async function letAnswersGo(): Promise<void> {
+  await ask<null, null>("let_answers_go", {}, () => null);
 }
 
 /** How long a look may take before the page counts it as "cannot tell" and reads again. */

@@ -1,3 +1,4 @@
+import type { KeptMark } from "../shell/desktopClient";
 import type { Failure, Pending } from "../shell/types";
 
 /** One guard of a repository's `config/code-guards.json`, with its counts (kit 1.164.0 `code guards`). */
@@ -100,7 +101,7 @@ export type Held<T> =
       state: "ready";
       data: T;
       /** When a kept answer was read, while it is on screen and a fresh one is read; null once fresh. */
-      keptAt: string | null;
+      keptAt: KeptMark | null;
       /** Why reading again failed, while the last answer stays on screen. */
       again: Failure | null;
     };

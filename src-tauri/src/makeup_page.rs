@@ -44,6 +44,16 @@ pub fn question(kind: &str, days: Option<u32>) -> Result<Question, Failure> {
     })
 }
 
+/// What a question's kept answer is named by (0.213.0).
+pub fn name(question: &Question) -> String {
+    match question {
+        Question::Now => "now".to_owned(),
+        Question::Growth => "growth".to_owned(),
+        Question::Churn(days) => format!("churn-{days}"),
+        Question::Census => "census".to_owned(),
+    }
+}
+
 /// Asks the kit one question about one of the game's repositories; its data, or why it refused.
 pub fn ask(
     game: &str,

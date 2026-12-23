@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { keptPublishing } from "./desktopClient";
+  import KeptNote from "../shell/KeptNote.svelte";
+  import { toShowAtOnce, type KeptMark } from "../shell/desktopClient";
   import { onMount } from "svelte";
   import { t } from "../i18n/runtime";
   import AskSession from "../notes/AskSession.svelte";
@@ -40,7 +43,15 @@
   import type { Card, PressResult, PublishReading, Sender } from "./types";
   import { thisPage } from "../shell/thisPage.svelte";
 
-  const { here, setFocus, offerKeys, keepWhile, readsAgain } = thisPage();
+  const {
+    here,
+    setFocus,
+    offerKeys,
+    keepWhile,
+    readsAgain,
+    locked,
+    lockWhile,
+  } = thisPage();
   readsAgain(["repositories"]);
 
   /**
@@ -76,6 +87,11 @@
   let build = $state(true);
   let busy = $state(false);
   let working = $state<ProgressState | null>(null);
+  /** When what is on screen was read, while it is the last answer kept and a fresh one is read (0.213.0). */
+  let keptAt = $state<KeptMark | null>(null);
+  lockWhile(() => keptAt !== null);
+  /** No press while one is in hand, or while the page is not sure of what it shows. */
+  const held = $derived(busy || locked());
   let asking = $state<Asking | null>(null);
   /** The question before asking Steam as the owner, or before starting mods over (0.159.0). */
   let askingSteam = $state<
@@ -125,11 +141,20 @@
   );
 
   async function load() {
+    const old =
+      reading.state === "reading"
+        ? await toShowAtOnce(keptPublishing(game.id))
+        : null;
+    if (old) {
+      reading = { state: "ready", data: old.reading.value };
+      keptAt = old;
+    }
     const answer = await readPublishing(game.id);
     if (answer.state === "browser") reading = { state: "browser" };
     else if (answer.state === "ready")
       reading = { state: "ready", data: answer.value };
     else reading = { state: "failed", failure: answer.failure };
+    keptAt = null;
   }
 
   async function loadCard() {
@@ -399,6 +424,9 @@
 <h1>{t("publish-title")}</h1>
 <p class="lead">{t("publish-lead")}</p>
 
+{#if keptAt}
+  <KeptNote kept={keptAt} fallback={t("publish-reading")} />
+{/if}
 {#if reading.state === "reading"}
   <p class="muted">{t("publish-reading")}</p>
   <Placeholder shape="rows" />
@@ -455,7 +483,7 @@
             type="button"
             class="toggle"
             aria-pressed={several}
-            disabled={busy}
+            disabled={held}
             onclick={toggleSeveral}
             >{t("publish-several", { count: waiting })}</button
           >
@@ -470,25 +498,25 @@
           <button
             type="button"
             class="action"
-            disabled={busy || !steamBack}
+            disabled={held || !steamBack}
             onclick={readBack}>{t("publish-read-back")}</button
           >
           <button
             type="button"
             class="action"
-            disabled={busy}
+            disabled={held}
             onclick={askCheck}>{t("publish-check-client")}</button
           >
           <button
             type="button"
             class="action"
-            disabled={busy || !steamBack}
+            disabled={held || !steamBack}
             onclick={checkPublic}>{t("publish-check-public")}</button
           >
           <button
             type="button"
             class="action"
-            disabled={busy || gone.length === 0}
+            disabled={held || gone.length === 0}
             onclick={() => askStartOver(gone)}
             >{t("publish-start-over-all", { count: gone.length })}</button
           >
@@ -715,7 +743,7 @@
               <button
                 type="button"
                 class="action"
-                disabled={busy}
+                disabled={held}
                 onclick={() => askStartOver([chosen])}
                 >{t("publish-start-over-one")}</button
               >
@@ -740,14 +768,14 @@
             <button
               type="button"
               class="action"
-              disabled={busy}
+              disabled={held}
               onclick={prepare}>{t("publish-prepare")}</button
             >
             {#if uploads && uploadKind(chosen)}
               <button
                 type="button"
                 class="action strong"
-                disabled={busy}
+                disabled={held}
                 onclick={askUpload}
                 >{uploadKind(chosen) === "create"
                   ? t("publish-upload-private")
@@ -758,7 +786,7 @@
               <button
                 type="button"
                 class="action strong"
-                disabled={busy}
+                disabled={held}
                 onclick={askPublic}>{t("publish-make-public")}</button
               >
             {/if}
@@ -793,7 +821,7 @@
                       repository={chosenRepository.repository}
                       mod={chosen.mod}
                       {uploads}
-                      disabled={busy}
+                      disabled={held}
                       onbusy={(value) => (busy = value)}
                     />
                   {/key}
@@ -803,7 +831,7 @@
                       game={game.id}
                       repository={chosenRepository.repository}
                       mod={chosen.mod}
-                      disabled={busy}
+                      disabled={held}
                       onbusy={(value) => (busy = value)}
                     />
                   {/key}

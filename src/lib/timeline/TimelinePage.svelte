@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { keptTimeline } from "./desktopClient";
+  import KeptNote from "../shell/KeptNote.svelte";
+  import { toShowAtOnce, type KeptMark } from "../shell/desktopClient";
   import { matchesFilter } from "../shell/filter";
   import FilterBox from "../shell/FilterBox.svelte";
   import Placeholder from "../shell/Placeholder.svelte";
@@ -54,7 +57,7 @@
   import type { Fact, FactKind, StoodRequest, TimelineReading } from "./types";
   import { thisPage } from "../shell/thisPage.svelte";
 
-  const { here, setFocus, readsAgain, quietly } = thisPage();
+  const { here, setFocus, readsAgain, quietly, lockWhile } = thisPage();
 
   /**
    * What happened to a game's products over time: an overview with one lane a product and a mark on each day something happened,
@@ -67,6 +70,9 @@
   const DAYS_AT_ONCE = 10;
 
   let reading = $state<TimelineReading>({ state: "reading" });
+  /** When what is on screen was read, while it is the last answer kept and a fresh one is read (0.213.0). */
+  let keptAt = $state<KeptMark | null>(null);
+  lockWhile(() => keptAt !== null);
   let progress = $state(started());
   let showing = $state<Showing>("all");
   let only = $state<string | null>(null);
@@ -288,11 +294,23 @@
     const quiet = quietly();
     if (!quiet) reading = { state: "reading" };
     progress = started();
+    const old = quiet ? null : await toShowAtOnce(keptTimeline(game.id));
+    if (old) {
+      reading = old.reading;
+      keptAt = old;
+      await toTheEnd();
+    }
     reading = await readTimeline(game.id, (message) => {
       progress = heard(progress, message);
     });
+    keptAt = null;
+    // One shown from the last answer stays where the person has moved it.
+    if (!quiet && !old) await toTheEnd();
+  }
+
+  async function toTheEnd() {
     await tick();
-    if (scroller && !quiet) scroller.scrollLeft = scroller.scrollWidth;
+    if (scroller) scroller.scrollLeft = scroller.scrollWidth;
   }
 
   /** Opens a day in the list below and puts the keyboard on its heading. */
@@ -391,6 +409,9 @@
       }}>{t("timeline-read-again")}</button
     >
   {/snippet}
+  {#if keptAt}
+    <KeptNote kept={keptAt} {progress} fallback={t("timeline-reading")} />
+  {/if}
   {#if reading.state === "reading"}
     <ProgressBar {progress} fallback={t("timeline-reading")} />
     <Placeholder shape="chart" height={160} />

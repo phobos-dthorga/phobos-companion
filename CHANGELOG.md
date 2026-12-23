@@ -2,6 +2,14 @@
 
 Maintained from 9 November 2026.
 
+## [Unreleased]
+
+### Changed
+
+- **The rules and the plugin keys' file say what the program does.** A Tauri command only delegates, in a line or a few, where the
+  rule still said one line; and with no key yet a plugin can be installed unsigned, where the file still said none could be. Nothing
+  in the program changes. AGENTS.md, config/plugin-keys.json.
+
 ## [0.215.1] - 2026-12-23
 
 **A picture of the window keeps long buttons inside their panels** (what the owner saw on 23 Dec 2026: the Follow along panel's

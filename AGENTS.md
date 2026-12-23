@@ -468,9 +468,11 @@ The layers, the folder map, a page's parts, how the kit runs and how to add a pa
 [`docs/architecture.md`](docs/architecture.md). The rules:
 
 - **The window presents, the host decides.** Svelte components show what they are given. Only a `desktopClient.ts` may import
-  `@tauri-apps/*` (`src/lib/shell/tauriImports.test.ts` holds it). Tauri commands stay thin: one line of delegation each, through
-  `blocking` in `src-tauri/src/lib.rs`. **The one exception is a command sent raw bytes** (`save_picture`, `save_screen_note`): a
-  raw body comes only with the request itself, so the command takes the bytes and its one header out first, then delegates.
+  `@tauri-apps/*` (`src/lib/shell/tauriImports.test.ts` holds it). Tauri commands stay thin: each only
+  delegates, in a line or a few, through `blocking` in `src-tauri/src/lib.rs`: it may find the data folder and unpack what it was
+  given, and every check and decision is in the page's own module. **The one exception is a command sent raw bytes** (`save_picture`,
+  `report_open`, `save_screen_note`): a raw body comes only with the request itself, so the command takes the bytes and their headers
+  out first, then delegates.
 - **Slow readings take turns; presses never wait** (0.116.0; the owner's speed round of 28 Nov 2026: a page's reading ran three to
   four times slower beside a dozen others). A command that only reads and can take seconds runs through `queued`, or `reading`
   when its answer is kept, in `src-tauri/src/lib.rs` (`companion_core::lanes`: at most three at once, readings ahead one at a time

@@ -1,7 +1,7 @@
 //! The desktop host: it reads what the window shows. The window only presents.
 
 //! What more than one part uses, and needs no window, lives in the `companion-core` crate (`core/`): the games list, the tool kit,
-//! request checks, failures. This file holds the Tauri commands, each one line of delegation on a worker thread.
+//! request checks, failures. This file holds the Tauri commands, each of which only delegates, on a worker thread.
 
 mod about_page;
 mod ai_help;

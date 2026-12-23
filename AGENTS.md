@@ -628,6 +628,12 @@ cloning, run `git submodule update --init` and `npm ci`; the browser check also 
 
 Build output stays out of the repository: `scripts/with-target.mjs` and the gate send it to `%LOCALAPPDATA%\phobos-modkit\target`.
 
+**Each page people read has a word budget** (owner, 23 Dec 2026, by card: "Budget in the gate", after the documentation clean-up): the
+README and the pages of `docs/`, in `config/doc-budget.json`. The gate's "doc budget" step fails a commit that takes a page over its
+number: **tighten the page first**, and raise the number only when the page truly needs the room, saying why in the commit. The design
+record, the test list, what is still to build and dated hand-offs are left out. `python -m phobos_modkit doc-budget list --root ../../..`
+(from `external/phobos-modkit/python`) shows which pages have least room.
+
 ## Git and versions
 
 - **Public, MIT** (agent default, matching its siblings). Never change the repository's visibility.

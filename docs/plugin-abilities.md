@@ -1,12 +1,18 @@
 # What plugins can do next: four more abilities (design, 4 Dec 2026)
 
-**Status (4 Dec 2026):** all three slices are built, **not tested on screen**: slice 6, **jobs that wait for the person's yes** (0.139.0);
-slice 7, **part of the Companion, and at work by itself** (0.140.0); and slice 8, **plugins without code** (0.141.0). After them,
-**[an AI service asked through the Companion](#an-ai-service-asked-through-the-companion-built-01420)** (0.142.0), built too and not tested on
-screen. What plugins are, how they are signed and how their pages are held is in [plugins.md](plugins.md).
+**What a plugin may do beyond reports and pages of its own, and what the Companion holds each ability to.**
 
-**The owner's request** (4 Dec 2026): "I want to expand on the plugin system, especially from past work in older repos where we have done
-likewise."
+| Slice | Holds |
+| --- | --- |
+| **6** | Jobs that wait for a yes: files in repositories, picks, money |
+| **7** | A plugin joins Home, the Atlas, charts and Picks; works by itself, with settings the Companion draws; and one place shows what each is allowed and what it did |
+| **8** | Plugins without code: sums and charts, translations, and details of a game |
+
+**How this design was reached** (what was weighed, the owner's answers, the four questions and the faults mended on the way) is kept whole in [history/plugin-abilities-design.md](history/plugin-abilities-design.md).
+
+After them: **[an AI service asked through the Companion](#an-ai-service-asked-through-the-companion-built-01420)**. What plugins
+are, how they are signed and how their pages are held is in [plugins.md](plugins.md). The form of each file and field is in
+[plugin-authors.md](plugin-authors.md).
 
 ## Read this first (gotchas)
 
@@ -19,63 +25,14 @@ likewise."
 - **Closing a plugin's page ends its reports, never its job.** Closing the Companion ends jobs, and they are recorded as cut short.
 - **The plan is shown by the Companion's window, never by the plugin's page**, and its yes can't be pressed for the first moment. Never let
   a page draw over it, press it, or learn more than yes or no.
-- **The plan's form is read in two places**: `plugin_plan.rs` here and `check_plan` in the kit's `plugins/form.py`, held together by the
-  kit's `fixtures/plugins/plans.json`. Change both.
-
 - **Only `plugin_requests.rs` asks an AI service for a plugin**, only what the plan showed, and only after the yes. No key reaches a plugin or
   the window, and no text may call the price anything but the most the Companion can work out.
-- **Prices are data with the day they were read** (`config/ai-makers.json`). Read the services' own pages again before changing that day.
-- **What a plugin does by itself only reads**, and only once the person said how often. That choice is for what the plugin was when it was
-  made: one that would need or run more stands still until the person chooses again.
-- **The kit's `facts.py` and `form.py` read what slice 7 adds too**, held to the Companion by `facts.json` and `manifests.json` there.
-- **A plugin's chart is worked out by the kit, never by the plugin**, and only from a report of the kit's that the Reports page offers for
-  the same game. `plugin_data.rs` here and the kit's `plugins/parts.py` read its form, held together by `parts.json`.
-- **A translation nobody signed leaves the words a person decides by in English** (`src/lib/i18n/protected.ts`). A new window that asks for
-  a yes belongs in that list, and a test holds the windows it names to it.
-- **Where a plugin says a game keeps its files is only ever read from.** The mod list pages write, so they go by the person's own list alone.
-
-## What the older work had, and the Companion did not
-
-Read on 4 Dec 2026 from the repositories' own documents; nothing was run.
-
-| Ability | Where it was | What it was |
-| --- | --- | --- |
-| **Join the Companion's pages** | OnAir WyrmGrid (`protocol-v1.md`, `operational-planner.md`, ADR-0011, 0012, 0016) | A plugin gives facts; the host draws the map layers, charts and notifications |
-| **Work by itself, with settings** | OnAir WyrmGrid (ADR-0021, 0022, 0026) | Starting by itself is off until chosen, and tied to the version approved. The host owns and draws its settings and how often it refreshes. One place lists every grant and decision |
-| **Plugins without code** | Soviet Republic Observatory (`extensions/`, ADR-0005, 0006) | Packs of sums and charts from a short list of safe operations, and language packs |
-| **Change things, with a yes** | Hoardmind (`modules.md`, ADR-0014) | One exact proposal that runs out, one approval for one run, and a record kept |
-
-**Also noted, not planned:** a plugin page given a place among the Companion's own, and one settings file for each plugin (TesmioLoader).
-
-## Owner's answers (4 Dec 2026, by question card)
-
-| Question | Options put | Answer |
-| --- | --- | --- |
-| Which abilities? | **Join the Companion's pages**. **Work by itself, with settings**. **Plugins without code**. **Change things, with your yes** | **All four** |
-| What first? | **What your art plugin needs** (the lean). **Plugins without code**. **Home, Atlas and charts** | **What your art plugin needs** |
-| When does it ask you before changing something? | **Every time, shown whole** (the lean). **Every time for money, once for files**. **Once for each plugin** | **Every time, shown whole** |
-| May a plugin work by itself? | **Off until you switch it on** (the lean). **On as soon as you allow the plugin**. **Never by itself** | **Off until you switch it on** |
-
-| Slice | Holds | State |
-| --- | --- | --- |
-| **6** | Jobs that wait for a yes: files in repositories, picks, money | **Built, 0.139.0** |
-| **7** | A plugin joins Home, the Atlas, charts and Picks; works by itself, with settings the Companion draws; and one place shows what each is allowed and what it did | **Built, 0.140.0** |
-| **8** | Plugins without code: sums and charts, translations, and details of a game | **Built, 0.141.0** |
 
 ## Slice 6: jobs that wait for a yes (built, 0.139.0)
 
-### The four questions, and the risk (`rules/designs.md`)
-
-| Question | Answer |
-| --- | --- |
-| What does it let the person do? | Have a plugin make something: pictures for a mod, a list kept in a repository, tries to choose between on Picks |
-| What does it stop them doing? | Nothing. A plugin with no jobs is as before |
-| How does it change the way they work? | Work that needed a terminal or an agent session becomes a press, a plan read through, and a yes |
-| What outside itself notices? | The line under the top of the window on every page, the Picks page, the repository's own changes, and **What plugins did** in Settings |
-
-**Risk: high**, the agent's proposal: a job may replace files and spend money. By the shared rule it starts off, and it does: a plugin
-must be allowed to change things or spend money, by name and with its reason, and then **every single job waits for its own yes**. Files
-replaced are kept and can be put back. Money spent can't be.
+**Risk: high** (the agent's proposal): a job may replace files and spend money. So a plugin must be allowed to change things or spend
+money, by name and with its reason, and then **every single job waits for its own yes**. Files replaced are kept and can be put back.
+Money spent can't be.
 
 ### From the press to the end
 
@@ -105,6 +62,9 @@ flowchart TD
 | Picks | Offered through the kit's `picks offer`, as a repository's own art tools do |
 | The record | `plugins/jobs/jobs.json` in the program's folder, and the files replaced beside it |
 
+**The plan's form is read in two places**: `plugin_plan.rs` here and `check_plan` in the kit's `plugins/form.py`, held together by the
+kit's `fixtures/plugins/plans.json`. Change both.
+
 ### Agent's choices, for the owner to revise
 
 | Choice | Why |
@@ -119,34 +79,32 @@ flowchart TD
 | **256 MB for one file** | Larger than any picture or sound a mod carries |
 | **Yes can't be pressed for 1.2 seconds** | A press meant for the page under the dialog must never be a yes |
 | **A plan said no to is not recorded** | Nothing was done |
-| **The Companion hands a plugin no AI keys** | It never has handed one to anything but the service itself. Since 0.142.0 it [asks the service itself](#an-ai-service-asked-through-the-companion-built-01420) |
+| **The Companion hands a plugin no AI keys** | It [asks the service itself](#an-ai-service-asked-through-the-companion-built-01420) |
 | **No new setting** | Each job already asks, and a plugin that asks for neither changes nor money has no such job |
 
 **What a next game needs:** nothing. A job names repositories, whichever game they are for.
 
 ## Slice 7: part of the Companion, and at work by itself (built, 0.140.0)
 
-The owner, 4 Dec 2026: "you are welcome to go ahead with slice 7 as well".
+**Risk: medium** (the agent's proposal): other people's code may run with nobody pressing. So it starts off. What it can reach by
+itself is less than what a press reaches: never a job, so never a file in a repository, and never money.
 
-### The four questions, and the risk (`rules/designs.md`)
-
-| Question | Answer |
-| --- | --- |
-| What does it let the person do? | Have a plugin's findings where they already look: a line on Home, places and lines on the Atlas. Set it up with the Companion's own controls, and have it look again without a press |
-| What does it stop them doing? | Nothing. Until a press, a plugin does exactly what it did before |
-| How does it change the way they work? | What had to be asked for on Reports comes to Home by itself, once they said how often |
-| What outside itself notices? | Home and its count of what needs you, the Atlas, the plugin's card, and **Your plugins at a glance** in Settings |
-
-**Risk: medium**, the agent's proposal: other people's code may run with nobody pressing. By the shared rule, and the owner's card, it starts
-off. What it can reach by itself is less than what a press reaches: never a job, so never a file in a repository, and never money.
+- **What a plugin does by itself only reads**, and only once the person said how often. That choice is for what the plugin was when it was
+  made: one that would need or run more stands still until the person chooses again.
+- **Nothing of a plugin's runs in the Companion's own scans**, not even a report with a count of what waits (`waits`).
+- **It does not wait while a game runs.** A plugin that should wait for one can say so in its own words, and the person can choose
+  **Once a day** or **Never**.
+- **The kit's `facts.py` and `form.py` read what slice 7 adds too**, held to the Companion by `facts.json` and `manifests.json` there.
 
 ### What each part is
+
+The form of each is in [plugin-authors.md](plugin-authors.md#home-and-the-atlas).
 
 | Part | What it is |
 | --- | --- |
 | Home | A report with `surface: "home"` gives up to three notes in `data.home`. They stand on **Needs you** with the plugin's name and when they were read, and an empty list takes them away |
 | The Atlas | A report with `surface: "atlas"` gives places and lines in `data.atlas`. It is a button over the map: a press reads it, another takes it away |
-| Charts and Picks | Nothing new was needed. Reports already draws a plugin's charts, and a [job](#slice-6-jobs-that-wait-for-a-yes-built-01390) already offers picks |
+| Charts and Picks | Reports draws a plugin's charts, and a [job](#slice-6-jobs-that-wait-for-a-yes-built-01390) offers picks |
 | Settings | A list in `plugin.json`: a switch, a choice, a number, a text or a folder. The Companion draws, checks and keeps them, and tells the plugin's programs and pages how they stand |
 | By itself | Reports marked `itself`. On the plugin's panel, under the list of what would be read: **Never**, **Each hour**, **Every 6 hours** or **Once a day**, and **Do it now** |
 | One place | **Your plugins at a glance**, in Settings: what each is allowed, whether it works by itself, and what happened. What jobs did stays in the panel under it, where it can be put back |
@@ -181,33 +139,20 @@ flowchart TD
 | **Settings, the choice and the notes go when the plugin is removed** | They are its own |
 | **The diary keeps 300 lines**, and the same work again is one line with how many times | Some months of a few plugins |
 
-**It does not wait while a game runs.** Nothing here tells cheaply which program is a game. A plugin that should wait for one can say so in
-its own words, and the person can choose **Once a day** or **Never**.
-
-### A fault it mended
-
-Since 0.134.0 an added plugin's report with a count of what waits (`waits`) was run by itself at every scan of the Companion's, as the kit's
-own are. The card said "Off until you switch it on". Now nothing of a plugin's runs in those scans.
-
 **What a next game needs:** for Home, settings and working by itself, nothing. For the Atlas, a map of its own there.
 
 ## Slice 8: plugins without code (built, 0.141.0)
 
-The owner, 4 Dec 2026: "Go ahead with slice 8, please ^ ^".
+**Risk: low** (the agent's proposal): nothing of such a plugin runs. The one way it could harm is by words, and the words that matter
+are held ([below](#translations)). It is on while its plugin is, with no warning, as a theme is.
 
-### The four questions, and the risk (`rules/designs.md`)
-
-| Question | Answer |
-| --- | --- |
-| What does it let the person do? | Ask something new of the reports there are, use the Companion in another language, and have it find a game's files, each from a plugin anyone can write with no programming |
-| What does it stop them doing? | Nothing |
-| How does it change the way they work? | A log of a game with no tools of its own can be read. Someone who reads no English can be given most of the window in their own language |
-| What outside itself notices? | Reports, Settings' **Look and keys**, every page's words, Game files, Logs, and Add a game |
-
-**Risk: low**, the agent's proposal: nothing of such a plugin runs. The one way it could harm is by words, and the words that matter are held
-([below](#translations)). It is on while its plugin is, with no warning, as a theme is.
+- **A plugin's chart is worked out by the kit, never by the plugin**, and only from a report of the kit's that the Reports page offers for
+  the same game. `plugin_data.rs` here and the kit's `plugins/parts.py` read its form, held together by `parts.json`.
+- **Where a plugin says a game keeps its files is only ever read from.** The mod list pages write, so they go by the person's own list alone.
 
 ### What each part is
+
+The form of each is in [plugin-authors.md](plugin-authors.md#without-code-charts-languages-and-games).
 
 | Part | What it is |
 | --- | --- |
@@ -224,15 +169,14 @@ flowchart LR
 
 ### Translations
 
-**Each message is held to the English one** (`src/lib/i18n/words.ts`): it is one message of that name, with the same blanks, the same kinds of
-yes and no, and nothing else in it: no other message, no function, nothing hidden. One that fails, or isn't there, shows in English.
-
-**The outline said every message had to be there.** It doesn't: each version adds some, so every translation would stop at every update.
-Settings says how many it has, and copies the ones it lacks.
-
-**Nobody's unsigned words ask for a yes.** About a fifth of the messages are those a person decides by: allowing a plugin, a job's plan, going
-online, AI services and their money, the chat's agent, publishing, updates, clearing space, and the language itself. They stay in English until
-someone trusted signed the plugin.
+- **Each message is held to the English one** (`src/lib/i18n/words.ts`): it is one message of that name, with the same blanks, the same
+  kinds of yes and no, and nothing else in it: no other message, no function, nothing hidden. One that fails, or isn't there, shows in
+  English.
+- **A translation need not have every message.** Settings says how many it has, and copies the ones it lacks.
+- **Nobody's unsigned words ask for a yes** (`src/lib/i18n/protected.ts`). About a fifth of the messages are those a person decides by:
+  allowing a plugin, a job's plan, going online, AI services and their money, the chat's agent, publishing, updates, clearing space, and
+  the language itself. They stay in English until someone trusted signed the plugin.
+- **A new window that asks for a yes belongs in that list**, and a test holds the windows it names to it.
 
 ### Agent's choices, for the owner to revise
 
@@ -250,32 +194,17 @@ someone trusted signed the plugin.
 | **A log with no reader is read by what most logs share** (`game-files log`): levels, times and errors, and never which mod | The second needs tools made for that game |
 | **32 files of each kind, 64 KB each, and 2 MB for a language** | Far above what any needs |
 
-**Not tried: a language written from right to left.** The window is turned round for one, and nobody has looked at it.
+**A language written from right to left:** the window is turned round for one.
 
 **What a next game needs:** for charts, a report of its own in the kit. For its files and log, only a `games/` file, which anyone can write.
 
-### Faults it mended
-
-Holding English to its own check found two messages that had never been readable, and showed as code: the line under the places on Game files,
-and the one said after a change to **How much colour**.
-
 ## An AI service asked through the Companion (built, 0.142.0)
 
-**The owner's answer (4 Dec 2026, on the Decisions page)** to "May a plugin's job use an AI service key you keep in the Companion?":
-**The Companion asks the service for it.** The options put were **No, a plugin brings its own key** (the lean), **Yes, named in each plan**,
-and that one. Then: "let's go with AI asked through the Companion".
+**The Companion asks the service for the plugin** (the owner's answer), with the keys the person already gave it. They see every word
+that is sent and the most it can cost. A plugin may still bring a key of its own, under `asks.money`.
 
-### The four questions, and the risk (`rules/designs.md`)
-
-| Question | Answer |
-| --- | --- |
-| What does it let the person do? | Use any plugin's AI work with the keys they already gave the Companion, seeing every word that is sent and the most it can cost |
-| What does it stop them doing? | Nothing. A plugin may still bring a key of its own, under `asks.money` |
-| How does it change the way they work? | A price is read before the press, not on a bill afterwards. A model on their own computer does a plugin's words for nothing |
-| What outside itself notices? | The plan's window, **What plugins did**, the month's count in Settings, and **AI services** in Going online |
-
-**Risk: high**, the agent's proposal: it spends money and sends things online. By the shared rule it starts off, three times over: AI services
-is off in Going online until switched on, a plugin must be allowed to ask by name with its reason, and each job waits for its own yes.
+**Risk: high** (the agent's proposal): it spends money and sends things online. So it starts off, three times over: AI services is off
+in Going online until switched on, a plugin must be allowed to ask by name with its reason, and each job waits for its own yes.
 
 ### From the plan to the answers
 
@@ -305,7 +234,9 @@ flowchart TD
 | The asking | `plugin_requests.rs` settles and asks; `ai_make.rs` knows how OpenAI, fal and ElevenLabs are spoken to; `ai_client.rs` asks for words, as it does for help on pages |
 | The answers | Files in the job's own folder. The program is told each one's place, or why it didn't come |
 | In the window | `PlanRequests.svelte` in the plan, and what each request came to under **What plugins did** |
-| In Settings, AI | A new part, **Pictures and sounds for plugins**: each service, what it makes, and its key. The month's count now has a sum |
+| In Settings, AI | **Pictures and sounds for plugins**: each service, what it makes, and its key. The month's count has a sum |
+
+**Prices are data with the day they were read** (`config/ai-makers.json`). Read the services' own pages again before changing that day.
 
 ### What can and can't be held
 
@@ -326,7 +257,7 @@ flowchart TD
 | **A picture or sound is never asked of a model on this computer** | There is no one way to ask one yet. A plugin can still run such a program itself |
 | **A busy service is asked twice more**, after 15 seconds and a minute; anything that may have been charged is never asked again | No one pays twice for one answer |
 | **What came is kept when the rest didn't**, and the job goes on if anything came | It was paid for, and the plugin is told what is missing |
-| **Answers stay when the job fails or is stopped**, with **Open the folder with what came** beside it (named so since 0.211.0) | The same reason. They go when the job falls out of the newest 20 |
+| **Answers stay when the job fails or is stopped**, with **Open the folder with what came** beside it | The same reason. They go when the job falls out of the newest 20 |
 | **An answer that came is counted at its full price unless the service said less** | The month's sum should never be too low |
 | **At most 50 requests and 100 answers in a plan, and 128 KB of words** | More than that nobody reads |
 | **Nothing that can't be seen may be in a request** | What is read must be what is sent. Some joined emoji are refused with it |
@@ -335,15 +266,12 @@ flowchart TD
 
 ### A job that fails after it was paid for (0.211.0)
 
-The owner's screen note of 23 Dec 2026, after a job failed twice once its picture had come: "Did anything get made and was I charged?"
-The record knew, and the window didn't say. Now the banner over the plugin's page and the job's own entry say how many answers came,
-about what they cost and that they are kept, with the button that opens their folder. It holds for a job that failed, was stopped or
-was cut short, those of earlier versions too: what kind of answers they are is read from the kept files.
+**The window says what came.** When a job failed, was stopped or was cut short after answers came, the banner over the plugin's page
+and the job's own entry say how many answers came, about what they cost and that they are kept, with the button that opens their
+folder. This holds for jobs of earlier versions too.
 
-**Finish it with what came** runs the `do` step again on the kept answers, and asks no service. The owner's answer of 23 Dec 2026 to
-"When a plugin's job fails after AI services answered, should there be a button to finish it with what came, paying nothing?": **Yes,
-showing the plan again first** (the lean; the others were **Yes, at one press** and **No, the folder is enough**). How it holds to the
-rules a job already has (agent's choices, for the owner to revise):
+**Finish it with what came** runs the `do` step again on the kept answers, and asks no service (the owner's answer: yes, showing the
+plan again first). How it holds to the rules a job already has (agent's choices, for the owner to revise):
 
 - **It shows the plan again, whole, with nothing to pay, and waits for its own yes.** A yes is for one plan, once, and the files it
   would replace may have changed since.
@@ -356,13 +284,10 @@ rules a job already has (agent's choices, for the owner to revise):
 - **Only while something came and is kept**, never for a job that ended well, nor for one cut short while its files were being put in
   place: what it replaced must not be taken for its own.
 
-**No real request was ever sent in making this**: the tests stand in for every service.
-
 **What a next game needs:** nothing. **What a next service needs:** a row in `config/ai-services.json` and its makers in
 `config/ai-makers.json`; one spoken to in a new way needs its own few functions in `ai_make.rs`.
 
 ## The owner's own art and sound plugin
 
-**The owner's answer (4 Dec 2026)** to "Which plugin of your own should be the first one installed from a file?": **Your art and sound tools**.
-The options put were **Something small: one report of your own** (the lean), that one, and **Something for your radio side**. **Its design is
-[D'thorga Art and Sound](art-and-sound.md)**, with its first three slices built in 0.143.0.
+**The first plugin of the owner's own installed from a file is their art and sound tools** (the owner's answer). **Its design is
+[D'thorga Art and Sound](art-and-sound.md).**

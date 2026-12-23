@@ -7,4 +7,5 @@ src-tauri/target
 src-tauri/gen
 src-tauri/icons
 package-lock.json
+config/doc-budget.json
 *.md

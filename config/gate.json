@@ -45,6 +45,19 @@
           ]
         },
         {
+          "name": "doc budget",
+          "cwd": "external/phobos-modkit/python",
+          "run": [
+            "{python}",
+            "-m",
+            "phobos_modkit",
+            "doc-budget",
+            "check",
+            "--root",
+            "../../.."
+          ]
+        },
+        {
           "name": "own plugins",
           "cwd": "own-plugins/tests",
           "run": ["{python}", "-m", "unittest"]

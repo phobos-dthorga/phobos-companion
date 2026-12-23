@@ -1,6 +1,6 @@
 # Making a plugin for D'thorga Companion
 
-For anyone who wants to add something of their own to D'thorga Companion: a question it can answer, a page, an entry in its Guide, a
+**How to add something of your own to D'thorga Companion**: a question it can answer, a page, an entry in its Guide, a
 theme, a chart, a language. You need a little Python for a question, and HTML and JavaScript for a page. **[Charts, languages and where
 a game keeps its files](#without-code-charts-languages-and-games) need no programming at all.**
 
@@ -43,8 +43,16 @@ That folder is a plugin that already works. Then, as often as you like:
    same warning anyone else would be. You are asked again for each file you pack.
 
 `--data-only` in place of `--page` starts one with a theme and Guide entries only, which runs nothing.
-[A whole working example](../examples/plugin-repository-sizes) has questions, a page, a job, settings, a note for Home and a
-Guide entry. [Another](../examples/plugin-without-code) has two charts, a language and a game's places, and no code. [A third](../examples/plugin-asks-ai) asks AI services. [A real one](../own-plugins/art-and-sound) does nearly all of it: pictures and sounds, from asking to the file in the mod. Every command and option is in [the tool kit's own page](https://github.com/phobos-dthorga/phobos-modkit/blob/main/docs/plugins.md).
+
+Whole plugins to copy from:
+
+- [A whole working example](../examples/plugin-repository-sizes): questions, a page, a job, settings, a note for Home and a Guide
+  entry.
+- [Another](../examples/plugin-without-code): two charts, a language and a game's places, and no code.
+- [A third](../examples/plugin-asks-ai): asks AI services.
+- [A real one](../own-plugins/art-and-sound): nearly all of it. Pictures and sounds, from asking to the file in the mod.
+
+Every command and option is in [the tool kit's own page](https://github.com/phobos-dthorga/phobos-modkit/blob/main/docs/plugins.md).
 
 ## What is in one
 
@@ -157,8 +165,11 @@ switch it on.
 
 ## Jobs that change something
 
-**A job runs twice.** First your program says what it would do, and changes nothing. The Companion shows the person all of it. Once they say
-yes, your program runs again and does that.
+**A job runs twice.**
+
+1. Your program says what it would do, and changes nothing.
+2. The Companion shows the person all of it.
+3. Once they say yes, your program runs again and does that.
 
 | Run | Arguments | `job` on standard input | What to answer in `data` |
 | --- | --- | --- | --- |
@@ -280,8 +291,8 @@ page's own, and a plugin never packs them:
 **Gotchas for whoever writes one:**
 
 - **No scripts written in the HTML.** They must be in files. Styles may be written in it.
-- **Nothing is kept between visits.** Your page is closed when the person leaves it, though the Companion keeps its own pages
-  in memory (0.210.0); a later version may keep yours too, and will then tell it when it is hidden. There is no storage: keep things through a tool, in the folder the plugin asked for.
+- **Nothing is kept between visits.** Your page is closed when the person leaves it, and there is no storage: keep things through a
+  tool, in the folder the plugin asked for.
 - **Nothing from the internet**, not even a font. A tool with a `reads-online` report fetches, and only within a moment of a press
   in the page.
 - **Four requests at once** at most, each held to the same five minutes as any other.

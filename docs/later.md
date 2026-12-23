@@ -1,6 +1,6 @@
 # Kept for later: everything proposed and not yet built
 
-**Status (24 Nov 2026):** the build list's items 1 to 5 are built (0.22.0 to 0.32.0), untested on screen, except item 5's
+**Status (24 Nov 2026):** the build list's items 1 to 5 are built (0.22.0 to 0.32.0), except item 5's
 RimWorld extras (below). Under "Not on the build list yet", going online is designed and four slices built
 ([online.md](online.md)), reading code closer is built to step 3, and the rest waits for the owner's word. The owner said yes to all of it ("Absolutely with all of these and
 for what we are not implementing just yet, make sure to document and record those for later so that they are not lost"), in the

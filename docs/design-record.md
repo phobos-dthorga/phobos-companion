@@ -165,7 +165,7 @@ of the save when it is 0; read as unknown, five colonists at 0% mood showed as f
 - **The snapshot route.** D'thorga Framework 0.64.0 writes the colony mood file at each save (phobos-rimworld's
   [design record](https://github.com/phobos-dthorga/phobos-rimworld/blob/main/docs/development/mood-snapshot.md)); kit 1.6.0
   reads it when its tick count and world seed match the save, so every thought is named as the game counted it. Without a
-  matching file the report works from the save and says so. Not yet tested in game.
+  matching file the report works from the save and says so.
 - **Suggested fixes, labelled as advice.** "Where to start" comes first: the costliest causes the player can act on, each with a
   suggestion. The suggestions are agent-authored, held for the owner's review, in the kit's `mood-advice.json`; a cause only time
   removes stays out of "Where to start".
@@ -1396,7 +1396,7 @@ offer**.
   come back by subscribing again), **low for Subscribe** (only adds). No setting: each is the owner's own press.
 - Agent choices, owner to revise: downloads waited for up to 15 minutes; at most 500 items a press; each call waited for up to
   30 s; success read back from Steam's own item state.
-- **Untested against a real Steam client**: agents never subscribe on the owner's account, so the Steamworks calls meet Steam
+- **Never run against a real Steam client by an agent**: agents never subscribe on the owner's account, so the Steamworks calls meet Steam
   first on the owner's own press.
 
 **The manager's next steps** (owner's choices, 22 Nov 2026): with subscribing built, RimSort can retire; each further step gets
@@ -1706,7 +1706,7 @@ the Workshop mods Steam has not brought up to date, read from Steam's own record
 **Observed (28 Nov 2026):** Steam's record (`appworkshop_294100.acf`) keeps each item's files on disk beside the newest version it
 knows; with the owner's game running it named two mods with a newer version waiting (Fortified Features Framework and The Dead
 Man's Switch - Expedition) and none downloading. Reading it needs no login; the record's account fields are never read out.
-**Untested against a real Steam client:** Fetch them again uses the same Steamworks session as subscribing, which agents never run
+**Never run against a real Steam client by an agent:** Fetch them again uses the same Steamworks session as subscribing, which agents never run
 on the owner's account; its first real use is the owner's press.
 
 **Risk: none (agent's grade).** **Agent choices, owner to revise:** one button for every item shown; the panel only when something
@@ -1868,7 +1868,7 @@ does); the waiting bar's words are the host's, in English, as the kit's own prog
 
 **Measured after, on the owner's repository** (the kit alone, not yet the window on screen): test list 44 s → 15 s, then 2 s once
 each save's answer is kept; test code 38 s → 11 s; patch targets 281 s → 21 s warm; settings history about 3 s; a press saves the
-0.4 s manifest read. **Not yet tested on screen.**
+0.4 s manifest read.
 
 **What a next game needs:** nothing new. The queue, the kept answers and the quick look are game-free; the quick look reads the
 folders its game's `installs status` names.
@@ -1928,7 +1928,7 @@ Start had been only on Edit the list's bar, through Steam's Play, which takes no
 
 1. *How should it start the game when you've chosen arguments?* **Chosen: Always the game's program** (run its own program directly,
    with or without arguments, as RimSort did) · Steam, or direct with arguments (recommended) · Always through Steam (Steam likely
-   asks to confirm each launch with arguments; untested).
+   asks to confirm each launch with arguments; a guess, never tried).
 2. *Where should launch arguments be chosen and kept?* **Chosen, in the owner's words: "Both a single line in Settings and a field
    on the Mod List bar."** · Named sets beside Start (recommended) · One line in Settings · A field on the Mod list bar.
 3. *A key for Start?* **Chosen: Yes, a key** (recommended) · No shortcut.
@@ -1939,7 +1939,7 @@ it says when Steam is not running. In the window, one Start (GameStart) on Home 
 keeps its own, which saves first. One line per game (launch.svelte.ts, shared), changed beside Start on the Mod list or in Settings →
 Games, Starting each game. **Shift+S** wherever a Start shows (agent's choice of key: the only Shift letter free in every scope).
 Agent's choices: Home shows the button without the line (it says the line when one is kept), to keep Home short; a game the kit
-cannot start shows no Start at all. **Not yet tested on screen.**
+cannot start shows no Start at all.
 
 **What it lets the player do, stops, and changes:** start the game, with arguments, from wherever they look first; it stops nothing;
 RimSort's Run game is no longer needed. **What outside notices:** the game itself, given the arguments; Steam sees the game start
@@ -2002,7 +2002,7 @@ have no shared main-button class) and new status edges on cards (most cards that
 headers are tinted where they already carry a coloured edge; pages whose states are marked only by coloured words are unchanged.
 
 **What it lets the player do, stops, and changes:** choose how colourful the Companion is; it stops nothing and changes no
-behaviour. **What a next game needs:** nothing: colours are the program's, for every game. **Not yet tested on screen.**
+behaviour. **What a next game needs:** nothing: colours are the program's, for every game.
 
 **Text size (0.168.0; later.md's T8, the owner's "Agreed" of 9 Dec 2026):** Settings → Appearance → **Text size**, 100 to 200 %
 in five steps, beside How much colour and kept the same way (`src/lib/theme/textSize.ts`, before the first frame).
@@ -2069,7 +2069,6 @@ place is shown as `path:start–end` for an editor's Go to line.
 
 **Agent choices, owner to revise:** the name Code health and **Shift + H** (every single letter is taken); **J** and **K** to step
 through families and **Shift + D** for drifted only; 25 families a page; folders grouped by their first two folders.
-**Not yet tested on screen.**
 
 ## Open in your editor (built 5 Dec 2026, 0.147.0)
 
@@ -2112,7 +2111,7 @@ Zed's, Sublime Text's and Notepad++'s arguments are from each maker's own docume
 **On more than one game:** no kit tool stands behind it, and nothing is a game's own: it opens a file of any repository on the games
 list. Its checks were run by tests on stand-in folders, not on the owner's repositories. **What a next game needs:** nothing; a
 next editor is a row in `config/editors.json`.
-**Not yet tested on screen, and no editor has been opened by it on the owner's computer.**
+**No editor has been opened by it on the owner's computer.**
 
 ## Follow along (built 5 Dec 2026, 0.147.0)
 
@@ -2147,7 +2146,7 @@ patch badges, which read the game's tools.
 
 **What a next game needs:** nothing here; the server answers for any game the games list names. **Not built:** a strip on every
 page; showing a place the window refused anywhere but the Code map's panel; following a file with no thing of the tools' graph
-beyond its name and line. **Not yet tested on screen, and the server has not yet written a file the window read.**
+beyond its name and line. **The server has not yet written a file the window read.**
 
 ## Easier keys (built 6 Dec 2026, 0.148.0)
 

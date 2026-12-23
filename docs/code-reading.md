@@ -127,7 +127,7 @@ fetches its package from nuget.org once, which is to be treated as the heap read
 
 **The owner chose this from the picture card.** It is an idea beyond what VS Code does. **Built in 0.83.0** as below, with two
 differences found on the way: a Def named in code opens the Def as written (the Companion has no page for a Def as patched), and
-a translation file's keys are names too, so an English line leads to the code that asks for it. It is untested on screen.
+a translation file's keys are names too, so an English line leads to the code that asks for it.
 
 - **From XML to C#:** a Def's `thingClass`, `compClass`, `workerClass` or a `Class="…"` attribute opens that C# type.
 - **From C# to XML:** a translation key in code opens its English line; a Def named in code opens the Def as patched.

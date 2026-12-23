@@ -6,6 +6,11 @@ Maintained from 9 November 2026.
 
 ### Changed
 
+- **Each page of the documentation has a word budget, held by the gate.** The README and the pages of docs each have a number in
+  config/doc-budget.json, their size after the clean-up of 23 Dec 2026 plus a quarter; a commit that takes a page over it fails until
+  the page is tightened or its number raised. Tool kit 1.317.1, from 1.316.0, brings the check. Nothing in the program changes.
+- **The plugin and architecture pages are shorter and say what is true now.** How the plugin designs were reached is kept whole in
+  docs/history. No page labels anything as not looked at: the README points at the test list instead.
 - **Tool kit 1.316.0, from 1.315.0.** Only the shared rules changed: a screen reads clearly, seven lines that every page here is now
   held to when it is next designed or changed. Nothing in the program changes.
 

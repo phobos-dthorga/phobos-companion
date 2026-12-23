@@ -54,7 +54,7 @@ email. **How long approval takes is not stated anywhere first-hand.**
   raised, or the approval made within ten minutes.
 
 **The order matters.** Today `npm run installer` writes the updater's `.sig` for the unsigned installer; Windows' signature then
-changes the file's bytes and the `.sig` no longer matches. The agent's design, **untested**: build; upload the unsigned
+changes the file's bytes and the `.sig` no longer matches. The agent's design, **never run**: build; upload the unsigned
 installer; sign it through SignPath; sign the signed file with `tauri signer sign` ([Tauri CLI](https://v2.tauri.app/reference/cli/));
 rebuild `latest.json` with `scripts/release-files.mjs`; attach all three to the draft. Tauri's own `signCommand` hook
 ([Tauri's Windows signing](https://v2.tauri.app/distribute/sign/windows/)) does not fit, since SignPath's signing is a step of its

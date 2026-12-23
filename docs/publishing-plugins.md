@@ -1,14 +1,14 @@
 # Publishing our own plugins to the public list
 
-Written for the owner on 8 Dec 2026, at their request, after finding that none of our plugins could be reached in the Companion.
+**The owner signs each plugin; then it is put on the list and pushed.**
 
 ## The answer first
 
 - **None of our six plugins is on the public list yet**, so Settings → Plugins says "Nothing is on the list yet".
-- **All six pass `plugins check`** (What If since 10 Dec 2026). Only signing is missing, and **signing is the owner's alone**: it uses House
-  D'thorga's key. Agents, tests and CI never sign (the tool kit's `docs/plugins.md`).
-- **Even once published, a Companion can trust the list only after a release carries the public key.** Settings → Plugins says
-  "This version of the Companion has no key to check signatures with yet" (0.165.0). Until then, install from a file (below).
+- **All six pass `plugins check`. Only signing is missing, and signing is the owner's alone**: it uses House D'thorga's key. Agents,
+  tests and CI never sign (the tool kit's `docs/plugins.md`).
+- **Even once published, a Companion can trust the list only after a release carries the public key.** Until then Settings → Plugins
+  says "This version of the Companion has no key to check signatures with yet": install from a file (below).
 
 ## The plugins
 
@@ -36,7 +36,8 @@ Written for the owner on 8 Dec 2026, at their request, after finding that none o
    `python -m phobos_modkit plugins publish <signed file> --into ../../phobos-companion/plugins`. This writes `plugins/list.json`
    and `plugins/files/`, and sends nothing.
 4. **Run the gate, commit and push** phobos-companion. Pushing is what makes the list public.
-5. **For Companions to trust it:** a Companion release must carry the public key that checks the signatures. Until one does,
-   the file route above is the way in.
+5. **For Companions to trust it:** a Companion release must carry the public key that checks the signatures.
 
 A new version of a plugin repeats steps 2 to 4; `publish` replaces the older version on the list.
+
+Making the key, and withdrawing a plugin: [plugins.md](plugins.md#signing).

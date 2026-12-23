@@ -10,8 +10,8 @@ answers in numbered steps. **The Guide is the manual**; this page covers only wh
 - **Early releases are on GitHub** ([download](#download-it-windows)); what still stands in the way of a release for everyone, and
   in what order, is the [release audit](docs/release-audit.md).
 - **It sends nothing about you**: what it asks the internet, and why, is [docs/privacy.md](docs/privacy.md).
-- **Not yet tested on screen, except where the owner has said so.** It builds and passes its checks; a page or button counts as
-  tested only once the owner says it works.
+- **What the owner has looked at on screen, and what they said, is in the [test list](docs/test-list.md).** A row with no verdict
+  means no verdict has been given, and nothing more.
 
 ## Before you start
 

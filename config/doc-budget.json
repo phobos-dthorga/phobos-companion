@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "description": "A word budget for each page people read (phobos-modkit's doc-budget; the owner's choice of 23 Dec 2026, \"Budget in the gate\"). A page over its number fails the gate: tighten it, or raise the number here and say why in the commit. Records that grow by their nature (the design record, the test list, dated hand-offs and what is still to build) are left out.",
+  "headroom": 25,
+  "default": 2000,
+  "pages": [
+    "README.md",
+    "docs/*.md"
+  ],
+  "exclude": [
+    "docs/design-record.md",
+    "docs/test-list.md",
+    "docs/later.md",
+    "docs/release-audit.md",
+    "docs/handoff-*.md",
+    "docs/brief-*.md"
+  ],
+  "budgets": {
+    "README.md": 1200,
+    "docs/ai.md": 10200,
+    "docs/architecture.md": 18600,
+    "docs/art-and-sound.md": 3450,
+    "docs/code-reading.md": 3900,
+    "docs/cross-links.md": 1200,
+    "docs/debugging.md": 2000,
+    "docs/first-upload.md": 1500,
+    "docs/guide-entries.md": 500,
+    "docs/joined-statements.md": 5350,
+    "docs/online.md": 3900,
+    "docs/performance.md": 2850,
+    "docs/picks-page.md": 2600,
+    "docs/plugin-abilities.md": 4300,
+    "docs/plugin-authors.md": 5200,
+    "docs/plugins.md": 5200,
+    "docs/privacy.md": 900,
+    "docs/publishing-plugins.md": 450,
+    "docs/publishing.md": 5100,
+    "docs/radio-atlas-plugin.md": 750,
+    "docs/releases.md": 1950,
+    "docs/save-explorer.md": 3950,
+    "docs/search.md": 2650,
+    "docs/signing.md": 1250,
+    "docs/texts.md": 1950
+  }
+}

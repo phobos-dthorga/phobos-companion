@@ -2,7 +2,7 @@
 
 **Status (23 Nov 2026):** **slice 1 (A1) built** in Companion 0.70.0 with phobos-modkit 1.109.0: the kit's `mcp serve` and
 `mcp setup`, and Settings → AI. Checked by tests and one real run of the server over standard input and output; **not yet tried
-from any AI program, and the panel not yet tested on screen.** **Slice 2 (A2's first button) built** in Companion 0.71.0 (the
+from any AI program.** **Slice 2 (A2's first button) built** in Companion 0.71.0 (the
 owner, 23 Nov 2026: "go ahead with A2"): Settings → AI services, **Explain this fault** on Logs, keys in the system's key store,
 and the AI services kind of going online. Checked by tests and a real listing of the models of the owner's running Ollama;
 **no real question has been sent yet, and nothing tested on screen.** **Slice 3's buttons built** in Companion 0.72.0 (the owner,

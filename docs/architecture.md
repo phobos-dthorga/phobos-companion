@@ -4,22 +4,24 @@
 kit does the work and answers in one JSON shape.** The window never decides, and never touches a file.
 
 The rules live in [`AGENTS.md`](../AGENTS.md); this page says how the code carries them out. When the two disagree, the rule wins:
-fix this page in the change that finds it. Paths are from the repository's root; `path:line` is the line as of 0.69.2.
+fix this page in the change that finds it. Paths are from the repository's root. **A place in the code is given by its file and its
+name, never a line number or a count**: search the file for the name.
 
 ## Read this first (gotchas)
 
-- **The window only asks.** Every request goes through `ask` (`src/lib/shell/desktopClient.ts:19`), called only from a
-  `desktopClient.ts` file. Nothing else imports `@tauri-apps/*`. A check the window makes is for the person's sake; the host
+- **The window only asks.** Every request goes through `ask` (`src/lib/shell/desktopClient.ts`), called from the
+  pages' `desktopClient.ts` files. Nothing else imports `@tauri-apps/*`. A check the window makes is for the person's sake; the host
   makes it again.
-- **Every Tauri command is one line of delegation** in `src-tauri/src/lib.rs`: 129 of them, each wrapped in `blocking`
-  (`lib.rs:54`) so work runs on a worker thread. The logic is in the page's own host module. Two commands
-  (`save_picture`, `save_screen_note`) also unpack a raw body and a header there, because Tauri hands them the request.
+- **Every Tauri command only delegates** in `src-tauri/src/lib.rs`, in a line or a few: it finds the data folder or unpacks what it was
+  given, and hands the work to a worker thread through `blocking`, or `reading` for a slow reading whose answer is kept. The logic
+  is in the page's own host module. Three (`save_picture`, `report_open`, `save_screen_note`) also unpack a raw body and headers
+  there, because Tauri hands them the request.
 - **The host runs the kit, never a game's tools by name.** A page finds its tool by the manifest's `surface` (`kit::offered`,
-  `src-tauri/core/src/kit.rs:308`), so another game's kit command can serve the same page.
+  in `src-tauri/core/src/kit.rs`), so another game's kit command can serve the same page.
 - **Every change is checked against the kit's manifest at the moment of the press**, not when the page loaded:
-  `allowed_by_manifest` (`kit.rs:238`) for `writes` and `runs`, `allowed_on_press` (`kit.rs:260`) for `owner-press`,
-  `reads_online` (`kit.rs:278`) before a report is passed its online flag. `owner-only` is never run.
-- **Text from the window is always one argument**: `Args::given` writes `--option=value` (`src-tauri/core/src/args.rs:51`), so
+  `allowed_by_manifest` for `writes` and `runs`, `allowed_on_press` for `owner-press`, and `reads_online` (all in `kit.rs`) before
+  a report is passed its online flag. `owner-only` is never run.
+- **Text from the window is always one argument**: `Args::given` writes `--option=value` (`src-tauri/core/src/args.rs`), so
   nothing typed can become an option. Values the host chose use `pair`.
 - **The browser tests have no host.** `tests/accessibility/host.ts`'s `mockHost` answers each command by name. A new command
   needs an answer there in every spec that reaches it, or the page shows a failure.
@@ -46,7 +48,7 @@ flowchart LR
 | Layer | Holds | Never |
 | --- | --- | --- |
 | Window (`src/`) | What to show, in words from `locales/`, in the theme's colours | Decides what may run; reads a file |
-| Tauri commands (`src-tauri/src/lib.rs`) | One line each: unpack, hand to a module on a worker thread | Logic |
+| Tauri commands (`src-tauri/src/lib.rs`) | Thin delegation: unpack, hand to a module on a worker thread | Logic |
 | Page modules (`src-tauri/src/*.rs`) | What one page is allowed to ask, and its checks | Code another page also needs |
 | `companion-core` (`src-tauri/core`) | Everything shared: games list, kit runner, checks, failures, prefs | Anything Tauri |
 | The kit (`external/phobos-modkit`) | The actual work, and the manifest saying what each report does | Knows about the window |
@@ -59,21 +61,21 @@ flowchart LR
 | --- | --- |
 | `src/main.ts`, `src/App.svelte` | Starts the window; the App draws the page list, the page, the trail's dialogs |
 | `src/app.css` | The styles every page shares: `h1`, `.lead`, `.how`, `.small`, pressed `.toggle` |
-| `src/lib/<page>/` | One folder per page or shared part (38): see [Page anatomy](#page-anatomy) |
+| `src/lib/<page>/` | One folder per page or shared part: see [Page anatomy](#page-anatomy) |
 | `src/lib/shell/` | Shared window parts: `ask`, `BROWSER`, `Waiting`/`Pending`, `ProgressBar`, `Tabs`, `PageRail`, `dates.ts` |
 | `src/lib/navigation/` | `PAGE_NAMES` (`place.ts`); the trail (`go`, `setFocus`, `here`, `openDialog`); `goto.ts` |
 | `src/lib/shortcuts/` | Every shortcut (`actions.ts`), and `register` for a view's moves (`registry.ts`) |
-| `src/lib/i18n/`, `locales/en-AU.json` | `t()` and every word the window shows (Fluent; about 2,300 keys) |
-| `src/lib/theme/`, `themes/*.json` | The program's eight themes and the window side of themes |
-| `src/lib/guide/`, `guide/*.md` | The Guide: 77 entries (`page-`, `task-`, `term-`), read by `entries.ts` |
+| `src/lib/i18n/`, `locales/en-AU.json` | `t()` and every word the window shows (Fluent) |
+| `src/lib/theme/`, `themes/*.json` | The program's own themes and the window side of themes |
+| `src/lib/guide/`, `guide/*.md` | The Guide's entries (`page-`, `task-`, `term-`), read by `entries.ts` |
 | `src/lib/charts/`, `atlas/`, `code/` | The one module each that imports ECharts, three.js and Shiki, on demand (Shiki in a worker, `highlight.worker.ts`) |
-| `src-tauri/src/lib.rs` | The 129 Tauri commands, `blocking`, `hearing`, `data_folder`, and `run()` (setup, exit) |
-| `src-tauri/src/*.rs` | 41 host modules: mostly `<page>_page.rs`, plus shared host parts (`viewable`, `pick`, `pictures`) |
-| `src-tauri/src/tests/` | One Rust test file per host module, joined with `#[path = "tests/<module>.rs"]` |
-| `src-tauri/core/src/` | `companion-core`'s 13 modules: `kit`, `serve`, `games`, `checks`, `args`, `failure`, `prefs`... |
+| `src-tauri/src/lib.rs` | The Tauri commands, `blocking`, `reading`, `hearing`, `data_folder`, and `run()` (setup, exit) |
+| `src-tauri/src/*.rs` | The host modules: mostly `<page>_page.rs`, plus shared host parts (`viewable`, `pick`, `pictures`) |
+| `src-tauri/src/tests/` | A Rust test file for nearly every host module, joined with `#[path = "tests/<module>.rs"]` |
+| `src-tauri/core/src/` | `companion-core`'s modules: the kit's runs (`kit`, `serve`, `ready`, `watched`, `lanes`), the lists and checks (`games`, `checks`, `args`, `failure`, `prefs`), plugins (`plugin_*`), AI services (`ai*`) and more; each opens by saying what it holds. Their tests are in `tests/` there |
 | `src-tauri/capabilities/` | The window's Tauri permissions: `core:default` only |
 | `src-tauri/tauri.conf.json` | Identifier `org.phobosdthorga.companion`, the content security policy, and the browser arguments that turn the window engine's own network off (`npm run tauri dev` leaves them out, and keeps its window's data in `development-window`) |
-| `tests/accessibility/` | 34 Playwright specs and `host.ts`, the stand-in host |
+| `tests/accessibility/` | The Playwright specs and `host.ts`, the stand-in host |
 | `config/gate.json` | The gate's steps; `scripts/check-all.py` runs them |
 | `config/decisions.json` | Questions agent sessions left for the owner |
 | `scripts/` | `check-all.py`, `installer.mjs`, `with-target.mjs` (build output to `%LOCALAPPDATA%\phobos-modkit\target`) |
@@ -95,7 +97,7 @@ A page is a folder in the window and, usually, one module in the host.
 | Browser spec | `tests/accessibility/<page>.spec.ts` | The page drawn with `mockHost`, checked with axe and by keys |
 
 A reading is a small union the view switches on: `{ state: "reading" }` (`Pending`), `"browser"` (`BROWSER`, outside the
-desktop program), `"failed"` with the host's `Failure`, or `"ready"`/`"done"` with the answer (`src/lib/shell/types.ts:23`).
+desktop program), `"failed"` with the host's `Failure`, or `"ready"`/`"done"` with the answer (`src/lib/shell/types.ts`).
 
 Not every page has a `_page.rs`:
 
@@ -106,27 +108,30 @@ Not every page has a `_page.rs`:
 
 ### Worked example: pressing Pick on the Picks page
 
-The Picks page shows pictures and sounds the art tools offered; **Pick Try …** keeps the owner's pick.
+The Picks page shows pictures and sounds the art tools offered; **Pick …**, or **Pick these …, in this order** for several, keeps the
+owner's pick.
 
-1. **The press.** The button, or **Ctrl + Enter** (`picks.choose`, `src/lib/shortcuts/actions.ts:356`, registered by the page
-   at `src/lib/picks/PicksPage.svelte:113`), calls `keep(pick, words)` (`PicksPage.svelte:82`). It sets `busy`, so a second
-   press waits.
-2. **The client.** `answerPick` (`src/lib/picks/desktopClient.ts:17`) calls
-   `ask("answer_pick", { repository, id, pick, words }, …)`. `ask` (`src/lib/shell/desktopClient.ts:19`) puts the request on the
-   activity strip, calls Tauri's `invoke`, and turns a thrown failure into `{ state: "failed", failure }`.
-3. **The command.** `answer_pick` (`src-tauri/src/lib.rs:665`) is one line: `blocking(move || picks_page::answer(...))`.
-4. **The host's checks** (`src-tauri/src/picks_page.rs:104`), in order:
+1. **The press.** The button, or **Ctrl + Enter** (`picks.choose` in `src/lib/shortcuts/actions.ts`, offered by
+   `src/lib/picks/PicksPage.svelte` through `offerKeys`), calls the page's `keep(picks, words)`. It sets `busy`, so a second press
+   does nothing meanwhile.
+2. **The client.** `answerPick` (`src/lib/picks/desktopClient.ts`) calls
+   `ask("answer_pick", { repository, id, picks, used, words }, …)`; `used` says whether the first of several ships, or all. `ask`
+   puts the request on the activity strip, calls Tauri's `invoke`, and turns a thrown failure into `{ state: "failed", failure }`.
+3. **The command.** `answer_pick` (`src-tauri/src/lib.rs`) is one line: `blocking(move || picks_page::answer(...))`.
+4. **The host's checks** (`answer` in `src-tauri/src/picks_page.rs`), in order:
    - the repository is a plain name (`checks::plain_name`) and on the owner's list, or this program's own repository;
-   - the kit's manifest still calls `picks answer` `writes` (`kit::allowed_by_manifest`, `picks_page.rs:113`; the kit declares
-     it at `external/phobos-modkit/python/phobos_modkit/picks.py:292`);
-   - the pick's id and the try's id have the kit's shape, and the words are under 4,000 characters, made one line
-     (`answer_arguments`, `picks_page.rs:63`); each goes as one `--id=…` argument (`Args::given`).
+   - the kit's manifest still calls `picks answer` `writes` (`kit::allowed_by_manifest`; the kit declares it in
+     `external/phobos-modkit/python/phobos_modkit/picks.py`);
+   - the pick's id and each try's id have the kit's shape, there are at most 40 tries, and the words are at most 4,000 characters,
+     made one line (`answer_arguments`); each goes as one `--id=…` argument (`Args::given`).
    Any failed check is `Failure::refused`, with the reason in words, and nothing runs.
-5. **The kit runs.** `kit::run` (`src-tauri/core/src/kit.rs:112`) starts `python -m phobos_modkit picks answer --root <repo>
-   --id=… --pick=… --json` from the kit's folder, with no console, no bytecode and UTF-8 throughout (`kit_command`, `kit.rs:119`).
-6. **The write.** The kit's `answer` (`picks.py:177`) appends one JSON line to `picks/<repository>.jsonl` in the program's data
-   folder (`picks.py:188`). Nothing in the repository changes: an agent session applies the pick later and settles it.
-7. **The answer.** The host checks the envelope is format 1 and from `picks` (`parse_envelope`, `kit.rs:344`), reads `Outcome`
+5. **The kit runs.** `kit::run` (`src-tauri/core/src/kit.rs`) starts `python -m phobos_modkit picks answer --root <repo>
+   --id=… --pick=… --json` from the kit's folder, with no console, no bytecode and UTF-8 throughout (`kit_command`). Each of several
+   picks is a `--pick` of its own, best first, with `--use=top` or `--use=all`.
+6. **The write.** The kit's `answer` (`picks.py`) appends one JSON line to `picks/<repository>.jsonl` in the program's data folder,
+   and one more for each other card about the same file. Nothing in the repository changes: an agent session applies the pick later,
+   and it is settled then, or by this page once the file is in the game.
+7. **The answer.** The host checks the envelope is format 1 and from `picks` (`parse_envelope`), reads `Outcome`
    and returns `PickResult { ok, refusal }`.
 8. **The window.** A refusal or failure shows `picks-failed` with the reason. Success shows `picks-done`, reads the list again,
    and opens the next waiting pick.
@@ -140,31 +145,31 @@ presentation.test.ts` (ordering and stepping), and `tests/accessibility/picks.sp
 begun beforehand (below). There is no long-lived Python that answers twice except the Explorer's.
 
 **The kit's exit code does not decide.** A tool may exit 1 with a finding and still print its report. Only a missing or
-unreadable envelope is a failure (`kit.rs:110`). A refusal is `data.ok: false` with `data.refusal` (`Outcome`, `kit.rs:211`).
+unreadable envelope is a failure. A refusal is `data.ok: false` with `data.refusal` (`Outcome` in `kit.rs`).
 
 | Way | Where | Used for |
 | --- | --- | --- |
-| `kit::run` | `kit.rs:112` | A quick answer with no progress (the Pick press above) |
-| `kit::run_hearing` | `kit.rs:151` | Work that takes time: progress lines go to a listener while it runs |
-| `kit::run_with_input` | `kit.rs:158` | A Workshop page's text on standard input, never as an argument (Publish) |
-| `serve::Served` | `src-tauri/core/src/serve.rs:70` | A kit command that stays running, one request a line (the Explorer) |
+| `kit::run` | `kit.rs` | A quick answer with no progress (the Pick press above) |
+| `kit::run_hearing` | `kit.rs` | Work that takes time: progress lines go to a listener while it runs |
+| `kit::run_with_input` | `kit.rs` | What the two above go through; by itself, for text on standard input, never as an argument (a Workshop page on Publish) |
+| `serve::Served` | `src-tauri/core/src/serve.rs` | A kit command that stays running, one request a line (the Explorer) |
 
-**Where the kit is** (`kit::locate`, `kit.rs:68`), the first found. About shows which (`KitStatus.source`).
+**Where the kit is** (`kit::locate`), the first found. About shows which (`KitStatus.source`).
 
 1. `PHOBOS_COMPANION_KIT` and `PHOBOS_COMPANION_PYTHON`, if set.
 2. The build repository's `external/phobos-modkit/python`, with `python` on the PATH.
 3. The installer's `runtime/kit` and its own `runtime/python/python.exe`.
 
 **On the owner's PC, the kit and games list come from the repository the program was built from** (`from_build_folder`,
-`src-tauri/core/src/lib.rs:56`): `external/phobos-modkit/python` and `.local/games.json`. An installed copy uses the installer's
+`src-tauri/core/src/lib.rs`): `external/phobos-modkit/python` and `.local/games.json`. An installed copy uses the installer's
 Python and kit, and the games list its settings name (`companionGamesPath`) or `games.json` in its data folder.
 **A version GitHub built is an installed copy on the owner's PC too.** `PHOBOS_COMPANION_BUNDLED=1` makes a build behave as
 installed.
 
 **Progress.** The line format is phobos-modkit `docs/manifest.md`, Progress.
 
-- The window makes a channel (`progressChannel`, `src/lib/shell/desktopClient.ts:48`) and sends it as `onProgress`. The command
-  wraps it with `hearing` (`lib.rs:66`).
+- The window makes a channel (`progressChannel`, `src/lib/shell/desktopClient.ts`) and sends it as `onProgress`. The command
+  wraps it with `hearing` (`lib.rs`).
 - `run_hearing` sets `PHOBOS_MODKIT_PROGRESS=1` and reads standard error line by line. A line that opens `{"progress":` goes
   to the listener as `Progress { label, step, of, detail, waiting }`; anything else is kept for a failure's detail.
 - Standard output is read on its own thread, so neither pipe can stall the other.
@@ -239,16 +244,16 @@ nothing.
 
 **The Explorer's long-running kit** (`serve.rs`; `src-tauri/src/explorer_page.rs`):
 
-1. `Served::start` (`serve.rs:96`) runs the game's `look-serve` (found by the `look-inside` surface, `runs`) with its input kept
+1. `Served::start` runs the game's `look-serve` (found by the `look-inside` surface, `runs`) with its input kept
    open. Its first line says whether it is ready.
-2. Each question is one JSON line with an `id`; the line that repeats the `id` is its answer (`Served::ask`, `serve.rs:137`).
+2. Each question is one JSON line with an `id`; the line that repeats the `id` is its answer (`Served::ask`).
    `{"event": "released"}` means the kit let go by itself.
-3. One snapshot is held at a time (`HELD`, `explorer_page.rs:248`). It is let go on **Let it go**, on leaving the page, at
-   `LIMIT_SECONDS` (600, `explorer_page.rs:32`), and when the program exits (`RunEvent::Exit` in `lib.rs`).
-4. Closing ends the whole process tree (`process::end_tree`, `src-tauri/core/src/process.rs:32`, Windows' `taskkill /T`), so a
+3. One snapshot is held at a time (`HELD`). It is let go on **Let it go**, on leaving the page, at
+   `LIMIT_SECONDS` (600), and when the program exits (`RunEvent::Exit` in `lib.rs`).
+4. Closing ends the whole process tree (`process::end_tree`, Windows' `taskkill /T`), so a
    helper the kit started never outlives it.
 
-**The one write without a press.** `records_backup::start` (`src-tauri/src/records_backup.rs:122`) starts a thread at setup.
+**The one write without a press.** `records_backup::start` (`src-tauri/src/records_backup.rs`) starts a thread at setup.
 When the kit's `records status --every-hours 6` says a copy is due, it runs `records backup --automatic`, under the same manifest
 check as the press.
 
@@ -257,11 +262,11 @@ check as the press.
 **The program's data folder** is Tauri's local app data for `org.phobosdthorga.companion`: on Windows
 `%LOCALAPPDATA%\org.phobosdthorga.companion\`.
 
-- **Two writers share it.** The host finds it with `data_folder` (`lib.rs:109`). The kit writes picks, decisions, central
+- **Two writers share it.** The host finds it with `data_folder` (`lib.rs`). The kit writes picks, decisions, central
   settings and mod-list backups there, finding it with its own `paths.companion_data`
-  (`external/phobos-modkit/python/phobos_modkit/paths.py:24`). The table says which.
+  (`external/phobos-modkit/python/phobos_modkit/paths.py`). The table says which.
 - **Small choice files are written whole**, through a `.tmp` file and a rename (`prefs::write_json`,
-  `src-tauri/core/src/prefs.rs:22`).
+  `src-tauri/core/src/prefs.rs`).
 - **Answer files are appended**, one JSON line each, and the last line for a thing decides.
 
 **One table for every place:** its rows down to `EBWebView/` are inside the data folder; the rows after it are elsewhere.
@@ -279,11 +284,10 @@ check as the press.
 | `follow-along.json` | Core, `follow.rs` | Settings → Setup → **Follow along** | On or off (starts on); `prefs` |
 | `editors/following.json`, `editors/open.json` | Kit, `lsp serve`, started by the person's editor | As the editor moves; **Open in D'thorga Companion** | This program only reads them: at most 64 KB, schema 1, every field checked (`companion_core::follow`) |
 | `features.json` | Core, `plugins.rs` | Settings → Plugins | A plugin there is, one of the known choices; `prefs` |
-| `plugins/installed.json` | Core, `plugin_store.rs` | Settings → Plugins: Install, Allow, Switch, Use … instead, Remove | Ids and versions of the right shape, nothing naming a folder elsewhere; `prefs`. One that can't be read runs nothing and is not written over |
+| `plugins/installed.json` | Core, `plugin_store.rs` alone, one change at a time | Settings → Plugins: Install, Allow, Switch, Use … instead, Remove; a plugin's settings (`plugin_settings.rs`) and how often it works by itself (`plugin_itself.rs`). By itself: a newer version of a signed one, how its own work went, and a report's notes for Home | Ids and versions of the right shape, nothing naming a folder elsewhere; the version shown is the one in use; a value the setting may have, a folder only from the system's own dialog; notes read strictly (`plugin_facts.rs`); `prefs`. One that can't be read runs nothing and is not written over |
 | `plugins/list.json` | Core, `plugin_list.rs` | Show the list; about once a day by itself while a plugin is installed | The public list as GitHub gave it, of a format this version reads; each line checked by itself when read |
 | `plugins/files/<id>/<version>/`, `plugins/looked/` | Core, `plugin_store.rs` | Install; Look at; by itself for a newer version of a signed one | Every file as its list says, the list signed or the very one installed, plain names only; written beside and moved into place. One other version kept |
 | `game-tools/installed.json`, `game-tools/files/<game>/`, `game-tools/in-use.json` | Core, `game_tools.rs` | By itself while the game's plugin is on; Try again; From a file | The one this version was made with, by its hash, or signed by a trusted key; for this kit; every file as its list says. Written beside and moved into place; the older one goes at the next start |
-| `plugins/installed.json`, each plugin's `settings`, `itself` and `home` | Core, `plugin_settings.rs`, `plugin_itself.rs`, `plugin_store.rs` | Its settings; how often it works by itself; a report for Home that ran | The version shown is the one in use; a value the setting may have, a folder only from the system's own dialog; notes read strictly (`plugin_facts.rs`) |
 | `language.json` | Core, `plugin_adds.rs` | Settings → Look and keys → **Use** | A language a plugin that is on brings; `prefs`. Gone for English |
 | `plugins/diary.json` | Core, `plugin_diary.rs` | Every press above, and each time a plugin worked by itself | The newest 300; never stops what was done |
 | `plugins/jobs/jobs.json`, `plugins/jobs/<job>/` | Core, `plugin_jobs.rs` | **Yes, do this once**; **Yes, put them back** | A plan shown and not yet answered, from the same plugin file. `<job>/` holds what it makes, then the files it replaced, for the newest 20; `answers/`, what AI services answered; `paid.json`, the plan and those answers, until the job ended well |
@@ -330,7 +334,7 @@ check as the press.
 
 **In memory, for one run only.** A restart forgets these, on purpose: **a press is refused for anything this run was not shown.**
 
-- Files a kit answer named (`viewable::remember`, `viewable.rs:32`).
+- Files a kit answer named (`viewable::remember`).
 - The Publish page's last mods and Workshop items, and the Mod list's last listing.
 - The Explorer's held snapshot.
 - Each game's last log faults (`logs_page::remember`) and last changelogs (`changes_page::remember`).
@@ -352,9 +356,9 @@ Each change passes every gate below that applies to it, in the host, at the mome
 - **The window cannot reach the system.** Its only Tauri permission is `core:default`
   (`src-tauri/capabilities/main-window.json`), and the content security policy in `tauri.conf.json` keeps it to its own files.
 - **The manifest's effect, read at the press.** `kit::allowed_by_manifest`, `allowed_on_press`, `reads_online` and `offered`
-  (`src-tauri/core/src/kit.rs:238` to `331`) refuse a report that has come to do more than the page expects.
+  (`src-tauri/core/src/kit.rs`) refuse a report that has come to do more than the page expects.
 - **`owner-only` is never run.** `allowed_by_manifest` passes only `writes` and `runs`; `allowed_on_press` only `owner-press`.
-- **The report viewer only reads.** `runnable` (`src-tauri/src/reports.rs:63`) offers only `reads` reports: a game's own, and
+- **The report viewer only reads.** `runnable` (`src-tauri/src/reports.rs`) offers only `reads` reports: a game's own, and
   game-free ones whose manifest `scope` is `machine` (they need no repository; others would read the kit's folder).
 - **A reading the program starts by itself** (Home's note after a crash) passes `kit::reads_only` first, so a report that
   came to write or go online is never run unasked.
@@ -362,10 +366,10 @@ Each change passes every gate below that applies to it, in the host, at the mome
   shapes stop paths outside a repository, odd names and long text.
 - **Typed text is one argument** (`Args::given`), never an option.
 - **Only what this run named**: `viewable::remember`, Publish's `KNOWN_MODS` and `KNOWN_ITEMS`, the Mod list's last listing.
-- **The online switches.** `online::is_on` (`src-tauri/core/src/online.rs:94`) is asked before every call of a kind, on a
+- **The online switches.** `online::is_on` (`src-tauri/core/src/online.rs`) is asked before every call of a kind, on a
   press or by itself. Calls the program makes by itself pass `--automatic`, so the kit keeps the hour's last keyless GitHub
   calls for a press.
-- **One way to hand out an address**: `process::open_address` (`src-tauri/core/src/process.rs:19`). Callers build the address
+- **One way to hand out an address**: `process::open_address` (`src-tauri/core/src/process.rs`). Callers build the address
   from what a tool named. **Opening a copy with its own program** (`changed_files.rs`) goes through it too.
 - **Open in your editor** (`companion_core::editors`): only a file inside a listed repository once every link is followed; an
   editor `config/editors.json` names, started directly with its arguments (on Windows only a `.exe`); the system's own choice
@@ -397,7 +401,7 @@ Each change passes every gate below that applies to it, in the host, at the mome
 `offered` adds the game and the `surface`, so a page finds "the game's `look-inside` report", never a tool name, and is told in
 words when there is none.
 
-**The online kinds** (`companion_core::online::KINDS`, `online.rs:37`), each kept on or off in `online.json`. Each starts on but
+**The online kinds** (`companion_core::online::KINDS`), each kept on or off in `online.json`. Each starts on but
 AI services, which starts off (`starts_on`):
 
 | Kind | Contacts | Losing it | Used by |
@@ -408,9 +412,10 @@ AI services, which starts off (`starts_on`):
 | Community lists | raw.githubusercontent.com | Small | Mod list, `mod_list_databases.rs`: `mod-list databases --fetch`, the stale ones once a run and all on **Fetch them now** |
 | Known problems | raw.githubusercontent.com | Severe | Mod list, `mod_list_page.rs`: `feeds read --from published` |
 | Their reports | api.github.com | Small | Logs, `report_links.rs`: another author's issues, on a press |
-| Plugins | The addresses each plugin names | Small | Reports, `plugin_tools.rs`: an added plugin's `reads-online` report, on a press |
+| Plugins | The addresses each plugin names | Small | Reports, `plugin_tools.rs`: an added plugin's `reads-online` report, on a press, or as often as the person let it work by itself |
 | The public list of plugins | raw.githubusercontent.com | Severe | Settings, `plugin_list_page.rs`: the kit's `plugins list` and `plugins fetch`, about once a day while a plugin is installed or a game's own tools are in use, and on **Show the list** or **Look at** |
 | A game's own tools | github.com, raw.githubusercontent.com | Severe | Any page of the game, `game_tools_page.rs`: the kit's `game-tools release` and `game-tools fetch`, by itself while they are wanted and missing, or newer on the public list |
+| Updates | github.com | Small | `updates.rs`: the latest release and a newer installer, once a start ([Updates](#updates)) |
 | Workshop pages | api.steampowered.com, steamcommunity.com, store.steampowered.com | Small | Publish, `publish_page.rs`: **Read Steam back** (`pull --write`); Mod list, `mod_list_steam.rs`: **What players say** (`steam-workshop report`; the game and its DLCs, `steam-reviews`) |
 
 ### What each page's host checks
@@ -602,11 +607,26 @@ The window's content policy allows `blob:` pictures and sounds (`media-src 'self
 | Names to follow | The host's `connections` question `names` (a repository C# file, checked by `checks::repository_file`, and the commit) runs the kit's `connections names`: MSBuild lists the file's project and those it refers to without building, and the names reader (Roslyn) gives each name's kind, signature, documentation id and declaration, with its lines when it is this repository's. `askNames` keeps each file's answer for the run. `names.ts` (tested without a screen): `wrapNames` marks each name in a line's coloured HTML (an entity counts as one character; a mark closes at a colour's edge), `nodeIdOf` turns a documentation id into a connections id, `step` moves between names by key. `NameCard.svelte` shows the one pressed. About 4 to 7 s a file |
 | Calls and rings | The host's `connections` question `calls` (a commit, `checks::commit_hash`; the game, `games::valid_id`) runs the kit's `connections calls --game`: the names reader reads the commit's C# files before and after, and the kit compares each method's calls and finds the rings holding a changed method, reading the game's own methods from its install when the game's adapter can. `askCalls` keeps each commit's answer for the run. `calls.ts` (tested without a screen): `methodsFor` chooses the methods for the thing in the middle, `callRows` makes rows for Before, After or The change (with moved to and from), `callsPicture` and `ringPicture` draw a method's calls and a ring round an ellipse, every arrowhead computed, so the drawing needs no ids. Both are sized from their text (a `Measure` with the page's own font; `estimate` in tests) and drawn at 1:1. `CommitCalls.svelte` sits under the picture in `CommitConnections.svelte`, for a commit that changed C# only. About 7 s a commit |
 | Jumps between data and code | Every `connections` question carries `--game`, so the kit adds what the game's table (`games/<game>/data-names.json`, read by the kit's game-free `data_names`) says crosses between its data files and its code: translation keys and data objects as things of the graph, a `uses` connection from whatever holds a line that names one, and in `names` each rule's names. A name carries `rule` and `ruleWords`, `outside` when nothing in the repository has it, `their` for a class another author's code may hold, and, on a C# name read exactly, `also`: the data thing its declaration stands for (a DefOf field's Def). `names.ts`: `asAlso` makes that thing a name of its own; `sameDeclaration` rings two names of nothing here that one rule read alike. `NameCard.svelte` says the rule and shows the also-thing with its own How it connects; it keeps to half its pane (`50cqh`). A data file (`.json`) is asked for its names too; one no rule reads comes back empty. On phobos-rimworld: about 9,400 names by 10 rules, the first read about 17 s, then about 1 s a question |
-| Updates | `updates.rs` in the host: once a start, when the `updates` kind is on and `plugins.updater.pubkey` in `tauri.conf.json` is set, Tauri's updater (`tauri-plugin-updater`, used from the host only; the window has no permission to call it) reads `latest.json` from the latest published GitHub release, fetches a newer installer, checks its signature and keeps it in memory. `RunEvent::Exit` installs it without reopening; `updates_install` at once, reopening, after `before_exit`. The window polls `updates_status` while it works (`src/lib/updates`). `.github/workflows/release.yml` builds each `v*` tag with `npm run installer` and the key from the secrets; `scripts/release-files.mjs` writes the draft's files (tested by `scripts/release-files.test.ts`) |
-| System activity | `companion_core::activity`: a thread of the host reads the whole computer once a second with `sysinfo` (CPU, memory, disks, every network card but the loopback) and the Companion's family: its own process and every descendant, the list read every fifth second (about 16 ms a reading). The last 60 readings are kept; `ActivityMeters.svelte` in the status bar asks for them each second while the window is in view (`activity`) and draws each measure's value and a sparkline (`src/lib/activity/presentation.ts`, tested without a screen). Network has no share: no program's part of it can be told |
-| Setup | `setup_page.rs` reads the kit's `programs status` and shows the rows of every game's and the listed games' programs (`companion_core::setup::rows`). **Fetch** runs the kit's command for one missing program on the person's press (the gate "A setup fetch"); its output is kept, tidied (`setup::tidy`: a redrawn progress bar keeps its last drawing) and read by the window each second while it runs. When it ends, the host reads Windows' search path afresh from the registry (`setup::fresh_path`), so what was just installed is found without starting again. Home's line (`SetupNeeded.svelte`) reads once a run; git keeps its own line on every page |
-| Setup: a page's line | `PageNeeds.svelte`, drawn by `App.svelte` above every page: the rows whose `pages` name it, from `config/setup-pages.json`, which the host embeds (`setup::checked_pages`) and a test holds to the page names. A program the kit adds joins that file when a page uses it |
-| Setup: starter files | Each listed repository's readiness (`setup_page::readiness`: found, kept with git, and each starter in `config/repository-starters.json` present or not, a changelog found as the kit's `changes` finds them) rides on the same reading; `setup_write_starters` writes the ticked ones through `companion_core::starters::write` (a plain path inside the repository, `create_new`, the folder checked to be the repository's after it is made) |
+
+### Updates
+
+| Part | How |
+| --- | --- |
+| The updater | `updates.rs` in the host: once a start, when the `updates` kind is on and `plugins.updater.pubkey` in `tauri.conf.json` is set, Tauri's updater (`tauri-plugin-updater`, used from the host only; the window has no permission to call it) reads `latest.json` from the latest published GitHub release, fetches a newer installer, checks its signature and keeps it in memory. `RunEvent::Exit` installs it without reopening; `updates_install` at once, reopening, after `before_exit`. The window polls `updates_status` while it works (`src/lib/updates`). `.github/workflows/release.yml` builds each `v*` tag with `npm run installer` and the key from the secrets; `scripts/release-files.mjs` writes the draft's files (tested by `scripts/release-files.test.ts`) |
+
+### System activity
+
+| Part | How |
+| --- | --- |
+| The meters | `companion_core::activity`: a thread of the host reads the whole computer once a second with `sysinfo` (CPU, memory, disks, every network card but the loopback) and the Companion's family: its own process and every descendant, the list read every fifth second (about 16 ms a reading). The last 60 readings are kept; `ActivityMeters.svelte` in the status bar asks for them each second while the window is in view (`activity`) and draws each measure's value and a sparkline (`src/lib/activity/presentation.ts`, tested without a screen). Network has no share: no program's part of it can be told |
+
+### Setup
+
+| Part | How |
+| --- | --- |
+| Programs | `setup_page.rs` reads the kit's `programs status` and shows the rows of every game's and the listed games' programs (`companion_core::setup::rows`). **Fetch** runs the kit's command for one missing program on the person's press (the gate "A setup fetch"); its output is kept, tidied (`setup::tidy`: a redrawn progress bar keeps its last drawing) and read by the window each second while it runs. When it ends, the host reads Windows' search path afresh from the registry (`setup::fresh_path`), so what was just installed is found without starting again. Home's line (`SetupNeeded.svelte`) reads once a run; git keeps its own line on every page |
+| A page's line | `PageNeeds.svelte`, drawn by `App.svelte` above every page: the rows whose `pages` name it, from `config/setup-pages.json`, which the host embeds (`setup::checked_pages`) and a test holds to the page names. A program the kit adds joins that file when a page uses it |
+| Starter files | Each listed repository's readiness (`setup_page::readiness`: found, kept with git, and each starter in `config/repository-starters.json` present or not, a changelog found as the kit's `changes` finds them) rides on the same reading; `setup_write_starters` writes the ticked ones through `companion_core::starters::write` (a plain path inside the repository, `create_new`, the folder checked to be the repository's after it is made) |
 
 ### Timeline and Settings
 
@@ -815,7 +835,8 @@ The design and the owner's answers are in [plugins.md](plugins.md).
 
 ### Explorer
 
-The tool is the kit's heap reader, through `rimworld-perf look-serve`; [Running the kit](#running-the-kit) says how the program
+The tool is the game's own `look-serve`, found by the `look-inside` surface, so the page names no game and no tool. Only RimWorld has
+one today, the kit's heap reader (`rimworld-perf`). [Running the kit](#running-the-kit) says how the program
 holds it. Addresses are good within one snapshot only: a trail step back to an object from an earlier snapshot says it is gone and
 offers the overview. Trail steps name an object by a token and the snapshot's number, never by its memory address.
 
@@ -901,15 +922,18 @@ what failed, and exits 0 only when everything passed. It takes about 5 to 8 minu
 | Stage | Step | What it runs |
 | --- | --- | --- |
 | Rules | shared rules | `phobos_modkit rules check`: `CLAUDE.md` imports and `AGENTS.md` names `every-session.md` |
+| Rules | products | `phobos_modkit products check`: `config/products.json` |
 | Rules | code guards | `phobos_modkit code guards`: no page reads the live place, runs a raw clock or offers its keys past `thisPage()` (`config/code-guards.json`; each exception says why) |
+| Rules | doc budget | `phobos_modkit doc-budget check`: no page is over its words in `config/doc-budget.json` |
+| Rules | own plugins | The unit tests of `own-plugins/`, in `own-plugins/tests/` |
 | Web | web format | Prettier `--check .` (Markdown is left out by `.prettierignore`) |
 | Web | web types | `svelte-check --fail-on-warnings` |
-| Web | web tests | Vitest: 60 `*.test.ts` files under `src/` |
+| Web | web tests | Vitest: every `*.test.ts` under `src/` |
 | Web | web build | `vite build` |
 | Rust | rust format | `cargo fmt --all -- --check` |
 | Rust | rust lints | `cargo clippy --locked --all-targets -- -D warnings` |
-| Rust | rust tests | `cargo test --locked`: 40 host test files, 10 core test files |
-| Window | window audit | Playwright: 34 specs in `tests/accessibility/`, Chromium, `vite preview` on 127.0.0.1:4173 |
+| Rust | rust tests | `cargo test --locked`: the host's tests, `companion-core`'s, and the frame trial |
+| Window | window audit | Playwright: every spec in `tests/accessibility/`, Chromium, `vite preview` on 127.0.0.1:4173 |
 | Window | desktop program | `tauri build --no-bundle` (no installer) |
 
 **Tests that hold a rule:**
@@ -921,6 +945,7 @@ what failed, and exits 0 only when everything passed. It takes about 5 to 8 minu
 - `src/lib/guide/entries.test.ts`: every page has an entry, links go to entries that exist, Take me there goes where a page can
   show, and every entry is reached from somewhere.
 - `src/lib/shortcuts/shortcuts.test.ts`: keys that can work together differ; at most one of Shift, Ctrl, Alt.
+- `src/lib/shell/tauriImports.test.ts`: only `desktopClient.ts` files import `@tauri-apps/*`.
 - `src/lib/shell/presentation.test.ts`: the version in `package.json` and `src-tauri/Cargo.toml` match.
 - `tests/accessibility/page-rules.spec.ts`: every page kept alive at once (`tests/kept/`, served by Vite on 127.0.0.1:4174 and
   never part of the program); a hidden one runs no clock, listener, request, chart or globe, and is not in the document.
@@ -928,8 +953,7 @@ what failed, and exits 0 only when everything passed. It takes about 5 to 8 minu
   the installed program's CSP on the page so a picture it would refuse fails here too.
 - Rust host tests: each module's checks and argument building, with no kit run and no window.
 
-**Not checked by a test:** that only `desktopClient.ts` files import `@tauri-apps/*` (it holds today), and that every command
-stays one line.
+**Not checked by a test:** that every command stays thin.
 
 ## How to add a page
 
@@ -942,16 +966,16 @@ A checklist, in the order the work usually goes. Each item is something a test o
 3. **The host module.** `src-tauri/src/<page>_page.rs`: check every name, build `Args` (window text through `given`), check the
    manifest for any change, run through `kit::run_hearing`, return `Outcome` or data. Shared parts go in `companion-core`.
    Tests in `src-tauri/src/tests/<page>_page.rs`.
-4. **The commands.** In `src-tauri/src/lib.rs`: `mod <page>_page;`, one `#[tauri::command]` per request, one line each, an
+4. **The commands.** In `src-tauri/src/lib.rs`: `mod <page>_page;`, one `#[tauri::command]` per request, only delegating, an
    `on_progress: Channel<kit::Progress>` where work takes time, and each name in `generate_handler!`.
 5. **The window folder.** `src/lib/<page>/`: `desktopClient.ts` (`ask`, `progressChannel`), `presentation.ts` with its tests,
    `types.ts`, and the `.svelte` view, written to **the page rules** (`AGENTS.md`: `thisPage()` for its place, its clocks, its
    shortcuts and its unsaved work). Look in `src/lib/shell/` and `src/app.css` before writing a helper or a style.
-6. **The page's name.** `PAGE_NAMES` (`src/lib/navigation/place.ts:5`), and its plugin's `pages` in `config/plugins.json` if not everyone needs it.
+6. **The page's name.** `PAGE_NAMES` (`src/lib/navigation/place.ts`), and its plugin's `pages` in `config/plugins.json` if not everyone needs it.
 7. **The page list.** `PageRail.svelte`: its `page-<name>` words and its group; `waiting.svelte.ts` if it counts what waits.
 8. **The App.** `src/App.svelte`: import the view, add its `page.<name>` shortcut to the page map, its branch, its
    `source-body-<name>` line; and the same view in `tests/kept/Kept.svelte`, which checks it sleeps while hidden.
-9. **Tabs**, if it is too long for one scroll: its row in `PAGE_TABS` (`src/lib/shell/tabs.ts:27`), at most nine.
+9. **Tabs**, if it is too long for one scroll: its row in `PAGE_TABS` (`src/lib/shell/tabs.ts`), at most nine.
 10. **Shortcuts.** `src/lib/shortcuts/actions.ts`: `page.<name>`, its moves in a scope of its own (added to `SCOPES` and
     `TOGETHER`), `forAgents` where it applies; the view calls `offerKeys`. A single key first where one is free.
 11. **Words.** Every key in `locales/en-AU.json`: the page's, its shortcuts' (`shortcut-…`), its scope's, its tabs'.

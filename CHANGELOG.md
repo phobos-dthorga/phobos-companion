@@ -2,6 +2,17 @@
 
 Maintained from 9 November 2026.
 
+## [Unreleased]
+
+### Changed
+
+- **The plugin pages agree with each other and with the program.** One way to sign and publish our own plugins, with the same folder,
+  key and signer on both pages; the plugin key is said to be still to be made; AI services are in the table of what a plugin asks for;
+  and a job's own time limit is told apart from a report's. docs/plugins.md, docs/publishing-plugins.md, docs/plugin-abilities.md.
+- **The architecture page names files and functions, never line numbers or counts**, which had gone stale since 0.69.2. Its worked
+  example, its list of online kinds and its table of the gate's steps are as the code stands; Updates, System activity and Setup have
+  sections of their own. Nothing in the program changes. docs/architecture.md.
+
 ## [0.215.0] - 2026-12-23
 
 **The tool kit is ready before a page asks it**, so pages of small readings open a little sooner (slice sp-s5.2 of phobos-rimworld,

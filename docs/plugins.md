@@ -12,8 +12,8 @@ Atlas, its settings, working by itself, plugins without code and AI services are
 
 ## Read this first (gotchas)
 
-- **No key, no signed plugin.** `config/plugin-keys.json` holds the public halves of the keys trusted, and starts empty: every plugin
-  then counts as unsigned, and the public list stays empty. The key is the owner's to make
+- **No key, no signed plugin.** `config/plugin-keys.json` holds the public halves of the keys trusted, and is still empty: every plugin
+  counts as unsigned, and the public list stays empty. The key is the owner's to make
   ([the steps](#the-owners-one-time-setup)), **never the updater's, and never an agent's**.
 - **Signed means "from whom, and unchanged"**, never "safe".
 - **A running plugin will not be locked in.** A separate process contains a crash, not a bad intention: it can touch whatever the
@@ -92,6 +92,7 @@ kit's `plugins check`, held together by `fixtures/plugins/manifests.json` in the
 | `programs` | It is handed the search path and the person's own folders | It is not |
 | To work by itself (0.140.0): not an ask, as it starts off | Its reports marked `itself` run as often as the person chose, and only read | They run on a press |
 | `changes`, `money` (0.139.0) | A plan of its jobs may name files and picks, or a cost, and waits for its own yes | A plan that names one is refused |
+| `ai` (0.142.0) | A plan of its jobs may name requests to AI services, which [the Companion asks](plugin-abilities.md#an-ai-service-asked-through-the-companion-built-01420) after that yes | A plan that names one is refused |
 
 **None of this is a wall**, and the card says so: the program runs as the person, so it could find any of it by itself.
 
@@ -99,7 +100,7 @@ kit's `plugins check`, held together by `fixtures/plugins/manifests.json` in the
 
 | Press | What happens |
 | --- | --- |
-| **Look at a plugin file**, or **Look at** one of the public list | The system's own file dialog; the file is read whole in memory and every rule checked. A copy is kept to install from, one at a time |
+| **Look at a plugin file…**, or **Look at** one of the public list | The system's own file dialog; the file is read whole in memory and every rule checked. A copy is kept to install from, one at a time |
 | **Install** | Its files go to `plugins/files/<id>/<version>/`, whole or not at all. Nothing runs |
 | **Allow all of this and switch it on** | What that version asks for is allowed, and it is on. Bound to the version shown |
 | **Read the warning before allowing** | For an unsigned plugin that runs anything, in place of the press above: the warning, a tick, then **Allow it at my own risk** |
@@ -122,7 +123,7 @@ kit's `plugins check`, held together by `fixtures/plugins/manifests.json` in the
 | **Its own pages of the Guide are tasks and terms only** | F1 and each page's entry stay the Companion's |
 | **An older version may be installed over a newer one** | The person chose it; the card says it is older, and the newer one then never puts itself in again |
 | **What a plugin keeps is not in the records backup** | Unknown sizes. Ask for it if one keeps something precious |
-| **Limits**: 32 MB a file, 64 MB unpacked, 512 files, five minutes a run | Longer than any report needs |
+| **Limits**: 32 MB a file, 64 MB unpacked, 512 files, and five minutes for a report or for making a job's plan | Longer than any needs. A job itself runs for the minutes its plan said, up to a day |
 
 **What a next game needs:** nothing. A plugin for one game names that game's id, and one for the whole PC names none.
 
@@ -165,7 +166,8 @@ Agents never do these: the key is a credential.
 
 ### What the owner does with the key
 
-Each asks for the key's password, and is the owner's alone. Run them in `external/phobos-modkit/python`.
+Each asks for the key's password, and is the owner's alone. Run them in `external/phobos-modkit/python`. Every step from signing one of
+our plugins to its place on the public list is in [publishing-plugins.md](publishing-plugins.md#publish-the-owners-steps-then-an-agents).
 
 | To | Command |
 | --- | --- |

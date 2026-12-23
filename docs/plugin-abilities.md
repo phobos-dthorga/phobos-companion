@@ -1,4 +1,4 @@
-# What plugins can do next: four more abilities (design, 4 Dec 2026)
+# What plugins can do beyond reports and pages (design, 4 Dec 2026)
 
 **What a plugin may do beyond reports and pages of its own, and what the Companion holds each ability to.**
 
@@ -103,7 +103,7 @@ The form of each is in [plugin-authors.md](plugin-authors.md#home-and-the-atlas)
 | Part | What it is |
 | --- | --- |
 | Home | A report with `surface: "home"` gives up to three notes in `data.home`. They stand on **Needs you** with the plugin's name and when they were read, and an empty list takes them away |
-| The Atlas | A report with `surface: "atlas"` gives places and lines in `data.atlas`. It is a button over the map: a press reads it, another takes it away |
+| The Atlas | A report with `surface: "atlas"` gives places and lines in `data.atlas`. It is a button over the map: a press reads it, and it stays while other pages are looked at, until another press takes it away or the Companion closes |
 | Charts and Picks | Reports draws a plugin's charts, and a [job](#slice-6-jobs-that-wait-for-a-yes-built-01390) offers picks |
 | Settings | A list in `plugin.json`: a switch, a choice, a number, a text or a folder. The Companion draws, checks and keeps them, and tells the plugin's programs and pages how they stand |
 | By itself | Reports marked `itself`. On the plugin's panel, under the list of what would be read: **Never**, **Each hour**, **Every 6 hours** or **Once a day**, and **Do it now** |
@@ -127,7 +127,7 @@ flowchart TD
 | **`surface` says where a report goes**, as it already did for a globe | A Companion that doesn't know the page lists the report on Reports, and loses nothing |
 | **A note on Home counts as something that needs you** | Every line there does. The guide for authors says: give none when nothing waits |
 | **At most 3 notes for each report** | Home is for what matters most |
-| **An Atlas layer is asked for with a press**, and stays until the Companion closes | Nothing of a plugin's runs because a page was opened |
+| **An Atlas layer is asked for with a press**, and forgotten when the Companion closes | Nothing of a plugin's runs because a page was opened |
 | **A line goes from tile to tile** between the points it names | It lies on the planet, and can be read in **The tile you picked** |
 | **A place or line on a tile the planet hasn't is left out, and counted** | The plugin may have read another world |
 | **The window names no folder**: it is picked in the system's own dialog | As everywhere in the Companion |

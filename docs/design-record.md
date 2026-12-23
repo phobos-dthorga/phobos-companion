@@ -5,7 +5,7 @@ chose, what the agent chose for them to revise, and the risk where one was grade
 [architecture.md](architecture.md)** ("How each part works"); what each version delivered is in the [changelog](../CHANGELOG.md);
 how to use it is the Guide (F1 in the program). Planning documents of finished work are in [history/](history/README.md).
 
-- **Nothing counts as tested on screen until the owner says so.** The owner approved the mock-up on 9 Nov 2026 ("I like the
+- **Only the owner's word makes a thing tested or passed.** The owner approved the mock-up on 9 Nov 2026 ("I like the
   purple vibe") and has used the window since 0.66.0; a section says where the owner has seen something work.
 - **Open choices are on the Decisions page** (`config/decisions.json`); an agent choice below stands until the owner revises it.
 - The research behind the program, with sources, is phobos-rimworld's

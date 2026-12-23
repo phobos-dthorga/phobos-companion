@@ -4,6 +4,11 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+### Changed
+
+- **The Guide and the test list say what the shared rule on testing now says**: only your word makes a row tested or passed, and a
+  test list may also mark a row accepted, by proof or as seen often (phobos-rimworld's slice ta-s1). docs/test-list.md.
+
 ## [0.211.0] - 2026-12-23
 
 **When a plugin's job fails or is stopped after it was paid for, the Companion says what came and what it cost** (the owner's screen

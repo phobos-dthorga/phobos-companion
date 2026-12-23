@@ -8,7 +8,9 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 - **To answer**: open **Tests** (key 4), choose **D'thorga Tools**, and press **Passed** or **Failed** on a row. Or tell a session
   "2 yes", or "2 no: what you saw".
 - **A row with no verdict means no verdict has been given**, and nothing more.
-- **Only the owner's verdict passes a row.** The checks in the gate run in a browser with made-up answers, so they pass none.
+- **Only the owner's word makes a row tested or passed.** A test list may also **accept** a row without it, by proof or as seen often,
+  and always says which (the shared rule, `rules/every-session.md` in phobos-modkit). This list never does: its rows are looks, and how
+  a thing looks is only ever the owner's. The checks in the gate run in a browser with made-up answers, so they are never proof.
 
 ## For whoever writes a row
 

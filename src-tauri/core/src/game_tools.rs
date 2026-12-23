@@ -351,7 +351,10 @@ impl Store {
         if prefs::read_json(&file).ok().flatten().as_ref() == Some(&said) {
             return Ok(());
         }
-        prefs::write_json(&file, &said)
+        prefs::write_json(&file, &said)?;
+        // Runs of the kit begun with other tools go now, rather than when one is next asked (0.215.0).
+        crate::ready::HERE.let_go();
+        Ok(())
     }
 
     /// Takes away what is no longer used, as the program starts and before anything reads them: older versions, and a half-written one.

@@ -136,8 +136,8 @@ presentation.test.ts` (ordering and stepping), and `tests/accessibility/picks.sp
 
 ## Running the kit
 
-**Every kit call is a process.** About 0.16 s to start on the owner's PC, against 0.2 to 2.7 s for the work itself. There is no
-long-lived Python except the Explorer's.
+**Every kit call is a process.** About 0.12 s to start on the owner's PC, against 0.2 to 2.7 s for the work itself. A reading's may be
+begun beforehand (below). There is no long-lived Python that answers twice except the Explorer's.
 
 **The kit's exit code does not decide.** A tool may exit 1 with a finding and still print its report. Only a missing or
 unreadable envelope is a failure (`kit.rs:110`). A refusal is `data.ok: false` with `data.refusal` (`Outcome`, `kit.rs:211`).
@@ -179,6 +179,22 @@ installed.
 - While a page waits, for a turn or for a lock another run holds (the kit's `holder`), its progress carries `waiting`, and
   `ProgressBar.svelte` lists what is in the way with Stop it (`stop_reading`).
 - A run that is more than a reading is followed with no limit.
+
+**Runs begun beforehand** (`ready.rs`; phobos-modkit's `ready.py`). `python -m phobos_modkit --ready` starts, reads what most reports
+use, and waits for one line of words; then it is the ordinary run, once.
+
+- `ready::HERE` holds three, from the first `page_opened` or `page_put_aside` on. `run_with_input` gives one to a reading with no
+  text of its own, never to the manifest, a plugin's command or anything that writes. The one taken is replaced on a thread.
+- **Each has a key**: `kit::made_by` (the kit's files, the games' tools) and the program's environment. The key is taken before a run
+  is begun and again before it is given its words; one whose key moved is ended, and so is one that waited an hour.
+- One gone before it had its words is passed over, and an ordinary run starts when none is left. Three gone in a row stop new ones for
+  ten minutes, or until the key moves. Any other failure is the reading's own, and is never tried twice.
+- They are let go while under a tenth of the PC's memory is free. `before_exit` ends them and waits for their end, so the installer
+  finds no Python in use; `updates::install_now` lets them back when nothing was installed.
+- From its words on, `watched::follow`, Stop it and the timings treat one as any run.
+
+**The kit's compiled files** go to `ready::compiled` by `-X pycache_prefix`. `PYTHONDONTWRITEBYTECODE` stays set, so what the kit
+starts writes none; the kit allows its own.
 
 **Pages kept in memory** (`src/lib/shell/keep.ts`, `keeping.svelte.ts`, `PageFrame.svelte`). The App draws one `PageFrame`
 for the page in front and one for each page kept; a hidden one is out of the document and asleep (the page rules, `AGENTS.md`).
@@ -279,6 +295,7 @@ check as the press.
 | `pages-kept.json` | Host, `kept_answers.rs` | Settings → Games, Pages kept in memory | 0, 1, 3 or 5 (starts at 1); `prefs` |
 | `page-speed.json` | Core, `page_times.rs` | Each page opened, **without a press** | Written whole through `prefs`; one it can't read is never written over. A record: it cannot be made again |
 | `<timings folder>/companion-speed/<version>/<time>-<page>.json` (outside the data folder: the setting `companionSpeedPath`, else the tools' cache) | Core, `page_times.rs`, by Phobos Scope's recorder | Each page opened, **without a press** | Never replaces a file; page names of small letters only. Clean up lists those of a version unused for two weeks |
+| `<tools' cache>/companion-compiled/<version>/` (outside the data folder) | The kit's own Python, told by `kit_command` | Any run of the kit, **without a press** | Compiled copies of the kit's own files, never a record. Clean up lists those of a version unused for two weeks |
 | `answers/<command>/<key>.json` | Host, `kept_answers.rs` | After each slow reading `config/kept-answers.json` names, **without a press** | Only those commands, keys of plain names; with its layout, the kit that made it and how long its last five readings took; written whole and moved into place; never a record (the kit's `records` leaves it out) |
 | `setup.json` | Host, `setup_page.rs` | Settings → Setup, I don't need it | Keys of programs the tools list, sorted, each once; `prefs` |
 | `chat.json` | Host, `chat_page.rs` | Settings → AI, Chat with an agent | On or off (starts off); an agent from `config/chat-agents.json`; how its commands are handled (`refused`, `ask`, `automatic`; Ask when absent), sorted by `companion_core::commands` from `config/chat-commands.json` and run by `companion_core::terminals`; `prefs` |

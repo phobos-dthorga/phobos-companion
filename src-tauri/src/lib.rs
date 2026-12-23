@@ -74,7 +74,7 @@ mod view_picture;
 mod viewable;
 
 use companion_core::failure::{Failure, FailureCode};
-use companion_core::{changed, held_answers, kit, lanes, page_times};
+use companion_core::{changed, held_answers, kit, lanes, page_times, ready};
 use std::time::Instant;
 use tauri::Manager;
 use tauri::ipc::Channel;
@@ -190,11 +190,15 @@ where
     .await
 }
 
-/// Lets go of the answers held in memory (0.213.0): the window says when the PC runs short of it.
+/// Lets go of the answers held in memory (0.213.0), and of the kit's runs that wait (0.215.0): the window says when the PC runs short of it.
 #[tauri::command]
 async fn let_answers_go() -> Result<(), Failure> {
     held_answers::HERE.clear();
-    Ok(())
+    blocking(|| {
+        ready::HERE.let_go();
+        Ok(())
+    })
+    .await
 }
 
 /// A slow reading's last answer and when it was read, for the page to show while it reads again (0.116.0).
@@ -400,6 +404,8 @@ fn before_exit() {
     companion_core::plugin_tools::stop_all();
     // The tools' readings would go on with nobody to answer, and keep an update waiting (0.142.1).
     companion_core::at_work::HERE.end();
+    // And those begun beforehand hold the very Python an update writes over (0.215.0).
+    ready::HERE.end();
 }
 
 /// Which of these programs run now (0.123.0), so a page that waits on a game closing sees it close. Only reads.
@@ -427,12 +433,15 @@ fn page_opening(id: u64, page: String, came: page_times::Came, before: Option<pa
 #[tauri::command]
 fn page_opened(id: u64, ready_ms: f64, draw_ms: f64, readable_ms: Option<f64>) {
     page_times::opened(id, ready_ms, draw_ms, readable_ms);
+    // The first page has all it asked for, so the kit's next runs may be begun beforehand without joining the start's rush (0.215.0).
+    ready::HERE.open();
 }
 
 /// The window was hidden while the page opened, so its time is not kept (0.208.0).
 #[tauri::command]
 fn page_put_aside(id: u64) {
     page_times::put_aside(id);
+    ready::HERE.open();
 }
 
 /// How long the Companion's own pages took to open, version by version (0.208.0). Only reads.

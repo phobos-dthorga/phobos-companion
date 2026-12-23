@@ -42,8 +42,10 @@ fn open(times: &PageTimes, id: u64, page: &str, ready: f64) {
     within(id, || {
         drop(times.wait());
         drop(times.run("tests list"));
+        times.begun_ahead();
         times.answered(2_000);
     });
+    times.begun_ahead();
     assert!(times.opened(id, ready, 20.0));
     times.settled(id, Some(300_000_000));
 }
@@ -57,6 +59,7 @@ fn one(page: &str, came: &str, ready: Option<f64>, left: Option<f64>) -> Opening
         readable_ms: None,
         draw_ms: ready.map(|_| 10.0),
         runs: 2,
+        begun_ahead: 1.0,
         waited_ms: 5.0,
         kit_ms: 50.0,
         answer_bytes: 1_000.0,
@@ -77,6 +80,7 @@ fn an_opening_is_one_capture_phobos_scope_reads() {
     assert_eq!((opening.page.as_str(), opening.came.as_str()), ("tests", "page"));
     assert_eq!((opening.ready_ms, opening.draw_ms, opening.left_ms), (Some(400.0), Some(20.0), None));
     assert_eq!((opening.runs, opening.answer_bytes, opening.memory_bytes), (1, 2_000.0, Some(300_000_000.0)));
+    assert_eq!(opening.begun_ahead, 1.0, "one asked by no page is not counted");
     assert!(opening.recording_ms > 0.0, "what measuring cost is Scope's own figure");
     let kept = times.report();
     assert_eq!((kept.versions.len(), kept.versions[0].pages[0].openings, kept.problem), (1, 1, None));

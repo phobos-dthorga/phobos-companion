@@ -180,6 +180,7 @@ pub fn install_now(before_exit: impl FnOnce()) -> Result<(), String> {
     let installed = install(true);
     // Still here, so it was not installed: the pages go on.
     companion_core::at_work::HERE.stay();
+    companion_core::ready::HERE.stay();
     installed
 }
 

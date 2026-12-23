@@ -22,7 +22,7 @@ fn gone(child: &mut Child) -> bool {
 
 fn reading<'a>(at_work: &'a AtWork, child: &Child) -> Reading<'a> {
     let reading = at_work.begin("boats list".to_owned(), None, None);
-    reading.runs(child);
+    reading.runs(child, None);
     reading
 }
 
@@ -43,7 +43,7 @@ fn closing_ends_the_readings_and_nothing_else() {
     drop(held);
     at_work.stay();
     let held = at_work.begin("boats list".to_owned(), None, None);
-    let tied = held.runs(&writes);
+    let tied = held.runs(&writes, None);
     assert!(writes.try_wait().unwrap().is_none());
     if let Some(tied) = &tied {
         tied.let_go();

@@ -488,6 +488,10 @@ The layers, the folder map, a page's parts, how the kit runs and how to add a pa
   never answer is ended, in words, on its page. **Only what the kit's manifest says `reads` is ever ended, stopped or listed with
   Stop it** (`kit::only_reads`); a run that builds, installs or writes has no limit. `src-tauri/core/tests/stuck_reading.rs` shows it
   with real processes. A new way of running a kit tool that only reads goes through `kit::run_hearing`, or keeps these rules itself.
+- **Runs of the kit begun beforehand answer readings only** (0.215.0; phobos-rimworld's slice `sp-s5`; `companion_core::ready`), each
+  once. `kit::run_with_input` alone gives one, and only to what `only_reads`; **anything a run is begun with that can change while the
+  program is open belongs in its key**, as the kit's files, the games' tools and the environment do. What ends the program or
+  replaces its files ends them first (`before_exit`).
 - **Every page's opening is timed** (0.208.0; phobos-rimworld's slice `sp-s1.2`; `companion_core::page_times`,
   `src/lib/shell/openings.ts`), so a new page needs nothing of its own. **A new way of running a kit tool that only reads tells
   `page_times::HERE`** (`run`, `wait`, `answered`), as `kit::run_with_input` does, and **work handed to another thread takes its

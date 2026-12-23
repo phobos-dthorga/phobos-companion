@@ -2545,3 +2545,37 @@ moment later, and only readings asked ahead could be joined. A page's can be now
 - **32 MB of text** at most, all let go when under a tenth of the PC's memory is free.
 - **Designs and Settings never wait in the queue**: each takes about a second or less.
 - **Saves and Search show no last answer**, since they read what the person chose there; nor does Game files, which is quick.
+
+## The tool kit, ready before it is asked (built 23 Dec 2026, 0.215.0; kit 1.318.0; phobos-rimworld's slice sp-s5)
+
+**The design is phobos-rimworld's `docs/development/companion-speed.md`, SP7 and SP20 to SP26**, with the owner's card and why a run
+answers once rather than staying up. How it works is in [architecture.md](architecture.md), "Runs begun beforehand".
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | Open pages of small readings a little sooner, and see Home fill sooner |
+| What does it stop them doing? | Nothing |
+| How does it change the way they work? | Hardly at all: it is a small gain |
+| What outside it notices? | Three small Python processes in Task Manager, and one more folder in the tools' cache and on Clean up |
+
+**Risk: low.** Each answer comes from a process that has had no other question.
+
+**Timed on 23 Dec 2026** with the installer's own Python and a kit with no compiled files beside it, middle figures of four runs on the
+owner's PC while other work ran, so other days will differ:
+
+| Reading | As before | Compiled files kept | Begun beforehand too |
+| --- | --- | --- | --- |
+| `claims list` | 0.13 s | 0.12 s | 0.02 s |
+| `decisions list` | 0.15 s | 0.11 s | 0.03 s |
+| `settings list` | 0.39 s | 0.26 s | 0.16 s |
+| `manifest` (never begun beforehand) | 1.40 s | 0.69 s | |
+
+**Agent choices, owner to revise:**
+
+- **The environment is in a run's key.** Setup reads the PATH afresh after a program was installed, and a run begun before would not
+  find that program.
+- **The compiled files are in the tools' cache, by version of the Companion**, not in its data folder: the cache is where the person
+  put what can be made again, and Clean up lists it already. By version, since Python tells a changed file only by size and time.
+- **Three gone in a row stop new ones for ten minutes**, so a guard on the PC that ends them is not fed for ever.
+- **They begin again after memory was short** at the next look, every half minute.
+- **No setting.**

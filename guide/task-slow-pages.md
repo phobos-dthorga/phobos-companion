@@ -19,5 +19,8 @@ see: page-about, term-kept-page, task-clean-up, task-change-folder
 - **Waiting a turn** is time behind other slow readings. **In the tools** is the tools' own time, which can add up to more than the opening when they run side by side.
 - **Window memory after** is everything the window held, with how far that is above the lightest page.
 
+### Three small Python processes in Task Manager
+They are the Companion's tools, started ahead so a page's quick readings come sooner. Each answers one and ends, and another takes its place. They use no processor time while they wait, go when memory runs short, and end when you close the Companion.
+
 ### What it keeps
-One small file for each opening, in a folder you can change in **Settings → Folders and files**, **Timings of the Companion's own pages**. They hold the names of pages and tools, never of your games or repositories, and never leave this PC. [Clean up](task-clean-up) lists the ones of versions you no longer use; the figures stay.
+One small file for each opening, in a folder you can change in **Settings → Folders and files**, **Timings of the Companion's own pages**. They hold the names of pages and tools, never of your games or repositories, and never leave this PC. [Clean up](task-clean-up) lists the ones of versions you no longer use; the figures stay. It lists the tools' **companion-compiled** folder the same way: compiled copies of the tools' own files, made again when needed.

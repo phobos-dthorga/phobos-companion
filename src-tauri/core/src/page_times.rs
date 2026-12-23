@@ -13,6 +13,7 @@
 //! | `opening.left` | A gauge in ms, in place of `ready` and `draw`: how long the person had waited when they went elsewhere |
 //! | `opening.memory` | A gauge in bytes: the window's own processes, a moment after the page was ready |
 //! | `kit.run` | A scope for each run of the tool kit the page made, waiting for another's lock included |
+//! | `kit.ready` | An increment for each run that was begun beforehand (0.215.0, `ready`), timed from when it was given its words |
 //! | `kit.turn` | A scope for each wait: for a turn among the slow readings, or for the same reading already under way |
 //! | `kit.answer` | An increment in bytes: what the kit printed |
 //! | `kit.reading` | The tool and report of each run, never its options, which hold folders and names |
@@ -60,6 +61,7 @@ const LEFT: &str = "opening.left";
 const MEMORY: &str = "opening.memory";
 const RUN: &str = "kit.run";
 const TURN: &str = "kit.turn";
+const BEFOREHAND: &str = "kit.ready";
 const ANSWER: &str = "kit.answer";
 const READING: &str = "kit.reading";
 const PAGE_KEY: &str = "page";
@@ -119,6 +121,8 @@ pub struct Opening {
     pub readable_ms: Option<f64>,
     pub draw_ms: Option<f64>,
     pub runs: u64,
+    /// Those of them that were begun beforehand; none in captures from before 0.215.0.
+    pub begun_ahead: f64,
     pub waited_ms: f64,
     pub kit_ms: f64,
     pub answer_bytes: f64,
@@ -145,6 +149,7 @@ impl Opening {
             readable_ms: last(READABLE),
             draw_ms: last(DRAW),
             runs: ran(RUN).map_or(0, |one| one.calls),
+            begun_ahead: sum(BEFOREHAND).unwrap_or(0.0),
             waited_ms: ran(TURN).map_or(0.0, |one| one.total_ms),
             kit_ms: ran(RUN).map_or(0.0, |one| one.total_ms),
             answer_bytes: sum(ANSWER).unwrap_or(0.0),
@@ -282,20 +287,24 @@ fn read_trend(file: &Path) -> Result<Trend, String> {
     }
 }
 
+/// A folder the person's settings name, or a variable in their place.
+fn named(variable: &str, setting: &str, data: &Path) -> Option<PathBuf> {
+    env::var(variable)
+        .ok()
+        .filter(|text| !text.is_empty())
+        .or_else(|| plugins::central_value(setting, data))
+        .map(PathBuf::from)
+        .filter(|path| path.is_absolute())
+}
+
+/// The tools' cache, as the tools find it.
+pub fn tools_cache(data: &Path) -> PathBuf {
+    named(CACHE_VARIABLE, CACHE_SETTING, data).unwrap_or_else(|| env::temp_dir().join(CACHE_DEFAULT))
+}
+
 /// Where the captures go: the setting's folder, else the tools' cache, always in a folder of their own.
 fn folder(data: &Path) -> PathBuf {
-    let named = |variable: &str, setting: &str| {
-        env::var(variable)
-            .ok()
-            .filter(|text| !text.is_empty())
-            .or_else(|| plugins::central_value(setting, data))
-            .map(PathBuf::from)
-            .filter(|path| path.is_absolute())
-    };
-    named(VARIABLE, SETTING)
-        .or_else(|| named(CACHE_VARIABLE, CACHE_SETTING))
-        .unwrap_or_else(|| env::temp_dir().join(CACHE_DEFAULT))
-        .join(FOLDER)
+    named(VARIABLE, SETTING, data).unwrap_or_else(|| tools_cache(data)).join(FOLDER)
 }
 
 /// Where one version's openings are kept.
@@ -342,6 +351,7 @@ pub struct PageTimes {
     left: Counter,
     memory: Counter,
     answer: Counter,
+    beforehand: Counter,
     reading: ContextLabel,
     place: Mutex<Option<Place>>,
     open: Mutex<Option<Open>>,
@@ -365,6 +375,7 @@ impl PageTimes {
             left: gauge(LEFT, "ms")?,
             memory: gauge(MEMORY, "bytes")?,
             answer: recorder.register_counter(ANSWER, "kit", "bytes", CounterKind::Increment)?,
+            beforehand: recorder.register_counter(BEFOREHAND, "kit", "runs", CounterKind::Increment)?,
             reading: recorder.register_context(READING, "kit")?,
             recorder,
             place: Mutex::default(),
@@ -503,9 +514,18 @@ impl PageTimes {
 
     /// A run of this opening's answered with this many bytes.
     pub fn answered(&self, bytes: usize) {
+        self.count(self.answer, bytes as f64);
+    }
+
+    /// A run of this opening's was begun beforehand.
+    pub fn begun_ahead(&self) {
+        self.count(self.beforehand, 1.0);
+    }
+
+    fn count(&self, counter: Counter, by: f64) {
         let open = lock(&self.open);
         if self.mine(open.as_ref()) {
-            self.recorder.sample(self.answer, bytes as f64);
+            self.recorder.sample(counter, by);
         }
     }
 

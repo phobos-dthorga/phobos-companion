@@ -92,9 +92,10 @@ impl Drop for Reading<'_> {
 
 impl Reading<'_> {
     /// The process that does the reading, held to this program (`process::Tied`). **Let go of the reading before the process**, whose
-    /// number is its own only until then. One that started while the program was closing ends at once.
-    pub fn runs(&self, child: &Child) -> Option<Arc<Tied>> {
-        let tied = Tied::to(child).map(Arc::new);
+    /// number is its own only until then. One that started while the program was closing ends at once. `held` is what holds one begun
+    /// beforehand already (0.215.0).
+    pub fn runs(&self, child: &Child, held: Option<Tied>) -> Option<Arc<Tied>> {
+        let tied = held.or_else(|| Tied::to(child)).map(Arc::new);
         *lock(&self.entry.process) = Some((child.id(), tied.clone()));
         if self.of.now().closing {
             self.entry.end();

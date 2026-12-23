@@ -2,9 +2,26 @@
 
 Maintained from 9 November 2026.
 
-## [Unreleased]
+## [0.215.0] - 2026-12-23
+
+**The tool kit is ready before a page asks it**, so pages of small readings open a little sooner (slice sp-s5.2 of phobos-rimworld,
+on tool kit 1.318.0; the owner's go and card of 23 Dec 2026). For every game. No new setting.
+docs/design-record.md.
+
+### Added
+
+- **Three runs of the tool kit wait, begun once the first page is ready**, and each answers one reading and ends. A small reading then
+  takes about a tenth of a second less; a long one is no different. They show as three small Python processes in Task Manager, go
+  while memory is short, and end when the Companion closes and before an update installs. src-tauri/core/src/ready.rs.
+- **Only what reads is given one**, and none begun with an older kit, another game's tools or an older PATH is ever used. When none can
+  be used, an ordinary run starts, as before.
+- **Each page's timing counts the runs that were begun beforehand** (`kit.ready` in its capture), so About's How fast pages open can be
+  explained. src-tauri/core/src/page_times.rs.
 
 ### Changed
+
+- **The tool kit's compiled files are kept, in the tools' cache, by version of the Companion.** Without them every run compiled the
+  kit again. The kit's own folder and your repositories still gain none, and **Clean up** offers those of a version no longer used.
 
 - **Each page of the documentation has a word budget, held by the gate.** The README and the pages of docs each have a number in
   config/doc-budget.json, their size after the clean-up of 23 Dec 2026 plus a quarter; a commit that takes a page over it fails until

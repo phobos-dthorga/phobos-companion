@@ -50,6 +50,7 @@ pub mod plugin_tools;
 pub mod plugins;
 pub mod prefs;
 pub mod process;
+pub mod ready;
 pub mod serve;
 pub mod setup;
 pub mod starters;

@@ -128,18 +128,20 @@ pub struct Watch<'a> {
     pub reading: Reading<'a>,
     pub what: String,
     pub limits: Limits,
+    /// What holds its process to this program already, when it was begun beforehand (0.215.0).
+    pub tied: Option<Tied>,
 }
 
 /// Follows a run to its end, passing on each progress line, and ends it when it is a reading (`watch`) that was stopped or will never
 /// answer. Every pipe is read or written on a thread of its own, so a tool that fills one never waits on another.
 pub fn follow(
     mut child: Child,
-    watch: Option<Watch<'_>>,
+    mut watch: Option<Watch<'_>>,
     listener: Option<Listener>,
     input: Option<Vec<u8>>,
 ) -> Result<Ended, Failure> {
     let failed = |problem: std::io::Error| Failure::new(FailureCode::ToolFailed, problem.to_string());
-    let tied = watch.as_ref().and_then(|watch| watch.reading.runs(&child));
+    let tied = watch.as_mut().and_then(|watch| watch.reading.runs(&child, watch.tied.take()));
     let (send, heard) = mpsc::channel();
     if let (Some(bytes), Some(mut stdin)) = (input, child.stdin.take()) {
         thread::spawn(move || {

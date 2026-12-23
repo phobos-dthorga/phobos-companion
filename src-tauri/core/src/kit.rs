@@ -3,6 +3,7 @@
 use crate::failure::{Failure, FailureCode};
 use crate::page_times::{self, HERE};
 use crate::process::hide_console;
+use crate::ready;
 use crate::watched::{self, Limits, Watch};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -125,7 +126,8 @@ pub fn run(tool: &str, arguments: &[String]) -> Result<Value, Failure> {
 }
 
 /// The kit run as a process for these arguments, as every request runs it: the pinned kit's Python, from the kit's folder, with no
-/// bytecode written, UTF-8 throughout and no console. Standard output and error are piped and standard input is closed; a kit
+/// bytecode written but the kit's own, in a folder of this program's (0.215.0, `ready::compiled`), UTF-8 throughout and no console.
+/// Standard output and error are piped and standard input is closed; a kit
 /// command that stays running (`serve`) pipes its input instead. Progress lines are asked for only when someone will hear them.
 pub(crate) fn kit_command(arguments: &[String], progress: bool) -> Result<Command, Failure> {
     let folder = kit_folder();
@@ -133,6 +135,10 @@ pub(crate) fn kit_command(arguments: &[String], progress: bool) -> Result<Comman
         return Err(Failure::new(FailureCode::KitMissing, folder.display().to_string()));
     }
     let mut command = Command::new(python());
+    if let Some(compiled) = ready::compiled() {
+        // The kit writes its own there; what it starts is told below to write none.
+        command.arg("-X").arg(format!("pycache_prefix={}", compiled.display()));
+    }
     command
         .args(["-m", PACKAGE])
         .args(arguments)
@@ -201,18 +207,25 @@ pub fn run_with_input(
             Some(_) => Err(Failure::refused(format!("{tool} is a plugin's, and takes no text"))),
         };
     }
-    // Progress is asked of every reading, heard or not: one that talks is not stuck.
-    let mut command = kit_command(arguments, listener.is_some() || reads)?;
-    if input.is_some() {
-        command.stdin(Stdio::piped());
-    }
     let timed = HERE.run(&what);
-    let child = command.spawn().map_err(not_started)?;
+    // A reading is given a run begun beforehand, when one waits (0.215.0): from here on it is a run like any other.
+    let beforehand = (reads && tool != MANIFEST && input.is_none()).then(|| ready::HERE.take(arguments)).flatten();
+    let (child, tied) = if let Some(given) = beforehand {
+        HERE.begun_ahead();
+        (given.child, given.tied)
+    } else {
+        // Progress is asked of every reading, heard or not: one that talks is not stuck.
+        let mut command = kit_command(arguments, listener.is_some() || reads)?;
+        if input.is_some() {
+            command.stdin(Stdio::piped());
+        }
+        (command.spawn().map_err(not_started)?, None)
+    };
     let watch = reading.map(|reading| {
         let least =
             if tool == MANIFEST { watched::MANIFEST } else { *LEAST.read().unwrap_or_else(PoisonError::into_inner) };
         let limits = least.after(page_times::usual(&what));
-        Watch { reading, what, limits }
+        Watch { reading, what, limits, tied }
     });
     let ended = watched::follow(child, watch, listener, input.map(<[u8]>::to_vec))?;
     drop(timed);

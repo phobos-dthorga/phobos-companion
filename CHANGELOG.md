@@ -4,6 +4,11 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+### Changed
+
+- **Tool kit 1.316.0, from 1.315.0.** Only the shared rules changed: a screen reads clearly, seven lines that every page here is now
+  held to when it is next designed or changed. Nothing in the program changes.
+
 ## [0.214.0] - 2026-12-23
 
 **About's How fast pages open also says how soon a page had something to read**: the moment it showed what it found last time, while

@@ -72,3 +72,9 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 | 20 | The tool kit ready beforehand (0.215.0) | Open **Decisions**, **Picks** and **Home** three times each, then **About** and its tab **How fast pages open**, and press each page in the table | Every page shows what it did before. Decisions and Picks took no longer than in 0.214.0, and usually about a tenth of a second less |
 | 21 | An update with the kit waiting (0.215.0) | With this version open for a minute, install the next one, by **Install now** or by closing the Companion | It installs without asking about a file or a Python in use, and no Python of the Companion's is left in Task Manager after closing |
 | 13 | How fast pages open (0.208.0) | Open **Mods**, **Tests** and **Home** three times each, then **About** and its tab **How fast pages open**. Press **Tests** in the table | The three pages are in the table with the time you waited, their tools and the window's memory, and Tests shows below it version by version |
+
+## Pictures
+
+| # | What it shows | What to do | What passes |
+| --- | --- | --- | --- |
+| 22 | A picture with long buttons (0.215.1) | With **Follow along** on, put your editor's cursor in a method with a long history and wait for its entries in the panel on the right. Press **Save a picture**, then open the picture | The picture ends where the window does, with nothing past the panel on the right. Each entry, and each **backups from before this** button, wraps inside the panel as on screen |

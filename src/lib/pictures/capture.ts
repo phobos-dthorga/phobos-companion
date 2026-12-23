@@ -109,18 +109,59 @@ export function openScrollingBoxes(element: HTMLElement): () => void {
   };
 }
 
+/** Whether some of these lines of words sit wholly below others: the words run over more than one line. */
+export function onSeveralLines(
+  lines: Iterable<{ top: number; bottom: number }>,
+): boolean {
+  let highestBottom = Infinity;
+  let lowestTop = -Infinity;
+  for (const { top, bottom } of lines) {
+    highestBottom = Math.min(highestBottom, bottom);
+    lowestTop = Math.max(lowestTop, top);
+  }
+  return lowestTop >= highestBottom - 1;
+}
+
+/**
+ * Whether any block of words in a button runs over more than one line on screen. Each block is looked at alone, so a button with
+ * a name above a short line of words, each whole, counts as not wrapping.
+ */
+export function wordsWrap(button: HTMLElement): boolean {
+  const blocks = new Map<Element, DOMRect[]>();
+  const walker = document.createTreeWalker(button, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (!node.textContent?.trim()) continue;
+    let block = node.parentElement ?? button;
+    while (
+      block !== button &&
+      block.parentElement &&
+      getComputedStyle(block).display === "inline"
+    )
+      block = block.parentElement;
+    range.selectNodeContents(node);
+    const lines = blocks.get(block) ?? [];
+    lines.push(...range.getClientRects());
+    blocks.set(block, lines);
+  }
+  return [...blocks.values()].some(onSeveralLines);
+}
+
 /**
  * Keeps each button's words on one line while the picture is taken (0.194.1); returns a function that puts each back. The picture
  * copies each button's measured width and draws its words without the page's own font, a touch wider, and a panel lets words
  * break anywhere, so a button's one word split in the picture: the owner's screen note of 17 Dec 2026 showed Build as "Buil" over
  * "d". Its words may now run a pixel past its edge in the picture instead.
+ *
+ * A button whose words wrap on screen is left to wrap (0.215.1): held to one line, a changelog entry in the Follow along panel ran
+ * far past the panel and made the whole picture wider than the window.
  */
-export function keepButtonWordsWhole(
-  buttons: Iterable<{ style: { whiteSpace: string } }>,
-): () => void {
-  const changed: { button: { style: { whiteSpace: string } }; was: string }[] =
-    [];
-  for (const button of buttons) {
+export function keepButtonWordsWhole<
+  B extends { style: { whiteSpace: string } },
+>(buttons: Iterable<B>, wraps: (button: B) => boolean): () => void {
+  const changed: { button: B; was: string }[] = [];
+  // All are looked at before any is changed: one button's change can move the words of the next.
+  for (const button of [...buttons].filter((one) => !wraps(one))) {
     changed.push({ button, was: button.style.whiteSpace });
     button.style.whiteSpace = "nowrap";
   }
@@ -475,6 +516,7 @@ export async function capture(
   const putBoxesBack = openScrollingBoxes(element);
   const putButtonsBack = keepButtonWordsWhole(
     element.querySelectorAll<HTMLElement>("button"),
+    wordsWrap,
   );
   const putBack = () => {
     putButtonsBack();

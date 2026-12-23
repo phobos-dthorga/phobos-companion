@@ -9,6 +9,7 @@ import {
   keepButtonWordsWhole,
   LOADING_MARK,
   MAX_PARTS,
+  onSeveralLines,
   PART_MIN_PX,
   partScale,
   pictureSlices,
@@ -80,13 +81,42 @@ describe("pictures of a page", () => {
       { style: { whiteSpace: "" } },
       { style: { whiteSpace: "normal" } },
     ];
-    const putBack = keepButtonWordsWhole(buttons);
+    const putBack = keepButtonWordsWhole(buttons, () => false);
     expect(buttons.map((b) => b.style.whiteSpace)).toEqual([
       "nowrap",
       "nowrap",
     ]);
     putBack();
     expect(buttons.map((b) => b.style.whiteSpace)).toEqual(["", "normal"]);
+  });
+
+  it("leaves a button whose words wrap on screen to wrap in the picture (0.215.1: a changelog entry ran far past its panel)", () => {
+    const short = { long: false, style: { whiteSpace: "" } };
+    const entry = { long: true, style: { whiteSpace: "" } };
+    const putBack = keepButtonWordsWhole([entry, short], (b) => b.long);
+    expect([entry.style.whiteSpace, short.style.whiteSpace]).toEqual([
+      "",
+      "nowrap",
+    ]);
+    putBack();
+    expect([entry.style.whiteSpace, short.style.whiteSpace]).toEqual(["", ""]);
+  });
+
+  it("tells words over several lines from words of two sizes side by side", () => {
+    expect(onSeveralLines([])).toBe(false);
+    expect(onSeveralLines([{ top: 10, bottom: 30 }])).toBe(false);
+    expect(
+      onSeveralLines([
+        { top: 10, bottom: 34 },
+        { top: 15, bottom: 31 },
+      ]),
+    ).toBe(false);
+    expect(
+      onSeveralLines([
+        { top: 10, bottom: 30 },
+        { top: 32, bottom: 52 },
+      ]),
+    ).toBe(true);
   });
 
   it("says a picture that would not load in words, never as [object Event]", () => {

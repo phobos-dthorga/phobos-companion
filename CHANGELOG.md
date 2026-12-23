@@ -2,7 +2,16 @@
 
 Maintained from 9 November 2026.
 
-## [Unreleased]
+## [0.215.1] - 2026-12-23
+
+**A picture of the window keeps long buttons inside their panels** (what the owner saw on 23 Dec 2026: the Follow along panel's
+changelog entries ran far past it). For every game. No new setting.
+
+### Fixed
+
+- **Long words on a button wrap in a picture as they do on screen.** Since 0.194.1 Save a picture and screen notes held every button's
+  words to one line, so a changelog entry in a thing's history ran far past its panel and made the picture much wider than the window.
+  Only a button whose words fit one line on screen is held to it now, so Build is still never split. src/lib/pictures/capture.ts.
 
 ### Changed
 

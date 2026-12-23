@@ -326,12 +326,35 @@ flowchart TD
 | **A picture or sound is never asked of a model on this computer** | There is no one way to ask one yet. A plugin can still run such a program itself |
 | **A busy service is asked twice more**, after 15 seconds and a minute; anything that may have been charged is never asked again | No one pays twice for one answer |
 | **What came is kept when the rest didn't**, and the job goes on if anything came | It was paid for, and the plugin is told what is missing |
-| **Answers stay when the job fails or is stopped**, with **Show the answers** beside it | The same reason. They go when the job falls out of the newest 20 |
+| **Answers stay when the job fails or is stopped**, with **Open the folder with what came** beside it (named so since 0.211.0) | The same reason. They go when the job falls out of the newest 20 |
 | **An answer that came is counted at its full price unless the service said less** | The month's sum should never be too low |
 | **At most 50 requests and 100 answers in a plan, and 128 KB of words** | More than that nobody reads |
 | **Nothing that can't be seen may be in a request** | What is read must be what is sent. Some joined emoji are refused with it |
 | **US dollars, without tax** | It is how every one of these services lists its prices |
 | **Three services for pictures and sounds**: OpenAI, fal, ElevenLabs | The ones the owner's own art and sound tools use |
+
+### A job that fails after it was paid for (0.211.0)
+
+The owner's screen note of 23 Dec 2026, after a job failed twice once its picture had come: "Did anything get made and was I charged?"
+The record knew, and the window didn't say. Now the banner over the plugin's page and the job's own entry say how many answers came,
+about what they cost and that they are kept, with the button that opens their folder. It holds for a job that failed, was stopped or
+was cut short, those of earlier versions too: what kind of answers they are is read from the kept files.
+
+**Finish it with what came** runs the `do` step again on the kept answers, and asks no service. The owner's answer of 23 Dec 2026 to
+"When a plugin's job fails after AI services answered, should there be a button to finish it with what came, paying nothing?": **Yes,
+showing the plan again first** (the lean; the others were **Yes, at one press** and **No, the folder is enough**). How it holds to the
+rules a job already has (agent's choices, for the owner to revise):
+
+- **It shows the plan again, whole, with nothing to pay, and waits for its own yes.** A yes is for one plan, once, and the files it
+  would replace may have changed since.
+- **The plan and what the program is told are kept with the job**, in `paid.json`, written after each answer and let go once the job
+  ended well. So only jobs begun with 0.211.0 or later can be finished.
+- **It goes on as the same job**, not a new one: what it cost, what it did and Put back stay one entry. If it fails again it can be
+  tried again.
+- **What was never asked stays unasked**: the program is told so, as it is of an answer that didn't come.
+- **It takes the plugin as it is then**, since the fault may have been the plugin's and mended by a newer version.
+- **Only while something came and is kept**, never for a job that ended well, nor for one cut short while its files were being put in
+  place: what it replaced must not be taken for its own.
 
 **No real request was ever sent in making this**: the tests stand in for every service.
 

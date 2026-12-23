@@ -44,6 +44,38 @@ export function outcome(job: PluginJob): {
 
 type Words = { key: string; args: Record<string, string | number> };
 
+/** The words for what came, by what it is (written out, so the catalogue check finds each). */
+const CAME_WORDS: Record<NonNullable<PluginJob["answers"]>, { key: string }> = {
+  pictures: { key: "jobs-came-pictures" },
+  sounds: { key: "jobs-came-sounds" },
+  answers: { key: "jobs-came-answers" },
+};
+
+/**
+ * What AI services had answered, and about what it cost, for a job that did not end well (0.211.0): it may be paid for all the same,
+ * and the person must know that before they try again. Nothing for a job that ended well, or when nothing came and nothing was charged.
+ */
+export function cameWords(job: PluginJob): Words[] {
+  if (!["failed", "stopped", "cut-short"].includes(job.how)) return [];
+  const sum = (of: (one: PluginJob["asked"][number]) => number) =>
+    job.asked.reduce((all, one) => all + of(one), 0);
+  const got = sum((one) => one.got);
+  const spent = sum((one) => one.spent);
+  if (got === 0)
+    return spent === 0
+      ? []
+      : [{ key: "jobs-came-none", args: { spent: dollars(spent) } }];
+  const came = job.answers
+    ? { ...CAME_WORDS[job.answers], args: { count: got } }
+    : { key: "jobs-came-gone", args: { count: got } };
+  return [
+    came,
+    sum((one) => one.most) > 0
+      ? { key: "jobs-came-cost", args: { spent: dollars(spent) } }
+      : { key: "jobs-came-free", args: {} },
+  ];
+}
+
 /** The words for each quality (written out, so the catalogue check finds each). */
 const QUALITY_WORDS: Record<
   NonNullable<PlanRequest["quality"]>,

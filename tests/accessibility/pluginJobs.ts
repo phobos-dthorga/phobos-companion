@@ -68,6 +68,7 @@ export const samplePlan = (change: Record<string, unknown> = {}) => ({
   cost: { most: "1.50", currency: "USD" },
   requests: [] as ReturnType<typeof sampleRequests>,
   asking: null as ReturnType<typeof sampleAsking> | null,
+  finishes: false,
   until: now() + 1800,
   ...change,
 });
@@ -106,7 +107,8 @@ export const sampleJob = (change: Record<string, unknown> = {}) => ({
   cost: { most: "1.50", currency: "USD" },
   spent: "0.80" as string | null,
   asked: [] as Record<string, unknown>[],
-  answers: false,
+  answers: null as string | null,
+  finish: false,
   said: ["Four pictures of rain."],
   progress: null,
   undo: true,

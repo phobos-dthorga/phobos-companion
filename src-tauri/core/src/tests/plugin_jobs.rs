@@ -26,7 +26,7 @@ else:
     said = job['plan']['own']
     Progress()('Writing', 1, 2)
     time.sleep(said.get('seconds', 0))
-    if said.get('fails'):
+    if said.get('fails') or ('until' in said and Path(said['until']).exists()):
         raise SystemExit('the paint ran out')
     for path in [file['path'] for file in job['plan']['files']] + ['stray.txt']:
         if path != said.get('forgets'):
@@ -405,7 +405,7 @@ fn a_plan_that_asks_ai_services_is_shown_whole_with_the_companions_own_price_and
     assert_eq!((job.how, job.why.as_deref()), (How::Done, None));
     assert_eq!(job.said, ["name 1 Whistler", "kettle 1 kettle-1.png", "kettle 2 kettle-2.png"]);
     assert_eq!(job.asked.iter().map(|one| (one.got, one.spent)).collect::<Vec<_>>(), [(1, 0), (2, 160_000)]);
-    assert!(job.answers && an_answer(&ready.desk, &job.id).unwrap().ends_with("kettle-1.png"));
+    assert!(job.answers == Some(Kept::Answers) && an_answer(&ready.desk, &job.id).unwrap().ends_with("kettle-1.png"));
     assert!(picture(&ready.desk, &shown.token, 1, 0).is_err(), "its plan waits no longer");
 }
 
@@ -415,13 +415,14 @@ fn paid_answers_stay_when_the_job_fails_after_them_and_it_never_starts_without_a
     fs::write(ready.mods.join("pot.png"), PNG).unwrap();
     let job = ready.done(asking_for(json!({"fails": true})));
     assert!(job.how == How::Failed && job.why.unwrap().contains("the paint ran out"));
-    assert!(job.answers && !ready.desk.folder(&job.id).join("made").exists());
+    assert!(job.answers.is_some() && !ready.desk.folder(&job.id).join("made").exists());
+    assert_eq!(job.asked.iter().map(|one| (one.got, one.spent)).collect::<Vec<_>>(), [(1, 0), (2, 160_000)]);
 
     let no = || Err(crate::ai_make::Trouble::new("not today"));
     of(&ready.services.answers).extend([no(), no(), no()]);
     let job = ready.done(asking_for(json!({})));
     assert!(job.how == How::Failed && job.why.unwrap().contains("the job itself was not started: not today"));
-    assert!(!job.answers && !ready.desk.folder(&job.id).exists(), "nothing is left of what came to nothing");
+    assert!(job.answers.is_none() && !ready.desk.folder(&job.id).exists(), "nothing is left of what came to nothing");
 
     of(&ready.services.answers).extend([no(), Ok(got(PNG, "png", Some(70_000))), no()]);
     let job = ready.done(asking_for(json!({})));
@@ -429,7 +430,122 @@ fn paid_answers_stay_when_the_job_fails_after_them_and_it_never_starts_without_a
         (job.how, job.said.as_slice()),
         (How::Done, &["name 1 not today", "kettle 1 kettle-1.png", "kettle 2 not today"].map(str::to_owned)[..])
     );
-    assert_eq!(job.asked[1].spent, 70_000);
+    assert_eq!((job.asked[1].spent, job.answers), (70_000, Some(Kept::Pictures)));
+}
+
+#[test]
+fn one_stopped_after_paying_keeps_what_came_and_says_what_it_cost() {
+    let ready = Ready::new(|_| {});
+    fs::write(ready.mods.join("pot.png"), PNG).unwrap();
+    let token = ready.plan(asking_for(json!({"seconds": 60}))).unwrap().token;
+    let approved = approve(&ready.desk, &token).unwrap();
+    thread::scope(|scope| {
+        let began = Instant::now();
+        let work = scope.spawn(|| approved.work(&ready.desk));
+        let writing = || ready.newest().progress.is_some_and(|now| now.label.as_deref() == Some("Writing"));
+        while !writing() && began.elapsed() < Duration::from_secs(30) {
+            thread::sleep(Duration::from_millis(20));
+        }
+        stop(&ready.desk, &token).unwrap();
+        work.join().unwrap();
+    });
+    let job = ready.newest();
+    assert_eq!((job.how, job.asked[1].got, job.asked[1].spent), (How::Stopped, 2, 160_000));
+    assert!(job.answers.is_some() && an_answer(&ready.desk, &token).is_ok());
+}
+
+/// A job that fails for as long as a file is there, as one does until its fault is mended.
+fn broken(ready: &Ready, more: Value) -> (Value, PathBuf) {
+    let until = ready.data.join("broken");
+    fs::write(&until, "").unwrap();
+    fs::write(ready.mods.join("pot.png"), PNG).unwrap();
+    let mut said = asking_for(json!({"until": until, "files": ["old.txt"]}));
+    said.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+    (said, until)
+}
+
+#[test]
+fn one_that_failed_after_paying_is_finished_on_what_came_after_its_own_yes_and_nothing_is_asked_again() {
+    let ready = Ready::new(|_| {});
+    let (said, until) = broken(&ready, json!({}));
+    of(&ready.services.answers).extend([
+        Ok(got(b"Whistler", "txt", None)),
+        Err(crate::ai_make::Trouble::new("not today")),
+        Ok(got(PNG, "png", Some(70_000))),
+    ]);
+    let failed = ready.done(said);
+    assert_eq!((failed.how, failed.finish), (How::Failed, true));
+    let asked = of(&ready.services.asked).len();
+
+    // It fails again while the fault is there, and can be finished still.
+    let shown = plan_to_finish(&ready.desk, &failed.id).unwrap();
+    assert!(shown.finishes && shown.requests.is_empty() && shown.asking.is_none());
+    assert!(shown.files[0].replaces && ready.holds("old.txt").as_deref() == Some("before"), "showing it does nothing");
+    approve(&ready.desk, &shown.token).unwrap().work(&ready.desk);
+    assert_eq!((ready.newest().how, ready.newest().finish), (How::Failed, true));
+
+    fs::remove_file(&until).unwrap();
+    let shown = plan_to_finish(&ready.desk, &failed.id).unwrap();
+    refuse(&shown.token);
+    assert!(approve(&ready.desk, &shown.token).is_err(), "a no is a no");
+    let shown = plan_to_finish(&ready.desk, &failed.id).unwrap();
+    fs::write(ready.mods.join("old.txt"), "mine").unwrap();
+    assert!(approve(&ready.desk, &shown.token).err().unwrap().detail.contains("changed since"));
+    let shown = plan_to_finish(&ready.desk, &failed.id).unwrap();
+    approve(&ready.desk, &shown.token).unwrap().work(&ready.desk);
+
+    let jobs = all(&ready.desk).unwrap();
+    assert_eq!((jobs.len(), jobs[0].how, jobs[0].finish, jobs[0].why.as_deref()), (1, How::Done, false, None));
+    assert_eq!(jobs[0].said, ["name 1 Whistler", "kettle 1 not today", "kettle 2 kettle-2.png"]);
+    assert_eq!((jobs[0].asked[1].got, jobs[0].asked[1].spent), (1, 70_000), "what it cost is still said");
+    assert_eq!(ready.holds("old.txt").as_deref(), Some("made"));
+    assert_eq!(of(&ready.services.asked).len(), asked, "nothing was asked again");
+    assert!(plan_to_finish(&ready.desk, &failed.id).is_err(), "what is done is done");
+    put_back(&ready.desk, &failed.id).unwrap();
+    assert_eq!(ready.holds("old.txt").as_deref(), Some("mine"));
+}
+
+#[test]
+fn only_a_job_with_answers_kept_and_no_files_put_can_be_finished() {
+    let ready = Ready::new(|_| {});
+    assert!(!ready.done(json!({"fails": true})).finish, "nothing was asked for it");
+    let (said, _) = broken(&ready, json!({}));
+    let job = ready.done(said);
+    let folder = ready.desk.folder(&job.id);
+    fs::create_dir(folder.join("before")).unwrap();
+    assert!(!ready.newest().finish, "it had begun to put files in place");
+    fs::remove_dir(folder.join("before")).unwrap();
+    // One file gone since: the program is told so. All of them gone: there is nothing to finish it with.
+    fs::remove_file(ready.desk.answers(&job.id).join("kettle-1.png")).unwrap();
+    let kept = prefs::read_json(&folder.join(PAID)).unwrap().unwrap();
+    let mut paid: Paid = serde_json::from_value(kept).unwrap();
+    paid.answers.pop();
+    let told = paid.told();
+    assert_eq!(told[0]["text"].is_string(), told[0]["problem"].is_null());
+    assert!(told[1]["problem"].as_str().unwrap().contains("gone since"));
+    assert!(told[2]["problem"].as_str().unwrap().contains("not asked"));
+    fs::remove_dir_all(ready.desk.answers(&job.id)).unwrap();
+    assert!(!ready.newest().finish && plan_to_finish(&ready.desk, &job.id).is_err());
+}
+
+#[test]
+fn kept_answers_are_called_what_they_are() {
+    let data = scratch();
+    let folder = data.join("answers");
+    assert_eq!(Kept::of(&folder), None);
+    fs::create_dir_all(&folder).unwrap();
+    assert_eq!(Kept::of(&folder), None, "an empty folder keeps nothing");
+    for (add, kind) in [("a-1.png", Kept::Pictures), ("a-2.webp", Kept::Pictures), ("b-1.mp3", Kept::Answers)] {
+        fs::write(folder.join(add), "it").unwrap();
+        assert_eq!(Kept::of(&folder), Some(kind), "{add}");
+    }
+    for (only, kind) in [("a-1.txt", Kept::Answers), ("a-1.wav", Kept::Sounds)] {
+        fs::remove_dir_all(&folder).unwrap();
+        fs::create_dir_all(&folder).unwrap();
+        fs::write(folder.join(only), "it").unwrap();
+        assert_eq!(Kept::of(&folder), Some(kind), "{only}");
+    }
+    let _ = fs::remove_dir_all(&data);
 }
 
 #[test]

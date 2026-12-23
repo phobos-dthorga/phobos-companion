@@ -4,7 +4,9 @@
   import { formatUnixWhen } from "../shell/dates";
   import { dollars } from "../shell/money";
   import JobAtWork from "./JobAtWork.svelte";
-  import { putBackJob, showAnswers } from "./desktopClient";
+  import JobAnswers from "./JobAnswers.svelte";
+  import JobCame from "./JobCame.svelte";
+  import { putBackJob } from "./desktopClient";
   import { HOW_WORDS, outcome, SHOWN } from "./jobs";
   import { jobs, useJobs } from "./jobs.svelte";
   import type { PluginJob } from "./types";
@@ -43,18 +45,6 @@
       words: left === 0 ? t("jobs-undone") : t("jobs-undone-some"),
     };
   }
-
-  async function show(job: PluginJob) {
-    const answer = await showAnswers(job.id);
-    said =
-      answer.state === "ready"
-        ? null
-        : {
-            job: job.id,
-            ok: false,
-            words: t("jobs-answers-failed", { reason: answer.failure.detail }),
-          };
-  }
 </script>
 
 <section
@@ -83,7 +73,10 @@
           <JobAtWork {job} />
         {:else}
           <p class="how {job.how}">{t(HOW_WORDS[job.how])}</p>
-          {#if job.why}<p class="small">{job.why}</p>{/if}
+          {#if job.why}
+            <p class="small">{t("jobs-why", { reason: job.why })}</p>
+          {/if}
+          <JobCame {job} />
           <ul class="small facts">
             {#each job.said as line, index (index)}<li>{line}</li>{/each}
             {#if job.how === "done" && put > 0}
@@ -142,14 +135,7 @@
             </ul>
           </details>
           <div class="buttons">
-            {#if job.answers}
-              <button
-                type="button"
-                class="action"
-                onclick={() => void show(job)}
-                >{t("jobs-answers", { title: job.title })}</button
-              >
-            {/if}
+            <JobAnswers {job} />
             {#if job.picks.length > 0}
               <button
                 type="button"

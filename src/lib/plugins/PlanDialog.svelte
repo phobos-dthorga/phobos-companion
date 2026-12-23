@@ -47,6 +47,7 @@
   onclose={sayNo}
 >
   <div class="plan">
+    {#if plan.finishes}<p><strong>{t("jobs-plan-finishes")}</strong></p>{/if}
     <h3>{t("jobs-plan-does")}</h3>
     <ul>
       {#each plan.does as line, index (index)}<li>{line}</li>{/each}
@@ -60,7 +61,11 @@
               most: plan.cost.most,
               currency: plan.cost.currency,
             })
-          : t(plan.asking ? "jobs-plan-free-besides" : "jobs-plan-free")}
+          : t(
+              plan.asking || plan.finishes
+                ? "jobs-plan-free-besides"
+                : "jobs-plan-free",
+            )}
       </li>
       <li>{t("jobs-plan-minutes", { count: plan.minutes })}</li>
       <li>

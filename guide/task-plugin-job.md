@@ -18,7 +18,7 @@ see: task-plugin-ai, task-add-plugin, page-plugin, page-picks, term-plugin
 The plan then shows **every word that would be sent**, any picture sent with it, and the most it can cost, which the Companion worked out itself. The yes says the price too: **Yes, do this once, for up to …**. [What to set up first](task-plugin-ai).
 
 ### To stop one
-Press **Stop** under **What plugins did**, at the bottom of the same tab. Nothing is put in your repositories. Money already spent is gone.
+Press **Stop** under **What plugins did**, at the bottom of the same tab. Nothing is put in your repositories. Money already spent is gone, but [what AI services had answered is kept](task-plugin-ai).
 
 ### To undo one
 1. Under **What plugins did**, find the job and press **Put back …**.

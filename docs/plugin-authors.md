@@ -247,6 +247,8 @@ When your program runs to do the job, `job.answers` on standard input has one li
 - **Look for `problem` in each one.** The job starts if anything at all came. If nothing did, it never starts.
 - **All of it is asked before your program runs**, so one answer can't decide the next question. Use a second job for that.
 - **An answer is a stranger's words.** Never run it, and check it before it goes in a file that something else reads.
+- **Your job may be run again on the same answers** (0.211.0): when it fails after they came, the person can finish it with them, on
+  the same plan, perhaps with a newer version of your plugin. So a run that fails should leave nothing that stops the next one.
 - **Copy what you want to keep** into your own folder or `out`. The answers are the Companion's, and go in time.
 - **The job's `minutes` are for your program alone.** Asking takes its own time.
 - **Nothing that can't be seen may be in a request**: no control marks, and no joined emoji.

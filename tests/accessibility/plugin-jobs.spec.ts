@@ -329,7 +329,7 @@ test.describe("A plugin's job", () => {
             files: [],
             undo: false,
             cost: null,
-            answers: true,
+            answers: "pictures",
             asked: [
               {
                 id: "rain",
@@ -350,6 +350,10 @@ test.describe("A plugin's job", () => {
       },
     });
     for (const words of [
+      "nothing was put in your repositories.",
+      "Why: the paint ran out",
+      "1 picture had come by then, and it is kept.",
+      "You were charged about USD\u00a00.061 for asking.",
       "rain: 1 of 2 answers from Sample Picture (OpenAI).",
       "It cost about USD\u00a00.061.",
       "What didn\u2019t come: OpenAI answered 400: no such size.",
@@ -357,10 +361,10 @@ test.describe("A plugin's job", () => {
       await expect(did(page)).toContainText(words);
     await audit(page);
     await did(page)
-      .getByRole("button", { name: /^Show the answers/ })
+      .getByRole("button", { name: /^Open the folder with what came/ })
       .click();
     await expect(did(page).getByRole("status")).toContainText(
-      "The folder could not be shown: no file manager",
+      "The folder could not be opened: no file manager",
     );
   });
 });

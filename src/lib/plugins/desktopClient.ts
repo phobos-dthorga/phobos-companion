@@ -243,6 +243,15 @@ export function planJob(
   );
 }
 
+/** The plan of a job that did not end well, again, to be finished on what AI services had answered (0.211.0). It changes nothing. */
+export function planToFinish(id: string): Promise<PlanRead> {
+  return ask<PluginPlan, PlanRead>(
+    "plan_to_finish_plugin_job",
+    { id },
+    planned,
+  );
+}
+
 /** The same for the plugin's own page that is open: only just after a press, as a report that goes online is. */
 export function planForPage(
   name: string,

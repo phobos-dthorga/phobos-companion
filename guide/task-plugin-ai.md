@@ -20,7 +20,9 @@ see: task-plugin-job, task-ai-services, task-going-online, task-add-plugin
 - Set a limit with the service itself too, if it has one.
 
 ### If something goes wrong
-- **What came is kept**, even when the job fails afterwards or you stop it. Press **Show the answers** under **What plugins did**, at the bottom of the **Plugins** tab.
+- **What came is kept**, even when the job fails afterwards or you stop it. The plugin's page, and **What plugins did** at the bottom of the **Plugins** tab, say how many came and about what they cost. Press **Open the folder with what came** to see them.
+- **To use what came without paying again**, press **Finish … with what came…** beside it. The plan is shown again and waits for your yes, and no AI service is asked. If the job fails for the same reason, that has to be mended first. You can try as often as you like while it is among the newest 20 jobs.
+- **Planning the job from the start asks again, and is charged again.**
 - **One that fails is said there**, with the reason. A busy service is asked twice more. Anything that may have been charged is never asked again.
 
 **Good to know**

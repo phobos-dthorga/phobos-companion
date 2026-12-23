@@ -15,7 +15,7 @@
 use crate::args::Args;
 use crate::failure::Failure;
 use crate::kit::{self, Outcome, Progress};
-use crate::plugin_file::{MAX_LINE, line, plain_path};
+use crate::plugin_file::{self, MAX_LINE, line, plain_path};
 use crate::plugin_plan::{self, Cost, Plan};
 use crate::plugin_requests::{self, Came, Places, Prepared, Price, Real, Round, Services};
 use crate::plugin_store::{Held, Store};
@@ -35,6 +35,8 @@ use std::thread;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 const STATE: &str = "jobs.json";
+/// In a job's folder: its plan and what AI services answered, so it can be finished without asking them again (0.211.0).
+const PAID: &str = "paid.json";
 const VERSION: u64 = 1;
 /// How long a plan waits for its yes, in seconds.
 pub const WAITS: u64 = 30 * 60;
@@ -67,6 +69,8 @@ pub struct Shown {
     pub requests: Vec<ShownRequest>,
     /// What that can cost; none when nothing asked has a price.
     pub asking: Option<Asking>,
+    /// It finishes a job begun before, on the answers that had come: nothing is asked again (0.211.0).
+    pub finishes: bool,
     /// When it runs out, in Unix seconds.
     pub until: u64,
 }
@@ -157,9 +161,12 @@ pub struct Record {
     /// What was asked of AI services for it, and how each came out (0.142.0).
     #[serde(default)]
     pub asked: Vec<Came>,
-    /// Whether their answers are still kept here.
+    /// What their answers still kept here are; none when none are.
     #[serde(default, skip_deserializing)]
-    pub answers: bool,
+    pub answers: Option<Kept>,
+    /// Whether it can be finished on those answers, without asking anything again.
+    #[serde(default, skip_deserializing)]
+    pub finish: bool,
     /// What the plugin said at the end.
     #[serde(default)]
     pub said: Vec<String>,
@@ -169,6 +176,65 @@ pub struct Record {
     /// Whether what it put in repositories can be put back.
     #[serde(default, skip_deserializing)]
     pub undo: bool,
+}
+
+/// What the answers kept for a job are, so the window can call them by their name (0.211.0).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Kept {
+    Pictures,
+    Sounds,
+    /// Words, or more than one kind.
+    Answers,
+}
+
+impl Kept {
+    /// Read from the files themselves, so it holds for the jobs of earlier versions too.
+    fn of(folder: &Path) -> Option<Self> {
+        let files = fs::read_dir(folder).ok()?.flatten();
+        let kinds: BTreeSet<_> = files
+            .map(|entry| match entry.path().extension().and_then(|ending| ending.to_str()) {
+                Some("png" | "jpg" | "webp") => "picture",
+                Some("txt") | None => "words",
+                Some(_) => "sound",
+            })
+            .collect();
+        match kinds.into_iter().collect::<Vec<_>>()[..] {
+            [] => None,
+            ["picture"] => Some(Self::Pictures),
+            ["sound"] => Some(Self::Sounds),
+            _ => Some(Self::Answers),
+        }
+    }
+}
+
+/// What finishing a job needs, kept while it is at work and after it came to nothing.
+#[derive(Debug, Serialize, Deserialize)]
+struct Paid {
+    command: String,
+    job: String,
+    plan: Plan,
+    /// What the plugin's program is told of each try, as far as they were asked.
+    answers: Vec<Value>,
+}
+
+impl Paid {
+    /// What the program is told when the job is finished: each try of the plan, with why there is none where there is none.
+    fn told(&self) -> Vec<Value> {
+        let tries = self.plan.requests.iter().flat_map(|one| (1..=one.tries()).map(move |attempt| (one.id(), attempt)));
+        tries
+            .map(|(id, attempt)| {
+                let none = |why: &str| json!({"id": id, "try": attempt, "problem": why});
+                match self.answers.iter().find(|one| one["id"] == *id && one["try"] == attempt) {
+                    None => none("it was not asked before the job ended"),
+                    Some(one) if one["path"].as_str().is_some_and(|path| !Path::new(path).is_file()) => {
+                        none("it had come, and its file is gone since")
+                    }
+                    Some(one) => one.clone(),
+                }
+            })
+            .collect()
+    }
 }
 
 /// One file of a plan, and whether it was put in place.
@@ -235,6 +301,9 @@ impl Desk {
     /// Lets go of what a job that came to nothing made, and keeps what AI services answered.
     fn let_go(&self, id: &str) {
         let _ = fs::remove_dir_all(self.folder(id).join("made"));
+        if Kept::of(&self.answers(id)).is_none() {
+            let _ = fs::remove_file(self.folder(id).join(PAID));
+        }
         // Only an empty one goes.
         let _ = fs::remove_dir(self.folder(id));
     }
@@ -269,6 +338,8 @@ struct Waiting {
     was: Vec<Option<String>>,
     /// Who each of its requests goes to, and what it can cost.
     prepared: Vec<Prepared>,
+    /// What had been answered, when it finishes a job begun before: then nothing is asked.
+    told: Option<Vec<Value>>,
 }
 
 static WAITING: Mutex<Option<Waiting>> = Mutex::new(None);
@@ -324,7 +395,49 @@ pub fn plan(desk: &Desk, id: &str, asked: &Asked, listener: Option<kit::Listener
     let answer = plugin_tools::run_held(&desk.store, &held, command, &arguments, &going)?;
     Outcome::required(&answer)?;
     let plan = plugin_plan::read(&answer["data"]["plan"], &held.manifest.asks).map_err(Failure::refused)?;
+    let prepared = desk.prepare(id, &plan)?;
+    let token = token(id, &plan);
+    wait_for_yes(desk, &held, (command, job), Planned { token, plan, prepared, told: None })
+}
 
+/// Shows again the plan of a job that did not end well after AI services had answered, to be finished on what they answered (0.211.0;
+/// the owner's card of 23 Dec 2026, "Yes, showing the plan again first"). No program is run for it, and nothing is asked again. The
+/// plugin is taken as it is now, since the fault may have been mended in a newer version.
+pub fn plan_to_finish(desk: &Desk, id: &str) -> Result<Shown, Failure> {
+    *lock(&WAITING) = None;
+    let record = all(desk)?.into_iter().find(|job| job.id == id && job.finish);
+    let record = record.ok_or_else(|| Failure::refused("that job can't be finished with what came"))?;
+    let unreadable = |why: String| Failure::refused(format!("its plan can't be read any more ({why})"));
+    let kept = prefs::read_json(&desk.folder(id).join(PAID))?.unwrap_or_default();
+    let paid: Paid = serde_json::from_value(kept).map_err(|why| unreadable(why.to_string()))?;
+    let held = held(desk, &record.plugin)?;
+    // What the plugin may do now holds, whatever it could when the job was planned.
+    plugin_plan::read(&json!(paid.plan), &held.manifest.asks).map_err(unreadable)?;
+    let jobs = held.manifest.jobs().find(|(command, job)| command.name == paid.command && job.name == paid.job);
+    let (command, job) = jobs.ok_or_else(|| Failure::refused("the plugin has no such job any more"))?;
+    may_start(desk, &record.plugin, job.online)?;
+    let told = Some(paid.told());
+    // It goes on under the job's own name, so what it was and what became of it stay one entry.
+    let planned = Planned { token: record.id, plan: paid.plan, prepared: Vec::new(), told };
+    wait_for_yes(desk, &held, (command, job), planned)
+}
+
+/// A plan on its way to the person.
+struct Planned {
+    token: String,
+    plan: Plan,
+    prepared: Vec<Prepared>,
+    told: Option<Vec<Value>>,
+}
+
+/// Looks at what a plan would replace, and keeps it waiting for the person's yes.
+fn wait_for_yes(
+    desk: &Desk,
+    held: &Held,
+    (command, job): (&plugin_file::Command, &plugin_file::Job),
+    planned: Planned,
+) -> Result<Shown, Failure> {
+    let Planned { token, plan, prepared, told } = planned;
     let (mut files, mut was) = (Vec::new(), Vec::new());
     for file in &plan.files {
         let there = desk
@@ -342,11 +455,10 @@ pub fn plan(desk: &Desk, id: &str, asked: &Asked, listener: Option<kit::Listener
     for pick in &plan.picks {
         desk.repository(&pick.repository).map_err(Failure::refused)?;
     }
-    let prepared = desk.prepare(id, &plan)?;
     let until = now_unix() + WAITS;
     let shown = Shown {
-        token: token(id, &plan),
-        plugin: id.to_owned(),
+        token,
+        plugin: held.manifest.id.clone(),
         name: held.manifest.name.clone(),
         version: held.manifest.version.clone(),
         title: job.title.clone(),
@@ -362,6 +474,7 @@ pub fn plan(desk: &Desk, id: &str, asked: &Asked, listener: Option<kit::Listener
         cost: plan.cost.clone(),
         requests: shown_requests(&plan, &prepared),
         asking: asking(desk, &plan, &prepared),
+        finishes: told.is_some(),
         until,
     };
     *lock(&WAITING) = Some(Waiting {
@@ -372,6 +485,7 @@ pub fn plan(desk: &Desk, id: &str, asked: &Asked, listener: Option<kit::Listener
         plan,
         was,
         prepared,
+        told,
     });
     Ok(shown)
 }
@@ -486,7 +600,7 @@ fn approve_at(desk: &Desk, token: &str, now: u64) -> Result<Approved, Failure> {
             return Err(Failure::refused(format!("{} changed since the plan was made; ask for it again", file.path)));
         }
     }
-    if desk.prepare(&id, &waiting.plan)? != waiting.prepared {
+    if waiting.told.is_none() && desk.prepare(&id, &waiting.plan)? != waiting.prepared {
         return Err(Failure::refused(
             "what it would ask an AI service is no longer what was shown: the service, its model, a price or a picture changed. Ask \
              for the plan again",
@@ -494,7 +608,7 @@ fn approve_at(desk: &Desk, token: &str, now: u64) -> Result<Approved, Failure> {
     }
     let run = Run::job(&id).ok_or_else(|| Failure::refused("the plugin has a job at work already"))?;
     let shown = &waiting.shown;
-    let record = Record {
+    let mut record = Record {
         id: shown.token.clone(),
         plugin: id,
         name: shown.name.clone(),
@@ -513,13 +627,21 @@ fn approve_at(desk: &Desk, token: &str, now: u64) -> Result<Approved, Failure> {
         cost: shown.cost.clone(),
         spent: None,
         asked: plugin_requests::waiting(&waiting.plan.requests, &waiting.prepared),
-        answers: false,
+        answers: None,
+        finish: false,
         said: Vec::new(),
         progress: None,
         undo: false,
     };
     lock(&NOW).insert(shown.token.clone(), None);
-    let kept = keep(desk, |records| records.insert(0, record));
+    let finishes = waiting.told.is_some();
+    let kept = keep(desk, |records| {
+        // One that is finished is the newest again, with what was asked and paid for it before.
+        if let Some(place) = records.iter().position(|one| finishes && one.id == record.id) {
+            record.asked = records.remove(place).asked;
+        }
+        records.insert(0, record);
+    });
     if let Err(failure) = kept {
         // What is done is always on record, so nothing is done when that can't be written.
         lock(&NOW).remove(&waiting.shown.token);
@@ -567,13 +689,16 @@ impl Approved {
         let Waiting { shown, plan, was, command, job, .. } = &self.waiting;
         let folder = desk.folder(&shown.token);
         let made = folder.join("made");
+        // One that was cut short may have left some.
+        let _ = fs::remove_dir_all(&made);
         fs::create_dir_all(&made).map_err(|problem| format!("{}: {problem}", made.display()))?;
         let hear = |progress: Progress| {
             if let Some(now) = lock(&NOW).get_mut(&shown.token) {
                 *now = Some(heard(now.take(), progress));
             }
         };
-        let answers = match self.ask(desk, &hear) {
+        let answered = self.waiting.told.clone().map_or_else(|| self.ask(desk, &hear), Ok);
+        let answers = match answered {
             Ok(answers) if !self.run.ended() => answers,
             ended => {
                 desk.let_go(&shown.token);
@@ -629,6 +754,7 @@ impl Approved {
         if files.iter().all(|file| file.left.is_none() || !made.join(&file.repository).join(&file.path).exists()) {
             let _ = fs::remove_dir_all(&made);
         }
+        let _ = fs::remove_file(folder.join(PAID));
         let data = &answer["data"];
         Ok(Done {
             files,
@@ -651,11 +777,16 @@ impl Approved {
 
     /// Asks the AI services what the plan said it would, when it did, and says on the record how each request came out.
     fn ask(&self, desk: &Desk, hear: &dyn Fn(Progress)) -> Result<Vec<Value>, String> {
-        let Waiting { shown, plan, prepared, .. } = &self.waiting;
+        let Waiting { shown, plan, prepared, command, job, .. } = &self.waiting;
         if plan.requests.is_empty() {
             return Ok(Vec::new());
         }
-        let note = |came: &[Came]| {
+        let paid = desk.folder(&shown.token).join(PAID);
+        let note = |came: &[Came], told: &[Value]| {
+            let so_far =
+                Paid { command: command.clone(), job: job.clone(), plan: plan.clone(), answers: told.to_vec() };
+            // Without it the job can't be finished later, and is no worse off now.
+            let _ = prefs::write_json(&paid, &json!(so_far));
             let kept = keep(desk, |records| {
                 if let Some(record) = records.iter_mut().find(|record| record.id == shown.token) {
                     record.asked = came.to_vec();
@@ -909,7 +1040,14 @@ pub fn all(desk: &Desk) -> Result<Vec<Record>, Failure> {
             }
         }
         // One whose files could not all be put back may be tried again: one may only have been open in another program.
-        job.answers = place < PUT_BACK && known(&job.id) && desk.answers(&job.id).is_dir();
+        let kept = place < PUT_BACK && known(&job.id);
+        job.answers = kept.then(|| Kept::of(&desk.answers(&job.id))).flatten();
+        let folder = desk.folder(&job.id);
+        // One cut short while files were being put in place is left alone: the files it replaced must not be taken for its own.
+        job.finish = matches!(job.how, How::Failed | How::Stopped | How::CutShort)
+            && job.answers.is_some()
+            && folder.join(PAID).is_file()
+            && !folder.join("before").exists();
         job.undo = matches!(job.how, How::Done | How::PutBack)
             && place < PUT_BACK
             && job.files.iter().any(|file| file.put.is_some());
@@ -937,7 +1075,7 @@ pub fn follow(desk: &Desk, id: &str, listener: kit::Listener) -> Result<Vec<Reco
 /// One of the answers kept for a job, for the file manager to show with the rest.
 pub fn an_answer(desk: &Desk, id: &str) -> Result<PathBuf, Failure> {
     let gone = || Failure::refused("that job has no answers kept");
-    let job = all(desk)?.into_iter().find(|job| job.id == id && job.answers).ok_or_else(gone)?;
+    let job = all(desk)?.into_iter().find(|job| job.id == id && job.answers.is_some()).ok_or_else(gone)?;
     let files = fs::read_dir(desk.answers(&job.id)).into_iter().flatten().flatten();
     files.map(|entry| entry.path()).min().ok_or_else(gone)
 }

@@ -295,6 +295,88 @@ test.describe("A plugin's own page", () => {
     ).toBeVisible();
   });
 
+  test("says over it what a failed job had made and cost, with the way to it (0.211.0)", async ({
+    page,
+  }) => {
+    await open(page, {
+      plugin_jobs: {
+        result: [
+          sampleJob({
+            plugin: ID,
+            title: "Have it made",
+            how: "failed",
+            why: "The repository's art program failed",
+            files: [],
+            picks: [],
+            said: [],
+            undo: false,
+            cost: null,
+            answers: "pictures",
+            finish: true,
+            asked: [
+              {
+                id: "picture",
+                service: "OpenAI",
+                with: "Sample Picture",
+                tries: 1,
+                got: 1,
+                most: 187_843,
+                spent: 49_152,
+                trouble: null,
+              },
+            ],
+          }),
+        ],
+      },
+      show_plugin_answers: {
+        failure: { code: "plugin", detail: "no file manager" },
+      },
+      plan_to_finish_plugin_job: {
+        result: samplePlan({
+          plugin: ID,
+          title: "Have it made",
+          finishes: true,
+          online: false,
+          cost: null,
+        }),
+      },
+      answer_plugin_plan: {
+        result: [sampleJob({ plugin: ID, title: "Have it made" })],
+      },
+    });
+    await listed(page).click();
+    const last = page.getByRole("region", {
+      name: "What this plugin’s last job came to",
+    });
+    await expect(last).toContainText(
+      "nothing was put in your repositories. Why: The repository's art program failed",
+    );
+    await expect(last).toContainText(
+      "1 picture had come by then, and it is kept. You were charged about USD\u00a00.0492 for asking.",
+    );
+    await audit(page);
+    await page.screenshot({ path: "artifacts/plugin-page-paid.png" });
+    await last
+      .getByRole("button", {
+        name: "Open the folder with what came for “Have it made”",
+      })
+      .click();
+    await expect(last).toContainText(
+      "The folder could not be opened: no file manager",
+    );
+    // Finishing it shows the plan again, with nothing to pay, and waits for its own yes.
+    await last
+      .getByRole("button", { name: "Finish “Have it made” with what came…" })
+      .click();
+    const dialog = page.getByRole("dialog", { name: "Have it made" });
+    await expect(dialog).toContainText("Nothing is asked again");
+    await audit(page);
+    await dialog.getByRole("button", { name: "Yes, do this once" }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(last).toContainText("Done");
+    await expect(last.getByRole("button", { name: /^Finish/ })).toHaveCount(0);
+  });
+
   test("is told when its report did not work", async ({ page }) => {
     await open(page, {
       ask_for_plugin_page: {

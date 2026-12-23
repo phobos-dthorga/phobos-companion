@@ -343,8 +343,8 @@ pub struct Round<'a> {
     /// Whether the person stopped it. What is being asked is waited for, so it isn't paid for and lost.
     pub ended: &'a dyn Fn() -> bool,
     pub hear: &'a dyn Fn(Progress),
-    /// Hears how every request stands after each answer, so it is on record at once.
-    pub note: &'a dyn Fn(&[Came]),
+    /// Hears how every request stands after each answer, and what the plugin's program is to be told so far, so both are kept at once.
+    pub note: &'a dyn Fn(&[Came], &[Value]),
 }
 
 /// Asks everything, one at a time, and gives what the plugin's program is told of each: its file, or why there is none.
@@ -381,9 +381,11 @@ pub fn ask_all(round: &Round) -> Result<Vec<Value>, String> {
                         Ok(_) => came_of.got += 1,
                         Err(why) => came_of.trouble = Some(why.clone()),
                     }
-                    (round.note)(&came);
                     // With nowhere to keep what is paid for, nothing more is asked for.
-                    let path = kept.map_err(|why| format!("an answer could not be kept: {why}"))?;
+                    let path = kept.map_err(|why| {
+                        (round.note)(&came, &told);
+                        format!("an answer could not be kept: {why}")
+                    })?;
                     of_it["path"] = json!(path);
                     if got.ending == "txt" {
                         of_it["text"] = json!(String::from_utf8_lossy(&got.bytes));
@@ -396,7 +398,6 @@ pub fn ask_all(round: &Round) -> Result<Vec<Value>, String> {
                         came_of.spent += prepared.price.each();
                     }
                     came_of.trouble = Some(words.clone());
-                    (round.note)(&came);
                     if trouble.over {
                         over.insert(&service.id, words.clone());
                     }
@@ -404,6 +405,7 @@ pub fn ask_all(round: &Round) -> Result<Vec<Value>, String> {
                 }
             }
             told.push(of_it);
+            (round.note)(&came, &told);
         }
     }
     if came.iter().all(|one| one.got == 0) {

@@ -263,6 +263,8 @@ export type PluginPlan = {
   requests: PlanRequest[];
   /** What the requests can cost together, in millionths of a US dollar, and what this month cost so far. Null when none has a price. */
   asking: { most: number; month: number; prices_read: string } | null;
+  /** It finishes a job begun before on the answers that had come, so nothing is asked again (0.211.0). */
+  finishes: boolean;
   /** When it runs out, in Unix seconds. */
   until: number;
 };
@@ -304,8 +306,10 @@ export type PluginJob = {
     spent: number;
     trouble: string | null;
   }[];
-  /** Whether their answers are still kept. */
-  answers: boolean;
+  /** What their answers still kept are, or null when none are (0.211.0). */
+  answers: "pictures" | "sounds" | "answers" | null;
+  /** Whether it can be finished on them, with nothing asked again. */
+  finish: boolean;
   said: string[];
   progress: ProgressMessage | null;
   undo: boolean;

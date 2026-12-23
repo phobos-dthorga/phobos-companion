@@ -2195,6 +2195,16 @@ async fn plugin_plan_picture(
     .await
 }
 
+/// Shows again the plan of a job that did not end well, to be finished on what AI services had answered (0.211.0). It changes nothing.
+#[tauri::command]
+async fn plan_to_finish_plugin_job(
+    app: tauri::AppHandle,
+    id: String,
+) -> Result<companion_core::plugin_jobs::Shown, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || companion_core::plugin_jobs::plan_to_finish(&plugins_page::desk(&data)?, &id)).await
+}
+
 /// Shows what AI services answered for a job in the file manager (0.142.0).
 #[tauri::command]
 async fn show_plugin_answers(app: tauri::AppHandle, id: String) -> Result<(), Failure> {
@@ -3425,6 +3435,7 @@ pub fn run() {
             put_back_plugin_job,
             plugin_plan_picture,
             show_plugin_answers,
+            plan_to_finish_plugin_job,
             online_status,
             choose_online,
             repo_status,

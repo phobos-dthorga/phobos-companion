@@ -123,7 +123,7 @@ impl Here {
                 let Progress { label, step, of, .. } = progress;
                 heard.borrow_mut().push(format!("{} {}/{}", label.unwrap(), step.unwrap(), of.unwrap()));
             },
-            note: &|now| *came.borrow_mut() = now.to_vec(),
+            note: &|now, _| *came.borrow_mut() = now.to_vec(),
         });
         (told, came.into_inner(), heard.into_inner())
     }
@@ -282,7 +282,7 @@ fn a_picture_changed_since_the_plan_is_not_sent() {
         folder: &here.data.join("answers"),
         ended: &|| false,
         hear: &|_| {},
-        note: &|_| {},
+        note: &|_, _| {},
     });
     assert!(told.unwrap_err().contains("pot.png changed since the plan was made"));
     assert!(of(&here.services.asked).is_empty());

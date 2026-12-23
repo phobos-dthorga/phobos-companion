@@ -6,6 +6,7 @@ import {
   followJob,
   planForPage,
   planJob,
+  planToFinish,
   readJobs,
 } from "./desktopClient";
 import type { Planned, PlanAsk } from "./door";
@@ -87,6 +88,10 @@ export const planFromPage = (
   asked: PlanAsk,
   onProgress: Parameters<typeof planForPage>[2],
 ): Promise<Planned> => ask(() => planForPage(name, asked, onProgress));
+
+/** Shows a job's plan again, to be finished on what AI services had answered (0.211.0). */
+export const planFinish = (id: string): Promise<Planned> =>
+  ask(() => planToFinish(id));
 
 function closed(began: { id: string } | null): void {
   jobs.plan = null;

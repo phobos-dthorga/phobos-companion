@@ -51,6 +51,13 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 | --- | --- | --- | --- |
 | 10 | Several tries, ranked (0.203.0) | On a card in **Picks**, press **Add Try … to your choices** on two tries, and swap them with **Up** | Each try shows its place, the two swap, and **What they mean:** is asked before you pick |
 
+## A plugin's page
+
+| # | What it shows | What to do | What passes |
+| --- | --- | --- | --- |
+| 16 | What a failed job had made and cost (0.211.0) | Open the page of **D'thorga Art and Sound**. If its last job there did not fail, open **Settings**, **Plugins** tab, and find **Have it made** of 23 Dec under **What plugins did**. Press **Open the folder with what came for “Have it made”** | It says 1 picture had come, that it is kept, and that you were charged about USD 0.0492. The folder opens with the picture in it |
+| 17 | Finish a failed job with what came (0.211.0) | When a job next fails after its pictures came, press **Finish … with what came…** over the plugin's page. Jobs from before 0.211.0 have no such button | The plan opens again and says nothing is asked again and nothing is charged for that. After your yes, the job finishes with the pictures you already have |
+
 ## Everywhere
 
 | # | What it shows | What to do | What passes |

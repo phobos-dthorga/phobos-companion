@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   asksOnline,
   byRepository,
+  cameWords,
   outcome,
   priceWords,
   requestFacts,
@@ -49,6 +50,54 @@ describe("what became of a job's files", () => {
       put: 1,
       left: [{ path: "b.txt", why: "it changed since the plan" }],
     });
+  });
+});
+
+describe("what came for a job that did not end well", () => {
+  const job = (
+    change: Partial<PluginJob>,
+    asked: Partial<PluginJob["asked"][number]>[] = [{}],
+  ) =>
+    ({
+      how: "failed",
+      answers: "pictures",
+      asked: asked.map((one) => ({
+        got: 1,
+        most: 187_843,
+        spent: 49_152,
+        ...one,
+      })),
+      ...change,
+    }) as PluginJob;
+  const keys = (of: PluginJob) => cameWords(of).map((one) => one.key);
+
+  it("says how many came and what they cost, all requests together", () => {
+    const [came, cost] = cameWords(job({}, [{}, { got: 2, spent: 50_848 }]));
+    expect(came).toEqual({ key: "jobs-came-pictures", args: { count: 3 } });
+    expect(cost.key).toBe("jobs-came-cost");
+    expect(cost.args.spent).toContain("0.10");
+  });
+
+  it("is said however the job was ended, and never for one that ended well", () => {
+    for (const how of ["failed", "stopped", "cut-short"] as const)
+      expect(keys(job({ how }))).toHaveLength(2);
+    for (const how of ["running", "done", "put-back"] as const)
+      expect(keys(job({ how }))).toEqual([]);
+  });
+
+  it("never says that something is kept when it is not", () => {
+    expect(keys(job({ answers: null }))[0]).toBe("jobs-came-gone");
+  });
+
+  it("says when nothing came but it was charged for, or it cost nothing", () => {
+    expect(keys(job({ answers: null }, [{ got: 0 }]))).toEqual([
+      "jobs-came-none",
+    ]);
+    expect(keys(job({ answers: null }, [{ got: 0, spent: 0 }]))).toEqual([]);
+    expect(keys(job({ answers: "answers" }, [{ most: 0, spent: 0 }]))).toEqual([
+      "jobs-came-answers",
+      "jobs-came-free",
+    ]);
   });
 });
 

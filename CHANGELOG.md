@@ -4,6 +4,30 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.211.0] - 2026-12-23
+
+**When a plugin's job fails or is stopped after it was paid for, the Companion says what came and what it cost** (the owner's screen
+note of 23 Dec 2026: "Did anything get made and was I charged?"). It works for past jobs too, for every plugin and game. No new
+setting. docs/plugin-abilities.md.
+
+### Added
+
+- **How many pictures, sounds or answers had come, and about what you were charged**, over the plugin's own page and under **What
+  plugins did**. It also says when you were charged and nothing came. src/lib/plugins/jobs.ts, JobCame.svelte.
+- **Finish it with what came**: a job that failed after its pictures came can be run on from there, with nothing asked or charged
+  again (the owner's card of 23 Dec 2026). The plan is shown again first and waits for your yes. Only for jobs begun with this
+  version or later. src-tauri/core/src/plugin_jobs.rs, `plan_to_finish`.
+- **A button over the plugin's page opens the folder they are kept in**, so you can look before paying again.
+  src/lib/plugins/JobAnswers.svelte.
+
+### Changed
+
+- **Show the answers is now Open the folder with what came**, which is what it does.
+
+### Fixed
+
+- **The reason a job failed no longer runs into the sentence before it.** It now starts with **Why:**.
+
 ## [0.210.0] - 2026-12-22
 
 **Going back to the page you left is instant, and it is just as you left it** (phobos-rimworld's slice sp-s2.2 and slice sp-s4; the

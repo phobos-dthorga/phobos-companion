@@ -415,16 +415,18 @@ async fn activity() -> Vec<companion_core::activity::Sample> {
 }
 
 /// A page was chosen, so its opening is timed (0.208.0, `companion_core::page_times`). It runs at once, on the window's own thread and
-/// before anything the page asks, so what the page asks is counted as its own.
+/// before anything the page asks, so what the page asks is counted as its own. `before` says when a page left early had something to
+/// read (0.214.0).
 #[tauri::command]
-fn page_opening(id: u64, page: String, came: page_times::Came) {
-    page_times::opening(id, &page, came);
+fn page_opening(id: u64, page: String, came: page_times::Came, before: Option<page_times::Readable>) {
+    page_times::opening(id, &page, came, before);
 }
 
-/// The window has drawn the page: how long that took, and how long after the last answer (0.208.0).
+/// The window has drawn the page: how long that took, and how long after the last answer (0.208.0), and when a
+/// kept answer gave something to read, if one was shown (0.214.0).
 #[tauri::command]
-fn page_opened(id: u64, ready_ms: f64, draw_ms: f64) {
-    page_times::opened(id, ready_ms, draw_ms);
+fn page_opened(id: u64, ready_ms: f64, draw_ms: f64, readable_ms: Option<f64>) {
+    page_times::opened(id, ready_ms, draw_ms, readable_ms);
 }
 
 /// The window was hidden while the page opened, so its time is not kept (0.208.0).

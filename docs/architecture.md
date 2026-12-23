@@ -212,7 +212,9 @@ five readings took over a second. It says when it was read, and that another ver
 `openings` each place shown; a new page, or another game, begins an opening, and `ask` counts what the page asks. It is over when
 every answer is in and drawn. The window sends `page_opening`, then `page_opened` (or `page_put_aside` when it was hidden). In the host,
 `blocking` hands the opening under way to the worker thread (`page_times::within`), so `kit::run_with_input` and `lanes` know which
-runs are the page's; work moved to another thread takes `page_times::here()` with it. **Phobos Scope's recorder writes the
+runs are the page's; work moved to another thread takes `page_times::here()` with it. **When a kept answer was drawn** (0.214.0) is told by
+`KeptNote.svelte` (`openings.showsKept`), so a page that shows one through it needs nothing of its own. It travels in `page_opened`, or in
+the next page's `page_opening` when the page was left early, never in a message of its own. **Phobos Scope's recorder writes the
 capture**, one for each opening; this program never writes its JSON. A development build times nothing.
 
 **The Explorer's long-running kit** (`serve.rs`; `src-tauri/src/explorer_page.rs`):

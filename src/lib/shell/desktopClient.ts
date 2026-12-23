@@ -69,9 +69,10 @@ export function tellOpenings(): void {
   const tell = (command: string, args: Record<string, unknown>) =>
     void ask<null, null>(command, args, () => null);
   openings.listen({
-    opening: (id, page, came) => tell("page_opening", { id, page, came }),
-    opened: (id, readyMs, drawMs) =>
-      tell("page_opened", { id, readyMs, drawMs }),
+    opening: (id, page, came, before) =>
+      tell("page_opening", { id, page, came, before }),
+    opened: (id, readyMs, drawMs, readableMs) =>
+      tell("page_opened", { id, readyMs, drawMs, readableMs }),
     aside: (id) => tell("page_put_aside", { id }),
   });
 }

@@ -220,6 +220,8 @@ test.describe("About", () => {
       inAllMs: 6_000,
       readyMs: 1_200,
       slowestMs: 2_500,
+      readableMs: null,
+      readableOpenings: 0,
       runs: 2,
       waitedMs: 40,
       kitMs: 900,
@@ -249,8 +251,10 @@ test.describe("About", () => {
               version: "9.1.0",
               last: "2026-12-02",
               pages: [
-                row("tests", {}),
+                row("tests", { readableMs: 180, readableOpenings: 5 }),
                 row("mods", {
+                  readableMs: 240,
+                  readableOpenings: 2,
                   openings: 2,
                   left: 1,
                   inAllMs: 9_000,
@@ -274,6 +278,20 @@ test.describe("About", () => {
     const mods = table.getByRole("row", { name: "Mods" });
     await expect(mods).toContainText("Too few to say");
     await expect(mods).toContainText("2, and 1 left early");
+    // How soon there was something to read, blank where no opening showed a last answer (0.214.0).
+    await expect(
+      table.getByRole("columnheader", { name: "Something to read after" }),
+    ).toBeVisible();
+    await expect(tests.getByRole("cell").nth(1)).toHaveText("180 ms");
+    await expect(mods.getByRole("cell").nth(1)).toHaveText(
+      "240 ms (in 2 of 3)",
+    );
+    await expect(
+      table
+        .getByRole("row", { name: "The program's start" })
+        .getByRole("cell")
+        .nth(1),
+    ).toHaveText("");
     await expect(mods).toContainText("340 MB (+40 MB)");
     await names.getByRole("button", { name: "Tests" }).click();
     await expect(

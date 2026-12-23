@@ -66,6 +66,20 @@
   const ready = (row: SpeedRow) =>
     row.openings > 0 ? took(row.readyMs) : t("about-speed-never-ready");
 
+  /** Nothing where no kept answer was shown; how many openings had one, where not all did (0.214.0). */
+  function readable(row: SpeedRow): string {
+    if (row.readableMs === null) return "";
+    const all = row.openings + row.left;
+    const time = took(row.readableMs);
+    return row.readableOpenings < all
+      ? t("about-speed-readable-some", {
+          time,
+          some: count(row.readableOpenings),
+          all: count(all),
+        })
+      : time;
+  }
+
   function changeOf(row: SpeedRow): string {
     const change = changed(
       row,
@@ -183,6 +197,7 @@
             <tr>
               <th scope="col">{t("about-speed-page")}</th>
               <th scope="col" class="number">{t("about-speed-in-all")}</th>
+              <th scope="col" class="number">{t("about-speed-readable")}</th>
               <th scope="col" class="number">{t("about-speed-ready")}</th>
               {#if before.length > 0}
                 <th scope="col"
@@ -210,6 +225,7 @@
                   >
                 </th>
                 <td class="number">{took(row.inAllMs)}</td>
+                <td class="number">{readable(row)}</td>
                 <td class="number">{ready(row)}</td>
                 {#if before.length > 0}<td>{changeOf(row)}</td>{/if}
                 <td class="number"
@@ -242,6 +258,7 @@
               <tr>
                 <th scope="col">{t("about-speed-version")}</th>
                 <th scope="col">{t("about-speed-last")}</th>
+                <th scope="col" class="number">{t("about-speed-readable")}</th>
                 <th scope="col" class="number">{t("about-speed-ready")}</th>
                 <th scope="col" class="number">{t("about-speed-slowest")}</th>
                 <th scope="col" class="number">{t("about-speed-openings")}</th>
@@ -253,6 +270,7 @@
                 <tr>
                   <th scope="row">{version}</th>
                   <td>{last}</td>
+                  <td class="number">{readable(row)}</td>
                   <td class="number">{ready(row)}</td>
                   <td class="number">{took(row.slowestMs)}</td>
                   <td class="number">{count(row.openings)}</td>
@@ -270,6 +288,7 @@
       <details>
         <summary>{t("about-speed-how-title")}</summary>
         <p class="small">{t("about-speed-how-counts")}</p>
+        <p class="small">{t("about-speed-how-readable")}</p>
         <p class="small">{t("about-speed-how-tools")}</p>
         <p class="small">{t("about-speed-how-memory")}</p>
       </details>

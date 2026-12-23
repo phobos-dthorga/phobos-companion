@@ -81,6 +81,49 @@ test("a slow page shows its last answer at once, holds its changes, then shows t
   await expect(passed).toBeEnabled();
 });
 
+test("the page's timing hears when the last answer was there to read, before the fresh one (0.214.0)", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    type Invoke = (c: string, a: Record<string, unknown>) => Promise<unknown>;
+    const scope = window as unknown as {
+      __TAURI_INTERNALS__: { invoke: Invoke };
+      opened: Record<string, unknown>[];
+    };
+    scope.opened = [];
+    // Put in once the made-up host is there, whichever script ran first.
+    document.addEventListener("DOMContentLoaded", () => {
+      const invoke = scope.__TAURI_INTERNALS__.invoke;
+      scope.__TAURI_INTERNALS__.invoke = (command, args, ...rest) => {
+        if (command === "page_opened") scope.opened.push(args);
+        return (invoke as (...all: unknown[]) => Promise<unknown>)(
+          command,
+          args,
+          ...rest,
+        );
+      };
+    });
+  });
+  await open(page);
+  await expect(
+    page.getByRole("heading", { name: "Boats float now" }),
+  ).toBeVisible();
+  const last = () =>
+    page.evaluate(() =>
+      (
+        window as unknown as {
+          opened: { readyMs: number; readableMs: number | null }[];
+        }
+      ).opened.at(-1),
+    );
+  await expect
+    .poll(async () => (await last())?.readyMs ?? 0)
+    .toBeGreaterThan(1_400);
+  const told = (await last())!;
+  expect(told.readableMs).not.toBeNull();
+  expect(told.readableMs!).toBeLessThan(told.readyMs - 500);
+});
+
 /** One changelog with one entry of an invented mod, named so the old answer and the fresh one are told apart. */
 function changes(what: string) {
   return [

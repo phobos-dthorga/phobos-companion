@@ -15,6 +15,7 @@ see: page-about, term-kept-page, task-clean-up, task-change-folder
 ### Reading the figures
 - **Going back to a [page kept in memory](term-kept-page)** opens nothing, so it is not counted.
 - **One opening** is the middle one of yours, from your press until the last answer is drawn.
+- **Something to read after** is how soon the page showed what it found last time, while it read again. It is empty where no opening did: the page is usually quick, or keeps no last answer.
 - **Waiting a turn** is time behind other slow readings. **In the tools** is the tools' own time, which can add up to more than the opening when they run side by side.
 - **Window memory after** is everything the window held, with how far that is above the lightest page.
 

@@ -8,8 +8,9 @@
 //! | Name | What it is |
 //! | --- | --- |
 //! | `opening.ready` | A gauge in ms, told by the window: from the choice until the last answer was drawn. It crosses threads, so it is no scope |
+//! | `opening.readable` | A gauge in ms, told by the window (0.214.0): from the choice until the page's kept answer was drawn, so there was something to read. Absent where none was shown |
 //! | `opening.draw` | A gauge in ms: from the last answer until the window had drawn it |
-//! | `opening.left` | A gauge in ms, in place of the two above: how long the person had waited when they went elsewhere |
+//! | `opening.left` | A gauge in ms, in place of `ready` and `draw`: how long the person had waited when they went elsewhere |
 //! | `opening.memory` | A gauge in bytes: the window's own processes, a moment after the page was ready |
 //! | `kit.run` | A scope for each run of the tool kit the page made, waiting for another's lock included |
 //! | `kit.turn` | A scope for each wait: for a turn among the slow readings, or for the same reading already under way |
@@ -20,7 +21,7 @@
 //! The opening belongs to the worker thread running the request (`within`), as its lane does.
 //!
 //! **What it costs** is Scope's own figure in each capture, shown on the page apart from every other. Beside it: two short messages
-//! from the window and one small file for each opening. A page already open is not measured at all.
+//! from the window and one small file for each opening; when there was something to read travels in those two. A page already open is not measured at all.
 //!
 //! **It is also the one place that knows how long a reading usually takes** (`usual`), which `watched` gives its time limits by.
 
@@ -53,6 +54,7 @@ pub const TREND_FILE: &str = "page-speed.json";
 const TREND_FORMAT: u32 = 1;
 
 const READY: &str = "opening.ready";
+const READABLE: &str = "opening.readable";
 const DRAW: &str = "opening.draw";
 const LEFT: &str = "opening.left";
 const MEMORY: &str = "opening.memory";
@@ -98,6 +100,13 @@ impl Came {
     }
 }
 
+/// When an opening had something to read, as the window says it (0.214.0).
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
+pub struct Readable {
+    pub id: u64,
+    pub ms: f64,
+}
+
 /// One opening, as its capture says.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Opening {
@@ -106,6 +115,8 @@ pub struct Opening {
     /// None when the person left before it was ready.
     pub ready_ms: Option<f64>,
     pub left_ms: Option<f64>,
+    /// None when no kept answer was shown, and in captures from before 0.214.0.
+    pub readable_ms: Option<f64>,
     pub draw_ms: Option<f64>,
     pub runs: u64,
     pub waited_ms: f64,
@@ -131,6 +142,7 @@ impl Opening {
             came: said(CAME_KEY)?,
             ready_ms: last(READY),
             left_ms: last(LEFT),
+            readable_ms: last(READABLE),
             draw_ms: last(DRAW),
             runs: ran(RUN).map_or(0, |one| one.calls),
             waited_ms: ran(TURN).map_or(0.0, |one| one.total_ms),
@@ -156,6 +168,11 @@ pub struct Row {
     pub in_all_ms: f64,
     pub ready_ms: f64,
     pub slowest_ms: f64,
+    /// When there was something to read: the middle one of the openings that showed a kept answer, those left early included, since
+    /// a person may leave because they read it (0.214.0). None where none did.
+    pub readable_ms: Option<f64>,
+    /// How many openings that speaks for.
+    pub readable_openings: u64,
     pub runs: f64,
     pub waited_ms: f64,
     pub kit_ms: f64,
@@ -208,6 +225,7 @@ pub fn rows(openings: &[Opening]) -> Vec<Row> {
 fn row(page: &str, openings: &[&Opening]) -> Row {
     let ready: Vec<&Opening> = openings.iter().copied().filter(|one| one.ready_ms.is_some()).collect();
     let middle = |of: &dyn Fn(&Opening) -> Option<f64>| median(ready.iter().filter_map(|one| of(one)).collect());
+    let readable: Vec<f64> = openings.iter().filter_map(|one| one.readable_ms).collect();
     let every = |of: &dyn Fn(&Opening) -> Option<f64>| middle(of).unwrap_or_default();
     Row {
         page: page.to_owned(),
@@ -216,6 +234,8 @@ fn row(page: &str, openings: &[&Opening]) -> Row {
         in_all_ms: openings.iter().filter_map(|one| one.ready_ms.or(one.left_ms)).sum(),
         ready_ms: every(&|one| one.ready_ms),
         slowest_ms: ready.iter().filter_map(|one| one.ready_ms).fold(0.0, f64::max),
+        readable_openings: readable.len() as u64,
+        readable_ms: median(readable),
         runs: every(&|one| Some(one.runs as f64)),
         waited_ms: every(&|one| Some(one.waited_ms)),
         kit_ms: every(&|one| Some(one.kit_ms)),
@@ -317,6 +337,7 @@ pub struct PageTimes {
     run: Operation,
     turn: Operation,
     ready: Counter,
+    readable: Counter,
     draw: Counter,
     left: Counter,
     memory: Counter,
@@ -339,6 +360,7 @@ impl PageTimes {
             run: recorder.register_operation(RUN, "kit")?,
             turn: recorder.register_operation(TURN, "kit")?,
             ready: gauge(READY, "ms")?,
+            readable: gauge(READABLE, "ms")?,
             draw: gauge(DRAW, "ms")?,
             left: gauge(LEFT, "ms")?,
             memory: gauge(MEMORY, "bytes")?,
@@ -378,6 +400,14 @@ impl PageTimes {
             *open = Some(Open { id, page: page.to_owned(), began: Instant::now(), ready: false });
         }
         before
+    }
+
+    /// The opening under way had something to read after this long: told with the message that ends it, so it costs none of its own.
+    pub fn readable(&self, said: Readable) {
+        let open = lock(&self.open);
+        if said.ms.is_finite() && said.ms >= 0.0 && open.as_ref().is_some_and(|one| one.id == said.id && !one.ready) {
+            self.recorder.sample(self.readable, said.ms);
+        }
     }
 
     /// The window has drawn the page's last answer: how long that took from the choice, and from the answer.
@@ -536,8 +566,12 @@ pub fn start(data: &Path, version: &str) {
 /// The longest page name taken, and what it may hold: it names a file.
 const MAX_PAGE: usize = 40;
 
-/// A page was chosen. Quick, since the window's own thread runs it: what ended is kept on another.
-pub fn opening(id: u64, page: &str, came: Came) {
+/// A page was chosen. Quick, since the window's own thread runs it: what ended is kept on another. `before` is when the page left
+/// for it had something to read, if it did and never got ready.
+pub fn opening(id: u64, page: &str, came: Came, before: Option<Readable>) {
+    if let Some(said) = before {
+        HERE.readable(said);
+    }
     if id == 0 || page.is_empty() || page.len() > MAX_PAGE || !page.bytes().all(|b| b.is_ascii_lowercase()) {
         return;
     }
@@ -553,10 +587,14 @@ pub fn put_aside(id: u64) {
 
 /// The page is ready: keeps its times, then, on a thread of its own, its memory once the window has settled, unless another page
 /// was opened meanwhile.
-pub fn opened(id: u64, ready_ms: f64, draw_ms: f64) {
-    if !(ready_ms.is_finite() && draw_ms.is_finite() && ready_ms >= draw_ms && draw_ms >= 0.0)
-        || !HERE.opened(id, ready_ms, draw_ms)
-    {
+pub fn opened(id: u64, ready_ms: f64, draw_ms: f64, readable_ms: Option<f64>) {
+    if !(ready_ms.is_finite() && draw_ms.is_finite() && ready_ms >= draw_ms && draw_ms >= 0.0) {
+        return;
+    }
+    if let Some(ms) = readable_ms.filter(|&ms| ms <= ready_ms) {
+        HERE.readable(Readable { id, ms });
+    }
+    if !HERE.opened(id, ready_ms, draw_ms) {
         return;
     }
     thread::spawn(move || HERE.settled(id, settled_memory()));

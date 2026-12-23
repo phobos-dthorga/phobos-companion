@@ -4,6 +4,21 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.214.0] - 2026-12-23
+
+**About's How fast pages open also says how soon a page had something to read**: the moment it showed what it found last time, while
+it read again (toward slice sp-s3.5 of phobos-rimworld, whose gain could not be seen before). For every game. No new setting.
+docs/design-record.md.
+
+### Added
+
+- **A column, Something to read after**, beside One opening, and in a page's own table version by version. It says in how many of your
+  openings, where not in all. It is empty where no last answer was shown, and for versions before this one.
+  src/lib/about/PageSpeed.svelte, src-tauri/core/src/page_times.rs.
+- **Openings you left early count in it too**, since you may have left because you had read what you came for.
+
+Measuring costs no more messages or files than before.
+
 ## [0.213.0] - 2026-12-23
 
 **More pages open with what they found last time, and nothing is read twice** (phobos-rimworld's slice sp-s3.5; the owner's go and

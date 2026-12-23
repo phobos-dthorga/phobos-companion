@@ -2,15 +2,32 @@
  * How long a page takes to open, as the person sees it (0.208.0; phobos-rimworld's slice sp-s1.2): from the moment it is chosen
  * until every answer it asked for is in and drawn. The window can only say this much; what the tools did meanwhile is the host's
  * to say, and the host keeps both (`src-tauri/core/src/page_times.rs`).
+ *
+ * Since 0.214.0 it also says when a page showing its last kept answer had that on screen, so something to read. That travels in the
+ * two messages there were already, so it costs no message of its own.
  */
 
 /** How a page came to be opened: only `page` counts towards its usual figures; one kept in memory (`kept`, 0.210.0) opens nothing. */
 export type Came = "page" | "game" | "start" | "kept";
 
+/** When an opening had something to read, in ms from the choice (0.214.0). */
+export type Readable = { id: number; ms: number };
+
 /** Who keeps the times: the host, told by `tellOpenings`. */
 export type Listener = {
-  opening: (id: number, page: string, came: Came) => void;
-  opened: (id: number, readyMs: number, drawMs: number) => void;
+  /** `before` is what the page left early had to read, if anything. */
+  opening: (
+    id: number,
+    page: string,
+    came: Came,
+    before: Readable | null,
+  ) => void;
+  opened: (
+    id: number,
+    readyMs: number,
+    drawMs: number,
+    readableMs: number | null,
+  ) => void;
   aside: (id: number) => void;
 };
 
@@ -24,6 +41,8 @@ type Opening = {
   waiting: number;
   /** Goes up at each request and answer, so a drawing waited for before one says nothing. */
   step: number;
+  /** When its kept answer was on screen; null while none was. */
+  readable: number | null;
 };
 
 /**
@@ -61,15 +80,30 @@ export function makeOpenings(clock: Clock = BROWSER_CLOCK) {
       if (under !== opening || opening.step !== step) return;
       under = null;
       const now = clock.now();
-      listener?.opened(opening.id, now - opening.began, now - from);
+      listener?.opened(
+        opening.id,
+        now - opening.began,
+        now - from,
+        opening.readable,
+      );
     });
   }
 
   function begin(page: string, came: Came) {
     if (!listener) return;
-    const opening = { id: next++, began: clock.now(), waiting: 0, step: 0 };
+    const before =
+      under && under.readable !== null
+        ? { id: under.id, ms: under.readable }
+        : null;
+    const opening: Opening = {
+      id: next++,
+      began: clock.now(),
+      waiting: 0,
+      step: 0,
+      readable: null,
+    };
     under = opening;
-    listener.opening(opening.id, page, came);
+    listener.opening(opening.id, page, came, before);
     look(opening);
   }
 
@@ -99,6 +133,23 @@ export function makeOpenings(clock: Clock = BROWSER_CLOCK) {
         opening.waiting -= 1;
         opening.step += 1;
         if (under === opening) look(opening);
+      };
+    },
+
+    /**
+     * The page put its last kept answer up while it reads again: once that is drawn there is something to read (0.214.0). Only an
+     * opening's first counts. What is given back calls it off, for an answer replaced before it was ever drawn.
+     */
+    showsKept(): () => void {
+      const opening = under;
+      let up = true;
+      if (opening)
+        clock.drawn(() => {
+          if (up && under === opening)
+            opening.readable ??= clock.now() - opening.began;
+        });
+      return () => {
+        up = false;
       };
     },
 

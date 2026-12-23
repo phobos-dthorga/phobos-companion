@@ -20,6 +20,8 @@ function row(page: string, over: Partial<SpeedRow> = {}): SpeedRow {
     inAllMs: 4_000,
     readyMs: 1_000,
     slowestMs: 2_000,
+    readableMs: null,
+    readableOpenings: 0,
     runs: 2,
     waitedMs: 0,
     kitMs: 800,
@@ -57,6 +59,28 @@ const VERSIONS: SpeedVersion[] = [
 ];
 
 describe("how fast pages open (0.208.0)", () => {
+  it("counts something to read over versions by the openings that had it, and leaves it out where none did (0.214.0)", () => {
+    const versions: SpeedVersion[] = [
+      { version: "1.0.0", last: "2026-12-01", pages: [row("tests")] },
+      {
+        version: "1.1.0",
+        last: "2026-12-02",
+        pages: [row("tests", { readableMs: 100, readableOpenings: 1 })],
+      },
+      {
+        version: "1.2.0",
+        last: "2026-12-03",
+        pages: [
+          row("tests", { readableMs: 200, readableOpenings: 3 }),
+          row("mods"),
+        ],
+      },
+    ];
+    const [tests] = ranked(versions, EVERY, "in-all");
+    expect([tests.readableMs, tests.readableOpenings]).toEqual([175, 4]);
+    expect(ranked(versions, "1.0.0", "in-all")[0].readableMs).toBeNull();
+  });
+
   it("puts the page that cost the most first, by all its waits or by one opening", () => {
     const names = (chosen: string, order: "in-all" | "one") =>
       ranked(VERSIONS, chosen, order).map((one) => one.page);

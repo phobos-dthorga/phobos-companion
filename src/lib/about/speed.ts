@@ -8,6 +8,10 @@ export type SpeedRow = {
   inAllMs: number;
   readyMs: number;
   slowestMs: number;
+  /** When there was something to read, among the openings that showed a kept answer (0.214.0); null where none did. */
+  readableMs: number | null;
+  /** How many openings that speaks for, those left early included. */
+  readableOpenings: number;
   runs: number;
   waitedMs: number;
   kitMs: number;
@@ -35,17 +39,17 @@ export const ENOUGH = 3;
 
 export type Order = "in-all" | "one";
 
-/** One figure over several versions: each version's own, counted by its openings. */
+/** One figure over several versions: each version's own, counted by its openings, or by those the figure speaks for. */
 function together(
   rows: SpeedRow[],
   of: (row: SpeedRow) => number | null,
+  weight = (row: SpeedRow) => row.openings,
 ): number | null {
-  const known = rows.filter((row) => row.openings > 0 && of(row) !== null);
-  const openings = known.reduce((sum, row) => sum + row.openings, 0);
+  const known = rows.filter((row) => weight(row) > 0 && of(row) !== null);
+  const openings = known.reduce((sum, row) => sum + weight(row), 0);
   if (openings === 0) return null;
   return (
-    known.reduce((sum, row) => sum + (of(row) ?? 0) * row.openings, 0) /
-    openings
+    known.reduce((sum, row) => sum + (of(row) ?? 0) * weight(row), 0) / openings
   );
 }
 
@@ -61,6 +65,12 @@ function joined(rows: SpeedRow[]): SpeedRow {
     inAllMs: sum((row) => row.inAllMs),
     readyMs: middle((row) => row.readyMs),
     slowestMs: Math.max(...rows.map((row) => row.slowestMs)),
+    readableMs: together(
+      rows,
+      (row) => row.readableMs,
+      (row) => row.readableOpenings,
+    ),
+    readableOpenings: sum((row) => row.readableOpenings),
     runs: middle((row) => row.runs),
     waitedMs: middle((row) => row.waitedMs),
     kitMs: middle((row) => row.kitMs),

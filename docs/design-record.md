@@ -2502,6 +2502,20 @@ earlier pages left too, so only many openings say what a page costs.
 **For a stranger, and other games:** nothing here is about a game or this PC. Memory is told on Windows and Linux only; elsewhere
 that column is a dash.
 
+### Something to read after (built 23 Dec 2026, 0.214.0)
+
+0.213.0 shows a page's last answer first, and *One opening* runs to the fresh one, so its gain could not be seen. *Something to read
+after* runs from the choice of the page until that last answer is drawn.
+
+**What it costs:** one more figure in the same capture. The window sends the same two messages, and the host writes the same one file.
+
+**Agent choices, owner to revise:**
+
+- **The note above a last answer is what tells it** (`KeptNote.svelte`), since every page draws the two together.
+- **Openings left early count**, unlike in *One opening*: a person may leave because they had read it.
+- **Empty, not a dash or a nought, where no opening showed one**, and how many did is said where not all did.
+- **An opening cut short by closing the program does not say it.** That would take a message of its own.
+
 ## More pages show their last answer, and nothing is read twice (built 23 Dec 2026, 0.213.0; phobos-rimworld's slice sp-s3.5)
 
 **The design is phobos-rimworld's `docs/development/companion-speed.md`, SP18**, which holds the owner's cards with every option. How

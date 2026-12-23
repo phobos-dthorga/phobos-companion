@@ -54,6 +54,7 @@ fn one(page: &str, came: &str, ready: Option<f64>, left: Option<f64>) -> Opening
         came: came.to_owned(),
         ready_ms: ready,
         left_ms: left,
+        readable_ms: None,
         draw_ms: ready.map(|_| 10.0),
         runs: 2,
         waited_ms: 5.0,
@@ -161,6 +162,48 @@ fn a_page_is_its_middle_opening_and_a_start_is_not_the_pages() {
     assert_eq!((tests.openings, tests.left), (3, 1));
     assert_eq!((tests.ready_ms, tests.slowest_ms, tests.in_all_ms), (200.0, 9_000.0, 10_000.0));
     assert_eq!((tests.runs, tests.memory_bytes), (2.0, None));
+}
+
+#[test]
+fn something_to_read_is_told_apart_from_being_ready() {
+    let folder = Folder::new();
+    let times = times(&folder, "1.0.0");
+    // A page that showed its last answer, then the fresh one.
+    let _ = times.opening(1, "tests", Came::Page);
+    times.readable(Readable { id: 9, ms: 1.0 });
+    times.readable(Readable { id: 1, ms: f64::NAN });
+    times.readable(Readable { id: 1, ms: 80.0 });
+    assert!(times.opened(1, 400.0, 20.0));
+    times.settled(1, None);
+    // One left early after its last answer was read.
+    let _ = times.opening(2, "tests", Came::Page);
+    times.readable(Readable { id: 2, ms: 120.0 });
+    let left = times.opening(3, "home", Came::Page).expect("the page was left");
+    times.keep(&left);
+    times.put_aside(3);
+    // And one that had none to show.
+    open(&times, 4, "tests", 500.0);
+    open(&times, 5, "mods", 500.0);
+    let pages = times.report().versions[0].pages.clone();
+    let tests = pages.iter().find(|row| row.page == "tests").unwrap();
+    assert_eq!((tests.openings, tests.left), (2, 1));
+    assert_eq!((tests.readable_ms, tests.readable_openings), (Some(100.0), 2));
+    let mods = pages.iter().find(|row| row.page == "mods").unwrap();
+    assert_eq!((mods.readable_ms, mods.readable_openings), (None, 0));
+}
+
+#[test]
+fn a_trend_from_before_it_was_measured_still_reads() {
+    let folder = Folder::new();
+    let before = r#"{"format": 1, "versions": [{"version": "0.9.0", "last": "2026-12-01",
+        "pages": [{"page": "tests", "openings": 3, "readyMs": 200.0}]}]}"#;
+    fs::write(folder.0.join(TREND_FILE), before).unwrap();
+    let times = times(&folder, "1.0.0");
+    open(&times, 1, "tests", 100.0);
+    let report = times.report();
+    assert_eq!((report.versions.len(), report.problem), (2, None));
+    let old = &report.versions[0].pages[0];
+    assert_eq!((old.openings, old.ready_ms, old.readable_ms, old.readable_openings), (3, 200.0, None, 0));
 }
 
 #[test]

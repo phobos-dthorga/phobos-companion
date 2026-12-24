@@ -1,4 +1,36 @@
 {
   "schemaVersion": 1,
-  "decisions": []
+  "decisions": [
+    {
+      "id": "vs-addon-microsoft-files",
+      "question": "The Visual Studio add-on ships Microsoft files whose terms say not to share them. What should we do?",
+      "context": "D'thorga Editor Link for Visual Studio carries ten Microsoft assemblies under Microsoft's own terms. Eight are under terms that say you may not \"share, publish, rent, or lease the software\" or \"combine it with any of your applications for others to use\"; the other two have separate terms with the same ban on sharing. Yet Microsoft's own build tools put these files into every add-on of this kind. From its Visual Studio 2026 packages (18.12), Microsoft added a \"Redistribution Rights\" clause that lets an add-on ship them, unmodified and with the terms included. It covers the four files the add-on needs most. The other six are not covered, but a trial build without them succeeds. Not known: whether the add-on still loads in Visual Studio without those six, and what Microsoft says of add-ons built with the older packages. Not legal advice. The VS Code add-on is not affected.",
+      "options": [
+        {
+          "id": "vs-2026-only",
+          "label": "Move to the 2026 packages, and leave out what isn't covered",
+          "detail": "The add-on then needs Visual Studio 2026 (18.12 or newer), and Visual Studio 2022 is dropped. You would try it once in Visual Studio before it goes out"
+        },
+        {
+          "id": "build-it-yourself",
+          "label": "Stop shipping it; people build it themselves",
+          "detail": "The installer leaves it out, and each person's build fetches Microsoft's files from Microsoft. Visual Studio 2022 still works, but it needs the .NET SDK and a few steps, not one press"
+        },
+        {
+          "id": "ask-microsoft",
+          "label": "Ask Microsoft first, and leave it as it is meanwhile",
+          "detail": "A public question on Microsoft's VSExtensibility page on GitHub, drafted for you to post. An answer may never come"
+        },
+        {
+          "id": "leave-it",
+          "label": "Leave it as it is",
+          "detail": "Every add-on built with Microsoft's older packages carries the same files, but the written terms don't allow it"
+        }
+      ],
+      "lean": "vs-2026-only",
+      "why": "It is the only choice that keeps the one-press install and has Microsoft's written permission for each of its own files we would ship. The cost is Visual Studio 2022; this PC has only 2026. If the add-on won't load without the six files, building it yourself is the fallback",
+      "from": "docs/release-audit.md",
+      "asked": "2026-12-24"
+    }
+  ]
 }

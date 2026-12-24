@@ -49,8 +49,39 @@ what to install when conversion needs it. Browsing the gallery and using already
 | C1 | **One language**: the interface's words are in one catalogue (Australian English) built to be translated; the Guide is English only | Language folders for the catalogue and the Guide, falling back to English entry by entry; a language choice in Settings | Medium |
 | C2 | **Built and checked on Windows only**, though Tauri and most of the kit run elsewhere and the owner prefers Linux | A Linux build next, after the first Windows release | Medium to large |
 | C3 | **Privacy is not stated anywhere a person would read it** | **Built in 0.61.0**: About lists every kind of call to the internet, the address each contacts and whether it is on, beside the Mod list's Steam calls, and the Guide has "Choose what the Companion asks the internet". From 0.61.0 the Companion does go online by itself (gate lights, `docs/online.md`), keyless, reading public pages only; nothing is sent about the person. **From 0.71.0 one kind sends the person's own text**: AI services (`docs/ai.md`, A2), off until switched on, only what the page showed them, on their press, with their own key kept in the system's key store. A stranger needs a model on their own computer, a program they already log in to (0.115.0: Claude Code, Codex or Gemini CLI, no key), or a key from an online service to use it: optional, and the Guide says how | Small |
-| C4 | **Licences of what would be bundled** | MIT for the code and the art clause for the crest are in `LICENSE`; add Python, the kit and the built tools to `THIRD_PARTY_NOTICES.md` when they are bundled. **Built in 0.216.0**: every licence text travels with the installer and each game's tools, About opens them, and the gate fails when one is missing. **Releases 0.85.1 to 0.215.1 went out without them** | Small |
+| C4 | **Licences of what would be bundled** | MIT for the code and the art clause for the crest are in `LICENSE`; add Python, the kit and the built tools to `THIRD_PARTY_NOTICES.md` when they are bundled. **Built in 0.216.0**: every licence text travels with the installer and each game's tools, About opens them, and the gate fails when one is missing. **Releases 0.85.1 to 0.215.1 went out without them**. **Open: the Visual Studio add-on's Microsoft files** (24 Dec 2026; card `vs-addon-microsoft-files`, [below](#the-visual-studio-add-ons-microsoft-files-c4)) | Small |
 | C5 | **Something's off goes to agent sessions only** | For others: an opt-in way to turn a note into a report they send themselves, showing exactly what would be sent. **Built in 0.100.0** (the owner's choices by card, 25 Nov 2026): a GitHub issue filled in, opened in their browser to submit themselves, with their words, the page and versions, and the picture saved for them to drag in | Medium |
+
+## The Visual Studio add-on's Microsoft files (C4)
+
+Read on 24 Dec 2026, from the licence files inside Microsoft's packages and Microsoft's own pages. **Not legal advice.** The choice is
+the owner's: card `vs-addon-microsoft-files`. Every release that carries the add-on (since 0.151.0) has these files.
+
+**May an add-on ship them? Not by the terms of the packages we build with (17.14); yes, for some, from 18.12.**
+
+| Files in add-on 0.3.0 | 17.14, what we ship | 18.12 and 18.13 | Can the build leave them out? |
+| --- | --- | --- | --- |
+| `Microsoft.VisualStudio.Extensibility`, `.Contracts`, `.Framework` | Sharing forbidden | **Allowed** | No: our code calls them, and Microsoft's build ships them |
+| `Microsoft.VisualStudio.Utilities` | Sharing forbidden | **Allowed** | Perhaps: Visual Studio 2026 has a shared copy |
+| `ProjectSystem.Query`, `CoreUtility`, `Imaging.Interop.14.0.DesignTime`, `Microsoft.ServiceHub.Resources` | Sharing forbidden | No permission found | It builds without them; loading not tried |
+| `RemoteControl`, `Utilities.Internal` | Sharing forbidden, in terms given by address | The same | It builds without them, and Visual Studio 2026 has shared copies; loading not tried |
+
+- **The 17.14 terms** ("Visual Studio Add-ons and Extensions", section 4): you may not "share, publish, rent, or lease the software", or
+  "combine it with any of your applications for others to use". The search for 0.216.0 found no permission; this is an outright ban.
+- **The 18.12 terms add "Redistribution Rights"**: object code, as part of an extension for Visual Studio, unmodified, not on its own,
+  with a copy of the terms and every notice kept.
+- **The two by address**: [Remote Control](https://visualstudio.microsoft.com/mt736441/) and
+  [Internal Utilities](https://visualstudio.microsoft.com/mt736439/) ban sharing too. RemoteControl's package links to the
+  [Telemetry](https://visualstudio.microsoft.com/mt736442/) terms, which read the same.
+- **Microsoft's lists of files that may be passed on** ([2022](https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution),
+  [2026](https://learn.microsoft.com/en-us/visualstudio/releases/2026/redistribution)) name none of them.
+- **Microsoft's build puts them in.** Its 17.14 targets leave out twelve assemblies the extension host supplies, and pack the rest.
+- **The trial builds**: 18.12 needs .NET 10 and makes an add-on for Visual Studio 18.12 or newer only, so **Visual Studio 2022 is
+  dropped**. Both it and 17.14 build with the last six files left out. `Extensibility` names `ProjectSystem.Query`, so a missing file
+  could still fail when the add-on runs.
+
+**Unknown**: whether the add-on loads without those files; how Microsoft regards add-ons built with the older packages, which its own
+tools fill this way; whether the 18.12 permission was meant to reach back.
 
 ## Built in 0.37.0: it speaks to a stranger (B1, B3, part of B4)
 

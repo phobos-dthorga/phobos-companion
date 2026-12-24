@@ -87,7 +87,7 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 
 | # | What it shows | What to do | What passes |
 | --- | --- | --- | --- |
-| 23 | Every licence text (0.216.0) | In the installed program press **I**, then the tab **Built with**. Open **In the program** and press any name | The main libraries are listed, then over 500 things in parts, and a press shows the licence in a window. **This version** says what the version brought |
+| 23 | Every licence text (0.216.0) | In the installed program press **I**, then the tab **Built with**. Open **In the program** and press any name | The main libraries are listed, then everything else it carries, in parts, and a press shows the licence in a window. **This version** says what the version brought |
 
 ## Pictures
 

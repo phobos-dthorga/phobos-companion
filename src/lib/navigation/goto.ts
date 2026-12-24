@@ -9,6 +9,7 @@ import type { TestList } from "../tests/types";
 import type { Fact } from "../timeline/types";
 import { dayOf } from "../shell/dates";
 import { PAGE_TABS } from "../shell/tabs";
+import { wantedWords } from "../shell/workshopNumber";
 import { place, placeOf, PAGE_NAMES, type PageName, type Place } from "./place";
 
 /**
@@ -164,19 +165,49 @@ export function fromGuide(
   }));
 }
 
-/** The mods on this PC (0.110.0), each opening the Mod list's editor with it in focus. */
+type FoundMod = {
+  key: string;
+  id: string;
+  name: string;
+  authors: string;
+  workshop_id?: string;
+  folder?: string;
+  copies?: { folder: string; workshop_id: string; loads: boolean }[];
+};
+
+/**
+ * The mods on this PC (0.110.0), each opening the Mod list's editor with it in focus; found by Workshop number or pasted link too. A
+ * mod with more than one copy gives each, its place naming the copy (0.219.0).
+ */
 export function fromMods(
   game: string,
-  mods: { key: string; id: string; name: string; authors: string }[],
-  detail: (mod: { id: string; authors: string }) => string,
+  mods: FoundMod[],
+  detail: (mod: { id: string; authors: string; number: string }) => string,
 ): Candidate[] {
-  return mods.map((m) => ({
-    kind: "mod" as const,
-    label: m.name,
-    detail: detail(m),
-    place: place("modlist", game, { view: "edit", mod: m.key }),
-    match: m.id,
-  }));
+  return mods.flatMap((m) => {
+    const copies = m.copies?.length
+      ? m.copies
+      : [{ folder: m.folder ?? "", workshop_id: m.workshop_id ?? "" }];
+    return copies.map((copy) => ({
+      kind: "mod" as const,
+      label: m.name,
+      detail: [
+        detail({ id: m.id, authors: m.authors, number: copy.workshop_id }),
+        ...(copies.length > 1 ? [copy.folder] : []),
+      ].join(" · "),
+      place: place("modlist", game, {
+        view: "edit",
+        mod: m.key,
+        ...(copies.length > 1
+          ? {
+              copy:
+                copy.workshop_id || (copy.folder.split(/[\\/]/).pop() ?? ""),
+            }
+          : {}),
+      }),
+      match: `${m.id} ${copy.workshop_id}`,
+    }));
+  });
 }
 
 /** A search shaped like a definition's name (0.110.0) offers to look it up, on the Reports page's Look up tab. */
@@ -416,7 +447,7 @@ export function fromAddress(query: string, words: string): Candidate[] {
  * page's counts (0.160.0), so the two never disagree about what matches.
  */
 export function matches(candidate: Candidate, query: string): boolean {
-  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const words = wantedWords(query);
   const all =
     `${candidate.label} ${candidate.detail} ${candidate.match ?? ""}`.toLowerCase();
   return words.every((w) => all.includes(w));

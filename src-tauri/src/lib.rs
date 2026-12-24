@@ -32,6 +32,7 @@ mod installs_page;
 mod kept_answers;
 mod kit_pins;
 mod licences;
+mod links;
 mod logs_page;
 mod lookup;
 mod makeup_page;
@@ -1977,11 +1978,6 @@ async fn publish_pictures_save(
     blocking(move || publish_page::pictures::save(&game, &repository, &mod_name, spec)).await
 }
 
-#[tauri::command]
-async fn publish_open_in_steam(number: String) -> Result<(), Failure> {
-    blocking(move || publish_page::open_in_steam(&number)).await
-}
-
 /// Whether the owner lets this program upload to the Workshop (0.69.0; on by default).
 #[tauri::command]
 async fn publish_uploads_setting(app: tauri::AppHandle) -> Result<bool, Failure> {
@@ -3176,10 +3172,10 @@ async fn mod_list_unsubscribe(
     blocking(move || mod_list_steam::unsubscribe(&game, &list, &numbers, Some(&hearing(on_progress)))).await
 }
 
-/// Opens a mod's Workshop page in the Steam client: only a number a check named (0.45.0).
+/// Opens a mod's page on a press (0.219.0): its Workshop page in Steam or the browser, or its own; only what the tools named.
 #[tauri::command]
-async fn mod_list_open_in_steam(number: String) -> Result<(), Failure> {
-    blocking(move || mod_list_page::open_in_steam(&number)).await
+async fn mod_link_open(kind: String, what: String) -> Result<(), Failure> {
+    blocking(move || links::open(&kind, &what)).await
 }
 
 /// Saves the rebuilt Edit the list's draft whole, on the owner's press (0.108.0).
@@ -3354,7 +3350,7 @@ pub fn run() {
             mod_list_check,
             mod_list_change,
             mod_list_undo,
-            mod_list_open_in_steam,
+            mod_link_open,
             mod_list_mods,
             mod_list_sort,
             mod_list_rules,
@@ -3484,7 +3480,6 @@ pub fn run() {
             publish_pull,
             publish_on_steam,
             publish_start_over,
-            publish_open_in_steam,
             publish_gallery_read,
             publish_gallery_plan,
             publish_gallery_discard,

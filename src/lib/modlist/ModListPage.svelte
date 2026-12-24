@@ -15,13 +15,13 @@
   import type { Failure } from "../shell/types";
   import {
     changeModList,
-    openInSteam,
     keptModList,
     readModList,
     undoModList,
   } from "./desktopClient";
   import { refreshStaleOnce } from "./communityLists";
   import { keep } from "./latest.svelte";
+  import ModLinks from "../modlinks/ModLinks.svelte";
   import GameStart from "./GameStart.svelte";
   import ModListBoard from "./ModListBoard.svelte";
   import ModListSaved from "./ModListSaved.svelte";
@@ -47,8 +47,8 @@
   /**
    * Mod list (0.45.0; the owner, 22 Nov 2026: "our own, third-party, mod managing", better than RimSort's "1 missing mod"): what is
    * wrong with each of the game's lists of active mods and why, from the kit's `mod-list check`. Each change it offers waits for a
-   * yes on its card; the tools keep a backup of the list first, and Undo the last change puts it back. Open in Steam opens a mod's
-   * Workshop page in the Steam client, where you subscribe.
+   * yes on its card; the tools keep a backup of the list first, and Undo the last change puts it back.
+   * A mod's pages open by the one set of buttons there is, ModLinks.
    */
   let { game }: { game: GameHome } = $props();
 
@@ -67,6 +67,8 @@
   );
   /** A mod a place names (0.110.0: Go to anything's mods), chosen on Edit the list when it opens. */
   const focusMod = $derived(here().focus.mod ?? "");
+  /** Which copy of it, when it has more than one (0.219.0). */
+  const focusCopy = $derived(here().focus.copy ?? "");
   $effect(() => {
     if (here().focus.view === "edit" && view !== "edit") view = "edit";
   });
@@ -176,16 +178,6 @@
     await load();
   }
 
-  async function steam(number: string) {
-    const answer = await openInSteam(number);
-    if (answer.state === "failed") {
-      said = {
-        text: t("modlist-steam-failed", { reason: answer.failure.detail }),
-        refused: true,
-      };
-    }
-  }
-
   onMount(() => {
     void load();
   });
@@ -235,7 +227,7 @@
 {/if}
 
 {#if view === "edit"}
-  <ModListBoard {game} {focusMod} />
+  <ModListBoard {game} {focusMod} {focusCopy} />
 {:else if view === "sort"}
   <ModListSort {game} />
 {:else if view === "saved"}
@@ -353,12 +345,10 @@
                           >
                         {/each}
                         {#if steamWorthy(problem)}
-                          <button
-                            type="button"
-                            class="action"
-                            onclick={() => steam(problem.workshop_id)}
-                            >{t("modlist-open-steam")}</button
-                          >
+                          <ModLinks
+                            name={problem.name}
+                            number={problem.workshop_id}
+                          />
                         {/if}
                         {#if subscribable(problem)}
                           <SteamSubscribe

@@ -18,9 +18,7 @@
 //! switch and only while the manifest calls it `reads-online`. The DLC is found by its name among the game's own DLC; a name that
 //! matches none reads the game itself.
 
-use crate::mod_list_page::{
-    ChangeResult, TOOL, WORKSHOP, known_list, named, places, result_of, sane_text, workshop_number,
-};
+use crate::mod_list_page::{ChangeResult, TOOL, known_list, named, places, result_of, sane_text, workshop_number};
 use companion_core::args::Args;
 use companion_core::failure::Failure;
 use companion_core::games::GamePlaces;
@@ -84,9 +82,7 @@ pub fn subscribe(
     }
     allowed_by_manifest(&kit::read_manifest()?, TOOL, SUBSCRIBE).map_err(Failure::refused)?;
     let result = result_of(&kit::run_hearing(TOOL, &subscribe_arguments(&found, numbers, wait), listener)?);
-    if let Ok(mut known) = WORKSHOP.lock() {
-        known.extend(numbers.iter().cloned());
-    }
+    crate::links::remember_items(numbers.iter().cloned());
     Ok(result)
 }
 
@@ -110,7 +106,7 @@ pub fn unsubscribe(
     if !sane_numbers(numbers) || !sane_text(list) {
         return Err(Failure::refused("those are not Workshop numbers"));
     }
-    let known = WORKSHOP.lock().map(|known| numbers.iter().all(|n| known.contains(n))).unwrap_or(false);
+    let known = crate::links::items_known(numbers);
     if !known || !known_list(game, list) {
         return Err(Failure::refused(
             "only mods the last listing named can be unsubscribed: read the list again first",
@@ -137,8 +133,8 @@ pub fn fetch_again_arguments(game: &GamePlaces, numbers: &[String]) -> Vec<Strin
 pub fn updates(game: &str, listener: Option<kit::Listener>) -> Result<Value, Failure> {
     let found = places(game)?;
     let data = kit::run_hearing(TOOL, &updates_arguments(&found), listener)?["data"].clone();
-    if let (Ok(mut known), Some(items)) = (WORKSHOP.lock(), data["items"].as_array()) {
-        known.extend(items.iter().filter_map(|item| item["workshop_id"].as_str()).map(str::to_owned));
+    if let Some(items) = data["items"].as_array() {
+        crate::links::remember_items(items.iter().filter_map(|item| item["workshop_id"].as_str()).map(str::to_owned));
     }
     Ok(data)
 }
@@ -150,7 +146,7 @@ pub fn fetch_again(game: &str, numbers: &[String], listener: Option<kit::Listene
     if !sane_numbers(numbers) {
         return Err(Failure::refused("those are not Workshop numbers"));
     }
-    let known = WORKSHOP.lock().map(|known| numbers.iter().all(|n| known.contains(n))).unwrap_or(false);
+    let known = crate::links::items_known(numbers);
     if !known {
         return Err(Failure::refused("only items the last reading named can be fetched again: read them again first"));
     }
@@ -216,8 +212,7 @@ pub fn players_arguments(number: &str) -> Vec<String> {
 /// What players say about a mod on its Workshop page, on the owner's press: only a number this run named, only while Workshop
 /// pages is on, and only while the manifest calls the report `reads-online`.
 pub fn players_say(data: &Path, number: &str, listener: Option<kit::Listener>) -> Result<Answer, Failure> {
-    let known = WORKSHOP.lock().map(|known| known.contains(number)).unwrap_or(false);
-    if !workshop_number(number) || !known {
+    if !workshop_number(number) || !crate::links::items_known([&number.to_owned()]) {
         return Err(Failure::refused("only a Workshop item the last listing or check named can be read"));
     }
     if !online::is_on(data, WORKSHOP_PAGES) {

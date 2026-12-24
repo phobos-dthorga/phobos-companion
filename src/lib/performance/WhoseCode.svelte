@@ -3,6 +3,7 @@
   import { t } from "../i18n/runtime";
   import { go } from "../navigation/navigation.svelte";
   import { readMods } from "../modlist/desktopClient";
+  import ModLinks from "../modlinks/ModLinks.svelte";
   import PlayersSay from "../modlist/PlayersSay.svelte";
   import type { ModRow } from "../modlist/types";
   import { refPlace } from "../reports/refs";
@@ -56,6 +57,13 @@
           <span class="buttons">
             {#if !ours && row?.source === "workshop" && row.workshop_id}
               <PlayersSay number={row.workshop_id} name={ref.id} />
+            {/if}
+            {#if row}
+              <ModLinks
+                name={row.name}
+                number={row.workshop_id}
+                own={row.links?.find((l) => l.kind === "own")?.url}
+              />
             {/if}
             {#if where}
               <button type="button" class="action" onclick={() => go(where)}

@@ -224,6 +224,36 @@ describe("the search across everything (0.110.0)", () => {
     });
   });
 
+  it("finds a mod by its Workshop number or a pasted link, and gives each copy of it (0.219.0)", () => {
+    const mods = fromMods(
+      "first",
+      [
+        {
+          key: "someone.lib",
+          id: "Someone.Lib",
+          name: "Lib",
+          authors: "",
+          copies: [
+            { folder: "C:/Mods/Lib", workshop_id: "", loads: true },
+            {
+              folder: "C:/Workshop/3000000001",
+              workshop_id: "3000000001",
+              loads: false,
+            },
+          ],
+        },
+      ],
+      (m) => [m.id, m.number].filter(Boolean).join(" · "),
+    );
+    expect(mods.map((m) => m.place.focus.copy)).toEqual(["Lib", "3000000001"]);
+    const link =
+      "https://steamcommunity.com/sharedfiles/filedetails/?id=3000000001";
+    for (const typed of ["3000000001", link])
+      expect(rank(mods, typed).map((m) => m.place.focus.copy)).toEqual([
+        "3000000001",
+      ]);
+  });
+
   it("offers to look up anything shaped like a definition's name, and nothing else", () => {
     const words = (name: string) => `Look up ${name}`;
     const found = rank(

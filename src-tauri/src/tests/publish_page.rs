@@ -155,12 +155,6 @@ fn a_picture_no_reading_named_is_never_handed_over() {
 }
 
 #[test]
-fn only_an_item_a_card_named_opens_in_steam() {
-    assert!(open_in_steam("3999999999").is_err());
-    assert!(open_in_steam("steam://evil").is_err());
-}
-
-#[test]
 fn the_uploads_setting_starts_on_and_keeps_the_owners_choice() {
     let folder = std::env::temp_dir().join(format!("companion-publishing-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&folder);

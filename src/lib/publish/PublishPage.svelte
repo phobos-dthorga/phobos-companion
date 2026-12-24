@@ -5,6 +5,8 @@
   import { onMount, untrack } from "svelte";
   import { t } from "../i18n/runtime";
   import AskSession from "../notes/AskSession.svelte";
+  import { openModLink } from "../modlinks/desktopClient";
+  import ModLinks from "../modlinks/ModLinks.svelte";
   import GuideLink from "../guide/GuideLink.svelte";
   import type { GameHome } from "../home/types";
   import FailurePanel from "../shell/FailurePanel.svelte";
@@ -17,7 +19,6 @@
   import type { Failure } from "../shell/types";
   import {
     checkOnSteam,
-    openItem,
     prepareMod,
     pullFromSteam,
     readCard,
@@ -415,7 +416,7 @@
 
   async function openInSteam() {
     if (!shown?.itemId) return;
-    const answer = await openItem(shown.itemId);
+    const answer = await openModLink("steam", shown.itemId);
     if (answer.state === "failed")
       said = {
         ok: false,
@@ -825,9 +826,10 @@
               >
             {/if}
             {#if shown?.itemId}
-              <button type="button" class="action" onclick={openInSteam}
-                >{t("publish-open-steam")}</button
-              >
+              <ModLinks
+                name={shown.title ?? chosen.mod}
+                number={shown.itemId}
+              />
             {/if}
             <AskSession
               about={t("publish-ask", { mod: shown?.title ?? chosen.mod })}

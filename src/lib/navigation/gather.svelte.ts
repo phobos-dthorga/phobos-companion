@@ -216,7 +216,7 @@ export class Gathered {
         readMods(id),
         (v) =>
           fromMods(id, v.listing.mods, (m) =>
-            m.authors ? `${m.id} · ${m.authors}` : m.id,
+            [m.id, m.number, m.authors].filter(Boolean).join(" · "),
           ),
       );
     else this.loaded.mod = [];

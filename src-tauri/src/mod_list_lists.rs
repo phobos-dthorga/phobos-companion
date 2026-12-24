@@ -7,9 +7,7 @@
 //! owner chose in the Open dialog the host itself showed; it writes a list file only where the owner chose in the Save dialog.
 //! **Find on the Workshop** opens the Steam client's Workshop search for a missing mod's name.
 
-use crate::mod_list_page::{
-    TOOL, WORKSHOP, hand_to_steam, known_list, named, places, result_of, sane_text, workshop_number,
-};
+use crate::mod_list_page::{TOOL, known_list, named, places, result_of, sane_text, workshop_number};
 use crate::pick::{self, Filter};
 use companion_core::args::Args;
 use companion_core::failure::Failure;
@@ -127,9 +125,7 @@ pub fn compare(
         .filter(|n| workshop_number(n))
         .map(str::to_owned)
         .collect();
-    if let Ok(mut known) = WORKSHOP.lock() {
-        known.extend(numbers);
-    }
+    crate::links::remember_items(numbers);
     Ok(result)
 }
 
@@ -244,7 +240,7 @@ pub fn find_on_workshop(game: &str, name: &str) -> Result<(), Failure> {
     let Some(app_id) = found.steam_app_id else {
         return Err(Failure::refused("this game has no Steam Workshop the tools know of"));
     };
-    hand_to_steam(&workshop_search(app_id, name))
+    crate::links::hand_over(&workshop_search(app_id, name))
 }
 
 #[cfg(test)]

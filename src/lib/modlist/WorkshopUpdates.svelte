@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { t } from "../i18n/runtime";
+  import ModLinks from "../modlinks/ModLinks.svelte";
   import ProgressBar from "../shell/ProgressBar.svelte";
   import { heard, started } from "../shell/progress";
   import { fetchAgain, readWorkshopUpdates } from "./desktopClient";
@@ -94,6 +95,10 @@
           <li>
             <strong>{item.name || item.workshop_id}</strong>
             <span class="muted small">{t(STATE_WORDS[item.state])}</span>
+            <ModLinks
+              name={item.name || item.workshop_id}
+              number={item.workshop_id}
+            />
           </li>
         {/each}
       </ul>

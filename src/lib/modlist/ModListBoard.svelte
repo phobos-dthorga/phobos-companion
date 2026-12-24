@@ -22,9 +22,12 @@
     idsOf,
     marks,
     moveBy,
+    namedTwice,
+    numbersOf,
     offKeys,
     placeBeside,
     range,
+    subscribedNumber,
     summary,
     switchOff,
     switchOn,
@@ -36,8 +39,10 @@
     type Mark,
   } from "./draft";
   import { draftKey, drafts } from "./drafts.svelte";
-  import { workshopNumberIn } from "./editor";
-  import type { ModRow, ModsListing, Subscribed } from "./types";
+  import { workshopNumberIn } from "../shell/workshopNumber";
+  import CopyText from "../modlinks/CopyText.svelte";
+  import ModLinks from "../modlinks/ModLinks.svelte";
+  import type { ModCopy, ModRow, ModsListing, Subscribed } from "./types";
   import { costsOf, loadCosts, modCost } from "../performance/costs.svelte";
   import { shareWords } from "../performance/presentation";
   import CostRanking from "../performance/CostRanking.svelte";
@@ -52,7 +57,11 @@
    * or the buttons, or drag. Each row says what its own files warn of as the draft stands. Nothing is written until Save, which
    * writes the whole list at once after a backup; Undo walks back one step, Throw away returns to the list as read.
    */
-  let { game, focusMod = "" }: { game: GameHome; focusMod?: string } = $props();
+  let {
+    game,
+    focusMod = "",
+    focusCopy = "",
+  }: { game: GameHome; focusMod?: string; focusCopy?: string } = $props();
 
   type Side = "off" | "on";
   type Reading =
@@ -124,7 +133,18 @@
   const pending = $derived(draft ? unsaved(draft) : false);
   const running = $derived(listing?.running ?? []);
   const focused = $derived(inFocus ? (mods.get(inFocus) ?? null) : null);
+  const focusedNumber = $derived(numbersOf(focused ?? undefined)[0] ?? "");
+  const twice = $derived(draft ? namedTwice(draft) : []);
   const linked = $derived(workshopNumberIn(linkTyped));
+
+  /** The copy an address names (Go to anything's, 0.219.0): by its Workshop number, or its folder's name. */
+  function isNamed(copy: ModCopy): boolean {
+    if (!focusCopy || inFocus !== focusMod) return false;
+    return (
+      copy.workshop_id === focusCopy ||
+      copy.folder.split(/[\\/]/).pop() === focusCopy
+    );
+  }
 
   function nameOf(key: string): string {
     return mods.get(key)?.name || remembered.get(key) || key;
@@ -428,12 +448,9 @@
   function workshopOf(keys: string[]) {
     const found = keys
       .map((k) => mods.get(k))
-      .filter(
-        (m): m is ModRow =>
-          !!m && m.source === "workshop" && m.workshop_id !== "",
-      );
+      .filter((m): m is ModRow => subscribedNumber(m) !== "");
     return {
-      numbers: found.map((m) => m.workshop_id),
+      numbers: found.map((m) => subscribedNumber(m)),
       names: found.map((m) => m.name),
     };
   }
@@ -690,6 +707,12 @@
     </p>
   {/if}
 
+  {#if twice.length}
+    <p class="small" role="note">
+      {t("modlist-board-twice", { names: twice.map(nameOf).join(", ") })}
+    </p>
+  {/if}
+
   <div class="board">
     <section class="side" aria-labelledby="board-off-title">
       <h3 id="board-off-title">
@@ -782,9 +805,43 @@
     <ModPreview mod={focused} game={game.id} />
     {#if focused}
       <dl class="small">
-        {#if focused.folder}
+        <dt>{t("modlist-board-package-id")}</dt>
+        <dd>
+          <CopyText
+            text={focused.id}
+            label={t("modlist-board-copy-package-id", { name: focused.name })}
+          />
+        </dd>
+        {#each numbersOf(focused) as number (number)}
+          <dt>{t("modlist-board-number")}</dt>
+          <dd>
+            <CopyText
+              text={number}
+              label={t("modlist-board-copy-number", { name: focused.name })}
+            />
+          </dd>
+        {/each}
+        {#if (focused.copies?.length ?? 0) > 1}
+          <dt>{t("modlist-board-copies")}</dt>
+          <dd>
+            <ul class="copies">
+              {#each focused.copies ?? [] as copy (copy.folder)}
+                <li class:named={isNamed(copy)}>
+                  {t(
+                    SOURCE[copy.source] ?? "modlist-edit-source-local",
+                  )}{copy.loads ? t("modlist-board-copy-loads") : ""}
+                  <code>{copy.folder}</code>
+                </li>
+              {/each}
+            </ul>
+          </dd>
+        {:else if focused.folder}
           <dt>{t("modlist-board-folder")}</dt>
           <dd><code>{focused.folder}</code></dd>
+        {/if}
+        {#if focused.item_mods?.length}
+          <dt>{t("modlist-board-item-mods")}</dt>
+          <dd>{focused.item_mods.join(", ")}</dd>
         {/if}
         {#if focused.needs.length}
           <dt>{t("modlist-board-needs")}</dt>
@@ -815,7 +872,14 @@
           </dd>
         {/if}
       </dl>
-      {#if focused.source === "workshop" && focused.workshop_id}
+      <div class="buttons">
+        <ModLinks
+          name={focused.name}
+          number={focusedNumber}
+          own={focused.links?.find((l) => l.kind === "own")?.url}
+        />
+      </div>
+      {#if subscribedNumber(focused)}
         <div class="buttons">
           <button
             type="button"
@@ -1068,5 +1132,14 @@
 
   .cost.flagged {
     color: var(--colour-risk);
+  }
+
+  .copies {
+    margin: 0;
+    padding-left: 18px;
+  }
+
+  .copies .named {
+    font-weight: 600;
   }
 </style>

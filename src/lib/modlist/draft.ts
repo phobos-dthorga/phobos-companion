@@ -1,3 +1,4 @@
+import { wantedWords } from "../shell/workshopNumber";
 import type { ModRow, ModsListing } from "./types";
 
 /**
@@ -24,7 +25,14 @@ const MOST_UNDO = 200;
 export function begin(listing: ModsListing, listKey: string): Draft {
   const list = listing.lists.find((l) => l.key === listKey);
   const keys = (list?.entries ?? []).map((e) => e.key);
-  return { listKey, was: keys, order: keys, history: [] };
+  // A list naming two copies of one mod gives its key twice: one row each, or the page would stop (0.219.0). `was` keeps both, since
+  // the tools compare it with the list, so the board says a change waits and namedTwice says which.
+  return { listKey, was: keys, order: [...new Set(keys)], history: [] };
+}
+
+/** The mods a list names more than once, such as your own copy and the Workshop's. */
+export function namedTwice(draft: Draft): string[] {
+  return [...new Set(draft.was.filter((k, n) => draft.was.indexOf(k) !== n))];
 }
 
 function changed(draft: Draft, order: string[]): Draft {
@@ -46,7 +54,7 @@ export function undo(draft: Draft): Draft {
 
 /** The draft back as it was read, as one step Undo can take back. */
 export function throwAway(draft: Draft): Draft {
-  return changed(draft, draft.was);
+  return changed(draft, [...new Set(draft.was)]);
 }
 
 /** Switches mods on: just before the first mod on the list that needs one of them, else at the end, in the order given. */
@@ -249,17 +257,39 @@ export function offKeys(draft: Draft, listing: ModsListing): string[] {
     .map((m) => m.key);
 }
 
-/** Whether a mod fits a filter: its name, id or authors hold the words. */
+/** Every Workshop number a mod goes by: its own, and each copy's (0.219.0). */
+export function numbersOf(mod: ModRow | undefined): string[] {
+  const all = [
+    mod?.workshop_id ?? "",
+    ...(mod?.copies ?? []).map((c) => c.workshop_id),
+  ];
+  return [...new Set(all.filter(Boolean))];
+}
+
+/** The number of the copy Steam keeps, whichever copy the game loads; "" when no copy came from the Workshop. */
+export function subscribedNumber(mod: ModRow | undefined): string {
+  if (!mod) return "";
+  if (mod.source === "workshop") return mod.workshop_id;
+  return (
+    (mod.copies ?? []).find((c) => c.source === "workshop")?.workshop_id ?? ""
+  );
+}
+
+/** Whether a mod fits a filter: its name, id, authors or Workshop number hold the words; a pasted link is its number. */
 export function fitsFilter(
   mod: ModRow | undefined,
   fallback: string,
   filter: string,
 ): boolean {
-  const wanted = filter.trim().toLowerCase();
+  const wanted = wantedWords(filter).join(" ");
   if (!wanted) return true;
-  return [fallback, mod?.name ?? "", mod?.id ?? "", mod?.authors ?? ""].some(
-    (w) => w.toLowerCase().includes(wanted),
-  );
+  return [
+    fallback,
+    mod?.name ?? "",
+    mod?.id ?? "",
+    mod?.authors ?? "",
+    ...numbersOf(mod),
+  ].some((w) => w.toLowerCase().includes(wanted));
 }
 
 /** The keys from one row to another of a shown list, inclusive, for Shift + click. */

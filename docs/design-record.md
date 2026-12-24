@@ -2626,3 +2626,25 @@ order on 23 Dec 2026. How it works is in [architecture.md](architecture.md), "Pa
 - **It is a stop for the Tab key only while it holds more than shows.**
 - **At the top of a long page its last lines sit just under the window's edge**, as much as the bar above takes: scrolling on brings
   them up.
+
+## A mod's pages and numbers (built 24 Dec 2026, 0.219.0; phobos-rimworld's slice cg-s2)
+
+**The design is phobos-rimworld's `docs/development/companion-seven-things.md`, CG9 to CG14**, with the owner's card of 23 Dec 2026
+("Steam, browser, Copy link").
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | Open or copy a mod's page wherever it is named, copy its package ID and Workshop number, and find it by either |
+| What does it stop them doing? | Nothing |
+| How does it change the way they work? | A link someone sends finds the mod at once, and two copies of a mod are seen before they confuse |
+| What outside it notices? | The Steam client or the browser, on a press |
+
+**Risk: low.** It reads and opens pages. A mod's own address comes from its files, so only a plain web address a listing gave is
+opened, and only on a press.
+
+**Agent choices, owner to revise:**
+
+- **A mod with no Workshop page keeps the first button, greyed, with the reason.**
+- **Copy link copies the web address**, which opens for anyone, not Steam's own.
+- **Unsubscribe shows for the Workshop's copy even when your own copy is the one that loads.**
+- **Each copy is an answer of its own in Go to anything.** Both lead to one row, with the copy named in the panel.

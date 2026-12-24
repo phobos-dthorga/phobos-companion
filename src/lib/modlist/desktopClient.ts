@@ -72,17 +72,6 @@ export async function undoModList(
   );
 }
 
-/** Opens a mod's Workshop page in the Steam client; only a number the check named. */
-export async function openInSteam(
-  number: string,
-): Promise<{ state: "ready" } | Failed> {
-  return ask<null, { state: "ready" }>(
-    "mod_list_open_in_steam",
-    { number },
-    () => ({ state: "ready" }),
-  );
-}
-
 type Listed = { state: "ready"; listing: ModsListing };
 type Edited = { state: "ready"; result: EditAnswer };
 

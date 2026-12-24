@@ -82,6 +82,7 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 | # | What it shows | What to do | What passes |
 | --- | --- | --- | --- |
 | 25 | A new subscription shows (0.217.0) | On **Mod list**, open **Edit the list** and switch one mod on without saving. Subscribe to a mod in Steam, wait until it is here, then press **Look again** | The new mod is in **Switched off**, and your unsaved change is still waiting |
+| 27 | A mod's pages and numbers (0.219.0) | On **Mod list**, open **Edit the list** and choose a Workshop mod. Press **Open in the browser**, then **Copy link**. Paste the link into the filter above, then into **Go to anything** (**/**) | Its Workshop page opens in your browser. Both places find that mod by its link. A mod you hold two copies of lists both, and says which one the game loads |
 
 ## About
 

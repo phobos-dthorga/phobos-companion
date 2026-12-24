@@ -922,6 +922,92 @@ for (const [name, viewport] of [
       await audit(page);
     });
 
+    test("a mod's pages, package ID and Workshop number are beside it, and a pasted link finds it (0.219.0)", async ({
+      page,
+    }) => {
+      await page
+        .context()
+        .grantPermissions(["clipboard-read", "clipboard-write"]);
+      const alpha = listing.mods.find((m) => m.key === "alpha")!;
+      const link = `https://steamcommunity.com/sharedfiles/filedetails/?id=${alpha.workshop_id}`;
+      const copies = [
+        {
+          source: "local",
+          folder: "C:/Mods/Alpha",
+          workshop_id: "",
+          loads: true,
+          listed: "alpha",
+        },
+        {
+          source: "workshop",
+          folder: `C:/Workshop/${alpha.workshop_id}`,
+          workshop_id: alpha.workshop_id,
+          loads: false,
+          listed: "alpha_steam",
+        },
+      ];
+      await open(page, {
+        mod_link_open: { result: null },
+        mod_list_mods: {
+          result: {
+            ...listing,
+            mods: listing.mods.map((m) =>
+              m.key === "alpha"
+                ? {
+                    ...m,
+                    source: "local",
+                    workshop_id: "",
+                    copies,
+                    links: [{ kind: "own", url: "https://example.org/alpha" }],
+                  }
+                : m,
+            ),
+          },
+        },
+      });
+      await page
+        .getByRole("button", { name: "Edit the list", exact: true })
+        .click();
+      await page
+        .getByPlaceholder("Filter by name, id, Workshop number or author")
+        .last()
+        .fill(link);
+      await expect(
+        page.getByRole("option", { name: /Bravo Beds/ }),
+      ).toHaveCount(0);
+      await page.getByRole("option", { name: /Alpha Tools/ }).click();
+      const panel = page.getByRole("region", {
+        name: "Details of the mod in focus",
+        exact: true,
+      });
+      await expect(panel).toContainText("the one the game loads");
+      await panel.getByRole("button", { name: "Copy link" }).click();
+      await expect(panel).toContainText("Link copied.");
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+        link,
+      );
+      await panel.getByRole("button", { name: "Open in the browser" }).click();
+      await panel.getByRole("button", { name: "The mod's own page" }).click();
+      await expect
+        .poll(() => asked(page, "mod_link_open"))
+        .toEqual([
+          {
+            command: "mod_link_open",
+            kind: "browser",
+            what: alpha.workshop_id,
+          },
+          {
+            command: "mod_link_open",
+            kind: "own",
+            what: "https://example.org/alpha",
+          },
+        ]);
+      await expect(
+        panel.getByRole("button", { name: /Unsubscribe/ }),
+      ).toBeVisible();
+      await audit(page);
+    });
+
     test("the active mods, costliest first, open in the list without changing its order (0.121.0)", async ({
       page,
     }) => {
@@ -1153,7 +1239,7 @@ for (const [name, viewport] of [
       await expect(updates).toContainText("a newer version waits");
       await audit(page);
       await updates.getByRole("button", { name: "Fetch them again" }).click();
-      await expect(updates.getByRole("status")).toContainText(
+      await expect(updates.getByRole("status").first()).toContainText(
         "Steam was asked",
       );
       expect(await asked(page, "mod_list_fetch_again")).toEqual([

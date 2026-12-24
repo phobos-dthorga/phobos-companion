@@ -83,8 +83,6 @@ fn only_offered_changes_known_lists_and_named_pages_are_accepted() {
     assert!(change("rimworld", "active", "remove", "never.offered", None).is_err());
     assert!(change("../evil", "active", "remove", "x", None).is_err());
     assert!(undo("rimworld", "never-checked", None).is_err());
-    assert!(open_in_steam("123456789").is_err());
-    assert!(open_in_steam("steam://evil").is_err());
 }
 
 #[test]
@@ -95,7 +93,6 @@ fn text_and_numbers_are_checked_for_shape() {
     assert!(workshop_number("3820401180"));
     assert!(!workshop_number("12345"));
     assert!(!workshop_number("38204O1180"));
-    assert_eq!(steam_page("3820401180"), "steam://url/CommunityFilePage/3820401180");
 }
 
 #[test]

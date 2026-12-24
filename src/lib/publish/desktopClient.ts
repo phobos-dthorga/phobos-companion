@@ -456,19 +456,6 @@ export async function startOver(
   );
 }
 
-/** Opens an item the last card named in the Steam client. */
-export async function openItem(
-  number: string,
-): Promise<{ state: "ready" } | Failed> {
-  return ask<null, { state: "ready" }>(
-    "publish_open_in_steam",
-    { number },
-    () => ({
-      state: "ready",
-    }),
-  );
-}
-
 /** Opens the folder where each batch run keeps its log (0.165.2; phobos-modkit 1.221.0), on the owner's press. */
 export async function openBatchLogs(): Promise<{ state: "ready" } | Failed> {
   return ask<null, { state: "ready" }>("publish_open_batch_logs", {}, () => ({

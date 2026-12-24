@@ -85,6 +85,12 @@ pub fn named_folders(data: &Value) -> Vec<PathBuf> {
     found
 }
 
+/// The Workshop numbers of the items a report says were updated, whose pages the page can open.
+pub fn updated_items(data: &Value) -> Vec<String> {
+    let items = data["changed"]["workshop"].as_array().map_or(&[][..], Vec::as_slice);
+    items.iter().filter_map(|item| item["id"].as_str()).map(str::to_owned).collect()
+}
+
 /// Whether a file sits inside one of the folders, at most `DEPTH` levels down.
 pub fn inside(path: &Path, folders: &[PathBuf]) -> bool {
     let mut parent = path.parent();
@@ -120,6 +126,7 @@ pub fn read(game: &str, since: Option<String>) -> Result<Value, Failure> {
     }
     NAMED.lock().unwrap_or_else(std::sync::PoisonError::into_inner).insert(game.to_owned(), named_folders(&data));
     remember_shots(listed_shots(&data["screenshots"]["list"]), Vec::new());
+    crate::links::remember_items(updated_items(&data));
     Ok(data)
 }
 

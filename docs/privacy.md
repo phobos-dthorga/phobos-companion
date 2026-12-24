@@ -23,6 +23,9 @@ Settings → Going online**, and About lists them too. **Off means off**: a kind
 | The public list of plugins | `raw.githubusercontent.com` | Which plugins anyone may add, which were withdrawn, and newer versions of signed ones you have: about once a day while you have a plugin installed or a game's own tools in use, and when you press it | On |
 | AI services | The AI service you chose | Help on a page, only text you were shown, only when you press Send, with your own key | **Off** |
 
+**Open in the browser** hands a page's address to your browser (a mod's Workshop page, or the page its author names), only when you
+press it; the Companion fetches nothing for it.
+
 These calls send what any web page request sends (your internet address, and which public page is asked for), and nothing about
 you, your games, your mods or your files. There are two exceptions. **A plugin you added** goes online with
 its own program, so what it sends is its maker's promise; you allowed its addresses one by one before it was switched on, and it does so

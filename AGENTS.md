@@ -116,9 +116,12 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
     `steam-workshop report` for one Workshop number the last listing or check named, on a press, only while **Workshop pages** is on
     and the manifest calls it `reads-online`; shown in a dialog so the list never moves. It only reads.
   - *Reading*: the check reads Steam's public Workshop API only when Ask Steam too is on (`reads-online`, no account); Home's note
-    reads without it, at most every half hour. Saves and RimSort's files are only read. **Open in Steam** and **Find on the
-    Workshop** hand the Steam client only a Workshop page a check named in this run, or a search for a missing mod's name in the
-    game's own app.
+    reads without it, at most every half hour. Saves and RimSort's files are only read. **Find on the Workshop** hands the
+    Steam client only a search for a missing mod's name in the game's own app.
+  - **A mod's pages** (0.219.0) open through one place, `links.rs`, from the one set of buttons, `modlinks/ModLinks.svelte`: Steam,
+    the browser, Copy link and the address its own files give. **Only a number or address an answer named in this run opens**; a new
+    reading that names mods calls `links::remember_items`. Never write another set of buttons, or another reader of pasted
+    Workshop links (`shell/workshopNumber.ts`).
   - Every write runs only while the manifest calls it `writes`.
 - **Workshop gallery plans use the kit's `steam-publish gallery`**, before reading their SQLite state or Steam data by hand.
   Gallery refresh is the owner's press and yes; sending is also behind **Workshop uploads**, for the fingerprint the host last
@@ -140,7 +143,7 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
   online is on. **Check Steam as you** (0.159.0) runs the kit's `on-steam --client` only on a press and yes, while the manifest calls
   it `owner-press` (Steam shows the owner playing the game meanwhile), and **Check public pages** only while Workshop pages is on;
   **Start over** runs `start-over --apply` on a press and yes, while the manifest calls it `writes`, **only for mods the owner's own
-  Steam client named gone in this run**. **Open in Steam** opens only an item the last card named. **The preview's pictures** (0.171.0) are read only from files the
+  Steam client named gone in this run**. **The preview's pictures** (0.171.0) are read only from files the
   mod's last page reading or check named, inside the repository; nothing is fetched. **Pictures** (0.177.0; the owner's cards of
   14 Dec 2026): **Draw new pictures** runs the kit's `workshop-cards draw --preview`, which writes only its own preview folder, and
   **Use the new pictures** its `accept`, which writes the previewed pictures and their records into the card list's folder in the

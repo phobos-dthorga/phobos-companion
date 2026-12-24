@@ -4,6 +4,22 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.219.0] - 2026-12-24
+
+**A mod's package ID, Workshop number and pages are at hand wherever it is named, and both numbers find it** (slice cg-s2 of
+phobos-rimworld; the owner's card of 23 Dec 2026: Steam, browser and Copy link; tool kit 1.322.0 to 1.336.0). For every game whose tools list
+its mods. No new setting. docs/design-record.md.
+
+### Added
+
+- **Open in Steam, Open in the browser and Copy link sit together** on Mod list, Publish, Game files' updated Workshop items and
+  Performance's Whose code, with **The mod's own page** where its files give one. src/lib/modlinks/ModLinks.svelte,
+  src-tauri/src/links.rs.
+- **The mod in focus shows its package ID and Workshop number**, each with **Copy**, and the other mods of its Workshop item.
+- **A Workshop number or a pasted Workshop link finds a mod** in Mod list's filters and in Go to anything.
+  src/lib/shell/workshopNumber.ts.
+- **A mod you hold more than one copy of lists each**, with the one the game loads, and Go to anything offers each.
+
 ### Changed
 
 - **GitHub's checks run on three machines side by side**, not one after another on one, so a version's checks end sooner. Nothing in
@@ -11,6 +27,9 @@ Maintained from 9 November 2026.
 
 ### Fixed
 
+- **Unsubscribe is there for a mod whose own copy loads over the Workshop's**: it was hidden, though Steam still kept the mod.
+- **A list that names two copies of one mod no longer stops Edit the list**: they are one row, and a line says so.
+  src/lib/modlist/draft.ts.
 - **The window checks no longer start on a machine that has just built the Rust code.** Their web servers then had to be read from a
   slow disk again, and once took over the 30 seconds allowed, which failed GitHub's checks for no fault of the program. A start that
   fails now also says which of the two servers had answered. playwright.config.ts.

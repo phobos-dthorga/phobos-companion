@@ -4,6 +4,7 @@
   import type { GameHome } from "../home/types";
   import FailurePanel from "../shell/FailurePanel.svelte";
   import Placeholder from "../shell/Placeholder.svelte";
+  import ModLinks from "../modlinks/ModLinks.svelte";
   import ProgressBar from "../shell/ProgressBar.svelte";
   import { formatWhen } from "../shell/dates";
   import { heard, started } from "../shell/progress";
@@ -13,7 +14,6 @@
     exportList,
     findOnWorkshop,
     forgetList,
-    openInSteam,
     openListFile,
     readLists,
     readMods,
@@ -233,9 +233,7 @@
   }
 
   async function steam(mod: MissingMod) {
-    const answer = mod.workshop_id
-      ? await openInSteam(mod.workshop_id)
-      : await findOnWorkshop(game.id, mod.name);
+    const answer = await findOnWorkshop(game.id, mod.name);
     if (answer.state === "failed") {
       said = {
         text: t("modlist-steam-failed", { reason: answer.failure.detail }),
@@ -440,14 +438,16 @@
                       ondone={() => chosen && void compare(chosen)}
                     />
                   {/if}
-                  <button
-                    type="button"
-                    class="action"
-                    onclick={() => steam(mod)}
-                    >{mod.workshop_id
-                      ? t("modlist-open-steam")
-                      : t("modlist-saved-find")}</button
-                  >
+                  {#if mod.workshop_id}
+                    <ModLinks name={mod.name} number={mod.workshop_id} />
+                  {:else}
+                    <button
+                      type="button"
+                      class="action"
+                      onclick={() => steam(mod)}
+                      >{t("modlist-saved-find")}</button
+                    >
+                  {/if}
                 </div>
               </li>
             {/each}

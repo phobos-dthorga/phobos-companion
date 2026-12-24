@@ -2,6 +2,13 @@ use super::*;
 use serde_json::json;
 use std::collections::BTreeMap;
 
+#[test]
+fn the_items_updated_are_those_whose_pages_can_be_opened() {
+    let data = json!({"changed": {"workshop": [{"id": "3222222222", "title": "A"}, {"title": "No number"}]}});
+    assert_eq!(updated_items(&data), ["3222222222"]);
+    assert!(updated_items(&json!({})).is_empty());
+}
+
 fn zed() -> GamePlaces {
     let mut places = BTreeMap::new();
     places.insert("data".to_owned(), PathBuf::from("/games/zed"));

@@ -126,6 +126,20 @@ export type ModRow = {
   incompatible?: string[];
   /** Each need's ids, any one of which meets it. */
   need_ids?: string[][];
+  /** Its pages, and every copy of it on this PC with the one the game loads (phobos-modkit 1.335.0). */
+  links?: { kind: "workshop" | "own"; url: string }[];
+  copies?: ModCopy[];
+  /** The other mods of its Workshop item, which come and go with it. */
+  item_mods?: string[];
+};
+
+export type ModCopy = {
+  source: "game" | "local" | "workshop";
+  folder: string;
+  workshop_id: string;
+  loads: boolean;
+  /** How a list names this copy. */
+  listed: string;
 };
 
 /** One entry of a list, in order. `remembered` is the name a check once saw, for a mod no longer here. */

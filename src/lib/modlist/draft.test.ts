@@ -3,11 +3,15 @@ import {
   begin,
   idsOf,
   marks,
+  fitsFilter,
   moveBy,
+  namedTwice,
+  numbersOf,
   offKeys,
   placeBeside,
   placeBlock,
   range,
+  subscribedNumber,
   summary,
   switchOff,
   switchOn,
@@ -165,5 +169,59 @@ describe("a list read again while it is being made (0.217.0)", () => {
     const now = { ...LISTING, mods: MODS.filter((m) => m.key !== "lib") };
     expect(withoutGone(made, now)).toEqual({ draft: made, gone: [] });
     expect(withoutGone(made, now).draft).toBe(made);
+  });
+});
+
+describe("two copies of one mod (0.219.0)", () => {
+  const copies: ModRow["copies"] = [
+    {
+      source: "local",
+      folder: "C:/Mods/Lib",
+      workshop_id: "",
+      loads: true,
+      listed: "lib",
+    },
+    {
+      source: "workshop",
+      folder: "C:/Workshop/3000000001",
+      workshop_id: "3000000001",
+      loads: false,
+      listed: "lib_steam",
+    },
+  ];
+  const lib = mod("lib", { source: "local", copies });
+
+  it("keeps the number of the copy Steam holds, though your own copy loads", () => {
+    expect(numbersOf(lib)).toEqual(["3000000001"]);
+    expect(subscribedNumber(lib)).toBe("3000000001");
+    expect(subscribedNumber(mod("own", { source: "local" }))).toBe("");
+  });
+
+  it("is found by its number and by a pasted link", () => {
+    expect(fitsFilter(lib, "", "3000000001")).toBe(true);
+    expect(
+      fitsFilter(
+        lib,
+        "",
+        "https://steamcommunity.com/sharedfiles/filedetails/?id=3000000001",
+      ),
+    ).toBe(true);
+    expect(fitsFilter(lib, "", "3000000002")).toBe(false);
+  });
+
+  it("gives one row to a mod the list names twice, and says which", () => {
+    const entry = (id: string) => ({ id, key: "lib", remembered: "" });
+    const list = LISTING.lists[0]!;
+    const twice: ModsListing = {
+      ...LISTING,
+      lists: [
+        { ...list, entries: [...list.entries, entry("lib"), entry("lib")] },
+      ],
+    };
+    const draft = begin(twice, "active");
+    expect(draft.order).toEqual(["core", "lib", "needy"]);
+    expect(namedTwice(draft)).toEqual(["lib"]);
+    const moved = moveBy(draft, ["lib"], 1);
+    expect(throwAway(moved).order).toEqual(["core", "lib", "needy"]);
   });
 });

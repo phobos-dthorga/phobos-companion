@@ -509,8 +509,8 @@ The mechanism behind each page's rule in `AGENTS.md`. Every change also passes t
 - **Game files** (`game_files_page.rs`): `game-files report` only reads; Show in folder only for a file inside a folder the last
   report named.
 
-**Addresses** reach the system only through `open_address`: `steam://url/CommunityFilePage/<number>` for a number a reading
-named, a Workshop search for the game's own app id, or a GitHub address for a repository the kit's `issue-links where` named.
+**Addresses** reach the system only through `open_address`: a mod's Workshop page in the Steam client or the browser for a
+number a reading named, or the address its own files gave a listing (`links.rs`), a Workshop search for the game's own app id, or a GitHub address for a repository the kit's `issue-links where` named.
 
 ## How each part works
 

@@ -65,8 +65,6 @@ static OFFERED: Mutex<BTreeSet<Change>> = Mutex::new(BTreeSet::new());
 static LISTS: Mutex<BTreeSet<ListOf>> = Mutex::new(BTreeSet::new());
 /// (game, mod id) of every mod the last listing named, on this PC or on a list: the only mods the editor may change.
 static KNOWN: Mutex<BTreeSet<ListOf>> = Mutex::new(BTreeSet::new());
-/// Every Workshop number a check named in this run of the program: the only pages Open in Steam opens.
-pub(crate) static WORKSHOP: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
 
 /// What a change or an undo did, or why the kit refused.
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -177,17 +175,7 @@ pub fn mods(game: &str, listener: Option<kit::Listener>) -> Result<Value, Failur
         CONTENT.lock().unwrap_or_else(std::sync::PoisonError::into_inner).insert(game.to_owned(), content);
     }
     let (ids, lists) = known_by(game, &data);
-    let numbers: Vec<String> = data["mods"]
-        .as_array()
-        .map_or(&[][..], Vec::as_slice)
-        .iter()
-        .filter_map(|m| m["workshop_id"].as_str())
-        .filter(|n| workshop_number(n))
-        .map(str::to_owned)
-        .collect();
-    if let Ok(mut known) = WORKSHOP.lock() {
-        known.extend(numbers);
-    }
+    crate::links::remember_listing(&data);
     if let Ok(mut known) = KNOWN.lock() {
         known.retain(|(g, _)| g != game);
         known.extend(ids);
@@ -381,9 +369,7 @@ pub fn read(data_folder: &Path, game: &str, online: bool, listener: Option<kit::
         known.retain(|(g, _)| g != game);
         known.extend(lists);
     }
-    if let Ok(mut known) = WORKSHOP.lock() {
-        known.extend(numbers);
-    }
+    crate::links::remember_items(numbers);
     Ok(data)
 }
 
@@ -432,26 +418,6 @@ pub fn undo(game: &str, list: &str, listener: Option<kit::Listener>) -> Result<C
     }
     allowed_by_manifest(&kit::read_manifest()?, TOOL, UNDO).map_err(Failure::refused)?;
     Ok(result_of(&kit::run_hearing(TOOL, &undo_arguments(&found, list), listener)?))
-}
-
-/// The address Open in Steam hands the system: the Steam client's own page for a Workshop item.
-pub fn steam_page(number: &str) -> String {
-    format!("steam://url/CommunityFilePage/{number}")
-}
-
-/// Opens a mod's Workshop page in the Steam client, where the owner can subscribe: only a number a check named in this run.
-pub fn open_in_steam(number: &str) -> Result<(), Failure> {
-    let known = WORKSHOP.lock().map(|known| known.contains(number)).unwrap_or(false);
-    if !workshop_number(number) || !known {
-        return Err(Failure::refused("only a Workshop page the check named can be opened"));
-    }
-    hand_to_steam(&steam_page(number))
-}
-
-/// Hands a `steam://` address to the system, which passes it to the Steam client.
-pub(crate) fn hand_to_steam(address: &str) -> Result<(), Failure> {
-    companion_core::process::open_address(address)
-        .map_err(|problem| Failure::refused(format!("Steam could not be asked to open the page: {problem}")))
 }
 
 #[cfg(test)]

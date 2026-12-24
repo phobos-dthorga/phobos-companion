@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ModLinks from "../modlinks/ModLinks.svelte";
   import { untrack } from "svelte";
   import { LOCALE, t } from "../i18n/runtime";
   import type { GameHome } from "../home/types";
@@ -137,6 +138,7 @@
               <span>{item.title ?? t("gamefiles-mod-id", { id: item.id })}</span
               >
               <span class="muted small">{formatWhen(item.updatedAt)}</span>
+              <ModLinks name={item.title ?? item.id} number={item.id} />
             </li>
           {/each}
         </ul>

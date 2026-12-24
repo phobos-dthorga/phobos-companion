@@ -28,7 +28,7 @@
 //! - **Start over**: the kit's `start-over MODS --apply`, on the owner's press and yes, while the manifest calls it `writes`, **only
 //!   for mods the owner's own Steam client named gone in this run** (`GONE_NAMED`). It forgets the old item number and keeps a
 //!   copy, so the next upload makes a new private item.
-//! - **Open in Steam** hands the system `steam://url/CommunityFilePage/<number>`, for a number the last `show` named.
+//! - **Open in Steam**, the browser and Copy link are every page's own (`links.rs`), for a number the last `show` named.
 //!
 //! The host checks every name: the game is on the list, the repository is one of its repositories and keeps a catalogue, and the
 //! mod is one the last reading of that repository named.
@@ -67,8 +67,6 @@ static KNOWN_MODS: Mutex<BTreeSet<(PathBuf, String)>> = Mutex::new(BTreeSet::new
 static PAGE_PICTURES: Mutex<BTreeSet<(PathBuf, String, String)>> = Mutex::new(BTreeSet::new());
 /// The largest picture the preview is handed: far beyond any Workshop page's own.
 pub const MAX_PICTURE_BYTES: u64 = 16 * 1024 * 1024;
-/// Workshop numbers the last `show` named, for Open in Steam.
-static KNOWN_ITEMS: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
 /// Mods each repository's last client reading in this run named gone from Steam, as (repository path, mod): all Start over may
 /// take (0.159.0).
 static GONE_NAMED: Mutex<BTreeSet<(PathBuf, String)>> = Mutex::new(BTreeSet::new());
@@ -407,9 +405,7 @@ pub fn show(game: &str, name: &str, mod_: &str) -> Result<Value, Failure> {
     let root = known_mod(game, name, mod_)?;
     let answer = kit::run(TOOL, &show_arguments(&root, mod_))?;
     Outcome::required(&answer)?;
-    if let Ok(mut known) = KNOWN_ITEMS.lock() {
-        known.extend(items_named(&answer["data"]));
-    }
+    crate::links::remember_items(items_named(&answer["data"]));
     Ok(answer["data"].clone())
 }
 
@@ -695,16 +691,6 @@ pub fn start_over(game: &str, name: &str, mods: &[String]) -> Result<PressResult
         gone.retain(|(path, m)| !(path == &root && mods.contains(m)));
     }
     Ok(PressResult::of(&answer))
-}
-
-/// Opens an item in the Steam client: only a number the last card named.
-pub fn open_in_steam(number: &str) -> Result<(), Failure> {
-    let known = KNOWN_ITEMS.lock().map(|known| known.contains(number)).unwrap_or(false);
-    if !item_number(number) || !known {
-        return Err(Failure::refused("only an item the last card named can be opened"));
-    }
-    companion_core::process::open_address(&format!("steam://url/CommunityFilePage/{number}"))
-        .map_err(|problem| Failure::refused(problem.to_string()))
 }
 
 /// Where the kit writes each batch run's log (phobos-modkit 1.221.0, `batch.run_log`): `PHOBOS_BATCH_LOGS`, else

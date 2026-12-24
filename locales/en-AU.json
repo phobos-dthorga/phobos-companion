@@ -94,6 +94,7 @@
     "repo-problem-git-missing": "Git could not be started. Install Git and look again.",
     "repo-problem-git-failed": "Git stopped with an error. Look again, or run git status in that folder to see why.",
     "details-label": "Details",
+    "details-box": "Details of this page. Up and Down scroll them.",
     "source-title": "Where this comes from",
     "source-body": "Each date and message is read from that repository's own history, its changelogs and its open-work list. This page only reads; it never changes a repository or a game.",
     "legend-title": "What the colours mean",

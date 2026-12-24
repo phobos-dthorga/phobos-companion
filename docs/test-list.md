@@ -75,6 +75,8 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 
 | 24 | Look again on any page (0.217.0) | Open **Code map**, choose something, and press **Look again** at the top, then **R**. Do the same on **Publish**, with a word changed in a page's text and not saved | A bar shows and what was on screen stays, then the new answer. Publish keeps your changed text and says it was not read again |
 
+| 26 | The panel on the right stays in view (0.218.0) | With **Follow along** on, stay on a method with a long history in your editor. On **Home**, scroll the panel, then the page. Press **Save a picture** | Home is no longer than before the history came. The panel stays in view, and scrolls by itself. The picture holds the whole history |
+
 ## Mod list
 
 | # | What it shows | What to do | What passes |

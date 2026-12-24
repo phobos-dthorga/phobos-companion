@@ -80,7 +80,8 @@ export function belongsInPicture(node: Node): boolean {
 
 /**
  * Opens out every box inside the element that can scroll (a wide table, the Timeline's day grid), so the picture holds all of
- * it; returns a function that puts each back as it was.
+ * it; returns a function that puts each back as it was. The element is marked meanwhile, for a box held by more than its own
+ * height: the details beside the page let theirs go under `[data-opened-out]` (App.svelte, DetailsBox).
  */
 export function openScrollingBoxes(element: HTMLElement): () => void {
   const changed: { box: HTMLElement; overflow: string; maxHeight: string }[] =
@@ -101,7 +102,9 @@ export function openScrollingBoxes(element: HTMLElement): () => void {
     box.style.overflow = "visible";
     box.style.maxHeight = "none";
   }
+  element.dataset.openedOut = "";
   return () => {
+    delete element.dataset.openedOut;
     for (const { box, overflow, maxHeight } of changed) {
       box.style.overflow = overflow;
       box.style.maxHeight = maxHeight;

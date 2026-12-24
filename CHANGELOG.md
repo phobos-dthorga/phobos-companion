@@ -4,6 +4,18 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.218.0] - 2026-12-24
+
+**The panel on the right stays in view as the page scrolls, and never makes a page longer** (slice cg-s3 of phobos-rimworld; the
+owner's card of 23 Dec 2026: "Stays in view"). For every game. No new setting. docs/design-record.md.
+
+### Changed
+
+- **The panel is never taller than the window and scrolls by itself**, with the mouse or the keys. Before, a long history in Follow
+  along made even a short page as long as itself. In a narrow window or at big text it stays under the page, whole.
+  src/lib/shell/DetailsBox.svelte.
+- **Save a picture and screen notes still hold all of it.** src/lib/pictures/capture.ts.
+
 ## [0.217.1] - 2026-12-24
 
 **On the Chat page, a command that ends at once no longer shows as still running** (found behind a test that failed now and then on

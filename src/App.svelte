@@ -114,6 +114,7 @@
   import { FOR_ANY_GAME, keyOf } from "./lib/shell/keep";
   import { pageHue } from "./lib/shell/pageGroups";
   import FailurePanel from "./lib/shell/FailurePanel.svelte";
+  import DetailsBox from "./lib/shell/DetailsBox.svelte";
   import FollowAlong from "./lib/editors/FollowAlong.svelte";
   import ProgressBar from "./lib/shell/ProgressBar.svelte";
   import { started } from "./lib/shell/progress";
@@ -539,92 +540,94 @@
     </main>
 
     <aside class="inspector" aria-label={t("details-label")}>
-      <FollowAlong />
-      <h2>{t("source-title")}</h2>
-      <p>
-        {page === "mods"
-          ? t("source-body-mods")
-          : page === "changes"
-            ? t("source-body-changes")
-            : page === "timeline"
-              ? t("source-body-timeline")
-              : page === "settings"
-                ? t("source-body-settings")
-                : page === "codemap"
-                  ? t("source-body-codemap")
-                  : page === "chat"
-                    ? t("source-body-chat")
-                    : page === "logs"
-                      ? t("source-body-logs")
-                      : page === "makeup"
-                        ? t("source-body-makeup")
-                        : page === "codehealth"
-                          ? t("source-body-codehealth")
-                          : page === "texts"
-                            ? t("source-body-texts")
-                            : page === "decisions"
-                              ? t("source-body-decisions")
-                              : page === "picks"
-                                ? t("source-body-picks")
-                                : page === "designs"
-                                  ? t("source-body-designs")
-                                  : page === "about"
-                                    ? t("source-body-about")
-                                    : page === "gamefiles"
-                                      ? t("source-body-gamefiles")
-                                      : page === "modlist"
-                                        ? t("source-body-modlist")
-                                        : page === "publish"
-                                          ? t("source-body-publish")
-                                          : page === "memory"
-                                            ? t("source-body-memory")
-                                            : page === "performance"
-                                              ? t("source-body-performance")
-                                              : page === "search"
-                                                ? t("source-body-search")
-                                                : page === "saves"
-                                                  ? t("source-body-saves")
-                                                  : page === "plans"
-                                                    ? t("source-body-plans")
-                                                    : page === "safecopies"
-                                                      ? t(
-                                                          "source-body-safecopies",
-                                                        )
-                                                      : page === "explorer"
+      <DetailsBox>
+        <FollowAlong />
+        <h2>{t("source-title")}</h2>
+        <p>
+          {page === "mods"
+            ? t("source-body-mods")
+            : page === "changes"
+              ? t("source-body-changes")
+              : page === "timeline"
+                ? t("source-body-timeline")
+                : page === "settings"
+                  ? t("source-body-settings")
+                  : page === "codemap"
+                    ? t("source-body-codemap")
+                    : page === "chat"
+                      ? t("source-body-chat")
+                      : page === "logs"
+                        ? t("source-body-logs")
+                        : page === "makeup"
+                          ? t("source-body-makeup")
+                          : page === "codehealth"
+                            ? t("source-body-codehealth")
+                            : page === "texts"
+                              ? t("source-body-texts")
+                              : page === "decisions"
+                                ? t("source-body-decisions")
+                                : page === "picks"
+                                  ? t("source-body-picks")
+                                  : page === "designs"
+                                    ? t("source-body-designs")
+                                    : page === "about"
+                                      ? t("source-body-about")
+                                      : page === "gamefiles"
+                                        ? t("source-body-gamefiles")
+                                        : page === "modlist"
+                                          ? t("source-body-modlist")
+                                          : page === "publish"
+                                            ? t("source-body-publish")
+                                            : page === "memory"
+                                              ? t("source-body-memory")
+                                              : page === "performance"
+                                                ? t("source-body-performance")
+                                                : page === "search"
+                                                  ? t("source-body-search")
+                                                  : page === "saves"
+                                                    ? t("source-body-saves")
+                                                    : page === "plans"
+                                                      ? t("source-body-plans")
+                                                      : page === "safecopies"
                                                         ? t(
-                                                            "source-body-explorer",
+                                                            "source-body-safecopies",
                                                           )
-                                                        : page === "plugin"
+                                                        : page === "explorer"
                                                           ? t(
-                                                              "source-body-plugin",
+                                                              "source-body-explorer",
                                                             )
-                                                          : t("source-body")}
-      </p>
+                                                          : page === "plugin"
+                                                            ? t(
+                                                                "source-body-plugin",
+                                                              )
+                                                            : t("source-body")}
+        </p>
 
-      <h2>{t("legend-title")}</h2>
-      <ul class="legend">
-        <li><span class="swatch observed"></span>{t("legend-observed")}</li>
-        <li><span class="swatch worked"></span>{t("legend-worked")}</li>
-        <li><span class="swatch attention"></span>{t("legend-attention")}</li>
-        <li><span class="swatch wrong"></span>{t("legend-wrong")}</li>
-      </ul>
+        <h2>{t("legend-title")}</h2>
+        <ul class="legend">
+          <li><span class="swatch observed"></span>{t("legend-observed")}</li>
+          <li><span class="swatch worked"></span>{t("legend-worked")}</li>
+          <li><span class="swatch attention"></span>{t("legend-attention")}</li>
+          <li><span class="swatch wrong"></span>{t("legend-wrong")}</li>
+        </ul>
 
-      <h2>{t("tools-title")}</h2>
-      <div aria-live="polite">
-        {#if kit.state === "reading"}
-          <p class="muted">{t("tools-reading")}</p>
-        {:else if kit.state === "browser"}
-          <p class="muted">{t("tools-browser")}</p>
-        {:else if kit.state === "ready"}
-          <p class="found">{t("tools-found", { count: kit.status.tools })}</p>
-          <p class="muted">
-            {t("tools-kit", { version: kit.status.kit_version })}
-          </p>
-          <p class="muted">{t("tools-source")}</p>
-        {:else}
-          <FailurePanel failure={kit.failure} onretry={refresh} />
-        {/if}
-      </div>
+        <h2>{t("tools-title")}</h2>
+        <div aria-live="polite">
+          {#if kit.state === "reading"}
+            <p class="muted">{t("tools-reading")}</p>
+          {:else if kit.state === "browser"}
+            <p class="muted">{t("tools-browser")}</p>
+          {:else if kit.state === "ready"}
+            <p class="found">{t("tools-found", { count: kit.status.tools })}</p>
+            <p class="muted">
+              {t("tools-kit", { version: kit.status.kit_version })}
+            </p>
+            <p class="muted">{t("tools-source")}</p>
+          {:else}
+            <FailurePanel failure={kit.failure} onretry={refresh} />
+          {/if}
+        </div>
+      </DetailsBox>
     </aside>
   </div>
 
@@ -958,6 +961,20 @@
     background: var(--colour-canvas);
   }
 
+  /* The details beside the page stay in view and never make it longer (0.218.0; phobos-rimworld's slice cg-s3): the column asks for
+     no height of its own and is stretched to the row's, and the box in it (DetailsBox) scrolls. A picture opens it out. */
+  .inspector {
+    display: flex;
+    flex-direction: column;
+    height: 0;
+    min-height: 100%;
+    padding: 0;
+  }
+
+  :global([data-opened-out]) .inspector {
+    height: auto;
+  }
+
   .navigator {
     padding: 16px 10px;
     border-right: 1px solid var(--colour-line);
@@ -1078,6 +1095,8 @@
 
     .inspector {
       grid-column: 2;
+      height: auto;
+      min-height: 0;
       border-left: none;
       border-top: 1px solid var(--colour-line);
     }

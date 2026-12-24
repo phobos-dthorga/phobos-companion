@@ -2606,3 +2606,23 @@ order on 23 Dec 2026. How it works is in [architecture.md](architecture.md), "Pa
 - **It goes online only where that page's own switch is on.** Steam's page cache and the community lists keep their own ages; their
   own buttons fetch them now.
 - **The games are read before the page**, so the page's time does not count them.
+
+## The panel on the right stays in view (built 24 Dec 2026, 0.218.0; phobos-rimworld's slice cg-s3)
+
+**The design is phobos-rimworld's `docs/development/companion-seven-things.md`, CG7 and CG8**, with the owner's card of 23 Dec 2026
+("Stays in view").
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | Read a thing's history beside the page, wherever the page is scrolled to |
+| What does it stop them doing? | Nothing. In a narrow window or at big text the panel is under the page, as before |
+| How does it change the way they work? | A short page stays short while a long history is beside it |
+| What outside it notices? | Pictures of the window, which open the panel out so they hold all of it |
+
+**Risk: low.** It is the panel's place on screen alone.
+
+**Agent choices, owner to revise:**
+
+- **It is a stop for the Tab key only while it holds more than shows.**
+- **At the top of a long page its last lines sit just under the window's edge**, as much as the bar above takes: scrolling on brings
+  them up.

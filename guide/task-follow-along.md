@@ -24,4 +24,6 @@ front at that place. A place the Companion does not know is not opened, and the 
   Companion does not look at where your editor is; opening a place from the editor still works.
 - **It only reads.** The add-on writes two small files in the Companion's own folder; the Companion reads them, never more than
   every three quarters of a second, and never takes the keyboard from you.
+- **The panel stays in view as the page scrolls, and scrolls by itself**, with the mouse, or with **Up**, **Down** and **End** once
+  **Tab** reaches it. In a narrow window, or with big text, it is under the page instead.
 - A file of another game shows which game, with a button that goes to its Code map.

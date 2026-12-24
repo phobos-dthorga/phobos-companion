@@ -16,7 +16,7 @@ use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
 /// Its `endless` reading makes a helper of its own and goes round for far longer than any test here
-/// waits (not for ever, so a test that fails leaves nothing behind); `writes` does the same for five seconds and then answers;
+/// waits (not for ever, so a test that fails leaves nothing behind); `writes` does the same for twelve seconds and then answers;
 /// `slow` talks as it works; `waits` says it waits for a process. The first two note their process and the helper's in a file, to
 /// look for afterwards.
 const KIT: &str = r#"
@@ -47,12 +47,12 @@ elif report == "endless":
         time.sleep(0.01)
 elif report == "writes":
     helper = note()
-    time.sleep(5)
+    time.sleep(12)
     helper.kill()
     answer({"written": True})
 elif report == "slow":
-    for step in range(30):
-        say(label="Rowing", step=step + 1, of=30)
+    for step in range(120):
+        say(label="Rowing", step=step + 1, of=120)
         time.sleep(0.1)
     answer({"slow": True})
 elif report == "waits":
@@ -67,6 +67,9 @@ else:
 
 const SHORT: Limits =
     Limits { aside: Duration::from_millis(1500), quiet: Duration::from_secs(600), whole: Duration::from_secs(600) };
+/// Silence that ends a reading here. Python's own start is silent too, and took over 2 seconds on a busy machine (GitHub, 24 Dec
+/// 2026), so this leaves room for it; what must outlast it (`slow`, `waits`, `writes`) goes on for twelve.
+const QUIET: Duration = Duration::from_secs(10);
 const HOW: &str = "STUCK_HOW";
 static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
 
@@ -101,7 +104,7 @@ fn words(all: &[&str]) -> Vec<String> {
 
 /// A page's slow reading, on a thread of its own as every request has.
 fn ask(report: &'static str, note: String) -> JoinHandle<Result<Value, Failure>> {
-    thread::spawn(move || within(Lane::Read, || kit::run("boats", &words(&["boats", report, &note, "3"]))))
+    thread::spawn(move || within(Lane::Read, || kit::run("boats", &words(&["boats", report, &note, "12"]))))
 }
 
 fn soon(seconds: u64, check: impl Fn() -> bool) -> bool {
@@ -194,21 +197,24 @@ fn a_waiting_page_names_what_is_in_the_way_and_stops_it() {
 
 #[test]
 fn a_reading_that_never_answers_is_ended_and_the_page_hears_why() {
-    let _alone = alone(Limits { quiet: Duration::from_secs(3), ..SHORT });
+    let _alone = alone(Limits { quiet: QUIET, ..SHORT });
     let page = ask("endless", "ended".to_owned());
     let pids = processes(&NOTES, "ended");
     let failure = page.join().unwrap().unwrap_err();
     assert_eq!(failure.code, FailureCode::TookTooLong);
-    assert!(failure.detail.starts_with("boats endless said nothing for 3 s"), "{}", failure.detail);
+    assert!(failure.detail.starts_with("boats endless said nothing for 10 s"), "{}", failure.detail);
     assert!(all_gone(&pids));
 }
 
 #[test]
 fn one_that_talks_one_that_waits_and_one_that_writes_are_never_ended_for_silence() {
-    let _alone = alone(Limits { quiet: Duration::from_secs(2), ..SHORT });
-    assert_eq!(ask("slow", String::new()).join().unwrap().unwrap()["data"]["slow"], true);
-    assert_eq!(ask("waits", "1".to_owned()).join().unwrap().unwrap()["data"]["waited"], true);
-    assert_eq!(ask("writes", "wrote".to_owned()).join().unwrap().unwrap()["data"]["written"], true);
+    let _alone = alone(Limits { quiet: QUIET, ..SHORT });
+    let talks = ask("slow", String::new());
+    let waits = ask("waits", "1".to_owned());
+    let writes = ask("writes", "wrote".to_owned());
+    assert_eq!(talks.join().unwrap().unwrap()["data"]["slow"], true);
+    assert_eq!(waits.join().unwrap().unwrap()["data"]["waited"], true);
+    assert_eq!(writes.join().unwrap().unwrap()["data"]["written"], true);
 }
 
 #[test]

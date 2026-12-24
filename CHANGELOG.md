@@ -4,6 +4,17 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+### Changed
+
+- **GitHub's checks run on three machines side by side**, not one after another on one, so a version's checks end sooner. Nothing in
+  the program changes. .github/workflows/verify.yml.
+
+### Fixed
+
+- **The window checks no longer start on a machine that has just built the Rust code.** Their web servers then had to be read from a
+  slow disk again, and once took over the 30 seconds allowed, which failed GitHub's checks for no fault of the program. A start that
+  fails now also says which of the two servers had answered. playwright.config.ts.
+
 ## [0.218.0] - 2026-12-24
 
 **The panel on the right stays in view as the page scrolls, and never makes a page longer** (slice cg-s3 of phobos-rimworld; the

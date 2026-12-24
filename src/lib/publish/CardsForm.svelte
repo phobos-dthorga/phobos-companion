@@ -26,7 +26,7 @@
   import type { PicturesReading } from "./pictures";
   import { thisPage } from "../shell/thisPage.svelte";
 
-  const { keepWhile } = thisPage();
+  const { keepWhile, readsAgain } = thisPage();
 
   /**
    * The card form (0.178.0; the owner's word of 14 Dec 2026, "the tile editing form"): each card's heading and line, each tile's
@@ -88,6 +88,11 @@
   }
   onMount(() => {
     void load();
+  });
+  // Read again (0.217.0), but never over changes that are not saved: then it says so.
+  readsAgain(["repositories"], () => {
+    if (!dirty) return load();
+    refusal = t("publish-cards-not-read-again");
   });
 
   function shot(path: string): Shot | null {

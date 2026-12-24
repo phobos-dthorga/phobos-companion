@@ -8,6 +8,8 @@ export type Part =
   | "installed"
   /** The game's own files: its log, its saves, its active mod list. */
   | "game"
+  /** What Steam has of the game's Workshop on this PC: a mod subscribed to, updated or taken off (0.217.0). */
+  | "workshop"
   /** The Companion's own folder: claims, handoffs, screen notes, answers given, settings. */
   | "own";
 

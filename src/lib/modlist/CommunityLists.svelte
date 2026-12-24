@@ -5,6 +5,9 @@
   import { heard, started } from "../shell/progress";
   import { readCommunityLists } from "./desktopClient";
   import type { CommunityList, CommunityLists } from "./types";
+  import { thisPage } from "../shell/thisPage.svelte";
+
+  const { readsAgain } = thisPage();
 
   /**
    * Community lists (0.112.0; the owner's choice of 28 Nov 2026, "Own data + your rules", so RimSort can retire): the lists the
@@ -64,6 +67,8 @@
   onMount(() => {
     void read(false);
   });
+  // Look again reads how old each copy is; it never fetches one (0.217.0).
+  readsAgain([], () => (busy ? undefined : read(false)));
 </script>
 
 {#if lists && lists.databases.length > 0}

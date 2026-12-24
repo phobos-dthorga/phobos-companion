@@ -53,8 +53,7 @@
   } from "./types";
   import { thisPage } from "../shell/thisPage.svelte";
 
-  const { here, setFocus, offerKeys, readsAgain } = thisPage();
-  readsAgain(["installed", "game"]);
+  const { here, setFocus, offerKeys, readsAgain, quietly } = thisPage();
 
   /**
    * Search (0.160.0; the owner's request of 21 Nov 2026 for "some sort of global, search functionality", their cards of the same
@@ -179,7 +178,8 @@
   }
 
   async function build(rebuild: boolean) {
-    built = { state: "reading" };
+    // Read again (0.217.0), the counts and matches on screen stay until the new ones are in.
+    if (!quietly()) built = { state: "reading" };
     buildProgress = started(t("search-building"));
     built = await buildIndexes(game.id, save, rebuild, (m) => {
       buildProgress = heard(buildProgress, m);
@@ -187,13 +187,22 @@
     builtTimes++;
   }
 
+  async function readSaves() {
+    const answer = await readGameFiles(game.id, null);
+    if (answer.state === "ready")
+      saves = answer.files.saves.list.map((s) => s.name);
+  }
+
+  // On the person's press the indexes are built from the start, whatever they say of themselves (0.217.0).
+  readsAgain(["installed", "game"], (fresh) => {
+    gathered.start();
+    return Promise.all([build(fresh), readSaves()]);
+  });
+
   onMount(() => {
     gathered.start();
     void build(false);
-    void readGameFiles(game.id, null).then((answer) => {
-      if (answer.state === "ready")
-        saves = answer.files.saves.list.map((s) => s.name);
-    });
+    void readSaves();
     return () => {
       gathered.stop();
       window.clearTimeout(waiting);
@@ -213,7 +222,6 @@
       "search.widen": () => chose({ context: "everywhere" }),
       "search.mode": () =>
         chose({ mode: mode === "letters" ? "words" : "letters" }),
-      "look-again": () => void build(true),
     },
   });
 
@@ -232,17 +240,20 @@
     );
   });
 
-  // The overview: asked again whenever the words, how they match, the context, the save or the indexes change.
+  // The overview: asked again whenever the words, how they match, the context, the save or the indexes change. New indexes alone
+  // leave what is on screen until the answer is in.
   $effect(() => {
-    const key = `${words}\n${mode}\n${context}\n${save ?? ""}\n${builtTimes}`;
+    const about = `${words}\n${mode}\n${context}\n${save ?? ""}\n`;
+    const key = `${about}${builtTimes}`;
     if (!words || built.state === "reading") {
       untrack(() => (overview = null));
       overviewFor = "";
       return;
     }
     if (key === overviewFor) return;
+    if (!overviewFor.startsWith(about))
+      untrack(() => (overview = { state: "reading" }));
     overviewFor = key;
-    untrack(() => (overview = { state: "reading" }));
     void readOverview(game.id, words, mode, context, save).then((answer) => {
       if (overviewFor === key) overview = answer;
     });
@@ -265,15 +276,17 @@
 
   // One group's matches, or every match, a page at a time.
   $effect(() => {
-    const key = `${view}\n${words}\n${mode}\n${source}\n${group}\n${page}\n${save ?? ""}\n${builtTimes}`;
+    const about = `${view}\n${words}\n${mode}\n${source}\n${group}\n${page}\n${save ?? ""}\n`;
+    const key = `${about}${builtTimes}`;
     if (!words || view === "overview" || built.state === "reading") {
       untrack(() => (matches = null));
       matchesFor = "";
       return;
     }
     if (key === matchesFor) return;
+    if (!matchesFor.startsWith(about))
+      untrack(() => (matches = { state: "reading" }));
     matchesFor = key;
-    untrack(() => (matches = { state: "reading" }));
     const asked =
       view === "all"
         ? readAll(game.id, words, mode, page, save)

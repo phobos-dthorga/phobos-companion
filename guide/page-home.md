@@ -57,4 +57,4 @@ The very first time, with no games listed yet, Home shows [First steps](task-fir
 - **Anything that takes a while shows a progress bar**: what it is doing, the steps already done, and a count where the work can be counted (else about how long is left, from last time). A strip along the bottom follows any work, on any page.
 
 ### Keys
-- **1** opens Home. **[** and **]** step to the game before or after. **R** reads everything again.
+- **1** opens Home. **[** and **]** step to the game before or after. **R**, or **Look again** at the top of the window, reads the page you are on again, and with it the games, their repositories and the numbers beside the pages. It works on every page; what you have not saved stays.

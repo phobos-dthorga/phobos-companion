@@ -32,6 +32,11 @@ export type SpeedReport = {
   problem: string | null;
 };
 
+/** The page of a row for readings on the person's press (0.217.0), which the host names "again" and the page; else null. */
+export function pressedPage(page: string): string | null {
+  return page.startsWith("again ") ? page.slice("again ".length) : null;
+}
+
 /** The choice that takes every version together. */
 export const EVERY = "every";
 /** Fewer openings than this say nothing about a change. */
@@ -158,6 +163,7 @@ export function memoryOfAPage(versions: SpeedVersion[]): MemoryOfAPage | null {
   const rows = ranked(versions, EVERY, "in-all").filter(
     (row) =>
       row.page !== "start" &&
+      pressedPage(row.page) === null &&
       row.openings >= ENOUGH &&
       row.memoryBytes !== null,
   );

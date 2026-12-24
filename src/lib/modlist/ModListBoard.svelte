@@ -31,6 +31,7 @@
     throwAway,
     undo,
     unsaved,
+    withoutGone,
     type Draft,
     type Mark,
   } from "./draft";
@@ -42,7 +43,7 @@
   import CostRanking from "../performance/CostRanking.svelte";
   import { thisPage } from "../shell/thisPage.svelte";
 
-  const { offerKeys, keepWhile } = thisPage();
+  const { offerKeys, keepWhile, readsAgain } = thisPage();
 
   /**
    * Edit the list, rebuilt (0.108.0; the owner, 27 Nov 2026: "the mod list page needs a total redo ... take lessons from RimSort",
@@ -140,25 +141,41 @@
     drafts[draftKey(game.id, next.listKey)] = next;
   }
 
+  /** Each reading has a number, and only the newest one's answer is shown. */
+  let request = 0;
+  let loading = false;
+
   async function load() {
-    busy = true;
+    const mine = ++request;
+    loading = busy = true;
     progress = started(t("modlist-edit-reading"));
     const answer = await readMods(game.id, hearing());
-    busy = false;
+    if (mine !== request) return;
+    loading = busy = false;
     if (answer.state === "failed") {
-      reading = { state: "failed", failure: answer.failure };
+      // The list being made stays on screen (0.217.0).
+      if (reading.state === "ready")
+        said = {
+          text: t("modlist-read-failed", { reason: answer.failure.detail }),
+          refused: true,
+        };
+      else reading = { state: "failed", failure: answer.failure };
       return;
     }
     if (answer.state !== "ready") return;
+    const names = new Map(draft?.order.map((k) => [k, nameOf(k)]));
     reading = { state: "ready", listing: answer.listing };
     const lists = answer.listing.lists;
     if (!lists.some((l) => l.key === listKey))
       listKey = lists.find((l) => l.writable)?.key ?? lists[0]?.key ?? "";
-    startDraft(answer.listing);
+    startDraft(answer.listing, names);
   }
 
-  /** The draft kept for this list when it began from the list as read now; else a fresh one, saying any set aside. */
-  function startDraft(read: ModsListing) {
+  /**
+   * The draft kept for this list when it began from the list as read now, without mods no longer on this PC, which are named; else a
+   * fresh one, saying any set aside. What is chosen stays while the draft does (0.217.0).
+   */
+  function startDraft(read: ModsListing, names = new Map<string, string>()) {
     const fresh = begin(read, listKey);
     const kept = drafts[draftKey(game.id, listKey)];
     const same =
@@ -167,9 +184,23 @@
       kept.was.every((k, n) => k === fresh.was[n]);
     if (kept && !same && unsaved(kept))
       said = { text: t("modlist-board-set-aside"), refused: true };
-    keep(same ? kept : fresh);
-    chosen = { off: [], on: [] };
-    if (focusMod) void bringIntoView(focusMod);
+    const left = withoutGone(same ? kept : fresh, read);
+    if (left.gone.length > 0)
+      said = {
+        text: t("modlist-board-gone", {
+          count: left.gone.length,
+          names: left.gone.map((k) => names.get(k) ?? k).join(", "),
+        }),
+        refused: true,
+      };
+    const first = draft === null;
+    keep(left.draft);
+    const here = new Set([...left.draft.order, ...read.mods.map((m) => m.key)]);
+    const still = (keys: string[]) => keys.filter((k) => here.has(k));
+    chosen = same
+      ? { off: still(chosen.off), on: still(chosen.on) }
+      : { off: [], on: [] };
+    if (first && focusMod) void bringIntoView(focusMod);
   }
 
   /** The mod a place names, chosen in whichever list holds it and scrolled to (0.110.0). */
@@ -451,8 +482,10 @@
     linkTyped = "";
     const kept = draft;
     await load();
-    if (kept && draft && unsaved(kept))
-      keep({ ...draft, order: kept.order, history: kept.history });
+    if (kept && draft && listing && unsaved(kept)) {
+      const mine = { ...draft, order: kept.order, history: kept.history };
+      keep(withoutGone(mine, listing).draft);
+    }
     const first = results.find((r) => r.installed && r.id);
     const mod = first
       ? listing?.mods.find((m) => m.id === first.id)
@@ -471,6 +504,10 @@
   onMount(() => {
     void load();
   });
+  // A save, or Steam at work, reads the list again itself once it is done.
+  readsAgain(["installed", "game", "workshop"], () =>
+    busy && !loading ? undefined : load(),
+  );
   offerKeys({
     scope: "modlist",
     inDialog: false,
@@ -572,7 +609,10 @@
       >{t("modlist-board-which-list")}
       <select
         bind:value={listKey}
-        onchange={() => listing && startDraft(listing)}
+        onchange={() => {
+          chosen = { off: [], on: [] };
+          if (listing) startDraft(listing);
+        }}
       >
         {#each listing.lists.filter((l) => l.writable) as each (each.key)}
           <option value={each.key}>{each.label}</option>

@@ -89,6 +89,8 @@ pub enum Came {
     Start,
     /// The page was kept in memory, so nothing was opened (0.210.0).
     Kept,
+    /// The page was read again on the person's press (0.217.0): counted, as a row of its own.
+    Again,
 }
 
 impl Came {
@@ -98,6 +100,7 @@ impl Came {
             Came::Game => "game",
             Came::Start => "start",
             Came::Kept => "kept",
+            Came::Again => "again",
         }
     }
 }
@@ -214,17 +217,19 @@ fn median(mut values: Vec<f64>) -> Option<f64> {
     Some(if values.len() % 2 == 1 { values[middle] } else { f64::midpoint(values[middle - 1], values[middle]) })
 }
 
-/// The rows of one version's openings, one for each page, by name. The program's start is a row of its own.
+/// The rows of one version's openings, one for each page, by name. The program's start is a row of its own, and so is a page read
+/// again on the person's press (0.217.0): "again" and its name, since such a reading takes nothing from memory.
 pub fn rows(openings: &[Opening]) -> Vec<Row> {
-    let mut pages: BTreeMap<&str, Vec<&Opening>> = BTreeMap::new();
+    let mut pages: BTreeMap<String, Vec<&Opening>> = BTreeMap::new();
     for opening in openings {
         match opening.came.as_str() {
-            "page" => pages.entry(&opening.page).or_default().push(opening),
-            "start" => pages.entry("start").or_default().push(opening),
+            "page" => pages.entry(opening.page.clone()).or_default().push(opening),
+            "start" => pages.entry("start".to_owned()).or_default().push(opening),
+            "again" => pages.entry(format!("again {}", opening.page)).or_default().push(opening),
             _ => {}
         }
     }
-    pages.into_iter().map(|(page, openings)| row(page, &openings)).collect()
+    pages.into_iter().map(|(page, openings)| row(&page, &openings)).collect()
 }
 
 fn row(page: &str, openings: &[&Opening]) -> Row {

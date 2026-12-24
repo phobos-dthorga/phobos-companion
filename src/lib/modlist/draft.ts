@@ -147,6 +147,28 @@ export function summary(draft: Draft): {
   return { on, off, moved };
 }
 
+/**
+ * The draft without the mods that were on only in it and are no longer on this PC (0.217.0): unsubscribed or taken away while it was
+ * being made. One the list itself holds stays, warned of as before, since taking it off is the person's to choose.
+ */
+export function withoutGone(
+  draft: Draft,
+  listing: ModsListing,
+): { draft: Draft; gone: string[] } {
+  const here = new Set([...draft.was, ...listing.mods.map((m) => m.key)]);
+  const gone = draft.order.filter((k) => !here.has(k));
+  if (gone.length === 0) return { draft, gone };
+  const left = (keys: string[]) => keys.filter((k) => here.has(k));
+  return {
+    draft: {
+      ...draft,
+      order: left(draft.order),
+      history: draft.history.map(left),
+    },
+    gone,
+  };
+}
+
 export function unsaved(draft: Draft): boolean {
   return !same(draft.order, draft.was);
 }

@@ -206,12 +206,15 @@ for the page in front and one for each page kept; a hidden one is out of the doc
 
 - **A page takes a look at what it reads as it opens, and another as it comes back.** `look_for_changes` (`changed_look.rs`, over
   `companion_core::changed`) gives one fingerprint for each part asked: `repositories` (the game's: a git run each, eight at once),
-  `everywhere` (every listed repository), `installed` (the installed mods' folders), `game` (its log, saves and mod list) and `own`
-  (named files of this program's folder). It only reads and starts no tool. **None means it can't be told, and counts as changed.**
+  `everywhere` (every listed repository), `installed` (the installed mods' folders), `workshop` (Steam's own list file of the
+  game's subscriptions), `game` (its log, saves and mod list) and `own` (named files of this program's folder). It only reads and starts no tool. **None means it can't be told, and counts as changed.**
 - **The same: nothing is read.** Different: only the readings that named that part run again, the page staying on screen, or the
   page is made afresh where it can't. A page holding something unsaved is only told, with **Read again now**.
 - **Pages go** beyond the number chosen, when the game shown changes, when the games are read again, and while less than a tenth of
   the PC's memory is free. One that holds something stays; one whose reading failed, and a plugin's own, never do.
+- **Look again** (`lookAgain` in `App.svelte`, then the front frame's; `pressed.ts`) reads the games, then everything the page reads,
+  changed or not. Each ask made meanwhile carries `fresh`: the host skips the answer in memory and joins no reading begun before the
+  press, but a later ask may join it. Its time is a row of its own on About, `again <page>`.
 - **It can't see** a program starting or stopping, or anything online. The Mods page uses the same look when the window comes back.
 - A return to a kept page is a capture marked `kept`, and counts in none of the usual figures.
 

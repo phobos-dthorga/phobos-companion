@@ -2,7 +2,7 @@
   import { keptPublishing } from "./desktopClient";
   import KeptNote from "../shell/KeptNote.svelte";
   import { toShowAtOnce, type KeptMark } from "../shell/desktopClient";
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import { t } from "../i18n/runtime";
   import AskSession from "../notes/AskSession.svelte";
   import GuideLink from "../guide/GuideLink.svelte";
@@ -52,8 +52,6 @@
     locked,
     lockWhile,
   } = thisPage();
-  readsAgain(["repositories"]);
-
   /**
    * Publish (0.69.0; the owner, 23 Nov 2026: Ostranauts' publishing scripts "in a visual way for the user to modify and upload their
    * mods easily", "genericized as far as is possible"; `docs/publishing.md`). Every repository of the game that keeps a Workshop
@@ -153,33 +151,65 @@
     if (answer.state === "browser") reading = { state: "browser" };
     else if (answer.state === "ready")
       reading = { state: "ready", data: answer.value };
+    else if (reading.state === "ready" && keptAt === null)
+      // The cards stay, with what is typed in them (0.217.0), and the failure is said above them.
+      said = {
+        ok: false,
+        words: t("publish-list-kept", { reason: answer.failure.detail }),
+        lines: [],
+      };
     else reading = { state: "failed", failure: answer.failure };
     keptAt = null;
   }
 
+  /** The mod chosen, in one word: null while none is. */
+  const cardKey = $derived(
+    chosenRepository && chosen
+      ? `${chosenRepository.repository}/${chosen.mod}`
+      : null,
+  );
+  let cardsAsked = 0;
+
+  /**
+   * The chosen mod's card. The same mod read again keeps its card on screen until the answer is in (0.217.0): drawing it anew would
+   * lose what is typed in its page, its cards and its gallery.
+   */
   async function loadCard() {
-    if (!chosenRepository || !chosen) {
+    const mine = ++cardsAsked;
+    const key = cardKey;
+    if (key === null || !chosenRepository || !chosen) {
       card = { state: "none" };
       return;
     }
-    const key = `${chosenRepository.repository}/${chosen.mod}`;
-    card = { state: "reading", key };
+    if (card.state !== "ready" || card.key !== key)
+      card = { state: "reading", key };
     const answer = await readCard(
       game.id,
       chosenRepository.repository,
       chosen.mod,
     );
-    if (card.state !== "reading" || card.key !== key) return;
-    card =
-      answer.state === "ready"
-        ? { state: "ready", key, card: answer.value }
-        : { state: "failed", key, failure: answer.failure };
+    if (mine !== cardsAsked) return;
+    if (answer.state === "ready")
+      card = { state: "ready", key, card: answer.value };
+    else if (card.state === "ready")
+      // Its page may hold what is typed, so a card that can't be read again stays, and the failure is said above it.
+      said = {
+        ok: false,
+        words: t("publish-card-kept", { reason: answer.failure.detail }),
+        lines: [],
+      };
+    else card = { state: "failed", key, failure: answer.failure };
   }
 
   $effect(() => {
-    void [chosenRepository?.repository, chosen?.mod, reading.state];
-    void loadCard();
+    void cardKey;
+    untrack(() => void loadCard());
   });
+
+  // A mod being prepared or sent reads the page again itself once it is done.
+  readsAgain(["repositories"], () =>
+    busy ? undefined : Promise.all([load(), loadCard()]),
+  );
 
   function choose(next: ModCard | undefined) {
     if (next) setFocus({ mod: next.mod });
@@ -214,12 +244,16 @@
         };
   }
 
+  /** Goes up when a press here is done, so the part of the card on screen reads again. */
+  let round = $state(0);
+
   async function after() {
     working = started(t("publish-reading-again"));
     await load();
     await loadCard();
     working = null;
     busy = false;
+    round += 1;
   }
 
   function hear() {
@@ -821,6 +855,8 @@
                       repository={chosenRepository.repository}
                       mod={chosen.mod}
                       {uploads}
+                      again={round}
+                      atWork={busy}
                       disabled={held}
                       onbusy={(value) => (busy = value)}
                     />
@@ -828,6 +864,8 @@
                 {:else if tab === "pictures"}
                   {#key `${chosenRepository.repository}/${chosen.mod}`}
                     <PicturesPanel
+                      again={round}
+                      atWork={busy}
                       game={game.id}
                       repository={chosenRepository.repository}
                       mod={chosen.mod}
@@ -837,6 +875,7 @@
                   {/key}
                 {:else}
                   <PageEditor
+                    again={round}
                     game={game.id}
                     repository={chosenRepository.repository}
                     mod={chosen.mod}

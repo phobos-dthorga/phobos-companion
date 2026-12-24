@@ -4,6 +4,8 @@
   import { scrollLeftAt } from "../navigation/navigation.svelte";
   import type { PageName } from "../navigation/place";
   import { lookForChanges } from "./desktopClient";
+  import { openings } from "./openings";
+  import { whilePressed } from "./pressed";
   import { changedIn, MOST_PAGES, type Look, type Part } from "./looks";
   import ProgressBar from "./ProgressBar.svelte";
   import { started } from "./progress";
@@ -20,6 +22,10 @@
    * page reads is taken as it opens, and another as it comes back. Only if they differ does the page read again: quietly, what was on
    * screen staying, or, for a page that cannot, by `onremake`. Until the look is in the page takes no press, and until the fresh
    * reading is in the buttons that change something wait (`locked`). A page that holds something is only told of it.
+   *
+   * **Look again** (0.217.0; phobos-rimworld's slice cg-s1): `lookAgain` reads everything the page reads, whether it changed or not,
+   * with nothing answered from memory. Each part keeps what the person has not finished, so it asks nothing first. A page that reads
+   * nothing says so.
    */
   let {
     page,
@@ -43,8 +49,10 @@
 
   /** The quick look back is under way: the page is there to read, and takes no press. */
   let checking = $state(false);
-  /** It reads again, because something changed. */
-  let reading = $state(false);
+  /** It reads again: because something changed, or because the person pressed for it. */
+  let reading = $state<"changed" | "pressed" | null>(null);
+  /** The person pressed Look again, and there is nothing here to read. */
+  let nothing = $state(false);
   /** Something changed, and the page holds what reading again might lose. */
   let changedMeanwhile = $state(false);
 
@@ -52,7 +60,7 @@
     page: () => page,
     game: () => game,
     shown: () => shown,
-    locked: () => checking || reading,
+    locked: () => checking || reading !== null,
   });
   const holding = $derived(own.holding());
   $effect(() => {
@@ -81,18 +89,22 @@
     return lookForChanges(game, parts);
   }
 
-  async function readAgain(which: Reads[]) {
+  /** The reading again under way, so a press waits for it and then reads for itself. */
+  let underWay: Promise<unknown> = Promise.resolve();
+
+  async function readAgain(which: Reads[], why: "changed" | "pressed") {
     changedMeanwhile = false;
     if (which.length === 0 || which.some((one) => one.run === null))
       return onremake?.();
-    reading = true;
-    await Promise.allSettled(own.quietly(which));
-    reading = false;
+    reading = why;
+    underWay = Promise.allSettled(own.quietly(which, why === "pressed"));
+    await underWay;
+    reading = null;
   }
 
   async function comeBack() {
     const mine = turn;
-    if (reading || partsOf(own.reads()).length === 0) return;
+    if (reading !== null || partsOf(own.reads()).length === 0) return;
     checking = true;
     const [before, now] = await Promise.all([seen, look()]);
     if (mine !== turn) return;
@@ -111,12 +123,24 @@
       return;
     }
     seen = Promise.resolve(now);
-    await readAgain(differ);
+    await readAgain(differ, "changed");
   }
 
-  function pressed() {
+  /** The person's press: everything the page reads, read now. Ends when it is on screen. */
+  export async function lookAgain() {
+    nothing = false;
+    await underWay;
+    // A part that reads nothing has no way to read again, and is left as it is.
+    const reads = own
+      .reads()
+      .filter((one) => one.run !== null || one.parts.length > 0);
+    if (reads.length === 0) {
+      nothing = true;
+      return;
+    }
     seen = look();
-    void readAgain(own.reads());
+    openings.again(page);
+    await whilePressed(() => readAgain(reads, "pressed"));
   }
 
   onMount(() => {
@@ -129,6 +153,7 @@
     untrack(() => {
       turn += 1;
       checking = false;
+      nothing = false;
       if (show && left && checks) void comeBack();
       left = !show;
     });
@@ -178,12 +203,22 @@
 <div bind:this={slot}>
   {#if shown && reading}
     <div class="back">
-      <p role="status">{t("page-back-reading")}</p>
+      <p role="status">
+        {reading === "pressed"
+          ? t("page-again-reading")
+          : t("page-back-reading")}
+      </p>
       <ProgressBar
         progress={started()}
-        fallback={t("page-back-bar")}
+        fallback={reading === "pressed"
+          ? t("page-again-bar")
+          : t("page-back-bar")}
         holdsPicture={false}
       />
+    </div>
+  {:else if shown && nothing}
+    <div class="back">
+      <p role="status">{t("page-again-nothing")}</p>
     </div>
   {:else if shown && changedMeanwhile}
     <div class="back">
@@ -191,7 +226,7 @@
       {#if own.reads().length > 0 && own
           .reads()
           .every((one) => one.run !== null)}
-        <button type="button" class="action" onclick={pressed}
+        <button type="button" class="action" onclick={() => void lookAgain()}
           >{t("page-back-again")}</button
         >
       {/if}

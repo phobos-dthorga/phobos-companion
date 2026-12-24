@@ -10,6 +10,15 @@ fn zed() -> GamePlaces {
 }
 
 #[test]
+fn a_listing_says_which_folder_the_workshops_mods_are_in() {
+    let own = json!({"source": "local", "folder": "/lib/steamapps/common/Zed/Mods/own"});
+    let theirs = json!({"source": "workshop", "folder": "/lib/steamapps/workshop/content/108600/42/mods/theirs"});
+    let content = PathBuf::from("/lib/steamapps/workshop/content/108600");
+    assert_eq!(content_in(&json!({"mods": [own, theirs]})), Some(content));
+    assert_eq!(content_in(&json!({"mods": [own]})), None);
+}
+
+#[test]
 fn the_check_passes_the_name_the_id_the_data_folder_and_steam_only_when_asked() {
     assert_eq!(
         check_arguments(&zed(), true, false),

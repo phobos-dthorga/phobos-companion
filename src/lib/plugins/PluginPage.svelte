@@ -12,7 +12,9 @@
   import type { OpenedPage } from "./types";
   import { thisPage } from "../shell/thisPage.svelte";
 
-  const { here } = thisPage();
+  const { here, readsAgain } = thisPage();
+  // Its maker's own page: Look again never runs anything of it (0.217.0).
+  readsAgain([]);
 
   /**
    * A plugin's own page (0.135.0, `docs/plugins.md`, slice 3), held in a frame that can reach nothing of the Companion: the host

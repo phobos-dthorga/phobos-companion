@@ -7,7 +7,7 @@
   import type { WorkshopUpdate, WorkshopUpdates } from "./types";
   import { thisPage } from "../shell/thisPage.svelte";
 
-  const { keepWhile } = thisPage();
+  const { keepWhile, readsAgain } = thisPage();
 
   /**
    * Workshop updates waiting (0.114.0; the owner's choice of 28 Nov 2026, the last piece of retiring RimSort): the Workshop items
@@ -64,6 +64,7 @@
   onMount(() => {
     void read();
   });
+  readsAgain(["workshop"], () => (busy ? undefined : read()));
 
   // An update under way.
   keepWhile(() => busy);

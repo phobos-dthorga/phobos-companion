@@ -16,7 +16,7 @@
   import type { PagePicture, PageText } from "./types";
   import { thisPage } from "../shell/thisPage.svelte";
 
-  const { keepWhile } = thisPage();
+  const { keepWhile, readsAgain, quietly } = thisPage();
 
   /**
    * The Workshop page editor (0.69.0; the owner's choice of 23 Nov 2026: "Edit in Companion"): the page's BBCode on the left, Steam's
@@ -27,11 +27,14 @@
     game,
     repository,
     mod,
+    again = 0,
     onsaved,
   }: {
     game: string;
     repository: string;
     mod: string;
+    /** Goes up when a press on the page is done. */
+    again?: number;
     onsaved?: () => void;
   } = $props();
 
@@ -89,10 +92,22 @@
   const changed = $derived(text !== saved);
   const over = $derived(budget > 0 && bytes > budget);
 
+  let request = 0;
+
   async function load() {
-    reading = { state: "reading" };
-    letPicturesGo();
+    const mine = ++request;
+    const quiet = quietly() && reading.state === "ready";
+    if (!quiet) {
+      reading = { state: "reading" };
+      letPicturesGo();
+    }
     const answer = await readPage(game, repository, mod);
+    if (mine !== request) return;
+    if (quiet) {
+      // Typed in while it was read: what is typed stays.
+      if (changed || busy) return;
+      letPicturesGo();
+    }
     if (answer.state !== "ready") {
       reading = { state: "failed", failure: answer.failure };
       return;
@@ -141,14 +156,31 @@
     onsaved?.();
   }
 
+  /** The page in one word: the mods read again bring the same names in new objects, and those must not count as another page. */
+  const pageKey = $derived(`${game}/${repository}/${mod}`);
   $effect(() => {
-    void [game, repository, mod];
+    void pageKey;
     // Only a change of mod reads again: what load reads first (the pictures it lets go) must not.
     untrack(() => void load());
   });
   onDestroy(() => {
     clearTimeout(timer);
     letPicturesGo();
+  });
+
+  // Read again (0.217.0), but never while it holds words that are not saved: then it says so.
+  function readAgain() {
+    if (busy) return;
+    if (!changed) return load();
+    said = { ok: false, words: t("publish-page-not-read-again") };
+  }
+  readsAgain(["repositories"], readAgain);
+  // A press on the page that is done says so by a new number: the same reading again.
+  let last = untrack(() => again);
+  $effect(() => {
+    if (again === last) return;
+    last = again;
+    untrack(() => void readAgain());
   });
 
   // A page changed and not saved.

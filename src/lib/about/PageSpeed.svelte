@@ -15,6 +15,7 @@
     formatTook,
     history,
     measuringCost,
+    pressedPage,
     ranked,
     type Order,
     type SpeedRow,
@@ -58,8 +59,12 @@
   const past = $derived(one ? history(versions, one) : []);
 
   /** "start" is the program's own start; a page the program no longer has keeps its short name. */
-  const nameOf = (page: string) =>
-    page === "start" ? t("about-speed-start") : t(`page-${page}`);
+  function nameOf(page: string): string {
+    const pressed = pressedPage(page);
+    if (pressed !== null)
+      return t("about-speed-pressed", { page: t(`page-${pressed}`) });
+    return page === "start" ? t("about-speed-start") : t(`page-${page}`);
+  }
   const took = (ms: number) => formatTook(ms, LOCALE);
   const count = (value: number) =>
     value.toLocaleString(LOCALE, { maximumFractionDigits: 1 });

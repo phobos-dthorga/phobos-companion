@@ -73,6 +73,14 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 | 21 | An update with the kit waiting (0.215.0) | With this version open for a minute, install the next one, by **Install now** or by closing the Companion | It installs without asking about a file or a Python in use, and no Python of the Companion's is left in Task Manager after closing |
 | 13 | How fast pages open (0.208.0) | Open **Mods**, **Tests** and **Home** three times each, then **About** and its tab **How fast pages open**. Press **Tests** in the table | The three pages are in the table with the time you waited, their tools and the window's memory, and Tests shows below it version by version |
 
+| 24 | Look again on any page (0.217.0) | Open **Code map**, choose something, and press **Look again** at the top, then **R**. Do the same on **Publish**, with a word changed in a page's text and not saved | A bar shows and what was on screen stays, then the new answer. Publish keeps your changed text and says it was not read again |
+
+## Mod list
+
+| # | What it shows | What to do | What passes |
+| --- | --- | --- | --- |
+| 25 | A new subscription shows (0.217.0) | On **Mod list**, open **Edit the list** and switch one mod on without saving. Subscribe to a mod in Steam, wait until it is here, then press **Look again** | The new mod is in **Switched off**, and your unsaved change is still waiting |
+
 ## About
 
 | # | What it shows | What to do | What passes |

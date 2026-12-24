@@ -33,7 +33,7 @@ Two lists side by side, as RimSort lays them out: **Switched off** on the left, 
 - **Start the game** shows above every view, and in Edit the list's bar below Save: it runs the game's own program, as RimSort's Run game did, with the **arguments** in the box beside it (such as `-harmony-detours`; **Keep** keeps them for next time, the same line as Settings → Games, Starting each game). In Edit the list, with changes waiting, it reads **Save and start**, and saves first; a refused save starts nothing. It refuses while the game is already running, and says when Steam isn't running, as the game may then start without its Workshop mods. {key:game.start} starts it wherever the button shows (**Shift + G** since 0.160.0, when Search took Shift + S).
 - **Nothing is written until you press Save** ({key:modlist.save}). The bar above says what is waiting: how many switched on, switched off and moved. **Undo** ({key:modlist.undo}) takes back one step, **Throw away changes** returns to the list as the game reads it. Save keeps a backup, and waits while the game or another mod manager is open. If the game, a save or RimSort changed the list meanwhile, Save says so and writes nothing.
 - **Go back on the last change** puts the list back as it was before the last save (or any change made here).
-- Unsaved changes stay while you visit other pages, until the program closes.
+- Unsaved changes stay while you visit other pages, and through **Look again**, until the program closes. **Look again** (**R**) also shows mods subscribed to or removed since; one gone from this PC leaves your changes, and a line names it.
 - **Add a mod from the Workshop** takes a link or number, subscribes, and chooses the mod on the left once it is here.
 
 ### Sort
@@ -68,5 +68,5 @@ Home shows a note when a game's list has problems or warnings.
 
 ### Keys
 - **3** opens Mod list.
-- **R** reads again.
+- **R** reads again, in every view. New subscriptions show, and unsaved changes stay.
 - In a list: **Up**, **Down**, **Page Up**, **Page Down**, **Home**, **End**, **Space** and **Enter**, as above.

@@ -14,6 +14,7 @@ import {
   throwAway,
   undo,
   unsaved,
+  withoutGone,
 } from "./draft";
 import type { ModRow, ModsListing } from "./types";
 
@@ -139,5 +140,30 @@ describe("a list being edited before Save (0.108.0)", () => {
       "spare",
     ]);
     expect(range(["a", "b", "c", "d"], "c", "a")).toEqual(["a", "b", "c"]);
+  });
+});
+
+describe("a list read again while it is being made (0.217.0)", () => {
+  const mods = new Map(MODS.map((m) => [m.key, m]));
+
+  it("lets go of a mod that was on only in the draft and has left the PC, in every step of Undo", () => {
+    const made = moveBy(
+      switchOn(begin(LISTING, "active"), ["spare"], mods),
+      ["lib"],
+      1,
+    );
+    const now = { ...LISTING, mods: MODS.filter((m) => m.key !== "spare") };
+    const { draft, gone } = withoutGone(made, now);
+    expect(gone).toEqual(["spare"]);
+    expect(draft.order).not.toContain("spare");
+    expect(draft.history.flat()).not.toContain("spare");
+    expect(unsaved(draft)).toBe(true);
+  });
+
+  it("keeps one the list itself holds, though its files are gone, and changes nothing when none left", () => {
+    const made = begin(LISTING, "active");
+    const now = { ...LISTING, mods: MODS.filter((m) => m.key !== "lib") };
+    expect(withoutGone(made, now)).toEqual({ draft: made, gone: [] });
+    expect(withoutGone(made, now).draft).toBe(made);
   });
 });

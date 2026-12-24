@@ -28,4 +28,5 @@ Each mod has a card, dependencies first, in three lines: its name and next step;
 ### Keys
 - **Shift + W** opens Publish.
 - **J** and **K** step through the mods.
+- **R**, or **Look again**, reads the mods and the one in view again. Text, cards or a gallery order you have not saved stay, and a line says so.
 - **O** opens the mod's item in Steam.

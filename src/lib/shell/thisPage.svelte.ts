@@ -24,8 +24,8 @@ import { register, type Handlers } from "../shortcuts/registry";
  * 1. `here`, `setFocus` and `goTab` are the page's own place, which holds still while the page is hidden.
  * 2. `whileShown`, `offerKeys` and `inFront` put what the page runs to sleep while it is hidden; `onReturn` catches up.
  * 3. `keepWhile` says the page holds unsaved work or a running job, so it is never let go.
- * 4. `readsAgain` says what the page reads and how it reads it again on coming back; `locked` that a button which changes something
- *    waits meanwhile (0.210.0).
+ * 4. `readsAgain` says what the page reads and how it reads it again, on coming back and on Look again (0.217.0); `locked` that a
+ *    button which changes something waits meanwhile (0.210.0).
  *
  * Call `thisPage()` while the component is being made, as any Svelte context. A part of the window itself (a dialog the App draws,
  * the bar on top) stands in no page: it is always shown and its place is the window's.
@@ -48,11 +48,15 @@ export type ThisPage = {
   /** Says when this part holds something that would be lost with it: unsaved work, or a job it started and listens to. */
   keepWhile: (holds: () => boolean) => void;
   /**
-   * What this part of the page reads, and how it reads that again when it changed while the page was hidden: `run` keeps what is on
-   * screen until the answer is in, and ends when it is. Without `run` the page is made afresh, at the same place. No parts at all: it
-   * reads nothing that is ever checked, and comes back as it was. A page that says nothing is made afresh when anything changed.
+   * What this part of the page reads, and how it reads that again: when it changed while the page was hidden, and on the person's
+   * **Look again** (0.217.0), which `fresh` says. `run` keeps what is on screen until the answer is in, keeps what the person has not
+   * finished, and ends when the answer is in. Without `run` the page is made afresh, at the same place. No parts at all: nothing it
+   * reads is ever checked, so it comes back as it was; with a `run` it still reads on Look again.
    */
-  readsAgain: (parts: readonly Part[], run?: () => unknown) => void;
+  readsAgain: (
+    parts: readonly Part[],
+    run?: (fresh: boolean) => unknown,
+  ) => void;
   /** True while a `readsAgain` is being started: a reading then leaves out its "Reading…", so the page stays as it is. */
   quietly: () => boolean;
   /** The page has come back and is not sure yet that what it shows still holds: a button that changes something waits. */
@@ -64,7 +68,10 @@ export type ThisPage = {
 };
 
 /** One thing a page reads: its parts, and how it is read again. */
-export type Reads = { parts: readonly Part[]; run: (() => unknown) | null };
+export type Reads = {
+  parts: readonly Part[];
+  run: ((fresh: boolean) => unknown) | null;
+};
 
 const KEY = Symbol("this page");
 
@@ -88,8 +95,8 @@ export function providePage(of: {
   holding: () => boolean;
   failing: () => boolean;
   reads: () => Reads[];
-  /** Starts these readings again, each told to leave the page as it is. */
-  quietly: (which: Reads[]) => unknown[];
+  /** Starts these readings again, each told to leave the page as it is, and whether the person pressed for it. */
+  quietly: (which: Reads[], fresh: boolean) => unknown[];
 } {
   const holds = new SvelteSet<() => boolean>();
   const olds = new SvelteSet<() => boolean>();
@@ -128,10 +135,10 @@ export function providePage(of: {
     holding: () => [...holds].some((one) => one()),
     failing: () => fails.size > 0,
     reads: () => [...reads],
-    quietly: (which) => {
+    quietly: (which, fresh) => {
       quiet = true;
       try {
-        return which.map((one) => one.run?.());
+        return which.map((one) => one.run?.(fresh));
       } finally {
         quiet = false;
       }

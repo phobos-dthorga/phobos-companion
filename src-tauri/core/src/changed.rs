@@ -174,6 +174,24 @@ pub fn own(data: &Path) -> String {
     entries(&OWN.map(|name| data.join(name)), DEEP)
 }
 
+/// What Steam has of a game's Workshop (0.217.0): its own list of the items on this PC (`appworkshop_<app>.acf`, which it writes as a mod
+/// is subscribed to, updated or taken off), and each item's folder with its time. `content` is the game's folder of items.
+pub fn workshop(content: &Path) -> String {
+    let list = content.file_name().and_then(|app| {
+        let record = format!("appworkshop_{}.acf", app.to_str()?);
+        stamp(&content.parent()?.parent()?.join(record))
+    });
+    print((list, entries(&[content.to_path_buf()], 1)))
+}
+
+/// The game's folder of Workshop items, beside the Steam library one of these paths is in; None when none is in one.
+pub fn workshop_beside(paths: &[PathBuf], app_id: u32) -> Option<PathBuf> {
+    let library = paths.iter().flat_map(|path| path.ancestors()).find(|folder| {
+        folder.file_name().and_then(|name| name.to_str()).is_some_and(|name| name.eq_ignore_ascii_case("steamapps"))
+    })?;
+    Some(library.join("workshop").join("content").join(app_id.to_string()))
+}
+
 /// A game's own folders and files, as the games list names them: its log, its saves, its active mod list.
 pub fn game(places: &[PathBuf]) -> String {
     entries(places, GAME_DEEP)

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import { t } from "../i18n/runtime";
   import { openDialog } from "../navigation/navigation.svelte";
   import ShotThumb from "../gamefiles/ShotThumb.svelte";
@@ -27,7 +27,7 @@
   } from "./gallery";
   import { thisPage } from "../shell/thisPage.svelte";
 
-  const { offerKeys, keepWhile } = thisPage();
+  const { offerKeys, keepWhile, readsAgain } = thisPage();
 
   let {
     game,
@@ -35,6 +35,8 @@
     mod,
     uploads,
     disabled,
+    again = 0,
+    atWork = false,
     onbusy,
   }: {
     game: string;
@@ -42,6 +44,10 @@
     mod: string;
     uploads: boolean;
     disabled: boolean;
+    /** Goes up when a press on the page is done. */
+    again?: number;
+    /** The page is at work, so nothing is read beside it. */
+    atWork?: boolean;
     onbusy: (value: boolean) => void;
   } = $props();
   let galleryState = $state<Gallery | null>(null);
@@ -85,6 +91,20 @@
   }
   onMount(() => {
     void load();
+  });
+  // Read again (0.217.0) from this PC's own copy, as it opens; a changed order that is not prepared stays, and it says so.
+  function readAgain() {
+    if (working !== null || atWork) return;
+    if (!dirty) return load();
+    message = t("publish-gallery-not-read-again");
+  }
+  readsAgain(["repositories"], readAgain);
+  // A press on the page that is done says so by a new number: the same reading again.
+  let last = untrack(() => again);
+  $effect(() => {
+    if (again === last) return;
+    last = again;
+    untrack(() => void readAgain());
   });
   offerKeys({
     scope: "publish",

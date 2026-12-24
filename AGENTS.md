@@ -587,6 +587,9 @@ The layers, the folder map, a page's parts, how the kit runs and how to add a pa
      page leaves out its "Reading…" (`quietly()`), and shows a failure like any other. Without `run` it is made afresh; with no
      parts it comes back as it was. **A button that changes something is disabled while `locked()`.** A page that says nothing is
      made afresh when anything changed, which is safe and slow.
+     **Look again, the button and the R key, runs the same `run`** (0.217.0), with `fresh` true: then nothing is skipped or answered
+     from memory. So `run` numbers its asks, where a later one can overtake an earlier, and **keeps what the person has not finished**,
+     saying so. A page never takes `look-again` for itself; `readsAgain.test.ts` holds both.
   **Pages kept in memory** (0.210.0; the owner's cards of 22 Dec 2026): Settings → Games, 0, 1, 3 or 5, starting at 1. Which stay is
   `src/lib/shell/keep.ts` alone; `keeping.svelte.ts` holds them for the App.
   `PageFrame.svelte` takes a hidden page **out of the document**, so nothing that looks for words, ids or dialogs finds it: a page

@@ -73,6 +73,26 @@ fn a_game_changes_with_a_new_save() {
 }
 
 #[test]
+fn the_workshop_changes_with_steams_list_and_with_an_item() {
+    let library = folder("workshop");
+    let content = library.join("steamapps").join("workshop").join("content").join("99");
+    fs::create_dir_all(content.join("1")).unwrap();
+    let list = content.parent().unwrap().parent().unwrap().join("appworkshop_99.acf");
+    fs::write(&list, "one").unwrap();
+    let game = library.join("steamapps").join("common").join("A Game").join("Mods");
+    assert_eq!(workshop_beside(&[PathBuf::from("elsewhere"), game], 99), Some(content.clone()));
+    assert_eq!(workshop_beside(&[PathBuf::from("elsewhere")], 99), None);
+    let before = workshop(&content);
+    assert_eq!(workshop(&content), before, "nothing changed");
+    fs::write(&list, "one and two").unwrap();
+    let listed = workshop(&content);
+    assert_ne!(listed, before);
+    fs::create_dir_all(content.join("2")).unwrap();
+    assert_ne!(workshop(&content), listed);
+    fs::remove_dir_all(&library).unwrap();
+}
+
+#[test]
 fn the_look_watches_the_install_folder_and_each_installed_mod() {
     let data = serde_json::json!({"target": "Mods", "mods": [
         {"installed": {"folder": "Mods/One"}}, {"installed": {"folder": null}}, {"installed": {"folder": "Mods/Two"}}]});

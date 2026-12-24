@@ -150,7 +150,8 @@
     void read();
   });
   // The game's key records whichever page is in front, and no look sees it: the list is read on each return (0.210.0).
-  readsAgain([]);
+  // What it reads is not looked at by the quick look, so it asks for itself on coming back; Look again reads it too (0.217.0).
+  readsAgain([], () => read(true));
   onReturn(() => void read(true));
   offerKeys({
     scope: "performance",

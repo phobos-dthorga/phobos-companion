@@ -27,7 +27,7 @@ use companion_core::games::{self, GamePlaces};
 use companion_core::kit::{self, Outcome, allowed_by_manifest};
 use serde::Serialize;
 use serde_json::Value;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
@@ -151,11 +151,31 @@ pub fn known_by(game: &str, data: &Value) -> (Vec<ListOf>, Vec<ListOf>) {
     (ids, lists)
 }
 
+/// Each game's folder of Workshop items, as its last listing of mods showed it, for the quick look (0.217.0, `changed_look`).
+static CONTENT: Mutex<BTreeMap<String, PathBuf>> = Mutex::new(BTreeMap::new());
+
+pub fn workshop_of(game: &str) -> Option<PathBuf> {
+    CONTENT.lock().unwrap_or_else(std::sync::PoisonError::into_inner).get(game).cloned()
+}
+
+/// The folder the listing's Workshop mods are in.
+pub fn content_in(listing: &Value) -> Option<PathBuf> {
+    let mods = listing["mods"].as_array()?;
+    let one = mods.iter().find(|m| m["source"] == "workshop").and_then(|m| m["folder"].as_str())?;
+    Path::new(one)
+        .ancestors()
+        .find(|folder| folder.parent().is_some_and(|up| up.ends_with("workshop/content")))
+        .map(Into::into)
+}
+
 /// Every mod on this PC and each list in order, for Edit the list. Only reads.
 pub fn mods(game: &str, listener: Option<kit::Listener>) -> Result<Value, Failure> {
     let found = places(game)?;
     let data = kit::run_hearing(TOOL, &mods_arguments(&found), listener)?["data"].clone();
     crate::viewable::remember(crate::viewable::in_mod_list(&data));
+    if let Some(content) = content_in(&data) {
+        CONTENT.lock().unwrap_or_else(std::sync::PoisonError::into_inner).insert(game.to_owned(), content);
+    }
     let (ids, lists) = known_by(game, &data);
     let numbers: Vec<String> = data["mods"]
         .as_array()

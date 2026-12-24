@@ -14,7 +14,7 @@
 //!   running twice; a page's reading joins one already running ahead, and runs at once, in the Read lane, for one still waiting
 //!   its turn, whose answer it then gives that one too. Since 0.213.0 a page's reading is joined as well, by another page's part or
 //!   by one asked ahead a moment later, **unless something changed after it began** (`stands`): a reading asked after a press never
-//!   takes an answer from before it.
+//!   takes an answer from before it. A reading the person pressed for (`fresh`, 0.217.0) joins only another one pressed for.
 //!
 //! - **A turn can be given up early** (0.205.0, [`step_aside`]): a run far past its usual time lets a waiting one go, and reads on
 //!   without its turn, so one that is stuck never holds up every page (`watched`).
@@ -280,8 +280,11 @@ pub fn step_aside() {
 #[derive(Debug)]
 enum Phase {
     Waiting,
-    /// Reading, begun while things stood so (the caller's own word for it).
-    Running(String),
+    /// Reading, begun while things stood `so` (the caller's own word for it), and whether the person pressed for it.
+    Running {
+        so: String,
+        fresh: bool,
+    },
     Done(Result<Value, Failure>),
 }
 
@@ -297,10 +300,10 @@ impl Slot {
     }
 
     /// Whether one asked while things stand as `now` may take its answer: always while it has not begun, else only when nothing
-    /// changed since.
-    fn joinable(&self, now: &str) -> bool {
+    /// changed since. One the person pressed for (`pressed`) takes it only from another they pressed for.
+    fn joinable(&self, now: &str, pressed: bool) -> bool {
         match &*self.phase() {
-            Phase::Running(began) => began == now,
+            Phase::Running { so, fresh } => so == now && (*fresh || !pressed),
             Phase::Waiting | Phase::Done(_) => true,
         }
     }
@@ -377,7 +380,7 @@ impl Readings {
         let now = stands();
         let slot = {
             let mut asked = self.asked();
-            if let Some(found) = asked.get(name).filter(|slot| slot.joinable(&now)) {
+            if let Some(found) = asked.get(name).filter(|slot| slot.joinable(&now, false)) {
                 let found = Arc::clone(found);
                 drop(asked);
                 return found.answer();
@@ -392,7 +395,7 @@ impl Readings {
             if let Phase::Done(answer) = &*phase {
                 return answer.clone();
             }
-            *phase = Phase::Running(stands());
+            *phase = Phase::Running { so: stands(), fresh: false };
         }
         let settling = Settling { readings: self, name, slot: &slot, settled: false };
         let answer = holding(Lane::Background, turn, work);
@@ -401,24 +404,26 @@ impl Readings {
     }
 
     /// A reading for the page on screen, in `lane`: never behind a reading ahead. It joins the same one already running, whoever
-    /// asked it, and gives its answer to one still waiting for its turn, which then never runs.
+    /// asked it, and gives its answer to one still waiting for its turn, which then never runs. One the person pressed for (`fresh`)
+    /// joins none begun before the press (0.217.0).
     pub fn page(
         &self,
         lane: Lane,
         name: &str,
+        fresh: bool,
         stands: impl Fn() -> String,
         work: impl FnOnce() -> Result<Value, Failure>,
     ) -> Result<Value, Failure> {
         let now = stands();
         let mut asked = self.asked();
         let found = asked.get(name).cloned();
-        let running = |slot: &Slot| matches!(*slot.phase(), Phase::Running(_));
-        if let Some(slot) = found.as_deref().filter(|slot| running(slot) && slot.joinable(&now)) {
+        let running = |slot: &Slot| matches!(*slot.phase(), Phase::Running { .. });
+        if let Some(slot) = found.as_deref().filter(|slot| running(slot) && slot.joinable(&now, fresh)) {
             drop(asked);
             let _waiting = crate::page_times::HERE.wait();
             return slot.answer();
         }
-        let slot = Arc::new(Slot { phase: Mutex::new(Phase::Running(now)), settled: Condvar::new() });
+        let slot = Arc::new(Slot { phase: Mutex::new(Phase::Running { so: now, fresh }), settled: Condvar::new() });
         asked.insert(name.to_owned(), Arc::clone(&slot));
         drop(asked);
         let settling = Settling { readings: self, name, slot: &slot, settled: false };

@@ -2463,8 +2463,8 @@ openings; Explorer's snapshot is let go on leaving, as before; pages are let go 
 - **Five pages come back as left, unchecked**: Guide and Explorer read nothing that changes under them, Chat is a conversation, and
   Performance and Memory ask for themselves on return.
 - **Seven are made afresh when something changed**, at the same place, since they have no quiet way to read again: Home, Code map,
-  Saves, Search, Publish, Mod list and Safe copies.
-- **A page holding something unsaved is told, not read again.**
+  Saves, Search, Publish, Mod list and Safe copies. (Since 0.217.0 only Safe copies is: the others read again in place.)
+- **A page holding something unsaved is told, not read again.** (Look again, 0.217.0, does read it, and keeps what is unsaved.)
 - **A game's kept pages go when another game is shown**, unless they hold something.
 
 ## How fast pages open (built 22 Dec 2026, 0.208.0; kit 1.311.0; phobos-rimworld's slice sp-s1.2)
@@ -2579,3 +2579,30 @@ owner's PC while other work ran, so other days will differ:
 - **Three gone in a row stop new ones for ten minutes**, so a guard on the PC that ends them is not fed for ever.
 - **They begin again after memory was short** at the next look, every half minute.
 - **No setting.**
+
+## Look again reads the page (built 24 Dec 2026, 0.217.0; phobos-rimworld's slice cg-s1)
+
+**The design is phobos-rimworld's `docs/development/companion-seven-things.md`, CG1 to CG6.** The owner gave the go for the whole
+order on 23 Dec 2026. How it works is in [architecture.md](architecture.md), "Pages kept in memory".
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | Press one button, or R, on any page and know that what they see was read just now, a mod subscribed to a minute ago included |
+| What does it stop them doing? | Nothing. What they have not finished stays |
+| How does it change the way they work? | No more leaving a page and coming back, or restarting, to see a change |
+| What outside it notices? | The timings on About, where a page read again is a row of its own |
+
+**Risk: low.** It only reads. The danger is to unsaved work, so each part that holds some keeps it and says so.
+
+**Agent choices, owner to revise:**
+
+- **A press asks nothing first**, even with work unsaved, since nothing is lost: the Edit board carries its changes over the new
+  reading, and Publish leaves out only the text, order or cards being changed.
+- **A mod gone from the PC leaves the Edit board's changes**, named in a line.
+- **Memory and Performance read again too**, though the design had them read nothing: they answered R before, and a page that
+  answers a press with nothing looks broken.
+- **Chat, Explorer, the Guide and an added plugin's page say there is nothing to read again.** Explorer's snapshot is let go and
+  taken by its own buttons.
+- **It goes online only where that page's own switch is on.** Steam's page cache and the community lists keep their own ages; their
+  own buttons fetch them now.
+- **The games are read before the page**, so the page's time does not count them.

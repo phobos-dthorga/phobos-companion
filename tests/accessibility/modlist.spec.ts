@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { asks, healthyKit, mockHost, SAMPLE_PNG, sampleHome } from "./host";
+import { answer, askedWith, live } from "./liveHost";
 
 /** Invented mods, for the audit only. The program itself never shows sample data. */
 function sampleMod(key: string, name: string, source = "workshop") {
@@ -1230,3 +1231,55 @@ for (const [name, viewport] of [
     });
   });
 }
+
+test("Look again on Edit the list shows a new mod, keeps what is unsaved, and lets go of a mod that left the PC (0.217.0)", async ({
+  page,
+}) => {
+  await open(page);
+  await live(page);
+  await page.reload();
+  await page.getByRole("button", { name: "Mod list", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Edit the list", exact: true })
+    .click();
+  const off = page.getByRole("listbox", { name: "Mods switched off" });
+  const on = page.getByRole("listbox", {
+    name: "Mods switched on, in load order",
+  });
+  await off.getByRole("option", { name: /Echo Engines/ }).dblclick();
+  await on.getByRole("option", { name: /Alpha Tools/ }).dblclick();
+  await expect(on.getByRole("option", { name: /Echo Engines/ })).toBeVisible();
+  const lookAgain = page.getByRole("button", {
+    name: "Look again",
+    exact: true,
+  });
+
+  // A new subscription shows, and nothing made is lost.
+  const more = {
+    ...listing,
+    mods: [...listing.mods, sampleMod("foxtrot", "Foxtrot Farms")],
+  };
+  await answer(page, { mod_list_mods: more });
+  await lookAgain.click();
+  await expect(
+    off.getByRole("option", { name: /Foxtrot Farms/ }),
+  ).toBeVisible();
+  await expect(on.getByRole("option", { name: /Echo Engines/ })).toBeVisible();
+  await expect(off.getByRole("option", { name: /Alpha Tools/ })).toBeVisible();
+  expect((await askedWith(page, "mod_list_mods")).at(-1)).toMatchObject({
+    fresh: true,
+  });
+
+  // One that was on only in what is unsaved, and has gone from the PC, leaves it and is named.
+  await answer(page, {
+    mod_list_mods: { ...more, mods: more.mods.filter((m) => m.key !== "echo") },
+  });
+  await lookAgain.click();
+  await expect(
+    page.getByText(
+      "One mod you had switched on is no longer on this PC, so it left your changes: Echo Engines.",
+    ),
+  ).toBeVisible();
+  await expect(on.getByRole("option", { name: /Echo Engines/ })).toHaveCount(0);
+  await expect(off.getByRole("option", { name: /Alpha Tools/ })).toBeVisible();
+});

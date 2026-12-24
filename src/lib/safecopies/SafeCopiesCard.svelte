@@ -40,7 +40,6 @@
   import { thisPage } from "../shell/thisPage.svelte";
 
   const { keepWhile, readsAgain } = thisPage();
-  readsAgain(["repositories", "game", "own"]);
 
   /** A move waiting for the owner's yes on the card (0.43.0): restoring a set into a picked folder, or letting a copy go. */
   type Pending =
@@ -93,6 +92,12 @@
     void read();
     void readTheDaily();
   });
+  // A copy, a check or a restore under way reads the list again itself once it is done.
+  readsAgain(["repositories", "game", "own"], () =>
+    busy === null && !dailyBusy
+      ? Promise.all([read(), readTheDaily()])
+      : undefined,
+  );
 
   // A host that answers with no list (one from before 0.42.0) counts as listing none.
   const summary = $derived(

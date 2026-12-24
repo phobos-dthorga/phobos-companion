@@ -257,7 +257,6 @@
       "texts.next": () => show(stepped(texts, open?.id ?? null, 1)),
       "texts.previous": () => show(stepped(texts, open?.id ?? null, -1)),
       "texts.well": () => void keep(ALL_WELL, note),
-      "look-again": () => void load(true),
     },
   });
 

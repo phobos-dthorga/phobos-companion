@@ -163,7 +163,9 @@ fn a_page_joins_the_same_reading_running_ahead() {
     let page = {
         let readings = Arc::clone(&readings);
         thread::spawn(move || {
-            readings.page(Lane::Read, "mod_installs/game", same, || panic!("the page joins rather than reading twice"))
+            readings.page(Lane::Read, "mod_installs/game", false, same, || {
+                panic!("the page joins rather than reading twice")
+            })
         })
     };
     thread::sleep(Duration::from_millis(30));
@@ -188,7 +190,7 @@ fn a_page_never_waits_behind_readings_ahead_and_answers_the_one_waiting() {
     // The page reads at once, in the Read lane, though the reading ahead of the same answer still waits.
     let lane = Arc::new(Mutex::new(Lane::Free));
     let seen = Arc::clone(&lane);
-    let answer = readings.page(Lane::Read, "test_lists/game", same, move || {
+    let answer = readings.page(Lane::Read, "test_lists/game", false, same, move || {
         *seen.lock().unwrap() = current();
         Ok(serde_json::json!("page"))
     });
@@ -240,12 +242,14 @@ fn long_reading(
     runs: &Arc<AtomicUsize>,
     release: &Arc<AtomicBool>,
     stands: &'static str,
+    fresh: bool,
 ) -> thread::JoinHandle<Result<Value, Failure>> {
     let (readings, runs, release) = (Arc::clone(readings), Arc::clone(runs), Arc::clone(release));
     thread::spawn(move || {
         readings.page(
             Lane::Read,
             "x",
+            fresh,
             || stands.to_owned(),
             || {
                 let mine = runs.fetch_add(1, Ordering::SeqCst) + 1;
@@ -261,9 +265,9 @@ fn long_reading(
 #[test]
 fn a_pages_own_reading_is_joined_by_another_and_by_one_asked_ahead() {
     let (readings, runs, release) = (Arc::default(), Arc::default(), Arc::default());
-    let first = long_reading(&readings, &runs, &release, "a");
+    let first = long_reading(&readings, &runs, &release, "a", false);
     assert!(soon(|| runs.load(Ordering::SeqCst) == 1));
-    let second = long_reading(&readings, &runs, &release, "a");
+    let second = long_reading(&readings, &runs, &release, "a", false);
     let ahead = {
         let readings = Arc::clone(&readings);
         thread::spawn(move || {
@@ -282,13 +286,31 @@ fn a_pages_own_reading_is_joined_by_another_and_by_one_asked_ahead() {
 #[test]
 fn a_reading_asked_after_a_change_never_joins_one_begun_before_it() {
     let (readings, runs, release) = (Arc::default(), Arc::default(), Arc::default());
-    let before = long_reading(&readings, &runs, &release, "a");
+    let before = long_reading(&readings, &runs, &release, "a", false);
     assert!(soon(|| runs.load(Ordering::SeqCst) == 1));
-    let after = long_reading(&readings, &runs, &release, "b");
+    let after = long_reading(&readings, &runs, &release, "b", false);
     assert!(soon(|| runs.load(Ordering::SeqCst) == 2), "it reads for itself");
     release.store(true, Ordering::SeqCst);
     assert_eq!(before.join().unwrap().unwrap(), serde_json::json!(1));
     assert_eq!(after.join().unwrap().unwrap(), serde_json::json!(2));
+    assert!(readings.asked().is_empty());
+}
+
+#[test]
+fn one_the_person_pressed_for_joins_none_begun_before_and_is_joined_by_the_next() {
+    let (readings, runs, release) = (Arc::default(), Arc::default(), Arc::default());
+    let before = long_reading(&readings, &runs, &release, "a", false);
+    assert!(soon(|| runs.load(Ordering::SeqCst) == 1));
+    let pressed = long_reading(&readings, &runs, &release, "a", true);
+    assert!(soon(|| runs.load(Ordering::SeqCst) == 2), "nothing changed that shows, and it still reads for itself");
+    let same_press = long_reading(&readings, &runs, &release, "a", true);
+    let later = long_reading(&readings, &runs, &release, "a", false);
+    thread::sleep(Duration::from_millis(50));
+    release.store(true, Ordering::SeqCst);
+    assert_eq!(before.join().unwrap().unwrap(), serde_json::json!(1));
+    for one in [pressed, same_press, later] {
+        assert_eq!(one.join().unwrap().unwrap(), serde_json::json!(2));
+    }
     assert!(readings.asked().is_empty());
 }
 
@@ -299,7 +321,7 @@ fn one_that_breaks_off_never_leaves_its_joiners_waiting() {
     let broken = {
         let (readings, started, release) = (Arc::clone(&readings), Arc::clone(&started), Arc::clone(&release));
         thread::spawn(move || {
-            readings.page(Lane::Read, "x", same, || {
+            readings.page(Lane::Read, "x", false, same, || {
                 started.store(true, Ordering::SeqCst);
                 while !release.load(Ordering::SeqCst) {
                     thread::sleep(Duration::from_millis(5));
@@ -311,7 +333,7 @@ fn one_that_breaks_off_never_leaves_its_joiners_waiting() {
     assert!(soon(|| started.load(Ordering::SeqCst)));
     let joined = {
         let readings = Arc::clone(&readings);
-        thread::spawn(move || readings.page(Lane::Read, "x", same, || panic!("it joins")))
+        thread::spawn(move || readings.page(Lane::Read, "x", false, same, || panic!("it joins")))
     };
     thread::sleep(Duration::from_millis(50));
     release.store(true, Ordering::SeqCst);

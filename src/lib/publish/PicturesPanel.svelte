@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onDestroy, onMount } from "svelte";
+  import { onDestroy, onMount, untrack } from "svelte";
   import { t } from "../i18n/runtime";
   import { openDialog } from "../navigation/navigation.svelte";
   import { readShot } from "../gamefiles/shots";
@@ -28,7 +28,7 @@
   } from "./pictures";
   import { thisPage } from "../shell/thisPage.svelte";
 
-  const { offerKeys, keepWhile } = thisPage();
+  const { offerKeys, keepWhile, readsAgain } = thisPage();
 
   /**
    * The Pictures tab (0.177.0; the owner's cards of 14 Dec 2026, "the full tab"): each card of the mod's card list with its picture
@@ -40,12 +40,18 @@
     repository,
     mod,
     disabled,
+    again = 0,
+    atWork = false,
     onbusy,
   }: {
     game: string;
     repository: string;
     mod: string;
     disabled: boolean;
+    /** Goes up when a press on the page is done. */
+    again?: number;
+    /** The page is at work, so nothing is read beside it. */
+    atWork?: boolean;
     onbusy: (value: boolean) => void;
   } = $props();
 
@@ -174,6 +180,18 @@
 
   onMount(() => {
     void load();
+  });
+  // Read again (0.217.0): the card form and the words typed for the night queue are kept apart from it, so they stay.
+  function readAgain() {
+    return working !== null || atWork ? undefined : load();
+  }
+  readsAgain(["repositories"], readAgain);
+  // A press on the page that is done says so by a new number: the same reading again.
+  let last = untrack(() => again);
+  $effect(() => {
+    if (again === last) return;
+    last = again;
+    untrack(() => void readAgain());
   });
   onDestroy(forget);
   offerKeys({

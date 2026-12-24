@@ -43,11 +43,16 @@
   let repeatsProgress = $state(started());
   let driftedOnly = $state(false);
 
+  /** Each reading has a number, and only the newest one's answer is shown. */
+  let guardsAsked = 0;
+  let repeatsAsked = 0;
+
   async function loadGuards(name: string, fresh = false) {
+    const mine = ++guardsAsked;
     guardsBusy = true;
     guardsProgress = started(t("codehealth-guards-reading"));
     const kept = await toShowAtOnce(keptGuards(game.id, name));
-    if (name !== repository) return;
+    if (mine !== guardsAsked) return;
     if (kept?.reading.state === "ready" && guards.state === "reading")
       guards = {
         state: "ready",
@@ -63,16 +68,17 @@
       },
       { fresh },
     );
-    if (name !== repository) return;
+    if (mine !== guardsAsked) return;
     guards = settled(guards, now);
     guardsBusy = false;
   }
 
   async function loadRepeats(name: string, fresh = false) {
+    const mine = ++repeatsAsked;
     repeatsBusy = true;
     repeatsProgress = started(t("codehealth-repeats-reading"));
     const kept = await toShowAtOnce(keptRepeats(game.id, name));
-    if (name !== repository) return;
+    if (mine !== repeatsAsked) return;
     if (kept?.reading.state === "ready" && repeats.state === "reading")
       repeats = {
         state: "ready",
@@ -88,20 +94,23 @@
       },
       { fresh },
     );
-    if (name !== repository) return;
+    if (mine !== repeatsAsked) return;
     repeats = settled(repeats, now);
     repeatsBusy = false;
   }
 
-  /** Both readings again; what is on screen stays while they read. `fresh` on the person's press: nothing from memory. */
+  /**
+   * Both readings again; what is on screen stays while they read. `fresh` on the person's press: nothing from memory, and not the
+   * answer of a reading that began before it.
+   */
   function readAgain(fresh: boolean): Promise<unknown> | void {
-    if (!repository || guardsBusy || repeatsBusy) return;
+    if (!repository || (!fresh && (guardsBusy || repeatsBusy))) return;
     return Promise.all([
       loadGuards(repository, fresh),
       loadRepeats(repository, fresh),
     ]);
   }
-  readsAgain(["repositories"], () => readAgain(false));
+  readsAgain(["repositories"], readAgain);
 
   $effect(() => {
     const name = repository;
@@ -156,7 +165,6 @@
         driftedOnly = !driftedOnly;
         if (here().focus.tab !== "repeats") goTab("repeats");
       },
-      "look-again": () => readAgain(true),
     },
   });
 </script>

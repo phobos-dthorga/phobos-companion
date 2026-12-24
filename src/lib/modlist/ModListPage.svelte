@@ -42,8 +42,7 @@
   import type { ModFix, ModListCheck, ModListInfo } from "./types";
   import { thisPage } from "../shell/thisPage.svelte";
 
-  const { here, offerKeys, keepWhile, readsAgain } = thisPage();
-  readsAgain(["installed", "game"]);
+  const { here, keepWhile, readsAgain } = thisPage();
 
   /**
    * Mod list (0.45.0; the owner, 22 Nov 2026: "our own, third-party, mod managing", better than RimSort's "1 missing mod"): what is
@@ -87,11 +86,17 @@
   /** When the check on screen was read, while it is the last one kept and a fresh one is read (0.116.0); null once fresh. */
   let keptAt = $state<KeptMark | null>(null);
 
+  /** Each check has a number, and only the newest one's answer is shown. */
+  let request = 0;
+  let loading = false;
+
   async function load() {
-    busy = true;
+    const mine = ++request;
+    loading = busy = true;
     if (reading.state === "reading") {
       // The last check kept, at once (0.116.0); every button waits, as it does for any read, until the fresh one is in.
       const kept = await toShowAtOnce(keptModList(game.id, online));
+      if (mine !== request) return;
       if (kept?.reading.state === "ready" && reading.state === "reading") {
         reading = { state: "ready", check: kept.reading.check };
         keptAt = kept;
@@ -100,9 +105,11 @@
     // 0.112.0: the community lists over a week old, fetched once a run before the first check reads them.
     progress = started(t("modlist-lists-fetching"));
     await refreshStaleOnce(game.id, hearing());
+    if (mine !== request) return;
     progress = started(t(online ? "modlist-reading-steam" : "modlist-reading"));
     const answer = await readModList(game.id, online, hearing());
-    busy = false;
+    if (mine !== request) return;
+    loading = busy = false;
     keptAt = null;
     if (answer.state === "ready") {
       reading = { state: "ready", check: answer.check };
@@ -182,11 +189,10 @@
   onMount(() => {
     void load();
   });
-  offerKeys({
-    scope: "everywhere",
-    inDialog: false,
-    run: { "look-again": () => void load() },
-  });
+  // Each of the other views reads for itself, and a change under way checks again itself once it is made.
+  readsAgain(["installed", "game", "workshop"], () =>
+    view !== "wrong" || (busy && !loading) ? undefined : load(),
+  );
 
   // A fix or a check under way.
   keepWhile(() => busy);

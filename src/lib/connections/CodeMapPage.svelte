@@ -20,8 +20,7 @@
   import type { Found, Summary, Thing } from "./types";
   import { thisPage } from "../shell/thisPage.svelte";
 
-  const { here, setFocus, readsAgain, lockWhile } = thisPage();
-  readsAgain(["repositories"]);
+  const { here, setFocus, readsAgain, lockWhile, quietly } = thisPage();
 
   /**
    * The Code map: search a repository's code for any class, method, Def or function, then follow how it connects. Every game's
@@ -60,15 +59,25 @@
 
   const current = $derived(repository ?? repositories[0] ?? null);
 
+  /** Each reading has a number, and only the newest one's answer is shown. */
+  let request = 0;
+  /** Goes up once the page is read again (0.217.0): the parts below, which read for themselves, are drawn again. */
+  let round = $state(0);
+
   async function read() {
     if (!current) return;
-    summary = { state: "reading" };
-    progress = started();
-    found = { state: "idle" };
-    keptAt = null;
+    const mine = ++request;
     const name = current;
-    const old = await toShowAtOnce(keptSummary(game.id, name));
-    if (name !== current) return;
+    progress = started();
+    keptAt = null;
+    // Read again (0.217.0), what is on screen stays until the answer is in.
+    const quiet = quietly();
+    if (!quiet) {
+      summary = { state: "reading" };
+      found = { state: "idle" };
+    }
+    const old = quiet ? null : await toShowAtOnce(keptSummary(game.id, name));
+    if (mine !== request) return;
     if (old?.reading.answer.ok) {
       summary = { state: "ready", data: old.reading.answer.data };
       keptAt = old;
@@ -84,7 +93,7 @@
         },
       },
     );
-    if (name !== current) return;
+    if (mine !== request) return;
     keptAt = null;
     summary =
       asked.state === "failed"
@@ -94,11 +103,15 @@
           : { state: "refused", reason: asked.answer.refusal ?? "" };
   }
 
+  let searches = 0;
+
   async function find() {
     const name = search.trim();
     if (!current || !name) return;
-    found = { state: "reading" };
+    if (!quietly()) found = { state: "reading" };
+    const mine = ++searches;
     const asked = await askConnections<Found>(game.id, current, "find", name);
+    if (mine !== searches) return;
     found =
       asked.state === "failed"
         ? asked
@@ -106,6 +119,12 @@
           ? { state: "ready", data: asked.answer.data }
           : { state: "refused", reason: asked.answer.refusal ?? "" };
   }
+
+  /** The page's own answers, the search too when one is on screen; then the parts below read theirs. */
+  readsAgain(["repositories"], async () => {
+    await Promise.all([read(), found.state === "ready" ? find() : null]);
+    round += 1;
+  });
 
   function pick(name: string) {
     setFocus({ repository: name, node: "" });
@@ -252,7 +271,7 @@
       {/if}
 
       {#if !chosenId && found.state !== "ready" && current}
-        {#key current}
+        {#key `${current} ${round}`}
           <BusiestCode
             game={game.id}
             repository={current}
@@ -262,16 +281,18 @@
       {/if}
 
       {#if !chosenId && !their && current}
-        <UpdatesPanel
-          game={game.id}
-          file={update}
-          owner={updateOwner}
-          member={updateMember}
-          onpick={(kept) =>
-            goFocus({ update: kept.file, owner: kept.owner, member: "" })}
-          onmember={(name) => goFocus({ member: name })}
-          onclose={() => goFocus({ update: "", owner: "", member: "" })}
-        />
+        {#key round}
+          <UpdatesPanel
+            game={game.id}
+            file={update}
+            owner={updateOwner}
+            member={updateMember}
+            onpick={(kept) =>
+              goFocus({ update: kept.file, owner: kept.owner, member: "" })}
+            onmember={(name) => goFocus({ member: name })}
+            onclose={() => goFocus({ update: "", owner: "", member: "" })}
+          />
+        {/key}
       {/if}
 
       {#if chosenId && current}
@@ -281,7 +302,7 @@
           onclick={() => setFocus({ node: "" })}
           >{t("codemap-back-to-results")}</button
         >
-        {#key `${current}/${chosenId}`}
+        {#key `${current}/${chosenId} ${round}`}
           <ConnectionsView
             game={game.id}
             repository={current}

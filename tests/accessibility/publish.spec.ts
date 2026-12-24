@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import type { Answer } from "./host";
+import { answer, askedWith, live } from "./liveHost";
 import { asks, healthyKit, mockHost, sampleHome, SAMPLE_PNG } from "./host";
 
 /**
@@ -731,4 +732,37 @@ test("a stale gallery can be discarded when its initial reading fails", async ({
   ).toBeVisible();
   expect(await asked(page, "publish_gallery_discard")).toHaveLength(1);
   expect(await asked(page, "publish_gallery_send")).toEqual([]);
+});
+
+test("Look again never takes words typed in a mod's page, and reads the page when there are none (0.217.0)", async ({
+  page,
+}) => {
+  await open(page);
+  await live(page);
+  await page.reload();
+  await page.keyboard.press("Shift+W");
+  const words = page.getByRole("textbox", {
+    name: "The page, in Steam's BBCode",
+  });
+  const lookAgain = page.getByRole("button", {
+    name: "Look again",
+    exact: true,
+  });
+  await expect(words).toHaveValue(/What it does/);
+
+  await words.fill("Words of my own");
+  await answer(page, { publish_page_text: { ...pageText, text: "Theirs" } });
+  await lookAgain.click();
+  await expect(
+    page.getByText("This text was not read again, so your unsaved changes"),
+  ).toBeVisible();
+  await expect(lookAgain).toBeEnabled();
+  await expect(words).toHaveValue("Words of my own");
+  expect((await askedWith(page, "publish_read")).at(-1)).toMatchObject({
+    fresh: true,
+  });
+
+  await words.fill(pageText.text);
+  await lookAgain.click();
+  await expect(words).toHaveValue("Theirs");
 });

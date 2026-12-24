@@ -48,6 +48,11 @@
   import NoteRow from "./NoteRow.svelte";
   import Tabs from "../shell/Tabs.svelte";
   import { PAGE_TABS } from "../shell/tabs";
+  import { thisPage } from "../shell/thisPage.svelte";
+  import { MOST_PAGES } from "../shell/looks";
+
+  // It gathers from everywhere, so it has no way of its own to read again: it is made afresh.
+  thisPage().readsAgain(MOST_PAGES);
 
   const PENDING_SHOWN = 6;
   const OPEN_SHOWN = 6;

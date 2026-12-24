@@ -4,6 +4,26 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.217.0] - 2026-12-24
+
+**Look again reads the page you are on, and Mod list shows what you just subscribed to** (slice cg-s1 of phobos-rimworld; the owner's
+go of 23 Dec 2026). For every game. No new setting. docs/design-record.md.
+
+### Added
+
+- **The Look again button and R read the page in front, on every page**, as well as the games and the numbers beside the pages.
+  Nothing is answered from memory. What was on screen stays meanwhile, and a page with nothing to read says so.
+  src/lib/shell/PageFrame.svelte, src/lib/shell/pressed.ts, src-tauri/core/src/lanes.rs.
+- **About's How fast pages open has a row for a page read again.** src-tauri/core/src/page_times.rs.
+
+### Fixed
+
+- **Edit the list shows a mod subscribed to since it opened**, after Look again or on coming back to the page. Your unsaved changes
+  stay; a mod no longer on the PC leaves them, and a line names it. src/lib/modlist/draft.ts, src-tauri/core/src/changed.rs.
+- **Publish keeps the text, cards and gallery order you have not saved** when it reads again, and says so.
+- **Code map, Saves, Search, Mod list, Publish and Home read again in place**, where they were drawn afresh.
+- **The Guide's steps for editing a mod list are those of today's two lists**: nothing is written until Save.
+
 ## [0.216.0] - 2026-12-24
 
 **Every licence text now travels with the Companion, and About opens them** (the owner's screen note of 24 Dec 2026: "Where did all

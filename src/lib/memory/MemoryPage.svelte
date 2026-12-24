@@ -197,7 +197,8 @@
     return every(POLL_MS, () => read(true));
   });
   // A watch a session started or ended is seen on coming back, which no look tells (0.210.0).
-  readsAgain([]);
+  // What it reads is not looked at by the quick look, so it asks for itself on coming back; Look again reads it too (0.217.0).
+  readsAgain([], () => read(true));
   onReturn(() => void read(true));
 
   // The chosen (or newest) kept watch's whole report, read once each time it changes.

@@ -56,6 +56,22 @@ describe("how long a page takes to open (0.208.0)", () => {
     expect(told.at(-1)).toEqual(["opened", 1, 55, 5, null]);
   });
 
+  it("times a page read again on a press apart, and not while the page still opens (0.217.0)", () => {
+    openings.choose("home", null);
+    openings.again("home");
+    draw();
+    expect(told.map(([what]) => what)).toEqual(["opening", "opened"]);
+    openings.again("home");
+    const read = openings.asked("a", {});
+    draw(40);
+    read();
+    draw(10);
+    expect(told.slice(2)).toEqual([
+      ["opening", 2, "home", "again", null],
+      ["opened", 2, 50, 10, null],
+    ]);
+  });
+
   it("waits neither for what the program asks by itself nor for a page left behind", () => {
     openings.choose("home", "one");
     const left = openings.asked("slow", {});

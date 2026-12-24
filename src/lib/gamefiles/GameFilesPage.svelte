@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { LOCALE, t } from "../i18n/runtime";
   import type { GameHome } from "../home/types";
   import FailurePanel from "../shell/FailurePanel.svelte";
@@ -44,10 +45,15 @@
   let savesPage = $state(1);
   let shown = $state<string | null>(null);
 
+  /** Each reading has a number, and only the newest one's answer is shown. */
+  let asked = 0;
+
   async function load() {
+    const mine = ++asked;
     // Read again on coming back (0.210.0), what is on screen stays until the answer is in.
     if (!quietly()) reading = { state: "reading" };
     const answer = await readGameFiles(game.id, sinceMoment(since, new Date()));
+    if (mine !== asked) return;
     reading =
       answer.state === "ready"
         ? { state: "ready", files: answer.files }
@@ -60,9 +66,11 @@
     shown = answer.state === "ready" ? null : answer.failure.detail;
   }
 
+  // Only another time or another game: the list of games read again (0.217.0) is the same game, and blanked the page.
+  const wanted = $derived(`${game.id} ${since}`);
   $effect(() => {
-    void since;
-    void load();
+    void wanted;
+    untrack(() => void load());
   });
   readsAgain(["game"], load);
 

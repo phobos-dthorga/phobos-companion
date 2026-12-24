@@ -2,25 +2,12 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { healthyKit, mockHost, sampleHome, type Answer } from "./host";
+import { answer, asked, askedWith, free, hold, live } from "./liveHost";
 
 /**
  * Pages kept in memory (0.210.0; phobos-rimworld's slices sp-s2 and sp-s4; the owner's cards of 22 Dec 2026): a page left comes back
  * as it was, takes a quick look whether anything it reads changed, and reads again only then. Invented readings only.
  */
-type Host = {
-  /** What the host answers from now on, whatever the test began with. */
-  now: Record<string, unknown>;
-  /** Commands whose answers wait until the test lets them go. */
-  held: string[];
-  asked: string[];
-  free: () => void;
-};
-declare global {
-  interface Window {
-    host: Host;
-  }
-}
-
 function lists(...titles: string[]) {
   return [
     {
@@ -65,52 +52,16 @@ async function start(
     decisions_list: { result: { waiting: 0, repositories: [] } },
     ...answers,
   });
-  await page.addInitScript(() => {
-    const scope = window as unknown as {
-      __TAURI_INTERNALS__: {
-        invoke: (c: string, a: unknown, o: unknown) => Promise<unknown>;
-      };
-    };
-    const invoke = scope.__TAURI_INTERNALS__.invoke;
-    let waiting: (() => void)[] = [];
-    window.host = {
-      now: {},
-      held: [],
-      asked: [],
-      free: () => {
-        window.host.held = [];
-        for (const go of waiting) go();
-        waiting = [];
-      },
-    };
-    scope.__TAURI_INTERNALS__.invoke = async (command, args, options) => {
-      window.host.asked.push(command);
-      if (window.host.held.includes(command))
-        await new Promise<void>((go) => waiting.push(go));
-      return command in window.host.now
-        ? window.host.now[command]
-        : invoke(command, args, options);
-    };
-  });
+  await live(page);
   await page.goto("/");
   await expect.poll(() => asked(page, "pages_kept")).toBe(1);
 }
-
-const asked = (page: Page, command: string) =>
-  page.evaluate(
-    (name) => window.host.asked.filter((one) => one === name).length,
-    command,
-  );
-const answer = (page: Page, now: Record<string, unknown>) =>
-  page.evaluate((given) => Object.assign(window.host.now, given), now);
-const hold = (page: Page, ...commands: string[]) =>
-  page.evaluate((held) => (window.host.held = held), commands);
-const free = (page: Page) => page.evaluate(() => window.host.free());
 
 const go = (page: Page, name: string) =>
   page
     .getByRole("navigation")
     .getByRole("button", { name, exact: true })
+    .first()
     .click();
 /** Opens Tests at its waiting rows, far down the page. */
 async function tests(page: Page) {
@@ -295,4 +246,74 @@ test("a page whose look cannot be told opens once, and is made afresh once for e
   await expect.poll(() => asked(page, "look_for_changes")).toBe(before + 2);
   await page.waitForTimeout(300);
   expect(await asked(page, "look_for_changes")).toBe(before + 2);
+});
+
+/** Look again (0.217.0; phobos-rimworld's slice cg-s1). */
+const lookAgain = (page: Page) =>
+  page.getByRole("button", { name: "Look again", exact: true });
+
+test("Look again reads the page in front, asked afresh, though nothing seems changed", async ({
+  page,
+}) => {
+  await start(page, 1);
+  await tests(page);
+  await answer(page, { test_lists: lists("Boat 1 sinks") });
+  await hold(page, "test_lists");
+  await lookAgain(page).click();
+  await expect(
+    page.getByText("Reading this page again. What you have not finished stays"),
+  ).toBeVisible();
+  // The old rows stay to read, and take no verdict until the new ones are in.
+  await expect(page.getByText("Boat 1 floats").first()).toBeVisible();
+  await expect(passed(page)).toBeDisabled();
+  const audit = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag22aa"])
+    .analyze();
+  expect(audit.violations.map((one) => one.id)).toEqual([]);
+  await free(page);
+  await expect(page.getByText("Boat 1 sinks").first()).toBeVisible();
+  await expect(passed(page)).toBeEnabled();
+  await expect(page.getByText("Reading this page again")).toHaveCount(0);
+  const asks = await askedWith(page, "test_lists");
+  expect(asks.map((one) => one.fresh ?? false)).toEqual([false, true]);
+  // The games are read as before, and coming back compares with this reading.
+  expect(await asked(page, "home_status")).toBe(2);
+  await go(page, "Decisions");
+  await go(page, "Tests");
+  await expect(passed(page)).toBeEnabled();
+  expect(await asked(page, "test_lists")).toBe(2);
+});
+
+test("the R key does what the button does, once, and the reading is timed apart", async ({
+  page,
+}) => {
+  await start(page, 1);
+  await tests(page);
+  await hold(page, "test_lists");
+  await page.keyboard.press("r");
+  await page.keyboard.press("r");
+  await expect(page.getByText("Reading this page again")).toHaveCount(2);
+  await free(page);
+  await expect(lookAgain(page)).toBeEnabled();
+  expect(await asked(page, "test_lists")).toBe(2);
+  const opened = await askedWith(page, "page_opening");
+  expect(opened.at(-1)).toMatchObject({ page: "tests", came: "again" });
+});
+
+test("a page with nothing to read says so, and Home is made afresh", async ({
+  page,
+}) => {
+  await start(page, 1);
+  await go(page, "Guide");
+  await lookAgain(page).click();
+  await expect(
+    page.getByText("There is nothing on this page to read again."),
+  ).toBeVisible();
+  await go(page, "Home");
+  await expect(
+    page.getByText("There is nothing on this page to read again."),
+  ).toHaveCount(0);
+  const before = await asked(page, "claims_list");
+  await lookAgain(page).click();
+  await expect.poll(() => asked(page, "claims_list")).toBeGreaterThan(before);
 });

@@ -7,8 +7,11 @@
  * two messages there were already, so it costs no message of its own.
  */
 
-/** How a page came to be opened: only `page` counts towards its usual figures; one kept in memory (`kept`, 0.210.0) opens nothing. */
-export type Came = "page" | "game" | "start" | "kept";
+/**
+ * How a page came to be opened: only `page` counts towards its usual figures; one kept in memory (`kept`, 0.210.0) opens nothing. Read
+ * again on the person's press (`again`, 0.217.0) it has figures of its own.
+ */
+export type Came = "page" | "game" | "start" | "kept" | "again";
 
 /** When an opening had something to read, in ms from the choice (0.214.0). */
 export type Readable = { id: number; ms: number };
@@ -120,6 +123,11 @@ export function makeOpenings(clock: Clock = BROWSER_CLOCK) {
       else if (before.page !== page) begin(page, kept ? "kept" : "page");
       else if (before.game !== null && before.game !== game)
         begin(page, "game");
+    },
+
+    /** The page is read again on the person's press (0.217.0). Not timed while it still opens: that opening is not over. */
+    again(page: string) {
+      if (!under) begin(page, "again");
     },
 
     /** Something is asked of the host. What is given back is called once it answered. */

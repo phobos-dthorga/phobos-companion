@@ -31,7 +31,7 @@
   } from "./types";
   import { thisPage } from "../shell/thisPage.svelte";
 
-  const { offerKeys, keepWhile } = thisPage();
+  const { keepWhile, readsAgain } = thisPage();
 
   /**
    * Saved lists (0.48.0; the owner's choices of 22 Nov 2026: lists saved by name, kept at each game start, each save's own,
@@ -66,14 +66,20 @@
     };
   }
 
+  /** Each reading has a number, and only the newest one's answer is shown. */
+  let request = 0;
+  let loading = false;
+
   async function load() {
-    busy = true;
+    const mine = ++request;
+    loading = busy = true;
     progress = started(t("modlist-saved-reading"));
     const [mods, lists] = await Promise.all([
       readMods(game.id, hearing()),
       readLists(game.id),
     ]);
-    busy = false;
+    if (mine !== request) return;
+    loading = busy = false;
     if (mods.state === "ready" && lists.state === "ready") {
       reading = { state: "ready", mods: mods.listing, lists: lists.listing };
       if (!mods.listing.lists.some((l) => l.key === listKey)) {
@@ -84,7 +90,12 @@
       }
     } else {
       const failed = mods.state === "failed" ? mods : lists;
-      if (failed.state === "failed")
+      if (failed.state === "failed" && reading.state === "ready")
+        said = {
+          text: t("modlist-read-failed", { reason: failed.failure.detail }),
+          refused: true,
+        };
+      else if (failed.state === "failed")
         reading = { state: "failed", failure: failed.failure };
     }
   }
@@ -236,11 +247,10 @@
   onMount(() => {
     void load();
   });
-  offerKeys({
-    scope: "everywhere",
-    inDialog: false,
-    run: { "look-again": () => void load() },
-  });
+  // Something under way here is finished first, and what it shows stays.
+  readsAgain(["installed", "game", "workshop"], () =>
+    busy && !loading ? undefined : load(),
+  );
 
   // A list being saved or loaded, or a name typed for one.
   keepWhile(() => busy || name.trim() !== "");

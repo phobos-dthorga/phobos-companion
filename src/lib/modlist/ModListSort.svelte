@@ -36,7 +36,7 @@
   } from "./types";
   import { thisPage } from "../shell/thisPage.svelte";
 
-  const { offerKeys, keepWhile } = thisPage();
+  const { keepWhile, readsAgain } = thisPage();
 
   /**
    * Sort (0.47.0; the owner's choices of 22 Nov 2026: both sorts, chosen at the press; RimSort's rules read as they are, plus the
@@ -71,14 +71,20 @@
     };
   }
 
+  /** Each reading has a number, and only the newest one's answer is shown. */
+  let request = 0;
+  let loading = false;
+
   async function load() {
-    busy = true;
+    const mine = ++request;
+    loading = busy = true;
     progress = started(t("modlist-sort-reading"));
     const [mods, rules] = await Promise.all([
       readMods(game.id, hearing()),
       readRules(game.id),
     ]);
-    busy = false;
+    if (mine !== request) return;
+    loading = busy = false;
     if (mods.state === "ready" && rules.state === "ready") {
       reading = { state: "ready", listing: mods.listing, rules: rules.listing };
       if (!mods.listing.lists.some((l) => l.key === listKey)) {
@@ -89,7 +95,12 @@
       }
     } else {
       const failed = mods.state === "failed" ? mods : rules;
-      if (failed.state === "failed")
+      if (failed.state === "failed" && reading.state === "ready")
+        said = {
+          text: t("modlist-read-failed", { reason: failed.failure.detail }),
+          refused: true,
+        };
+      else if (failed.state === "failed")
         reading = { state: "failed", failure: failed.failure };
     }
   }
@@ -199,11 +210,10 @@
   onMount(() => {
     void load();
   });
-  offerKeys({
-    scope: "everywhere",
-    inDialog: false,
-    run: { "look-again": () => void load() },
-  });
+  // Something under way here is finished first, and what it shows stays.
+  readsAgain(["installed", "game", "workshop"], () =>
+    busy && !loading ? undefined : load(),
+  );
 
   // A sort under way.
   keepWhile(() => busy);

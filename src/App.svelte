@@ -166,6 +166,26 @@
   });
   askWhichAreKept(isKept);
 
+  /** The frame of each page drawn, by its key and round, so Look again can tell the one in front to read. */
+  let frames = $state<Record<string, ReturnType<typeof PageFrame> | null>>({});
+  /** Look again was pressed, and what it reads is not all in yet. */
+  let pressed = $state(false);
+
+  /**
+   * **Look again**, by its button or its key (0.217.0; phobos-rimworld's slice cg-s1): the page in front is read again, and beside it
+   * the games, their repositories and the counts. The program's own readings of those (`refresh`) leave the page as it is.
+   */
+  async function lookAgain() {
+    if (pressed) return;
+    pressed = true;
+    const front = drawn.find((one) => one.key === keyOf(page, frontGame));
+    const frame = front && frames[`${front.key} ${front.round}`];
+    // The games first: what they ask is not the page's, so its time does not count them.
+    const games = refresh();
+    await Promise.allSettled([games, frame?.lookAgain()]);
+    pressed = false;
+  }
+
   /** Keeps what is on screen until the new reading arrives, so looking again doesn't blank the page. */
   async function refresh() {
     looking = true;
@@ -322,7 +342,7 @@
         },
         "game.previous": () => stepGame(-1),
         "game.next": () => stepGame(1),
-        "look-again": () => void refresh(),
+        "look-again": () => void lookAgain(),
         search: () => (goToOpen = true),
         filter: () => {
           if (!focusPageFilter()) goToOpen = true;
@@ -442,8 +462,13 @@
           >{t("observation-read-at", { time: formatTime(now) })}</span
         >
       {/if}
-      <button type="button" class="action" disabled={looking} onclick={refresh}>
-        {looking ? t("action-looking") : t("action-look-again")}
+      <button
+        type="button"
+        class="action"
+        disabled={looking || pressed}
+        onclick={lookAgain}
+      >
+        {looking || pressed ? t("action-looking") : t("action-look-again")}
       </button>
     </span>
     {#if looking && home.state === "ready"}
@@ -496,6 +521,7 @@
       <!-- Everything a page draws, told which page it is in (the page rules, AGENTS.md); those kept in memory are hidden (0.210.0). -->
       {#each drawn as one (`${one.key} ${one.round}`)}
         <PageFrame
+          bind:this={frames[`${one.key} ${one.round}`]}
           page={one.page}
           game={one.game}
           shown={one.key === keyOf(page, frontGame)}

@@ -3,6 +3,7 @@ import type { OnProgress, ProgressMessage } from "./progress";
 import type { Failed, Failure, KitReading, KitStatus } from "./types";
 import { begin, end, hear } from "./activity.svelte";
 import { openings } from "./openings";
+import { asPressed } from "./pressed";
 import type { Look, Part } from "./looks";
 
 /** What a page shows outside the desktop program, where there is no host to ask. */
@@ -37,7 +38,7 @@ export async function ask<T, R>(
     };
   }
   try {
-    return ready(await invoke<T>(command, args, options));
+    return ready(await invoke<T>(command, asPressed(args), options));
   } catch (failure) {
     return { state: "failed", failure: failure as Failure };
   } finally {

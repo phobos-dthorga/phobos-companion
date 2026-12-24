@@ -131,11 +131,11 @@ impl Question {
 }
 
 /// How a slow reading was asked for.
-#[derive(Clone, Copy, Default)]
+#[derive(Clone, Copy)]
 struct Asked {
     /// By the program itself.
     ahead: Option<bool>,
-    /// By **Read again**: it always reads (0.213.0).
+    /// By **Read again**, or by **Look again** on the page (0.217.0): it always reads, and joins no reading begun before it.
     fresh: Option<bool>,
 }
 
@@ -185,7 +185,8 @@ where
             lanes::READINGS.ahead(&lanes::QUEUE, &name, stands, read)
         } else {
             let quick = NEVER_QUEUED.contains(&question.command);
-            lanes::READINGS.page(if quick { lanes::Lane::Free } else { lanes::Lane::Read }, &name, stands, read)
+            let lane = if quick { lanes::Lane::Free } else { lanes::Lane::Read };
+            lanes::READINGS.page(lane, &name, asked.fresh == Some(true), stands, read)
         }
     })
     .await
@@ -570,12 +571,15 @@ fn data_folder(app: &tauri::AppHandle) -> Result<std::path::PathBuf, Failure> {
 
 /// Every test list of a game, with what the game has seen working and the owner's verdicts so far.
 #[tauri::command]
-async fn test_lists(app: tauri::AppHandle, game: String, ahead: Option<bool>) -> Result<serde_json::Value, Failure> {
+async fn test_lists(
+    app: tauri::AppHandle,
+    game: String,
+    ahead: Option<bool>,
+    fresh: Option<bool>,
+) -> Result<serde_json::Value, Failure> {
     let data = data_folder(&app)?;
-    reading(&app, Question::new("test_lists", &[&game]), Asked { ahead, fresh: None }, move || {
-        tests_page::read(&game, &data)
-    })
-    .await
+    reading(&app, Question::new("test_lists", &[&game]), Asked { ahead, fresh }, move || tests_page::read(&game, &data))
+        .await
 }
 
 /// Records the owner's verdict on one test row, in this program's own folder.
@@ -612,9 +616,10 @@ async fn mod_installs(
     app: tauri::AppHandle,
     game: String,
     ahead: Option<bool>,
+    fresh: Option<bool>,
     on_progress: Channel<kit::Progress>,
 ) -> Result<serde_json::Value, Failure> {
-    reading(&app, Question::new("mod_installs", &[&game]), Asked { ahead, fresh: None }, move || {
+    reading(&app, Question::new("mod_installs", &[&game]), Asked { ahead, fresh }, move || {
         installs_page::read(&game, Some(&hearing(on_progress)))
     })
     .await
@@ -665,9 +670,10 @@ async fn texture_status(
     app: tauri::AppHandle,
     game: String,
     ahead: Option<bool>,
+    fresh: Option<bool>,
     on_progress: Channel<kit::Progress>,
 ) -> Result<serde_json::Value, Failure> {
-    reading(&app, Question::new("texture_status", &[&game]), Asked { ahead, fresh: None }, move || {
+    reading(&app, Question::new("texture_status", &[&game]), Asked { ahead, fresh }, move || {
         installs_page::read_textures(&game, Some(&hearing(on_progress)))
     })
     .await
@@ -795,9 +801,10 @@ async fn repository_commits(
 async fn timeline(
     app: tauri::AppHandle,
     game: String,
+    fresh: Option<bool>,
     on_progress: Channel<kit::Progress>,
 ) -> Result<serde_json::Value, Failure> {
-    reading(&app, Question::new("timeline", &[&game]), Asked::default(), move || {
+    reading(&app, Question::new("timeline", &[&game]), Asked { ahead: None, fresh }, move || {
         history_page::read(&game, Some(&hearing(on_progress)))
     })
     .await
@@ -830,9 +837,10 @@ async fn as_it_stood(
 #[tauri::command]
 async fn settings_list(
     app: tauri::AppHandle,
+    fresh: Option<bool>,
     on_progress: Channel<kit::Progress>,
 ) -> Result<serde_json::Value, Failure> {
-    reading(&app, Question::new("settings_list", &["all"]), Asked::default(), move || {
+    reading(&app, Question::new("settings_list", &["all"]), Asked { ahead: None, fresh }, move || {
         settings_page::read(Some(&hearing(on_progress)))
     })
     .await
@@ -860,6 +868,7 @@ async fn connections(
     value: Option<String>,
     depth: Option<u8>,
     commit: Option<String>,
+    fresh: Option<bool>,
     on_progress: Channel<kit::Progress>,
 ) -> Result<serde_json::Value, Failure> {
     let question = connections_page::question(&kind, value, depth, commit)?;
@@ -869,7 +878,7 @@ async fn connections(
     if opens {
         // What the Code map opens with: the one answer of these that is kept (0.213.0).
         let kept = Question::new("connections_summary", &[&game, &repository]);
-        return reading(&app, kept, Asked::default(), ask).await;
+        return reading(&app, kept, Asked { ahead: None, fresh }, ask).await;
     }
     let answer = queued(None, ask).await?;
     serde_json::to_value(answer).map_err(|problem| Failure::new(FailureCode::ToolFailed, problem.to_string()))
@@ -880,9 +889,10 @@ async fn connections(
 async fn read_log(
     app: tauri::AppHandle,
     game: String,
+    fresh: Option<bool>,
     on_progress: Channel<kit::Progress>,
 ) -> Result<serde_json::Value, Failure> {
-    reading(&app, Question::new("read_log", &[&game]), Asked::default(), move || {
+    reading(&app, Question::new("read_log", &[&game]), Asked { ahead: None, fresh }, move || {
         logs_page::read(&game, Some(&hearing(on_progress)))
     })
     .await
@@ -895,9 +905,10 @@ async fn test_code(
     game: String,
     repository: String,
     ahead: Option<bool>,
+    fresh: Option<bool>,
     on_progress: Channel<kit::Progress>,
 ) -> Result<serde_json::Value, Failure> {
-    reading(&app, Question::new("test_code", &[&game, &repository]), Asked { ahead, fresh: None }, move || {
+    reading(&app, Question::new("test_code", &[&game, &repository]), Asked { ahead, fresh }, move || {
         tests_page::code(&game, &repository, Some(&hearing(on_progress)))
     })
     .await
@@ -991,11 +1002,12 @@ async fn makeup(
     repository: String,
     kind: String,
     days: Option<u32>,
+    fresh: Option<bool>,
     on_progress: Channel<kit::Progress>,
 ) -> Result<serde_json::Value, Failure> {
     let asked = makeup_page::question(&kind, days)?;
     let question = Question::new("makeup", &[&game, &repository, &makeup_page::name(&asked)]);
-    reading(&app, question, Asked::default(), move || {
+    reading(&app, question, Asked { ahead: None, fresh }, move || {
         makeup_page::ask(&game, &repository, &asked, Some(&hearing(on_progress)))
     })
     .await
@@ -1007,10 +1019,11 @@ async fn mod_settings(
     app: tauri::AppHandle,
     game: String,
     ahead: Option<bool>,
+    fresh: Option<bool>,
     on_progress: Channel<kit::Progress>,
 ) -> Result<serde_json::Value, Failure> {
     let data = data_folder(&app)?;
-    reading(&app, Question::new("mod_settings", &[&game]), Asked { ahead, fresh: None }, move || {
+    reading(&app, Question::new("mod_settings", &[&game]), Asked { ahead, fresh }, move || {
         settings_ledger::read(&game, &data, Some(&hearing(on_progress)))
     })
     .await
@@ -1326,9 +1339,10 @@ async fn claims_list() -> Result<serde_json::Value, Failure> {
 #[tauri::command]
 async fn designs_list(
     app: tauri::AppHandle,
+    fresh: Option<bool>,
     on_progress: Channel<kit::Progress>,
 ) -> Result<serde_json::Value, Failure> {
-    reading(&app, Question::new("designs_list", &["all"]), Asked::default(), move || {
+    reading(&app, Question::new("designs_list", &["all"]), Asked { ahead: None, fresh }, move || {
         designs_page::read(Some(&hearing(on_progress)))
     })
     .await
@@ -1352,9 +1366,10 @@ async fn designs_queue_add(repository: String, slice: String) -> Result<serde_js
 #[tauri::command]
 async fn designs_plan(
     app: tauri::AppHandle,
+    fresh: Option<bool>,
     on_progress: Channel<kit::Progress>,
 ) -> Result<serde_json::Value, Failure> {
-    reading(&app, Question::new("designs_plan", &["all"]), Asked::default(), move || {
+    reading(&app, Question::new("designs_plan", &["all"]), Asked { ahead: None, fresh }, move || {
         designs_page::plan(Some(&hearing(on_progress)))
     })
     .await
@@ -1623,10 +1638,12 @@ async fn answer_pick(
 
 /// Every repository of the game that keeps a Workshop catalogue, with its status and what waits (0.69.0). Only reads.
 #[tauri::command]
-async fn publish_read(app: tauri::AppHandle, game: String) -> Result<serde_json::Value, Failure> {
+async fn publish_read(app: tauri::AppHandle, game: String, fresh: Option<bool>) -> Result<serde_json::Value, Failure> {
     let data = data_folder(&app)?;
-    reading(&app, Question::new("publish_read", &[&game]), Asked::default(), move || publish_page::read(&game, &data))
-        .await
+    reading(&app, Question::new("publish_read", &[&game]), Asked { ahead: None, fresh }, move || {
+        publish_page::read(&game, &data)
+    })
+    .await
 }
 
 /// How many versions wait for an upload across the game's repositories, for Home's note (0.69.0). Only reads.
@@ -2942,11 +2959,12 @@ async fn mod_list_check(
     game: String,
     online: bool,
     ahead: Option<bool>,
+    fresh: Option<bool>,
     on_progress: Channel<kit::Progress>,
 ) -> Result<serde_json::Value, Failure> {
     let data = data_folder(&app)?;
     let question = Question::new("mod_list_check", &[&game, if online { "online" } else { "offline" }]);
-    reading(&app, question, Asked { ahead, fresh: None }, move || {
+    reading(&app, question, Asked { ahead, fresh }, move || {
         mod_list_page::read(&data, &game, online, Some(&hearing(on_progress)))
     })
     .await
@@ -3215,9 +3233,10 @@ async fn look_up(
 async fn plans_read(
     app: tauri::AppHandle,
     game: String,
+    fresh: Option<bool>,
     on_progress: Channel<kit::Progress>,
 ) -> Result<serde_json::Value, Failure> {
-    reading(&app, Question::new("plans_read", &[&game]), Asked::default(), move || {
+    reading(&app, Question::new("plans_read", &[&game]), Asked { ahead: None, fresh }, move || {
         plans_page::read(&game, Some(&hearing(on_progress)))
     })
     .await

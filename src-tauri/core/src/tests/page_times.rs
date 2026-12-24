@@ -158,11 +158,12 @@ fn a_page_is_its_middle_opening_and_a_start_is_not_the_pages() {
         one("tests", "page", None, Some(700.0)),
         one("tests", "game", Some(1.0), None),
         one("home", "start", Some(3_000.0), None),
+        one("tests", "again", Some(4_000.0), None),
     ];
     let rows = rows(&all);
     let names: Vec<&str> = rows.iter().map(|row| row.page.as_str()).collect();
-    assert_eq!(names, ["start", "tests"]);
-    let tests = &rows[1];
+    assert_eq!(names, ["again tests", "start", "tests"], "what was read on a press is a row of its own");
+    let tests = &rows[2];
     assert_eq!((tests.openings, tests.left), (3, 1));
     assert_eq!((tests.ready_ms, tests.slowest_ms, tests.in_all_ms), (200.0, 9_000.0, 10_000.0));
     assert_eq!((tests.runs, tests.memory_bytes), (2.0, None));

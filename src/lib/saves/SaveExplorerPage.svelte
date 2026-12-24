@@ -17,8 +17,7 @@
   import type { Part, Reading } from "./types";
   import { thisPage } from "../shell/thisPage.svelte";
 
-  const { here, setFocus, readsAgain } = thisPage();
-  readsAgain(["game"]);
+  const { here, setFocus, readsAgain, quietly } = thisPage();
 
   /**
    * The Save explorer (0.121.0; the owner's question of 20 Nov 2026 and their card of 28 Nov 2026, "Save explorer, first slice";
@@ -71,12 +70,25 @@
     return childrenOf(listed, at);
   });
 
-  onMount(() => {
-    void readGameFiles(game.id, null).then((answer) => {
-      if (answer.state === "ready")
-        saves = answer.files.saves.list.map((s) => s.name);
-    });
-  });
+  async function readSaves() {
+    const answer = await readGameFiles(game.id, null);
+    if (answer.state === "ready")
+      saves = answer.files.saves.list.map((s) => s.name);
+  }
+  onMount(() => void readSaves());
+
+  /** Everything on screen once more (0.217.0), each part staying until its new answer is in. */
+  readsAgain(["game"], () =>
+    Promise.all([
+      readSaves(),
+      partsFor !== null && readParts(partsFor),
+      foundFor !== null && search && readFound(foundFor, search),
+      thingFor !== null && chosenThing && readThing(thingFor, chosenThing),
+      modsFor !== null && readMods(modsFor, chosenMod),
+      diffFor !== null && against && readDiff(diffFor, against),
+      sizesFor !== null && readSizes(sizesFor, under),
+    ]),
+  );
 
   /** Where a row of a search or a thing opens: a thing in full, or a part of the save. */
   function link(ref: Ref) {
@@ -95,7 +107,7 @@
 
   async function readParts(key: string) {
     partsFor = key;
-    parts = { state: "reading" };
+    if (!quietly()) parts = { state: "reading" };
     partsProgress = started();
     const answer = await readSave(game.id, save, "parts", at, (m) => {
       partsProgress = heard(partsProgress, m);
@@ -105,7 +117,7 @@
 
   async function readFound(key: string, text: string) {
     foundFor = key;
-    found = { state: "reading" };
+    if (!quietly()) found = { state: "reading" };
     foundProgress = started();
     const answer = await readSave(game.id, save, "search", text, (m) => {
       foundProgress = heard(foundProgress, m);
@@ -115,7 +127,7 @@
 
   async function readThing(key: string, id: string) {
     thingFor = key;
-    thing = { state: "reading" };
+    if (!quietly()) thing = { state: "reading" };
     thingProgress = started();
     const answer = await readSave(game.id, save, "thing", id, (m) => {
       thingProgress = heard(thingProgress, m);
@@ -146,7 +158,7 @@
 
   async function readMods(key: string, name: string | null) {
     modsFor = key;
-    mods = { state: "reading" };
+    if (!quietly()) mods = { state: "reading" };
     modsProgress = started();
     const answer = await readSave(game.id, save, "mods", name, (m) => {
       modsProgress = heard(modsProgress, m);
@@ -171,7 +183,7 @@
   // setFocus merges into the place, so a choice cleared is written as "" (0.124.0): leaving it out would keep the old one.
   async function readDiff(key: string, other: string) {
     diffFor = key;
-    diff = { state: "reading" };
+    if (!quietly()) diff = { state: "reading" };
     diffProgress = started();
     const answer = await readSave(game.id, save, "diff", other, (m) => {
       diffProgress = heard(diffProgress, m);
@@ -207,7 +219,7 @@
 
   async function readSizes(key: string, path: string | null) {
     sizesFor = key;
-    sizes = { state: "reading" };
+    if (!quietly()) sizes = { state: "reading" };
     sizesProgress = started();
     const answer = await readSave(game.id, save, "sizes", path, (m) => {
       sizesProgress = heard(sizesProgress, m);

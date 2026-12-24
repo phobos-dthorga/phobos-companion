@@ -247,8 +247,12 @@
     }),
   );
 
+  /** Each reading has a number, and only the newest one's answer is shown. */
+  let asked = 0;
+
   /** Reads again. A quiet read keeps what is on screen until the answer arrives. */
   async function load(quiet = false) {
+    const mine = ++asked;
     // Coming back to the page (0.210.0) is not coming back to the window: it has its own words, and a failure is shown.
     const back = quietly();
     if (quiet && !back) refreshing = started(t("mods-reading-again"));
@@ -277,6 +281,7 @@
         textureProgress = heard(textureProgress, message);
       }),
     ]);
+    if (mine !== asked) return;
     if (!quiet || back || nextInstalls.state === "ready")
       reading = nextInstalls;
     if (!quiet || back || nextTextures.state === "ready")
@@ -538,9 +543,9 @@
     return () => window.removeEventListener("focus", onFocus);
   });
 
-  // While the first reading is still under way it answers for this one too.
-  readsAgain(READS, async () => {
-    if (busy === null && refreshing === null && keptAt === null)
+  // While the first reading is still under way it answers for this one too, but never for the person's press.
+  readsAgain(READS, async (fresh) => {
+    if (busy === null && (fresh || (refreshing === null && keptAt === null)))
       await load(true);
   });
 

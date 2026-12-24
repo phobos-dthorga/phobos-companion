@@ -616,6 +616,9 @@ The layers, the folder map, a page's parts, how the kit runs and how to add a pa
 - **Dark first.**
 - **A new library has to earn it**: a real need now, less upkeep than a small local version, one place it can be replaced from,
   tests that fit, and safe behaviour when it fails. Record it in `THIRD_PARTY_NOTICES.md`.
+- **Everything carried goes out with its licence text** (0.216.0; the owner's screen note of 24 Dec 2026). The gate's "licence texts"
+  step reads the lock files; **anything carried that no lock file names** (a program, a font, a file copied in) gets a row in
+  `config/licence-texts.json` in the same commit. A page never reads a file of this repository while running: build it in.
 - **A new page follows the checklist in `docs/architecture.md`, "How to add a page"**, so it reaches every list it belongs to.
 
 - **What a version adds to see gets a row in this repository's own test list, in the same commit** (0.206.0; the owner, 22 Dec 2026,

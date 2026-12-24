@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { listedWith, standing } from "./presentation";
-import type { About } from "./types";
+import { carriedParts, listedWith, standing } from "./presentation";
+import type { About, Carried } from "./types";
 
 const about: About = {
   version: "0.25.0",
@@ -52,5 +52,34 @@ describe("where the running program stands", () => {
     ];
     expect(listedWith(games, "companion")).toBe("tools");
     expect(listedWith(games, "elsewhere")).toBeNull();
+  });
+});
+
+describe("what the program carries", () => {
+  const one = (name: string, part: string, licence = "MIT"): Carried => ({
+    name,
+    part,
+    licence,
+    version: "1",
+    source: "",
+    note: "",
+  });
+  const all = [one("a", "P"), one("b", "Q", "ISC"), one("ab", "P")];
+
+  it("keeps each one's place in the whole list, which its texts are asked for by", () => {
+    expect(
+      carriedParts(all, "").map((p) => [p.name, p.rows.map((r) => r.at)]),
+    ).toEqual([
+      ["P", [0, 2]],
+      ["Q", [1]],
+    ]);
+  });
+
+  it("finds by name or licence, and leaves out a part with nothing found", () => {
+    expect(
+      carriedParts(all, " isc ").map((p) => p.rows.map((r) => r.at)),
+    ).toEqual([[1]]);
+    expect(carriedParts(all, "B").flatMap((p) => p.rows)).toHaveLength(2);
+    expect(carriedParts(all, "zzz")).toEqual([]);
   });
 });

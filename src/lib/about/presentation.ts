@@ -1,4 +1,4 @@
-import type { About } from "./types";
+import type { About, Carried } from "./types";
 
 /**
  * Where the running program stands against its repository (0.25.0): a newer version is there to install, the repository has
@@ -29,4 +29,27 @@ export function listedWith(
   repository: string,
 ): string | null {
   return games.find((g) => g.repositories?.includes(repository))?.id ?? null;
+}
+
+export type CarriedPart = {
+  name: string;
+  /** Each with its place in the whole list, which is how its texts are asked for. */
+  rows: { at: number; one: Carried }[];
+};
+
+/** What is carried, by the part of the program that carries it, in the file's order; only names holding `wanted`. */
+export function carriedParts(
+  components: Carried[],
+  wanted: string,
+): CarriedPart[] {
+  const word = wanted.trim().toLowerCase();
+  const parts = new Map<string, CarriedPart>();
+  components.forEach((one, at) => {
+    if (word && !`${one.name} ${one.licence}`.toLowerCase().includes(word))
+      return;
+    const part = parts.get(one.part) ?? { name: one.part, rows: [] };
+    part.rows.push({ at, one });
+    parts.set(one.part, part);
+  });
+  return [...parts.values()];
 }

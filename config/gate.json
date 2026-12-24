@@ -58,6 +58,20 @@
           ]
         },
         {
+          "name": "licence texts",
+          "cwd": "external/phobos-modkit/python",
+          "requires": "cargo",
+          "run": [
+            "{python}",
+            "-m",
+            "phobos_modkit",
+            "licence-texts",
+            "check",
+            "--root",
+            "../../.."
+          ]
+        },
+        {
           "name": "own plugins",
           "cwd": "own-plugins/tests",
           "run": ["{python}", "-m", "unittest"]

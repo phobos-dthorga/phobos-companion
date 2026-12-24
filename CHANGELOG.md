@@ -4,6 +4,29 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.216.0] - 2026-12-24
+
+**Every licence text now travels with the Companion, and About opens them** (the owner's screen note of 24 Dec 2026: "Where did all
+the third-party tool mentions go? Isn't this a bit of a liability issue?"; tool kit 1.320.0). For every game. No new setting.
+
+### Added
+
+- **The installer carries the licence text of everything in it that others made**: the program's Rust packages, its window's
+  packages, Python and its packages, the compiled tools, the editor add-ons, and what the installer itself is made with. Earlier
+  releases carried names and licences at most, where MIT, BSD, Apache-2.0 and others ask for the text itself. RimWorld's own tools,
+  a file apart, now hold theirs too. config/licence-texts.json, scripts/installer.mjs.
+- **About, Built with, lists all of it by part, and a press shows the licence.** It can be searched, and says where the one file with
+  every text is. src/lib/about/BuiltWith.svelte, src-tauri/src/licences.rs.
+- **The gate and the installer refuse a package that has no licence text.** config/gate.json.
+
+### Fixed
+
+- **About's Built with tab is no longer empty in a downloaded Companion.** The list was read while running from the folder the program
+  was built in, which only the building PC has. It is built in now, and a list that can't be read is said in words.
+  src-tauri/src/about_page.rs.
+- **What this version brought, the source's address and the button to the Changes page are back in a downloaded Companion**: they were
+  lost the same way. Where it lives no longer shows a folder of GitHub's own building machine.
+
 ### Changed
 
 - **The rules and the plugin keys' file say what the program does.** A Tauri command only delegates, in a line or a few, where the

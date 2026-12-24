@@ -11,6 +11,7 @@
   import { readAbout } from "./desktopClient";
   import { listedWith, standing } from "./presentation";
   import type { About, AboutReading } from "./types";
+  import BuiltWith from "./BuiltWith.svelte";
   import PageSpeed from "./PageSpeed.svelte";
   import AboutOnline from "../online/AboutOnline.svelte";
   import UpdatesPanel from "../updates/UpdatesPanel.svelte";
@@ -166,11 +167,13 @@
         <dt>{t("about-program")}</dt>
         <dd class="path">{about.program}</dd>
       {/if}
-      <dt>{t("about-built-from")}</dt>
-      <dd>
-        <span class="path">{about.built_from}</span>
-        <span class="small muted">{t("about-built-from-note")}</span>
-      </dd>
+      {#if about.built_from}
+        <dt>{t("about-built-from")}</dt>
+        <dd>
+          <span class="path">{about.built_from}</span>
+          <span class="small muted">{t("about-built-from-note")}</span>
+        </dd>
+      {/if}
       {#if about.data_folder}
         <dt>{t("about-records")}</dt>
         <dd class="path">{about.data_folder}</dd>
@@ -212,19 +215,7 @@
 {/snippet}
 
 {#snippet builtWith(about: About)}
-  {#if about.libraries.length > 0}
-    <section aria-labelledby="about-built-with">
-      <h2 id="about-built-with">{t("about-built-with-title")}</h2>
-      <ul class="libraries">
-        {#each about.libraries as library (library.name)}
-          <li>
-            <strong>{library.name}</strong>
-            <span class="muted">{library.licence}</span>
-          </li>
-        {/each}
-      </ul>
-    </section>
-  {/if}
+  <BuiltWith libraries={about.libraries} />
 
   <p class="how">{t("about-licence")}</p>
 {/snippet}
@@ -295,21 +286,6 @@
     gap: 2px;
     margin: 0;
     min-width: 0;
-  }
-
-  .libraries {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
-    gap: 6px 16px;
-  }
-
-  .libraries li {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 8px;
   }
 
   @container window (max-width: 37.5rem) {

@@ -2,8 +2,12 @@
 
 No third-party code is copied into this repository. These packages are downloaded when it is built, at the versions
 `package-lock.json` and `src-tauri/Cargo.lock` pin; their licences are as their authors publish them, read from each installed
-package on 9 November 2026. Nothing from any game is included. A complete inventory of everything they pull in comes before the
-first release anyone else can install.
+package on 9 November 2026. Nothing from any game is included.
+
+**The complete inventory, with every licence text, travels with the program** (from 0.216.0): `runtime/licences/THIRD_PARTY_LICENCES.txt`
+in its install folder, and About's Built with tab. It is made from the lock files when the installer is built, as
+`config/licence-texts.json` says; the gate fails when a package has no text. This page says why each main library is used.
+**Releases before 0.216.0 carried this page's names and licences at most, not the texts.**
 
 ## In the program
 
@@ -33,10 +37,15 @@ first release anyone else can install.
 | --- | --- | --- |
 | [Python](https://www.python.org/) 3.14.10, the portable Windows build (`python-3.14.10-embed-amd64.zip`) | Python Software Foundation License (its `LICENSE.txt` travels with it, in the runtime folder) | Runs the tool kit on a PC where no Python is installed. Fetched by `scripts/installer.mjs` from python.org and checked against python.org's published SHA-256 before it is used |
 | [phobos-modkit](https://github.com/phobos-dthorga/phobos-modkit), the tools' Python package at this repository's pin | MIT | Every page asks it; carried so the installed program works away from the repository it was built from. From 0.38.0 its compiled tools come too, built from its own source: the XML indexer (Rust, with the crates its `THIRD_PARTY_NOTICES.md` lists) and the assembly reader (C#, needing the .NET 10 runtime, which is not carried) |
-
 | [pygls](https://github.com/openlawlibrary/pygls) 3.0.0, [lsprotocol](https://github.com/microsoft/lsprotocol) 2025.0.0, [cattrs](https://github.com/python-attrs/cattrs) 26.2.1, [attrs](https://github.com/python-attrs/attrs) 26.1.0 and [typing-extensions](https://github.com/python/typing_extensions) 4.16.0 (0.151.0) | Apache-2.0 (pygls), MIT (lsprotocol, cattrs, attrs), PSF-2.0 (typing-extensions); each wheel's own licence file travels with it in `runtime/site`, in its `.dist-info` folder | The tool kit's language server, for the editors' add-ons on a PC with no Python of its own. Pinned by file in the kit (`lsp/wheels.json`), fetched from PyPI's file host and checked against PyPI's published SHA-256 before use |
 | [Pillow](https://github.com/python-pillow/Pillow) 12.3.0 (0.177.0) | MIT-CMU; its licence file travels with it in `runtime/site`, in its `.dist-info` folder | The tool kit's `workshop-cards draw`, for the Pictures tab on a PC with no Python of its own. The build for Windows' 64-bit Python 3.14, pinned by file in the kit (`lsp/wheels.json`) and checked against PyPI's published SHA-256 before use |
-| The D'thorga Editor Link add-ons for VS Code and Visual Studio (0.151.0), from the pinned tool kit | MIT, with the VS Code add-on's bundled packages listed in its own `THIRD_PARTY_NOTICES.txt` | Installed into a person's editor on their press, from Settings |
+| The D'thorga Editor Link add-ons for VS Code and Visual Studio (0.151.0), from the pinned tool kit | MIT, with what each carries, and its licence texts, in its own `THIRD_PARTY_NOTICES.txt`. The Visual Studio one carries Microsoft assemblies under Microsoft's own terms, not MIT | Installed into a person's editor on their press, from Settings |
+| Microsoft's Roslyn (`Microsoft.CodeAnalysis`), in the kit's names reader, and the .NET app host in front of each C# tool | MIT; Microsoft's .NET Library terms | Reads C# source for the code viewer; starts the tool |
+| The WebView2 loader, inside `webview2-com-sys` | BSD-3-Clause (Microsoft) | Finds the web view Windows has |
+| [NSIS](https://nsis.sourceforge.io/), with Tauri's `nsis-tauri-utils` | zlib, bzip2 and CPL-1.0; MIT OR Apache-2.0 | The installer and uninstaller are made with it |
+
+Each game's own tools (0.137.0) are a file apart. RimWorld's carries the XML indexer's crates and, for looking inside a running game,
+Microsoft's ClrMD with what it brings (MIT); their texts are in that file's `THIRD_PARTY_NOTICES.md`.
 
 ## Only to build and check it
 

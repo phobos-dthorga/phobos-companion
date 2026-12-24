@@ -9,12 +9,26 @@ export type VersionNote = {
 
 export type Library = { name: string; licence: string };
 
+/** One thing the program carries that others made (0.216.0). */
+export type Carried = {
+  name: string;
+  version: string;
+  licence: string;
+  source: string;
+  part: string;
+  note: string;
+};
+
+/** Everything carried, and the page beside the program that holds every licence text. */
+export type Licences = { page: string; components: Carried[] };
+
 /** What the host says about the running program (0.25.0). */
 export type About = {
   version: string;
   built_commit: string | null;
   built_unix: number | null;
-  built_from: string;
+  /** Only when that repository is on this PC (0.216.0). */
+  built_from: string | null;
   repository_name: string;
   program: string | null;
   data_folder: string | null;

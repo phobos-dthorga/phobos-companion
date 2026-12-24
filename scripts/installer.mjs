@@ -149,9 +149,35 @@ function editorLink() {
   }
 }
 
+/**
+ * The licence texts of everything carried (0.216.0; `config/licence-texts.json`, the kit's `licence-texts`), into `licences`, which
+ * About reads. Refused when anything has none, so no installer is made without them.
+ */
+function licenceTexts() {
+  const out = join(runtime, "licences");
+  const result = spawnSync(
+    process.env.PHOBOS_COMPANION_PYTHON ?? "python",
+    [
+      ...["-m", "phobos_modkit", "licence-texts", "make"],
+      ...["--root", repository, "--folder", `runtime=${runtime}`, "--out", out],
+    ],
+    { cwd: kitSource, stdio: "inherit" },
+  );
+  if (result.error) throw result.error;
+  if (result.status !== 0) {
+    console.error(
+      "Something the installer carries has no licence text: nothing was built.",
+    );
+    process.exit(result.status ?? 1);
+  }
+  // Each compiled tool's own list is in that one now.
+  rmSync(join(runtime, "tools", "licences"), { recursive: true });
+}
+
 unpackPython(await python());
 splitKit();
 editorLink();
+licenceTexts();
 // The installer carries the runtime through its own hooks, not Tauri's resources: Tauri drops the drive letter from an absolute
 // resource path (C:\… is read as \… on the repository's drive), and the runtime must stay out of the repository's synced folder.
 // The hooks put it at <install folder>\runtime, which is where the program's resource folder is on Windows.
@@ -176,6 +202,7 @@ writeFileSync(
     '  RMDir /r "$INSTDIR\\runtime\\tools"',
     '  RMDir /r "$INSTDIR\\runtime\\site"',
     '  RMDir /r "$INSTDIR\\runtime\\editors"',
+    '  RMDir /r "$INSTDIR\\runtime\\licences"',
     '  SetOutPath "$INSTDIR\\runtime"',
     `  File /r "${runtime}\\*.*"`,
     '  SetOutPath "$INSTDIR"',

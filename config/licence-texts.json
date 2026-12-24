@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "description": "What the installer carries that others made, for the tool kit's licence-texts (external/phobos-modkit/docs/licence-texts.md). The gate's \"licence texts\" step fails when a package has no text; scripts/installer.mjs writes them all into runtime/licences, which About reads.",
+  "title": "D'thorga Companion: the licences of what it carries",
+  "parts": [
+    {
+      "name": "In the program",
+      "kind": "cargo",
+      "path": "src-tauri/Cargo.toml",
+      "package": "phobos-companion",
+      "target": "x86_64-pc-windows-msvc",
+      "own": ["phobos-scope-core"]
+    },
+    {
+      "name": "In its window",
+      "kind": "npm",
+      "leftOut": {
+        "elkjs": "EPL-2.0 or GPL-3.0, and not carried: vite.config.ts puts src/lib/diagrams/noElk.ts in its place, and presentation.test.ts holds that."
+      }
+    },
+    {
+      "name": "Python and its packages",
+      "kind": "given",
+      "folder": "runtime",
+      "components": [
+        {
+          "name": "Python",
+          "version": "3.14.10",
+          "licence": "PSF-2.0, with those of what it carries",
+          "source": "https://www.python.org/",
+          "files": ["python/LICENSE.txt"]
+        }
+      ]
+    },
+    {
+      "name": "Python and its packages",
+      "kind": "wheels",
+      "folder": "runtime",
+      "path": "site"
+    },
+    {
+      "name": "The tool kit's compiled tools",
+      "kind": "tools",
+      "folder": "runtime",
+      "path": "tools"
+    },
+    {
+      "name": "The editor add-ons",
+      "kind": "addons",
+      "folder": "runtime",
+      "path": "editors"
+    },
+    {
+      "name": "The installer itself, and Microsoft's web view",
+      "kind": "given",
+      "components": [
+        {
+          "name": "WebView2 loader",
+          "licence": "BSD-3-Clause",
+          "source": "https://www.nuget.org/packages/Microsoft.Web.WebView2",
+          "note": "Built into the program by webview2-com-sys.",
+          "files": [
+            "config/licence-texts/webview2.txt",
+            "config/licence-texts/webview2-notice.txt"
+          ]
+        },
+        {
+          "name": "NSIS",
+          "licence": "Zlib, bzip2-1.0.6 and CPL-1.0",
+          "source": "https://nsis.sourceforge.io/",
+          "note": "The installer and uninstaller are made with it.",
+          "files": ["config/licence-texts/nsis.txt"]
+        },
+        {
+          "name": "nsis-tauri-utils",
+          "licence": "MIT OR Apache-2.0",
+          "source": "https://github.com/tauri-apps/nsis-tauri-utils",
+          "note": "Tauri's helper inside the installer.",
+          "files": [
+            "config/licence-texts/nsis-tauri-utils-mit.txt",
+            "config/licence-texts/nsis-tauri-utils-apache.txt"
+          ]
+        }
+      ]
+    }
+  ],
+  "texts": {
+    "webview2-com": {
+      "file": "config/licence-texts/webview2-com.txt",
+      "note": "From its repository, github.com/wravery/webview2-rs; its package carries none."
+    },
+    "webview2-com-macros": {
+      "file": "config/licence-texts/webview2-com.txt",
+      "note": "From its repository, github.com/wravery/webview2-rs; its package carries none."
+    },
+    "webview2-com-sys": {
+      "file": "config/licence-texts/webview2-com.txt",
+      "note": "From its repository, github.com/wravery/webview2-rs; its package carries none."
+    },
+    "alloc-stdlib": {
+      "file": "config/licence-texts/alloc-stdlib.txt",
+      "note": "From its repository, github.com/dropbox/rust-alloc-no-stdlib; its package carries none."
+    },
+    "selectors": {
+      "file": "config/licence-texts/mpl-2.0.txt",
+      "note": "The Mozilla Public License's own text; its package carries none. Its source is at the address above, unchanged."
+    },
+    "@fluent/bundle": {
+      "file": "config/licence-texts/fluent.txt",
+      "note": "From its repository, github.com/projectfluent/fluent.js; its package carries none."
+    },
+    "is-reference": {
+      "file": "config/licence-texts/rich-harris.txt",
+      "note": "Its package names its author and MIT, and neither it nor its repository carries a text, so this is MIT's standard text with that name."
+    },
+    "locate-character": {
+      "file": "config/licence-texts/rich-harris.txt",
+      "note": "Its package names its author and MIT, and neither it nor its repository carries a text, so this is MIT's standard text with that name."
+    },
+    "khroma": {
+      "licence": "MIT"
+    }
+  }
+}

@@ -92,3 +92,14 @@ fn reads_this_repository_without_failing() {
     assert!(about.this_version.is_some(), "the changelog has a heading for the running version");
     assert!(!about.libraries.is_empty());
 }
+
+#[test]
+fn what_it_was_built_with_is_in_the_program_itself() {
+    // 0.215.1 read both while running, from the folder it was built in, so a downloaded program had neither.
+    let named: Vec<String> = libraries(NOTICES).into_iter().map(|library| library.name).collect();
+    for expected in ["Tauri", "Svelte", "Mermaid"] {
+        assert!(named.iter().any(|name| name == expected), "{expected} is in the notices built in");
+    }
+    assert!(version_notes(super::CHANGELOG).iter().any(|note| note.version == VERSION));
+    assert!(REPOSITORY.starts_with("https://") && !REPOSITORY.ends_with('/'));
+}

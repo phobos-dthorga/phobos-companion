@@ -31,6 +31,7 @@ mod home;
 mod installs_page;
 mod kept_answers;
 mod kit_pins;
+mod licences;
 mod logs_page;
 mod lookup;
 mod makeup_page;
@@ -361,6 +362,18 @@ fn hearing(channel: Channel<kit::Progress>) -> impl Fn(kit::Progress) + Sync {
 #[tauri::command]
 async fn about(app: tauri::AppHandle) -> Result<about_page::About, Failure> {
     blocking(move || Ok(about_page::read(data_folder(&app).ok()))).await
+}
+
+/// Everything the program carries that others made, with its licence (0.216.0, `licences`).
+#[tauri::command]
+async fn licences() -> Result<licences::Licences, Failure> {
+    blocking(|| licences::read(companion_core::installed().map(|i| i.runtime.as_path()))).await
+}
+
+/// The licence texts one of them came with.
+#[tauri::command]
+async fn licence_texts(component: usize) -> Result<Vec<String>, Failure> {
+    blocking(move || licences::texts(companion_core::installed().map(|i| i.runtime.as_path()), component)).await
 }
 
 /// How the tools are: read on a worker thread, since it starts a process.
@@ -3273,6 +3286,8 @@ pub fn run() {
     plugin_frame::with_scheme(tauri::Builder::default())
         .invoke_handler(tauri::generate_handler![
             about,
+            licences,
+            licence_texts,
             kept_answer,
             let_answers_go,
             look_for_changes,

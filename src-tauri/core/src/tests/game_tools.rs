@@ -247,6 +247,11 @@ fn the_pinned_kit_cut_in_two_and_joined_here_offers_what_it_did_whole() {
         fs::create_dir_all(tools.join(name).parent().unwrap()).unwrap();
         fs::write(tools.join(name), name).unwrap();
     }
+    // The split refuses a tool whose licence texts are not beside it.
+    fs::create_dir_all(tools.join("licences")).unwrap();
+    for tool in ["xml-index", "heap", "assemblies", "names"] {
+        fs::write(tools.join("licences").join(format!("{tool}.json")), r#"{"components": [], "texts": []}"#).unwrap();
+    }
     let out = data.join("out");
     let ask = |kit: &Path, folders: &[PathBuf], arguments: &[&str]| -> Value {
         let mut command = Command::new(&runtime.python);

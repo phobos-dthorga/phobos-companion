@@ -8,6 +8,11 @@ use serde_json::Value;
 use std::fs;
 use std::path::{Path, PathBuf};
 
+/// Both built in (0.216.0): read while running, they were found only on the PC the program was built on, so a downloaded one had none.
+const CHANGELOG: &str = include_str!("../../CHANGELOG.md");
+const NOTICES: &str = include_str!("../../THIRD_PARTY_NOTICES.md");
+/// Where the source is published, where the repository's own remote can't be asked.
+const REPOSITORY: &str = env!("CARGO_PKG_REPOSITORY");
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 /// Set by `build.rs`: the commit and the moment this program was built, and where its build output went.
 const BUILT_COMMIT: &str = env!("COMPANION_BUILT_COMMIT");
@@ -38,8 +43,8 @@ pub struct About {
     pub version: String,
     pub built_commit: Option<String>,
     pub built_unix: Option<i64>,
-    /// The folder of the repository it was built from, where it finds the tool kit and the games list.
-    pub built_from: String,
+    /// The folder of the repository it was built from, where it finds the tool kit and the games list; only when it is on this PC.
+    pub built_from: Option<String>,
     pub repository_name: String,
     pub program: Option<String>,
     pub data_folder: Option<String>,
@@ -60,10 +65,10 @@ pub struct About {
 /// Everything the page shows; whatever cannot be read is left out, never a failure.
 pub fn read(data_folder: Option<PathBuf>) -> About {
     let root = repository_root();
-    let root = root.canonicalize().unwrap_or(root);
+    let here = root.canonicalize().ok();
+    let root = here.clone().unwrap_or(root);
     let built_commit = Some(BUILT_COMMIT.to_owned()).filter(|c| !c.is_empty());
-    let changelog = fs::read_to_string(root.join("CHANGELOG.md")).unwrap_or_default();
-    let notes = version_notes(&changelog);
+    let newest = fs::read_to_string(root.join("CHANGELOG.md")).unwrap_or_default();
     let repository_version = package_version(&root);
     let installer = repository_version
         .as_deref()
@@ -74,16 +79,22 @@ pub fn read(data_folder: Option<PathBuf>) -> About {
         commits_since: built_commit.as_deref().and_then(|commit| commits_since(&root, commit)),
         built_commit,
         built_unix: BUILT_UNIX.parse().ok().filter(|unix| *unix > 0),
-        built_from: shown(&root),
-        repository_name: root.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(),
+        built_from: here.as_deref().map(shown),
+        repository_name: here
+            .as_deref()
+            .and_then(Path::file_name)
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_else(|| REPOSITORY.rsplit('/').next().unwrap_or_default().to_owned()),
         program: std::env::current_exe().ok().map(|p| shown(&p)),
         data_folder: data_folder.map(|p| shown(&p)),
-        source: git::text(&root, &["remote", "get-url", "origin"]).and_then(|url| web_address(&url)),
+        source: git::text(&root, &["remote", "get-url", "origin"])
+            .and_then(|url| web_address(&url))
+            .or_else(|| Some(REPOSITORY.to_owned())),
         repository_version,
-        this_version: notes.iter().find(|n| n.version == VERSION).cloned(),
-        newer: newer_than(&notes, VERSION),
+        this_version: version_notes(CHANGELOG).into_iter().find(|n| n.version == VERSION),
+        newer: newer_than(&version_notes(&newest), VERSION),
         installer,
-        libraries: libraries(&fs::read_to_string(root.join("THIRD_PARTY_NOTICES.md")).unwrap_or_default()),
+        libraries: libraries(NOTICES),
     }
 }
 

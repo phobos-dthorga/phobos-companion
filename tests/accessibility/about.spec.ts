@@ -101,6 +101,77 @@ test.describe("About", () => {
     await audit(page);
   });
 
+  test("Built with lists everything carried, and opens the licence each came with (0.216.0)", async ({
+    page,
+  }) => {
+    const one = (name: string, part: string, licence: string) => ({
+      name,
+      version: "1.2.3",
+      licence,
+      source: `https://example.com/${name}`,
+      part,
+      note: "",
+      texts: [0],
+    });
+    await mockHost(page, {
+      home_status: { result: sampleHome() },
+      kit_status: healthyKit,
+      about: { result: about(false) },
+      licences: {
+        result: {
+          page: "C:\\Programs\\Companion\\runtime\\licences\\THIRD_PARTY_LICENCES.txt",
+          components: [
+            one("first-crate", "In the program", "MIT"),
+            one("second-crate", "In the program", "BSD-3-Clause"),
+            one("a-package", "In its window", "ISC"),
+          ],
+        },
+      },
+      licence_texts: {
+        result: ["Copyright (c) <b>Someone</b>\n\nPermission is granted."],
+      },
+    });
+    await page.goto("/");
+    await page.keyboard.press("i");
+    await openTab(page, "Built with");
+    const main = page.getByRole("main");
+    await expect(main).toContainText("3 things that others made.");
+    await expect(main).toContainText("THIRD_PARTY_LICENCES.txt");
+    await page.getByText("In the program (2)").click();
+    await audit(page);
+    await page.getByLabel("Find a name or a licence").fill("bsd");
+    await expect(
+      page.getByRole("button", { name: "first-crate 1.2.3" }),
+    ).toHaveCount(0);
+    await page.getByRole("button", { name: "second-crate 1.2.3" }).click();
+    const dialog = page.getByRole("dialog", { name: "second-crate 1.2.3" });
+    // A licence is text: markup in it is shown, never drawn.
+    await expect(dialog).toContainText("Copyright (c) <b>Someone</b>");
+    await expect(dialog.locator("b")).toHaveCount(0);
+    await audit(page);
+    await dialog.getByRole("button", { name: "Close the licence" }).click();
+    await expect(dialog).toHaveCount(0);
+  });
+
+  test("licence texts that are not there are said, with the main libraries still listed (0.216.0)", async ({
+    page,
+  }) => {
+    await mockHost(page, {
+      home_status: { result: sampleHome() },
+      kit_status: healthyKit,
+      about: { result: { ...about(false), built_from: null, libraries: [] } },
+      licences: { failure: { code: "unreadable", detail: "licences.json" } },
+    });
+    await page.goto("/");
+    await page.keyboard.press("i");
+    await openTab(page, "Built with");
+    const main = page.getByRole("main");
+    await expect(main).toContainText("The licence texts are not here");
+    await expect(main).toContainText("could not be read from the program");
+    await openTab(page, "Where it lives");
+    await expect(main.getByText("Built from", { exact: true })).toHaveCount(0);
+  });
+
   test("a newer published version is fetched, ready to install on close or at once, and Home says so (0.85.0)", async ({
     page,
   }) => {

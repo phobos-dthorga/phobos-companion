@@ -73,6 +73,12 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 | 21 | An update with the kit waiting (0.215.0) | With this version open for a minute, install the next one, by **Install now** or by closing the Companion | It installs without asking about a file or a Python in use, and no Python of the Companion's is left in Task Manager after closing |
 | 13 | How fast pages open (0.208.0) | Open **Mods**, **Tests** and **Home** three times each, then **About** and its tab **How fast pages open**. Press **Tests** in the table | The three pages are in the table with the time you waited, their tools and the window's memory, and Tests shows below it version by version |
 
+## About
+
+| # | What it shows | What to do | What passes |
+| --- | --- | --- | --- |
+| 23 | Every licence text (0.216.0) | In the installed program press **I**, then the tab **Built with**. Open **In the program** and press any name | The main libraries are listed, then over 500 things in parts, and a press shows the licence in a window. **This version** says what the version brought |
+
 ## Pictures
 
 | # | What it shows | What to do | What passes |

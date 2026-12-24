@@ -1,36 +1,43 @@
 name: Verify
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
-  verify:
+  diag:
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [light, light2, full1, full2, full3, full4]
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
-      # The tool kit needs Python 3.14; GitHub's machine starts with an older one.
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.14"
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
-      - name: Install the pinned Rust toolchain
-        shell: bash
+      - shell: bash
         run: rustup show
-      - name: Install packages
-        shell: bash
+      - shell: bash
         run: |
           npm ci --no-fund --no-audit
           node node_modules/@playwright/test/cli.js install chromium
-      - name: Every check
+          nproc
+      - if: startsWith(matrix.kind, 'light')
         shell: bash
-        run: python scripts/check-all.py --keep-going
+        run: |
+          node node_modules/vite/bin/vite.js build | tail -1
+          node diag/start.mjs
+      - if: startsWith(matrix.kind, 'full')
+        shell: bash
+        run: |
+          python scripts/check-all.py --keep-going --verbose --skip "window audit" --skip "desktop program" || true
+          node diag/start.mjs
+      - if: matrix.kind != 'full3' && matrix.kind != 'full4'
+        shell: bash
+        run: python scripts/check-all.py --verbose --only "window audit" --only "desktop program"

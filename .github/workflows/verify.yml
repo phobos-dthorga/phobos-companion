@@ -4,22 +4,28 @@ on:
 permissions:
   contents: read
 jobs:
-  loop:
+  after:
     strategy:
       fail-fast: false
       matrix:
-        kind: [plain, cold]
-        n: [1, 2, 3, 4, 5]
+        n: [1, 2, 3, 4, 5, 6, 7, 8]
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
       - shell: bash
         run: |
+          rustup show | tail -1
           npm ci --no-fund --no-audit
           node node_modules/@playwright/test/cli.js install chromium | tail -1
           node node_modules/vite/bin/vite.js build | tail -1
-          node diag/loop.mjs ${{ matrix.kind }} 420
+          export CARGO_TARGET_DIR="$LOCALAPPDATA/phobos-modkit/target"
+          node diag/after-rust.mjs 720

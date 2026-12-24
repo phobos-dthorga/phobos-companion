@@ -4,6 +4,22 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.217.1] - 2026-12-24
+
+**On the Chat page, a command that ends at once no longer shows as still running** (found behind a test that failed now and then on
+GitHub and held up releases; tool kit 1.321.0 to 1.322.0). For every game. No new setting.
+
+### Fixed
+
+- **The page hears what happened before the agent does.** The agent was answered first, so on a busy computer a quick command could
+  end before the page knew it ran; its ending was then lost, and it looked as if it ran for good. The same order now holds for a
+  command refused or declined, a file written and a question answered for you. src-tauri/core/src/acp.rs.
+
+### Changed
+
+- **When a Rust test fails, the checks say where and why**, on GitHub too, where only its name was kept.
+- **GitHub's checks may take 60 minutes, not 40**: runs that passed had taken 39. .github/workflows/verify.yml.
+
 ## [0.217.0] - 2026-12-24
 
 **Look again reads the page you are on, and Mod list shows what you just subscribed to** (slice cg-s1 of phobos-rimworld; the owner's

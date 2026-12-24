@@ -31,6 +31,11 @@ impl StandIn {
 
     /// A stand-in whose commands are handled as `policy` says (0.84.0).
     fn with(root: &Path, policy: Policy) -> Self {
+        Self::heard_by(root, policy, |_| {})
+    }
+
+    /// A stand-in whose page does `first` with each event before it has heard it.
+    fn heard_by(root: &Path, policy: Policy, first: impl Fn(&Event) + Send + Sync + 'static) -> Self {
         let (from_agent, to_client) = std::io::pipe().unwrap();
         let (from_client, to_agent) = std::io::pipe().unwrap();
         let heard = Arc::new(Mutex::new(Vec::new()));
@@ -39,7 +44,10 @@ impl StandIn {
             BufReader::new(from_agent),
             to_agent,
             root,
-            Arc::new(move |e| keep.lock().unwrap().push(e)),
+            Arc::new(move |e| {
+                first(&e);
+                keep.lock().unwrap().push(e);
+            }),
             policy,
         );
         Self { client, heard, from_client: BufReader::new(from_client), to_client: LineWriter::new(to_client) }
@@ -406,7 +414,10 @@ fn when_the_agent_ends_every_request_waiting_ends_too() {
 // ---------------------------------------------------------------- commands (0.84.0)
 
 fn in_mode(root: &Path, mode: Mode) -> StandIn {
-    let mut agent = StandIn::with(root, Policy { mode, kit: KitEffects::new() });
+    in_conversation(root, StandIn::with(root, Policy { mode, kit: KitEffects::new() }))
+}
+
+fn in_conversation(root: &Path, mut agent: StandIn) -> StandIn {
     let root_seen = root.to_path_buf();
     let session = asking(&agent.client, move |c| c.new_session(&root_seen, vec![], SECOND));
     let asked = agent.read();
@@ -515,11 +526,47 @@ fn in_ask_a_command_waits_for_the_press_and_for_this_chat_runs_by_itself_after()
         .collect();
     assert_eq!(runs, ["for-chat", "for-chat"]);
     // Both end before their folder is taken away (Windows keeps a folder a program runs in).
+    both_ended(&agent);
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+/// Waits until two commands have ended, and says so in words if they have not.
+fn both_ended(agent: &StandIn) {
     for _ in 0..500 {
         if agent.heard().iter().filter(|e| matches!(e, Event::CommandEnded { .. })).count() == 2 {
-            break;
+            return;
         }
         std::thread::sleep(Duration::from_millis(10));
+    }
+    panic!("two commands should have ended: {:?}", agent.heard());
+}
+
+/// However slow the page is to hear, what it hears comes in order: a command runs, the agent is answered, the command ends. A page
+/// slower than the command stands for a busy computer, where the test above failed now and then (0.217.0 and before).
+#[test]
+fn a_slow_page_hears_that_a_command_runs_before_the_agent_is_answered_and_before_it_ends() {
+    let root = scratch();
+    let slow = |e: &Event| {
+        if matches!(e, Event::CommandRun { .. }) {
+            std::thread::sleep(Duration::from_secs(1));
+        }
+    };
+    let policy = Policy { mode: Mode::Automatic, kit: KitEffects::new() };
+    let mut agent = in_conversation(&root, StandIn::heard_by(&root, policy, slow));
+    for id in [55, 56] {
+        create(&mut agent, id, "git", &["--version"]);
+        assert!(agent.read()["result"]["terminalId"].is_string());
+        let runs = agent.heard().iter().filter(|e| matches!(e, Event::CommandRun { .. })).count();
+        assert_eq!(runs as u64, id - 54, "the page knows of a command by the time the agent does");
+    }
+    both_ended(&agent);
+    let heard = agent.heard();
+    for (place, event) in heard.iter().enumerate() {
+        if let Event::CommandEnded { terminal: ended, .. } = event {
+            let known =
+                heard[..place].iter().any(|e| matches!(e, Event::CommandRun { terminal, .. } if terminal == ended));
+            assert!(known, "a command ended before the page heard that it runs: {heard:?}");
+        }
     }
     std::fs::remove_dir_all(root).unwrap();
 }
@@ -599,8 +646,6 @@ fn the_agents_own_permission_questions_are_sorted_the_same_way() {
     assert_eq!(agent.read()["result"]["outcome"], json!({"outcome": "selected", "optionId": "allow-once"}));
     ask_permission(&mut agent, 91, "git push --force");
     assert_eq!(agent.read()["result"]["outcome"], json!({"outcome": "selected", "optionId": "reject-once"}));
-    // The agent is answered before the page hears of it, so wait for the decision meant, not only for the latest one.
-    last_heard(&agent, |e| matches!(e, Event::Decided { outcome, .. } if outcome == "refused"));
     let outcomes: Vec<String> = agent
         .heard()
         .into_iter()

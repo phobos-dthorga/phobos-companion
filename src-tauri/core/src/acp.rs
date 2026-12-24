@@ -147,7 +147,9 @@ pub struct PermissionOption {
     pub kind: String,
 }
 
-/// What the page hears from the agent.
+/// What the page hears from the agent. **The page hears of a thing before the agent is answered about it**, so what the agent does
+/// next, and how a command ended, never reach the page first (0.217.0 and before, a quick command could end before the page knew it
+/// ran, and then showed as running for good).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(tag = "kind", rename_all = "lowercase")]
 pub enum Event {
@@ -621,13 +623,13 @@ impl Client {
                     Some(option) => json!({"outcome": "selected", "optionId": option}),
                     None => json!({"outcome": "cancelled"}),
                 };
-                self.respond(id, json!({"outcome": answer}));
                 (self.on_event)(Event::Decided {
                     title: title.clone(),
                     command: text.clone(),
                     outcome: outcome.to_owned(),
                     why: sorted.why.clone(),
                 });
+                self.respond(id, json!({"outcome": answer}));
             };
             if tier == Tier::Refused {
                 return decided("refused", first_of(&["reject_once", "reject_always"]));
@@ -743,6 +745,8 @@ impl Client {
         let terminal = format!("term_{}", self.next.fetch_add(1, Ordering::Relaxed));
         let on_event = Arc::clone(&self.on_event);
         let named = terminal.clone();
+        // Held until the page has heard that the command runs; letting go of it tells the thread that says how it ended.
+        let (running_told, wait_for_told) = mpsc::channel::<()>();
         let started = terminals::start(
             &waiting.program,
             &waiting.args,
@@ -750,6 +754,7 @@ impl Client {
             &waiting.env,
             waiting.limit,
             move |exit, tail, truncated| {
+                let _ = wait_for_told.recv();
                 on_event(Event::CommandEnded {
                     terminal: named,
                     code: exit.exit_code,
@@ -764,23 +769,25 @@ impl Client {
                 if let Ok(mut terminals) = self.terminals.lock() {
                     terminals.insert(terminal.clone(), running);
                 }
-                self.respond(&waiting.id, json!({"terminalId": terminal}));
                 (self.on_event)(Event::CommandRun {
-                    terminal,
+                    terminal: terminal.clone(),
                     command: waiting.text,
                     cwd: waiting.shown_cwd,
                     how: how.to_owned(),
                     why: waiting.why,
                 });
+                drop(running_told);
+                self.respond(&waiting.id, json!({"terminalId": terminal}));
             }
             Err(reason) => {
-                self.respond_error(&waiting.id, INVALID_PARAMS, &format!("The Companion could not run it: {reason}."));
+                let told = format!("The Companion could not run it: {reason}.");
                 (self.on_event)(Event::CommandNotRun {
                     command: waiting.text,
                     refused: false,
                     why: waiting.why,
                     reason: Some(reason),
                 });
+                self.respond_error(&waiting.id, INVALID_PARAMS, &told);
             }
         }
     }
@@ -795,13 +802,13 @@ impl Client {
             .ok_or_else(|| "that command is no longer waiting".to_owned())?;
         match answer {
             CommandAnswer::No => {
-                self.respond_error(&waiting.id, INVALID_PARAMS, DECLINED_COMMAND);
                 (self.on_event)(Event::CommandNotRun {
                     command: waiting.text,
                     refused: false,
                     why: waiting.why,
                     reason: None,
                 });
+                self.respond_error(&waiting.id, INVALID_PARAMS, DECLINED_COMMAND);
             }
             CommandAnswer::Run => self.run(waiting, "you"),
             CommandAnswer::ForChat => {
@@ -910,18 +917,18 @@ impl Client {
         };
         match outcome {
             Ok(()) => {
-                self.respond(&waiting.id, json!({}));
                 (self.on_event)(Event::Written { path: waiting.shown, written: true, reason: None });
+                self.respond(&waiting.id, json!({}));
             }
             Err(reason) => {
                 let message =
                     if allow { format!("The Companion did not write it: {reason}.") } else { DECLINED.to_owned() };
-                self.respond_error(&waiting.id, INVALID_PARAMS, &message);
                 (self.on_event)(Event::Written {
                     path: waiting.shown,
                     written: false,
                     reason: allow.then_some(reason),
                 });
+                self.respond_error(&waiting.id, INVALID_PARAMS, &message);
             }
         }
         Ok(())

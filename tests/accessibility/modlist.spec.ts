@@ -551,7 +551,7 @@ for (const [name, viewport] of [
     }) => {
       await open(page);
       await page
-        .getByRole("button", { name: "Edit the list", exact: true })
+        .getByRole("tab", { name: "Edit the list", exact: true })
         .click();
       const on = page.getByRole("listbox", {
         name: "Mods switched on, in load order",
@@ -589,7 +589,7 @@ for (const [name, viewport] of [
     }) => {
       await open(page);
       await page
-        .getByRole("button", { name: "Edit the list", exact: true })
+        .getByRole("tab", { name: "Edit the list", exact: true })
         .click();
       const on = page.getByRole("listbox", {
         name: "Mods switched on, in load order",
@@ -627,7 +627,7 @@ for (const [name, viewport] of [
         },
       });
       await page
-        .getByRole("button", { name: "Edit the list", exact: true })
+        .getByRole("tab", { name: "Edit the list", exact: true })
         .click();
       const on = page.getByRole("listbox", {
         name: "Mods switched on, in load order",
@@ -647,7 +647,7 @@ for (const [name, viewport] of [
       page,
     }) => {
       await open(page);
-      await page.getByRole("button", { name: "Sort", exact: true }).click();
+      await page.getByRole("tab", { name: "Sort", exact: true }).click();
       await page.getByRole("button", { name: "Sort: fewest moves" }).click();
       await expect(page.getByText("1 mod of 5 moves.")).toBeVisible();
       await expect(
@@ -678,7 +678,7 @@ for (const [name, viewport] of [
       page,
     }) => {
       await open(page, { mod_list_sort: fullSorted });
-      await page.getByRole("button", { name: "Sort", exact: true }).click();
+      await page.getByRole("tab", { name: "Sort", exact: true }).click();
       await page.getByRole("button", { name: "Full re-sort" }).click();
       await expect(
         page.getByRole("heading", { name: "Moved because a rule asks (1)" }),
@@ -711,7 +711,7 @@ for (const [name, viewport] of [
         (move) => move.kind !== "rule",
       );
       await open(page, { mod_list_sort: cosmetic });
-      await page.getByRole("button", { name: "Sort", exact: true }).click();
+      await page.getByRole("tab", { name: "Sort", exact: true }).click();
       await page.getByRole("button", { name: "Full re-sort" }).click();
       await expect(
         page.getByText(/^No rule needs any of these moves/),
@@ -738,7 +738,7 @@ for (const [name, viewport] of [
       page,
     }) => {
       await open(page);
-      await page.getByRole("button", { name: "Sort", exact: true }).click();
+      await page.getByRole("tab", { name: "Sort", exact: true }).click();
       await page
         .getByLabel("Make a rule for which mod? Type part of a name.")
         .fill("bravo");
@@ -767,9 +767,7 @@ for (const [name, viewport] of [
       page,
     }) => {
       await open(page);
-      await page
-        .getByRole("button", { name: "Saved lists", exact: true })
-        .click();
+      await page.getByRole("tab", { name: "Saved lists", exact: true }).click();
       await expect(
         page.getByRole("heading", { name: "From your saves (1)" }),
       ).toBeVisible();
@@ -811,9 +809,7 @@ for (const [name, viewport] of [
 
     test("the list is kept by the name typed", async ({ page }) => {
       await open(page);
-      await page
-        .getByRole("button", { name: "Saved lists", exact: true })
-        .click();
+      await page.getByRole("tab", { name: "Saved lists", exact: true }).click();
       await page.getByLabel("Name", { exact: true }).fill("Before the war");
       await page.keyboard.press("Enter");
       await expect
@@ -834,7 +830,7 @@ for (const [name, viewport] of [
     }) => {
       await open(page);
       await page
-        .getByRole("button", { name: "Edit the list", exact: true })
+        .getByRole("tab", { name: "Edit the list", exact: true })
         .click();
       await page.getByRole("option", { name: /Alpha Tools/ }).click();
       await page.getByRole("button", { name: "Unsubscribe…" }).first().click();
@@ -864,7 +860,7 @@ for (const [name, viewport] of [
     }) => {
       await open(page);
       await page
-        .getByRole("button", { name: "Edit the list", exact: true })
+        .getByRole("tab", { name: "Edit the list", exact: true })
         .click();
       await page.getByText("Add a mod from the Workshop").click();
       await page
@@ -906,7 +902,7 @@ for (const [name, viewport] of [
     test("shows the picture of the mod in focus (0.53.0)", async ({ page }) => {
       await open(page);
       await page
-        .getByRole("button", { name: "Edit the list", exact: true })
+        .getByRole("tab", { name: "Edit the list", exact: true })
         .click();
       const panel = page.getByRole("region", {
         name: "The mod in focus",
@@ -966,7 +962,7 @@ for (const [name, viewport] of [
         },
       });
       await page
-        .getByRole("button", { name: "Edit the list", exact: true })
+        .getByRole("tab", { name: "Edit the list", exact: true })
         .click();
       await page
         .getByPlaceholder("Filter by name, id, Workshop number or author")
@@ -1046,7 +1042,7 @@ for (const [name, viewport] of [
         },
       });
       await page
-        .getByRole("button", { name: "Edit the list", exact: true })
+        .getByRole("tab", { name: "Edit the list", exact: true })
         .click();
       const on = page.getByRole("listbox", { name: /on|active/i }).last();
       const before = await on.getByRole("option").allInnerTexts();
@@ -1092,7 +1088,7 @@ for (const [name, viewport] of [
         },
       });
       await page
-        .getByRole("button", { name: "Edit the list", exact: true })
+        .getByRole("tab", { name: "Edit the list", exact: true })
         .click();
       const panel = page.getByRole("region", {
         name: "The mod in focus",
@@ -1143,7 +1139,7 @@ for (const [name, viewport] of [
         },
       });
       await page
-        .getByRole("button", { name: "Edit the list", exact: true })
+        .getByRole("tab", { name: "Edit the list", exact: true })
         .click();
       const panel = page.getByRole("region", {
         name: "The mod in focus",
@@ -1168,7 +1164,7 @@ for (const [name, viewport] of [
       page,
     }) => {
       await open(page);
-      await page.getByRole("button", { name: "Sort", exact: true }).click();
+      await page.getByRole("tab", { name: "Sort", exact: true }).click();
       const lists = page.getByRole("region", { name: "Community lists" });
       await expect(lists).toContainText("RimSort's copy");
       await expect(lists).toContainText("older than 7 days");
@@ -1194,7 +1190,7 @@ for (const [name, viewport] of [
     }) => {
       await open(page);
       await page
-        .getByRole("button", { name: "Edit the list", exact: true })
+        .getByRole("tab", { name: "Edit the list", exact: true })
         .click();
       const bar = page.getByRole("group", { name: /./ }).filter({
         has: page.getByRole("button", { name: "Save", exact: true }),
@@ -1296,9 +1292,7 @@ for (const [name, viewport] of [
       page,
     }) => {
       await open(page);
-      await page
-        .getByRole("button", { name: "Saved lists", exact: true })
-        .click();
+      await page.getByRole("tab", { name: "Saved lists", exact: true }).click();
       await expect(page.getByText("Ran clean", { exact: true })).toBeVisible();
       await page
         .getByRole("button", {
@@ -1325,9 +1319,7 @@ test("Look again on Edit the list shows a new mod, keeps what is unsaved, and le
   await live(page);
   await page.reload();
   await page.getByRole("button", { name: "Mod list", exact: true }).click();
-  await page
-    .getByRole("button", { name: "Edit the list", exact: true })
-    .click();
+  await page.getByRole("tab", { name: "Edit the list", exact: true }).click();
   const off = page.getByRole("listbox", { name: "Mods switched off" });
   const on = page.getByRole("listbox", {
     name: "Mods switched on, in load order",

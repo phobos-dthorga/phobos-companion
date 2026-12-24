@@ -1908,10 +1908,11 @@ four done at 28.0 s (mean landing 17.8 s); **two at once, 15.8 s (mean 10.2 s)**
 that joins a reading ahead hears no progress lines from it (its bar fills against the time it took before); Look again while a
 scan still reads lets that scan finish rather than starting another.
 
-### Round three: pages kept in memory, and what else is left (designed 22 Dec 2026, not built)
+### Round three: pages kept in memory, and what else is left (designed 22 Dec 2026; under way)
 
 **The owner's request** (22 Dec 2026): where the Companion's own speed can still be improved, "maybe by even caching things",
-and one new setting, to keep the page just left in memory so going back does not reload it. **Designed, nothing built:** the
+and one new setting, to keep the page just left in memory so going back does not reload it. **Built so far:** the
+page rules (0.207.0), each page's opening timed (0.208.0), pages kept in memory (0.210.0) and answers kept (0.213.0). The
 record is phobos-rimworld's `docs/development/companion-speed.md` (rows SP1 to SP13), its slices are that repository's
 `config/designs/sp.json`, where this program's other designs are listed, and eleven `sp-` cards wait on the Decisions page. **It
 gives every page three rules** (its place holds still while hidden, it sleeps while hidden, it is never let go with unsaved work
@@ -2648,3 +2649,25 @@ opened, and only on a press.
 - **Copy link copies the web address**, which opens for anyone, not Steam's own.
 - **Unsubscribe shows for the Workshop's copy even when your own copy is the one that loads.**
 - **Each copy is an answer of its own in Go to anything.** Both lead to one row, with the copy named in the panel.
+
+## Settings in play (built 24 Dec 2026, 0.220.0; phobos-rimworld's slice cg-s4)
+
+**The design is phobos-rimworld's `docs/development/companion-seven-things.md`, CG23 to CG28**, on the owner's go of 23 Dec 2026.
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | See what every mod's settings hold, what changed and when, and put a mod's settings back |
+| What does it stop them doing? | Nothing |
+| How does it change the way they work? | "Which setting did I change last week?" is answered without the game |
+| What outside it notices? | On a yes, one settings file in the game's own folder |
+
+**Risk: medium, in one place.** Putting a file back writes into the game's folder. So it shows what would change first, waits for a
+yes, refuses while the game runs or when the file is no longer the one it showed, and keeps the file it replaces.
+
+**Agent choices, owner to revise:**
+
+- **Mod list's views are tabs now**, as on the other pages. Older links still open the right one.
+- **The page reads a summary, then one mod at a time.** Every value at once is about 28 MB on the owner's list.
+- **A value that looks like a key is hidden by its name or its shape**, and stays with the host until Show it is pressed.
+- **What changed goes back as far as the safe copies do**, and says the times are when they looked.
+- **Files left behind are only listed.** The game never clears them, they do no harm, and a mod may come back.

@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   CANVAS_LIMIT_PX,
   framePaste,
+  hideSecrets,
+  SECRET_IN_PICTURE,
   overlap,
   viewRatio,
   visiblePart,
@@ -217,5 +219,23 @@ describe("pictures of a page", () => {
     ]);
     expect([...joined.body]).toEqual([1, 2, 3, 4, 5, 6]);
     expect(joined.sizes).toBe("2,1,3");
+  });
+
+  it("covers a value that looks like a key while the picture is drawn, and puts the same nodes back (0.220.0)", () => {
+    const words = { data: "sk-sample" };
+    const box = {
+      childNodes: [words] as unknown[],
+      replaceChildren(...nodes: unknown[]) {
+        this.childNodes = nodes;
+      },
+    };
+    const page = {
+      querySelectorAll: (which: string) =>
+        which === "[data-secret]" ? [box] : [],
+    } as unknown as ParentNode;
+    const putBack = hideSecrets(page);
+    expect(box.childNodes).toEqual([SECRET_IN_PICTURE]);
+    putBack();
+    expect(box.childNodes[0]).toBe(words);
   });
 });

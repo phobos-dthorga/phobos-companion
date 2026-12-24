@@ -40,6 +40,7 @@
   } from "./draft";
   import { draftKey, drafts } from "./drafts.svelte";
   import { workshopNumberIn } from "../shell/workshopNumber";
+  import { goPage } from "../navigation/navigation.svelte";
   import CopyText from "../modlinks/CopyText.svelte";
   import ModLinks from "../modlinks/ModLinks.svelte";
   import type { ModCopy, ModRow, ModsListing, Subscribed } from "./types";
@@ -878,6 +879,17 @@
           number={focusedNumber}
           own={focused.links?.find((l) => l.kind === "own")?.url}
         />
+        <button
+          type="button"
+          class="action"
+          onclick={() =>
+            focused &&
+            goPage("modlist", {
+              tab: "settings",
+              part: "values",
+              mod: focused.id.toLowerCase(),
+            })}>{t("modlist-board-settings")}</button
+        >
       </div>
       {#if subscribedNumber(focused)}
         <div class="buttons">

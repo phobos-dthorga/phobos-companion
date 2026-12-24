@@ -4,11 +4,31 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.220.0] - 2026-12-24
+
+**See what every mod's settings hold, what changed and when, and put a mod's settings back** (slice cg-s4.1, slice cg-s4.4
+and slice cg-s4.5 of phobos-rimworld). A new tab on Mod list, **Settings in play**, for RimWorld so far. No new setting. docs/design-record.md.
+
+### Added
+
+- **Values**: each mod with something changed, its settings as they stand and what each started at, found by name, package ID or
+  Workshop number. HugsLib's mods are there too. src/lib/playsettings/SettingsInPlay.svelte, src-tauri/src/settings_play_page.rs.
+- **What changed** lists the settings changed between the safe copies, with the day, and **Compare two days** compares any two.
+- **Put it back as it was…** puts a mod's settings file back after showing what would change. It waits while the game runs, and the
+  file it replaces is kept.
+- **Left behind** names the settings files of mods no longer on this PC.
+- **A value that looks like a key or a password is hidden** until you press **Show it**, and covered in every picture.
+  src/lib/pictures/capture.ts.
+
+### Changed
+
+- **Mod list's views are tabs**, as on the other pages. Older links still open the right one. src/lib/shell/tabs.ts.
+
 ## [0.219.0] - 2026-12-24
 
-**A mod's package ID, Workshop number and pages are at hand wherever it is named, and both numbers find it** (slice cg-s2 of
-phobos-rimworld; the owner's card of 23 Dec 2026: Steam, browser and Copy link; tool kit 1.322.0 to 1.336.0). For every game whose tools list
-its mods. No new setting. docs/design-record.md.
+**A mod's package ID, Workshop number and pages are at hand wherever it is named, and both numbers find it** (slice cg-s2.2 of
+phobos-rimworld; the owner's card of 23 Dec 2026: Steam, browser and Copy link; tool kit 1.322.0 to 1.336.0). For every game whose
+tools list its mods. No new setting. docs/design-record.md.
 
 ### Added
 
@@ -67,8 +87,8 @@ GitHub and held up releases; tool kit 1.321.0 to 1.322.0). For every game. No ne
 
 ## [0.217.0] - 2026-12-24
 
-**Look again reads the page you are on, and Mod list shows what you just subscribed to** (slice cg-s1 of phobos-rimworld; the owner's
-go of 23 Dec 2026). For every game. No new setting. docs/design-record.md.
+**Look again reads the page you are on, and Mod list shows what you just subscribed to** (slice cg-s1.1 and slice cg-s1.2 of
+phobos-rimworld; the owner's go of 23 Dec 2026). For every game. No new setting. docs/design-record.md.
 
 ### Added
 

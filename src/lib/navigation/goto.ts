@@ -196,7 +196,7 @@ export function fromMods(
         ...(copies.length > 1 ? [copy.folder] : []),
       ].join(" · "),
       place: place("modlist", game, {
-        view: "edit",
+        tab: "edit",
         mod: m.key,
         ...(copies.length > 1
           ? {

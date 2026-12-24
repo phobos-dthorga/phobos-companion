@@ -66,6 +66,7 @@ mod screen_notes;
 mod search_page;
 mod settings_ledger;
 mod settings_page;
+mod settings_play_page;
 mod setup_page;
 mod shortcuts;
 mod tests_page;
@@ -1028,6 +1029,56 @@ async fn mod_settings(
         settings_ledger::read(&game, &data, Some(&hearing(on_progress)))
     })
     .await
+}
+
+/// Every mod with saved settings, without their values (0.220.0). Only reads.
+#[tauri::command]
+async fn play_settings(game: String, on_progress: Channel<kit::Progress>) -> Result<kit::Answer, Failure> {
+    blocking(move || settings_play_page::summary(&game, Some(&hearing(on_progress)))).await
+}
+
+/// One mod's saved settings, hidden values left hidden. Only reads.
+#[tauri::command]
+async fn play_settings_one(
+    game: String,
+    which: String,
+    on_progress: Channel<kit::Progress>,
+) -> Result<kit::Answer, Failure> {
+    blocking(move || settings_play_page::one(&game, &which, Some(&hearing(on_progress)))).await
+}
+
+/// One hidden value, on the owner's press.
+#[tauri::command]
+async fn play_settings_show(game: String, file: String, setting: String) -> Result<String, Failure> {
+    blocking(move || settings_play_page::reveal(&game, &file, &setting)).await
+}
+
+/// What changed in the mods' settings and when, from the safe copies. Only reads.
+#[tauri::command]
+async fn play_settings_changes(game: String, on_progress: Channel<kit::Progress>) -> Result<kit::Answer, Failure> {
+    blocking(move || settings_play_page::history(&game, Some(&hearing(on_progress)))).await
+}
+
+/// What differs in the mods' settings between two days. Only reads.
+#[tauri::command]
+async fn play_settings_between(
+    game: String,
+    first: String,
+    second: Option<String>,
+    on_progress: Channel<kit::Progress>,
+) -> Result<kit::Answer, Failure> {
+    blocking(move || settings_play_page::between(&game, &first, second.as_deref(), Some(&hearing(on_progress)))).await
+}
+
+/// What putting one settings file back would change; with `expect`, the state that preview gave, putting it back on the owner's yes.
+#[tauri::command]
+async fn play_settings_put_back(
+    game: String,
+    file: String,
+    from: String,
+    expect: Option<String>,
+) -> Result<kit::Answer, Failure> {
+    blocking(move || settings_play_page::put_back(&game, &file, &from, expect.as_deref())).await
 }
 
 /// Marks settings as looked at, or not, for one repository; the time it was written.
@@ -3357,6 +3408,12 @@ pub fn run() {
             mod_list_add_rule,
             mod_list_databases,
             mod_list_import_rules,
+            play_settings,
+            play_settings_one,
+            play_settings_show,
+            play_settings_changes,
+            play_settings_between,
+            play_settings_put_back,
             mod_list_start,
             mod_list_launch,
             mod_list_launch_keep,

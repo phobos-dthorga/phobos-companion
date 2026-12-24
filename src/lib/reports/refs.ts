@@ -19,7 +19,7 @@ export function refPlace(
       if (repository && ours(ref.id))
         return place("changes", game, { repository, product: ref.id });
       return ref.package
-        ? place("modlist", game, { view: "edit", mod: ref.package })
+        ? place("modlist", game, { tab: "edit", mod: ref.package })
         : null;
     case "signature":
       return /^[0-9a-f]{8}$/.test(ref.id)

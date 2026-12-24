@@ -83,6 +83,8 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 | --- | --- | --- | --- |
 | 25 | A new subscription shows (0.217.0) | On **Mod list**, open **Edit the list** and switch one mod on without saving. Subscribe to a mod in Steam, wait until it is here, then press **Look again** | The new mod is in **Switched off**, and your unsaved change is still waiting |
 | 27 | A mod's pages and numbers (0.219.0) | On **Mod list**, open **Edit the list** and choose a Workshop mod. Press **Open in the browser**, then **Copy link**. Paste the link into the filter above, then into **Go to anything** (**/**) | Its Workshop page opens in your browser. Both places find that mod by its link. A mod you hold two copies of lists both, and says which one the game loads |
+| 28 | Settings in play (0.220.0) | On **Mod list**, open **Settings in play** and choose a mod you have changed settings of. Then open **What changed** and **Left behind** | The mod's values match its options in the game, each with what it started at. **What changed** names a change you remember making, near the right day. Every row under **Left behind** is a mod no longer on this PC |
+| 29 | Settings in play, put back (0.220.0) | With the game closed, change one setting of a small mod in the game, close it, and let **Copy now** run. On **What changed**, press **Put it back as it was…** on that change, read it, and press **Yes, put it back** | The question names only what you changed. In the game the setting is as it was before |
 
 ## About
 

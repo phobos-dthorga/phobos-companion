@@ -503,6 +503,9 @@ The mechanism behind each page's rule in `AGENTS.md`. Every change also passes t
 - **Records** (`records_backup.rs`): `records backup` into the folder the setting `recordsBackupPath` names.
 - **Safe copies** (`safe_copies.rs`): `safe-copies run`, `verify`, `restore`, `let-go --apply` and `schedule`; set names and
   times of day are checked.
+- **Settings in play** (`settings_play_page.rs`): the game's reader is found by its surface, `settings-in-play`; one mod at a time,
+  since every value at once is some 28 MB. `put-back` runs only for a file and time the last answer offered, and writes only after
+  a preview.
 - **Tests** (`tests_page.rs`): a repository of the game that keeps a test list; the row, the verdict and the note checked,
   the note made one line. This repository keeps one of its own, [`test-list.md`](test-list.md).
 - **Decisions** (`decisions_page.rs`): as Picks: a plain repository name on the list, ids checked, words made one line.

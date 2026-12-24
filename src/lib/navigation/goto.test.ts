@@ -219,7 +219,7 @@ describe("the search across everything (0.110.0)", () => {
     expect(found).toHaveLength(1);
     expect(found[0]?.place.page).toBe("modlist");
     expect(found[0]?.place.focus).toEqual({
-      view: "edit",
+      tab: "edit",
       mod: "smashphil.vehicleframework",
     });
   });

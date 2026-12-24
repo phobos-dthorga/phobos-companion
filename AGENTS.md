@@ -81,7 +81,7 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
   hold its mods, the kit's `safe-copies restore-workshop --game G --apply`, after a yes naming the game and the number of mods,
   only while the manifest calls it a write, for a game's name the host checked. The kit refuses while Steam runs, never replaces a
   file that differs from the copy, and deletes nothing. **Agents and tests never press it** on the owner's computer.
-- **Mods page: the one place the program changes a game's files** (owner, 18 Nov 2026: a part "dedicated to the updating,
+- **Mods page: the one place the program changes a game's files**, but for one settings file put back (Settings in play, below) (owner, 18 Nov 2026: a part "dedicated to the updating,
   reversing changes, making backups"). May: the kit's `installs build`, `install`, `backup` and `restore` for a repository with
   `config/installs.json`, and the game's texture `encode`, found by the manifest's `textures` surface, never by name, writing into
   mod folders, Workshop ones included (the owner's choice of 18 Nov 2026). Only when: the owner presses and, except Build (which
@@ -122,6 +122,10 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
     the browser, Copy link and the address its own files give. **Only a number or address an answer named in this run opens**; a new
     reading that names mods calls `links::remember_items`. Never write another set of buttons, or another reader of pasted
     Workshop links (`shell/workshopNumber.ts`).
+  - *Settings in play* (0.220.0) reads what the mods saved, through the game's own reader; the window never edits a value. **A value
+    the kit marks as looking like a key or a password is never sent to the window until the owner presses Show it**, never to an AI,
+    and anything that draws one carries `data-secret`, which `capture.ts` covers in every picture. Putting a file back is the
+    owner's press and yes, only for a file and time the last answer named. **Agents never press it.**
   - Every write runs only while the manifest calls it `writes`.
 - **Workshop gallery plans use the kit's `steam-publish gallery`**, before reading their SQLite state or Steam data by hand.
   Gallery refresh is the owner's press and yes; sending is also behind **Workshop uploads**, for the fingerprint the host last

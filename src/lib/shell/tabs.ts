@@ -85,6 +85,14 @@ export const PAGE_TABS: Partial<Record<PageName, Tab[]>> = {
     },
     { id: "textures", words: "mods-tab-textures" },
   ],
+  // 0.220.0: the views Mod list had as buttons, and Settings in play. An older address's `view` still lands on its tab.
+  modlist: [
+    { id: "wrong", words: "modlist-view-wrong" },
+    { id: "edit", words: "modlist-view-edit", keys: ["mod"] },
+    { id: "sort", words: "modlist-view-sort" },
+    { id: "saved", words: "modlist-view-saved" },
+    { id: "settings", words: "modlist-view-settings" },
+  ],
   // 0.109.0: Home in three (the owner's choice of 27 Nov 2026, "Inbox + 2 tabs").
   home: [
     { id: "needs", words: "home-tab-needs" },
@@ -130,11 +138,11 @@ export function tabsOf(
 }
 
 /**
- * The tab a place shows: its `tab` when the page has it, else the tab holding its `panel`, else the tab one of its focus keys
+ * The tab a place shows: its `tab` (or the `view` of an older address) when the page has it, else the tab holding its `panel`, else the tab one of its focus keys
  * names something in, else the first.
  */
 export function tabShown(tabs: Tab[], focus: Record<string, string>): string {
-  const named = tabs.find((tab) => tab.id === focus.tab);
+  const named = tabs.find((tab) => tab.id === (focus.tab || focus.view));
   if (named) return named.id;
   const holding = focus.panel
     ? tabs.find((tab) => tab.panels?.includes(focus.panel))

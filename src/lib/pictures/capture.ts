@@ -73,6 +73,22 @@ export function hideHome(
   };
 }
 
+/** What a picture shows in place of a value the person asked to see (`data-secret`): a password read off the screen is one thing,
+ * and one in a picture that may be sent is another. */
+export const SECRET_IN_PICTURE = "•••";
+
+/** Covers every such value while a picture is drawn (0.220.0); returns a function that puts each back. */
+export function hideSecrets(element: ParentNode): () => void {
+  // The very nodes go back, not only their words: the page still holds them, and changes them when the value is hidden again.
+  const shown = [...element.querySelectorAll<HTMLElement>("[data-secret]")].map(
+    (one) => ({ one, held: [...one.childNodes] }),
+  );
+  for (const { one } of shown) one.replaceChildren(SECRET_IN_PICTURE);
+  return () => {
+    for (const { one, held } of shown) one.replaceChildren(...held);
+  };
+}
+
 /** Leaves out of the picture anything marked as not belonging in it (a picture's own notice, say). */
 export function belongsInPicture(node: Node): boolean {
   return !(node instanceof HTMLElement && node.dataset.noPicture !== undefined);
@@ -516,6 +532,7 @@ export async function capture(
   const frames = [...element.querySelectorAll<HTMLElement>("iframe")];
   const shots =
     frames.length > 0 && view ? await frameShots(frames, view) : null;
+  const putSecretsBack = hideSecrets(element);
   const putBoxesBack = openScrollingBoxes(element);
   const putButtonsBack = keepButtonWordsWhole(
     element.querySelectorAll<HTMLElement>("button"),
@@ -524,6 +541,7 @@ export async function capture(
   const putBack = () => {
     putButtonsBack();
     putBoxesBack();
+    putSecretsBack();
   };
   const width = element.scrollWidth;
   const height = element.scrollHeight + PICTURE_SPARE_PX;

@@ -3,12 +3,12 @@ title: Mod list
 kind: page
 page: modlist
 go: modlist
-words: missing mod, rimsort, mod manager, load order, dependencies, requirements, workshop, removed, unsubscribed, incompatible, enable, disable, reorder, sort, sorter, drag, saved list, preset, rml, subscribe, unsubscribe
-see: task-fix-mod-list, task-edit-mod-list, task-sort-mod-list, task-saved-lists, task-subscribe-mods, term-load-order-rule, task-add-game, term-last-reading, task-ask-session
+words: mod settings, options, missing mod, rimsort, mod manager, load order, dependencies, requirements, workshop, removed, unsubscribed, incompatible, enable, disable, reorder, sort, sorter, drag, saved list, preset, rml, subscribe, unsubscribe
+see: task-settings-in-play, task-fix-mod-list, task-edit-mod-list, task-sort-mod-list, task-saved-lists, task-subscribe-mods, term-load-order-rule, task-add-game, term-last-reading, task-ask-session
 ---
 **What is wrong with your game's list of active mods, and why; the list itself, to switch mods on and off and move them; a sorter that explains every move; and saved lists.** RimWorld and Project Zomboid so far; any other game says so. **What's wrong** opens with [its last check](term-last-reading) while it checks again.
 
-Four views, chosen at the top: **What's wrong**, **Edit the list**, **Sort** and **Saved lists**.
+Five tabs, chosen at the top: **What's wrong**, **Edit the list**, **Sort**, **Saved lists** and **Settings in play**.
 
 ### What's wrong
 - **After a change:** the first game run after your last change is compared with the run before. New errors show at the top of the list, with what the log points at, **Undo the last change** (asked first) and **Go back to a list that ran clean…**. A clean run is said in a line. New since is not the same as caused by: a save or a mod update can bring errors too.
@@ -53,6 +53,13 @@ Two lists side by side, as RimSort lays them out: **Switched off** on the left, 
 - Lists to load: **Saved by name**, **Kept at each game start** (a copy each time the game starts with a different list), **From your saves** (the mods each save was played with) and **RimSort's history**; or **Open a file…**.
 - **Compare** shows what loading would switch on, switch off and move, and which mods are **not on this PC**, with why and **Open in Steam** or **Find on the Workshop**. **Nothing is loaded until you press Use this list.**
 - Saves and RimSort's files are only read, never changed.
+
+### Settings in play
+RimWorld only so far. The [settings your mods have saved](task-settings-in-play), in three parts:
+- **Values**: each mod with something changed, and what each setting holds beside what it started at. A mod whose settings were never changed has nothing saved, so it isn't listed.
+- **What changed**: which settings changed and when, from [the safe copies](term-safe-copy) of the settings folder; **Compare two days**; and **Put it back as it was…**, asked first.
+- **Left behind**: settings files of mods no longer on this PC. They do no harm, and nothing here deletes them.
+- **A value that looks like a key or a password is hidden** until you press **Show it**, and is covered in every picture and screen note.
 
 ### Subscribing through Steam
 - **Subscribe** beside a missing mod (What's wrong, Saved lists), **Subscribe to all** in Saved lists, and **Subscribe by Workshop link or number** in Edit the list: Steam subscribes at once, and a bar shows the download.

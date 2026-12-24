@@ -14,6 +14,8 @@ describe("tabs", () => {
     expect(tabShown(TABS, { tab: "gone", panel: "themes" })).toBe("look");
     expect(tabShown(TABS, { key: "steamPath" })).toBe("folders");
     expect(tabShown(TABS, {})).toBe("look");
+    // An address from before the tabs, as Mod list's had (0.220.0).
+    expect(tabShown(TABS, { view: "folders" })).toBe("folders");
   });
 
   it("steps round from the last tab to the first and back", () => {

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { t } from "../i18n/runtime";
-  import { openDialog } from "../navigation/navigation.svelte";
+  import { goPage, openDialog } from "../navigation/navigation.svelte";
   import { commitRequest } from "../code/presentation";
   import FailurePanel from "../shell/FailurePanel.svelte";
   import ProgressBar from "../shell/ProgressBar.svelte";
@@ -157,6 +157,12 @@
     {/if}
   </div>
   <p class="muted small">{t("ledger-how")}</p>
+  <button
+    type="button"
+    class="action"
+    onclick={() => goPage("modlist", { tab: "settings" })}
+    >{t("ledger-in-play")}</button
+  >
   <p class="ledger-status" role="status" aria-live="polite">
     {said}{#if checking}<strong class="small checking"
         >{t("ledger-checking")}</strong

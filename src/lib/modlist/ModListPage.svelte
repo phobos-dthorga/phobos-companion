@@ -1,6 +1,6 @@
 <script lang="ts">
   import { toShowAtOnce, type KeptMark } from "../shell/desktopClient";
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import { t } from "../i18n/runtime";
   import { agents } from "../agents/state.svelte";
   import { nameOf } from "../notes/notes";
@@ -28,6 +28,9 @@
   import ModListSort from "./ModListSort.svelte";
   import SinceNote from "./SinceNote.svelte";
   import WorkshopUpdates from "./WorkshopUpdates.svelte";
+  import SettingsInPlay from "../playsettings/SettingsInPlay.svelte";
+  import Tabs from "../shell/Tabs.svelte";
+  import { tabShown, tabsOf } from "../shell/tabs";
   import {
     HEADING,
     MARK,
@@ -42,7 +45,7 @@
   import type { ModFix, ModListCheck, ModListInfo } from "./types";
   import { thisPage } from "../shell/thisPage.svelte";
 
-  const { here, keepWhile, readsAgain } = thisPage();
+  const { here, goTab, keepWhile, readsAgain } = thisPage();
 
   /**
    * Mod list (0.45.0; the owner, 22 Nov 2026: "our own, third-party, mod managing", better than RimSort's "1 missing mod"): what is
@@ -61,17 +64,13 @@
     | { kind: "undo"; list: ModListInfo; change: string };
 
   let reading = $state<Reading>({ state: "reading" });
-  /** What's wrong, Edit the list (0.46.0) or Sort (0.47.0): coming back to What's wrong checks again, so it follows the edits. */
-  let view = $state<"wrong" | "edit" | "sort" | "saved">(
-    here().focus.view === "edit" ? "edit" : "wrong",
-  );
+  const tabs = tabsOf("modlist");
+  /** The tab shown (0.220.0; buttons before). Coming back to What's wrong checks again, so it follows the edits. */
+  const view = $derived(tabShown(tabs, here().focus));
   /** A mod a place names (0.110.0: Go to anything's mods), chosen on Edit the list when it opens. */
   const focusMod = $derived(here().focus.mod ?? "");
   /** Which copy of it, when it has more than one (0.219.0). */
   const focusCopy = $derived(here().focus.copy ?? "");
-  $effect(() => {
-    if (here().focus.view === "edit" && view !== "edit") view = "edit";
-  });
   let online = $state(true);
   let busy = $state(false);
   let progress = $state(started());
@@ -126,12 +125,18 @@
     }
   }
 
-  function showView(chosen: "wrong" | "edit" | "sort" | "saved") {
-    if (chosen === view) return;
-    view = chosen;
-    said = null;
-    if (chosen === "wrong") void load();
-  }
+  /** The tab before, so only a move between tabs reads: the first reading is onMount's. */
+  let before: string | null = null;
+  $effect(() => {
+    const now = view;
+    untrack(() => {
+      if (before !== null && before !== now) {
+        said = null;
+        if (now === "wrong") void load();
+      }
+      before = now;
+    });
+  });
 
   function toggleSteam() {
     online = !online;
@@ -194,45 +199,28 @@
 <h1>{t("modlist-title", { game: game.name })}</h1>
 <p class="lead">{t("modlist-lead")}</p>
 
-<div class="buttons" role="group" aria-label={t("modlist-view-label")}>
-  <button
-    type="button"
-    class="action toggle"
-    aria-pressed={view === "wrong"}
-    onclick={() => showView("wrong")}>{t("modlist-view-wrong")}</button
-  >
-  <button
-    type="button"
-    class="action toggle"
-    aria-pressed={view === "edit"}
-    onclick={() => showView("edit")}>{t("modlist-view-edit")}</button
-  >
-  <button
-    type="button"
-    class="action toggle"
-    aria-pressed={view === "sort"}
-    onclick={() => showView("sort")}>{t("modlist-view-sort")}</button
-  >
-  <button
-    type="button"
-    class="action toggle"
-    aria-pressed={view === "saved"}
-    onclick={() => showView("saved")}>{t("modlist-view-saved")}</button
-  >
-</div>
-
 {#if view !== "edit"}
   <!-- Edit the list has its own, which saves first (0.117.0). -->
   <GameStart {game} withLine />
 {/if}
 
-{#if view === "edit"}
-  <ModListBoard {game} {focusMod} {focusCopy} />
-{:else if view === "sort"}
-  <ModListSort {game} />
-{:else if view === "saved"}
-  <ModListSaved {game} />
-{:else}
+<Tabs {tabs} id="modlist" label={t("modlist-view-label")}>
+  {#snippet children(tab)}
+    {#if tab === "edit"}
+      <ModListBoard {game} {focusMod} {focusCopy} />
+    {:else if tab === "sort"}
+      <ModListSort {game} />
+    {:else if tab === "saved"}
+      <ModListSaved {game} />
+    {:else if tab === "settings"}
+      <SettingsInPlay {game} />
+    {:else}
+      {@render wrong()}
+    {/if}
+  {/snippet}
+</Tabs>
+
+{#snippet wrong()}
   {#if said}
     <p class="told" class:refused={said.refused} role="status">{said.text}</p>
   {/if}
@@ -308,7 +296,7 @@
                   list: found.list,
                   change: since.change?.why ?? "",
                 })}
-              onsaved={() => showView("saved")}
+              onsaved={() => goTab("saved")}
             />
           {/if}
           {#if found.bySeverity.problem.length + found.bySeverity.warning.length === 0}
@@ -495,7 +483,7 @@
       {/if}
     {/if}
   {/if}
-{/if}
+{/snippet}
 
 <style>
   h2 {

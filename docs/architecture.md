@@ -920,7 +920,8 @@ The host's checks are under [What each page's host checks](#what-each-pages-host
 ## Tests and the gate
 
 **The gate is `python scripts/check-all.py`**, a thin caller for phobos-modkit's gate reading `config/gate.json`. It prints only
-what failed, and exits 0 only when everything passed. It takes about 5 to 8 minutes and uses port 4173.
+what failed, and exits 0 only when everything passed. It takes about 5 to 8 minutes and uses ports 4173 and
+4174. On GitHub, **Verify** shares the same list between three machines (`.github/workflows/verify.yml`): `window`, `rust` and `desktop`.
 
 | Stage | Step | What it runs |
 | --- | --- | --- |

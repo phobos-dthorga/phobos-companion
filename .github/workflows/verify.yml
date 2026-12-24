@@ -8,8 +8,23 @@ on:
 permissions:
   contents: read
 
+# Three machines side by side, each running part of the gate's one list (config/gate.json). The window audit must not follow a
+# Rust build on the same machine: Windows has then dropped the web servers' files from memory, and the first start reads them from
+# a slow disk (measured on 24 Dec 2026: about 4 seconds, not under 1, and once over Playwright's 30, run 51497660118). A step no
+# other part names runs in "window", so a new step in the gate is never left out.
 jobs:
   verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: window
+            steps: --skip "rust *" --skip "desktop program"
+          - part: rust
+            steps: --only "web build" --only "rust *"
+          - part: desktop
+            steps: --only "desktop program"
+    name: ${{ matrix.part }}
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
@@ -28,9 +43,11 @@ jobs:
         run: rustup show
       - name: Install packages
         shell: bash
-        run: |
-          npm ci --no-fund --no-audit
-          node node_modules/@playwright/test/cli.js install chromium
-      - name: Every check
+        run: npm ci --no-fund --no-audit
+      - name: Install the browser
+        if: matrix.part == 'window'
         shell: bash
-        run: python scripts/check-all.py --keep-going
+        run: node node_modules/@playwright/test/cli.js install chromium
+      - name: This part's checks
+        shell: bash
+        run: python scripts/check-all.py --keep-going --verbose ${{ matrix.steps }}

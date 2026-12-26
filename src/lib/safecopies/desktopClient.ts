@@ -11,6 +11,8 @@ import type {
   DailyReading,
   DailyRun,
   ListRef,
+  Packing,
+  PackingReading,
   RepositoryCopies,
   SafeCopiesReading,
 } from "./types";
@@ -123,6 +125,37 @@ export async function readDaily(
       daily: result.data as unknown as DailyRun,
       refusal: result.ok ? null : result.refusal,
     }),
+  );
+}
+
+function packingOf(result: CopyResult): PackingReading {
+  const packing = result?.data as unknown as Packing | undefined;
+  return {
+    state: "ready",
+    packing: Array.isArray(packing?.lists) ? packing : null,
+  };
+}
+
+/** What packing the earlier copies would free, and what is packed already (0.221.0). Only reads. */
+export async function readPacking(
+  onProgress?: OnProgress,
+): Promise<PackingReading> {
+  if (inBrowser()) return BROWSER;
+  return ask<CopyResult, PackingReading>(
+    "safe_copies_packing",
+    { onProgress: progressChannel(onProgress) },
+    packingOf,
+  );
+}
+
+/** Packs the earlier copies, after the owner's yes (0.221.0). */
+export async function packCopies(
+  onProgress?: OnProgress,
+): Promise<PackingReading> {
+  return ask<CopyResult, PackingReading>(
+    "safe_copies_pack",
+    { onProgress: progressChannel(onProgress) },
+    packingOf,
   );
 }
 

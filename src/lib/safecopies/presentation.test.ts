@@ -5,6 +5,8 @@ import {
   copyCounts,
   DAILY_TIMES,
   kindKey,
+  packedCounts,
+  packingTotals,
   listKey,
   setName,
   summarise,
@@ -182,5 +184,81 @@ describe("safe copies on Home", () => {
     expect(kindKey("game-derived")).toBe("safe-copies-kind-game-derived");
     expect(kindKey("personal")).toBe("safe-copies-kind-personal");
     expect(kindKey("something-new")).toBe("safe-copies-kind-other");
+  });
+
+  it("adds up what waits and what is packed over every list, and says why it waits (0.221.0)", () => {
+    const totals = packingTotals({
+      applied: false,
+      refused: null,
+      lists: [
+        {
+          repository: "a",
+          waiting: 2,
+          waitingBytes: 900,
+          about: 30,
+          held: { files: 1, plain: 100, packed: 4 },
+          wait: "a game is running",
+        },
+        { repository: "b", problem: "no list" },
+        {
+          repository: "c",
+          waiting: 1,
+          waitingBytes: 100,
+          about: 10,
+          started: "2026-12-24",
+          held: { files: 0, plain: 0, packed: 0 },
+        },
+      ],
+    });
+    expect(totals).toEqual({
+      waiting: 3,
+      waitingBytes: 1000,
+      about: 40,
+      held: { files: 1, plain: 100, packed: 4 },
+      started: true,
+      wait: "a game is running",
+      problem: "no list",
+    });
+  });
+
+  it("counts what was packed, what is left, and the first that failed (0.221.0)", () => {
+    const done = (over: object) => ({
+      files: 0,
+      plain: 0,
+      packed: 0,
+      left: 0,
+      stopped: null,
+      failed: [],
+      ...over,
+    });
+    expect(
+      packedCounts({
+        applied: true,
+        refused: null,
+        lists: [
+          { repository: "a", done: done({ files: 2, plain: 900, packed: 30 }) },
+          { repository: "b" },
+          {
+            repository: "c",
+            done: done({
+              files: 1,
+              plain: 10,
+              packed: 1,
+              left: 4,
+              stopped: "a game is running",
+              failed: [{ path: "x", error: "bad" }],
+            }),
+          },
+        ],
+      }),
+    ).toEqual({
+      files: 3,
+      plain: 910,
+      packed: 31,
+      left: 4,
+      why: "a game is running",
+      failed: 1,
+      firstProblem: "x: bad",
+    });
   });
 });

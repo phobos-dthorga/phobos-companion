@@ -69,7 +69,7 @@ build and run a newer one over the top; to remove it, use Windows' **Installed a
 
 ## Try it from source
 
-You need Rust through rustup, Node 22 with npm 10, Python 3.10 or newer, and on Windows the WebView2 runtime.
+You need Rust through rustup, Node 22 with npm 10, Python 3.14, and on Windows the WebView2 runtime.
 
 ```powershell
 git clone --recurse-submodules https://github.com/phobos-dthorga/phobos-companion

@@ -31,6 +31,81 @@
       "why": "It is the only choice that keeps the one-press install and has Microsoft's written permission for each of its own files we would ship. The cost is Visual Studio 2022; this PC has only 2026. If the add-on won't load without the six files, building it yourself is the fallback",
       "from": "docs/release-audit.md",
       "asked": "2026-12-24"
+    },
+    {
+      "id": "cg-left-behind",
+      "question": "Settings in play lists the settings files of mods no longer on this PC. Should it also offer to put them away?",
+      "options": [
+        {
+          "id": "list",
+          "label": "Only list them",
+          "detail": "As now. They do no harm, take almost no room, and a mod that comes back finds its settings"
+        },
+        {
+          "id": "put-away",
+          "label": "Offer to put one away",
+          "detail": "Moved to a folder you can bring it back from, one at a time, on a press and a yes"
+        },
+        {
+          "id": "clean-up",
+          "label": "Give them a group in Clean up",
+          "detail": "Deleted with the rest you choose there, starting unchosen"
+        }
+      ],
+      "lean": "list",
+      "why": "Nothing is gained by removing them, and a mod you try again next month starts as you left it",
+      "from": "docs/design-record.md",
+      "asked": "2026-12-24"
+    },
+    {
+      "id": "cg-settings-next-game",
+      "question": "Settings in play reads RimWorld's mods. Which game should it learn next?",
+      "options": [
+        {
+          "id": "wait",
+          "label": "None for now",
+          "detail": "Until you play one where you want it"
+        },
+        {
+          "id": "zomboid",
+          "label": "Project Zomboid",
+          "detail": "Its sandbox options and the mods' own options files"
+        },
+        {
+          "id": "ostranauts",
+          "label": "Ostranauts",
+          "detail": "Its mods' settings files, where they keep any"
+        },
+        {
+          "id": "kenshi",
+          "label": "Kenshi",
+          "detail": "Few of its mods have settings, so there is little to show"
+        }
+      ],
+      "lean": "wait",
+      "why": "The page itself is ready for any game, so each one is a small reader, best written when you are playing it",
+      "from": "docs/design-record.md",
+      "asked": "2026-12-24"
+    },
+    {
+      "id": "cg-small-files",
+      "question": "Keeping files small in place was measured. A save copy shrank 5 times in 2 seconds, but 500 small decompiled files only halved and took 5 seconds. When that part is built (slice cg-s8), should it take the many small files too?",
+      "options": [
+        {
+          "id": "big-only",
+          "label": "Only the big files",
+          "detail": "Save copies and the indexes: most of the room, in seconds"
+        },
+        {
+          "id": "all",
+          "label": "The small ones too",
+          "detail": "Some 50,000 decompiled files: many minutes the first time, for about half their size"
+        }
+      ],
+      "lean": "big-only",
+      "why": "Nearly all of the room is in a few large files",
+      "from": "docs/design-record.md",
+      "asked": "2026-12-24"
     }
   ]
 }

@@ -17,6 +17,7 @@ const listing = {
       group: "Install backups",
       items: 40,
       bytes: 3 * GB,
+      plain: 20 * GB,
       why: "older backups",
     },
     {
@@ -116,6 +117,9 @@ test.describe("Clean up (0.27.0)", () => {
     await expect(
       panel.getByRole("button", { name: /^Install backups/ }),
     ).toHaveAttribute("aria-pressed", "false");
+    await expect(
+      panel.getByRole("button", { name: /^Install backups/ }),
+    ).toContainText("Packed: it holds 20 GB");
     await expect(
       panel.getByRole("button", { name: /^Kit build folder/ }),
     ).toHaveAttribute("aria-pressed", "true");

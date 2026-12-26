@@ -3,6 +3,8 @@ export type CleanupGroup = {
   group: string;
   items: number;
   bytes: number;
+  /** What the group holds, when some of it is packed (0.221.0): `bytes` is only what removing it would free. */
+  plain?: number | null;
   why: string;
 };
 

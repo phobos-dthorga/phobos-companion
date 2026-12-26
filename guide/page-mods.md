@@ -17,7 +17,7 @@ At the top, [when only a mod's docs differ](task-docs-only-changes): show it as 
 - **Installed now** and **After installing**, side by side: the [changelog entries](term-changelog-entry) each copy has, the files that would change, settings, and in-game tests to look out for.
 - **Only its changelog's words differ** on a mod whose changelog was only reworded, or had lines taken out of older versions: nothing in it is new or gone. The rewordings and the **lines trimmed** are folded away under their own headings; open one to read them.
 - **Install from the repository** and **Back up the installed copy**. Each asks first, in words.
-- **Backups**, newest first. **What going back changes** shows what you would gain and lose; **Go back to this** does it. **Remove repeated backups** deletes backups that repeat the one before them, keeping the oldest of each run.
+- **Backups**, newest first. **What going back changes** shows what you would gain and lose; **Go back to this** does it. **Remove repeated backups** deletes backups that repeat the one before them, keeping the oldest of each run. **Keep each file once** packs backups still kept as a zip or a folder.
 
 - **Compare** beside a changed picture or sound in **Show the files**: installed now against **In the repository**, or against a
   backup, with the same views as the code viewer. See [Compare a changed picture or sound](task-compare-pictures-sounds).

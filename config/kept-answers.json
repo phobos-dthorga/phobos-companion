@@ -43,9 +43,9 @@
       "shape": "8429c40cd94ba9e9"
     },
     "mod_installs": {
-      "layout": 1,
+      "layout": 2,
       "types": ["mods/types.ts#RepositoryInstalls"],
-      "shape": "895539dc4d4e809b"
+      "shape": "d74e6c056c1b4844"
     },
     "mod_list_check": {
       "layout": 1,

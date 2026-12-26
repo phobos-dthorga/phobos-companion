@@ -72,6 +72,7 @@
     names,
     newMods,
     SAME_WORDS,
+    wholeBackups,
     preflight,
     SETTING_WORDS,
     shortCommit,
@@ -111,6 +112,13 @@
   let { game }: { game: GameHome } = $props();
 
   /** A move waiting for the owner's yes, and where on the page its question is shown. */
+  /** A move over a repository's backups: how many it touches, and their size. */
+  type BackupsOf = {
+    place: string;
+    repository: string;
+    count: number;
+    size: number;
+  };
   type Asking =
     | {
         kind: "mod";
@@ -128,13 +136,8 @@
         groups: { repository: string; mods: ModInstall[] }[];
       }
     | { kind: "encode"; place: string; mods: TextureMod[] }
-    | {
-        kind: "dedupe";
-        place: string;
-        repository: string;
-        count: number;
-        size: number;
-      };
+    | ({ kind: "dedupe" } & BackupsOf)
+    | ({ kind: "pack" } & BackupsOf);
 
   /** How long the page waits before reading again when the window comes back into focus. */
   const FOCUS_READ_AFTER_MS = 15_000;
@@ -399,10 +402,10 @@
           group.repository,
         );
       }
-    } else if (now.kind === "dedupe") {
-      working = started(t(MOVE_WORDS.dedupe.working, { count: now.count }));
+    } else if (now.kind === "dedupe" || now.kind === "pack") {
+      working = started(t(MOVE_WORDS[now.kind].working, { count: now.count }));
       hear(
-        await makeMove(game.id, now.repository, "dedupe", [], null, hearWork),
+        await makeMove(game.id, now.repository, now.kind, [], null, hearWork),
         now.repository,
       );
     } else {
@@ -701,8 +704,8 @@
               game: game.name,
             },
           )}
-        {:else if now.kind === "dedupe"}
-          {t(MOVE_WORDS.dedupe.confirm, {
+        {:else if now.kind === "dedupe" || now.kind === "pack"}
+          {t(MOVE_WORDS[now.kind].confirm, {
             count: now.count,
             size: formatSize(now.size),
           })}
@@ -782,8 +785,8 @@
               : t("mods-yes-install-all")
             : now.kind === "encode"
               ? t("mods-yes-encode")
-              : now.kind === "dedupe"
-                ? t(MOVE_WORDS.dedupe.yes)
+              : now.kind === "dedupe" || now.kind === "pack"
+                ? t(MOVE_WORDS[now.kind].yes)
                 : t(MOVE_WORDS[now.move].yes)}
         </button>
         <button
@@ -1400,11 +1403,17 @@
         </li>
       {/each}
     </ol>
+    {@const whole = wholeBackups(repository.status)}
     <p class="muted how">
       {t("mods-space", {
         size: formatSize(repository.status.space.backups),
         free: formatSize(repository.status.space.backupsFree) || "?",
       })}
+      {#if (repository.status.space.backupsShared ?? 0) > 0}
+        {t("mods-space-shared", {
+          size: formatSize(repository.status.space.backupsShared ?? 0),
+        })}
+      {/if}
     </p>
     {#if (repository.status.space.duplicates ?? 0) > 0}
       {@const place = `${repository.repository}/dedupe`}
@@ -1429,6 +1438,35 @@
               count: repository.status.space.duplicates ?? 0,
               size: repository.status.space.duplicatesSize ?? 0,
             })}>{t(MOVE_WORDS.dedupe.button)}</button
+        >
+        {#if asking?.place === place}
+          {@render question()}
+        {/if}
+      </div>
+    {/if}
+    {#if whole.count > 0}
+      {@const place = `${repository.repository}/pack`}
+      <div class="repeats">
+        <p>
+          <span aria-hidden="true">⊞</span>
+          {t("mods-whole", {
+            count: whole.count,
+            size: formatSize(whole.size),
+          })}
+        </p>
+        <button
+          type="button"
+          class="move-button"
+          disabled={keptAt !== null || locked() || busy !== null}
+          aria-pressed={asking?.place === place}
+          onclick={() =>
+            ask({
+              kind: "pack",
+              place,
+              repository: repository.repository,
+              count: whole.count,
+              size: whole.size,
+            })}>{t(MOVE_WORDS.pack.button)}</button
         >
         {#if asking?.place === place}
           {@render question()}

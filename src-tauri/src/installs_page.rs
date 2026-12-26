@@ -29,7 +29,7 @@ const TEXTURES_SURFACE: &str = "textures";
 const PAIRS: &str = "pairs";
 const PAIRS_SURFACE: &str = "texture-pairs";
 const CONFIG: [&str; 2] = ["config", "installs.json"];
-const MOVES: [&str; 5] = ["build", "install", "backup", "restore", "dedupe"];
+const MOVES: [&str; 6] = ["build", "install", "backup", "restore", "dedupe", "pack"];
 /// The plan of what is committed, on GitHub and safe to install (0.195.0; phobos-modkit 1.278.0): it only reads.
 const COMMITTED: &str = "committed";
 /// Installing that plan from a clean copy of the last pushed commit, after the owner's yes to the plan with this fingerprint.
@@ -190,6 +190,8 @@ pub fn move_arguments(root: &Path, action: &str, mods: &[String], backup: Option
         ("restore", 1, _) => return Err("going back needs one of the mod's backups".to_owned()),
         ("dedupe", 0, None) => arguments,
         ("dedupe", 1, None) => arguments.extend(mod_arguments(mods)?),
+        // Every backup not yet kept as a list of files, the older zips included (0.221.0; kit 1.336.0).
+        ("pack", 0, None) => arguments.flag("--zips"),
         _ => return Err(format!("{action} was asked with the wrong mods or backup")),
     };
     Ok(arguments.json())

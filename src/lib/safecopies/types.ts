@@ -125,6 +125,43 @@ export interface CopyResult {
   };
 }
 
+/** One list's packing (0.221.0; kit 1.336.0 `safe-copies pack`): what waits, what it would take, and what is packed already. */
+export interface PackingList {
+  repository: string;
+  game?: string;
+  /** Why the kit could not read this list. */
+  problem?: string;
+  started?: string | null;
+  waiting?: number;
+  waitingBytes?: number;
+  /** A guess at the size after, from the largest one. */
+  about?: number;
+  held?: { files: number; plain: number; packed: number };
+  /** Why packing would wait now, such as a running game. */
+  wait?: string | null;
+  done?: {
+    files: number;
+    plain: number;
+    packed: number;
+    left: number;
+    stopped: string | null;
+    failed: { path: string; error: string }[];
+  };
+}
+
+export interface Packing {
+  applied: boolean;
+  refused: string | null;
+  lists: PackingList[];
+}
+
+/** `packing` is null when the tool kit in use does not pack yet. */
+export type PackingReading =
+  | { state: "reading" }
+  | { state: "browser" }
+  | Failed
+  | { state: "ready"; packing: Packing | null };
+
 export type SafeCopiesReading =
   | { state: "reading" }
   | { state: "browser" }

@@ -21,7 +21,13 @@ fn merges_the_kits_own_leftovers_seen_from_every_repository_once() {
     assert_eq!(notes, ["a save in use"]);
     assert_eq!(
         groups[0],
-        Group { group: "Kit build folder".to_owned(), items: 1, bytes: 100, why: "the development build".to_owned() }
+        Group {
+            group: "Kit build folder".to_owned(),
+            items: 1,
+            bytes: 100,
+            plain: None,
+            why: "the development build".to_owned()
+        }
     );
     assert_eq!((groups[1].group.as_str(), groups[1].items, groups[1].bytes), ("Install backups", 2, 12));
 }
@@ -50,4 +56,20 @@ fn after_cleaning_the_notes_of_what_could_not_go_come_first_and_once() {
         vec!["Left alone: b".to_owned(), "Could not delete a.log".to_owned()],
     );
     assert_eq!(notes, ["Could not delete a.log", "Left alone: b"]);
+}
+
+#[test]
+fn a_group_with_packed_backups_also_says_what_they_hold() {
+    let found = answer(
+        json!([
+            {"group": "Install backups", "path": "D:/b/1", "bytes": 5, "why": "older"},
+            {"group": "Install backups", "path": "D:/b/2.list", "bytes": 1, "plain": 90, "why": "older"},
+            {"group": "Tests", "path": "D:/t", "bytes": 3, "why": "left"},
+        ]),
+        0,
+    );
+    let (groups, bytes, _, _) = merge(&[found]);
+    assert_eq!(bytes, 9);
+    assert_eq!((groups[0].bytes, groups[0].plain), (6, Some(95)));
+    assert_eq!((groups[1].bytes, groups[1].plain), (3, None));
 }

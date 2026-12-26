@@ -6,7 +6,7 @@ words: disk, space, clean, delete, free, cache, old backups
 see: term-backup
 ---
 1. Open **Settings** (the **S** key), on the **Backups and space** tab, at **Clean up**. It lists what the tools, builds and tests left behind, by group, with how much each holds and why it may go.
-2. Choose the groups. Install backups start unchosen.
+2. Choose the groups. Install backups start unchosen. Where a group is **packed**, it says what it holds as well as what removing it frees.
 3. Press **Clean up**, and confirm.
 
 Nothing goes that the list did not name, and nothing goes without your confirmation.

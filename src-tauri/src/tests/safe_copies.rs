@@ -138,3 +138,13 @@ fn a_refusal_comes_back_with_its_reason_and_a_run_with_its_title() {
     assert_eq!(copied.title, "Safe copies: 3 files copied");
     assert_eq!(copied.data["results"][0]["destination"], "local");
 }
+
+#[test]
+fn packing_only_looks_until_it_is_asked_to_pack() {
+    let games = Path::new("D:/list/games.json");
+    assert_eq!(
+        pack_arguments(games, false),
+        ["safe-copies", "pack", "--games", "D:/list/games.json", "--no-redact", "--json"]
+    );
+    assert!(pack_arguments(games, true).contains(&"--apply".to_owned()));
+}

@@ -1303,6 +1303,18 @@ async fn safe_copies_set_daily(
     blocking(move || safe_copies::set_daily(at.as_deref(), times.unwrap_or(1), Some(&hearing(on_progress)))).await
 }
 
+/// What packing the earlier copies would free, and what is packed already (0.221.0). Only reads.
+#[tauri::command]
+async fn safe_copies_packing(on_progress: Channel<kit::Progress>) -> Result<safe_copies::CopyResult, Failure> {
+    blocking(move || safe_copies::packing(Some(&hearing(on_progress)))).await
+}
+
+/// Packs the earlier copies, once the owner confirms (0.221.0).
+#[tauri::command]
+async fn safe_copies_pack(on_progress: Channel<kit::Progress>) -> Result<safe_copies::CopyResult, Failure> {
+    blocking(move || safe_copies::pack(Some(&hearing(on_progress)))).await
+}
+
 /// Restore: copies one set, or one training of it, into a folder the owner picked, once they confirm (0.43.0).
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
@@ -3487,6 +3499,8 @@ pub fn run() {
             safe_copies_restore,
             safe_copies_let_go,
             safe_copies_daily,
+            safe_copies_packing,
+            safe_copies_pack,
             safe_copies_set_daily,
             claims_list,
             decisions_list,

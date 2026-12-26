@@ -6,7 +6,7 @@ see: task-go-back, task-back-up-mod, term-install-record, task-clean-up
 ---
 A whole copy of an installed mod, kept so you can go back to it. **Every install makes one** of the copy it replaces, and **Back up the installed copy** makes one on request.
 
-**Each backup is one zip file**, about a fifth of the size of the folder it holds: encoded textures shrink to an eighth, while pictures and sounds stay as they are. Windows opens one like a folder. A zip is checked file for file before anything is let go. Backups made before 0.68.0 were folders: **the next install or go-back packs them**, each checked the same way first, and says how much space that saved.
+**A backup keeps each file once, however many backups hold it.** Most of one repeats the one before, so it takes little room of its own; the size beside it is what removing it would free. Backups made before 0.221.0 were zips or folders: they still work, and **Keep each file once** on **Mods** packs them, each checked file for file first. To get a backup as one zip, use the tools' `installs export` from a command line.
 
 Backups are named for the moment they were made, and each carries the changelog it was installed with, so the Companion can say what going back would change.
 

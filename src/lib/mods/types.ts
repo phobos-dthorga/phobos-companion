@@ -63,6 +63,8 @@ export type Copy = {
   sameAs?: string | null;
   /** How it repeats it: the same file for file, or only rebuilt from unchanged sources. */
   sameKind?: "identical" | "rebuilt" | null;
+  /** How a backup is kept (kit 1.336.0): a list of files each kept once, or, from before it, a zip or a plain folder. */
+  form?: "list" | "zip" | "folder" | null;
 };
 
 export type Backup = Copy & { delta: Delta };
@@ -160,6 +162,8 @@ export type InstallsStatus = {
     /** Backups that repeat the one before them, and their size (kit 1.40.0). */
     duplicates?: number;
     duplicatesSize?: number;
+    /** The part of `backups` that several backups share, each file kept once (kit 1.336.0). */
+    backupsShared?: number;
   };
   mods: ModInstall[];
 };
@@ -170,7 +174,8 @@ export type RepositoryInstalls = {
   command_line: string;
 };
 
-export type Move = "backup" | "restore" | "install" | "build" | "dedupe";
+export type Move =
+  "backup" | "restore" | "install" | "build" | "dedupe" | "pack";
 
 /** One active mod's encoded textures against its pictures (kit 1.21.0 rimworld-textures; unpacked from kit 1.57.0). */
 export type TextureMod = {

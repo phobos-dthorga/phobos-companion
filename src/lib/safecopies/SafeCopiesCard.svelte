@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import { LOCALE, t } from "../i18n/runtime";
   import AskSession from "../notes/AskSession.svelte";
+  import EarlierCopies from "./EarlierCopies.svelte";
   import ProgressBar from "../shell/ProgressBar.svelte";
   import { heard, started } from "../shell/progress";
   import { formatWhen } from "../shell/dates";
@@ -576,6 +577,7 @@
         {/if}
       {/each}
     {/if}
+    <EarlierCopies />
     {#if daily.state === "ready" || daily.state === "failed"}
       <div class="daily" role="group" aria-labelledby="safe-copies-daily-title">
         <h3 id="safe-copies-daily-title">{t("safe-copies-daily-title")}</h3>

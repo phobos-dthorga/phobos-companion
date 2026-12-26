@@ -126,6 +126,11 @@
                 count: group.items,
               })}</span
             >
+            {#if group.plain}
+              <span class="small muted"
+                >{t("cleanup-group-packed", { size: size(group.plain) })}</span
+              >
+            {/if}
             <span class="small muted">{group.why}</span>
           </button>
         {/each}

@@ -4,6 +4,24 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.221.0] - 2026-12-27
+
+**Older safe copies and mod backups can take far less room, and the pages say how much first** (slice cg-s5.8 of
+phobos-rimworld; the owner's cards of 23 Dec 2026: "Pack each alone" and "Store each file once"). For every game. No new setting.
+docs/design-record.md.
+
+### Added
+
+- **Safe copies says what packing the older copies of your saves would free, and packs them after your yes.** From then on the daily
+  run keeps up. The newest copy of each stays plain, and it waits while a game runs. src/lib/safecopies/EarlierCopies.svelte.
+- **Mods packs backups still kept as a zip or a folder**, with **Keep each file once**, and says how much of the backups' room they
+  share. src-tauri/src/installs_page.rs.
+- **Clean up says what a packed group holds**, beside what removing it frees.
+
+### Fixed
+
+- **The README names Python 3.14**, which the tools need, to build the Companion from source.
+
 ## [0.220.0] - 2026-12-24
 
 **See what every mod's settings hold, what changed and when, and put a mod's settings back** (slice cg-s4.1, slice cg-s4.4

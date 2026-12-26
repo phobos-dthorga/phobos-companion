@@ -2,6 +2,7 @@ import type {
   CopyResult,
   DestinationState,
   ListRef,
+  Packing,
   RepositoryCopies,
   SafeSet,
 } from "./types";
@@ -151,5 +152,56 @@ export function checkCounts(result: CopyResult): {
     checked: found.reduce((n, d) => n + d.checked, 0),
     problems: problems.length,
     firstProblem: problems[0] ?? null,
+  };
+}
+
+/** What the packing panel says, over every list (0.221.0): what waits, what is packed, and why it would wait now. */
+export function packingTotals(packing: Packing): {
+  waiting: number;
+  waitingBytes: number;
+  about: number;
+  held: { files: number; plain: number; packed: number };
+  started: boolean;
+  wait: string | null;
+  problem: string | null;
+} {
+  const lists = packing.lists;
+  const sum = (of: (list: Packing["lists"][number]) => number | undefined) =>
+    lists.reduce((total, list) => total + (of(list) ?? 0), 0);
+  return {
+    waiting: sum((l) => l.waiting),
+    waitingBytes: sum((l) => l.waitingBytes),
+    about: sum((l) => l.about),
+    held: {
+      files: sum((l) => l.held?.files),
+      plain: sum((l) => l.held?.plain),
+      packed: sum((l) => l.held?.packed),
+    },
+    started: lists.some((l) => l.started),
+    wait: lists.find((l) => l.wait)?.wait ?? null,
+    problem: lists.find((l) => l.problem)?.problem ?? null,
+  };
+}
+
+/** What a packing did, over every list: how many, their sizes before and after, and what was left or failed. */
+export function packedCounts(packing: Packing): {
+  files: number;
+  plain: number;
+  packed: number;
+  left: number;
+  why: string | null;
+  failed: number;
+  firstProblem: string | null;
+} {
+  const done = packing.lists.flatMap((l) => (l.done ? [l.done] : []));
+  const failed = done.flatMap((d) => d.failed);
+  return {
+    files: done.reduce((n, d) => n + d.files, 0),
+    plain: done.reduce((n, d) => n + d.plain, 0),
+    packed: done.reduce((n, d) => n + d.packed, 0),
+    left: done.reduce((n, d) => n + d.left, 0),
+    why: done.find((d) => d.stopped)?.stopped ?? null,
+    failed: failed.length,
+    firstProblem: failed[0] ? `${failed[0].path}: ${failed[0].error}` : null,
   };
 }

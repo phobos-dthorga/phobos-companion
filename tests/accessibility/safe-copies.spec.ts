@@ -172,17 +172,73 @@ function withGameList() {
   ];
 }
 
+/** What packing the earlier copies would do (kit 1.336.0): 82 saves wait, 3 are packed. */
+function packingAnswer(wait: string | null) {
+  return {
+    ok: true,
+    title: "Would pack 82 earlier copies",
+    refusal: null,
+    data: {
+      ok: true,
+      applied: false,
+      refused: null,
+      freedRecords: 0,
+      lists: [
+        {
+          repository: "shared-tools",
+          game: "first",
+          sets: ["saves"],
+          waiting: 82,
+          waitingBytes: 32_000_000_000,
+          about: 360_000_000,
+          started: null,
+          refused: null,
+          held: { files: 3, plain: 1_100_000_000, packed: 42_000_000 },
+          wait,
+        },
+      ],
+    },
+  };
+}
+
+function packedAnswer() {
+  const answer = packingAnswer(null);
+  return {
+    ...answer,
+    data: {
+      ...answer.data,
+      applied: true,
+      lists: [
+        {
+          ...answer.data.lists[0],
+          done: {
+            files: 80,
+            plain: 31_000_000_000,
+            packed: 1_200_000_000,
+            left: 2,
+            stopped: "a game is running",
+            failed: [],
+          },
+        },
+      ],
+    },
+  };
+}
+
 async function open(
   page: Page,
   copies: unknown,
   daily = dailyAnswer(null),
   setTo = dailyAnswer("03:00"),
+  wait: string | null = null,
 ) {
   await mockHost(page, {
     safe_copies_daily: { result: daily },
     safe_copies_set_daily: { result: setTo },
     home_status: { result: sampleHome() },
     kit_status: healthyKit,
+    safe_copies_packing: { result: packingAnswer(wait) },
+    safe_copies_pack: { result: packedAnswer() },
     safe_copies_status: { result: copies },
     safe_copies_copy: {
       progress: [
@@ -406,6 +462,52 @@ test.describe("Safe copies, its own page since 0.95.0 (0.42.0)", () => {
       card.getByRole("group", { name: "Waiting for your yes" }),
     ).toHaveCount(1);
     await noViolations(page);
+  });
+
+  test("earlier copies say what packing frees, and pack only after a yes (0.221.0)", async ({
+    page,
+  }) => {
+    await open(page, COPIES);
+    const earlier = page.getByRole("group", {
+      name: "Earlier copies, kept small",
+    });
+    await expect(earlier).toContainText("3 earlier copies are packed");
+    await expect(earlier).toContainText("82 earlier copies could be packed");
+    await earlier
+      .getByRole("button", { name: "Pack the earlier copies" })
+      .click();
+    const ask = earlier.getByRole("group", { name: "Waiting for your yes" });
+    await expect(ask).toContainText("Pack 82 earlier copies");
+    await noViolations(page);
+    await expect(earlier.getByRole("status")).toHaveCount(0);
+    await ask.getByRole("button", { name: "Yes, pack them" }).click();
+    await expect(earlier.getByRole("status")).toContainText(
+      "Packed 80 earlier copies",
+    );
+    await expect(earlier.getByRole("status")).toContainText(
+      "2 wait for the next run: a game is running.",
+    );
+  });
+
+  test("packing waits while a game runs, and says so (0.221.0)", async ({
+    page,
+  }) => {
+    await open(
+      page,
+      COPIES,
+      undefined,
+      undefined,
+      "a game is running (first.exe)",
+    );
+    const earlier = page.getByRole("group", {
+      name: "Earlier copies, kept small",
+    });
+    await expect(earlier).toContainText(
+      "It waits for now: a game is running (first.exe).",
+    );
+    await expect(
+      earlier.getByRole("button", { name: "Pack the earlier copies" }),
+    ).toBeDisabled();
   });
 
   test("the daily run is set with a press and says when it runs (0.44.0)", async ({

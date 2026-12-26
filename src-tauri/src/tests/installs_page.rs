@@ -52,6 +52,11 @@ fn each_move_takes_the_mods_it_needs_and_no_others() {
         ["installs", "dedupe", "--root", "repo", "--mod", "Thing", "--json"]
     );
     assert!(move_arguments(root, "dedupe", &[], Some("Thing-20261118-200751")).is_err());
+    assert_eq!(
+        move_arguments(root, "pack", &[], None).unwrap(),
+        ["installs", "pack", "--root", "repo", "--zips", "--json"]
+    );
+    assert!(move_arguments(root, "pack", &names(&["Thing"]), None).is_err());
     assert!(move_arguments(root, "backup", &names(&["Thing", "Other"]), None).is_err());
     assert!(move_arguments(root, "restore", &names(&["Thing"]), None).is_err());
     assert!(move_arguments(root, "restore", &names(&["Thing"]), Some("../Thing")).is_err());

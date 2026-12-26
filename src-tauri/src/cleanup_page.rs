@@ -25,6 +25,8 @@ pub struct Group {
     pub group: String,
     pub items: u64,
     pub bytes: u64,
+    /// What the group holds, when some of it is packed (0.221.0; kit 1.336.0): `bytes` is only what removing it would free.
+    pub plain: Option<u64>,
     pub why: String,
 }
 
@@ -49,7 +51,7 @@ fn roots() -> Result<Vec<Repository>, Failure> {
 
 /// The groups as one listing, items merged by path across the repositories' listings.
 pub fn merge(answers: &[Value]) -> (Vec<Group>, u64, u64, Vec<String>) {
-    let mut seen: BTreeMap<String, (String, u64, String)> = BTreeMap::new();
+    let mut seen: BTreeMap<String, (String, u64, Option<u64>, String)> = BTreeMap::new();
     let mut daemons = 0;
     let mut notes = Vec::new();
     for answer in answers {
@@ -59,6 +61,7 @@ pub fn merge(answers: &[Value]) -> (Vec<Group>, u64, u64, Vec<String>) {
                 (
                     item["group"].as_str().unwrap_or_default().to_owned(),
                     item["bytes"].as_u64().unwrap_or(0),
+                    item["plain"].as_u64(),
                     item["why"].as_str().unwrap_or_default().to_owned(),
                 )
             });
@@ -79,9 +82,13 @@ pub fn merge(answers: &[Value]) -> (Vec<Group>, u64, u64, Vec<String>) {
         }
     }
     let mut groups: BTreeMap<String, Group> = BTreeMap::new();
-    for (group, bytes, why) in seen.into_values() {
-        let entry = groups.entry(group.clone()).or_insert(Group { group, items: 0, bytes: 0, why: why.clone() });
+    for (group, bytes, plain, why) in seen.into_values() {
+        let entry =
+            groups.entry(group.clone()).or_insert(Group { group, items: 0, bytes: 0, plain: None, why: why.clone() });
         entry.items += 1;
+        if plain.is_some() || entry.plain.is_some() {
+            entry.plain = Some(entry.plain.unwrap_or(entry.bytes) + plain.unwrap_or(bytes));
+        }
         entry.bytes += bytes;
         if entry.why != why {
             entry.why = "several reasons".to_owned();

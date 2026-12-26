@@ -142,7 +142,6 @@ RimSort itself goes when the owner says; nothing here removes it.
 | **S1: design records joined to code** | [history/cross-links-proposal.md](history/cross-links-proposal.md) | A way to tie a design record's sections to the code that builds them. **The owner's choice** (Decisions page): after the game-files work (saves, screenshots, what changed since you last played) |
 | **S5: rules joined to the checks that enforce them** | [history/cross-links-proposal.md](history/cross-links-proposal.md) | A list tying each rule to its check script. **The owner's choice**: after the game-files work, with S1 |
 | **Prefs, KeyPrefs and Knowledge views** | Game-files discussion | Low value; build only if the owner asks |
-| **Saves backup** (15 GB) | Records backup discussion | Its own decision: where, how often, how many |
 | **phobos-rimworld's kit pin** was at 1.30.0, ten versions behind | Noticed 19 Nov 2026 | **Done**: moved to 1.42.0 by another session (19 Nov 2026) |
 | **"Decisions waiting for you"** on Home | Owner's idea, 10 Nov 2026 | **Done**: folded into item 4, the Decisions page, with a count on Home |
 | **Atlas: stepping through saves**, and links from places to the atlas | `design-record.md`, atlas | Not scheduled |

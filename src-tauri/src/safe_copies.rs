@@ -36,6 +36,7 @@ const VERIFY: &str = "verify";
 const RESTORE: &str = "restore";
 const LET_GO: &str = "let-go";
 const SCHEDULE: &str = "schedule";
+const PACK: &str = "pack";
 /// The kit's rule for a set's or a training's name: letters, digits, dots, dashes and underscores, starting with a letter or digit.
 const MAX_SET_NAME: usize = 81;
 const CONFIG: [&str; 2] = ["config", "safe-copies.json"];
@@ -201,6 +202,27 @@ pub fn set_daily(at: Option<&str>, times: u8, listener: Option<kit::Listener>) -
     }
     allowed_by_manifest(&kit::read_manifest()?, TOOL, SCHEDULE).map_err(Failure::refused)?;
     Ok(result_of(&kit::run_hearing(TOOL, &schedule_arguments(at, at.is_none(), &games::list_file(), times), listener)?))
+}
+
+/// Packing the earlier copies of what repeats itself, such as saves (0.221.0; the owner's card of 23 Dec 2026, kit 1.336.0): what it
+/// would do, or with `apply` doing it, for every list on the owner's games list, as the daily run does.
+pub fn pack_arguments(games: &Path, apply: bool) -> Vec<String> {
+    let arguments = Args::new(TOOL, PACK).path("--games", games);
+    let arguments = if apply { arguments.flag("--apply") } else { arguments };
+    arguments.flag("--no-redact").json()
+}
+
+/// What waits to be packed, how much room that would free, and what is packed already. Only reads: without `--apply` the kit's
+/// report changes nothing.
+pub fn packing(listener: Option<kit::Listener>) -> Result<CopyResult, Failure> {
+    Ok(result_of(&kit::run_hearing(TOOL, &pack_arguments(&games::list_file(), false), listener)?))
+}
+
+/// Packs them, on the owner's yes. The kit checks each packed copy before its plain one goes, never touches the newest copy, stops
+/// when a game starts, and lets the daily run keep up from then on.
+pub fn pack(listener: Option<kit::Listener>) -> Result<CopyResult, Failure> {
+    allowed_by_manifest(&kit::read_manifest()?, TOOL, PACK).map_err(Failure::refused)?;
+    Ok(result_of(&kit::run_hearing(TOOL, &pack_arguments(&games::list_file(), true), listener)?))
 }
 
 /// A set's or a training's name, as the kit allows them.

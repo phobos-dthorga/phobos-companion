@@ -2671,3 +2671,23 @@ yes, refuses while the game runs or when the file is no longer the one it showed
 - **A value that looks like a key is hidden by its name or its shape**, and stays with the host until Show it is pressed.
 - **What changed goes back as far as the safe copies do**, and says the times are when they looked.
 - **Files left behind are only listed.** The game never clears them, they do no harm, and a mod may come back.
+
+## Packed copies and backups on their pages (built 24 Dec 2026, 0.221.0; phobos-rimworld's slice cg-s5.8)
+
+**The design is the same record's CG22**; the packing itself is the tool kit's (CG14 to CG20).
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | Give most of the safe copies' and the backups' room back, seeing first how much |
+| What does it stop them doing? | Opening an older save copy or backup straight from Explorer: Restore, or Go back, unpacks it |
+| How does it change the way they work? | After one press the daily run keeps up |
+| What outside it notices? | Nothing |
+
+**Risk: medium, and held by the kit**: a plain copy or an older backup goes only after its packed twin was read back and matched.
+
+**Agent choices, owner to revise:**
+
+- **Packing is for the whole PC**, as the daily run is, and shows on every game's Safe copies.
+- **The size after is a guess**, from the largest copy that waits.
+- **Older backups pack together, not one by one.**
+- **Clean up gives what removing a group frees, with what it holds beneath.** A packed backup alone frees little, since others share its files.

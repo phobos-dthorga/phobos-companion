@@ -501,8 +501,8 @@ The mechanism behind each page's rule in `AGENTS.md`. Every change also passes t
 - **Report links** (`report_links.rs`): the kit's `issue-links where` names each mod's repository; our new-issue text is kept
   first in `report-drafts/report.md`; listing their issues is `issue-links issues`, keyless, with Their reports on.
 - **Records** (`records_backup.rs`): `records backup` into the folder the setting `recordsBackupPath` names.
-- **Safe copies** (`safe_copies.rs`): `safe-copies run`, `verify`, `restore`, `let-go --apply` and `schedule`; set names and
-  times of day are checked.
+- **Safe copies** (`safe_copies.rs`): `safe-copies run`, `verify`, `restore`, `let-go --apply`, `schedule` and `pack` (a preview
+  without `--apply`, for every list on the games list); set names and times of day are checked.
 - **Settings in play** (`settings_play_page.rs`): the game's reader is found by its surface, `settings-in-play`; one mod at a time,
   since every value at once is some 28 MB. `put-back` runs only for a file and time the last answer offered, and writes only after
   a preview.

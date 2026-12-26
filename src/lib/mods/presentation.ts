@@ -1,6 +1,7 @@
 import { LOCALE } from "../i18n/runtime";
 export { formatWhen } from "../shell/dates";
 import type {
+  InstallsStatus,
   Entry,
   ModInstall,
   ModState,
@@ -59,6 +60,12 @@ export const MOVE_WORDS: Record<
     working: "mods-working-dedupe",
     yes: "mods-yes-dedupe",
   },
+  pack: {
+    button: "mods-action-pack",
+    confirm: "mods-confirm-pack",
+    working: "mods-working-pack",
+    yes: "mods-yes-pack",
+  },
 };
 
 /** How a backup repeats the one before it, in words. */
@@ -67,10 +74,26 @@ export const SAME_WORDS: Record<"identical" | "rebuilt", string> = {
   rebuilt: "mods-same-rebuilt",
 };
 
-/** Why a move can't be made now, as a message key, or null when it can. A backup only reads, and removing repeated backups
- * touches only the backups folder, so both may run beside the game. */
+/** The backups still kept whole, as a zip or a folder from before each file was kept once (0.221.0), and the room they take. */
+export function wholeBackups(status: InstallsStatus): {
+  count: number;
+  size: number;
+} {
+  const whole = status.mods
+    .flatMap((mod) => mod.backups)
+    .filter((backup) => backup.form === "zip" || backup.form === "folder");
+  return {
+    count: whole.length,
+    size: whole.reduce((sum, backup) => sum + (backup.size ?? 0), 0),
+  };
+}
+
+/** The moves that touch only the backups folder, or only read: these may run beside the game. */
+const BESIDE_THE_GAME: readonly Move[] = ["backup", "dedupe", "pack"];
+
+/** Why a move can't be made now, as a message key, or null when it can. */
 export function blockedBy(move: Move, gameRunning: string[]): string | null {
-  return move !== "backup" && move !== "dedupe" && gameRunning.length > 0
+  return !BESIDE_THE_GAME.includes(move) && gameRunning.length > 0
     ? "mods-blocked-running"
     : null;
 }

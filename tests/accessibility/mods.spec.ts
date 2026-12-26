@@ -72,6 +72,7 @@ function sampleInstalls(running: string[]) {
             spare: 1_073_741_824,
             duplicates: 1,
             duplicatesSize: 26_000_000,
+            backupsShared: 10_485_760,
           },
           mods: [
             {
@@ -187,6 +188,7 @@ function sampleInstalls(running: string[]) {
                   ...copy("backup", "1.1.0", {
                     backup: "SampleMod-20261117-120000",
                     taken: "2026-11-17T12:00:00",
+                    form: "zip",
                     size: 26_000_000,
                     direction: "older",
                   }),
@@ -759,7 +761,7 @@ for (const [name, viewport] of [
     }) => {
       await open(page);
       await openTab(page, "Installed and backups");
-      const repeats = page.locator(".repeats");
+      const repeats = page.locator(".repeats", { hasText: "repeats" });
       await expect(repeats).toContainText(
         "One backup repeats the one before it",
       );
@@ -778,6 +780,30 @@ for (const [name, viewport] of [
       await expect(card).toContainText(
         "only rebuilt, from source code that had not changed",
       );
+    });
+
+    test("backups from before each file was kept once are packed after a yes (0.221.0)", async ({
+      page,
+    }) => {
+      await open(page);
+      await openTab(page, "Installed and backups");
+      await expect(page.locator("main")).toContainText(
+        "10 MB of that is files several backups share, each kept once.",
+      );
+      const whole = page.locator(".repeats", { hasText: "still kept whole" });
+      await expect(whole).toContainText(
+        "One backup is still kept whole (25 MB)",
+      );
+      await whole.getByRole("button", { name: "Keep each file once" }).click();
+      const question = page.getByRole("group", { name: /Confirm/ });
+      await expect(question).toContainText(
+        "Keep each file of the one older backup once (25 MB)?",
+      );
+      await audit(page);
+      await question
+        .getByRole("button", { name: "Yes, keep each once" })
+        .click();
+      await expect(page.locator("main p.status").first()).not.toBeEmpty();
     });
 
     test("an entry opens the code behind it", async ({ page }) => {

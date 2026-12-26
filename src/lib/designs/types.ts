@@ -38,6 +38,8 @@ export interface SeenCount {
   passed: number;
   partial: number;
   failed: number;
+  /** Named rows accepted without the owner's word, by proof or as seen often: never passed (kit 1.334.0; absent from an older kit). */
+  accepted?: number;
   /** Named rows the test list does not hold, which can never pass. */
   missing: string[];
   /** Named rows that could not be looked up, their repository not being on this PC (kit 1.310.0; absent from an older kit). */

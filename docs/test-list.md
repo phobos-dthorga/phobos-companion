@@ -33,13 +33,17 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 | 5 | Save to the queue (0.202.0) | Open a handoff and press **Save to the queue**, then press it again | The first press says it is saved, with its name. The second says it is waiting already, and saves nothing |
 | 6 | A slice's rows in another repository (0.206.0) | On Designs, find **dp-s6** under **Design progress**, and press **phobos-companion 6** | Tests opens under **D'thorga Tools**, at this row. **Back** returns to Designs |
 | 14 | A slice built in another repository (0.209.0) | On Designs, find **sp-s2** under **D'thorga Companion's own speed**, press **Hand off**, then **Save to the queue** | The prompt says it is for a session in phobos-companion, and the words after saving name phobos-companion, not phobos-rimworld |
+| 35 | Accepted rows on Designs (0.222.0) | On Designs, point at the last mark of a slice whose count has a **+** beside it | The words say how many of its rows passed and how many were accepted without your word |
 
 ## Tests
 
 | # | What it shows | What to do | What passes |
 | --- | --- | --- | --- |
 | 7 | The Companion's own rows (0.206.0) | Open **Tests** (key 4), choose **D'thorga Tools** and the **Waiting** shelf, and press **Passed** on a row you have seen work | The rows of this list show, each with what to do and what passes. The verdict stays after you leave the page and come back, and Designs counts it on the slice that names the row |
-| 8 | The Seen often shelf (0.200.0) | Open **Tests** for RimWorld | **Seen often** is the first shelf, and each row on it says how many times, on how many days and in how many saves |
+| 8 | The Accepted shelf (0.200.0 as Seen often, 0.222.0) | Open **Tests** for RimWorld and press **Accepted** | Each row says whether it was accepted by proof or as seen often, on which version, and how many times on how many days |
+| 32 | Yours to look at (0.222.0) | Open **Tests** for RimWorld | The first shelf holds rows that each say what to look at, listen to or read, ten to a page |
+| 33 | The week's spot check (0.222.0) | On **Accepted**, answer one of the rows at the top with **Yes, it works** or **No** | The row leaves the spot check and the count goes down. After a **No** the lists are read again, and the row is under **Taken back** |
+| 34 | Take back (0.222.0) | On **Accepted**, press **Take back** on any row, then find it under **Taken back** and press **Take it back** | It moves to **Taken back** at once, and returns to **Accepted** after the second press |
 
 ## Plans
 

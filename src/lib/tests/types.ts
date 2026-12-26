@@ -64,7 +64,61 @@ export type OrderProblem = {
   detail: string;
 };
 
-export type VerdictWord = "passed" | "failed" | "cleared";
+/** What only the owner can settle about a row (kit 1.315.0). */
+export type OwnerWord = "look" | "sound" | "words" | "feel";
+
+/** Something that stands against a row in its own evidence, or a "no" in the spot check on a row accepted on the same note. */
+export type Fault = {
+  kind: "figure" | "failed" | "order" | "error" | "check" | "spot";
+  mod: string;
+  version: string;
+  time: string;
+  text: string;
+};
+
+/**
+ * How a row with no verdict stands (kit 1.315.0): accepted by proof or as seen often, which is never passed, or taken back by a
+ * fault or by the owner. `owner` names every claim only the owner can settle (kit 1.334.0; absent from an older kit), `but_for` those
+ * left on a row accepted by proof, and `short` what each way still lacks.
+ */
+export type Standing = {
+  way: "proof" | "often" | null;
+  text: string | null;
+  but_for: Record<string, OwnerWord>;
+  owner?: Record<string, OwnerWord>;
+  claims: number;
+  claims_state: "none" | "changed" | "unchecked" | "checked";
+  short: Record<string, string[]>;
+  taken_back: boolean;
+  by_owner: boolean;
+  mod: string;
+  version: string;
+  last: string;
+  faults: Fault[];
+};
+
+/** This week's few accepted rows to look at (kit 1.334.0), and whether the weaker way has stopped. */
+export type SpotCheck = {
+  week: string;
+  a_week: number;
+  /** The rows still to look at this week, by number. */
+  rows: string[];
+  answered: number;
+  recent: { asked: number; no: number; of: number; stop: number };
+  stopped: boolean;
+};
+
+/** An error of a mod's own that fits no row (kit 1.315.0). */
+export type OwnError = {
+  mod: string;
+  version: string;
+  method: string;
+  count: number;
+  last: string;
+  text: string;
+};
+
+export type VerdictWord = "passed" | "failed" | "taken-back" | "cleared";
 
 export type Verdict = { verdict: VerdictWord; time: string; note: string };
 
@@ -73,13 +127,14 @@ export type TestRow = {
   id: string;
   section: string;
   title: string;
-  status: "open" | "partial" | "passed" | "failed" | "seen";
+  status: "open" | "partial" | "passed" | "failed" | "seen" | "closed";
   cells: Record<string, string>;
   seen: Sighting[];
   evidence_keys: string[];
   parts?: PartCheck[];
   kinds?: string[];
   steady?: Steady | null;
+  standing?: Standing | null;
   versions?: Record<string, string>;
   order_problems?: OrderProblem[];
   verdict: Verdict | null;
@@ -104,6 +159,8 @@ export type TestList = {
   rows: TestRow[];
   unrowed: Unrowed[];
   order_problems: OrderProblem[];
+  spot_check?: SpotCheck | null;
+  own_errors?: OwnError[];
   command_line: string;
 };
 

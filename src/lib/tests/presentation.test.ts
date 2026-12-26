@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  askingCount,
   concerns,
+  faultsOf,
   figures,
   formatDay,
   howOften,
@@ -8,12 +10,14 @@ import {
   onShelf,
   partsSummary,
   plainText,
-  seenCount,
   shelfCount,
   shelfOf,
+  spotRows,
   steps,
+  takenBack,
+  yours,
 } from "./presentation";
-import type { PartCheck, Sighting, TestList, TestRow } from "./types";
+import type { PartCheck, Sighting, Standing, TestList, TestRow } from "./types";
 
 function part(name: string, extra: Partial<PartCheck> = {}): PartCheck {
   return {
@@ -197,9 +201,9 @@ describe("seen often (kit 1.293.0)", () => {
     short: often ? [] : ["2 of 3 days"],
   });
 
-  it("puts a row seen often on its own shelf, before seen once", () => {
+  it("puts a row seen often, and not accepted, with those seen once", () => {
     const seen = [sighting("2026-11-17T10:00:00Z")];
-    expect(shelfOf(row({ seen, steady: steady(true) }))).toBe("often");
+    expect(shelfOf(row({ seen, steady: steady(true) }))).toBe("seen");
     expect(shelfOf(row({ seen, steady: steady(false) }))).toBe("seen");
     expect(shelfOf(row({ seen }))).toBe("seen");
   });
@@ -214,31 +218,135 @@ describe("seen often (kit 1.293.0)", () => {
     expect(shelfOf(judged)).toBe("judged");
   });
 
-  it("counts both seen shelves together for the waiting badge", () => {
-    const seen = [sighting("2026-11-17T10:00:00Z")];
-    const lists: TestList[] = [
-      {
-        repository: "r",
-        title: "t",
-        rows: [
-          row({ id: "1", seen, steady: steady(true) }),
-          row({ id: "2", seen, steady: steady(false) }),
-          row({ id: "3" }),
-        ],
-        unrowed: [],
-        order_problems: [],
-        command_line: "",
-      },
-    ];
-    expect(seenCount(lists)).toBe(2);
-    expect(shelfCount(lists, "often")).toBe(1);
-  });
-
   it("says saves where the notes name them, else things, else neither", () => {
     expect(howOften(steady(true))?.where).toBe("saves");
     expect(howOften(steady(true, 0))?.where).toBe("things");
     expect(howOften(steady(true, 0, 0))?.where).toBe("none");
     expect(howOften(null)).toBeNull();
+  });
+});
+
+describe("accepted rows (kit 1.315.0 and 1.334.0; phobos-rimworld's slice ta-s5)", () => {
+  const seen = [sighting("2026-12-20T10:00:00Z")];
+  const standing = (extra: Partial<Standing> = {}): Standing => ({
+    way: null,
+    text: null,
+    but_for: {},
+    owner: {},
+    claims: 0,
+    claims_state: "checked",
+    short: {},
+    taken_back: false,
+    by_owner: false,
+    mod: "D'thorga Framework",
+    version: "0.877.0",
+    last: "2026-12-20T10:00:00Z",
+    faults: [],
+    ...extra,
+  });
+  const fault = (time: string, text: string) => ({
+    kind: "failed" as const,
+    mod: "D'thorga Framework",
+    version: "0.878.0",
+    time,
+    text,
+  });
+  const list = (rows: TestRow[], spot: string[] = []): TestList => ({
+    repository: "r",
+    title: "t",
+    rows,
+    unrowed: [],
+    order_problems: [],
+    spot_check: {
+      week: "2026-W52",
+      a_week: 3,
+      rows: spot,
+      answered: 0,
+      recent: { asked: 0, no: 0, of: 12, stop: 3 },
+      stopped: false,
+    },
+    command_line: "",
+  });
+
+  it("stands apart from passed, and asks nothing more", () => {
+    for (const way of ["proof", "often"] as const)
+      expect(shelfOf(row({ seen, standing: standing({ way }) }))).toBe(
+        "accepted",
+      );
+  });
+
+  it("brings what only the owner can judge to them, accepted by proof or only seen", () => {
+    const owner = { "the bars sit level": "look" as const };
+    const proven = row({
+      seen,
+      standing: standing({ way: "proof", owner, but_for: owner }),
+    });
+    expect(shelfOf(proven)).toBe("look");
+    expect(yours(proven)).toEqual([["the bars sit level", "look"]]);
+    expect(shelfOf(row({ seen, standing: standing({ owner }) }))).toBe("look");
+    // Nothing to look at yet: it never ran.
+    expect(shelfOf(row({ standing: standing({ owner }) }))).toBe("waiting");
+  });
+
+  it("reads a look from an older kit, which names only those left on a proven row", () => {
+    const old = standing({ way: "proof", but_for: { "it glows": "look" } });
+    delete old.owner;
+    expect(shelfOf(row({ seen, standing: old }))).toBe("look");
+  });
+
+  it("shelves a row taken back, with its newest fault first", () => {
+    const back = row({
+      seen,
+      standing: standing({
+        taken_back: true,
+        faults: [fault("a", "old"), fault("b", "new")],
+      }),
+    });
+    expect(shelfOf(back)).toBe("back");
+    expect(faultsOf(back).map((f) => f.text)).toEqual(["new", "old"]);
+    expect(faultsOf(row({ standing: standing() }))).toEqual([]);
+  });
+
+  it("takes a row back at once on the owner's word", () => {
+    const one = row({ seen, standing: standing({ way: "often" }) });
+    one.standing = takenBack(one);
+    expect(shelfOf(one)).toBe("back");
+    expect(takenBack(row())).toBeUndefined();
+  });
+
+  it("asks only for looks and the week's spot check, never for rows waiting for play", () => {
+    const rows = [
+      row({ id: "1", seen, standing: standing({ way: "often" }) }),
+      row({ id: "2", seen, standing: standing({ way: "often" }) }),
+      row({ id: "3", seen, standing: standing({ owner: { a: "sound" } }) }),
+      row({ id: "4", seen }),
+      row({ id: "5" }),
+    ];
+    // Row 9 is not in the list, and row 4 is no longer accepted: neither is asked about.
+    const drawn = list(rows, ["2", "9", "4"]);
+    expect(spotRows(drawn).map((r) => r.id)).toEqual(["2"]);
+    expect(askingCount([drawn])).toBe(2);
+    expect(shelfCount([drawn], "accepted")).toBe(2);
+  });
+
+  it("puts a proven row's look first, then what is seen or heard, then words to read, and counts ten at most", () => {
+    const words = { a: "words" as const };
+    const look = { b: "look" as const };
+    const rows = [
+      row({ id: "1", seen, standing: standing({ owner: words }) }),
+      row({ id: "2", seen, standing: standing({ owner: look }) }),
+      row({
+        id: "3",
+        seen,
+        standing: standing({ way: "proof", owner: words, but_for: words }),
+      }),
+    ];
+    expect(onShelf(rows, "look").map((r) => r.id)).toEqual(["3", "2", "1"]);
+    const many = Array.from({ length: 30 }, (_, n) => ({
+      ...rows[1]!,
+      id: `${n}`,
+    }));
+    expect(askingCount([list(many)])).toBe(10);
   });
 });
 
@@ -271,6 +379,10 @@ describe("shelves", () => {
   it("leaves a passed or failed row on the done shelf", () => {
     expect(shelfOf(row({ status: "passed" }))).toBe("done");
     expect(shelfOf(row({ status: "failed" }))).toBe("done");
+  });
+
+  it("never asks of a row the test list has closed, however often it was seen (kit 1.334.0)", () => {
+    expect(shelfOf(row({ status: "closed" }))).toBe("done");
   });
 
   it("keeps a row passed in part waiting", () => {

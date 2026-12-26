@@ -593,9 +593,10 @@ async fn record_verdict(
     row: String,
     verdict: String,
     note: String,
+    spot: Option<String>,
 ) -> Result<tests_page::Recorded, Failure> {
     let data = data_folder(&app)?;
-    blocking(move || tests_page::record(&game, &repository, &row, &verdict, &note, &data)).await
+    blocking(move || tests_page::record(&game, &repository, &row, (&verdict, spot.as_deref()), &note, &data)).await
 }
 
 /// Records the owner's decision on a note no row names ("make a row" or "no row needed"), beside the verdicts.

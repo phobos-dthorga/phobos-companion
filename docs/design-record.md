@@ -2691,3 +2691,20 @@ yes, refuses while the game runs or when the file is no longer the one it showed
 - **The size after is a guess**, from the largest copy that waits.
 - **Older backups pack together, not one by one.**
 - **Clean up gives what removing a group frees, with what it holds beneath.** A packed backup alone frees little, since others share its files.
+
+## Accepted tests, and the week's spot check (built 27 Dec 2026, 0.222.0; kit 1.334.0; phobos-rimworld's slice ta-s5)
+
+**The design is phobos-rimworld's `docs/development/accepting-tests.md`, TA4 and TA7.** The kit decides what is accepted, what a fault
+takes back and which rows the week draws; the page shows it and records the owner's word, with `spot` on an answer to the spot check.
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | Leave most rows alone, judge only what needs eyes, ears or taste, and check the machine's word on three rows a week |
+| What does it stop them doing? | Nothing. Any row can still be passed, failed or taken back |
+| How does it change the way they work? | The list stops growing at them: the number beside Tests is at most ten looks and the spot check |
+| What outside it notices? | Designs, Changes and Make-up, which no longer count an accepted row as waiting |
+
+**Risk: medium.** A row accepted wrongly goes unseen. The spot check, Take back and the stop after three wrong are there for that.
+
+**Agent choices, owner to revise:** the looks' order (a proven row's look, then what is seen, heard or felt, then wording); a row taken back
+by its owner stands with those a fault took; **Seen working** stays a shelf, asking nothing; the badge never counts looks past ten.

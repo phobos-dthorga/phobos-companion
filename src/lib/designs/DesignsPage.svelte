@@ -139,6 +139,7 @@
         step: name,
         passed: slice.seen.passed,
         named: slice.seen.named,
+        accepted: slice.seen.accepted ?? 0,
       });
     return done
       ? t("designs-step-done", { step: name })
@@ -354,7 +355,13 @@
                         >{#if step === "seenInPlay" && seenCount(slice)}<span
                             class="count small"
                             aria-hidden="true">{seenCount(slice)}</span
-                          >{/if}<span class="hidden-words">{words}</span>
+                          >{#if slice.seen?.accepted}<span
+                              class="count small"
+                              aria-hidden="true"
+                              >{t("designs-seen-accepted", {
+                                count: slice.seen.accepted,
+                              })}</span
+                            >{/if}{/if}<span class="hidden-words">{words}</span>
                       </td>
                     {/each}
                     <td class="waits">

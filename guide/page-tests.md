@@ -3,7 +3,7 @@ title: Tests
 kind: page
 page: tests
 go: tests
-words: test, verdict, passed, failed, test list, row, seen in play
+words: test, accepted, spot check, take back, verdict, passed, failed, test list, row, seen in play
 see: task-pass-test, term-test-row, term-seen-working, term-last-reading, task-ask-session
 ---
 **The in-game tests waiting for you**, from each repository's test list, where it keeps one (see [make a repository ready](task-repository-ready)).
@@ -13,12 +13,18 @@ about themselves, so their rows go straight from **Waiting** to your verdict.
 
 The rows are on shelves:
 
-- **Seen often:** seen working many times, on several days, in more than one save or on more than one thing, with every part seen and nothing out of order (by default 10 notes on 3 days; the tool kit's `test-pass` sets the bar). The rows most worth your word: it is a step before your verdict, never one.
-- **Seen working:** the game noted these running without an error, or a [check](term-check) read their figures from your saves and found them as the row expects. Only you can say whether they looked right.
-- **Waiting:** nothing has been seen of these yet; try them when you are ready.
+- **Yours to look at:** these run, and something about each only you can judge: how it looks, sounds, reads or feels. Each says what. Ten to a page; stop whenever you like.
+- **Accepted:** rows that left your list without your word, which is never the same as passed. **By proof** means figures and checked results showed everything a machine can check; **seen often** is weaker: many times, on several days, with no fault noted (by default 10 notes on 3 days; the tool kit's `test-pass` sets the bar). **Take back** returns one to your own word.
+- **Taken back:** a fault, or your own word, took these back. A fault is work for an agent session or whoever fixes the mod, not for you.
+- **Waiting:** nothing has been seen of these yet. They ask nothing of you: play, and they move by themselves.
+- **Seen working:** the game noted these running without an error, or a [check](term-check) read their figures from your saves, but not often enough to accept, or nobody has read yet what they ask of you.
 - **Your verdicts:** what you pressed, waiting to be written into the test list (the tool kit's `test-pass apply` does it, run by you or an agent session).
 - **Done:** the test list already says passed or failed.
 - **To look into**, and **Notes with no row**, when the game noted something no row covers.
+
+**The week's spot check** stands at the top of Accepted: three accepted rows, drawn at random. **Yes, it works** passes the row. **No** takes it back, with every row accepted on the same note. If three of the last twelve seen often were wrong, no more are accepted that way until you are asked.
+
+**The number beside Tests** is what is asked of you now: the spot check, and at most ten rows to look at.
 
 **Ask a session** on a row, where you work with AI agent sessions, [asks how to test it](task-ask-session), what a warning means, or why it failed for you.
 

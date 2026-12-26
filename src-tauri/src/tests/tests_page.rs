@@ -56,6 +56,23 @@ fn rows_and_verdicts_the_kit_would_not_read_are_refused() {
 }
 
 #[test]
+fn taking_a_row_back_is_a_word_the_kit_reads() {
+    assert!(verdict_line("1", "taken-back", "", "t", Map::new()).is_ok());
+}
+
+#[test]
+fn an_answer_to_the_spot_check_says_how_the_row_was_accepted() {
+    let line = |word| verdict_line("1", word, "", "t", Map::new()).unwrap();
+    assert_eq!(with_spot(line("passed"), "passed", None).unwrap(), line("passed"));
+    for (word, way) in [("passed", "often"), ("taken-back", "proof")] {
+        let value: Value = serde_json::from_str(&with_spot(line(word), word, Some(way)).unwrap()).unwrap();
+        assert_eq!((value["verdict"].as_str(), value["spot"].as_str()), (Some(word), Some(way)));
+    }
+    assert!(with_spot(line("failed"), "failed", Some("often")).is_err());
+    assert!(with_spot(line("passed"), "passed", Some("luck")).is_err());
+}
+
+#[test]
 fn times_are_utc_as_the_kit_reads_them() {
     assert_eq!(format_utc(0), "1970-01-01T00:00:00Z");
     assert_eq!(format_utc(951_782_400), "2000-02-29T00:00:00Z");

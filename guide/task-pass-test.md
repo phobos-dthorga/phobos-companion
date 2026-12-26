@@ -5,7 +5,7 @@ go: tests
 words: verdict, passed, failed, test, works, broken
 see: term-test-row, term-seen-working, page-tests
 ---
-1. Open **Tests** (the **4** key). Rows the game has **seen working** come first.
+1. Open **Tests** (the **4** key). What is **yours to look at** comes first, each row saying what to look for.
 2. Read **What to do** and **What passes**, and try it in the game if you haven't.
 3. Press **Passed** or **Failed**. Add a note if part of it worked: say which.
 

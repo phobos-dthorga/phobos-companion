@@ -41,17 +41,21 @@ export function keptTestLists(game: string) {
   return readKept<TestList[], TestsReading>("test_lists", [game], listsReady);
 }
 
-/** Asks the host to record the owner's verdict on one row. The host checks it before writing. */
+/**
+ * Asks the host to record the owner's verdict on one row. The host checks it before writing. `spot` is how the row was accepted, when
+ * this answers the week's spot check (0.219.0).
+ */
 export async function recordVerdict(
   game: string,
   repository: string,
   row: string,
   verdict: VerdictWord,
   note: string,
+  spot: "proof" | "often" | null = null,
 ): Promise<RecordReading> {
   return ask<Recorded, RecordReading>(
     "record_verdict",
-    { game, repository, row, verdict, note },
+    { game, repository, row, verdict, note, spot },
     (recorded) => ({ state: "ready", recorded }),
   );
 }

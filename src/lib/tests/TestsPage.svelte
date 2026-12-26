@@ -37,9 +37,11 @@
   import {
     concerns,
     DECISION_WORDS,
+    faultsOf,
     formatDay,
     howOften,
     lastSighting,
+    LOOKS_A_SITTING,
     OFTEN_WORDS,
     onShelf,
     partsSummary,
@@ -47,12 +49,17 @@
     shelfOf,
     SHELF_WORDS,
     SHELVES,
+    spotRows,
     steps,
+    takenBack,
     VERDICT_WORDS,
+    yours,
+    YOURS_WORDS,
     type Shelf,
   } from "./presentation";
   import type {
     DecisionWord,
+    SpotCheck,
     TestList,
     TestRow,
     TestsReading,
@@ -70,6 +77,8 @@
   let shelf = $state<Shelf>("seen");
   /** Rows a page, on each repository's list; back to the first page when the shelf changes. */
   const ROWS_PER_PAGE = 25;
+  const perPage = (which: Shelf) =>
+    which === "look" ? LOOKS_A_SITTING : ROWS_PER_PAGE;
   let rowPages = $state<Record<string, number>>({});
   let noting = $state<string | null>(null);
   let notes = $state<Record<string, string>>({});
@@ -155,8 +164,16 @@
     said = t(DECISION_WORDS[decision], { key: item.key });
   }
 
-  /** Records a verdict, then shows it at once; the host's answer decides whether it stands. */
-  async function judge(list: TestList, row: TestRow, verdict: VerdictWord) {
+  /**
+   * Records a verdict, then shows it at once; the host's answer decides whether it stands. `spot` when it answers the week's spot
+   * check (0.219.0): a "no" there takes back other rows too, so the lists are read again.
+   */
+  async function judge(
+    list: TestList,
+    row: TestRow,
+    verdict: VerdictWord,
+    spot = false,
+  ) {
     if (keptAt !== null) return;
     const key = `${list.repository}/${row.id}`;
     busy = key;
@@ -167,6 +184,7 @@
       row.id,
       verdict,
       note,
+      spot ? (row.standing?.way ?? null) : null,
     );
     busy = null;
     if (answer.state === "failed") {
@@ -174,15 +192,27 @@
       reading = { state: "failed", failure: answer.failure };
       return;
     }
+    const back = row.standing?.by_owner ?? false;
     if (verdict === "cleared") {
       row.verdict = null;
       row.pending = null;
+    } else if (verdict === "taken-back") {
+      row.standing = takenBack(row);
     } else {
       row.verdict = { verdict, time: answer.recorded.time, note };
       row.pending = verdict;
     }
     noting = null;
     said = t(VERDICT_WORDS[verdict].recorded, { row: row.id });
+    if (spot && list.spot_check) {
+      list.spot_check.rows = list.spot_check.rows.filter((id) => id !== row.id);
+      list.spot_check.answered += 1;
+    }
+    // Only the kit knows what stands once a take-back is undone, and which rows a no in the spot check took with it.
+    if ((verdict === "cleared" && back) || (spot && verdict === "taken-back")) {
+      const fresh = await readTestLists(game.id);
+      if (fresh.state === "ready") reading = fresh;
+    }
   }
 
   onMount(load);
@@ -223,7 +253,7 @@
           if (list && index >= 0)
             rowPages = {
               ...rowPages,
-              [list.repository]: pageHolding(index, ROWS_PER_PAGE),
+              [list.repository]: pageHolding(index, perPage(shelf)),
             };
         }
         void reveal(focusRow);
@@ -300,10 +330,30 @@
     {@const pagedRows = pageOf(
       rows,
       rowPages[list.repository] ?? 1,
-      ROWS_PER_PAGE,
+      perPage(shelf),
     )}
     {#if lists.length > 1}
       <h2 class="repository">{list.repository}</h2>
+    {/if}
+    {#if shelf === "accepted" && list.spot_check}
+      {@render spotCheck(list, list.spot_check)}
+    {/if}
+    {#if shelf === "back" && (list.own_errors ?? []).length > 0}
+      <section class="spot" aria-labelledby={`errors-${list.repository}`}>
+        <h3 id={`errors-${list.repository}`}>{t("tests-errors-heading")}</h3>
+        <ul>
+          {#each list.own_errors ?? [] as error, index (index)}
+            <li>
+              {t("tests-errors-line", {
+                method: error.method,
+                made: `${error.mod} ${error.version}`.trim(),
+                day: formatDay(error.last),
+                text: error.text,
+              })}
+            </li>
+          {/each}
+        </ul>
+      </section>
     {/if}
     {#if shelf === "unrowed"}
       {#if (list.unrowed ?? []).length === 0}
@@ -396,6 +446,42 @@
                       >“{row.verdict.note}”</span
                     >{/if}
                 </p>
+              {/if}
+              {#if row.standing?.way && !row.verdict}
+                <p class="seen">
+                  {t(
+                    row.standing.way === "proof"
+                      ? "tests-way-proof"
+                      : "tests-way-often",
+                    {
+                      made: `${row.standing.mod} ${row.standing.version}`.trim(),
+                      day: formatDay(row.standing.last),
+                    },
+                  )}
+                </p>
+              {/if}
+              {#if row.standing?.by_owner && !row.verdict}
+                <p class="seen">{t("tests-took-back")}</p>
+              {/if}
+              {#if faultsOf(row).length > 0 && !row.verdict}
+                <div class="concerns">
+                  <p class="concerns-heading">
+                    <span aria-hidden="true">⚠</span>
+                    {t("tests-back-heading")}
+                  </p>
+                  <ul>
+                    {#each faultsOf(row) as fault, index (index)}
+                      <li>
+                        {t("tests-back-line", {
+                          day: formatDay(fault.time),
+                          made:
+                            `${fault.mod} ${fault.version}`.trim() || "none",
+                          text: fault.text,
+                        })}
+                      </li>
+                    {/each}
+                  </ul>
+                </div>
               {/if}
               {#if seen}
                 <p class="seen">
@@ -516,6 +602,16 @@
                   </ul>
                 </div>
               {/if}
+              {#if shelf === "look" && yours(row).length > 0}
+                <div class="mine">
+                  <p class="concerns-heading">{t("tests-yours-heading")}</p>
+                  <ul>
+                    {#each yours(row) as [claim, kind] (claim)}
+                      <li>{t(YOURS_WORDS[kind], { claim })}</li>
+                    {/each}
+                  </ul>
+                </div>
+              {/if}
               <dl>
                 <dt>{t("tests-what-to-do")}</dt>
                 <dd>{what.todo}</dd>
@@ -547,6 +643,16 @@
                   <span aria-hidden="true">✕</span>
                   {t("tests-action-failed")}
                 </button>
+                {#if row.standing?.way && !row.verdict}
+                  <button
+                    type="button"
+                    class="action"
+                    disabled={busy !== null || keptAt !== null || locked()}
+                    onclick={() => judge(list, row, "taken-back")}
+                  >
+                    {t("tests-action-take-back")}
+                  </button>
+                {/if}
                 {#if noting !== key}
                   <button
                     type="button"
@@ -556,7 +662,7 @@
                     {t("tests-action-note")}
                   </button>
                 {/if}
-                {#if row.verdict}
+                {#if row.verdict || row.standing?.by_owner}
                   <button
                     type="button"
                     class="action"
@@ -583,6 +689,74 @@
   {/each}
   <p class="muted how">{t("tests-how-written")}</p>
 {/if}
+
+{#snippet spotCheck(list: TestList, check: SpotCheck)}
+  {@const left = spotRows(list)}
+  <section class="spot" aria-labelledby={`spot-${list.repository}`}>
+    <h3 id={`spot-${list.repository}`}>
+      {t("tests-spot-heading", {
+        left: left.length,
+        total: left.length + check.answered,
+      })}
+    </h3>
+    {#if check.stopped}
+      <p>
+        {t("tests-spot-stopped", {
+          no: check.recent.no,
+          asked: check.recent.asked,
+        })}
+      </p>
+    {/if}
+    {#if left.length === 0}
+      <p>{t("tests-spot-done")}</p>
+    {:else}
+      <p class="muted">{t("tests-spot-why")}</p>
+      <ol class="rows">
+        {#each left as row (row.id)}
+          {@const what = steps(row)}
+          <li>
+            <article
+              class="row"
+              aria-labelledby={`spot-${list.repository}/${row.id}`}
+              data-ask
+            >
+              <h4 id={`spot-${list.repository}/${row.id}`}>
+                <span class="number">{row.id}</span>
+                {row.title}
+              </h4>
+              <dl>
+                <dt>{t("tests-what-to-do")}</dt>
+                <dd>{what.todo}</dd>
+                <dt>{t("tests-what-passes")}</dt>
+                <dd>{what.passes}</dd>
+              </dl>
+              <div class="buttons">
+                <button
+                  type="button"
+                  class="verdict-button passed"
+                  disabled={busy !== null || keptAt !== null || locked()}
+                  onclick={() => judge(list, row, "passed", true)}
+                >
+                  <span aria-hidden="true">✓</span>
+                  {t("tests-spot-yes")}
+                </button>
+                <button
+                  type="button"
+                  class="verdict-button failed"
+                  disabled={busy !== null || keptAt !== null || locked()}
+                  onclick={() => judge(list, row, "taken-back", true)}
+                >
+                  <span aria-hidden="true">✕</span>
+                  {t("tests-spot-no")}
+                </button>
+              </div>
+            </article>
+          </li>
+        {/each}
+      </ol>
+    {/if}
+  </section>
+{/snippet}
 
 {#snippet rowPager(repository: string, paged: Paged<TestRow>)}
   <Pager
@@ -666,6 +840,33 @@
   .key {
     font-family: var(--font-mono, monospace);
     overflow-wrap: anywhere;
+  }
+
+  h4 {
+    margin: 0;
+    font-size: var(--type-lead);
+    font-weight: 600;
+  }
+
+  .spot {
+    margin-block: 8px 24px;
+    padding: 14px 16px;
+    border: 1px solid var(--colour-accent);
+    border-radius: 4px;
+  }
+
+  .spot ul,
+  .mine ul {
+    margin: 0;
+    padding-inline-start: 20px;
+    font-size: var(--type-small);
+  }
+
+  .mine {
+    margin-block: 8px;
+    padding: 8px 12px;
+    border-inline-start: 4px solid var(--colour-accent);
+    background: var(--colour-surface-soft);
   }
 
   .concerns {

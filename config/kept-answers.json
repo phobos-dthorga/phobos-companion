@@ -23,9 +23,9 @@
       "shape": "ce9120e5dc64d5cf"
     },
     "designs_list": {
-      "layout": 1,
+      "layout": 2,
       "types": ["designs/types.ts#DesignsList"],
-      "shape": "7c94e2acf5447569"
+      "shape": "b5a35bdb270adb57"
     },
     "designs_plan": {
       "layout": 1,
@@ -83,9 +83,9 @@
       "shape": "3c4cbf6024015572"
     },
     "test_lists": {
-      "layout": 1,
+      "layout": 2,
       "types": ["tests/types.ts#TestList"],
-      "shape": "eab69f4cfedb49f1"
+      "shape": "4353b6193dad23d5"
     },
     "texts_list": {
       "layout": 1,

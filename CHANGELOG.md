@@ -4,6 +4,30 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.222.0] - 2026-12-27
+
+**Tests asks you only for what a machine cannot see: accepted rows leave the list, and three a week come back as a spot check** (slice
+ta-s5 of phobos-rimworld; the owner's go of 24 Dec 2026; tool kit 1.334.0). For every game whose mods write seen-in-play notes; a list
+with none, such as the Companion's own, shows as before. No new setting. docs/design-record.md.
+
+### Added
+
+- **Yours to look at**: rows that ran and ask for your eyes, ears or judgement, each saying what to look at, listen to or read. Ten to a
+  page, a proven row's last look first.
+- **Accepted**: rows accepted without your word, by proof or as seen often, each saying which, and never called passed. **Take back**
+  returns a row to your own word.
+- **This week's spot check**, at the top of Accepted: three accepted rows drawn at random. **Yes, it works** passes the row; **No** takes it
+  back, with every row accepted on the same note. After three wrong among the last twelve seen often, the weaker way stops, and the page
+  says so. src/lib/tests/TestsPage.svelte, src-tauri/src/tests_page.rs.
+- **Taken back**: what a fault or your own word took back, with what went wrong, and errors of your mods' own that fit no row.
+- **Designs counts accepted rows beside seen in play**, as +2, never in it. src/lib/designs/DesignsPage.svelte.
+
+### Changed
+
+- **The number beside Tests counts what is asked of you now**: the spot check and at most ten looks. It was every row seen working.
+- **Seen often is no longer a shelf**: such rows are accepted, yours to look at, or under Seen working.
+- **A version on Changes no longer names accepted rows as still waiting.** src/lib/tests/links.ts.
+
 ## [0.221.0] - 2026-12-27
 
 **Older safe copies and mod backups can take far less room, and the pages say how much first** (slice cg-s5.8 of

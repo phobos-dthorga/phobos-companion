@@ -28,7 +28,10 @@ const VERDICTS_FOLDER: &str = "test-verdicts";
 const DECISIONS_FOLDER: &str = "test-key-decisions";
 const LINE_FORMAT: u32 = 1;
 const CLEARED: &str = "cleared";
-const VERDICTS: [&str; 3] = ["passed", "failed", CLEARED];
+const TAKEN_BACK: &str = "taken-back";
+const VERDICTS: [&str; 4] = ["passed", "failed", TAKEN_BACK, CLEARED];
+/// How a row of the spot check was accepted, kept beside the owner's yes or no on it (kit 1.334.0).
+const SPOT_WAYS: [&str; 2] = ["proof", "often"];
 const DECISIONS: [&str; 3] = ["make-row", "no-row", CLEARED];
 const MAX_ROW_ID: usize = 16;
 const MAX_KEY: usize = 160;
@@ -48,6 +51,11 @@ pub struct TestList {
     pub unrowed: Value,
     /// Notes that came without the one that should come before them on the same thing (kit 1.19.0).
     pub order_problems: Value,
+    /// This week's few accepted rows for the owner to look at, and whether the weaker way has stopped (kit 1.334.0); null from an
+    /// older kit.
+    pub spot_check: Value,
+    /// Errors of the mods' own that fit no row (kit 1.315.0).
+    pub own_errors: Value,
     pub command_line: String,
 }
 
@@ -103,6 +111,8 @@ pub fn read(game: &str, data: &Path) -> Result<Vec<TestList>, Failure> {
             rows: answer["data"]["rows"].clone(),
             unrowed: list_or_empty(&answer["data"]["unrowed"]),
             order_problems: list_or_empty(&answer["data"]["order_problems"]),
+            spot_check: answer["data"]["spot_check"].clone(),
+            own_errors: list_or_empty(&answer["data"]["own_errors"]),
             command_line: format!("python scripts/test-pass.py report   (in {})", repository.name),
             repository: repository.name,
         });
@@ -131,12 +141,13 @@ fn list_or_empty(value: &Value) -> Value {
     if value.is_array() { value.clone() } else { Value::Array(Vec::new()) }
 }
 
-/// Records one verdict, after checking the repository keeps a test list and the verdict is one the kit reads.
+/// Records one verdict, after checking the repository keeps a test list and the verdict is one the kit reads. `spot` is how the row
+/// was accepted, when the verdict is the owner's answer in the spot check.
 pub fn record(
     game: &str,
     repository: &str,
     row: &str,
-    verdict: &str,
+    (verdict, spot): (&str, Option<&str>),
     note: &str,
     data: &Path,
 ) -> Result<Recorded, Failure> {
@@ -144,7 +155,8 @@ pub fn record(
     let _one_at_a_time = RECORDING.lock().unwrap_or_else(PoisonError::into_inner);
     let root = listed(game, repository)?.path;
     let versions = if verdict == CLEARED { Map::new() } else { installed_versions(&root) };
-    write_line(verdict_line(row, verdict, note, &time, versions), &verdicts_file(data, repository))?;
+    let line = verdict_line(row, verdict, note, &time, versions).and_then(|line| with_spot(line, verdict, spot));
+    write_line(line, &verdicts_file(data, repository))?;
     Ok(Recorded { row: row.to_owned(), verdict: verdict.to_owned(), time })
 }
 
@@ -230,6 +242,17 @@ pub fn verdict_line(
     if !versions.is_empty() {
         value["versions"] = Value::Object(versions);
     }
+    Ok(value.to_string())
+}
+
+/// The verdict's line saying it answers the spot check, or why it is refused: a yes or a no, on a row accepted one of the two ways.
+pub fn with_spot(line: String, verdict: &str, spot: Option<&str>) -> Result<String, String> {
+    let Some(way) = spot else { return Ok(line) };
+    if !SPOT_WAYS.contains(&way) || !["passed", TAKEN_BACK].contains(&verdict) {
+        return Err(format!("{verdict:?} on a row accepted by {way:?} is no answer to the spot check"));
+    }
+    let mut value: Value = serde_json::from_str(&line).map_err(|problem| problem.to_string())?;
+    value["spot"] = Value::from(way);
     Ok(value.to_string())
 }
 

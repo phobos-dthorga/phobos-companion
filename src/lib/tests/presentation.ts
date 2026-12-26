@@ -1,6 +1,8 @@
 export { formatDay } from "../shell/dates";
 import type {
   DecisionWord,
+  Fault,
+  OwnerWord,
   PartCheck,
   Sighting,
   Steady,
@@ -10,21 +12,29 @@ import type {
 } from "./types";
 
 /**
- * The shelves of the Tests page, in the order they are shown. "check" and "unrowed" came with the kit's judged evidence (0.9.0):
- * rows whose notes don't stand as evidence, and notes no row names. "often" (0.200.0, kit 1.293.0): rows seen working many times,
- * on several days, in more than one save, apart from those seen once; a step before your verdict, never one.
+ * The shelves of the Tests page, in the order they are shown. The first four are phobos-rimworld's slice ta-s5 (0.219.0): rows whose
+ * look, sound, words or feel is yours to judge ("look"), rows accepted without your word ("accepted", which is never passed), rows a
+ * fault or you took back ("back"), and rows waiting for play, which ask nothing. "check" and "unrowed" came with the kit's judged
+ * evidence (0.9.0): rows whose notes don't stand as evidence, and notes no row names.
  */
 export type Shelf =
-  "often" | "seen" | "check" | "waiting" | "judged" | "done" | "unrowed";
-
-/** Shelves of rows seen working and waiting for your word: seen often, and seen. */
-export const SEEN_SHELVES: Shelf[] = ["often", "seen"];
+  | "look"
+  | "accepted"
+  | "back"
+  | "waiting"
+  | "seen"
+  | "check"
+  | "judged"
+  | "done"
+  | "unrowed";
 
 export const SHELVES: Shelf[] = [
-  "often",
+  "look",
+  "accepted",
+  "back",
+  "waiting",
   "seen",
   "check",
-  "waiting",
   "judged",
   "done",
   "unrowed",
@@ -32,7 +42,12 @@ export const SHELVES: Shelf[] = [
 
 /** Each shelf's button and the line under it, as message keys. */
 export const SHELF_WORDS: Record<Shelf, { label: string; note: string }> = {
-  often: { label: "tests-shelf-often", note: "tests-shelf-often-note" },
+  look: { label: "tests-shelf-look", note: "tests-shelf-look-note" },
+  accepted: {
+    label: "tests-shelf-accepted",
+    note: "tests-shelf-accepted-note",
+  },
+  back: { label: "tests-shelf-back", note: "tests-shelf-back-note" },
   seen: { label: "tests-shelf-seen", note: "tests-shelf-seen-note" },
   check: { label: "tests-shelf-check", note: "tests-shelf-check-note" },
   waiting: { label: "tests-shelf-waiting", note: "tests-shelf-waiting-note" },
@@ -48,6 +63,10 @@ export const VERDICT_WORDS: Record<
 > = {
   passed: { shown: "tests-you-passed", recorded: "tests-recorded-passed" },
   failed: { shown: "tests-you-failed", recorded: "tests-recorded-failed" },
+  "taken-back": {
+    shown: "tests-you-took-back",
+    recorded: "tests-recorded-taken-back",
+  },
   cleared: { shown: "tests-you-cleared", recorded: "tests-recorded-cleared" },
 };
 
@@ -123,22 +142,57 @@ export function partsSummary(
   };
 }
 
+/** What of a row is yours alone to judge, by claim; empty when nobody has read it, or nothing is. */
+export function yours(row: TestRow): [string, OwnerWord][] {
+  const standing = row.standing;
+  return Object.entries(standing?.owner ?? standing?.but_for ?? {});
+}
+
+/** What each of the four asks of you, as a message key. */
+export const YOURS_WORDS: Record<OwnerWord, string> = {
+  look: "tests-yours-look",
+  sound: "tests-yours-sound",
+  words: "tests-yours-words",
+  feel: "tests-yours-feel",
+};
+
+/** The faults that took a row back, newest first; none for a row that was not. */
+export function faultsOf(row: TestRow): Fault[] {
+  return row.standing?.taken_back ? [...row.standing.faults].reverse() : [];
+}
+
 /**
  * Where a row belongs: judged when you have given a verdict the test list doesn't hold yet; done when the test list already says
- * passed or failed, or holds your verdict; seen often when the game has seen it working often enough by the kit's bar, and seen
- * when less, nobody having judged it; to look into when notes came but none stands as evidence; waiting otherwise.
+ * passed, failed or closed, or holds your verdict; back when a fault or you took it back; accepted when nothing of it is left for you; yours
+ * to look at when it ran and something about it only you can judge; seen when it ran and nobody has judged it; to look into when
+ * notes came but none stands as evidence; waiting otherwise.
  */
 export function shelfOf(row: TestRow): Shelf {
   if (row.verdict) return row.pending ? "judged" : "done";
-  if (row.status === "passed" || row.status === "failed") return "done";
-  if (row.seen.length > 0 || row.status === "seen")
-    return row.steady?.often ? "often" : "seen";
+  if (["passed", "failed", "closed"].includes(row.status)) return "done";
+  const standing = row.standing;
+  if (standing?.taken_back || standing?.by_owner) return "back";
+  const mine = yours(row).length > 0;
+  if (standing?.way && !mine) return "accepted";
+  const ran = row.seen.length > 0 || row.status === "seen";
+  if (ran && mine) return "look";
+  if (ran) return "seen";
   if (concerns(row).length > 0) return "check";
   return "waiting";
 }
 
+/** How soon a look comes up: rows proven but for it, then those to see, hear or feel, then those whose words are to be read. */
+function lookOrder(row: TestRow): number {
+  if (row.standing?.way === "proof") return 0;
+  return yours(row).some(([, kind]) => kind !== "words") ? 1 : 2;
+}
+
+/** A shelf's rows in the test list's order; those yours to look at with the ones most worth it first (`lookOrder`). */
 export function onShelf(rows: TestRow[], shelf: Shelf): TestRow[] {
-  return rows.filter((row) => shelfOf(row) === shelf);
+  const found = rows.filter((row) => shelfOf(row) === shelf);
+  return shelf === "look"
+    ? found.sort((a, b) => lookOrder(a) - lookOrder(b))
+    : found;
 }
 
 /** How many entries a shelf holds across the lists: rows, or notes no row names. */
@@ -153,9 +207,36 @@ export function shelfCount(lists: TestList[], shelf: Shelf): number {
   );
 }
 
-/** Rows seen working and waiting for your word, across the lists: seen often and seen once together. */
-export function seenCount(lists: TestList[]): number {
-  return SEEN_SHELVES.reduce((sum, shelf) => sum + shelfCount(lists, shelf), 0);
+/** The rows of this week's spot check still to look at, in the order the kit drew them, each still accepted. */
+export function spotRows(list: TestList): TestRow[] {
+  return (list.spot_check?.rows ?? [])
+    .map((id) => list.rows.find((row) => row.id === id))
+    .filter((row) => row !== undefined)
+    .filter((row) => shelfOf(row) === "accepted");
+}
+
+/** Rows yours to look at come ten at a sitting (the owner's card ta-looks). */
+export const LOOKS_A_SITTING = 10;
+
+/**
+ * How many rows ask something of you now: a sitting's looks at most, and this week's spot check. Rows waiting for play never do, and
+ * the badge is no heap to work down: it never counts looks past the next ten.
+ */
+export function askingCount(lists: TestList[]): number {
+  return (
+    Math.min(LOOKS_A_SITTING, shelfCount(lists, "look")) +
+    lists.reduce((sum, list) => sum + spotRows(list).length, 0)
+  );
+}
+
+/**
+ * A row as it stands once you took it back (or said no to it in the spot check), until the lists are read again: the kit then says
+ * the same, and takes back the rows accepted on the same note with it.
+ */
+export function takenBack(row: TestRow): TestRow["standing"] {
+  return row.standing
+    ? { ...row.standing, way: null, text: null, by_owner: true }
+    : row.standing;
 }
 
 /** A row's how-often line, by what its notes name: saves, else things, else neither. */

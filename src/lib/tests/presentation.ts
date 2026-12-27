@@ -148,6 +148,20 @@ export function yours(row: TestRow): [string, OwnerWord][] {
   return Object.entries(standing?.owner ?? standing?.but_for ?? {});
 }
 
+/**
+ * Whether a row is accepted and only its wording is left to read (0.223.0; the owner's card ta-often-words, "Accept them but for their
+ * words"): it has left every list of what waits, and is read last.
+ */
+export function onlyWordsLeft(row: TestRow): boolean {
+  const mine = yours(row);
+  return (
+    !row.verdict &&
+    Boolean(row.standing?.way) &&
+    mine.length > 0 &&
+    mine.every(([, kind]) => kind === "words")
+  );
+}
+
 /** What each of the four asks of you, as a message key. */
 export const YOURS_WORDS: Record<OwnerWord, string> = {
   look: "tests-yours-look",
@@ -181,10 +195,10 @@ export function shelfOf(row: TestRow): Shelf {
   return "waiting";
 }
 
-/** How soon a look comes up: rows proven but for it, then those to see, hear or feel, then those whose words are to be read. */
+/** How soon a look comes up: rows proven but for it, then those to see, hear or feel, then those with only their words to be read. */
 function lookOrder(row: TestRow): number {
-  if (row.standing?.way === "proof") return 0;
-  return yours(row).some(([, kind]) => kind !== "words") ? 1 : 2;
+  if (yours(row).every(([, kind]) => kind === "words")) return 2;
+  return row.standing?.way === "proof" ? 0 : 1;
 }
 
 /** A shelf's rows in the test list's order; those yours to look at with the ones most worth it first (`lookOrder`). */
@@ -207,12 +221,15 @@ export function shelfCount(lists: TestList[], shelf: Shelf): number {
   );
 }
 
-/** The rows of this week's spot check still to look at, in the order the kit drew them, each still accepted. */
+/**
+ * The rows of this week's spot check still to look at, in the order the kit drew them, each still accepted: one with only its wording
+ * left too, though it stands under Yours to look at (kit 1.338.0).
+ */
 export function spotRows(list: TestList): TestRow[] {
   return (list.spot_check?.rows ?? [])
     .map((id) => list.rows.find((row) => row.id === id))
     .filter((row) => row !== undefined)
-    .filter((row) => shelfOf(row) === "accepted");
+    .filter((row) => shelfOf(row) === "accepted" || onlyWordsLeft(row));
 }
 
 /** Rows yours to look at come ten at a sitting (the owner's card ta-looks). */
@@ -220,13 +237,19 @@ export const LOOKS_A_SITTING = 10;
 
 /**
  * How many rows ask something of you now: a sitting's looks at most, and this week's spot check. Rows waiting for play never do, and
- * the badge is no heap to work down: it never counts looks past the next ten.
+ * the badge is no heap to work down: it never counts looks past the next ten, nor a row of the spot check twice.
  */
 export function askingCount(lists: TestList[]): number {
-  return (
-    Math.min(LOOKS_A_SITTING, shelfCount(lists, "look")) +
-    lists.reduce((sum, list) => sum + spotRows(list).length, 0)
-  );
+  let looks = 0;
+  let drawn = 0;
+  for (const list of lists) {
+    const spot = spotRows(list);
+    drawn += spot.length;
+    looks += onShelf(list.rows, "look").filter(
+      (row) => !spot.includes(row),
+    ).length;
+  }
+  return Math.min(LOOKS_A_SITTING, looks) + drawn;
 }
 
 /**

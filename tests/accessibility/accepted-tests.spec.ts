@@ -94,12 +94,12 @@ const ROWS = [
   }),
 ];
 
-async function open(page: Page) {
+async function open(page: Page, rows: unknown[] = ROWS, drawn = ["2"]) {
   await mockHost(page, {
     home_status: { result: sampleHome() },
     kit_status: healthyKit,
     reading_ahead: { result: false },
-    test_lists: { result: lists(ROWS, spot(["2"])) },
+    test_lists: { result: lists(rows, spot(drawn)) },
     test_code: { result: { doc: "docs/tests.md", places: [], unplaced: [] } },
     decisions_list: { result: { waiting: 0, repositories: [] } },
     record_verdict: {
@@ -151,6 +151,27 @@ test("an accepted row can be taken back, and is then the owner's to judge", asyn
     verdict: "taken-back",
     spot: null,
   });
+});
+
+test("a row accepted but for its wording is read last, and says so in the spot check too", async ({
+  page,
+}) => {
+  const reads = { "the letter reads well": "words" };
+  const rows = [
+    row("5", "It writes home", { way: "often", owner: reads, but_for: reads }),
+    ...ROWS,
+  ];
+  await open(page, rows, ["5"]);
+  await expect(shelf(page, /^Yours to look at \(2\)/)).toBeVisible();
+  const shown = page.getByRole("article");
+  await expect(shown.nth(0)).toContainText("Its sail is drawn");
+  await expect(shown.nth(1)).toContainText("Read: the letter reads well");
+  await expect(shown.nth(1)).toContainText("Weaker than proof");
+  await shelf(page, /^Accepted \(2\)/).click();
+  const check = page.getByRole("region", { name: /spot check: 1 of 1 left/ });
+  await expect(check).toContainText("Read: the letter reads well");
+  await expect(check).toContainText("press Failed on this row");
+  await audit(page);
 });
 
 test("a no in the spot check says how the row was accepted, and the lists are read again", async ({

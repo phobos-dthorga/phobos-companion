@@ -43,6 +43,7 @@
     lastSighting,
     LOOKS_A_SITTING,
     OFTEN_WORDS,
+    onlyWordsLeft,
     onShelf,
     partsSummary,
     shelfCount,
@@ -603,14 +604,7 @@
                 </div>
               {/if}
               {#if shelf === "look" && yours(row).length > 0}
-                <div class="mine">
-                  <p class="concerns-heading">{t("tests-yours-heading")}</p>
-                  <ul>
-                    {#each yours(row) as [claim, kind] (claim)}
-                      <li>{t(YOURS_WORDS[kind], { claim })}</li>
-                    {/each}
-                  </ul>
-                </div>
+                {@render yoursToJudge(row)}
               {/if}
               <dl>
                 <dt>{t("tests-what-to-do")}</dt>
@@ -690,6 +684,17 @@
   <p class="muted how">{t("tests-how-written")}</p>
 {/if}
 
+{#snippet yoursToJudge(row: TestRow)}
+  <div class="mine">
+    <p class="concerns-heading">{t("tests-yours-heading")}</p>
+    <ul>
+      {#each yours(row) as [claim, kind] (claim)}
+        <li>{t(YOURS_WORDS[kind], { claim })}</li>
+      {/each}
+    </ul>
+  </div>
+{/snippet}
+
 {#snippet spotCheck(list: TestList, check: SpotCheck)}
   {@const left = spotRows(list)}
   <section class="spot" aria-labelledby={`spot-${list.repository}`}>
@@ -724,6 +729,10 @@
                 <span class="number">{row.id}</span>
                 {row.title}
               </h4>
+              {#if onlyWordsLeft(row)}
+                {@render yoursToJudge(row)}
+                <p class="muted">{t("tests-spot-words")}</p>
+              {/if}
               <dl>
                 <dt>{t("tests-what-to-do")}</dt>
                 <dd>{what.todo}</dd>

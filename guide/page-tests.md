@@ -13,7 +13,7 @@ about themselves, so their rows go straight from **Waiting** to your verdict.
 
 The rows are on shelves:
 
-- **Yours to look at:** these run, and something about each only you can judge: how it looks, sounds, reads or feels. Each says what. Ten to a page; stop whenever you like.
+- **Yours to look at:** these run, and something about each only you can judge: how it looks, sounds, reads or feels. Each says what. Rows with only wording to read come last: those seen often are accepted already, and nothing waits on them. Ten to a page; stop whenever you like.
 - **Accepted:** rows that left your list without your word, which is never the same as passed. **By proof** means figures and checked results showed everything a machine can check; **seen often** is weaker: many times, on several days, with no fault noted (by default 10 notes on 3 days; the tool kit's `test-pass` sets the bar). **Take back** returns one to your own word.
 - **Taken back:** a fault, or your own word, took these back. A fault is work for an agent session or whoever fixes the mod, not for you.
 - **Waiting:** nothing has been seen of these yet. They ask nothing of you: play, and they move by themselves.
@@ -22,7 +22,7 @@ The rows are on shelves:
 - **Done:** the test list already says passed or failed.
 - **To look into**, and **Notes with no row**, when the game noted something no row covers.
 
-**The week's spot check** stands at the top of Accepted: three accepted rows, drawn at random. **Yes, it works** passes the row. **No** takes it back, with every row accepted on the same note. If three of the last twelve seen often were wrong, no more are accepted that way until you are asked.
+**The week's spot check** stands at the top of Accepted: three accepted rows, drawn at random. **Yes, it works** passes the row. **No** takes it back, with every row accepted on the same note. A row with wording left to read can be drawn too: if it works and only the wording is wrong, press **Failed** on it under **Yours to look at** instead. If three of the last twelve seen often were wrong, no more are accepted that way until you are asked.
 
 **The number beside Tests** is what is asked of you now: the spot check, and at most ten rows to look at.
 

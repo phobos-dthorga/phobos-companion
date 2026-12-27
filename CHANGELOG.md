@@ -4,6 +4,22 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.223.0] - 2026-12-27
+
+**A test row that ran often with no fault is accepted even when its wording is still yours to read: the wording waits last under Yours to
+look at** (slice ta-s11 of phobos-rimworld; the owner's card of 27 Dec 2026, "Accept them but for their words"; tool kit 1.338.0). For every
+game whose mods write seen-in-play notes. No new setting. docs/design-record.md.
+
+### Changed
+
+- **Under Yours to look at, rows with only wording to read come last**, each saying how it was accepted. Something to see, hear or feel
+  still keeps a row from being accepted as seen often. src/lib/tests/presentation.ts.
+- **The week's spot check can draw such a row too**, and shows the wording to read. If only the wording is wrong, press **Failed** under Yours
+  to look at: a **No** in the spot check takes other rows back with it. src/lib/tests/TestsPage.svelte.
+- **A version on Changes no longer names such a row as still waiting.** src/lib/tests/links.ts.
+- **The number beside Tests counts a row once** when the spot check draws it and it is yours to look at.
+- **Tool kit 1.338.0, from 1.337.0.**
+
 ## [0.222.1] - 2026-12-27
 
 **Since you last played names a temporary patch it could not check, instead of ticking it as one that stays.** A row whose mod had

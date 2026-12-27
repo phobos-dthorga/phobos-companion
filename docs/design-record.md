@@ -2731,3 +2731,25 @@ colour (2), and counts only what was checked (3); there are no steps (4) or new 
 
 **Agent choices, owner to revise:** listed before the touched ones; no **I've read it**, since reading can't mend it; an unknown answer is
 shown with whatever the kit said. No test list row: it shows only while a row of the list is wrong.
+
+## Rows accepted but for their wording (built 27 Dec 2026, 0.223.0; kit 1.338.0; phobos-rimworld's slice ta-s11)
+
+**The owner's answer to card `ta-often-words`** (27 Dec 2026): "Accept them but for their words". 111 rows had run often with no fault and waited
+only for somebody to say their wording is right. The kit now accepts them and keeps the wording as what is left.
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | Leave wording for last, or for ever, without holding a row back |
+| What does it stop them doing? | Nothing. Such a row can still be passed, failed or taken back |
+| How does it change the way they work? | Yours to look at starts with what must be seen, heard or felt; its last pages are reading |
+| What outside it notices? | Changes, which no longer names such a row as waiting on its version |
+
+**Risk: medium, as for every accepted row.** So the spot check draws these rows too: with their wording last on a long shelf, nobody might
+otherwise ever look at one. A **No** there takes back every row accepted on the same note, which wrong wording alone does not deserve, so
+the page says to press **Failed** under Yours to look at for that.
+
+Of the seven lines for a screen: the shelf's own line says wording comes last (1, 5), the kind of claim is a word, never a colour (2), and
+the count beside Tests counts a row once (3). There are no steps (4) and no new keys (6), and the shelf's empty line is as it was (7).
+
+**Agent choices, owner to revise:** the spot check draws them; a proven row with only wording left is read last too, where 0.222.0 put it
+first; the Accepted shelf still holds only rows with nothing left for you, so its number is smaller than the kit's count of accepted rows.

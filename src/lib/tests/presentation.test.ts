@@ -7,6 +7,7 @@ import {
   formatDay,
   howOften,
   lastSighting,
+  onlyWordsLeft,
   onShelf,
   partsSummary,
   plainText,
@@ -338,7 +339,7 @@ describe("accepted rows (kit 1.315.0 and 1.334.0; phobos-rimworld's slice ta-s5)
       row({
         id: "3",
         seen,
-        standing: standing({ way: "proof", owner: words, but_for: words }),
+        standing: standing({ way: "proof", owner: look, but_for: look }),
       }),
     ];
     expect(onShelf(rows, "look").map((r) => r.id)).toEqual(["3", "2", "1"]);
@@ -347,6 +348,31 @@ describe("accepted rows (kit 1.315.0 and 1.334.0; phobos-rimworld's slice ta-s5)
       id: `${n}`,
     }));
     expect(askingCount([list(many)])).toBe(10);
+  });
+
+  it("reads an accepted row's wording last, draws it in the spot check, and counts it once (0.223.0)", () => {
+    const words = { a: "words" as const };
+    const left = (way: "proof" | "often", id: string) =>
+      row({
+        id,
+        seen,
+        standing: standing({ way, owner: words, but_for: words }),
+      });
+    const look = row({
+      id: "3",
+      seen,
+      standing: standing({ owner: { b: "look", c: "words" } }),
+    });
+    const rows = [left("often", "1"), left("proof", "2"), look];
+    expect(rows.map(shelfOf)).toEqual(["look", "look", "look"]);
+    expect(rows.map(onlyWordsLeft)).toEqual([true, true, false]);
+    expect(onShelf(rows, "look").map((r) => r.id)).toEqual(["3", "1", "2"]);
+    const drawn = list(rows, ["1", "3"]);
+    expect(spotRows(drawn).map((r) => r.id)).toEqual(["1"]);
+    expect(askingCount([drawn])).toBe(3);
+    // Judged, or taken back, it is asked about no more.
+    rows[0]!.standing = takenBack(rows[0]!);
+    expect(spotRows(drawn)).toEqual([]);
   });
 });
 

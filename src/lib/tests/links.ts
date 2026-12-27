@@ -1,7 +1,10 @@
 import type { TestList, TestRow } from "./types";
-import { shelfOf, type Shelf } from "./presentation";
+import { onlyWordsLeft, shelfOf, type Shelf } from "./presentation";
 
-/** Shelves of rows a version still waits on: accepted rows, by proof or as seen often, no longer do (0.219.0). */
+/**
+ * Shelves of rows a version still waits on: accepted rows, by proof or as seen often, no longer do (0.219.0), nor one with only its
+ * wording left to read (0.223.0).
+ */
 const STILL_WAITING = new Set<Shelf>([
   "waiting",
   "look",
@@ -71,7 +74,8 @@ export function waitingOn(
     for (const row of list.rows)
       if (
         row.versions?.[product] === version &&
-        STILL_WAITING.has(shelfOf(row))
+        STILL_WAITING.has(shelfOf(row)) &&
+        !onlyWordsLeft(row)
       )
         found.push({ repository: list.repository, row });
   return found;

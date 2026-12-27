@@ -44,6 +44,7 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 | 32 | Yours to look at (0.222.0) | Open **Tests** for RimWorld | The first shelf holds rows that each say what to look at, listen to or read, ten to a page |
 | 33 | The week's spot check (0.222.0) | On **Accepted**, answer one of the rows at the top with **Yes, it works** or **No** | The row leaves the spot check and the count goes down. After a **No** the lists are read again, and the row is under **Taken back** |
 | 34 | Take back (0.222.0) | On **Accepted**, press **Take back** on any row, then find it under **Taken back** and press **Take it back** | It moves to **Taken back** at once, and returns to **Accepted** after the second press |
+| 36 | Wording left to read (0.223.0) | On **Yours to look at** for RimWorld, go to the last page | Its rows say **Accepted as seen often**, and under **Yours to judge** there is only wording to read |
 
 ## Plans
 

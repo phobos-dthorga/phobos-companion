@@ -79,7 +79,7 @@ export type Fault = {
 /**
  * How a row with no verdict stands (kit 1.315.0): accepted by proof or as seen often, which is never passed, or taken back by a
  * fault or by the owner. `owner` names every claim only the owner can settle (kit 1.334.0; absent from an older kit), `but_for` those
- * left on a row accepted by proof, and `short` what each way still lacks.
+ * left on an accepted row (on one seen often, only ever its wording; kit 1.338.0), and `short` what each way still lacks.
  */
 export type Standing = {
   way: "proof" | "often" | null;

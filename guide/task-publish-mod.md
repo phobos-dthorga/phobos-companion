@@ -2,7 +2,7 @@
 title: Put a mod on the Steam Workshop, or update one
 kind: task
 go: publish
-words: publish, workshop, upload, update, release, steam, make public, private test, subscribe test
+words: publish, workshop, upload, update, page alone, pictures alone, same version, release, steam, make public, private test, subscribe test
 see: page-publish, task-going-online
 ---
 **A new item always starts private**, so only you can see it until you make it public. Steam must be running and signed in for **The Steam client**; for **SteamCMD**, have your login ready.
@@ -21,5 +21,7 @@ see: page-publish, task-going-online
 **If a mod needs another of yours, put that one up first.** Steam lists what a mod needs under **Required items**, and a mod that isn't on Steam yet can't be listed. If you did it the other way round, the missing one is added with the mod's next update.
 
 **To send several at once**, libraries first, see [Send several mods to the Steam Workshop at once](task-publish-several).
+
+**When only its Workshop page or the pictures on it changed**, no new version is needed. Commit and push the page, choose the mod and press **Send the page alone** (**Shift + U**). Nothing else goes: no files, no change note, nothing for anyone to download. If the mod's own files changed too, a line says so, and they wait for its next version. Commit the catalogue afterwards.
 
 **To update an item later:** raise the mod's version and write its changelog entry, then **Prepare** and **Send the update**. The change note covers every version since the last one sent.

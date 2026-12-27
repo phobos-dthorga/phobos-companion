@@ -73,6 +73,8 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 | 38 | A new text from the AI (0.225.0) | With an AI service chosen, open **Publish**, a mod's **Workshop page**, and press **Ask a session**. Press **Ask for a new text**, read what goes, press **Send**, and close the window when the answer is whole | **Proposed text** shows your lines and the new ones, marked − and +. **Use this text** puts it in the editor, not saved, and **Go back to my text** brings yours back |
 | 39 | A page changed elsewhere (0.225.0) | Open a mod's **Workshop page** on Publish. Change the same file in your code editor and save it there. Then type a letter on Publish and press **Save the page** | Nothing is written, and a line says the file changed since it was read |
 | 40 | Which files a session may change (0.225.0) | On a mod's **Workshop page**, press **Ask a session** and look under your words | A tick, off, names the page's files. Ticked and saved, the note on Home says which files a session may change |
+| 45 | A Workshop page sent alone (0.227.0) | On **Publish**, choose a mod whose card says **Its page changed: send it alone**. Press **Send the page alone**, read the question and say yes. Then open the item in Steam | The page and its pictures are the new ones. The version is the same, there is no new change note, and Steam downloads nothing |
+| 46 | Pages alone in Send several at once (0.227.0) | On **Publish**, press **Send several at once** while a page waits | Each mod whose page alone changed is ticked and says **its Workshop page alone** |
 
 ## Everywhere
 

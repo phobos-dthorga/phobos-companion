@@ -219,6 +219,32 @@ to revise.
   these work**, closed at first.
 - **Each card is three lines**: name and next step; the versions; the item and its visibility.
 
+## The page alone (0.227.0, kit 1.344.0)
+
+**Request** (the owner's card, 27 Dec 2026): "Teach the kit page-only uploads". Twelve Workshop pages had been redone on a day nine of their
+mods were already on Steam at their current versions. How the kit sends a page, where its pictures stand and what it records is the kit's
+`docs/workshop-publishing.md`, "A page on its own".
+
+**Owner's choices (question cards, 27 Dec 2026):** where the mod's own files changed too at that version, **the page goes and the page says
+so**; in Send several at once, mods whose page alone changed are **ticked from the start**.
+
+- **A card whose page changed says "Its page changed: send it alone"**, and the mod in view says what changed. **Send the page alone**
+  (Shift + U, when no version waits) asks first, naming the item, its version and that nothing else goes.
+- **The yes is for the page shown**: the window passes the fingerprint its card held, the host checks its form, and the kit sends nothing if
+  the page is another by then. The host runs it only while the manifest calls `send-page` `owner-press` and **Workshop uploads** is on.
+- **Home's note** counts pages waiting apart from versions waiting.
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | Put a better page or new pictures on Steam the same day, for one mod or many |
+| What does it stop them doing? | Raising a version with nothing new in it for players; sending a page that is not committed |
+| How does it change the way they work? | Page and mod no longer wait for each other |
+| What outside it notices? | Steam's page for the item; the catalogue's record of page uploads; a tag for changed pictures. No subscriber downloads anything |
+
+**Risk: low (agent's grade)**: words and pictures only, and sending the older page again undoes it. It sits under **Workshop uploads**.
+**Agent choices, owner to revise:** one key for both sends, since a mod only ever has one of them waiting; the button also shows, without
+calling it a next step, when the tools can't tell which page Steam has.
+
 ## A text the AI proposes (0.225.0, kit 1.340.0)
 
 **Ask for a new text**, in the window Ask a session opens on the Workshop page, has the chosen AI service write the whole page anew. The page

@@ -242,14 +242,16 @@ export async function readPublishing(
   );
 }
 
-/** How many versions wait for an upload, for Home's note. Only reads. */
+/** How many versions, and pages alone (0.227.0), wait for an upload, for Home's note. Only reads. */
 export async function readWaiting(
   game: string,
-): Promise<Ready<{ waiting: number; mods: string[] }> | Failed> {
+): Promise<
+  Ready<{ waiting: number; mods: string[]; pages?: number }> | Failed
+> {
   return ask(
     "publish_waiting",
     { game },
-    ready<{ waiting: number; mods: string[] }>,
+    ready<{ waiting: number; mods: string[]; pages?: number }>,
   );
 }
 
@@ -366,6 +368,32 @@ export async function uploadMod(
       modName,
       kind,
       via,
+      pastHold,
+      onProgress: progressChannel(onProgress),
+    },
+    ready,
+  );
+}
+
+/** Sends a mod's Workshop page and pictures alone (0.227.0): only after the owner's press and yes, for the page that was shown. */
+export async function sendPageAlone(
+  game: string,
+  repository: string,
+  modName: string,
+  via: Sender,
+  fingerprint: string,
+  /** The person saw what holds the mod back, and their yes was for its private item all the same. */
+  pastHold: boolean,
+  onProgress?: OnProgress,
+): Promise<Ready<PressResult> | Failed> {
+  return ask<PressResult, Ready<PressResult>>(
+    "publish_send_page",
+    {
+      game,
+      repository,
+      modName,
+      via,
+      fingerprint,
       pastHold,
       onProgress: progressChannel(onProgress),
     },

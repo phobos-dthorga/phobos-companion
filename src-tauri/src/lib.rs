@@ -1858,6 +1858,35 @@ async fn publish_upload(
     .await
 }
 
+/// Sends a mod's Workshop page and pictures alone, only on the owner's press and their yes, while the setting is on (0.227.0).
+#[tauri::command]
+#[allow(clippy::too_many_arguments)]
+async fn publish_send_page(
+    app: tauri::AppHandle,
+    game: String,
+    repository: String,
+    mod_name: String,
+    via: String,
+    fingerprint: String,
+    past_hold: bool,
+    on_progress: Channel<kit::Progress>,
+) -> Result<publish_page::PressResult, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || {
+        publish_page::send_page(
+            &game,
+            &repository,
+            &mod_name,
+            &via,
+            &fingerprint,
+            past_hold,
+            &data,
+            Some(&hearing(on_progress)),
+        )
+    })
+    .await
+}
+
 /// A batch's plan for the mods the window ticked: what goes up, in which order, and why any is left out (0.156.0). Only reads.
 #[tauri::command]
 async fn publish_batch_plan(
@@ -3618,6 +3647,7 @@ pub fn run() {
             publish_save_page,
             publish_prepare,
             publish_upload,
+            publish_send_page,
             publish_batch_plan,
             publish_batch_run,
             publish_open_batch_logs,

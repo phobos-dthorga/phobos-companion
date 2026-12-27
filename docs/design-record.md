@@ -1,6 +1,6 @@
 # D'thorga Companion: design record (9 Nov 2026)
 
-**Status (27 Dec 2026): a decision log, through 0.226.0.** Each section is one piece of work: what the owner asked, what they
+**Status (27 Dec 2026): a decision log, through 0.227.0.** Each section is one piece of work: what the owner asked, what they
 chose, what the agent chose for them to revise, and the risk where one was graded. **How each piece works is in
 [architecture.md](architecture.md)** ("How each part works"); what each version delivered is in the [changelog](../CHANGELOG.md);
 how to use it is the Guide (F1 in the program). Planning documents of finished work are in [history/](history/README.md).

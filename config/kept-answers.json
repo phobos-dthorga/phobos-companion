@@ -63,9 +63,9 @@
       "shape": "8d46dad767b832a0"
     },
     "publish_read": {
-      "layout": 1,
+      "layout": 2,
       "types": ["publish/types.ts#PublishReading"],
-      "shape": "b7f9a8dedf33a354"
+      "shape": "bfe5d2b492e5882f"
     },
     "read_log": {
       "layout": 1,

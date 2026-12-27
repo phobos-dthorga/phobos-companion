@@ -104,6 +104,42 @@ const card = {
   due: true,
 };
 
+/** A mod Steam has at this version, whose Workshop page changed since (0.227.0). */
+const pageChanged = {
+  waiting: true,
+  known: true,
+  words: true,
+  pictures: ["workshop/SampleExtra/images/header.png"],
+  tag: "SampleExtra-v1.1.0-page2",
+  modFiles: true,
+  why: null,
+};
+const extraReading = {
+  ...reading,
+  repositories: reading.repositories.map((found) => ({
+    ...found,
+    pending: {
+      mods: found.pending.mods.map((one) =>
+        one.mod === "SampleExtra" ? { ...one, page: pageChanged } : one,
+      ),
+    },
+  })),
+};
+const extraCard = {
+  ...card,
+  mod: "SampleExtra",
+  title: "Sample Extra",
+  itemId: "3900000003",
+  uploadedVersion: "1.1.0",
+  due: false,
+  page: {
+    ...pageChanged,
+    problem: null,
+    fingerprint: "0123456789abcdef",
+    bytes: 900,
+  },
+};
+
 const pageText = {
   mod: "SampleBase",
   path: "workshop/SampleBase/page.bbcode",
@@ -250,6 +286,7 @@ async function open(
       },
     },
     publish_upload: sent,
+    publish_send_page: sent,
     publish_prepare: sent,
     publish_gallery_read: {
       result: {
@@ -453,6 +490,50 @@ for (const [name, viewport] of [
           kind: "create",
           pastHold: true,
         });
+    });
+
+    test("a page that changed on its own goes alone, for the page shown, on a yes (0.227.0)", async ({
+      page,
+    }) => {
+      await open(page, false, {
+        publish_read: { result: extraReading },
+        publish_show: { result: extraCard },
+      });
+      await page.keyboard.press("Shift+W");
+      await page
+        .getByRole("button", { name: /SampleExtra.*Its page changed/ })
+        .click();
+      await expect(
+        page.getByText("its words and 1 picture", { exact: false }),
+      ).toContainText("They stay here until its next version.");
+      await expect(
+        page.getByRole("button", { name: "Send the update" }),
+      ).toHaveCount(0);
+      await page.keyboard.press("Shift+U");
+      const question = page.getByRole("group", { name: "Are you sure?" });
+      await expect(question).toContainText("it stays at 1.1.0");
+      await audit(page);
+      expect(await asked(page, "publish_send_page")).toEqual([]);
+      await question
+        .getByRole("button", { name: "Send the page alone" })
+        .click();
+      await expect(
+        page.getByText("SampleExtra's Workshop page was sent to Steam.", {
+          exact: false,
+        }),
+      ).toBeVisible();
+      expect(await asked(page, "publish_send_page")).toEqual([
+        {
+          command: "publish_send_page",
+          game: "first",
+          repository: "first-mods",
+          modName: "SampleExtra",
+          via: "steam",
+          fingerprint: "0123456789abcdef",
+          pastHold: false,
+        },
+      ]);
+      expect(await asked(page, "publish_upload")).toEqual([]);
     });
 
     test("making an item public asks twice, the second naming everyone", async ({

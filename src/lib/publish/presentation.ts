@@ -1,6 +1,8 @@
 import type {
   BatchPlan,
+  Card,
   OnSteam,
+  PageCard,
   PagePicture,
   PictureView,
   BatchResult,
@@ -28,6 +30,8 @@ export type NextStep =
   | "create"
   /** On Steam with an older version: prepare, then send the update. */
   | "update"
+  /** On Steam at this version, with a Workshop page changed since: the page can go alone (0.227.0). */
+  | "page"
   /** On Steam, up to date, not public yet: after your subscription test, make it public. */
   | "public"
   /** Nothing to do. */
@@ -54,12 +58,54 @@ export function nextStep(
   pending: PendingRow | undefined,
 ): NextStep {
   if (row.itemId && pending?.onSteam?.state === "gone") return "gone";
+  // A page goes without the package, so a package that is not ready does not hide it.
+  if (
+    row.itemId &&
+    pagesAlone(pending) &&
+    (row.blockers.length === 0 || pending?.uploadedVisibility === "private")
+  )
+    return "page";
   if (row.package !== "ready" || row.error) return "fix";
   if (!row.itemId) return row.blockers.length > 0 ? "blocked" : "create";
   if (pending?.needsUpload)
     return row.blockers.length > 0 ? "blocked" : "update";
   if (pending?.uploadedVisibility !== "public") return "public";
   return "done";
+}
+
+/** Whether a mod's page alone waits: a version still to be sent takes its page along. */
+function pagesAlone(pending: PendingRow | undefined): boolean {
+  return !!pending && !pending.needsUpload && pending.page?.waiting === true;
+}
+
+/**
+ * A card's page when it may be sent on its own (0.227.0), or null: it changed, or the tools can't tell which page Steam has; nothing is
+ * wrong with it; and a hold is passed only while the item is private.
+ */
+export function pageToSend(card: Card | null): PageCard | null {
+  const page = card?.page;
+  if (!card?.itemId || !page || page.problem || !page.fingerprint) return null;
+  if (!page.waiting && page.known) return null;
+  if (card.hold && card.uploadedVisibility !== "private") return null;
+  return page;
+}
+
+/** What changed on a page, as a message key and its count of pictures. */
+export function pageChange(page: PageCard): { key: string; count: number } {
+  const count = page.pictures.length;
+  if (page.words)
+    return {
+      key:
+        count > 0 ? "publish-page-changed-both" : "publish-page-changed-words",
+      count,
+    };
+  return {
+    key:
+      count > 0
+        ? "publish-page-changed-pictures"
+        : "publish-page-changed-unknown",
+    count,
+  };
 }
 
 /** Every mod of a repository as a card, in the kit's order (dependencies first). */
@@ -84,11 +130,13 @@ export function cardsOf(repository: PublishingRepository): ModCard[] {
   });
 }
 
-/** How many items of a repository have a newer version than the one on Steam. */
+/** How many items of a repository have a newer version than the one on Steam, or a page changed since. */
 export function waitingCount(repository: PublishingRepository): number {
   return repository.failure !== undefined
     ? 0
-    : repository.pending.mods.filter((row) => row.needsUpload).length;
+    : repository.pending.mods.filter(
+        (row) => row.needsUpload || pagesAlone(row),
+      ).length;
 }
 
 /** The mods whose item the owner's own Steam client last named gone: what Start over may take (0.159.0). */
@@ -118,6 +166,7 @@ export const STEP_WORDS: Record<NextStep, string> = {
   gone: "publish-step-gone",
   create: "publish-step-create",
   update: "publish-step-update",
+  page: "publish-step-page",
   public: "publish-step-public",
   done: "publish-step-done",
 };
@@ -179,6 +228,8 @@ export function goesAs(row: BatchRow): { key: string; visibility: string } {
   const visibility = VISIBILITY_WORDS[row.sendAs ?? "private"];
   if (row.operation === "create")
     return { key: "publish-batch-goes-new", visibility };
+  if (row.operation === "page")
+    return { key: "publish-batch-goes-page", visibility };
   if (row.sendAs === "public" && row.visibility !== "public")
     return { key: "publish-batch-goes-public", visibility };
   return { key: "publish-batch-goes-update", visibility };

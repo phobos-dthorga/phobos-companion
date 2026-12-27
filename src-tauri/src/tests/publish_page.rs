@@ -144,6 +144,41 @@ fn a_yes_past_a_hold_goes_along_for_a_private_upload_and_never_for_making_it_pub
 }
 
 #[test]
+fn a_page_goes_alone_only_with_the_fingerprint_the_card_showed() {
+    let root = Path::new("repo");
+    let page = "0123456789abcdef";
+    assert_eq!(
+        send_page_arguments(root, "Base", "steam", page, false).unwrap(),
+        [
+            "steam-publish",
+            "send-page",
+            "--root",
+            "repo",
+            "Base",
+            "--expect",
+            page,
+            "--via",
+            "steam",
+            "--no-redact",
+            "--json"
+        ]
+    );
+    let held = send_page_arguments(root, "Base", "steamcmd", page, true).unwrap();
+    assert!(held.iter().any(|a| a == "--acknowledge-hold") && held.iter().any(|a| a == "--new-console"));
+    for odd in ["", "f00d", "0123456789ABCDEF", "--force"] {
+        assert!(send_page_arguments(root, "Base", "steam", odd, false).is_err(), "{odd}");
+    }
+    assert!(send_page_arguments(root, "Base", "carrier", page, false).is_err());
+}
+
+#[test]
+fn a_page_alone_waits_only_when_the_kit_says_so() {
+    assert!(page_waits(&json!({"mod": "Base", "page": {"waiting": true}})));
+    assert!(!page_waits(&json!({"mod": "Base", "page": {"waiting": false}})));
+    assert!(!page_waits(&json!({"mod": "Base"})));
+}
+
+#[test]
 fn a_card_names_its_item_and_its_required_items() {
     let show = json!({"itemId": "3900000001", "requiredItems": [
         {"name": "Base", "itemId": "3900000002"}, {"name": "Later", "itemId": null}, {"name": "Odd", "itemId": "-1"}]});
@@ -217,6 +252,8 @@ fn an_upload_is_refused_while_the_setting_is_off_before_the_kit_is_asked() {
     let refused = may_upload(&folder, "upload").unwrap_err();
     assert!(refused.detail.contains("switched off"), "{refused:?}");
     let refused = may_upload(&folder, "batch-run").unwrap_err();
+    assert!(refused.detail.contains("switched off"), "{refused:?}");
+    let refused = may_upload(&folder, "send-page").unwrap_err();
     assert!(refused.detail.contains("switched off"), "{refused:?}");
     let _ = std::fs::remove_dir_all(&folder);
 }

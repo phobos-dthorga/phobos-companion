@@ -4,6 +4,23 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.227.0] - 2026-12-28
+
+**A mod's Workshop page and its pictures can go up to Steam on their own, with no new version** (the owner's cards, 27 Dec 2026; tool kit
+1.344.0). For every game with a Workshop catalogue. No new setting: **Workshop uploads** covers it. docs/publishing.md.
+
+### Added
+
+- **Send the page alone**, on Publish, for a mod whose Workshop page or its pictures changed since Steam was sent them. Only the description
+  goes: the version stays, there is no change note, and nobody downloads anything. It asks first, and **Shift + U** does it too.
+- **A card says when only its page changed**, what changed in it, and whether the mod's own files changed as well.
+- **Home's note counts pages waiting**, apart from versions waiting.
+
+### Changed
+
+- **Send several at once ticks mods whose page alone changed** and sends just their page.
+- **Tool kit 1.344.0, from 1.341.0.** A page whose pictures changed after an upload is no longer refused with "Raise the version".
+
 ## [0.226.0] - 2026-12-27
 
 **Large files can be kept small on the disk while every program still reads them, and an AI may read your mods' settings once you say so**

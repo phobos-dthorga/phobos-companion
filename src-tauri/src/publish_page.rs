@@ -17,6 +17,9 @@
 //!   (`owner-press`) on the yes. **The window sends only mod names**; the yes is for the plan this host last showed for that
 //!   repository, once: the host takes it back, reads the plan again, refuses when anything changed, and passes its fingerprint as
 //!   `--expect`, so the kit refuses too. The owner's two batch checks are settings here (Settings, Publishing).
+//! - **The page alone** (0.227.0, kit 1.344.0; the owner's card, 27 Dec 2026: "Teach the kit page-only uploads"): the kit's
+//!   `send-page`, for a mod whose Workshop page or its pictures changed at the version Steam already has. Under the same rules as an
+//!   upload, and with the fingerprint the card showed as `--expect`, so the kit refuses a page changed since.
 //! - **Read Steam back**: `pull --visibility --changelog --write`, which reads Steam's public API without a key, only while the
 //!   Workshop pages kind of going online is on.
 //! - **Is it still on Steam?** (0.159.0, kit 1.213.0; the owner, 7 Dec 2026: "Companion seems to have no ability to detect when
@@ -312,6 +315,24 @@ pub fn upload_arguments(
     Ok(arguments.extend(sender_flags(via)?).flag("--no-redact").json())
 }
 
+/// `send-page MOD`: its Workshop page and pictures alone, at the version Steam has (0.227.0). `fingerprint` is the page the card
+/// showed: the kit sends nothing when it is another by then. `past_hold`: the yes named what holds the mod back; the kit takes it
+/// only for a private item.
+pub fn send_page_arguments(
+    root: &Path,
+    mod_: &str,
+    via: &str,
+    fingerprint: &str,
+    past_hold: bool,
+) -> Result<Vec<String>, String> {
+    if !is_fingerprint(fingerprint) {
+        return Err("that is not a page's fingerprint: read the mod again".to_owned());
+    }
+    let arguments = base(root, "send-page").extend([mod_.to_owned()]).pair("--expect", fingerprint);
+    let arguments = if past_hold { arguments.flag(PAST_HOLD) } else { arguments };
+    Ok(arguments.extend(sender_flags(via)?).flag("--no-redact").json())
+}
+
 /// What a batch's plan and its run share: the mods (none: every mod with a version waiting), going public, the owner's checks, and
 /// held mods taken privately, since the yes names every hold.
 fn batch_base(root: &Path, report: &str, mods: &[String], public: bool, checks: BatchChecks) -> Args {
@@ -406,17 +427,25 @@ pub fn read(game: &str, data: &Path) -> Result<Value, Failure> {
 pub fn waiting(game: &str) -> Result<Value, Failure> {
     let mut count = 0;
     let mut names = Vec::new();
+    let mut pages = 0;
     for found in publishing_repositories(game)? {
         if let Ok(answer) = kit::run(TOOL, &pending_arguments(&found.path)) {
             for row in answer["data"]["mods"].as_array().map_or(&[][..], Vec::as_slice) {
                 if row["needsUpload"].as_bool() == Some(true) {
                     count += 1;
                     names.push(row["mod"].as_str().unwrap_or_default().to_owned());
+                } else if page_waits(row) {
+                    pages += 1;
                 }
             }
         }
     }
-    Ok(json!({"waiting": count, "mods": names}))
+    Ok(json!({"waiting": count, "mods": names, "pages": pages}))
+}
+
+/// Whether a mod's page alone waits, on its `pending` row (kit 1.344.0; an older kit says nothing of it).
+pub fn page_waits(row: &Value) -> bool {
+    row["page"]["waiting"].as_bool() == Some(true)
 }
 
 /// One mod's card: the change note Steam would get, its tags and Required items, blockers and receipts.
@@ -573,6 +602,24 @@ pub fn upload(
     let root = known_mod(game, name, mod_)?;
     let arguments = upload_arguments(&root, mod_, kind, via, past_hold).map_err(Failure::refused)?;
     may_upload(data, "upload")?;
+    Ok(PressResult::of(&kit::run_hearing(TOOL, &arguments, listener)?))
+}
+
+/// Sends one mod's Workshop page and pictures alone, on the owner's press and their yes, while the setting is on (0.227.0).
+#[allow(clippy::too_many_arguments)]
+pub fn send_page(
+    game: &str,
+    name: &str,
+    mod_: &str,
+    via: &str,
+    fingerprint: &str,
+    past_hold: bool,
+    data: &Path,
+    listener: Option<kit::Listener>,
+) -> Result<PressResult, Failure> {
+    let root = known_mod(game, name, mod_)?;
+    let arguments = send_page_arguments(&root, mod_, via, fingerprint, past_hold).map_err(Failure::refused)?;
+    may_upload(data, "send-page")?;
     Ok(PressResult::of(&kit::run_hearing(TOOL, &arguments, listener)?))
 }
 

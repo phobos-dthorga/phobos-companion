@@ -9,10 +9,13 @@ const FRESH_MS = 30 * 60 * 1000;
 export const latest = $state<{
   game: string | null;
   waiting: number;
+  /** Items whose Workshop page alone changed (0.227.0). */
+  pages: number;
   at: number;
 }>({
   game: null,
   waiting: 0,
+  pages: 0,
   at: 0,
 });
 
@@ -22,7 +25,10 @@ export async function refreshIfStale(game: string): Promise<void> {
   latest.game = game;
   latest.at = Date.now();
   latest.waiting = 0;
+  latest.pages = 0;
   const answer = await readWaiting(game);
-  if (answer.state === "ready" && latest.game === game)
+  if (answer.state === "ready" && latest.game === game) {
     latest.waiting = answer.value.waiting;
+    latest.pages = answer.value.pages ?? 0;
+  }
 }

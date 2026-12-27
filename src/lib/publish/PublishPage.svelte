@@ -23,6 +23,7 @@
     pullFromSteam,
     readCard,
     readPublishing,
+    sendPageAlone,
     startOver,
     uploadMod,
   } from "./desktopClient";
@@ -35,13 +36,21 @@
     goneOf,
     onlyStaleNotes,
     onSteamWords,
+    pageChange,
+    pageToSend,
     STEP_WORDS,
     stepped,
     VISIBILITY_WORDS,
     waitingCount,
     type ModCard,
   } from "./presentation";
-  import type { Card, PressResult, PublishReading, Sender } from "./types";
+  import type {
+    Card,
+    PageCard,
+    PressResult,
+    PublishReading,
+    Sender,
+  } from "./types";
   import { thisPage } from "../shell/thisPage.svelte";
 
   const {
@@ -57,17 +66,19 @@
    * Publish (0.69.0; the owner, 23 Nov 2026: Ostranauts' publishing scripts "in a visual way for the user to modify and upload their
    * mods easily", "genericized as far as is possible"; `docs/publishing.md`). Every repository of the game that keeps a Workshop
    * catalogue, a card per mod in publication order with its one next step, and the chosen mod's page, change note, Steam settings
-   * and uploads. **Nothing reaches Steam except on the owner's press and yes**: Upload, Make public (a second, stronger yes) and
-   * Several at once (0.156.0, `BatchPanel.svelte`), while the Workshop uploads setting is on; Read Steam back reads Steam's public
+   * and uploads. **Nothing reaches Steam except on the owner's press and yes**: Upload, Make public (a second, stronger yes), Send the
+   * page alone (0.227.0, when only the page or its pictures changed) and Several at once (0.156.0, `BatchPanel.svelte`), while the Workshop uploads setting is on; Read Steam back reads Steam's public
    * pages only. **Check Steam as you** (0.159.0) asks the running Steam client as the owner whether each item is still there, on a
    * press and yes, and **Start over** forgets an item it named gone, on a press and yes, so the next upload makes a new item.
    */
   let { game }: { game: GameHome } = $props();
 
   type Asking = {
-    kind: "create" | "update" | "public" | "public-sure";
+    kind: "create" | "update" | "public" | "public-sure" | "page";
     card: ModCard;
     title: string;
+    /** The page as shown when a yes for it alone was asked for: what the yes is for (0.227.0). */
+    page?: { fingerprint: string; hold: string | null };
   };
 
   let reading = $state<
@@ -124,6 +135,12 @@
   );
   const gone = $derived(goneOf(cards));
   const shown = $derived(card.state === "ready" ? card.card : null);
+  /** The page of the mod in view when it can go up on its own (0.227.0): its card must be the one on screen. */
+  const pageAlone = $derived(
+    shown && chosen && shown.mod === chosen.mod && !chosen.due
+      ? pageToSend(shown)
+      : null,
+  );
   const tabs = $derived(
     tabsOf("publish", {
       page: null,
@@ -288,9 +305,27 @@
     return c.due ? "update" : null;
   }
 
+  /** Asks before the page goes up on its own, for the page just shown (0.227.0). */
+  function askPage() {
+    if (!uploads || !chosen || !pageAlone?.fingerprint || busy) return;
+    asking = {
+      kind: "page",
+      card: chosen,
+      title: shown?.title ?? chosen.mod,
+      page: {
+        fingerprint: pageAlone.fingerprint,
+        hold: shown?.hold ?? null,
+      },
+    };
+  }
+
   function askUpload() {
     const kind = uploadKind(chosen);
-    if (!uploads || !chosen || !kind || busy) return;
+    if (!kind) {
+      askPage();
+      return;
+    }
+    if (!uploads || !chosen || busy) return;
     asking = { kind, card: chosen, title: shown?.title ?? chosen.mod };
   }
 
@@ -310,6 +345,7 @@
 
   /** What holds back the mod a yes would send: shown with the question, so the yes is for going past it too (0.144.1). */
   function holding(now: Asking): string[] {
+    if (now.page) return now.page.hold ? [now.page.hold] : [];
     return [...new Set(now.card.blockers)];
   }
 
@@ -324,6 +360,23 @@
     busy = true;
     said = null;
     const pastHold = holding(now).length > 0;
+    if (now.kind === "page") {
+      working = started(t("publish-page-sending", { mod: now.card.mod }));
+      told(
+        await sendPageAlone(
+          game.id,
+          chosenRepository.repository,
+          now.card.mod,
+          via,
+          now.page?.fingerprint ?? "",
+          pastHold,
+          hear(),
+        ),
+        t("publish-page-sent", { mod: now.card.mod }),
+      );
+      await after();
+      return;
+    }
     const kind = now.kind === "public-sure" ? "public" : now.kind;
     working = started(t("publish-uploading", { mod: now.card.mod }));
     told(
@@ -649,6 +702,14 @@
             visibility: t(VISIBILITY_WORDS[now.card.visibility ?? "private"]),
             via: senderWords,
           })}
+        {:else if now.kind === "page"}
+          {t("publish-confirm-page", {
+            title: now.title,
+            version: now.card.version ?? "",
+            item: now.card.itemId ?? "",
+            visibility: t(VISIBILITY_WORDS[now.card.visibility ?? "private"]),
+            via: senderWords,
+          })}
         {:else if now.kind === "public"}
           {t("publish-confirm-public", { title: now.title })}
         {:else}
@@ -671,13 +732,15 @@
       {/if}
       <div class="buttons">
         <button type="button" class="action strong" onclick={confirm}>
-          {now.kind === "create"
-            ? t("publish-yes-create")
-            : now.kind === "update"
-              ? t("publish-yes-update")
-              : now.kind === "public"
-                ? t("publish-yes-public-first")
-                : t("publish-yes-public")}
+          {now.kind === "page"
+            ? t("publish-send-page")
+            : now.kind === "create"
+              ? t("publish-yes-create")
+              : now.kind === "update"
+                ? t("publish-yes-update")
+                : now.kind === "public"
+                  ? t("publish-yes-public-first")
+                  : t("publish-yes-public")}
         </button>
         <button type="button" class="action" onclick={() => (asking = null)}
           >{t("publish-cancel")}</button
@@ -792,6 +855,9 @@
                 </li>{/each}
             </ul>
           {/if}
+          {#if shown?.page && shown.mod === chosen.mod}
+            {@render pagePart(shown.page)}
+          {/if}
           <div class="buttons">
             <button
               type="button"
@@ -815,6 +881,14 @@
                 >{uploadKind(chosen) === "create"
                   ? t("publish-upload-private")
                   : t("publish-send-update")}</button
+              >
+            {/if}
+            {#if uploads && pageAlone}
+              <button
+                type="button"
+                class="action strong"
+                disabled={held}
+                onclick={askPage}>{t("publish-send-page")}</button
               >
             {/if}
             {#if uploads && chosen.itemId && !chosen.due && chosen.visibility !== "public"}
@@ -894,6 +968,26 @@
 {/if}
 <p class="muted how">{t("publish-how")}</p>
 
+{#snippet pagePart(page: PageCard)}
+  {#if page.waiting}
+    {@const change = pageChange(page)}
+    {#if page.problem}
+      <p class="refused">
+        {t("publish-page-problem", { reason: page.problem })}
+      </p>
+    {:else}
+      <p class="small">
+        {t("publish-page-waits", {
+          changed: t(change.key, { count: change.count }),
+        })}
+        {#if page.modFiles}{t("publish-page-mod-files")}{/if}
+      </p>
+    {/if}
+  {:else if pageAlone}
+    <p class="small muted">{t("publish-page-unknown")}</p>
+  {/if}
+{/snippet}
+
 {#snippet notePart(c: Card)}
   {#if onlyStaleNotes(c.error)}
     <p class="small">{t("publish-notes-to-write")}</p>
@@ -971,7 +1065,11 @@
         {#each c.receipts as receipt (receipt.folder)}
           <tr>
             <td>{receipt.startedAt ?? receipt.folder}</td>
-            <td>{receipt.version ?? ""}</td>
+            <td>
+              {receipt.operation === "page"
+                ? t("publish-history-page", { version: receipt.version ?? "" })
+                : (receipt.version ?? "")}
+            </td>
             <td>
               {receipt.via === "steam"
                 ? t("publish-via-steam")

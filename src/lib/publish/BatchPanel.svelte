@@ -26,7 +26,7 @@
   /**
    * Several at once (0.156.0; the owner, 7 Dec 2026: "some method of publishing and updating ALL or MULTIPLE mods in one go, with
    * appropriate warnings and such"; `docs/publishing.md`, "Several mods at once"). Every mod of the repository with a tick, those
-   * with a version waiting ticked first; the host's plan for the ticks says what goes, libraries first, and why any is left out.
+   * with a version waiting, or a changed page alone (0.227.0), ticked first; the host's plan for the ticks says what goes, libraries first, and why any is left out.
    * **Nothing reaches Steam except on the yes**, for the plan shown: a batch that makes items public asks a second, stronger yes
    * naming every item, its version and everyone. Only mod names are sent; the host checks the plan again before anything goes.
    */

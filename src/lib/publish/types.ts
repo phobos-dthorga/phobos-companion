@@ -30,6 +30,31 @@ export type PendingRow = {
   needsUpload: boolean;
   /** The last reading of Steam on this item (kit 1.213.0): kept by the kit, null when nobody asked about this number yet. */
   onSteam?: OnSteam | null;
+  /** Whether its Workshop page changed at the version Steam has (kit 1.344.0; absent from an older kit). */
+  page?: PageState;
+};
+
+/** Whether a mod's Workshop page is another than the one Steam was sent, so it can go up on its own (kit 1.344.0). */
+export type PageState = {
+  waiting: boolean;
+  /** Whether the tools can tell which page Steam has: false for an item sent before they kept it. */
+  known: boolean;
+  /** Its words changed. */
+  words: boolean;
+  /** The picture files that changed. */
+  pictures: string[];
+  /** The tag its pictures would be served from. */
+  tag: string | null;
+  /** The mod's own files changed at that version too; they stay here. */
+  modFiles: boolean | null;
+  why: string | null;
+};
+
+/** The same on a card, with what a yes is for, or why the page can't go yet. */
+export type PageCard = PageState & {
+  problem: string | null;
+  fingerprint: string | null;
+  bytes: number | null;
 };
 
 /** What Steam last said of an item (kit 1.213.0, `on-steam`). Only an answer from the owner's own Steam client says "gone". */
@@ -97,7 +122,7 @@ export type PublishReading = {
 export type Receipt = {
   folder: string;
   version: string | null;
-  operation: "create" | "update" | null;
+  operation: "create" | "update" | "page" | null;
   visibility: Visibility | null;
   via: "steam" | "steamcmd" | null;
   status: string | null;
@@ -136,6 +161,8 @@ export type Card = {
   files?: number;
   due?: boolean;
   error?: string;
+  /** Its Workshop page on its own (kit 1.344.0; absent from an older kit). */
+  page?: PageCard;
 };
 
 /** A mod's Workshop page as text, with every problem the kit found. */
@@ -202,7 +229,8 @@ export type BatchRow = {
   waiting: boolean;
   chosen: boolean;
   state: "go" | "blocked" | "not-chosen" | "nothing";
-  operation: "create" | "update" | null;
+  /** "page": its Workshop page alone (kit 1.344.0). */
+  operation: "create" | "update" | "page" | null;
   sendAs: Visibility | null;
   pastHold: boolean;
   blockers: string[];

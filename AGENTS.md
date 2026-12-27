@@ -139,7 +139,8 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
   once** (0.156.0; the owner's cards of 7 Dec 2026) runs the kit's `batch-plan` (reads) for the ticked mods and `batch-run`
   (`owner-press`) on the yes: **the window sends only mod names**, and the yes is for the plan the host last showed for that
   repository, once; the host reads the plan again and refuses when anything changed, and passes its fingerprint so the kit refuses
-  too. A batch that makes items public asks a second, stronger yes naming every item, its version and everyone. **Never by
+  too. **Send the page alone** (0.227.0; the owner's cards of 27 Dec 2026) runs the kit's `send-page` under the same rules, with the
+  fingerprint of the page shown as `--expect`; it changes no version. A batch that makes items public asks a second, stronger yes naming every item, its version and everyone. **Never by
   itself, and never in a test: agents never press it** (the Workshop rule); browser tests stand in a host. No credentials are
   held: the Steam client route speaks to the client already signed in, and SteamCMD runs in a window of its own where the owner
   types the login. **Save the page** and **Prepare** write only the page, the release notes and the kit's staging, on a press,

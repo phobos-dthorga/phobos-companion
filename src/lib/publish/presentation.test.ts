@@ -8,6 +8,8 @@ import {
   goneOf,
   nextStep,
   onSteamWords,
+  pageChange,
+  pageToSend,
   pictureViews,
   planFits,
   toggledIn,
@@ -29,6 +31,8 @@ describe("release notes that only need writing again (0.165.2)", () => {
 import type {
   BatchPlan,
   BatchRow,
+  Card,
+  PageCard,
   PendingRow,
   PublishingRepository,
   StatusRow,
@@ -202,6 +206,96 @@ describe("a batch's plan (0.156.0)", () => {
     expect(goesAs(shown.mods[0]).key).toBe("publish-batch-goes-update");
     expect(goesAs(shown.mods[1]).key).toBe("publish-batch-goes-public");
     expect(goesAs(shown.mods[3]).key).toBe("publish-batch-goes-new");
+    expect(goesAs({ ...shown.mods[0], operation: "page" }).key).toBe(
+      "publish-batch-goes-page",
+    );
+  });
+});
+
+describe("a Workshop page on its own (0.227.0)", () => {
+  const page: PageCard = {
+    waiting: true,
+    known: true,
+    words: true,
+    pictures: ["workshop/A/images/header.png"],
+    tag: "A-v1.0.0-page2",
+    modFiles: false,
+    why: null,
+    problem: null,
+    fingerprint: "0123456789abcdef",
+    bytes: 900,
+  };
+  const card = (more: Partial<Card> = {}): Card => ({
+    mod: "A",
+    itemId: "3900000001",
+    uploadedVersion: "1.0.0",
+    uploadedVisibility: "public",
+    hold: null,
+    requires: [],
+    itemUrl: null,
+    receipts: [],
+    reminders: [],
+    page,
+    ...more,
+  });
+  const onSteam = { itemId: "3900000001" };
+
+  it("is the next step only at the version Steam has", () => {
+    const sent = { ...onSteam, uploadedVisibility: "public" as const, page };
+    expect(nextStep(row("A", onSteam), waiting("A", sent))).toBe("page");
+    expect(
+      nextStep(row("A", onSteam), waiting("A", { ...sent, needsUpload: true })),
+    ).toBe("update");
+    expect(
+      nextStep(
+        row("A", { ...onSteam, blockers: ["Held"] }),
+        waiting("A", sent),
+      ),
+    ).not.toBe("page");
+    expect(
+      nextStep(
+        row("A", onSteam),
+        waiting("A", { ...sent, page: { ...page, waiting: false } }),
+      ),
+    ).toBe("done");
+  });
+
+  it("counts among what waits", () => {
+    expect(
+      waitingCount({
+        repository: "mods",
+        status: { game: "Sample", appId: "100", mods: [row("A", onSteam)] },
+        pending: { mods: [waiting("A", { ...onSteam, page }), waiting("B")] },
+      }),
+    ).toBe(1);
+  });
+
+  it("can be sent when it changed or nobody can tell, never with a problem or past a public item's hold", () => {
+    expect(pageToSend(card())).toBe(page);
+    expect(pageToSend(null)).toBeNull();
+    expect(pageToSend(card({ page: undefined }))).toBeNull();
+    const with_ = (more: Partial<PageCard>) =>
+      pageToSend(card({ page: { ...page, ...more } }));
+    expect(with_({ waiting: false })).toBeNull();
+    expect(with_({ waiting: false, known: false })).not.toBeNull();
+    expect(with_({ problem: "not committed", fingerprint: null })).toBeNull();
+    expect(pageToSend(card({ hold: "Held" }))).toBeNull();
+    expect(
+      pageToSend(card({ hold: "Held", uploadedVisibility: "private" })),
+    ).toBe(page);
+  });
+
+  it("says what changed", () => {
+    expect(pageChange(page)).toEqual({
+      key: "publish-page-changed-both",
+      count: 1,
+    });
+    expect(pageChange({ ...page, pictures: [] }).key).toBe(
+      "publish-page-changed-words",
+    );
+    expect(pageChange({ ...page, words: false }).key).toBe(
+      "publish-page-changed-pictures",
+    );
   });
 });
 

@@ -48,6 +48,7 @@
     gamefiles: "page-gamefiles",
     saves: "page-saves",
     plans: "page-plans",
+    works: "page-works",
     explorer: "page-explorer",
     atlas: "page-atlas",
     changes: "page-changes",

@@ -53,6 +53,12 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 | --- | --- | --- | --- |
 | 9 | Plans of attack in your newest save (0.199.0) | Choose RimWorld and press **Shift+I** | It shows who plans, from which town, against which place and why, each plan's stages with their days, and what each side knows |
 
+## Works in stages
+
+| # | What it shows | What to do | What passes |
+| --- | --- | --- | --- |
+| 50 | What is built in stages in your newest save (0.231.0) | Choose RimWorld and press **Shift+Y** | It shows each work's stage, the one thing it waits for and what it still takes, or, with none under way, which ones are finished |
+
 ## Picks
 
 | # | What it shows | What to do | What passes |

@@ -232,6 +232,13 @@ export const ACTIONS: Action[] = [
     defaultKey: "Shift+i",
     words: "shortcut-page-plans",
   },
+  /** Works in stages (0.231.0, slice sub-yd-s8; agent's choice of Shift+Y, for "yard"; changeable like every page key). */
+  {
+    id: "page.works",
+    scope: "everywhere",
+    defaultKey: "Shift+y",
+    words: "shortcut-page-works",
+  },
   /** The Explorer (agent's choice of V, an open decision: changeable like every page key). */
   {
     id: "page.explorer",

@@ -4,7 +4,7 @@ kind: page
 page: plans
 go: plans
 words: plan, plans, attack, raid, faction, enemy, threat, knowledge, known, intelligence, spy, stage, ripe, gather
-see: page-saves, page-reports
+see: page-saves, page-works, page-reports
 ---
 **Who plans against you, and what each side knows**, read from your newest save by the game's tools. It only reads: the save is
 never written.

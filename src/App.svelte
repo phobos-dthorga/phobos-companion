@@ -89,6 +89,7 @@
   import SearchPage from "./lib/search/SearchPage.svelte";
   import SaveExplorerPage from "./lib/saves/SaveExplorerPage.svelte";
   import PlansPage from "./lib/plans/PlansPage.svelte";
+  import WorksPage from "./lib/works/WorksPage.svelte";
   import {
     releaseRecordKey,
     takeRecordKey,
@@ -282,6 +283,7 @@
     ["page.performance", "performance"],
     ["page.saves", "saves"],
     ["page.plans", "plans"],
+    ["page.works", "works"],
     ["page.safecopies", "safecopies"],
     ["page.explorer", "explorer"],
     ["page.guide", "guide"],
@@ -588,19 +590,23 @@
                                                     ? t("source-body-saves")
                                                     : page === "plans"
                                                       ? t("source-body-plans")
-                                                      : page === "safecopies"
-                                                        ? t(
-                                                            "source-body-safecopies",
-                                                          )
-                                                        : page === "explorer"
+                                                      : page === "works"
+                                                        ? t("source-body-works")
+                                                        : page === "safecopies"
                                                           ? t(
-                                                              "source-body-explorer",
+                                                              "source-body-safecopies",
                                                             )
-                                                          : page === "plugin"
+                                                          : page === "explorer"
                                                             ? t(
-                                                                "source-body-plugin",
+                                                                "source-body-explorer",
                                                               )
-                                                            : t("source-body")}
+                                                            : page === "plugin"
+                                                              ? t(
+                                                                  "source-body-plugin",
+                                                                )
+                                                              : t(
+                                                                  "source-body",
+                                                                )}
         </p>
 
         <h2>{t("legend-title")}</h2>
@@ -791,6 +797,10 @@
   {:else if selected && page === "plans"}
     {#key shownFor(selected)}
       <PlansPage game={selected} />
+    {/key}
+  {:else if selected && page === "works"}
+    {#key shownFor(selected)}
+      <WorksPage game={selected} />
     {/key}
   {:else if selected && page === "explorer"}
     {#key shownFor(selected)}

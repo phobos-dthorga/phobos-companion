@@ -101,6 +101,11 @@
       "layout": 1,
       "types": ["timeline/types.ts#Timeline"],
       "shape": "3622f86c5695c572"
+    },
+    "works_read": {
+      "layout": 1,
+      "types": ["othercode/types.ts#OtherAnswer", "works/types.ts#WorksData"],
+      "shape": "35df3232760a9907"
     }
   }
 }

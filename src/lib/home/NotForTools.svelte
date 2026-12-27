@@ -19,6 +19,7 @@
     performance: "tools-page-performance",
     saves: "tools-page-saves",
     plans: "tools-page-plans",
+    works: "tools-page-works",
     gamefiles: "tools-page-gamefiles",
     explorer: "tools-page-explorer",
   };

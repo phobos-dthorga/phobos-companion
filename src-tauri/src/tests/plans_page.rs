@@ -1,4 +1,6 @@
 use super::*;
+use crate::newest_save::{READS, arguments};
+use companion_core::kit::Offered;
 use serde_json::json;
 
 fn manifest(effect: &str) -> serde_json::Value {
@@ -12,7 +14,7 @@ fn manifest(effect: &str) -> serde_json::Value {
 
 #[test]
 fn the_newest_save_is_asked_for_and_nothing_typed_is_sent() {
-    assert_eq!(arguments("rimworld-save"), ["rimworld-save", "plans", "--json"]);
+    assert_eq!(arguments("rimworld-save", REPORT), ["rimworld-save", "plans", "--json"]);
 }
 
 #[test]

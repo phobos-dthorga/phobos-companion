@@ -14,6 +14,7 @@ export const PAGE_NAMES = [
   "gamefiles",
   "saves",
   "plans",
+  "works",
   "explorer",
   "atlas",
   "changes",

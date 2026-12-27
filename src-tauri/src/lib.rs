@@ -41,6 +41,7 @@ mod mod_list_databases;
 mod mod_list_lists;
 mod mod_list_page;
 mod mod_list_steam;
+mod newest_save;
 mod nightly;
 mod note_session;
 mod open_work;
@@ -76,6 +77,7 @@ mod themes_page;
 mod updates;
 mod view_picture;
 mod viewable;
+mod works_page;
 
 use companion_core::failure::{Failure, FailureCode};
 use companion_core::{changed, held_answers, kit, lanes, page_times, ready};
@@ -3397,6 +3399,20 @@ async fn plans_read(
     .await
 }
 
+/// What is built in stages in a game's newest save, what each waits for, and what wears (0.231.0, slice sub-yd-s8). Only reads.
+#[tauri::command]
+async fn works_read(
+    app: tauri::AppHandle,
+    game: String,
+    fresh: Option<bool>,
+    on_progress: Channel<kit::Progress>,
+) -> Result<serde_json::Value, Failure> {
+    reading(&app, Question::new("works_read", &[&game]), Asked { ahead: None, fresh }, move || {
+        works_page::read(&game, Some(&hearing(on_progress)))
+    })
+    .await
+}
+
 /// The crash dumps kept and whether a look for zero-filled files is due, for Home (0.105.0). Only reads.
 #[tauri::command]
 async fn crash_status() -> Result<crash_look::Status, Failure> {
@@ -3499,6 +3515,7 @@ pub fn run() {
             crash_status,
             look_up,
             plans_read,
+            works_read,
             players_say,
             game_reviews,
             mod_list_write,

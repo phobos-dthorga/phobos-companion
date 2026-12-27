@@ -4,6 +4,26 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.231.0] - 2026-12-28
+
+**A new Works in stages page shows how far each thing you are building in stages is, and what it waits for** (phobos-rimworld's slice
+sub-yd-s8, YD31b, your go of 16 Dec 2026). For every game whose tools can read it. Checked with the tool kit on RimWorld (your newest save: two
+radar sites, both finished) and Ostranauts, whose tools have no such report yet, so its page says so. No new setting. docs/design-record.md.
+
+### Added
+
+- **Works in stages** (Shift+Y, under Play): in your newest save, each hull, power station or radar site you build in stages, with its
+  stage, the one thing it waits for, the goods it still takes, and the person-days left. src/lib/works/WorksPage.svelte.
+- **What wears is beside it**: each worn part of a finished hull, whether its refit is due, whether that needs the dock, and what it takes.
+- **What each work costs before you begin it** is under Reports: the tools' **bills**, which opens every stage down to raw goods and days at
+  each bench.
+
+### Changed
+
+- **Tool kit 1.347.0, from 1.346.1.** It reads works built in stages, prices them, and lets a save check count what stands around a thing.
+  **Each save is indexed once more**, so the first reading of a save is slower.
+- **Plans reads its report the same way as this page**, through one shared part. Nothing on it changes. src-tauri/src/newest_save.rs.
+
 ## [0.230.0] - 2026-12-28
 
 **What's wrong on the Mod list says when it could not read everything**, above the lists instead of among its notes, and such a check is never

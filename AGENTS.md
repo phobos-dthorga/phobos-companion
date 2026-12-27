@@ -179,7 +179,8 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
   save's name is one line and never a path, a part is an element path of plain names, a thing's ID is letters, digits, `_` and
   `-`, and a search is one line; the search and the ID go after `--`, the rest as `--option=value`. **The save is never written.**
 - **Plans page: reads only** (0.199.0; phobos-rimworld's slice fa-s6, FA124): the game's tool by the `plans` surface, only while the
-  manifest calls the report `reads`, for the newest save. Nothing typed is sent, and the save is never written.
+  manifest calls the report `reads`, for the newest save. Nothing typed is sent, and the save is never written. **Works in stages is held to
+  the same, by the `works` surface** (0.231.0; phobos-rimworld's slice sub-yd-s8, YD31b); both run through `newest_save.rs`.
 - **Search: reads only** (0.160.0; the owner's request of 21 Nov 2026 and word of 6 Dec 2026, `docs/search.md`). The kit's
   `search`, only while the manifest calls each report `reads` with the `search` surface; building writes only the kit's own cache.
   The words are one line of at most 300 characters with no control characters, the mode, the context and a source come from fixed

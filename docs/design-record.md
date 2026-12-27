@@ -1,6 +1,6 @@
 # D'thorga Companion: design record (9 Nov 2026)
 
-**Status (28 Dec 2026): a decision log, through 0.230.0.** Each section is one piece of work: what the owner asked, what they
+**Status (28 Dec 2026): a decision log, through 0.231.0.** Each section is one piece of work: what the owner asked, what they
 chose, what the agent chose for them to revise, and the risk where one was graded. **How each piece works is in
 [architecture.md](architecture.md)** ("How each part works"); what each version delivered is in the [changelog](../CHANGELOG.md);
 how to use it is the Guide (F1 in the program). Planning documents of finished work are in [history/](history/README.md).
@@ -2865,3 +2865,21 @@ something missing was kept and shown first the next time. The check now carries 
 **Agent choices, owner to revise:** the warning shows above the lists, **instead of** those notes, never both; a list with nothing wrong then
 says "in what could be read". **Where no .NET is installed** the warning shows at every check, and no check is kept, as with a sort. **Left as it
 is:** Steam not answering stays an ordinary note, and such a check is still kept: it is about the network, not the mods' code.
+
+## Works in stages (built 28 Dec 2026, 0.231.0, kit 1.347.0)
+
+phobos-rimworld's slice sub-yd-s8 (YD31b of its `docs/development/strategic-submarine-yard.md`; the owner's go of 16 Dec 2026): every work
+built in stages in the newest save, where it is up to and what it waits for, with what wears beside it.
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | See the yard, and order a stage's goods ahead, without opening the game |
+| What does it stop them doing? | Nothing |
+| How does it change the way they work? | They plan the next session from the page: which goods to make first, which refit the dock is wanted for |
+| What outside it notices? | Nothing: it only reads |
+
+**Risk: low (agent's grade)**: one more reading of a save, by the kit's own index.
+
+**Agent choices, owner to revise:** a page of its own after Plans, since it is a question about a save and not about an attack; Shift+Y, for
+"yard"; the kit's report is drawn as it is, with the totals above it. What a work costs before it is begun (the kit's `bills`) stays on
+Reports. **How a page reads one report of the newest save moved from Plans to `newest_save.rs`**, which both now use.

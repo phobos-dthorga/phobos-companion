@@ -76,6 +76,11 @@ export function steamWorthy(problem: ModProblem): boolean {
   return problem.workshop_id !== "" && STEAM_KINDS.includes(problem.kind);
 }
 
+/** What the check says beside its findings, without what it could not read: the page says that above them (0.230.0). */
+export function otherNotes(check: ModListCheck): string[] {
+  return check.notes.filter((note) => !check.limits?.includes(note));
+}
+
 /** The latest change the tools made to a list, which Undo would go back on; null when there is none. */
 export function lastChange(
   check: ModListCheck,

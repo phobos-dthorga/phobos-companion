@@ -48,9 +48,9 @@
       "shape": "d74e6c056c1b4844"
     },
     "mod_list_check": {
-      "layout": 1,
+      "layout": 2,
       "types": ["modlist/types.ts#ModListCheck"],
-      "shape": "f430c8e674a7a89e"
+      "shape": "fb68e92453245786"
     },
     "mod_settings": {
       "layout": 1,

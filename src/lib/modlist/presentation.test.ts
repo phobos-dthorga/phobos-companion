@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   findingsByList,
   lastChange,
+  otherNotes,
   stampMoment,
   steamWorthy,
   worthMentioning,
@@ -114,6 +115,16 @@ describe("the mod list page", () => {
         }),
       ),
     ).toBeNull();
+  });
+
+  it("leaves out of the notes what is said above them as not read", () => {
+    const notes = ["Steam could not be asked.", "One assembly was held."];
+    expect(otherNotes(check({ notes, limits: [notes[1]!] }))).toEqual([
+      notes[0],
+    ]);
+    expect(otherNotes(check({ notes, limits: [] }))).toEqual(notes);
+    // An older kit says it among the notes only, so there it stays.
+    expect(otherNotes(check({ notes }))).toEqual(notes);
   });
 
   it("reads the kit's stamps", () => {

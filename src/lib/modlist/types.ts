@@ -50,6 +50,8 @@ export type ModListCheck = {
   version: string;
   online: boolean;
   notes: string[];
+  /** What of the mods' code could not be read, and why (phobos-modkit 1.346.1); each sentence is in `notes` too. */
+  limits?: string[];
   installed: number;
   running: string[];
   lists: ModListInfo[];

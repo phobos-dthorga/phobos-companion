@@ -1,6 +1,6 @@
 # D'thorga Companion: design record (9 Nov 2026)
 
-**Status (28 Dec 2026): a decision log, through 0.229.0.** Each section is one piece of work: what the owner asked, what they
+**Status (28 Dec 2026): a decision log, through 0.230.0.** Each section is one piece of work: what the owner asked, what they
 chose, what the agent chose for them to revise, and the risk where one was graded. **How each piece works is in
 [architecture.md](architecture.md)** ("How each part works"); what each version delivered is in the [changelog](../CHANGELOG.md);
 how to use it is the Guide (F1 in the program). Planning documents of finished work are in [history/](history/README.md).
@@ -2846,4 +2846,22 @@ that no .NET SDK is here. Sort showed such an order as if every rule had been ke
 
 **Agent choices, owner to revise:** the warning is the Code map's, with words of its own for a sort; it also shows after **Use this order**, which
 sorts again as it writes; "the list keeps every rule" is never said while some could not be read. **Left as they are:** the page list's number of
-mods a sort would move, since those moves are real; and What's wrong, which says it under its notes.
+mods a sort would move, since those moves are real; and What's wrong, which said it under its notes until 0.230.0 (below).
+
+## What a mod list's check could not read (built 28 Dec 2026, 0.230.0, kit 1.346.1)
+
+The last of the same follow-up. A check said it only among its notes, where the program could not tell it from any other, so an answer with
+something missing was kept and shown first the next time. The check now carries `limits` too, and such an answer is never kept.
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | Know that a list called clean was not wholly looked at, and why |
+| What does it stop them doing? | Nothing: every finding and change offered still stands |
+| How does it change the way they work? | They check again once a download or a build is done |
+| What outside it notices? | Nothing: it only reads |
+
+**Risk: low (agent's grade)**: it adds words, and keeps one answer less.
+
+**Agent choices, owner to revise:** the warning shows above the lists, **instead of** those notes, never both; a list with nothing wrong then
+says "in what could be read". **Where no .NET is installed** the warning shows at every check, and no check is kept, as with a sort. **Left as it
+is:** Steam not answering stays an ordinary note, and such a check is still kept: it is about the network, not the mods' code.

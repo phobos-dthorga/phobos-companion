@@ -51,10 +51,10 @@ pub const STEADY: [(&str, &[Part]); 7] = [
     ("texts_list", &[Part::Repositories]),
 ];
 
-/// Where a reading's answer says what is missing from it (0.228.0; kit 1.342.3): the built assemblies its tool could not read. **Such an
+/// Where a reading's answer says what is missing from it (0.228.0; kit 1.342.3): the assemblies its tool could not read. **Such an
 /// answer is never kept**, on the disk or in memory: the tool tries again after a minute, though nothing a look sees has changed. Only
 /// a reading whose limits mean that is here (a log's `limits` say what logs never hold, and stay).
-const MISSING: [(&str, &str); 1] = [("connections_summary", "/data/limits")];
+const MISSING: [(&str, &str); 2] = [("connections_summary", "/data/limits"), ("mod_list_check", "/limits")];
 
 static LAYOUT_OF: LazyLock<BTreeMap<String, u64>> = LazyLock::new(|| {
     let read: Value = serde_json::from_str(LAYOUTS).unwrap_or_default();

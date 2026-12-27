@@ -9,6 +9,8 @@
   import FailurePanel from "../shell/FailurePanel.svelte";
   import Placeholder from "../shell/Placeholder.svelte";
   import KeptNote from "../shell/KeptNote.svelte";
+  import { together } from "../shell/limits";
+  import LimitsNote from "../shell/LimitsNote.svelte";
   import ProgressBar from "../shell/ProgressBar.svelte";
   import { formatWhen } from "../shell/dates";
   import { heard, started } from "../shell/progress";
@@ -37,6 +39,7 @@
     SEVERITIES,
     findingsByList,
     lastChange,
+    otherNotes,
     stampMoment,
     steamWorthy,
     subscribable,
@@ -233,6 +236,9 @@
   {:else}
     {@const check = reading.check}
     {@const running = check.running.length > 0}
+    <!-- What the check could not read (0.230.0; kit 1.346.1), said once: above the lists, and so not among the notes. -->
+    {@const lacking = together([check.limits])}
+    {@const notes = otherNotes(check)}
     <div class="buttons">
       <button type="button" class="action" disabled={busy} onclick={load}
         >{busy ? t("modlist-checking") : t("modlist-check-again")}</button
@@ -274,6 +280,14 @@
         </p>
       {/if}
       <WorkshopUpdates game={game.id} name={game.name} />
+      {#if lacking.length > 0}
+        <LimitsNote
+          limits={lacking}
+          title={t("modlist-check-limits-title")}
+          lead={t("modlist-check-limits-lead")}
+          again={t("modlist-check-limits-again")}
+        />
+      {/if}
       {#if check.lists.length === 0}
         <p>{t("modlist-no-lists")}</p>
       {/if}
@@ -300,7 +314,13 @@
             />
           {/if}
           {#if found.bySeverity.problem.length + found.bySeverity.warning.length === 0}
-            <p class="clean">{t("modlist-list-clean")}</p>
+            <p class:clean={lacking.length === 0}>
+              {t(
+                lacking.length > 0
+                  ? "modlist-list-clean-lacking"
+                  : "modlist-list-clean",
+              )}
+            </p>
           {/if}
 
           {#each SEVERITIES as severity (severity)}
@@ -471,11 +491,11 @@
         </section>
       {/each}
 
-      {#if check.notes.length > 0}
+      {#if notes.length > 0}
         <section class="panel" aria-labelledby="modlist-unseen">
           <h2 id="modlist-unseen">{t("modlist-unseen-title")}</h2>
           <ul>
-            {#each check.notes as note, index (index)}
+            {#each notes as note, index (index)}
               <li>{note}</li>
             {/each}
           </ul>

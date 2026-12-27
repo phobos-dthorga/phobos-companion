@@ -4,6 +4,24 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.230.0] - 2026-12-28
+
+**What's wrong on the Mod list says when it could not read everything**, above the lists instead of among its notes, and such a check is never
+kept to be shown again. For every game whose mod list the tools can check. Checked with the tool kit's own checks for RimWorld and Project
+Zomboid, where nothing is missing. No new setting. docs/design-record.md.
+
+### Added
+
+- **This check is missing something**, a red-edged warning above the lists, in the tools' own words: which mods' code could not be read, and
+  why. It is said once, so it is no longer under **What the check could not see**. src/lib/modlist/ModListPage.svelte.
+
+### Changed
+
+- **A check with something missing is never kept.** The page opens with the last whole one meanwhile. src-tauri/src/kept_answers.rs.
+- **A list with nothing wrong says "in what could be read"** while something could not be.
+- **The Mod list's last kept check is dropped once**, as its layout changed. Its first opening is slower.
+- **Tool kit 1.346.1, from 1.346.0.** A mod list's check says apart what it could not read.
+
 ## [0.229.0] - 2026-12-28
 
 **Sort on the Mod list says when it could not read everything**, instead of showing an order with rules missing as if it were sure. For every

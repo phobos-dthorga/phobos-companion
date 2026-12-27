@@ -307,6 +307,14 @@ const rules = {
 /** What the kit says when it could not read what a mod's code builds on (1.344.1), for a sort and for the rules. */
 const UNREAD =
   "1 of the active mods' 9 assemblies could not be read, so what their code builds on is not known here: Delta Doors's Doors.dll (held by another program). They are asked about again next time.";
+/** An ordinary note of a check, which stays with the notes. */
+const OTHER_NOTE = "Steam could not be asked which Workshop items still exist.";
+/** A check that says so (1.346.1), in its notes too, as the kit does for an older Companion. */
+const lackingCheck = (limits: string[] | undefined = [UNREAD]) => ({
+  ...check,
+  notes: [OTHER_NOTE, UNREAD],
+  limits,
+});
 const lackingSort = (sample: typeof sorted, limits = [UNREAD]) => ({
   result: {
     ...sample.result,
@@ -758,6 +766,37 @@ for (const [name, viewport] of [
         anyway.locator("xpath=..").getByRole("button").first(),
       ).toHaveText("Not now");
       await audit(page);
+    });
+
+    test("a check says once, above the lists, what it could not read (0.230.0)", async ({
+      page,
+    }) => {
+      await open(page, { mod_list_check: { result: lackingCheck() } });
+      const warned = page.getByRole("region", {
+        name: "This check is missing something",
+      });
+      await expect(warned).toContainText(UNREAD);
+      await expect(page.getByText(UNREAD)).toHaveCount(1);
+      await expect(page.getByText(OTHER_NOTE)).toHaveCount(1);
+      await expect(
+        page.getByText("No problems and no warnings in what could be read."),
+      ).toBeVisible();
+      const above = await warned.evaluate((element) =>
+        Boolean(
+          element.compareDocumentPosition(
+            document.querySelector("#modlist-active")!,
+          ) & Node.DOCUMENT_POSITION_FOLLOWING,
+        ),
+      );
+      expect(above).toBe(true);
+      await shot(page, `${name}-wrong-lacking`);
+      await audit(page);
+      const overflow = await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth -
+          document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
     });
 
     test("a sort and its rules each say once what could not be read (0.229.0)", async ({
@@ -1538,4 +1577,37 @@ test.describe("A sort with something it could not read (0.229.0)", () => {
       expect(await askedWith(page, "mod_list_rules")).toHaveLength(times);
     });
   }
+});
+
+test.describe("A check with something it could not read (0.230.0)", () => {
+  const warned = (page: Page) =>
+    page.getByRole("region", { name: "This check is missing something" });
+
+  test("is said among the notes only, from an older tool kit", async ({
+    page,
+  }) => {
+    const older = { ...lackingCheck(), limits: undefined };
+    await open(page, { mod_list_check: { result: older } });
+    await expect(page.getByText(UNREAD)).toHaveCount(1);
+    await expect(warned(page)).toHaveCount(0);
+    await expect(
+      page.getByText("No problems and no warnings.", { exact: true }),
+    ).toBeVisible();
+  });
+
+  test("goes once a check reads everything", async ({ page }) => {
+    await open(page, { mod_list_check: { result: lackingCheck() } });
+    await live(page);
+    await page.reload();
+    await page.getByRole("button", { name: "Mod list", exact: true }).click();
+    await expect(warned(page)).toHaveCount(1);
+    await answer(page, { mod_list_check: { ...check, limits: [] } });
+    await page.getByRole("button", { name: "Check again" }).click();
+    await expect(
+      page.getByText("No problems and no warnings.", { exact: true }),
+    ).toBeVisible();
+    await expect(warned(page)).toHaveCount(0);
+    // Nothing is left to say, so the notes' panel is not drawn either.
+    await expect(page.getByText("What the check could not see")).toHaveCount(0);
+  });
 });

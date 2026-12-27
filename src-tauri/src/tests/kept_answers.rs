@@ -39,6 +39,10 @@ fn an_answer_with_something_missing_is_told_from_a_whole_one() {
     assert!(!lacks("connections_summary", &json!({"ok": true, "data": {"readers": [], "limits": []}})));
     assert!(!lacks("connections_summary", &json!({"ok": true, "data": {"readers": []}})), "an older kit says nothing");
     assert!(!lacks("connections_summary", &json!({"ok": false, "refusal": "no", "data": null})));
+    // The mod list's check is handed on as its data alone (0.230.0; kit 1.346.1).
+    assert!(lacks("mod_list_check", &json!({"notes": ["Not read."], "limits": ["Not read."]})));
+    assert!(!lacks("mod_list_check", &json!({"notes": ["Steam could not be asked."], "limits": []})));
+    assert!(!lacks("mod_list_check", &json!({"notes": ["Not read."]})), "an older kit has it among the notes only");
     // A log's limits are what no log holds, so its answer is kept as before.
     assert!(!lacks("read_log", &missing));
     assert!(MISSING.iter().all(|(command, _)| LAYOUT_OF.contains_key(*command)));

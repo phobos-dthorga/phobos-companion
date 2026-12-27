@@ -1,25 +1,12 @@
 # AI in the Companion: tools for AI programs, help on pages, and a chat page (A1 to A3)
 
-**Status (23 Nov 2026):** **slice 1 (A1) built** in Companion 0.70.0 with phobos-modkit 1.109.0: the kit's `mcp serve` and
-`mcp setup`, and Settings → AI. Checked by tests and one real run of the server over standard input and output; **not yet tried
-from any AI program.** **Slice 2 (A2's first button) built** in Companion 0.71.0 (the
-owner, 23 Nov 2026: "go ahead with A2"): Settings → AI services, **Explain this fault** on Logs, keys in the system's key store,
-and the AI services kind of going online. Checked by tests and a real listing of the models of the owner's running Ollama;
-**no real question has been sent yet, and nothing tested on screen.** **Slice 3's buttons built** in Companion 0.72.0 (the owner,
-23 Nov 2026: "You can proceed with the others"): **Summarise this version** on Changes and **What does this mean for my
-mods?** under the Mods page's update check, through one shared card. **Slice 3b built** in Companion 0.73.0 with phobos-modkit
-1.110.0: the model may ask the kit's read-only reports. **Slice 4 (A3's first slice) built** in Companion 0.74.0: the Chat page,
-its switch off until turned on; **no real agent started yet** (none is on the owner's computer), and nothing tested on screen.
-**Slice 5 built** in Companion 0.75.0 (the owner, 23 Nov 2026: "go ahead with slice 5"): an agent may change a file through the
-Companion, shown line by line, only on the person's yes; commands through it stay refused, pending the decision `chat-commands`.
-Every slice of the build order is now built; none is tested on screen or with a real model or agent. **Slice 7 (A4, below)**, help
-on pages through a program the person already logs in to (Claude Code, Codex, Gemini CLI) so no key is charged per use, was asked
-for and chosen by card on 28 Nov 2026, and **built in Companion 0.115.0**: checked by tests (the three readers on invented lines,
-a real program followed to its end, the Settings groups in the browser), **not tested on screen, and no program has answered a
-real question yet**. The owner asked for "AI integration
-directly into Companion", through an open framework that reaches "a multitude of services, preferably with some of the bigger
-ones at least", chose all three parts below by card the same day, and then took the agent's lean on all four open questions
-("go with your leans on all four and start building"). Agent choices are labelled so the owner can revise them.
+**Status (27 Dec 2026):** every slice is built: the kit as a tool server for AI programs (A1, 0.70.0); help on pages, first **Explain this
+fault** on Logs (0.71.0), then on Changes and Mods (0.72.0), with the kit's read-only reports for the model to ask (0.73.0); the Chat page
+(A3, 0.74.0), whose agent may change a file on the person's yes (0.75.0); help through a program the person already logs in to (A4, 0.115.0);
+and a question of the person's own (0.144.0). The owner asked for "AI integration directly into Companion", through an open framework that
+reaches "a multitude of services, preferably with some of the bigger ones at least", chose the first three parts by card on 23 Nov 2026,
+took the agent's lean on all four open questions ("go with your leans on all four and start building"), and chose the fourth part on
+28 Nov 2026. Agent choices are labelled so the owner can revise them.
 
 **The whole design in four lines:**
 
@@ -205,8 +192,7 @@ the owner to revise):
   only the model list (which loads nothing) was read for real.
 
 **A question of the person's own, built in 0.144.0** (the owner, 5 Dec 2026, after saving a screen note to ask what a save check's
-answer meant: "I had to save a note with Companion. It might be worthwhile providing AI integration there too"). Not tested on screen,
-and no real question sent. Agent choices, to revise:
+answer meant: "I had to save a note with Companion. It might be worthwhile providing AI integration there too"). Agent choices, to revise:
 
 - **In the same window**: the one that **Ask a session** and **Something's off** open. With **A question** chosen, **Ask the AI** stands
   above **Save the note**; either can be pressed, in any order, and saving does not need an answer.

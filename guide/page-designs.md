@@ -36,6 +36,9 @@ and the row says **Needs you:**. Home gives each slice that needs you a row of i
 **Sketches** are greyed below each design's table. Dropped and merged slices stay hidden until you tick **Show dropped and
 merged slices too**, so their names are never lost.
 
+**Finished designs** wait at the foot of the page, in a fold that says how many there are, such as **5 finished designs**. Press it to open
+them. A design is finished when every slice is built and no sketch is left. A link to a slice in one opens the fold for you.
+
 **Hand off** on a slice's row gives the prompt to start an agent session on it: what to build, where it stands, its questions,
 what to read first, what to claim and what finishing means. A slice with your go gets **Hand off**. A slice without one gets
 **Hand off to plan**, which tells the session to plan it and write its questions, and build nothing. When the slice has a go but

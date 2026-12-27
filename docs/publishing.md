@@ -13,7 +13,7 @@ checklist for the first uploads** (a private and a public Ostranauts update as p
 The owner, 14 Dec 2026: the descriptive pictures in the Workshop descriptions "REALLY need updating", and "why not make this a
 functional part of Companion?"; their cards chose **the full tab**, pictures loaded from **the release tag** once public, and the
 empty tiles filled from **shipped textures first**. The plan and its five steps are
-[handoff-2026-12-14-workshop-picture-cards.md](handoff-2026-12-14-workshop-picture-cards.md); this is step 4's first slice.
+[handoff-2026-12-14-workshop-picture-cards.md](history/handoff-2026-12-14-workshop-picture-cards.md); this is step 4's first slice.
 
 - **How it works.** The kit's page reading names the card list beside the page (`steam-publish page`, `cards`). The tab reads it
   with `workshop-cards check` (reads), shows each card's picture now and what moved; **Draw new pictures** runs `draw --preview`
@@ -39,7 +39,7 @@ empty tiles filled from **shipped textures first**. The plan and its five steps 
   for its author, and refuses a bold lead over 48 characters (the list's `longestLead`), since a welcome kit's setup card reads the
   leads as features. Only the open tab is mounted, and the Page tab reads the page afresh when opened, so it never holds an older copy.
 - **The night queue** (0.180.0, kit 1.253.0; the owner's cards of 14 Dec 2026, from
-  [handoff-2026-12-15-pictures-night-queue.md](handoff-2026-12-15-pictures-night-queue.md)): each reading also asks `workshop-cards
+  [handoff-2026-12-15-pictures-night-queue.md](history/handoff-2026-12-15-pictures-night-queue.md)): each reading also asks `workshop-cards
   gaps` (reads) for the grid tiles with no picture, each **gap**, **waiting**, **tried** or **arrived**, matched against the game's
   request files by `art_plan.tile` or, for a request written by hand, its `for` line. **Send the tiles to the night queue** is
   `workshop-cards request --stdin` (writes; on a press and a yes), for tiles the last reading called gaps, each with the subject

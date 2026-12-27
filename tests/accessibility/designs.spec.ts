@@ -126,6 +126,60 @@ const LIST = {
   ],
 };
 
+/** The same list with a design whose every slice is built and no sketch left (0.224.0), changed after the lamps. */
+const WITH_FINISHED = {
+  ...LIST,
+  repositories: [
+    {
+      ...LIST.repositories[0]!,
+      projects: [
+        {
+          id: "bell",
+          title: "Sample bells",
+          records: ["docs/bells.md"],
+          file: "config/designs/bell.json",
+          lastChanged: "2026-12-20",
+          slices: [
+            slice("bell-s1", "The first bell", {
+              built: [{ mod: "Sample Mod", version: "1.1.0" }],
+              steps: {
+                designed: true,
+                answered: true,
+                built: true,
+                seenInPlay: null,
+              },
+            }),
+            slice("bell-s2", "A bell that swims", {
+              state: "dropped",
+              why: "too wet",
+            }),
+          ],
+        },
+        {
+          ...LIST.repositories[0]!.projects[0]!,
+          slices: LIST.repositories[0]!.projects[0]!.slices.map((one) =>
+            one.id === "lamp-s2"
+              ? {
+                  ...one,
+                  waitsFor: [
+                    ...one.waitsFor,
+                    {
+                      kind: "slice",
+                      id: "bell-s1",
+                      done: true,
+                      owner: false,
+                      words: "bell-s1",
+                    },
+                  ],
+                }
+              : one,
+          ),
+        },
+      ],
+    },
+  ],
+};
+
 /** lamp-s2's handoff to plan, as the kit's `design-progress handoff` gives it (0.202.0, slice ho-s4). */
 const HANDOFF = {
   report: {
@@ -341,6 +395,32 @@ test.describe("Designs", () => {
     await page.getByLabel("Show dropped and merged slices too").check();
     await expect(page.getByText("dropped, too loud")).toBeVisible();
     await audit(page);
+  });
+
+  test("a finished design waits in a fold at the foot, and a link to a slice in it opens the fold (0.224.0)", async ({
+    page,
+  }) => {
+    await open(page, { designs_list: { result: WITH_FINISHED } });
+    await page.keyboard.press("Shift+L");
+    await expect(
+      page.getByRole("heading", { level: 2, name: "Sample lamps" }),
+    ).toBeVisible();
+    const bells = page.getByRole("heading", { level: 2, name: "Sample bells" });
+    await expect(bells).toBeHidden();
+    const fold = page.getByText("1 finished design");
+    await fold.click();
+    await expect(bells).toBeVisible();
+    await expect(
+      page.getByText("Every slice of these is built, and no sketch is left."),
+    ).toBeVisible();
+    await audit(page);
+    await fold.click();
+    await expect(bells).toBeHidden();
+    await page.getByRole("button", { name: "bell-s1" }).click();
+    await expect(bells).toBeVisible();
+    await expect(page.locator("#slice-first-mods\\/bell-s1")).toHaveClass(
+      /focused/,
+    );
   });
 
   test("seen in play counts the passed test rows, and each row is a button for Tests", async ({

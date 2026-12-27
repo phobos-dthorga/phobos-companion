@@ -1,15 +1,9 @@
 # Reading code closer: colours, names to follow, and a change as a picture (design, 24 Nov 2026)
 
-**Status (24 Nov 2026):** the owner said go for steps 1 to 4 ("proceed with Steps #1 through #4, step-wise if necessary"), and
-asked to be told clearly before step 7, for which they will give the resources it needs. **Step 1 is built** (0.76.0; as built in
-`design-record.md`, "Code in VS Code's colours"), **step 2 is built** (0.77.0; "Code colours from VS Code" there), **step 3 is
-built** (0.78.0; "Lines and pictures lit together" there), and **step 4 is built** (0.79.0, on phobos-modkit 1.111.0's
-`connections names`; "Names to follow in C#" there). The owner then said "proceed with steps 5 and 6": **step 5 is built**
-(0.81.0, on kit 1.115.0; "Names found by name in Lua, Python and XML" there), and **step 6 is built** (0.82.0, on kit 1.116.0's
-`connections calls`; "Calls gone and added, and the ring finder" there). The owner then said "go ahead with Step #7": **step 7
-is built** (0.83.0, on kit 1.117.0's `connections --game`; "Jumps between data files and code" there), after the count of false
-matches this design asked for. **Every step is built; none is tested on screen.** When a step is built, its design moves into
-`design-record.md` and `later.md` keeps one line pointing there.
+**Status (27 Dec 2026):** every step is built, on the owner's word for each (24 Nov 2026): VS Code's grammars (step 1, 0.76.0), code
+colours from VS Code (2, 0.77.0), lines and pictures lit together (3, 0.78.0), names to follow in C# (4, 0.79.0), names by name in Lua,
+Python and XML (5, 0.81.0), calls gone and added with the ring finder (6, 0.82.0), and jumps between data files and code (7, 0.83.0, after the
+count of false matches this design asked for). How each was built is in `design-record.md`, under its own heading.
 
 **The owner's request** (24 Nov 2026): "What can we do to improve the syntax highlighting, etc. of Companion? I want to bring it
 more inline with that of VS Code, if at all possible. Maybe even have the possibility of clicking on variables, etc. and you are

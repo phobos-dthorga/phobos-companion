@@ -1,6 +1,6 @@
 # D'thorga Companion: design record (9 Nov 2026)
 
-**Status (24 Nov 2026): a decision log, through 0.78.0.** Each section is one piece of work: what the owner asked, what they
+**Status (27 Dec 2026): a decision log, through 0.224.0.** Each section is one piece of work: what the owner asked, what they
 chose, what the agent chose for them to revise, and the risk where one was graded. **How each piece works is in
 [architecture.md](architecture.md)** ("How each part works"); what each version delivered is in the [changelog](../CHANGELOG.md);
 how to use it is the Guide (F1 in the program). Planning documents of finished work are in [history/](history/README.md).
@@ -9,7 +9,7 @@ how to use it is the Guide (F1 in the program). Planning documents of finished w
   purple vibe") and has used the window since 0.66.0; a section says where the owner has seen something work.
 - **Open choices are on the Decisions page** (`config/decisions.json`); an agent choice below stands until the owner revises it.
 - The research behind the program, with sources, is phobos-rimworld's
-  [research record](https://github.com/phobos-dthorga/phobos-rimworld/blob/main/docs/development/tools-desktop-research.md).
+  [research record](https://github.com/phobos-dthorga/phobos-rimworld/blob/main/docs/development/archive/tools-desktop-research.md).
 - The AI pieces (0.70.0 to 0.75.0) are recorded in [ai.md](ai.md), going online in [online.md](online.md), publishing in
   [publishing.md](publishing.md), reading code closer in [code-reading.md](code-reading.md) and plugins in
   [plugins.md](plugins.md) and [plugin-abilities.md](plugin-abilities.md); a section here points to them.
@@ -163,7 +163,7 @@ of the save when it is 0; read as unknown, five colonists at 0% mood showed as f
 **The owner's answers (10 Nov 2026), all yes, built the same day:**
 
 - **The snapshot route.** D'thorga Framework 0.64.0 writes the colony mood file at each save (phobos-rimworld's
-  [design record](https://github.com/phobos-dthorga/phobos-rimworld/blob/main/docs/development/mood-snapshot.md)); kit 1.6.0
+  [design record](https://github.com/phobos-dthorga/phobos-rimworld/blob/main/docs/development/archive/mood-snapshot.md)); kit 1.6.0
   reads it when its tick count and world seed match the save, so every thought is named as the game counted it. Without a
   matching file the report works from the save and says so.
 - **Suggested fixes, labelled as advice.** "Where to start" comes first: the costliest causes the player can act on, each with a
@@ -236,14 +236,14 @@ game's `RiversBorder` material is not in the Defs); region names at 70 % white r
 contrast rule; the standing ring round each icon. **This sits beside `later.md` T7** (the atlas's colours from the theme): the
 game's look now, with T7 still open for the marks drawn over it.
 
-**Built (0.127.0, tool kit 1.161.0), not tested on screen:** parts 1 and 2 whole; part 3 as marks in the faction's colour
+**Built (0.127.0, tool kit 1.161.0):** parts 1 and 2 whole; part 3 as marks in the faction's colour
 inside a standing ring, until the game's icons can be read; the mirror fixed. **Part 4, and the icons' pictures, wait for
 UnityPy**, which the owner installs: the kit then reads the textures the globe block names from the person's own install, into
 the tools' cache. Further agent choices: places' marks half size with the whole planet in view (hundreds crowd together there),
 full size once tiles are a few pixels across; the noise is our own, so rivers wander as the game's do but never along the same
 wiggles; the hills' placement is our own generator seeded by the world seed.
 
-**Part 4 built (0.128.0, tool kit 1.162.0), not tested on screen.** The owner's install runs on Waylith, not Unity: the base
+**Part 4 built (0.128.0, tool kit 1.162.0).** The owner's install runs on Waylith, not Unity: the base
 game's and DLCs' pictures are in `Assets.zip` files beside the game, many as BC7 textures with their blocks reordered (`.split`),
 so UnityPy was not needed after all; the kit puts them back into ordinary DDS files (phobos-modkit `docs/rimworld-save.md`,
 Atlas). All 44 pictures the owner's world names were found. Further agent choices: a biome texture repeats every 6 tiles and
@@ -595,7 +595,7 @@ watch runs, **Ctrl+Alt+M** marks the moment at once, "Marked from the game", wit
 revise: the key is the system's only while a watch runs (taken when the page sees one, let go when it ends, the page goes or the
 program closes); it must be held with Ctrl or Alt, and a default may hold two of them (the only one that does), so no game loses a
 key; words are added on the Memory page afterwards. It needs Tauri's global shortcut plugin, used from the host only. **Risk:
-low**: it marks, nothing else, and takes the key from other programs only while a watch runs. **Not tested in game.**
+low**: it marks, nothing else, and takes the key from other programs only while a watch runs.
 
 **The owner decided (19 Nov 2026) that memory profiling is done from the Companion**, not by asking agent sessions to run watches.
 The tool kit already had the watch (phobos-modkit 1.42.0, fixed in 1.45.1); 1.47.0 added what a program needs to follow and steer it.
@@ -657,7 +657,7 @@ this save" as a button beside "Each mod in this save"; a part opening deeper ins
 
 **Owner's choice (28 Nov 2026):** "Keep V on the Explorer", so the Save explorer is Shift+V. **Agent choices, owner to revise:**
 the page after Game files;
-300 parts a level, 60 rows of each kind a search lists; values as a table in this slice. **Not tested on screen.**
+300 parts a level, 60 rows of each kind a search lists; values as a table in this slice.
 
 ## Performance (built 28 Nov 2026, 0.118.0)
 
@@ -675,7 +675,7 @@ rimworld-perf's new reports. The design, every card as put and what slice one le
 game while the program runs; the memory watch always reading the game's counter. **Agent choices, owner to revise:** the page
 under Play after Memory; Shift+F (every single letter was taken) and T; 15, 30 and 60 seconds, 30 first; Ctrl+Alt+P and 30 seconds
 for the key; a method opening as "their code" with the game's first repository; the findings' marks and ranking (phobos-modkit
-`docs/rimworld-perf.md`). **Not tested on screen or in game.**
+`docs/rimworld-perf.md`).
 
 **Slice two (0.119.0; the owner's card "Build slice two now", 28 Nov 2026):** what each mod costs on the Mods page, Edit the list
 and its info panel, a method's share on the Code map, a Home note when the newest recording found a risk or our mods' share rose,
@@ -914,7 +914,7 @@ uses ringed by outline, never a background, to keep the code's contrast; **F12**
 act only once a name is chosen, so they still scroll the code otherwise; **Read their code** offered for the game's and other
 mods' assemblies, never .NET's own. **Risks:** the reader needs the .NET SDK (without it a line says so and the code still shows);
 about 3 to 7 s a file, not yet cached by the kit; other files are read as they stand now, not as they stood at the commit. **Not
-built here:** names by name for Lua, Python and XML (step 5). **Not tested on screen**, nor through the window with the real reader.
+built here:** names by name for Lua, Python and XML (step 5).
 
 ## Names found by name in Lua, Python and XML (built 24 Nov 2026, 0.81.0)
 
@@ -932,7 +932,7 @@ phobos-modkit 1.115.0, where `connections names` reads Lua, Python and XML by na
 as the design had it), so the card, marks and keys are one for all; a dotted name matched whole first, then each part; up to
 eight things listed for a name that may stand for several, the first chosen. **Risks:** a common word that is also a function's
 name is marked (by name means it may be wrong, and the card says so); the things are read as the repository now stands, the file
-as it stood at the commit. **Not tested on screen.**
+as it stood at the commit.
 
 ## Calls gone and added, and the ring finder (built 24 Nov 2026, 0.82.0)
 
@@ -954,8 +954,7 @@ game named for every commit, so a game with no reader of its assemblies gets the
 about 7 s a commit (the methods read twice; the game's for about 2 s of it), not cached by the kit; files the commit did not
 change are read as they stand now; at most 12 changed files are read; a ring is followed only one level into a base method of
 ours and through the game's methods a change hands on to. Checked on phobos-rimworld's stove-bills fix (`5c122faf`): one ring
-cut, `AvailableOnNow → AvailableReport → the game's RecipeWorker.AvailableReport`, and 6 calls moved into `Check`. **Not tested on
-screen.**
+cut, `AvailableOnNow → AvailableReport → the game's RecipeWorker.AvailableReport`, and 6 calls moved into `Check`.
 
 ## Setup: what the pages need (built 25 Nov 2026, 0.87.0)
 
@@ -1011,7 +1010,7 @@ only `apt-get`, `dnf` or `pacman` (`setup::command_of`); no Linux build exists y
 the command and pressed Run it; Windows asks its own yes where it needs one. Nothing is removed or changed beyond that install, and
 it never runs by itself, so it has no setting to switch it off. **Limits:** commands are known for Windows only (and ilspycmd on
 every system); a Linux or macOS row gives the page alone until a `fetch` entry for that system is added to the kit's row; whether
-an installed program works is not checked, only that it is found. **Not tested on screen, and no fetch has been run.**
+an installed program works is not checked, only that it is found.
 
 ## System activity in the status bar (built 25 Nov 2026, 0.86.0)
 
@@ -1032,8 +1031,7 @@ can read it should that come). **Agent choices, owner to revise:** once a second
 taken as its process and every descendant, re-listed every fifth second (a measured halving of the cost); disk as reading plus
 writing a second, not how busy, which `sysinfo` does not give; a rate graph's top the minute's busiest moment, never under
 1 MB/s so a quiet minute draws flat; the loopback left out of network; graphs and shares folded away under 900 px; no setting to
-hide it yet. **Limits:** network has no share; a program the Companion starts joins its share within five seconds. **Not tested
-on screen.**
+hide it yet. **Limits:** network has no share; a program the Companion starts joins its share within five seconds.
 
 ## Jumps between data files and code (built 24 Nov 2026, 0.83.0)
 
@@ -1064,7 +1062,6 @@ rule reads text, so a name passed about in a variable is read where its string i
 at all; with the game named the kit keeps a second store for the repository, read once (about 17 s for phobos-rimworld); the
 game's own Defs and translation lines are not opened ("the Def as patched" in the first design needs a Defs page the Companion
 does not have); Project Zomboid has no table yet (it needs only one). **Risk grade: none to the person's things**: it only reads.
-**Not tested on screen.**
 
 ## The Guide (built 20 Nov 2026, 0.34.0)
 
@@ -1912,9 +1909,9 @@ scan still reads lets that scan finish rather than starting another.
 
 **The owner's request** (22 Dec 2026): where the Companion's own speed can still be improved, "maybe by even caching things",
 and one new setting, to keep the page just left in memory so going back does not reload it. **Built so far:** the
-page rules (0.207.0), each page's opening timed (0.208.0), pages kept in memory (0.210.0) and answers kept (0.213.0). The
+page rules (0.207.0), each page's opening timed (0.208.0), pages kept in memory (0.210.0), answers kept (0.213.0) and the tool kit begun beforehand (0.215.0). The
 record is phobos-rimworld's `docs/development/companion-speed.md` (rows SP1 to SP13), its slices are that repository's
-`config/designs/sp.json`, where this program's other designs are listed, and eleven `sp-` cards wait on the Decisions page. **It
+`config/designs/sp.json`, where this program's other designs are listed. **It
 gives every page three rules** (its place holds still while hidden, it sleeps while hidden, it is never let go with unsaved work
 or a running job), which go in `AGENTS.md` in the commit that builds them.
 
@@ -2212,8 +2209,7 @@ stay as they are until the owner says otherwise; each can still be changed in Se
 
 **On more than one game:** nothing here is a game's own; the keys are the Companion's. **What a next program needs:** the VS Code
 add-on's half is phobos-modkit's. **Not built:** the Mod list board's own keys (Ctrl + click, Ctrl + A, Alt + ↑ ↓), the Chat page's and a
-screen note's Ctrl + Enter in a text box, and the system's own Ctrl + C and Ctrl + V; each has a button or a plain-key way too. **Not yet
-tested on screen.**
+screen note's Ctrl + Enter in a text box, and the system's own Ctrl + C and Ctrl + V; each has a button or a plain-key way too.
 
 Everything proposed and agreed but not yet built is in [later.md](later.md), with each item's status.
 
@@ -2252,8 +2248,7 @@ choices still open for the owner are on the Decisions page. The first ones, befo
 
 **Asked:** the owner, 6 Dec 2026, of the editor work: "Let's put pygls into the installer. We can also follow along on every page and
 put buttons into Visual Studio. If possible, we package it as a ready-to-go, installable thingy, maybe even as a plugin." Follow along
-on every page is the next version; the Visual Studio buttons are phobos-modkit's (its add-on 0.2.0). **Not tested on screen, and no
-installer with it has been built on GitHub yet.**
+on every page is the next version; the Visual Studio buttons are phobos-modkit's (its add-on 0.2.0).
 
 | Question | Answer |
 | --- | --- |
@@ -2276,7 +2271,7 @@ extensions folder, Visual Studio's is not (its folder is not documented); a VS C
 
 ## Follow along on every page (built 6 Dec 2026, 0.152.0)
 
-**Asked:** the owner, 6 Dec 2026: "We can also follow along on every page". **Not tested on screen.**
+**Asked:** the owner, 6 Dec 2026: "We can also follow along on every page".
 
 | Question | Answer |
 | --- | --- |
@@ -2297,7 +2292,7 @@ file's history, is a later step); the line saying the file is of another game is
 ## Make this a question (built 6 Dec 2026, 0.153.0)
 
 **Asked:** the owner's answer on the Decisions page, 6 Dec 2026, to how a finding on Code health becomes a question for them: "The
-Companion keeps the question; a session writes it" (the lean). **Not tested on screen.**
+Companion keeps the question; a session writes it" (the lean).
 
 | Question | Answer |
 | --- | --- |
@@ -2753,3 +2748,24 @@ the count beside Tests counts a row once (3). There are no steps (4) and no new 
 
 **Agent choices, owner to revise:** the spot check draws them; a proven row with only wording left is read last too, where 0.222.0 put it
 first; the Accepted shelf still holds only rows with nothing left for you, so its number is smaller than the kit's count of accepted rows.
+
+## Finished designs folded away (built 27 Dec 2026, 0.224.0)
+
+**The owner's request** (27 Dec 2026): "I think the Design files for both phobos-rimworld and phobos-companion need a bit of a cleanup ... Some
+have reached feature completition and therefore now need to be either archived or deleted". A design list is never deleted, because the
+kit keeps every slice's name findable, so a finished one is put away on the page instead. The documents were tidied in the same change:
+four finished ones went to [history/](history/README.md), and [later.md](later.md) holds only what is still to build.
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | See only the designs that still have work in them, and open the finished ones when wanted |
+| What does it stop them doing? | Nothing. Every slice is still there, and a link to one opens the fold |
+| How does it change the way they work? | The page is a list of what is going on, not of everything there ever was |
+| What outside it notices? | Nothing |
+
+**Risk: none (agent's grade).** Of the seven lines for a screen: the fold is named and says how many (1, 3), and its first line says what
+finished means and where any look still waiting is (5, 7). There is no colour (2), no step (4) and no new key (6); Enter opens it, as any fold.
+
+**Agent choices, owner to revise:** finished means every firm slice built and **no sketch left**, so a design whose last ideas are still
+sketches stays in view; seen in play is not asked for, since Tests holds what waits for a look; the fold is closed each time the page is made
+anew.

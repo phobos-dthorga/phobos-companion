@@ -1,4 +1,4 @@
-//! The Pictures tab (0.177.0; the owner's cards of 14 Dec 2026: "the full tab", in `docs/handoff-2026-12-14-workshop-picture-cards.md`,
+//! The Pictures tab (0.177.0; the owner's cards of 14 Dec 2026: "the full tab", in `docs/history/handoff-2026-12-14-workshop-picture-cards.md`,
 //! step 4): a mod's Workshop page pictures, drawn from the card list beside its page by the kit's `workshop-cards`. **Reading** is
 //! `check` (reads); **Draw** is `draw --preview` (writes only into the kit's own preview folder in its cache); **Accept** is
 //! `accept` (writes the previewed pictures and their records into the list's folder), each on a press, while the manifest calls it

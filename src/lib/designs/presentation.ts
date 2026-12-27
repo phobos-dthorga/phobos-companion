@@ -68,6 +68,35 @@ export function totals(project: Project): {
   };
 }
 
+/**
+ * Whether a design is finished (0.224.0): it has slices, every firm one is built, and no sketch is left that could still become one.
+ * Seen in play is not asked for: the Tests page holds what still waits for a look.
+ */
+export function isFinished(project: Project): boolean {
+  const { firm, sketches } = parts(project);
+  return (
+    firm.length > 0 && sketches.length === 0 && firm.every((s) => s.steps.built)
+  );
+}
+
+/** The designs still going and the finished ones, each in the order given, so the page can fold the finished away. */
+export function finishedApart(placed: Placed[]): {
+  going: Placed[];
+  finished: Placed[];
+} {
+  return {
+    going: placed.filter((p) => !isFinished(p.project)),
+    finished: placed.filter((p) => isFinished(p.project)),
+  };
+}
+
+/** Whether a slice's key, as an address names it, is one of this design's. */
+export function holdsSlice(placed: Placed, key: string): boolean {
+  return placed.project.slices.some(
+    (slice) => sliceKey(placed.repository, slice) === key,
+  );
+}
+
 /** Whether a step is done; null when it cannot be worked out yet. */
 export function stepDone(slice: Slice, step: Step): boolean | null {
   if (step === "designed") return slice.steps.designed;

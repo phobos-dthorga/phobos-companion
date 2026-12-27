@@ -1,6 +1,6 @@
 # Texts: is what your players read true, worth saying and plain?
 
-**Status (5 Dec 2026):** **built** in the Companion 0.146.0, on phobos-modkit 1.178.0 to 1.179.2 (`words`). **Not tested on screen.**
+**Status (5 Dec 2026):** **built** in the Companion 0.146.0, on phobos-modkit 1.178.0 to 1.179.2 (`words`).
 [What comes next](#what-comes-next) waits for the owner's word.
 
 **The owner's request** (5 Dec 2026): "Perhaps we can add a new feature to Companion as well (maybe as a plugin?) where translatable strings

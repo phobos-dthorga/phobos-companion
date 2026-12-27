@@ -1,6 +1,6 @@
 # The picks page: picture and sound picks inside the Companion
 
-**Status (23 Nov 2026): built in 0.55.0; a second round proposed the same day, not built ([round two](#round-two-what-the-first-day-of-use-showed-proposal-23-nov-2026))** (the owner's "Go ahead and build the picks page"), with kit 1.83.0's `picks` and
+**Status (27 Dec 2026): built in 0.55.0, and its second round in 0.96.0, all but part of R5 ([round two](#round-two-what-the-first-day-of-use-showed-proposal-23-nov-2026))** (the owner's "Go ahead and build the picks page"), with kit 1.83.0's `picks` and
 phobos-rimworld's art tools offering picks. What was built is in [design-record.md](design-record.md), "Picks". The owner chose
 "design first" on 23 Nov 2026, when asked where else the code viewer's pictures and sounds could go, and answered its three
 questions the same day (below).
@@ -68,8 +68,7 @@ What outside it notices: the repository's art records, once a session applies th
 **Status (25 Nov 2026): built** in phobos-modkit 1.125.0 (R1 to R4) and Companion 0.96.0 (R1, R2, R6), on the owner's four
 answers on the Decisions page: **one pick per file** (R1), **settle it by itself** (R2), **ask, but let me skip** (R6), and
 **every repository on the games list** (R3). R5 (the art records' wording, and `settle` writing `picked` into a request's
-`art_plan`) and phobos-rimworld's art tools giving each card its `slot` are **not built yet**: until the art tools write `slot`,
-every card is still its own pick. **Not tested on screen.** Agent choices: the quick reasons (wrong subject, wrong style, hard to
+`art_plan`) is **not built yet**. phobos-rimworld's art tools give each card its `slot` since. Agent choices: the quick reasons (wrong subject, wrong style, hard to
 read small, wrong colours); a slot's one pick keeps the first card's id. As proposed, 23 Nov 2026: the owner, after the first real
 batch was picked on the page: "Just point
 out any irregularities to me, I think the Picker could do with some improvements", then "write up the Picker proposal for Companion".

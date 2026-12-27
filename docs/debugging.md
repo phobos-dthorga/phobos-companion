@@ -1,8 +1,8 @@
 # Debugging the running game: design (20 Nov 2026)
 
-**Status (24 Nov 2026):** **layer 1 is built**: phobos-modkit 1.65.0's heap reader and the Companion's Explorer page (0.41.0,
+**Status (27 Dec 2026):** **layer 1 is built**: phobos-modkit 1.65.0's heap reader and the Companion's Explorer page (0.41.0,
 "The running game" source); its decisions are in `design-record.md` ("Explorer"), and the probe and its plan are history
-([history/debugging-layer-1.md](history/debugging-layer-1.md)). Not tested on screen. **Layers 2 and 3 are designed in outline,
+([history/debugging-layer-1.md](history/debugging-layer-1.md)). **Layers 2 and 3 are designed in outline,
 not built**, and wait for the owner's word; layer 3 waits for a second probe too. The owner's word of 20 Nov 2026 ("You may proceed
 with all that was suggested") built layer 1 and chased the XML lead, which found 453 MB of patch XML kept alive.
 

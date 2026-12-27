@@ -1,6 +1,6 @@
 # Performance: where the running game spends its time, joined to everything else (design, 28 Nov 2026)
 
-**Status (28 Nov 2026):** **every part built**, not tested on screen or in game: the kit's part in phobos-modkit 1.152.0 and
+**Status (28 Nov 2026):** **every part built**: the kit's part in phobos-modkit 1.152.0 and
 1.153.0 (K1 to K7), the page in Companion 0.118.0 (P1 to P6), the links both ways in 0.119.0 (X1, X3 to X8, B1 to B9) and the
 author's activity in 0.120.0 (X2). What differs from the design: [What slice two left](#what-slice-two-left). Its build is in
 `design-record.md`, "Performance".

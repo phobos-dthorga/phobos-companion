@@ -4,6 +4,19 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.224.0] - 2026-12-27
+
+**Designs shows what still has work in it: finished designs wait in a fold at the foot** (the owner's request of 27 Dec 2026 to clean up the
+design files). For every repository that keeps design lists. No new setting. docs/design-record.md.
+
+### Changed
+
+- **A design whose every slice is built, with no sketch left, moves into the fold**, which says how many it holds. A link to a slice in one
+  opens the fold and goes to it. src/lib/designs/DesignsPage.svelte.
+- **The list of what is still to build holds only that**: docs/later.md was half things built weeks ago. It is kept whole as it stood in
+  docs/history/later-2026-12-27.md.
+- **Four finished hand-offs and briefs moved to docs/history/**, so Home no longer lists done work as waiting for a session.
+
 ## [0.223.0] - 2026-12-27
 
 **A test row that ran often with no fault is accepted even when its wording is still yours to read: the wording waits last under Yours to

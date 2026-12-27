@@ -5,7 +5,7 @@ Written for the session that takes this up. The owner asked for the problems and
 
 **Where it stands:** A, B, C and D's kit half are built (phobos-modkit 1.221.0, Companion 0.165.1). E and D's Companion half
 ("Open run logs") are built in 0.165.2, along with the Setup note's fix (below). **F (a Stop button) and the Publish layout are
-left**: the layout goes to ChatGPT first as a design brief, `docs/brief-2026-12-08-publish-layout.md`.
+left**: the layout goes to ChatGPT first as a design brief, `docs/history/brief-2026-12-08-publish-layout.md`.
 
 ## The owner's report
 

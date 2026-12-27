@@ -1,7 +1,6 @@
 # Joined statements: what two services can say together (design, 5 Dec 2026)
 
-**Status (5 Dec 2026):** **slice 1 is built** (phobos-modkit 1.177.0, the Companion 0.145.0), on the owner's go-ahead the same day, and
-**not tested on screen**. [What slice 1 built](#what-slice-1-built) says what is done and what still waits. The other slices wait for
+**Status (5 Dec 2026):** **slice 1 is built** (phobos-modkit 1.177.0, the Companion 0.145.0), on the owner's go-ahead the same day. [What slice 1 built](#what-slice-1-built) says what is done and what still waits. The other slices wait for
 their word. The findings come from reading the code and the data on the owner's PC that day, **before** slice 1. Where a count is given,
 it was counted then.
 
@@ -34,7 +33,7 @@ given, moreso."
 | --- | --- |
 | Row 980: open Tests | Row 980: **not in your game yet.** It waits on Medical 0.42.0; you have 0.41.2 |
 | This error: open the Code map | This error is in code **changed two days ago** by "Nearest helper goes". It was first noted in the next run |
-| This entry: show the code | This entry: **untested.** Three rows wait on its version, and it came with one setting you have not looked at |
+| This entry: show the code | This entry: **three rows wait for your word** on its version, and it came with one setting you have not looked at |
 | This recording: open Mods | This recording was made on Framework 0.397.0. **You now have 0.398.1** |
 
 (The figures are examples, not readings.)
@@ -90,8 +89,8 @@ The **Today** column says whether the data can back it now. "After 1" means afte
 
 ### A version or an entry (Changes, Mods, Publish, Home)
 
-**The line:** the first of these that is true: *not in your game yet*; *new errors noted in its first run*; *untested: 3 rows wait*;
-*in your game and tested*.
+**The line:** the first of these that is true: *not in your game yet*; *new errors noted in its first run*; *3 rows wait for your word*;
+*in your game, every row passed*.
 
 | Id | It answers | Joined from | How sure | Today |
 | --- | --- | --- | --- | --- |

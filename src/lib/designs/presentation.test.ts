@@ -4,8 +4,11 @@ import {
   builtPlace,
   askWords,
   clashSlices,
+  finishedApart,
   handoffOffer,
+  holdsSlice,
   inList,
+  isFinished,
   reportMarkdown,
   needingYou,
   ownerWaits,
@@ -136,6 +139,30 @@ describe("the Designs page", () => {
       seen: 0,
       waiting: 1,
     });
+  });
+
+  it("calls a design finished once every firm slice is built and no sketch is left (0.224.0)", () => {
+    const built = {
+      steps: { designed: true, answered: true, built: true, seenInPlay: false },
+    } as const;
+    const done = slice("a-s1", built);
+    expect(isFinished(project("a", null, [done]))).toBe(true);
+    const gone = slice("a-s2", { state: "dropped", why: "not wanted" });
+    expect(isFinished(project("a", null, [done, gone]))).toBe(true);
+    expect(isFinished(project("a", null, [done, slice("a-s3")]))).toBe(false);
+    const sketch = slice("a-s4", { state: "sketch" });
+    expect(isFinished(project("a", null, [done, sketch]))).toBe(false);
+    expect(isFinished(project("a", null, [gone]))).toBe(false);
+    expect(isFinished(project("a", null, []))).toBe(false);
+  });
+
+  it("keeps the finished designs apart, each part in the page's order, and finds a slice's design", () => {
+    const { going, finished } = finishedApart(projects(list));
+    expect(going.map((p) => p.project.id)).toEqual(["draft", "new"]);
+    expect(finished.map((p) => p.project.id)).toEqual(["old"]);
+    expect(holdsSlice(finished[0]!, "game-a/old-s1")).toBe(true);
+    expect(holdsSlice(finished[0]!, "game-b/old-s1")).toBe(false);
+    expect(holdsSlice(going[1]!, "game-a/new-s3")).toBe(true);
   });
 
   it("leaves a step it cannot work out as unknown, never as not done", () => {

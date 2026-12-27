@@ -31,9 +31,10 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 | 3 | Hand off (0.202.0) | Press **Hand off** or **Hand off to plan** on a slice not built yet, then **Copy the prompt**, and paste it somewhere | The prompt opens under the row, says first whether it is to build or to plan, and the pasted text is the same |
 | 4 | Run together (0.202.0) | Tick **Run together** on Designs | After a bar, the ready slices stand in waves, and each clash is said in words under the slice it holds back |
 | 5 | Save to the queue (0.202.0) | Open a handoff and press **Save to the queue**, then press it again | The first press says it is saved, with its name. The second says it is waiting already, and saves nothing |
-| 6 | A slice's rows in another repository (0.206.0) | On Designs, find **dp-s6** under **Design progress**, and press **phobos-companion 6** | Tests opens under **D'thorga Tools**, at this row. **Back** returns to Designs |
+| 6 | A slice's rows in another repository (0.206.0) | On Designs, open the **finished designs** at the foot, find **dp-s6** under **Design progress**, and press **phobos-companion 6** | Tests opens under **D'thorga Tools**, at this row. **Back** returns to Designs |
 | 14 | A slice built in another repository (0.209.0) | On Designs, find **sp-s2** under **D'thorga Companion's own speed**, press **Hand off**, then **Save to the queue** | The prompt says it is for a session in phobos-companion, and the words after saving name phobos-companion, not phobos-rimworld |
 | 35 | Accepted rows on Designs (0.222.0) | On Designs, point at the last mark of a slice whose count has a **+** beside it | The words say how many of its rows passed and how many were accepted without your word |
+| 37 | Finished designs, folded away (0.224.0) | On Designs (**Shift+L**), scroll to the foot and press the line that says how many **finished designs** there are | The page above shows only designs with work left. The press opens the finished ones, each as before, and says what finished means |
 
 ## Tests
 

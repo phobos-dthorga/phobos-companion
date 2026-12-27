@@ -4,6 +4,11 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+### Changed
+
+- **Tool kit 1.337.0, from 1.336.0.** The check after an update now tells a temporary patch it could not find in the archive from one
+  with nothing new to compare. Since you last played does not show that apart yet.
+
 ## [0.222.0] - 2026-12-27
 
 **Tests asks you only for what a machine cannot see: accepted rows leave the list, and three a week come back as a spot check** (slice

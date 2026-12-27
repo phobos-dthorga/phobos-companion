@@ -1,6 +1,6 @@
 # D'thorga Companion: design record (9 Nov 2026)
 
-**Status (27 Dec 2026): a decision log, through 0.227.0.** Each section is one piece of work: what the owner asked, what they
+**Status (27 Dec 2026): a decision log, through 0.228.0.** Each section is one piece of work: what the owner asked, what they
 chose, what the agent chose for them to revise, and the risk where one was graded. **How each piece works is in
 [architecture.md](architecture.md)** ("How each part works"); what each version delivered is in the [changelog](../CHANGELOG.md);
 how to use it is the Guide (F1 in the program). Planning documents of finished work are in [history/](history/README.md).
@@ -2811,3 +2811,21 @@ plainly harmless.
 **Agent choices, owner to revise:** the first press is on Safe copies and not on Clean up, beside packing, which it resembles; the switch is one
 for all three ways an AI asks, with a panel of its own, so it is seen whichever is used; pasted lines are never changed by the Companion,
 so the panel says to copy them again.
+
+## What is missing from the Code map (built 28 Dec 2026, 0.228.0, kit 1.342.3)
+
+A follow-up of the kit's own fix: since 1.342.3 every `connections` answer, and the patch targets, carry `limits`, sentences saying which
+built assemblies could not be read and why. The Code map drew such an answer as if it were whole.
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | Know that a picture, a list or "nothing changed" is not the whole of it, and why |
+| What does it stop them doing? | Trusting an empty group that was never read |
+| How does it change the way they work? | They look again after a build, rather than hunt for a patch that is there |
+| What outside it notices? | Nothing: it only reads |
+
+**Risk: low (agent's grade)**: it adds words, and reads again where an answer was kept before.
+
+**Agent choices, owner to revise:** the warning takes the "something went wrong" colour, since the picture can mislead; it shows once a page,
+gathered from every part; Follow along and Since you last played show it too, as they draw on the same answers. **Left as they are:** the
+calls a commit changed, whose limits always say how they were read and stay under them, and the names in a file, whose limits are not shown.

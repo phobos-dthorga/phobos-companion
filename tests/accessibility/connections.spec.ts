@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { asks, healthyKit, mockHost, sampleHome } from "./host";
+import { askedWith, live } from "./liveHost";
 
 const CONTROL_MIN_PX = 44;
 
@@ -273,7 +274,13 @@ const sampleTheirCode = {
   },
 };
 
-async function openCodeMap(page: Page, more: Record<string, unknown> = {}) {
+async function openCodeMap(
+  page: Page,
+  more: Record<string, unknown> = {},
+  /** Answers standing in for the samples below. */
+  instead: Record<string, unknown> = {},
+  counted = false,
+) {
   await mockHost(page, {
     updates: { result: { ...sampleKept, data: { files: [] } } },
     ...more,
@@ -285,7 +292,9 @@ async function openCodeMap(page: Page, more: Record<string, unknown> = {}) {
     "connections:flow": { result: sampleFlow },
     "connections:history": { result: sampleHistory },
     patch_targets: { result: samplePatches },
+    ...instead,
   } as Parameters<typeof mockHost>[1]);
+  if (counted) await live(page);
   await page.goto("/");
   await page.getByRole("button", { name: "Code map", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
@@ -497,6 +506,151 @@ for (const [name, viewport] of [
   });
 }
 
+/** What the kit says when a build holds the assemblies (1.342.3), and a second reason only the patches gave. */
+const WHY =
+  "The C# here was read by name from the source, because the 2 built assemblies could not be read: held by another program.";
+const WHY_PATCHES = "1 of the 3 built assemblies could not be read.";
+type Sample = { data: Record<string, unknown> };
+const lacking = <T extends Sample>(sample: T, limits = [WHY]) => ({
+  result: { ...sample, data: { ...sample.data, limits } },
+});
+
+for (const [name, viewport] of [
+  ["desktop", { width: 1440, height: 900 }],
+  ["narrow", { width: 480, height: 800 }],
+] as const) {
+  test.describe(`Code map with something missing, ${name}`, () => {
+    test.use({ viewport });
+
+    test("says so once, above everything, whichever parts say it", async ({
+      page,
+    }) => {
+      await openCodeMap(
+        page,
+        {},
+        {
+          "connections:summary": lacking(sampleSummary),
+          "connections:find": lacking(sampleFound),
+          "connections:around": lacking(sampleAround),
+          "connections:flow": lacking(sampleFlow),
+          "connections:history": lacking(sampleHistory),
+          patch_targets: lacking(samplePatches, [WHY, WHY_PATCHES]),
+        },
+      );
+      const note = page.getByRole("region", {
+        name: "Some of this is missing",
+      });
+      await expect(note).toContainText(WHY);
+      await audit(page);
+      await search(page);
+      await page.getByRole("button", { name: "Flow of calls" }).click();
+      await page.getByRole("button", { name: "Show its history" }).click();
+      await expect(page.locator("main")).toContainText(
+        "Boats 0.2.0: boats tick faster",
+      );
+      await expect(note).toHaveCount(1);
+      await expect(page.getByText(WHY)).toHaveCount(1);
+      await expect(note).toContainText(WHY_PATCHES);
+      const above = await note.evaluate((element) =>
+        Boolean(
+          element.compareDocumentPosition(
+            document.querySelector(".stage-area")!,
+          ) & Node.DOCUMENT_POSITION_FOLLOWING,
+        ),
+      );
+      expect(above).toBe(true);
+      await audit(page);
+      const overflow = await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth -
+          document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
+  });
+}
+
+test.describe("What is missing from one part of the Code map", () => {
+  const note = (page: Page) =>
+    page.getByRole("region", { name: "Some of this is missing" });
+
+  for (const [part, command, sample] of [
+    ["the search", "connections:find", sampleFound],
+    ["the picture", "connections:around", sampleAround],
+    ["the patches", "patch_targets", samplePatches],
+  ] as const) {
+    test(`is said when only ${part} says it`, async ({ page }) => {
+      await openCodeMap(page, {}, { [command]: lacking(sample) });
+      await expect(page.locator("main")).toContainText("exact, from 1 built");
+      await expect(note(page)).toHaveCount(0);
+      await search(page);
+      await expect(note(page)).toContainText(WHY);
+    });
+  }
+
+  test("nothing is said when nothing is missing, or by an older tool kit", async ({
+    page,
+  }) => {
+    await openCodeMap(
+      page,
+      {},
+      { "connections:find": lacking(sampleFound, []) },
+    );
+    await search(page);
+    await page.getByRole("button", { name: "Show its history" }).click();
+    await expect(page.locator("main")).toContainText(
+      "Boats 0.2.0: boats tick faster",
+    );
+    await expect(note(page)).toHaveCount(0);
+  });
+
+  for (const [kept, limits, times] of [
+    ["is read again on coming back while something is missing", [WHY], 2],
+    ["comes back as it was when nothing is missing", [], 1],
+  ] as const) {
+    test(`a page kept in memory ${kept}`, async ({ page }) => {
+      await openCodeMap(
+        page,
+        {
+          pages_kept: { result: 1 },
+          reading_ahead: { result: false },
+          // A panel that fails keeps its page out of memory too, so this one answers.
+          "makeup:churn": {
+            result: {
+              ok: true,
+              refusal: null,
+              data: { repository: "first-mods", days: 30, files: [] },
+            },
+          },
+          // Nothing it reads has changed, so a page is read again only for what it lacks.
+          look_for_changes: {
+            result: { repositories: "a", everywhere: "a", own: "a", game: "a" },
+          },
+        },
+        { "connections:summary": lacking(sampleSummary, [...limits]) },
+        true,
+      );
+      const go = (to: string) =>
+        page
+          .getByRole("navigation")
+          .getByRole("button", { name: to, exact: true })
+          .first()
+          .click();
+      const summaries = async () =>
+        (await askedWith(page, "connections")).filter(
+          (given) => given.kind === "summary",
+        ).length;
+      await expect(page.locator("main")).toContainText("exact, from 1 built");
+      expect(await summaries()).toBe(1);
+      await go("Home");
+      await expect(page.locator("main")).not.toContainText("exact, from 1");
+      await go("Code map");
+      await expect(page.locator("main")).toContainText("exact, from 1 built");
+      expect(await summaries()).toBe(times);
+    });
+  }
+});
+
 test.describe("Other authors' code on the Code map", () => {
   test("a patch's target opens their code, from their public source, and Back closes it", async ({
     page,
@@ -567,6 +721,25 @@ test.describe("Follow along on the Code map", () => {
     thing: { id: "cs:Sample.Boat.Tick", name: "Boat.Tick", kind: "method" },
   };
 
+  test("says once what is missing from the counts and the history", async ({
+    page,
+  }) => {
+    await openCodeMap(
+      page,
+      { watch_editors: { result: editorAt } },
+      {
+        "connections:around": lacking(sampleAround),
+        "connections:history": lacking(sampleHistory),
+      },
+    );
+    const panel = page.getByRole("region", { name: "Follow along" });
+    await expect(panel).toContainText("Boats 0.2.0: boats tick faster", {
+      timeout: 10_000,
+    });
+    await expect(panel.getByText(WHY)).toHaveCount(1);
+    await audit(page);
+  });
+
   test("shows where the editor is, then what holds the line once it stays, and pauses", async ({
     page,
   }) => {
@@ -582,6 +755,7 @@ test.describe("Follow along on the Code map", () => {
     await expect(panel).toContainText("Boats 0.2.0: boats tick faster", {
       timeout: 10_000,
     });
+    await expect(panel).not.toContainText("Some of this is missing");
     await audit(page);
     const pause = panel.getByRole("button", { name: "Pause" });
     await pause.click();

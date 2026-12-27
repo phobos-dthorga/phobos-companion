@@ -4,6 +4,26 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.228.0] - 2026-12-28
+
+**The Code map says when something is missing from it**, instead of showing a part of the code as if it were all of it. For every game
+whose mods are C#. Checked with the tool kit's own answers for RimWorld's and Ostranauts' repositories, where nothing is missing. No new
+setting. docs/design-record.md.
+
+### Added
+
+- **Some of this is missing**, a red-edged warning at the top of the Code map, in the tools' own words: which built code could not be
+  read, why, and what is left out. It shows once, whether the search, the picture, a thing's history or the patches say it.
+  src/lib/connections/LimitsNote.svelte.
+- **The same warning in the code viewer's How it connects, in Follow along**, and on **Since you last played**, where a patched method that
+  could not be read used to count as nothing changed.
+
+### Changed
+
+- **An answer with something missing is never kept**, on the disk or in memory, so looking again a minute later asks the tools again.
+  src-tauri/src/kept_answers.rs.
+- **The Code map's last kept answer is dropped once**, since an older one could not say what it lacked. Its first opening is slower.
+
 ## [0.227.0] - 2026-12-28
 
 **A mod's Workshop page and its pictures can go up to Steam on their own, with no new version** (the owner's cards, 27 Dec 2026; tool kit

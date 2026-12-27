@@ -13,6 +13,7 @@
   import Pager from "../shell/Pager.svelte";
   import { pageOf } from "../shell/paging";
   import type { History } from "./types";
+  import { tellLimits } from "./limits.svelte";
 
   /**
    * One thing's own history (cross-links L2): the commits that changed its lines, newest first, each with the changelog entries it
@@ -42,6 +43,7 @@
     | { state: "failed"; failure: Failure };
 
   let reading = $state<Reading>({ state: "idle" });
+  tellLimits(() => [reading.state === "ready" ? reading.data.limits : []]);
   /** Commits a page, newest first. */
   const PER_PAGE = 10;
   let historyPage = $state(1);

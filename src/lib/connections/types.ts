@@ -1,4 +1,5 @@
 import type { Failure, Pending } from "../shell/types";
+import type { Limited } from "./limits";
 
 /** How one thing relates to the thing in the middle (phobos-modkit `connections`, kit 1.33.0). */
 export type Relation =
@@ -58,17 +59,17 @@ export type Group = {
   nodes: Thing[];
 };
 
-export type Around = { centre: Thing; groups: Group[] };
+export type Around = Limited & { centre: Thing; groups: Group[] };
 
 export type FlowColumn = { step: number; nodes: Thing[] };
 
-export type Flow = {
+export type Flow = Limited & {
   centre: string;
   columns: FlowColumn[];
   edges: { source: string; target: string; exact: boolean }[];
 };
 
-export type Changed = {
+export type Changed = Limited & {
   commit: { hash: string; subject: string };
   things: Thing[];
   files: { file: string; lines: number; placed: number }[];
@@ -81,9 +82,9 @@ export type Reader = {
   edges: number;
 };
 
-export type Summary = { readers: Reader[]; seconds: number };
+export type Summary = Limited & { readers: Reader[]; seconds: number };
 
-export type Found = { things: Thing[] };
+export type Found = Limited & { things: Thing[] };
 
 /** The kit's answer to one question: its data, or why it refused. */
 export type Answer<T> = {
@@ -240,7 +241,7 @@ export type Names = {
 };
 
 /** A thing's own history (kit 1.34.0): the commits that changed its lines, each with the changelog entries it wrote. */
-export type History = {
+export type History = Limited & {
   file: string;
   lines: [number, number];
   more: boolean;

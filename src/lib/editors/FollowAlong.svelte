@@ -11,6 +11,8 @@
   import ThingHistory from "../connections/ThingHistory.svelte";
   import WatchingRows from "../connections/WatchingRows.svelte";
   import type { Around } from "../connections/types";
+  import LimitsNote from "../connections/LimitsNote.svelte";
+  import { gatherLimits, tellLimits } from "../connections/limits.svelte";
   import { following, pauseFollowing } from "./follow.svelte";
   import { fileName } from "./presentation";
 
@@ -49,9 +51,13 @@
   });
 
   type Counted = { relation: keyof typeof RELATION_KEYS; count: number };
-  /** Each thing's connections, counted, asked once a window's run. */
-  const counted = new Map<string, Promise<Counted[] | null>>();
-  let counts = $state<Counted[] | null>(null);
+  type Counts = { groups: Counted[]; limits: string[] };
+  /** Each thing's connections, counted, asked once a window's run; asked again when something was missing (0.228.0). */
+  const counted = new Map<string, Promise<Counts | null>>();
+  let counts = $state<Counts | null>(null);
+  /** What is missing from the counts or the history below, said once above them. */
+  const limits = gatherLimits();
+  tellLimits(() => [counts?.limits]);
   $effect(() => {
     const id = settled;
     const from = repository;
@@ -63,14 +69,18 @@
         key,
         askConnections<Around>(game, from, "around", id).then((asked) =>
           asked.state === "ready" && asked.answer.ok
-            ? asked.answer.data.groups.map((group) => ({
-                relation: group.relation,
-                count: group.count,
-              }))
+            ? {
+                groups: asked.answer.data.groups.map((group) => ({
+                  relation: group.relation,
+                  count: group.count,
+                })),
+                limits: asked.answer.data.limits ?? [],
+              }
             : null,
         ),
       );
     void counted.get(key)!.then((found) => {
+      if (found?.limits.length) counted.delete(key);
       if (settled === id) counts = found;
     });
   });
@@ -123,9 +133,12 @@
           : t("follow-on-map-repository")}</button
       >
       {#if here && place.thing && settled === place.thing.id}
-        {#if counts && counts.length > 0}
+        {#if limits.all.length > 0}
+          <LimitsNote limits={limits.all} />
+        {/if}
+        {#if counts && counts.groups.length > 0}
           <p class="small">
-            {counts
+            {counts.groups
               .map((c) =>
                 t("follow-count", {
                   relation: t(RELATION_KEYS[c.relation]),

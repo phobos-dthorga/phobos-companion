@@ -175,6 +175,9 @@ where
             let begun = Instant::now();
             let answer = serde_json::to_value(work()?)
                 .map_err(|problem| Failure::new(FailureCode::ToolFailed, problem.to_string()))?;
+            if kept_answers::lacks(question.command, &answer) {
+                return Ok(answer);
+            }
             let kept = match question.narrowed {
                 None => kept_answers::keep(&data, question.command, &question.key, &answer, begun.elapsed()).ok(),
                 Some(_) => print.is_some().then(|| answer.to_string().len()),

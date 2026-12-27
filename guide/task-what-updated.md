@@ -9,6 +9,8 @@ see: page-gamefiles, page-mods, task-ai-services, task-ask-session
 2. **See what changed** opens the change itself. **Keep the new builds** keeps them to compare with later.
 3. **Check what they mean for ours** asks the tools what the updates mean for our mods. It takes a couple of minutes the first time, while the tools read the new builds, and changes nothing. The button is always there, even when nothing is new.
 
+**Some of this is missing**, on this card, means the tools could not read all of our built code, so a method we patch may have changed without being named. Wait a minute, then open Mods again.
+
 **An update stays listed until a check has looked at it**, even after you launch the game again. Since you last played reaches back to your last check when that is earlier than your last launch, and says so; before your first check it reaches back a week. Once a check has looked, the card says so, and the updates it looked at leave the list the next time Mods opens (Read again does not redraw this part).
 
 It answers four things:

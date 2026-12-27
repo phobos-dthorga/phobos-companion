@@ -658,6 +658,7 @@ The window's content policy allows `blob:` pictures and sounds (`media-src 'self
 | Drawing | SVG, from `layout.ts`. Dashed lines are by name, dashed circles outside the repository; rings mark what the commit changed |
 | A thing's history (L2) | **Show its history**: the kit's `connections history`, git following its lines back; newest 25 commits |
 | Patch badges (L5) | For the thing in the middle, each method it patches with the other active mods on it (the kit's `rimworld-patches targets`) and what the newest update changed in it (the last 30 days), found by the `patch-targets` surface. A red dotted ring marks a method three or more other mods patch, or one the last update changed |
+| What is missing (0.228.0) | Every answer carries `limits` (kit 1.342.3): what could not be read, and why. Each part tells the page through `tellLimits`, and the page shows them once, above everything, with `LimitsNote`. Such an answer is kept nowhere: `askOnce`, `patchTargetsOf` and `kept_answers::lacks` let it go, and the page is not kept in memory |
 | Their code | `kit::offered` finds the command by surface. The kit's `rimworld-code show` (public clones first, then `.local/decompiled`, then the kit's own decompiles; each line's own number kept), `holder` (the assembly and mod) and `decompile` (on a press, into the kit's cache). The panel stands above the Code map's results, under the focus key `their`; the first 400 lines are shown |
 | Updates | `rimworld-archive list` and `compare`, optionally `--show` one declaration, under `update`, `owner` and `member` |
 

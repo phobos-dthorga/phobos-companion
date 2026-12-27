@@ -894,6 +894,43 @@ for (const [name, viewport] of [
       await audit(page);
     });
 
+    test("says once, above the picture, what is missing from how it connects (0.228.0)", async ({
+      page,
+    }) => {
+      const why = "2 of the 3 built assemblies could not be read.";
+      await open(page, sampleCode(), {
+        "connections:changed": {
+          result: {
+            ok: true,
+            refusal: null,
+            data: {
+              commit: { hash: "4d332ddf0123456789", subject: "Boats" },
+              files: [],
+              things: [],
+              limits: [why],
+            },
+          },
+        },
+      });
+      await page
+        .getByRole("button", {
+          name: "Show the code behind: Sample boats float.",
+        })
+        .click();
+      const viewer = page.getByRole("dialog");
+      await viewer.getByRole("button", { name: "How it connects" }).click();
+      const note = viewer.getByRole("region", {
+        name: "Some of this is missing",
+      });
+      await expect(note).toHaveCount(1);
+      await expect(note).toContainText(why);
+      // An empty answer is the one that looks most complete.
+      await expect(viewer).toContainText(
+        "This commit changed no code the tools read",
+      );
+      await audit(page);
+    });
+
     test("shows the calls a commit took away and added, and the ring it cut (0.82.0)", async ({
       page,
     }) => {

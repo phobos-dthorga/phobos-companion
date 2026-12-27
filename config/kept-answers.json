@@ -18,9 +18,9 @@
       "shape": "4e14139c7cfd1a6e"
     },
     "connections_summary": {
-      "layout": 1,
+      "layout": 2,
       "types": ["connections/types.ts#Answer", "connections/types.ts#Summary"],
-      "shape": "ce9120e5dc64d5cf"
+      "shape": "d75f56cbc5bdf2c6"
     },
     "designs_list": {
       "layout": 2,

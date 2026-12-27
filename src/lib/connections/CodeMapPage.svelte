@@ -13,6 +13,8 @@
   import type { Failure } from "../shell/types";
   import ConnectionsView from "./ConnectionsView.svelte";
   import BusiestCode from "./BusiestCode.svelte";
+  import LimitsNote from "./LimitsNote.svelte";
+  import { gatherLimits, tellLimits } from "./limits.svelte";
   import TheirCode from "../othercode/TheirCode.svelte";
   import UpdatesPanel from "../othercode/UpdatesPanel.svelte";
   import { askConnections } from "./desktopClient";
@@ -56,6 +58,13 @@
   /** When what is on screen was read, while it is the last answer kept and a fresh one is read (0.213.0). */
   let keptAt = $state<KeptMark | null>(null);
   lockWhile(() => keptAt !== null);
+
+  /** What is missing from anything on the page, said once above it all (0.228.0). */
+  const limits = gatherLimits();
+  tellLimits(() => [
+    summary.state === "ready" ? summary.data.limits : [],
+    found.state === "ready" ? found.data.limits : [],
+  ]);
 
   const current = $derived(repository ?? repositories[0] ?? null);
 
@@ -162,6 +171,9 @@
 
   {#if keptAt}
     <KeptNote kept={keptAt} {progress} fallback={t("codemap-reading")} />
+  {/if}
+  {#if limits.all.length > 0}
+    <LimitsNote limits={limits.all} />
   {/if}
   {#if summary.state === "reading"}
     <ProgressBar {progress} fallback={t("codemap-reading")} />

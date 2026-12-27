@@ -33,6 +33,18 @@ fn an_answer_is_kept_and_read_back_with_when() {
 }
 
 #[test]
+fn an_answer_with_something_missing_is_told_from_a_whole_one() {
+    let missing = json!({"ok": true, "data": {"readers": [], "limits": ["The built assembly could not be read."]}});
+    assert!(lacks("connections_summary", &missing));
+    assert!(!lacks("connections_summary", &json!({"ok": true, "data": {"readers": [], "limits": []}})));
+    assert!(!lacks("connections_summary", &json!({"ok": true, "data": {"readers": []}})), "an older kit says nothing");
+    assert!(!lacks("connections_summary", &json!({"ok": false, "refusal": "no", "data": null})));
+    // A log's limits are what no log holds, so its answer is kept as before.
+    assert!(!lacks("read_log", &missing));
+    assert!(MISSING.iter().all(|(command, _)| LAYOUT_OF.contains_key(*command)));
+}
+
+#[test]
 fn only_the_slow_readings_by_plain_names() {
     let data = folder("names");
     assert!(file(&data, "move_install", &key(&["rimworld"])).is_err(), "a press is never kept");

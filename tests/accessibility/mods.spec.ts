@@ -1044,6 +1044,33 @@ test.describe("Since you last played (0.28.0)", () => {
     );
   });
 
+  test("says when the patches of ours could not all be read, so nothing changed is not taken as whole (0.228.0)", async ({
+    page,
+  }) => {
+    const why = "1 of the 3 built assemblies could not be read.";
+    await mockHost(page, {
+      home_status: { result: sampleHome() },
+      kit_status: healthyKit,
+      mod_installs: sampleInstalls(["RimWorld"]),
+      texture_status: sampleTextures(["RimWorld"]),
+      mod_settings: { result: sampleLedger },
+      game_files: { result: gameFiles },
+      updates: { result: kept },
+      patch_targets: {
+        result: {
+          ...targets,
+          data: { ...targets.data, targets: [], limits: [why] },
+        },
+      },
+    });
+    await page.goto("/");
+    await page.getByRole("button", { name: "Mods", exact: true }).click();
+    const since = page.getByRole("group", { name: "Since you last played" });
+    await expect(since).toContainText("Some of this is missing");
+    await expect(since.getByText(why)).toHaveCount(1);
+    await audit(page);
+  });
+
   test("Ask a session keeps the panel's text, folded lines too, with the question, and copies a line to paste (0.130.0)", async ({
     page,
     context,

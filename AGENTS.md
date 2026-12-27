@@ -434,7 +434,7 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
     press, so the page shows it at once next time while it reads again, **where the reading usually takes over a second** (0.213.0). **Never a record**: the kit's `records` leaves the folder out. A page
     showing one **holds every button that changes something until the fresh answer lands** (`lockWhile` from `thisPage()`); a new
     slow reading that keeps its answer does the same. **An answer's layout number is raised when its types change** so that an older
-    one could no longer be drawn: `keptLayouts.test.ts` fails until the file says so, and one of another layout is never shown. **Reading ahead** (Settings → Games, on by default: it only reads) has the window ask those readings by
+    one could no longer be drawn: `keptLayouts.test.ts` fails until the file says so, and one of another layout is never shown. **An answer that says something is missing from it is never kept** (0.228.0; `kept_answers::lacks`, `connections/limits.ts`). **Reading ahead** (Settings → Games, on by default: it only reads) has the window ask those readings by
     itself, in the Background lane; the host refuses one asked ahead while it is off;
   - **Copy now** (0.42.0), for a repository with `config/safe-copies.json`, while the manifest calls it `writes`: into the folders
     the owner chose and marked, and a push of the private repository the owner chose. It deletes nothing at a source and lets go

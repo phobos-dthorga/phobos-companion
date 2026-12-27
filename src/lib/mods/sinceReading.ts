@@ -3,6 +3,7 @@ import { readGameFiles } from "../gamefiles/desktopClient";
 import { askUpdates } from "../othercode/desktopClient";
 import type { KeptFile, KeptFiles } from "../othercode/types";
 import { lastChecked } from "./checkedMemory";
+import { together } from "../connections/limits";
 import {
   compareFrom,
   notKeptYet,
@@ -26,6 +27,8 @@ export type Patches =
       patched: PatchedChange[];
       tied: KeptFile[];
       notKept: KeptFile[];
+      /** What is missing from the patches of ours these were compared with (0.228.0). */
+      limits: string[];
     };
 
 /**
@@ -70,14 +73,17 @@ export async function readPatches(
   const tied = tiedUpdates(kept, summary);
   if (tied.length === 0) return { state: "none" };
   const targets: PatchTarget[] = [];
+  const limits: (string[] | undefined)[] = [];
   for (const repository of repositories) {
     const found = await patchTargetsOf(game, repository, ahead);
     targets.push(...(found.data?.targets ?? []));
+    limits.push(found.data?.limits);
   }
   return {
     state: "ready",
     patched: patchedSince(targets, summary),
     tied,
     notKept: notKeptYet(tied, summary.since),
+    limits: together(limits),
   };
 }

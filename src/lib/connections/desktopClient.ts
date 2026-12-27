@@ -3,6 +3,7 @@ import type { OnProgress } from "../shell/progress";
 import type { Failed } from "../shell/types";
 import type { Answer, Calls, Changed, Names, Question, Summary } from "./types";
 import type { PatchTargets } from "./patches";
+import { askOnce } from "./limits";
 
 /**
  * Asks the tools one question about how a repository's code connects. The host checks the repository, the thing's id, the commit
@@ -39,7 +40,7 @@ const changedAsked = new Map<string, Promise<ChangedAsked>>();
 
 /**
  * The things a commit changed (0.78.0): asked once a window's run for each commit, so the code viewer's lines and its connections
- * picture share one answer. A failure is not kept, so asking again tries again.
+ * picture share one answer. A failure is not kept, nor an answer with something missing (0.228.0), so asking again tries again.
  */
 export function askChanged(
   game: string,
@@ -48,17 +49,11 @@ export function askChanged(
   onProgress?: OnProgress,
 ): Promise<ChangedAsked> {
   const key = JSON.stringify([game, repository, commit]);
-  let asked = changedAsked.get(key);
-  if (!asked) {
-    asked = askConnections<Changed>(game, repository, "changed", commit, {
+  return askOnce(changedAsked, key, () =>
+    askConnections<Changed>(game, repository, "changed", commit, {
       onProgress,
-    });
-    changedAsked.set(key, asked);
-    void asked.then((answer) => {
-      if (answer.state === "failed") changedAsked.delete(key);
-    });
-  }
-  return asked;
+    }),
+  );
 }
 
 type NamesAsked = { state: "ready"; answer: Answer<Names> } | Failed;

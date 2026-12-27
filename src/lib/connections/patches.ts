@@ -1,4 +1,5 @@
 import { readPatchTargets } from "./desktopClient";
+import { isWhole, type Limited } from "./limits";
 
 /** A method a repository's code patches (kit 1.37.0 `targets`): its other patchers and what the last update changed in it. */
 export type PatchTarget = {
@@ -25,11 +26,13 @@ export type PatchTarget = {
 
 export type PatchTargets = {
   available: boolean;
-  data: {
-    targets: PatchTarget[];
-    updates: boolean;
-    updatesNote: string | null;
-  } | null;
+  data:
+    | (Limited & {
+        targets: PatchTarget[];
+        updates: boolean;
+        updatesNote: string | null;
+      })
+    | null;
 };
 
 /** How many other mods on one method make it worth a mark (agent's choice, owner to change). */
@@ -63,7 +66,10 @@ export function riskyNodes(targets: PatchTarget[]): Set<string> {
   return marked;
 }
 
-/** Read once a window, by game and repository: the tools take a few seconds, and a picture re-centres often. */
+/**
+ * Read once a window, by game and repository: the tools take a few seconds, and a picture re-centres often. An answer with something
+ * missing is not kept (0.228.0).
+ */
 const read = new Map<string, Promise<PatchTargets>>();
 
 /** Forgets a repository's patch targets, so the next ask reads them again (after new builds were kept, 0.28.0). */
@@ -77,12 +83,15 @@ export function patchTargetsOf(
   ahead = false,
 ): Promise<PatchTargets> {
   const key = `${game}/${repository}`;
-  if (!read.has(key))
-    read.set(
-      key,
-      readPatchTargets(game, repository, ahead).then((answer) =>
-        "available" in answer ? answer : { available: false, data: null },
-      ),
-    );
-  return read.get(key)!;
+  const before = read.get(key);
+  if (before) return before;
+  const asked = readPatchTargets(game, repository, ahead).then(
+    (answer): PatchTargets =>
+      "available" in answer ? answer : { available: false, data: null },
+  );
+  read.set(key, asked);
+  void asked.then((answer) => {
+    if (!isWhole(answer) && read.get(key) === asked) read.delete(key);
+  });
+  return asked;
 }

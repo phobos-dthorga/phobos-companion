@@ -51,6 +51,11 @@ pub const STEADY: [(&str, &[Part]); 7] = [
     ("texts_list", &[Part::Repositories]),
 ];
 
+/// Where a reading's answer says what is missing from it (0.228.0; kit 1.342.3): the built assemblies its tool could not read. **Such an
+/// answer is never kept**, on the disk or in memory: the tool tries again after a minute, though nothing a look sees has changed. Only
+/// a reading whose limits mean that is here (a log's `limits` say what logs never hold, and stay).
+const MISSING: [(&str, &str); 1] = [("connections_summary", "/data/limits")];
+
 static LAYOUT_OF: LazyLock<BTreeMap<String, u64>> = LazyLock::new(|| {
     let read: Value = serde_json::from_str(LAYOUTS).unwrap_or_default();
     let readings = read["readings"].as_object().into_iter().flatten();
@@ -79,6 +84,12 @@ pub fn print(data: &Path, command: &str, game: Option<&str>) -> Option<String> {
     let seen: Vec<&String> = look.values().map(Option::as_ref).collect::<Option<_>>()?;
     let day = time::now_utc().chars().take(10).collect::<String>();
     Some(changed::print((kit, seen, changed::own(data), day)))
+}
+
+/// Whether something is missing from this answer that its tool may find when asked again.
+pub fn lacks(command: &str, answer: &Value) -> bool {
+    let place = MISSING.iter().find(|(name, _)| *name == command).map(|(_, place)| *place);
+    place.and_then(|place| answer.pointer(place)?.as_array()).is_some_and(|limits| !limits.is_empty())
 }
 
 /// Where a reading's answer is kept: one file per command and key (the game, and the repository or a variant where it has one).

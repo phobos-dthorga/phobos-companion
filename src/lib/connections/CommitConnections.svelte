@@ -7,7 +7,9 @@
   import type { Failure } from "../shell/types";
   import CommitCalls from "./CommitCalls.svelte";
   import ConnectionsView from "./ConnectionsView.svelte";
+  import LimitsNote from "./LimitsNote.svelte";
   import { askChanged } from "./desktopClient";
+  import { gatherLimits, tellLimits } from "./limits.svelte";
   import { startingPoints } from "./presentation";
   import type { Changed, Thing } from "./types";
 
@@ -36,6 +38,9 @@
     | { state: "failed"; failure: Failure }
   >({ state: "reading" });
   let progress = $state(started());
+  /** What is missing from the picture and all beneath it, said once above them (0.228.0). */
+  const limits = gatherLimits();
+  tellLimits(() => [reading.state === "ready" ? reading.changed.limits : []]);
 
   const points = $derived<Thing[]>(
     reading.state === "ready" ? startingPoints(reading.changed.things) : [],
@@ -73,6 +78,9 @@
   onMount(load);
 </script>
 
+{#if limits.all.length > 0}
+  <LimitsNote limits={limits.all} />
+{/if}
 {#if !commit}
   <p class="lead">{t("connections-changed-uncommitted")}</p>
 {:else if reading.state === "reading"}

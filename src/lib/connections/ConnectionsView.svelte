@@ -36,6 +36,7 @@
   import { theirName } from "../othercode/presentation";
   import { patchTargetsOf, riskyNodes, type PatchTargets } from "./patches";
   import { thisPage } from "../shell/thisPage.svelte";
+  import { tellLimits } from "./limits.svelte";
 
   const { offerKeys } = thisPage();
 
@@ -186,6 +187,12 @@
       (found) => (patchTargets = found),
     );
   });
+
+  tellLimits(() => [
+    around.state === "ready" ? around.data.limits : [],
+    layout === "flow" && flow.state === "ready" ? flow.data.limits : [],
+    patchTargets?.data?.limits,
+  ]);
 
   function pressed(event: KeyboardEvent, action: () => void) {
     if (event.key === "Enter" || event.key === " ") {

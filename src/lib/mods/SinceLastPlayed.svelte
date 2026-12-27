@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import { t } from "../i18n/runtime";
   import { forgetPatchTargets } from "../connections/patches";
+  import LimitsNote from "../connections/LimitsNote.svelte";
   import {
     checkUpdates,
     keepBuilds,
@@ -220,6 +221,9 @@
     {:else if patches.state === "none"}
       <p class="small">{t("since-none-tied")}</p>
     {:else if patches.state === "ready"}
+      {#if patches.limits.length > 0}
+        <LimitsNote limits={patches.limits} />
+      {/if}
       {#if patches.patched.length === 0}
         <p class="small">
           {t("since-patched-none", {

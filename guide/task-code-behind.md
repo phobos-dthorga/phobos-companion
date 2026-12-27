@@ -12,6 +12,8 @@ see: term-changelog-entry, page-changes, task-compare-pictures-sounds, term-ring
 4. Above a file's lines, a button for each method, class or Def the commit changed in it. Press one to light its lines (an accent
    bar at their end); press it again to put them out. **How … connects** then shows its picture, with its lines beneath.
 
+**Some of this is missing**, above the picture, means the tools could not read all of the built code. It says why; close the viewer, wait a minute and open it again.
+
 Code is coloured as VS Code colours it, with VS Code's own grammars, in your theme's code colours (see [themes](task-change-theme)).
 
 ### Follow a name

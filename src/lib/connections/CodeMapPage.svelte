@@ -13,8 +13,8 @@
   import type { Failure } from "../shell/types";
   import ConnectionsView from "./ConnectionsView.svelte";
   import BusiestCode from "./BusiestCode.svelte";
-  import LimitsNote from "./LimitsNote.svelte";
-  import { gatherLimits, tellLimits } from "./limits.svelte";
+  import LimitsNote from "../shell/LimitsNote.svelte";
+  import { gatherLimits, tellLimits } from "../shell/limits.svelte";
   import TheirCode from "../othercode/TheirCode.svelte";
   import UpdatesPanel from "../othercode/UpdatesPanel.svelte";
   import { askConnections } from "./desktopClient";

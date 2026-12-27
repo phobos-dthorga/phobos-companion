@@ -4,6 +4,25 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.229.0] - 2026-12-28
+
+**Sort on the Mod list says when it could not read everything**, instead of showing an order with rules missing as if it were sure. For every
+game whose mod list the tools can sort. Checked with the tool kit's own sorts for RimWorld and Project Zomboid,
+where nothing is missing. No new setting. docs/design-record.md.
+
+### Added
+
+- **This order is missing some rules**, a red-edged warning above a sort's moves, in the tools' own words: which mods' code could not be read,
+  and why. It shows after **Use this order** too, which sorts again as it writes. src/lib/modlist/ModListSort.svelte.
+- **Some rules could not be read**, the same warning by **What the sorter reads**, under Your rules.
+
+### Changed
+
+- **Sort no longer says the list keeps every rule** while some rules could not be read.
+- **The Mod list page is not kept in memory while something is missing**, so opening it again asks the tools again.
+- **The Code map's last kept answer is dropped once**, as its warning now lives with the shared parts. Its first opening is slower.
+- **Tool kit 1.346.0, from 1.344.0.** A mod's file that another program held is asked about again, never remembered as empty.
+
 ## [0.228.0] - 2026-12-28
 
 **The Code map says when something is missing from it**, instead of showing a part of the code as if it were all of it. For every game

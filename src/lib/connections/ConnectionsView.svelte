@@ -36,7 +36,7 @@
   import { theirName } from "../othercode/presentation";
   import { patchTargetsOf, riskyNodes, type PatchTargets } from "./patches";
   import { thisPage } from "../shell/thisPage.svelte";
-  import { tellLimits } from "./limits.svelte";
+  import { tellLimits } from "../shell/limits.svelte";
 
   const { offerKeys } = thisPage();
 

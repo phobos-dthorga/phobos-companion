@@ -1,5 +1,5 @@
 import { readPatchTargets } from "./desktopClient";
-import { isWhole, type Limited } from "./limits";
+import { isWhole, type Limited } from "../shell/limits";
 
 /** A method a repository's code patches (kit 1.37.0 `targets`): its other patchers and what the last update changed in it. */
 export type PatchTarget = {

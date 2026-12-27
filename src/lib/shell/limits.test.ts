@@ -10,8 +10,8 @@ vi.mock("@tauri-apps/api/core", () => ({
   isTauri: () => true,
 }));
 
-const { askChanged } = await import("./desktopClient");
-const { patchTargetsOf } = await import("./patches");
+const { askChanged } = await import("../connections/desktopClient");
+const { patchTargetsOf } = await import("../connections/patches");
 
 const WHY = "The 2 built assemblies could not be read: held by a build.";
 

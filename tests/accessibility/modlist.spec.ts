@@ -304,6 +304,32 @@ const rules = {
   },
 };
 
+/** What the kit says when it could not read what a mod's code builds on (1.344.1), for a sort and for the rules. */
+const UNREAD =
+  "1 of the active mods' 9 assemblies could not be read, so what their code builds on is not known here: Delta Doors's Doors.dll (held by another program). They are asked about again next time.";
+const lackingSort = (sample: typeof sorted, limits = [UNREAD]) => ({
+  result: {
+    ...sample.result,
+    data: { ...sample.result.data, limits },
+  },
+});
+const lackingRules = (limits = [UNREAD]) => ({
+  result: {
+    ...rules.result,
+    sets: [
+      ...rules.result.sets.map((set) => ({ ...set, limits: [] })),
+      {
+        source: "code",
+        label: "What their code is built on",
+        where: "the active mods' assemblies",
+        editable: false,
+        count: 4,
+        limits,
+      },
+    ],
+  },
+});
+
 const savedLists = {
   result: {
     sources: {
@@ -732,6 +758,46 @@ for (const [name, viewport] of [
         anyway.locator("xpath=..").getByRole("button").first(),
       ).toHaveText("Not now");
       await audit(page);
+    });
+
+    test("a sort and its rules each say once what could not be read (0.229.0)", async ({
+      page,
+    }) => {
+      await open(page, {
+        mod_list_sort: lackingSort(sorted),
+        mod_list_rules: lackingRules(),
+      });
+      await page.getByRole("tab", { name: "Sort", exact: true }).click();
+      const order = page.getByRole("region", {
+        name: "This order is missing some rules",
+      });
+      const read = page.getByRole("region", {
+        name: "Some rules could not be read",
+      });
+      await expect(read).toContainText(UNREAD);
+      await expect(read).toHaveCount(1);
+      await expect(order).toHaveCount(0);
+      await page.getByRole("button", { name: "Sort: fewest moves" }).click();
+      await expect(order).toContainText(UNREAD);
+      await expect(order).toHaveCount(1);
+      const above = await order.evaluate((element) =>
+        Boolean(
+          element.compareDocumentPosition(document.querySelector(".moves")!) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+        ),
+      );
+      expect(above).toBe(true);
+      await shot(page, `${name}-sort-lacking`);
+      await audit(page);
+      const overflow = await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth -
+          document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+      await page.getByRole("button", { name: "Not now" }).click();
+      await expect(order).toHaveCount(0);
+      await expect(read).toHaveCount(1);
     });
 
     test("a rule of your own is made by finding the mods by name", async ({
@@ -1360,4 +1426,116 @@ test("Look again on Edit the list shows a new mod, keeps what is unsaved, and le
   ).toBeVisible();
   await expect(on.getByRole("option", { name: /Echo Engines/ })).toHaveCount(0);
   await expect(off.getByRole("option", { name: /Alpha Tools/ })).toBeVisible();
+});
+
+test.describe("A sort with something it could not read (0.229.0)", () => {
+  const order = (page: Page) =>
+    page.getByRole("region", { name: "This order is missing some rules" });
+  const read = (page: Page) =>
+    page.getByRole("region", { name: "Some rules could not be read" });
+  const toSort = async (page: Page) => {
+    await page.getByRole("tab", { name: "Sort", exact: true }).click();
+    await page.getByRole("button", { name: "Sort: fewest moves" }).click();
+  };
+
+  test("never says the list keeps every rule when nothing needs to move", async ({
+    page,
+  }) => {
+    const still = structuredClone(sorted);
+    still.result.data.moves = [];
+    await open(page, { mod_list_sort: lackingSort(still) });
+    await toSort(page);
+    await expect(order(page)).toContainText(UNREAD);
+    await expect(
+      page.getByText("By the rules that were read, nothing needs to move."),
+    ).toBeVisible();
+    await expect(page.getByText("the list keeps every rule")).toHaveCount(0);
+  });
+
+  test("never says the order obeys every rule when only groups move", async ({
+    page,
+  }) => {
+    const cosmetic = structuredClone(fullSorted);
+    cosmetic.result.data.moves = cosmetic.result.data.moves.filter(
+      (move) => move.kind !== "rule",
+    );
+    await open(page, { mod_list_sort: lackingSort(cosmetic) });
+    await toSort(page);
+    await expect(
+      page.getByText(/^None of the rules that were read needs any/),
+    ).toBeVisible();
+    await expect(page.getByText(/already obeys every rule/)).toHaveCount(0);
+  });
+
+  test("says nothing when all was read, or from an older tool kit", async ({
+    page,
+  }) => {
+    await open(page, {
+      mod_list_sort: lackingSort(sorted, []),
+      mod_list_rules: lackingRules([]),
+    });
+    await toSort(page);
+    await expect(page.getByText("1 mod of 5 moves.")).toBeVisible();
+    await expect(order(page)).toHaveCount(0);
+    await expect(read(page)).toHaveCount(0);
+    // An older kit's answers carry no limits at all, as this file's own samples.
+    await open(page);
+    await toSort(page);
+    await expect(page.getByText("1 mod of 5 moves.")).toBeVisible();
+    await expect(order(page)).toHaveCount(0);
+    await expect(read(page)).toHaveCount(0);
+  });
+
+  test("is said after Use this order too, when only the writing missed something", async ({
+    page,
+  }) => {
+    await open(page);
+    await live(page);
+    await page.reload();
+    await page.getByRole("button", { name: "Mod list", exact: true }).click();
+    await toSort(page);
+    await expect(page.getByText("1 mod of 5 moves.")).toBeVisible();
+    await expect(order(page)).toHaveCount(0);
+    await answer(page, { mod_list_sort: lackingSort(sorted).result });
+    await page.getByRole("button", { name: "Use this order" }).click();
+    await expect(page.getByText(/^Sorted: 1 mod moved/)).toBeVisible();
+    await expect(order(page)).toContainText(UNREAD);
+  });
+
+  for (const [kept, limits, times] of [
+    ["is read again on coming back while something is missing", [UNREAD], 2],
+    ["comes back as it was when all was read", [], 1],
+  ] as const) {
+    test(`a page kept in memory ${kept}`, async ({ page }) => {
+      await open(page, {
+        pages_kept: { result: 1 },
+        reading_ahead: { result: false },
+        // Nothing it reads has changed, so the page is read again only for what it lacks.
+        look_for_changes: {
+          result: { installed: "a", game: "a", workshop: "a" },
+        },
+        mod_list_rules: lackingRules([...limits]),
+      });
+      await live(page);
+      await page.reload();
+      const go = (to: string) =>
+        page
+          .getByRole("navigation")
+          .getByRole("button", { name: to, exact: true })
+          .first()
+          .click();
+      const heading = page.getByRole("heading", {
+        name: "What the sorter reads",
+      });
+      await go("Mod list");
+      await page.getByRole("tab", { name: "Sort", exact: true }).click();
+      await expect(heading).toBeVisible();
+      expect(await askedWith(page, "mod_list_rules")).toHaveLength(1);
+      await go("Home");
+      await expect(heading).toHaveCount(0);
+      await page.getByRole("button", { name: "Back", exact: true }).click();
+      await expect(heading).toBeVisible();
+      expect(await askedWith(page, "mod_list_rules")).toHaveLength(times);
+    });
+  }
 });

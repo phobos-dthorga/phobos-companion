@@ -3,6 +3,8 @@
   import { t } from "../i18n/runtime";
   import type { GameHome } from "../home/types";
   import FailurePanel from "../shell/FailurePanel.svelte";
+  import { together } from "../shell/limits";
+  import LimitsNote from "../shell/LimitsNote.svelte";
   import Placeholder from "../shell/Placeholder.svelte";
   import ProgressBar from "../shell/ProgressBar.svelte";
   import { heard, started } from "../shell/progress";
@@ -56,6 +58,11 @@
   let reading = $state<Reading>({ state: "reading" });
   let listKey = $state("");
   let preview = $state<SortAnswer["data"] | null>(null);
+  /**
+   * What the sort shown, or just written, could not read (0.229.0; kit 1.344.1), said above its moves: the order lacks those rules.
+   * Writing sorts again, so a file held at that moment is told of too.
+   */
+  let lacking = $state<string[]>([]);
   let full = $state(false);
   let showAll = $state(false);
   let sorted = $state(false);
@@ -105,13 +112,19 @@
     }
   }
 
+  /** Lets the sort shown go, with what it said it lacked. */
+  function setAside() {
+    preview = null;
+    lacking = [];
+  }
+
   function refused(reason: string) {
     said = { text: t("modlist-change-failed", { reason }), refused: true };
   }
 
   async function sort(rebuild: boolean) {
     said = null;
-    preview = null;
+    setAside();
     showAll = false;
     full = rebuild;
     busy = true;
@@ -127,6 +140,7 @@
     if (answer.state === "failed") return refused(answer.failure.detail);
     if (!answer.result.ok) return refused(answer.result.refusal ?? "");
     preview = answer.result.data;
+    lacking = together([answer.result.data.limits]);
   }
 
   async function useIt() {
@@ -138,6 +152,7 @@
     if (answer.state === "failed") return refused(answer.failure.detail);
     if (!answer.result.ok) return refused(answer.result.refusal ?? "");
     preview = null;
+    lacking = together([answer.result.data.limits]);
     sorted = true;
     said = {
       text: t("modlist-sort-done", {
@@ -156,6 +171,7 @@
     if (answer.state === "failed") return refused(answer.failure.detail);
     if (!answer.result.ok) return refused(answer.result.refusal ?? "");
     sorted = false;
+    lacking = [];
     said = {
       text: t("modlist-undone", { change: answer.result.data.undoes ?? "" }),
       refused: false,
@@ -235,6 +251,7 @@
 {:else}
   {@const listing = reading.listing}
   {@const rules = reading.rules}
+  {@const unread = together(rules.sets.map((set) => set.limits))}
   {@const named = namesOf(listing)}
   {@const nameFor = (id: string) => named.get(id.toLowerCase()) ?? id}
   {@const list = listing.lists.find((l) => l.key === listKey)}
@@ -268,7 +285,7 @@
             aria-pressed={choice.key === listKey}
             onclick={() => {
               listKey = choice.key;
-              preview = null;
+              setAside();
             }}>{choice.label}</button
           >
         {/each}
@@ -297,6 +314,15 @@
       <ProgressBar {progress} fallback={t("modlist-sort-sorting")} />
     {/if}
 
+    {#if lacking.length > 0}
+      <LimitsNote
+        limits={lacking}
+        title={t("modlist-sort-limits-title")}
+        lead={t("modlist-sort-limits-lead")}
+        again={t("modlist-sort-limits-again")}
+      />
+    {/if}
+
     {#if preview}
       {@const moves = preview.moves ?? []}
       <!-- No rule needs any move (0.62.0): Not now comes first, and the order is used only "anyway". -->
@@ -304,9 +330,16 @@
         moves.length > 0 && movesByKind(moves).explained.length === 0}
       {@const used = preview.rules}
       <div class="result">
-        <p class="summary" class:clean={moves.length === 0}>
+        <p
+          class="summary"
+          class:clean={moves.length === 0 && lacking.length === 0}
+        >
           {moves.length === 0
-            ? t("modlist-sort-nothing")
+            ? t(
+                lacking.length > 0
+                  ? "modlist-sort-nothing-lacking"
+                  : "modlist-sort-nothing",
+              )
             : t(full ? "modlist-sort-moves-full" : "modlist-sort-moves", {
                 count: moves.length,
                 total: preview.count ?? 0,
@@ -355,7 +388,13 @@
         {#if moves.length > 0}
           {@const kinds = movesByKind(moves)}
           {#if kinds.explained.length === 0}
-            <p class="none-needed">{t("modlist-sort-none-needed")}</p>
+            <p class="none-needed">
+              {t(
+                lacking.length > 0
+                  ? "modlist-sort-none-needed-lacking"
+                  : "modlist-sort-none-needed",
+              )}
+            </p>
           {:else}
             <h3>
               {t("modlist-sort-explained-title", {
@@ -431,10 +470,7 @@
             <p>{t("modlist-sort-confirm", { count: moves.length })}</p>
             <div class="buttons">
               {#if nothingGained}
-                <button
-                  type="button"
-                  class="action strong"
-                  onclick={() => (preview = null)}
+                <button type="button" class="action strong" onclick={setAside}
                   >{t("modlist-sort-set-aside")}</button
                 >
                 <button
@@ -450,10 +486,7 @@
                   disabled={locked}
                   onclick={useIt}>{t("modlist-sort-use")}</button
                 >
-                <button
-                  type="button"
-                  class="action"
-                  onclick={() => (preview = null)}
+                <button type="button" class="action" onclick={setAside}
                   >{t("modlist-sort-set-aside")}</button
                 >
               {/if}
@@ -581,6 +614,14 @@
     {/if}
 
     <h3>{t("modlist-rules-read-title")}</h3>
+    {#if unread.length > 0}
+      <LimitsNote
+        limits={unread}
+        title={t("modlist-rules-limits-title")}
+        lead={t("modlist-rules-limits-lead")}
+        again={t("modlist-rules-limits-again")}
+      />
+    {/if}
     <ul class="sets">
       {#each rules.sets as set (set.where)}
         <li>

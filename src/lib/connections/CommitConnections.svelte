@@ -7,9 +7,9 @@
   import type { Failure } from "../shell/types";
   import CommitCalls from "./CommitCalls.svelte";
   import ConnectionsView from "./ConnectionsView.svelte";
-  import LimitsNote from "./LimitsNote.svelte";
+  import LimitsNote from "../shell/LimitsNote.svelte";
   import { askChanged } from "./desktopClient";
-  import { gatherLimits, tellLimits } from "./limits.svelte";
+  import { gatherLimits, tellLimits } from "../shell/limits.svelte";
   import { startingPoints } from "./presentation";
   import type { Changed, Thing } from "./types";
 

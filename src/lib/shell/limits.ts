@@ -1,8 +1,8 @@
-import type { Failed } from "../shell/types";
+import type { Failed } from "./types";
 
 /**
- * What an answer says is missing from it (kit 1.342.3's `limits`): built assemblies the tools could not read, and why. Empty when
- * nothing is missing, and absent from an older kit, which never said.
+ * What an answer says is missing from it (kit 1.342.3's `limits`): assemblies the tools could not read, and why. Empty when
+ * nothing is missing, and absent from an older kit, which never said. A sort and its rules say it too (kit 1.344.1).
  */
 export type Limited = { limits?: string[] };
 

@@ -202,6 +202,8 @@ export type RuleSetInfo = {
   where: string;
   editable: boolean;
   count: number;
+  /** What could not be read, so what these rules lack, in words (kit 1.344.1); empty when nothing, absent from an older kit. */
+  limits?: string[];
 };
 
 /** A sort, previewed or written (`mod-list sort`): the new order, every move and why. */
@@ -220,6 +222,8 @@ export type SortAnswer = ModListChange & {
     count?: number;
     applied?: boolean;
     sets?: RuleSetInfo[];
+    /** What every rule set lacks, together (kit 1.344.1): the order was worked out without it. */
+    limits?: string[];
   };
 };
 

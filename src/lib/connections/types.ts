@@ -1,5 +1,5 @@
 import type { Failure, Pending } from "../shell/types";
-import type { Limited } from "./limits";
+import type { Limited } from "../shell/limits";
 
 /** How one thing relates to the thing in the middle (phobos-modkit `connections`, kit 1.33.0). */
 export type Relation =

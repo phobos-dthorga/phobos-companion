@@ -13,7 +13,7 @@
   import Pager from "../shell/Pager.svelte";
   import { pageOf } from "../shell/paging";
   import type { History } from "./types";
-  import { tellLimits } from "./limits.svelte";
+  import { tellLimits } from "../shell/limits.svelte";
 
   /**
    * One thing's own history (cross-links L2): the commits that changed its lines, newest first, each with the changelog entries it

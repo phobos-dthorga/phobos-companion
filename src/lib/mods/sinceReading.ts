@@ -3,7 +3,7 @@ import { readGameFiles } from "../gamefiles/desktopClient";
 import { askUpdates } from "../othercode/desktopClient";
 import type { KeptFile, KeptFiles } from "../othercode/types";
 import { lastChecked } from "./checkedMemory";
-import { together } from "../connections/limits";
+import { together } from "../shell/limits";
 import {
   compareFrom,
   notKeptYet,

@@ -2,7 +2,7 @@
   import { onMount } from "svelte";
   import { t } from "../i18n/runtime";
   import { forgetPatchTargets } from "../connections/patches";
-  import LimitsNote from "../connections/LimitsNote.svelte";
+  import LimitsNote from "../shell/LimitsNote.svelte";
   import {
     checkUpdates,
     keepBuilds,

@@ -11,8 +11,8 @@
   import ThingHistory from "../connections/ThingHistory.svelte";
   import WatchingRows from "../connections/WatchingRows.svelte";
   import type { Around } from "../connections/types";
-  import LimitsNote from "../connections/LimitsNote.svelte";
-  import { gatherLimits, tellLimits } from "../connections/limits.svelte";
+  import LimitsNote from "../shell/LimitsNote.svelte";
+  import { gatherLimits, tellLimits } from "../shell/limits.svelte";
   import { following, pauseFollowing } from "./follow.svelte";
   import { fileName } from "./presentation";
 

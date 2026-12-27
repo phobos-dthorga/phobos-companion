@@ -3,7 +3,7 @@ import type { OnProgress } from "../shell/progress";
 import type { Failed } from "../shell/types";
 import type { Answer, Calls, Changed, Names, Question, Summary } from "./types";
 import type { PatchTargets } from "./patches";
-import { askOnce } from "./limits";
+import { askOnce } from "../shell/limits";
 
 /**
  * Asks the tools one question about how a repository's code connects. The host checks the repository, the thing's id, the commit

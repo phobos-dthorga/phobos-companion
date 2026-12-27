@@ -1,6 +1,6 @@
 # D'thorga Companion: design record (9 Nov 2026)
 
-**Status (27 Dec 2026): a decision log, through 0.228.0.** Each section is one piece of work: what the owner asked, what they
+**Status (28 Dec 2026): a decision log, through 0.229.0.** Each section is one piece of work: what the owner asked, what they
 chose, what the agent chose for them to revise, and the risk where one was graded. **How each piece works is in
 [architecture.md](architecture.md)** ("How each part works"); what each version delivered is in the [changelog](../CHANGELOG.md);
 how to use it is the Guide (F1 in the program). Planning documents of finished work are in [history/](history/README.md).
@@ -2829,3 +2829,21 @@ built assemblies could not be read and why. The Code map drew such an answer as 
 **Agent choices, owner to revise:** the warning takes the "something went wrong" colour, since the picture can mislead; it shows once a page,
 gathered from every part; Follow along and Since you last played show it too, as they draw on the same answers. **Left as they are:** the
 calls a commit changed, whose limits always say how they were read and stay under them, and the names in a file, whose limits are not shown.
+
+## What a sort could not read (built 28 Dec 2026, 0.229.0, kit 1.344.1)
+
+The same follow-up for the Mod list: a sort and its rules now carry `limits`, sentences saying which mods' assemblies could not be read, or
+that no .NET SDK is here. Sort showed such an order as if every rule had been kept, just before **Use this order**.
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | Know that an order lacks some rules, and why, before they use it |
+| What does it stop them doing? | Nothing: **Use this order** still works, since the rules that were read are still right |
+| How does it change the way they work? | They sort again once a download or a build is done |
+| What outside it notices? | Nothing: it only reads |
+
+**Risk: low (agent's grade)**: it adds words, and changes no order.
+
+**Agent choices, owner to revise:** the warning is the Code map's, with words of its own for a sort; it also shows after **Use this order**, which
+sorts again as it writes; "the list keeps every rule" is never said while some could not be read. **Left as they are:** the page list's number of
+mods a sort would move, since those moves are real; and What's wrong, which says it under its notes.

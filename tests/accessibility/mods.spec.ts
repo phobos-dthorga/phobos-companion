@@ -1280,6 +1280,64 @@ test.describe("Since you last played (0.28.0)", () => {
     ).toBeVisible();
   });
 
+  test("a temporary patch that could not be checked is named, never ticked (0.222.1)", async ({
+    page,
+  }) => {
+    const row = (row: number, status: string, detail: string) => ({
+      row,
+      patch: "ArrivalFilter",
+      mod: "Old Name",
+      file: "Pacts.dll",
+      status,
+      detail,
+    });
+    const temporary = [
+      row(5, "not-found", "never compared: kept from New Name"),
+      row(7, "from-a-newer-kit", "something new"),
+      row(8, "unchanged", ""),
+      row(9, "no-update", ""),
+    ];
+    await mockHost(page, {
+      home_status: { result: sampleHome() },
+      kit_status: healthyKit,
+      mod_installs: sampleInstalls(["RimWorld"]),
+      texture_status: sampleTextures(["RimWorld"]),
+      mod_settings: { result: sampleLedger },
+      game_files: { result: gameFiles },
+      updates: { result: kept },
+      patch_targets: { result: targets },
+      update_check: {
+        result: {
+          available: true,
+          ok: true,
+          refusal: null,
+          report: { title: "After the update" },
+          data: { since, temporary },
+        },
+      },
+    });
+    await page.goto("/");
+    await page.getByRole("button", { name: "Mods", exact: true }).click();
+    const panel = page.getByRole("group", { name: "Since you last played" });
+    await panel
+      .getByRole("button", { name: "Check what they mean for ours" })
+      .click();
+    await expect(panel).toContainText(
+      "One of our temporary patches could not be checked",
+    );
+    await expect(panel).toContainText(
+      "Row 5, ArrivalFilter (Old Name): never compared: kept from New Name",
+    );
+    await expect(panel).toContainText(
+      "Row 7, ArrivalFilter (Old Name): something new",
+    );
+    await expect(panel).toContainText("None of the other 2 temporary patches");
+    await expect(
+      panel.getByRole("button", { name: /I've read row/ }),
+    ).toHaveCount(0);
+    await audit(page);
+  });
+
   test("compares a changed picture with the repository's, and a mod's pictures with their encoded textures (0.53.0)", async ({
     page,
   }) => {

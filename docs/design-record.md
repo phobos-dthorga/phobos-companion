@@ -2708,3 +2708,21 @@ takes back and which rows the week draws; the page shows it and records the owne
 
 **Agent choices, owner to revise:** the looks' order (a proven row's look, then what is seen, heard or felt, then wording); a row taken back
 by its owner stands with those a fault took; **Seen working** stays a shelf, asking nothing; the badge never counts looks past ten.
+
+## Temporary patches that could not be checked (built 27 Dec 2026, 0.222.1; kit 1.337.0)
+
+**The owner's request** (27 Dec 2026): "fix Companion's page to show not-found rows". Six rows of phobos-rimworld's list named mods that had
+been renamed or forked, so nothing was compared, and the page's tick said they stay.
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | See which temporary patches no update is being watched for, and which mods the tools keep that file from |
+| What does it stop them doing? | Nothing |
+| How does it change the way they work? | A renamed mod is noticed at the next check, and its row corrected |
+| What outside it notices? | Nothing; the row is corrected in the repository |
+
+**Risk: low (agent's grade).** Of the seven lines for a screen: the list has its own opening sentence (1), a diamond and words rather than
+colour (2), and counts only what was checked (3); there are no steps (4) or new keys (6).
+
+**Agent choices, owner to revise:** listed before the touched ones; no **I've read it**, since reading can't mend it; an unknown answer is
+shown with whatever the kit said. No test list row: it shows only while a row of the list is wrong.

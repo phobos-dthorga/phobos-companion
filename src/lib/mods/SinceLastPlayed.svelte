@@ -323,11 +323,34 @@
             {/if}
             {#if found.temporary}
               {@const asked = asking(found.temporary.touched)}
-              {#if asked.length === 0}
+              {@const notFound = found.temporary.notFound}
+              {@const unknown = found.temporary.unknown}
+              <!-- 0.222.1: a row that was never compared had passed under the tick below, as one that stays. -->
+              {#if notFound.length > 0}
                 <p class="small">
-                  <span class="mark" aria-hidden="true">✓</span>
-                  {t("check-temporary-none", { count: found.temporary.total })}
+                  {t("check-temporary-not-found", { count: notFound.length })}
                 </p>
+                {@render unchecked(notFound)}
+              {/if}
+              {#if unknown.length > 0}
+                <p class="small">
+                  {t("check-temporary-unknown", { count: unknown.length })}
+                </p>
+                {@render unchecked(unknown)}
+              {/if}
+              {#if asked.length === 0}
+                {#if found.temporary.total > 0}
+                  <p class="small">
+                    <span class="mark" aria-hidden="true">✓</span>
+                    {notFound.length + unknown.length > 0
+                      ? t("check-temporary-none-others", {
+                          count: found.temporary.total,
+                        })
+                      : t("check-temporary-none", {
+                          count: found.temporary.total,
+                        })}
+                  </p>
+                {/if}
               {:else}
                 <p class="small">
                   {t("check-temporary-lead", {
@@ -519,6 +542,24 @@
 {:else if unread}
   <p class="small muted">{t("since-unread")}</p>
 {/if}
+
+{#snippet unchecked(rows: TemporaryRow[])}
+  <ul class="patched small">
+    {#each rows as row}
+      <li>
+        <span class="mark" aria-hidden="true">◆</span>
+        <span
+          >{t("check-temporary-row", {
+            row: String(row.row),
+            patch: row.patch,
+            mod: row.mod,
+            detail: row.detail || row.status,
+          })}</span
+        >
+      </li>
+    {/each}
+  </ul>
+{/snippet}
 
 <style>
   .since {

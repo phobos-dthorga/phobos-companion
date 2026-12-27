@@ -2,7 +2,7 @@
 title: See what updated since you last played
 kind: task
 go: mods
-words: updated, steam update, workshop, since last played, new version, changed, update check, temporary patch, broke, xml patch, AI, read it, reviewed, mark as read
+words: updated, steam update, workshop, since last played, new version, changed, update check, temporary patch, broke, xml patch, AI, read it, reviewed, mark as read, could not be checked, not found
 see: page-gamefiles, page-mods, task-ai-services, task-ask-session
 ---
 1. Open **Mods** (the **2** key). **Since you last played**, in Before you play, says what updated since the session before, and whether any update changed something our mods patch.
@@ -13,7 +13,7 @@ see: page-gamefiles, page-mods, task-ai-services, task-ask-session
 
 It answers four things:
 - whether every method and field **our code** names is still there (one that is gone means our patch fails to load);
-- whether an update touched the code behind one of our **temporary patches** (the ones that work around another author's fault): if so, **See what changed** opens it, to read whether the fault is fixed and our patch can come out. Once you have read it, press **I've read it**: the patch leaves the list until its mod updates again, and **Undo** brings it back. The mark is kept in this program's own folder; nothing in the repository changes;
+- whether an update touched the code behind one of our **temporary patches** (the ones that work around another author's fault): if so, **See what changed** opens it, to read whether the fault is fixed and our patch can come out. Once you have read it, press **I've read it**: the patch leaves the list until its mod updates again, and **Undo** brings it back. The mark is kept in this program's own folder; nothing in the repository changes. A patch that **could not be checked** is listed first: its row in your repository's list names a mod or file the tools have not kept, often because the mod was renamed. Correct that row, as an update to the mod goes unseen until then;
 - how big each update was, and the new things it brought, in case a mod now does something ours does too;
 - whether everything **our XML patches** name is still there.
 

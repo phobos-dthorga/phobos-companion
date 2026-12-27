@@ -142,18 +142,22 @@ export type NamesPart = {
   notChecked: number;
   atRunTime: number;
 };
+/** The answers for a row the check looked at and has nothing against, or that asks to be read (`touched` below). */
+const CHECKED_STATUSES = [
+  "changed",
+  "removed",
+  "reviewed",
+  "unchanged",
+  "no-update",
+  "one-build",
+] as const;
 export type TemporaryRow = {
   row: number | string;
   patch: string;
   mod: string;
   file: string;
-  status:
-    | "changed"
-    | "removed"
-    | "reviewed"
-    | "unchanged"
-    | "no-update"
-    | "one-build";
+  /** not-found (0.222.1; kit 1.337.0): the archive has no such file from the mod the row names, so nothing was compared. */
+  status: (typeof CHECKED_STATUSES)[number] | "not-found";
   detail: string;
   /** The start of the newest build's SHA-256, for I've read it to name (phobos-modkit 1.136.0). */
   build?: string;
@@ -237,6 +241,11 @@ export type CheckSummary = {
   names: { found: number; failing: NamesPart["failing"] } | null;
   temporary: {
     touched: TemporaryRow[];
+    /** Rows never compared, whose mod or file the repository has to correct (0.222.1). */
+    notFound: TemporaryRow[];
+    /** Rows with an answer this version does not know, from a newer kit: shown, never counted as fine (0.222.1). */
+    unknown: TemporaryRow[];
+    /** How many were checked: neither of the two above. */
     total: number;
     reviewed: number;
   } | null;
@@ -295,6 +304,9 @@ export function updateSize(row: UpdateRow): number {
 /** What the window shows of a check: the touched temporary patches, the updates that changed code (largest first, `shown` of
  *  them), and our XML patches that find nothing even once every patch has run. */
 export function summariseCheck(data: UpdateCheck, shown = 5): CheckSummary {
+  const temporary = data.temporary ?? [];
+  const known: readonly string[] = CHECKED_STATUSES;
+  const wasChecked = temporary.filter((row) => known.includes(row.status));
   const changed = (data.updates ?? []).filter((row) => updateSize(row) > 0);
   const rows = data.xml?.rows ?? [];
   return {
@@ -306,7 +318,11 @@ export function summariseCheck(data: UpdateCheck, shown = 5): CheckSummary {
           touched: data.temporary.filter(
             (row) => row.status === "changed" || row.status === "removed",
           ),
-          total: data.temporary.length,
+          notFound: temporary.filter((row) => row.status === "not-found"),
+          unknown: temporary.filter(
+            (row) => row.status !== "not-found" && !known.includes(row.status),
+          ),
+          total: wasChecked.length,
           reviewed: data.temporary.filter((row) => row.status === "reviewed")
             .length,
         }

@@ -4,10 +4,21 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.222.1] - 2026-12-27
+
+**Since you last played names a temporary patch it could not check, instead of ticking it as one that stays.** A row whose mod had
+been renamed was counted among those untouched by an update, though nothing had been compared.
+
+### Fixed
+
+- **After Check what they mean for ours, patches that could not be checked are listed first**, each with the mods the tools do keep
+  that file from. The tick beneath counts only the patches that were checked.
+- **An answer from a newer tool kit that this version does not know is shown**, never counted as fine.
+
 ### Changed
 
 - **Tool kit 1.337.0, from 1.336.0.** The check after an update now tells a temporary patch it could not find in the archive from one
-  with nothing new to compare. Since you last played does not show that apart yet.
+  with nothing new to compare. Since you last played shows it.
 
 ## [0.222.0] - 2026-12-27
 

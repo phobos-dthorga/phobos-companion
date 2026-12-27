@@ -19,6 +19,7 @@ import {
   tiedUpdates,
   updateSize,
   xmlProblems,
+  type TemporaryRow,
   type UpdateRow,
   type XmlRow,
 } from "./sinceLastPlayed";
@@ -363,6 +364,30 @@ describe("the check after an update", () => {
         kit: { runs: "1.137.0", repositoryPins: "1.137.0", older: false },
       }).olderKit,
     ).toBeNull();
+  });
+
+  it("keeps a row that was never compared, or whose answer it does not know, apart from those checked (0.222.1)", () => {
+    const row = (row: number, status: string) =>
+      ({
+        row,
+        patch: "P",
+        mod: "M",
+        file: "M.dll",
+        status,
+        detail: "",
+      }) as TemporaryRow;
+    const { temporary } = summariseCheck({
+      since: SINCE,
+      temporary: [
+        row(1, "unchanged"),
+        row(2, "not-found"),
+        row(3, "from-a-newer-kit"),
+        row(4, "reviewed"),
+      ],
+    });
+    expect(temporary?.notFound.map((r) => r.row)).toEqual([2]);
+    expect(temporary?.unknown.map((r) => r.row)).toEqual([3]);
+    expect(temporary).toMatchObject({ total: 2, reviewed: 1, touched: [] });
   });
 
   it("names a row by its build, and asks for the patched-Defs file only when the repository says how (0.104.0)", () => {

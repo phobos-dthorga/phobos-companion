@@ -19,7 +19,41 @@ fn request(stamp: &str, words: &str) -> NoteRequest {
         height: 900,
         kind: Kind::Off,
         shown: String::new(),
+        editing: None,
+        may_change: None,
     }
+}
+
+#[test]
+fn a_note_carries_the_text_being_edited_and_the_files_a_session_may_change() {
+    let data = data("may-change");
+    let editing =
+        Editing { name: "The page".to_owned(), source: "[h1]Base[/h1]\n".to_owned(), unsaved: true, cut: false };
+    let mark = MayChange { repository: "sample-mods".to_owned(), files: vec!["workshop/Base/page.bbcode".to_owned()] };
+    let with = |editing: Option<Editing>, may_change: Option<MayChange>| NoteRequest {
+        editing,
+        may_change,
+        ..request("20261227-101500", "Shorter")
+    };
+    let saved = save(&data, &with(Some(editing.clone()), Some(mark.clone())), "0.225.0", &[&PNG], "t").unwrap();
+    let read = |folder: &str| -> Value {
+        serde_json::from_str(&fs::read_to_string(PathBuf::from(folder).join(NOTE_FILE)).unwrap()).unwrap()
+    };
+    // The kit's names (phobos-modkit 1.340.0, docs/screen-notes.md).
+    let note = read(&saved.folder);
+    assert_eq!(note["mayChange"], json!({"repository": "sample-mods", "files": ["workshop/Base/page.bbcode"]}));
+    assert_eq!(note["editing"]["source"], "[h1]Base[/h1]\n", "the text is kept as it is, its last line end too");
+    assert_eq!((note["editing"]["unsaved"].as_bool(), note["editing"]["cut"].as_bool()), (Some(true), Some(false)));
+    let plain = read(&save(&data, &with(None, None), "0.225.0", &[&PNG], "t").unwrap().folder);
+    assert!(plain.get("mayChange").is_none() && plain.get("editing").is_none());
+    for files in [vec![], vec!["../elsewhere.txt"], vec!["/etc/hosts"], vec!["C:/x"], vec!["ok.md", ""]] {
+        let files = files.into_iter().map(str::to_owned).collect();
+        assert!(check(&with(None, Some(MayChange { files, ..mark.clone() }))).is_err());
+    }
+    assert!(check(&with(None, Some(MayChange { repository: "a/b".to_owned(), ..mark }))).is_err());
+    let long = Editing { source: "x".repeat(MAX_SOURCE + 1), ..editing };
+    assert!(check(&with(Some(long), None)).is_err());
+    let _ = fs::remove_dir_all(&data);
 }
 
 #[test]

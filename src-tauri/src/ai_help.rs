@@ -34,6 +34,8 @@ const UPDATE_MEANING: &str = include_str!("../../prompts/update-meaning.md");
 const UPDATE_MEANING_WHAT: &str = "update-meaning";
 const ANSWER_QUESTION: &str = include_str!("../../prompts/answer-question.md");
 const ANSWER_QUESTION_WHAT: &str = "answer-question";
+const PROPOSE_TEXT: &str = include_str!("../../prompts/propose-text.md");
+const PROPOSE_TEXT_WHAT: &str = "propose-text";
 const TOOLS: &str = include_str!("../../prompts/tools.md");
 /// The most reports the model may ask for in one question (agent default).
 pub const MAX_CALLS: usize = 6;
@@ -289,6 +291,9 @@ pub struct Question {
     pub address: String,
     pub words: String,
     pub shown: String,
+    /// The text being edited there, where the page has an editor of its own (0.225.0).
+    #[serde(default)]
+    pub editing: Option<screen_notes::Editing>,
 }
 
 /// The question as words for a model, the person's own first, so a long part is what gets cut. Their home folder reads `~`: the
@@ -307,10 +312,55 @@ pub fn question_text(question: &Question, home: Option<&str>) -> Result<String, 
     }
     lines.push(format!("Its address in the Companion: {}", question.address));
     lines.extend([String::new(), "The question:".to_owned(), words.to_owned(), String::new()]);
+    if let Some(editing) = &question.editing {
+        lines.extend(editing_lines(editing)?);
+        lines.push(String::new());
+    }
     lines.push("What it shows:".to_owned());
     let shown = question.shown.trim();
     lines.push(if shown.is_empty() { "(no text)".to_owned() } else { shown.to_owned() });
     Ok(cut(report_page::hide_home(&lines.join("\n"), home)))
+}
+
+/// The text being edited, named, and whether the file differs from it, as words for a model.
+fn editing_lines(editing: &screen_notes::Editing) -> Result<[String; 2], Failure> {
+    screen_notes::check_editing(editing).map_err(Failure::refused)?;
+    let state = match (editing.unsaved, editing.cut) {
+        (true, true) => "with changes not saved yet; cut short here",
+        (true, false) => "with changes not saved yet",
+        (false, true) => "as it is saved; cut short here",
+        (false, false) => "as it is saved",
+    };
+    Ok([format!("The text being edited there, {} ({state}):", editing.name), editing.source.clone()])
+}
+
+/// A question for a whole new text (0.225.0; phobos-rimworld's CG34): the person's words, then the text itself. **Refused where the
+/// text is cut**: a new text made from half a page would lose the other half.
+pub fn proposal_text(question: &Question, home: Option<&str>) -> Result<String, Failure> {
+    let words = question.words.trim();
+    if words.is_empty() {
+        return Err(Failure::refused("say first what the new text should do"));
+    }
+    screen_notes::check_words(&question.words, "", &question.address, &[&question.game, &question.page])
+        .map_err(Failure::refused)?;
+    let editing = question.editing.as_ref().ok_or_else(|| Failure::refused("this page has no text to change"))?;
+    if editing.cut {
+        return Err(Failure::refused("the text is too long to send whole, so no new one can be made from it"));
+    }
+    let [named, source] = editing_lines(editing)?;
+    let text = format!("Game: {}\n\nWhat I want:\n{words}\n\n{named}\n{source}", question.game);
+    Ok(report_page::hide_home(&text, home))
+}
+
+/// Builds the question for a whole new text and keeps it for Send (0.225.0). The answer is only ever words for the window to show.
+pub fn prepare_proposal(data: &Path, question: &Question) -> Result<Prepared, Failure> {
+    let text = proposal_text(question, report_page::home().as_deref())?;
+    keep(data, PROPOSE_TEXT_WHAT, PROPOSE_TEXT, text)
+}
+
+/// The most tokens of an answer: a whole new text needs the room of a long one, whatever length is chosen for answers in words.
+fn room(what: &str, length: Length) -> u32 {
+    if what == PROPOSE_TEXT_WHAT { Length::Long.max_tokens() } else { length.max_tokens() }
 }
 
 /// Builds the person's own question about a part of a page, and keeps it for Send (0.144.0).
@@ -427,7 +477,7 @@ pub fn drive(
             system: &conversation.prepared.instruction,
             messages: &conversation.messages,
             tools: &conversation.tools,
-            max_tokens: ready.length.max_tokens(),
+            max_tokens: room(&conversation.prepared.what, ready.length),
             held: false,
         };
         let mut answer = ask(&request, &mut |text| on_event(Event::Text { text: text.to_owned() }));

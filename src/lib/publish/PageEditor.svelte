@@ -14,6 +14,9 @@
   } from "./desktopClient";
   import { pictureViews } from "./presentation";
   import type { PagePicture, PageText } from "./types";
+  import AskSession from "../notes/AskSession.svelte";
+  import { edits } from "../notes/editing";
+  import ProposedText from "../notes/ProposedText.svelte";
   import { thisPage } from "../shell/thisPage.svelte";
 
   const { keepWhile, readsAgain, quietly } = thisPage();
@@ -22,6 +25,10 @@
    * The Workshop page editor (0.69.0; the owner's choice of 23 Nov 2026: "Edit in Companion"): the page's BBCode on the left, Steam's
    * look on the right, a byte counter against the budget, and every problem the kit finds, checked a moment after typing stops.
    * Save writes the page file in the repository, only when it has no problems; committing is the owner's.
+   *
+   * Since 0.225.0 the editor declares itself (`notes/editing.ts`): a question or a note carries its text, and a whole new text the AI
+   * proposes shows here line by line. Use this text only puts it in the editor; the person's own is kept to go back to. A save is
+   * refused when the file changed after it was read, so a session's change is never written over.
    */
   let {
     game,
@@ -52,6 +59,16 @@
   let busy = $state(false);
   let said = $state<{ ok: boolean; words: string } | null>(null);
   let timer: ReturnType<typeof setTimeout> | undefined;
+  /** A whole new text the AI proposed for this page, until it is used or left, with what the kit finds in it. */
+  let proposal = $state<{ text: string; why: string; from: string } | null>(
+    null,
+  );
+  let proposalProblems = $state<string[]>([]);
+  let proposalChecking = $state(false);
+  /** The person's own text from before a proposed one was used, to go back to. */
+  let ownText = $state<string | null>(null);
+  /** The page's file as last read or saved. */
+  let fingerprint: string | null = null;
   // The page's pictures (0.171.0): what the last reading or check named, each file read once and kept as a picture in memory.
   let pictures = $state<PagePicture[] | undefined>(undefined);
   let sources = $state<Record<string, string>>({});
@@ -98,6 +115,8 @@
     const mine = ++request;
     const quiet = quietly() && reading.state === "ready";
     if (!quiet) {
+      proposal = null;
+      ownText = null;
       reading = { state: "reading" };
       letPicturesGo();
     }
@@ -116,7 +135,43 @@
     text = answer.value.text;
     saved = answer.value.exists ? answer.value.text : "";
     problems = answer.value.problems;
+    fingerprint = answer.value.fingerprint ?? null;
     learnPictures(answer.value.pictures);
+  }
+
+  async function propose(proposed: {
+    text: string;
+    why: string;
+    from: string;
+  }) {
+    proposal = proposed;
+    proposalProblems = [];
+    proposalChecking = true;
+    const answer = await checkPage(game, repository, mod, proposed.text);
+    if (proposal !== proposed) return;
+    proposalChecking = false;
+    if (answer.state === "ready") proposalProblems = answer.value.problems;
+    else proposalProblems = [answer.failure.detail];
+  }
+
+  function useProposed() {
+    if (!proposal || busy) return;
+    ownText = text;
+    text = proposal.text;
+    proposal = null;
+    edited();
+    said = { ok: true, words: t("publish-page-proposed-used") };
+  }
+
+  function leaveProposed() {
+    proposal = null;
+  }
+
+  function goBackToMine() {
+    if (ownText === null) return;
+    text = ownText;
+    ownText = null;
+    edited();
   }
 
   function edited() {
@@ -140,7 +195,7 @@
     clearTimeout(timer);
     busy = true;
     said = null;
-    const answer = await savePage(game, repository, mod, text);
+    const answer = await savePage(game, repository, mod, text, fingerprint);
     busy = false;
     if (answer.state !== "ready" || !answer.value.ok) {
       const reason =
@@ -152,6 +207,7 @@
     }
     saved = text;
     problems = [];
+    fingerprint = answer.value.data?.fingerprint ?? null;
     said = { ok: true, words: t("publish-page-saved") };
     onsaved?.();
   }
@@ -184,7 +240,7 @@
   });
 
   // A page changed and not saved.
-  keepWhile(() => changed || busy);
+  keepWhile(() => changed || busy || proposal !== null);
 </script>
 
 {#if reading.state === "reading"}
@@ -193,72 +249,109 @@
   <FailurePanel failure={reading.failure} onretry={load} />
 {:else}
   {@const page = reading.page}
-  <p class="small muted">
-    {page.exists
-      ? t("publish-page-file", { path: page.path })
-      : t("publish-page-starter", { path: page.path })}
-  </p>
-  <div class="editor">
-    <label class="side">
-      <span class="side-title">{t("publish-page-source")}</span>
-      <textarea
-        bind:value={text}
-        oninput={edited}
-        spellcheck="true"
-        rows="22"
-        aria-describedby="publish-page-size publish-page-problems"></textarea>
-    </label>
-    <div class="side">
-      <span class="side-title">{t("publish-page-preview")}</span>
-      <BbcodePreview
-        {text}
-        label={t("publish-page-preview")}
-        pictures={views}
+  <div
+    data-ask
+    {@attach edits(() => ({
+      name: t("publish-page-named", { mod: page.title || mod }),
+      text,
+      unsaved: changed,
+      repository,
+      files: page.files ?? [],
+      propose: (proposed) => void propose(proposed),
+    }))}
+  >
+    {#if proposal}
+      <ProposedText
+        now={text}
+        text={proposal.text}
+        why={proposal.why}
+        changed={proposal.from !== text}
+        problems={proposalProblems}
+        checking={proposalChecking}
+        disabled={busy}
+        onuse={useProposed}
+        onleave={leaveProposed}
+      />
+    {/if}
+    <p class="small muted">
+      {page.exists
+        ? t("publish-page-file", { path: page.path })
+        : t("publish-page-starter", { path: page.path })}
+    </p>
+    <div class="editor">
+      <label class="side">
+        <span class="side-title">{t("publish-page-source")}</span>
+        <textarea
+          bind:value={text}
+          oninput={edited}
+          spellcheck="true"
+          rows="22"
+          aria-describedby="publish-page-size publish-page-problems"></textarea>
+      </label>
+      <div class="side">
+        <span class="side-title">{t("publish-page-preview")}</span>
+        <BbcodePreview
+          {text}
+          label={t("publish-page-preview")}
+          pictures={views}
+        />
+      </div>
+    </div>
+    <p id="publish-page-size" class={over ? "size over" : "size"}>
+      {t("publish-page-bytes", { bytes, budget })}
+      {#if over}{t("publish-page-over")}{/if}
+    </p>
+    <div id="publish-page-problems" aria-live="polite">
+      {#if checking}
+        <p class="small muted">{t("publish-page-checking")}</p>
+      {:else if problems.length > 0}
+        <p class="problems-title">
+          {t("publish-page-problems", { count: problems.length })}
+        </p>
+        <ul class="problems">
+          {#each problems as problem (problem)}<li>{problem}</li>{/each}
+        </ul>
+      {:else}
+        <p class="small ok">{t("publish-page-no-problems")}</p>
+      {/if}
+    </div>
+    <div class="buttons">
+      <button
+        type="button"
+        class="action"
+        disabled={busy || !changed || problems.length > 0 || checking}
+        onclick={save}
+        >{busy ? t("publish-page-saving") : t("publish-page-save")}</button
+      >
+      <button
+        type="button"
+        class="action"
+        disabled={busy || !changed}
+        onclick={() => {
+          text = saved || page.text;
+          edited();
+        }}>{t("publish-page-undo")}</button
+      >
+      {#if ownText !== null}
+        <button
+          type="button"
+          class="action"
+          disabled={busy}
+          onclick={goBackToMine}>{t("publish-page-mine")}</button
+        >
+      {/if}
+      <AskSession
+        about={t("publish-page-named", { mod: page.title || mod })}
+        question={t("publish-page-ask-question")}
       />
     </div>
-  </div>
-  <p id="publish-page-size" class={over ? "size over" : "size"}>
-    {t("publish-page-bytes", { bytes, budget })}
-    {#if over}{t("publish-page-over")}{/if}
-  </p>
-  <div id="publish-page-problems" aria-live="polite">
-    {#if checking}
-      <p class="small muted">{t("publish-page-checking")}</p>
-    {:else if problems.length > 0}
-      <p class="problems-title">
-        {t("publish-page-problems", { count: problems.length })}
-      </p>
-      <ul class="problems">
-        {#each problems as problem (problem)}<li>{problem}</li>{/each}
-      </ul>
-    {:else}
-      <p class="small ok">{t("publish-page-no-problems")}</p>
-    {/if}
-  </div>
-  <div class="buttons">
-    <button
-      type="button"
-      class="action"
-      disabled={busy || !changed || problems.length > 0 || checking}
-      onclick={save}
-      >{busy ? t("publish-page-saving") : t("publish-page-save")}</button
-    >
-    <button
-      type="button"
-      class="action"
-      disabled={busy || !changed}
-      onclick={() => {
-        text = saved || page.text;
-        edited();
-      }}>{t("publish-page-undo")}</button
-    >
-  </div>
-  <div aria-live="polite">
-    {#if said}
-      <p class={said.ok ? "said" : "said refused"} role="status">
-        {said.words}
-      </p>
-    {/if}
+    <div aria-live="polite">
+      {#if said}
+        <p class={said.ok ? "said" : "said refused"} role="status">
+          {said.words}
+        </p>
+      {/if}
+    </div>
   </div>
 {/if}
 

@@ -246,6 +246,8 @@ export async function mockHost(
     watch_editors: { result: null },
     follow_along_on: { result: true },
     editor_come_forward: { result: null },
+    // A note handed to a session (0.225.0): a test that is not about it sees a computer with no editor for it.
+    note_session_way: { result: { state: "no-editor" } },
     // The updater is read on About and Home (0.85.0); a test that is not about it sees this version as the newest.
     updates_status: { result: { state: "current", checked: 1_795_000_000 } },
     // The code colours in use are read at every start (0.77.0); a test that is not about them sees the theme's own.

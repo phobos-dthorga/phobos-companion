@@ -3,6 +3,8 @@
  * reads back. The host writes each note into its own folder; agent sessions read them with the kit's `screen-notes list`.
  */
 
+import type { SentEditing } from "./editing";
+
 /** Something that looks wrong, or a question for a session (0.130.0). */
 export type NoteKind = "off" | "question";
 
@@ -22,7 +24,20 @@ export interface NoteRequest {
   kind: NoteKind;
   /** The text of the part a question is about; empty for a whole page. */
   shown: string;
+  /** The text being edited there (0.225.0), where the page has an editor of its own. */
+  editing: SentEditing | null;
+  mayChange: MayChange | null;
 }
+
+/** The files a note's reader may change without asking first (0.225.0): the person's own tick. */
+export type MayChange = { repository: string; files: string[] };
+
+/** Whether a note can open in a session's panel in the person's editor (0.225.0), or what is missing. */
+export type SessionWay =
+  | { state: "ready"; panel: string; editor: string }
+  | { state: "no-panel"; panel: string; editor: string }
+  | { state: "no-editor" }
+  | { state: "off" };
 
 /** A note just saved: its name, and the folder the line for the clipboard names. */
 export interface SavedNote {
@@ -40,6 +55,8 @@ export interface Note {
   words: string;
   kind: NoteKind;
   has_picture: boolean;
+  /** The files it lets a session change; absent from a host before 0.225.0. */
+  may_change?: MayChange | null;
   resolved: { time: string; how: string } | null;
 }
 

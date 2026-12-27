@@ -30,6 +30,23 @@ fn readings_and_the_page_are_asked_as_arguments_of_their_own() {
         ["steam-publish", "page", "--root", "repo", "Base", "--check", "--stdin", "--json"]
     );
     assert_eq!(
+        save_arguments(root, "Base", Some("0123456789abcdef")).unwrap(),
+        [
+            "steam-publish",
+            "page",
+            "--root",
+            "repo",
+            "Base",
+            "--write",
+            "--stdin",
+            "--json",
+            "--expect",
+            "0123456789abcdef"
+        ]
+    );
+    assert!(!save_arguments(root, "Base", None).unwrap().contains(&"--expect".to_owned()));
+    assert!(save_arguments(root, "Base", Some("--force")).is_err());
+    assert_eq!(
         notes_arguments(root, "Base"),
         ["steam-publish", "notes", "--root", "repo", "Base", "--write", "--json"]
     );
@@ -411,4 +428,16 @@ fn a_tiles_tries_are_named_only_inside_the_repository() {
     assert_eq!(files, [root.join("art/n1-a-11.png")]);
     assert_eq!(gaps["tiles"][0]["tryWhole"].as_array().unwrap().len(), 1);
     let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn a_pages_files_are_the_page_and_the_card_list_beside_it_where_there_is_one() {
+    let root = std::env::temp_dir().join(format!("companion-page-files-{}", std::process::id()));
+    std::fs::create_dir_all(root.join("workshop/Base")).unwrap();
+    std::fs::write(root.join("workshop/Base/cards.json"), "{}").unwrap();
+    let files = |path: &str| page_files(&root, &json!({"path": path}));
+    assert_eq!(files("workshop/Base/page.bbcode"), ["workshop/Base/page.bbcode", "workshop/Base/cards.json"]);
+    assert_eq!(files("workshop/Other/page.bbcode"), ["workshop/Other/page.bbcode"]);
+    assert!(files("../elsewhere.bbcode").is_empty() && page_files(&root, &json!({})).is_empty());
+    std::fs::remove_dir_all(&root).unwrap();
 }

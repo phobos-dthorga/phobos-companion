@@ -19,6 +19,8 @@ export type ChatStatus = {
   agents: ChatAgent[];
   running: { agent: string; repository: string } | null;
   commands: CommandsMode;
+  /** Whether a saved screen note offers to open here, filled in (0.225.0); it starts off. */
+  notes: boolean;
 };
 
 /** The person's answer to a command the agent asked to run (0.84.0). */

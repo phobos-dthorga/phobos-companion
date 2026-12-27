@@ -151,6 +151,10 @@ export type PageText = {
   problems: string[];
   /** Each picture's address, with the repository file it is served from, or null (kit 1.233.0; absent from an older kit). */
   pictures?: PagePicture[];
+  /** The page's file as it was read (kit 1.340.0): a save is refused once the file is another. */
+  fingerprint?: string;
+  /** The files that hold it (0.225.0): the page, and the list its pictures and their bullets come from. */
+  files?: string[];
 };
 
 /** A picture on a page: its address, and the repository file behind it when there is one. */
@@ -172,6 +176,8 @@ export type PressResult = {
     refusal?: string;
     lines?: string[];
     receipt?: string | null;
+    /** The page's file as it was just saved (kit 1.340.0). */
+    fingerprint?: string;
     itemId?: string | null;
     status?: string | null;
     whatIf?: boolean;

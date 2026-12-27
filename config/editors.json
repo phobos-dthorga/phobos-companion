@@ -50,6 +50,14 @@
           "installed": "%HOME%/.vscode/extensions/phobosdthorga.dthorga-editor-link-*/package.json"
         }
       },
+      "session": {
+        "name": "Claude Code",
+        "link": "vscode://anthropic.claude-code/open?prompt=",
+        "args": ["--open-url", "--", "{link}"],
+        "windows": "%USERPROFILE%\\.vscode\\extensions\\anthropic.claude-code-*\\package.json",
+        "linux": "%HOME%/.vscode/extensions/anthropic.claude-code-*/package.json",
+        "macos": "%HOME%/.vscode/extensions/anthropic.claude-code-*/package.json"
+      },
       "windows": {
         "programs": [
           "%LOCALAPPDATA%\\Programs\\Microsoft VS Code\\Code.exe",
@@ -93,6 +101,14 @@
           "args": ["--install-extension", "{file}", "--force"],
           "installed": "%HOME%/.vscode-insiders/extensions/phobosdthorga.dthorga-editor-link-*/package.json"
         }
+      },
+      "session": {
+        "name": "Claude Code",
+        "link": "vscode-insiders://anthropic.claude-code/open?prompt=",
+        "args": ["--open-url", "--", "{link}"],
+        "windows": "%USERPROFILE%\\.vscode-insiders\\extensions\\anthropic.claude-code-*\\package.json",
+        "linux": "%HOME%/.vscode-insiders/extensions/anthropic.claude-code-*/package.json",
+        "macos": "%HOME%/.vscode-insiders/extensions/anthropic.claude-code-*/package.json"
       },
       "windows": {
         "programs": [

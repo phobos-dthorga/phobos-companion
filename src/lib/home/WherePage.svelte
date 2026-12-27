@@ -19,6 +19,7 @@
   import { formatWhen } from "../shell/dates";
   import type { Note, Notes } from "../notes/notes";
   import { readScreenNotes, showScreenNote } from "../notes/desktopClient";
+  import NoteToSession from "../notes/NoteToSession.svelte";
   import { noteSaves } from "../notes/saves.svelte";
   import RecordsNote from "../records/RecordsNote.svelte";
   import CleanupNote from "../cleanup/CleanupNote.svelte";
@@ -244,6 +245,13 @@
                 <div class="body">
                   <div>{noteWords(note)}</div>
                   <div class="muted small">{note.page} · {note.game}</div>
+                  {#if note.may_change}
+                    <div class="muted small">
+                      {t("notes-may-change", {
+                        files: note.may_change.files.join(", "),
+                      })}
+                    </div>
+                  {/if}
                   <div class="note-actions">
                     {#if note.has_picture}
                       <button
@@ -261,6 +269,11 @@
                         >{t("notes-go")}</button
                       >
                     {/if}
+                    <NoteToSession
+                      id={note.id}
+                      game={game.id}
+                      repository={note.may_change?.repository ?? null}
+                    />
                   </div>
                 </div>
               </li>

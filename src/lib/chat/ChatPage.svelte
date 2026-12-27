@@ -1,9 +1,10 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import type { GameHome } from "../home/types";
   import { t } from "../i18n/runtime";
   import { parseDocument } from "../markdown/document";
   import MarkdownDocument from "../markdown/MarkdownDocument.svelte";
+  import { noteSessionWords } from "../notes/desktopClient";
   import { go } from "../navigation/navigation.svelte";
   import ProgressBar from "../shell/ProgressBar.svelte";
   import { started as fresh } from "../shell/progress";
@@ -31,6 +32,7 @@
     whyKeys,
     type Entry,
   } from "./presentation";
+  import LineDiff from "./LineDiff.svelte";
   import { chat, loadChat } from "./state.svelte";
   import type { ChatOption, ChatStarted, CommandAnswer } from "./types";
   import { thisPage } from "../shell/thisPage.svelte";
@@ -59,6 +61,26 @@
   let entries = $state<Entry[]>([]);
   let message = $state("");
   let said = $state<string | null>(null);
+  /** The screen note whose words are in the message box (0.225.0), its name. */
+  let note = $state<string | null>(null);
+  let noteFailed = $state<string | null>(null);
+
+  /** A screen note opened here: its words go into the message box, after anything typed there, and are never sent by themselves. */
+  async function takeNote(id: string) {
+    note = id;
+    noteFailed = null;
+    const answer = await noteSessionWords(id);
+    if (note !== id) return;
+    if (answer.state === "ready")
+      message = [message.trim(), answer.words].filter(Boolean).join("\n\n");
+    else noteFailed = answer.failure.detail;
+  }
+  $effect(() => {
+    const id = here().focus.note;
+    untrack(() => {
+      if (id && id !== note) void takeNote(id);
+    });
+  });
 
   const agent = $derived(
     chat.status?.agents.find((a) => a.id === chat.status?.chosen) ?? null,
@@ -264,7 +286,19 @@
     </p>
     <p>{t("chat-warning-through")}</p>
     <p>{t("chat-warning-git")}</p>
+    <p>{t("chat-warning-sandbox")}</p>
   </section>
+  {#if noteFailed !== null}
+    <p class="told refused" role="status">
+      {t("chat-note-failed", { reason: noteFailed })}
+    </p>
+  {:else if note !== null && message.trim() !== ""}
+    <section class="panel" aria-labelledby="chat-note-title">
+      <h2 id="chat-note-title">{t("chat-note-title", { id: note })}</h2>
+      <p class="small">{t("chat-note-how")}</p>
+      <pre class="command">{message}</pre>
+    </section>
+  {/if}
   {#if !agent.found}
     <p class="refused-line">{t("chat-not-found", { agent: agent.name })}</p>
     <p class="small">{agent.get}</p>
@@ -425,33 +459,10 @@
                     })}
               </h3>
               <p class="small">{t("chat-write-key")}</p>
-              <ol class="diff" aria-label={t("chat-write-diff-label")}>
-                {#each lineDiff(entry.before, entry.after) as line, i (i)}
-                  {#if line.mark === "…"}
-                    <li class="kept small muted">
-                      {t("chat-write-unchanged", { count: line.count })}
-                    </li>
-                  {:else}
-                    <li
-                      class={line.mark === "+"
-                        ? "added"
-                        : line.mark === "-"
-                          ? "removed"
-                          : "kept"}
-                    >
-                      <span class="mark" aria-hidden="true"
-                        >{line.mark === "-" ? "−" : line.mark}</span
-                      ><span class="sr-only"
-                        >{line.mark === "+"
-                          ? t("chat-write-added")
-                          : line.mark === "-"
-                            ? t("chat-write-removed")
-                            : ""}</span
-                      >{line.text}
-                    </li>
-                  {/if}
-                {/each}
-              </ol>
+              <LineDiff
+                lines={lineDiff(entry.before, entry.after)}
+                label={t("chat-write-diff-label")}
+              />
               {#if entry.answered === null}
                 <div class="buttons">
                   <button
@@ -756,43 +767,6 @@
     flex-wrap: wrap;
     gap: 8px;
     margin-top: 6px;
-  }
-
-  /* Every line wraps rather than scrolls; each carries its mark, so colour never says alone what changed. */
-  .diff {
-    margin: 6px 0;
-    padding: 6px 8px;
-    list-style: none;
-    font-size: var(--type-small);
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    background: var(--colour-canvas);
-    border: 1px solid var(--colour-line);
-    border-radius: 4px;
-  }
-
-  .diff .mark {
-    display: inline-block;
-    width: 1.5ch;
-  }
-
-  .diff .added {
-    border-inline-start: 3px solid var(--colour-success);
-    background-image: linear-gradient(var(--tint-success), var(--tint-success));
-  }
-
-  .diff .removed {
-    border-inline-start: 3px solid var(--colour-risk);
-    background-image: linear-gradient(var(--tint-risk), var(--tint-risk));
-  }
-
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
 
   /* A command shown whole, as it would run: it wraps rather than scrolls, so nothing of it is hidden. */

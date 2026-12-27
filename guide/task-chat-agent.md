@@ -22,4 +22,6 @@ see: page-chat, page-settings
 
 In every mode, what agents never do here is refused even with a yes. A change reaches the next agent you start.
 
-**Good to know:** the agent may change or delete files in the repository by itself, as it would in a terminal. Through the Companion it may read files there, ask your permission, change a file only after you see the change and press **Make this change**, and run commands as you chose above. Keep your work committed, and git will show anything it changed.
+**Open screen notes in Chat** starts off. On, a note you have just saved, and each open note on Home, gains **Open in Chat**: it fills in the message box with the note's words, and you press **Send**.
+
+**Good to know:** the agent may change or delete files in the repository by itself, as it would in a terminal. Through the Companion it may read files there, ask your permission, change a file only after you see the change and press **Make this change**, and run commands as you chose above. This is not a sandbox. Keep your work committed, and git will show anything it changed.

@@ -305,7 +305,7 @@ check as the press.
 | `<tools' cache>/companion-compiled/<version>/` (outside the data folder) | The kit's own Python, told by `kit_command` | Any run of the kit, **without a press** | Compiled copies of the kit's own files, never a record. Clean up lists those of a version unused for two weeks |
 | `answers/<command>/<key>.json` | Host, `kept_answers.rs` | After each slow reading `config/kept-answers.json` names, **without a press** | Only those commands, keys of plain names; with its layout, the kit that made it and how long its last five readings took; written whole and moved into place; never a record (the kit's `records` leaves it out) |
 | `setup.json` | Host, `setup_page.rs` | Settings → Setup, I don't need it | Keys of programs the tools list, sorted, each once; `prefs` |
-| `chat.json` | Host, `chat_page.rs` | Settings → AI, Chat with an agent | On or off (starts off); an agent from `config/chat-agents.json`; how its commands are handled (`refused`, `ask`, `automatic`; Ask when absent), sorted by `companion_core::commands` from `config/chat-commands.json` and run by `companion_core::terminals`; `prefs` |
+| `chat.json` | Host, `chat_page.rs` | Settings → AI, Chat with an agent | On or off (starts off); an agent from `config/chat-agents.json`; how its commands are handled (`refused`, `ask`, `automatic`; Ask when absent), sorted by `companion_core::commands` from `config/chat-commands.json` and run by `companion_core::terminals`; whether a screen note may be opened there (starts off); `prefs` |
 | `ai.json` | Core, `ai.rs` | Settings → AI services: a service, a model, a length | A service from `config/ai-services.json`; a model of one line; `prefs` |
 | `ai-usage.jsonl` | Core, `ai.rs` | Each answer to **Send**, and each one a plugin's job had asked | Appended: time, service, model, tokens, and what it came to; never the text |
 | The system's key store | Core, `ai_keys.rs` | **Keep this key**, **Forget this key** | Keys for AI services only, under "D'thorga Companion"; never in a file |
@@ -438,7 +438,8 @@ The mechanism behind each page's rule in `AGENTS.md`. Every change also passes t
 - **Publish** (`publish_page.rs`):
   - Upload and update pass `allowed_on_press`; public is `--update --visibility public --confirm-public`, sent only after the
     second yes. SteamCMD runs with `--new-console`.
-  - **Save the page** is `page --write` with the text on standard input (at most 64 KB, `run_with_input`); **Prepare** is
+  - **Save the page** is `page --write` with the text on standard input (at most 64 KB, `run_with_input`) and `--expect` the fingerprint the text was read with, so a file changed since is
+    never written over; **Prepare** is
     `notes --write` then `prepare`.
   - A repository must keep `config/workshop-publishing.json`; a mod or item must be one the last reading named (`KNOWN_MODS`,
     `KNOWN_ITEMS`).
@@ -714,7 +715,7 @@ The window's content policy allows `blob:` pictures and sounds (`media-src 'self
 
 | Part | How |
 | --- | --- |
-| Screen notes | The picture is drawn before the dialog opens, so it shows the page, not the dialog. The host writes `picture.png` and `note.json` whole, into a folder made beside its place and then moved; the id is the owner's local time (`20261119-101500`), the time inside is UTC. Sessions read them with the kit's `screen-notes list`; Home shows open notes and the newest five dealt with. A note may be a question, begun in the dialog or by a part's `AskSession.svelte`, which sends the part marked `data-ask` around it, its text too; saving copies a line naming the note's folder. **Ask the AI** in the same dialog sends the question to the AI service the person chose, without the picture, and keeps no note (`docs/ai.md`) |
+| Screen notes | The picture is drawn before the dialog opens, so it shows the page, not the dialog. The host writes `picture.png` and `note.json` whole, into a folder made beside its place and then moved; the id is the owner's local time (`20261119-101500`), the time inside is UTC. Sessions read them with the kit's `screen-notes list`; Home shows open notes and the newest five dealt with. A note may be a question, begun in the dialog or by a part's `AskSession.svelte`, which sends the part marked `data-ask` around it, its text too; saving copies a line naming the note's folder. **Ask the AI** in the same dialog sends the question to the AI service the person chose, without the picture, and keeps no note (`docs/ai.md`). **A page with an editor marks it with `edits`** (`src/lib/notes/editing.ts`): its source, unsaved changes too, goes with a note as `editing`, and the files it names may be ticked as `mayChange`. A saved note goes to Claude Code's panel in Visual Studio Code (`companion_core::session_panel`, an address from `config/editors.json`) or the Chat page (`note_session.rs`), filled in, never sent |
 | Claims board | The kit's `claims`: one file (`claimsPath`), changed under a lock file and written whole; a thing is its words, ignoring case and spacing. Home only reads it |
 | Decisions | Each repository's `config/decisions.json`, read by the kit's `decisions list` over every repository on the list and this program's own; the last answer line decides, so an answer can change until an agent acts on it |
 | Shown or hidden | The plugin `agent-sessions` (below). `src/lib/agents/state.svelte.ts` only asks whether it is on |

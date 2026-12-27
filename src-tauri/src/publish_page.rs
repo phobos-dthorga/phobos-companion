@@ -56,6 +56,8 @@ pub const STEAM_KIND: &str = "workshop-pages";
 /// The owner's Workshop uploads setting, kept in the program's own folder.
 const SETTING_FILE: &str = "publishing.json";
 const SETTING_KEY: &str = "uploads";
+/// The list a mod's description pictures and their bullets are drawn from, beside its page (the kit's `workshop-cards`).
+const CARDS_FILE: &str = "cards.json";
 /// The longest page text the window may send: Steam takes 8,000 bytes, so anything far beyond it is not a page.
 pub const MAX_TEXT_BYTES: usize = 64 * 1024;
 const MAX_MOD_NAME: usize = 120;
@@ -251,6 +253,23 @@ pub fn page_arguments(root: &Path, mod_: &str, mode: Option<&str>) -> Vec<String
     }
 }
 
+/// The page's file as the kit's readings name it, sixteen hexadecimal characters (kit 1.340.0).
+pub fn is_fingerprint(text: &str) -> bool {
+    text.len() == 16 && text.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+}
+
+/// The arguments that save a page's text; with `expect`, only while its file is the one that was read.
+pub fn save_arguments(root: &Path, mod_: &str, expect: Option<&str>) -> Result<Vec<String>, Failure> {
+    let mut arguments = page_arguments(root, mod_, Some("--write"));
+    if let Some(fingerprint) = expect {
+        if !is_fingerprint(fingerprint) {
+            return Err(Failure::refused("that is not a page file's fingerprint"));
+        }
+        arguments.extend(["--expect".to_owned(), fingerprint.to_owned()]);
+    }
+    Ok(arguments)
+}
+
 pub fn notes_arguments(root: &Path, mod_: &str) -> Vec<String> {
     base(root, "notes").extend([mod_.to_owned()]).flag("--write").json()
 }
@@ -415,7 +434,23 @@ pub fn page(game: &str, name: &str, mod_: &str) -> Result<Value, Failure> {
     let answer = kit::run(TOOL, &page_arguments(&root, mod_, None))?;
     Outcome::required(&answer)?;
     remember_pictures(&root, mod_, &answer["data"]);
-    Ok(answer["data"].clone())
+    let mut data = answer["data"].clone();
+    data["files"] = json!(page_files(&root, &data));
+    Ok(data)
+}
+
+/// The files that hold a page's text, for a note's may-change tick (0.225.0): the page, and the list its pictures' cards and bullets
+/// come from, where the mod has one.
+pub fn page_files(root: &Path, data: &Value) -> Vec<String> {
+    let Some(page) = data["path"].as_str().filter(|path| checks::repository_file(path)) else { return Vec::new() };
+    let mut files = vec![page.to_owned()];
+    if let Some((folder, _)) = page.rsplit_once('/') {
+        let cards = format!("{folder}/{CARDS_FILE}");
+        if root.join(&cards).is_file() {
+            files.push(cards);
+        }
+    }
+    files
 }
 
 /// The files a page reading's pictures are served from (kit 1.233.0), each a plain path inside the repository; anything else the
@@ -485,12 +520,13 @@ pub fn check_page(game: &str, name: &str, mod_: &str, text: &str) -> Result<Valu
 
 // ---------------------------------------------------------------- presses
 
-/// Saves the page, on the owner's press: the kit refuses a text with problems.
-pub fn save_page(game: &str, name: &str, mod_: &str, text: &str) -> Result<PressResult, Failure> {
+/// Saves the page, on the owner's press: the kit refuses a text with problems and, with `expect` (0.225.0), a file that changed after
+/// the text was read, so another's change is never written over.
+pub fn save_page(game: &str, name: &str, mod_: &str, text: &str, expect: Option<&str>) -> Result<PressResult, Failure> {
     let root = known_mod(game, name, mod_)?;
     sane_text(text)?;
     kit::allowed_by_manifest(&kit::read_manifest()?, TOOL, "page").map_err(Failure::refused)?;
-    let answer = kit::run_with_input(TOOL, &page_arguments(&root, mod_, Some("--write")), None, Some(text.as_bytes()))?;
+    let answer = kit::run_with_input(TOOL, &save_arguments(&root, mod_, expect)?, None, Some(text.as_bytes()))?;
     Ok(PressResult::of(&answer))
 }
 

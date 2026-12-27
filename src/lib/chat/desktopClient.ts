@@ -46,6 +46,11 @@ export async function chatCommands(mode: CommandsMode): Promise<Status> {
   return ask<ChatStatus, Status>("chat_commands", { mode }, ready);
 }
 
+/** Keeps whether a saved screen note offers to open on the Chat page (0.225.0). */
+export async function chatNotes(on: boolean): Promise<Status> {
+  return ask<ChatStatus, Status>("chat_notes", { on }, ready);
+}
+
 /** The person's answer to a command the agent asked to run through the Companion, shown whole first (0.84.0). */
 export async function chatCommand(
   request: string,

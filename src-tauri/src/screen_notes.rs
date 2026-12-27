@@ -5,6 +5,7 @@
 //! This module writes only inside that folder, and shows a note's picture in the file manager.
 
 use crate::pictures;
+use companion_core::checks;
 use companion_core::failure::{Failure, FailureCode};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -23,8 +24,31 @@ pub const MAX_SHORT: usize = 200;
 /// The most text of a part a question carries: it travels in the request's header, so it stays small.
 const MAX_SHOWN: usize = 8000;
 const MAX_SAME_SECOND: u32 = 999;
+/// The most of a text being edited that goes with a note or a question (0.225.0): more than Steam lets a page hold.
+pub const MAX_SOURCE: usize = 10_000;
+/// The most files a may-change mark names, as the kit reads it.
+const MAX_FILES: usize = 50;
 /// How many dealt-with notes Home shows, newest first, so the owner sees what was done about them.
 pub const DEALT_SHOWN: usize = 5;
+
+/// The text a page's own editor holds (0.225.0; phobos-rimworld's CG33): what is being edited, where the part's text is only what
+/// it looks like. `cut` says that it was longer than a note carries.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Editing {
+    /// What it is, in words: "The Workshop page of Base".
+    pub name: String,
+    pub source: String,
+    pub unsaved: bool,
+    #[serde(default)]
+    pub cut: bool,
+}
+
+/// The owner's tick that a session may change these files without asking first (0.225.0; CG35). The kit's `screen-notes` reads it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MayChange {
+    pub repository: String,
+    pub files: Vec<String>,
+}
 
 /// What the window sends with a note's picture, as JSON in the `x-screen-note` header (percent-encoded).
 #[derive(Debug, Clone, PartialEq, Deserialize)]
@@ -43,6 +67,11 @@ pub struct NoteRequest {
     /// The text of the part a question is about, so a session need not read it off the picture; empty for a whole page.
     #[serde(default)]
     pub shown: String,
+    /// The text being edited there, where the page has an editor of its own.
+    #[serde(default)]
+    pub editing: Option<Editing>,
+    #[serde(default, rename = "mayChange")]
+    pub may_change: Option<MayChange>,
 }
 
 /// What a note is (0.130.0): something that looks wrong, or a question. The kit's `screen-notes` reads the same two words.
@@ -77,6 +106,7 @@ pub struct Note {
     pub words: String,
     pub kind: Kind,
     pub has_picture: bool,
+    pub may_change: Option<MayChange>,
     pub resolved: Option<Resolved>,
 }
 
@@ -101,7 +131,31 @@ pub fn check(request: &NoteRequest) -> Result<(), String> {
     if !is_note_id(&request.stamp) || request.stamp.len() != 15 {
         return Err("a note's time must look like 20261119-101500".to_owned());
     }
-    check_words(&request.words, &request.shown, &request.address, &[&request.game, &request.page])
+    check_words(&request.words, &request.shown, &request.address, &[&request.game, &request.page])?;
+    request.editing.as_ref().map_or(Ok(()), check_editing)?;
+    request.may_change.as_ref().map_or(Ok(()), check_may_change)
+}
+
+/// The limits on a text being edited, the same for a note and for a question to an AI service.
+pub fn check_editing(editing: &Editing) -> Result<(), String> {
+    if editing.source.chars().count() > MAX_SOURCE {
+        return Err(format!("keep the text being edited under {MAX_SOURCE} characters"));
+    }
+    if editing.name.chars().count() > MAX_SHORT {
+        return Err("the name of the text being edited is too long".to_owned());
+    }
+    Ok(())
+}
+
+/// A may-change mark names one repository by its folder's name, and files inside it: never none, never a step out of it.
+fn check_may_change(mark: &MayChange) -> Result<(), String> {
+    if !checks::plain_name(&mark.repository) {
+        return Err("that is not a repository's name".to_owned());
+    }
+    if mark.files.is_empty() || mark.files.len() > MAX_FILES || !mark.files.iter().all(|f| checks::repository_file(f)) {
+        return Err(format!("a note may name 1 to {MAX_FILES} files inside the repository"));
+    }
+    Ok(())
 }
 
 /// The limits on what the window says of a page, the same for a note and for a question to an AI service (0.144.0).
@@ -150,7 +204,7 @@ pub fn save(data: &Path, request: &NoteRequest, version: &str, parts: &[&[u8]], 
     let id = free_id(&folder, &request.stamp)
         .ok_or_else(|| Failure::refused("too many notes in one second; wait a moment and try again"))?;
     let partial = folder.join(format!("{id}.partial"));
-    let note = json!({
+    let mut note = json!({
         "format": NOTE_FORMAT,
         "time": time,
         "game": request.game,
@@ -162,6 +216,12 @@ pub fn save(data: &Path, request: &NoteRequest, version: &str, parts: &[&[u8]], 
         "version": version,
         "window": {"width": request.width, "height": request.height},
     });
+    if let Some(editing) = &request.editing {
+        note["editing"] = json!(editing);
+    }
+    if let Some(mark) = &request.may_change {
+        note["mayChange"] = json!(mark);
+    }
     let written = fs::create_dir_all(&partial)
         .and_then(|()| {
             parts
@@ -200,6 +260,9 @@ fn read_note(where_: &Path, id: &str) -> Option<Note> {
         words: text(&note, "words"),
         kind: if note["kind"] == "question" { Kind::Question } else { Kind::Off },
         has_picture: where_.join(PICTURE_FILE).is_file(),
+        may_change: serde_json::from_value(note["mayChange"].clone())
+            .ok()
+            .filter(|mark| check_may_change(mark).is_ok()),
         resolved,
     })
 }

@@ -1,3 +1,4 @@
+import type { SentEditing } from "../notes/editing";
 import type { Failed } from "../shell/types";
 
 /** The lines an AI program needs to start the kit's MCP server: the kit's `mcp setup` (0.70.0, `docs/ai.md`, A1). */
@@ -99,6 +100,8 @@ export type AiQuestion = {
   address: string;
   words: string;
   shown: string;
+  /** The text being edited there, where the page has an editor of its own (0.225.0). */
+  editing: SentEditing | null;
 };
 
 /** What a press of Send would send, built and shown by the host first. */

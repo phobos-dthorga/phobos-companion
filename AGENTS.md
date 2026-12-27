@@ -264,7 +264,10 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
   paths and redacts; at most six a question. **For an online model each report runs first and waits, shown whole, for the
   person's Send this report** (`Step::Waiting`); a no tells the model it was declined. **A program the person logs in to is
   handed no tools** (0.115.0): it asks for a report in plain text (`ai_programs::MARK`), and each report waits for the same yes.
-  **Never give the model a tool that writes,
+  **A text being edited** goes with a question whole, unsaved changes too, where
+  its page marks the editor with `edits` (0.225.0; the owner, 23 Dec 2026, "Everything, in order"), and **Ask for a new text** has the
+  model answer with a whole new one: the page compares it line by line, and **only the person's press puts it in the editor, unsaved;
+  saving stays the page's own button**. **Never give the model a tool that writes,
   runs code or goes online.** Its answer is shown as text, never acted on, never put into `{@html}`. Each answer's token count is appended to `ai-usage.jsonl`. **Agents and tests never send a real question**:
   tests stand in the service, and a question to a model on the owner's computer loads their graphics card, so ask first.
 - **Chat page: a whole agent in a repository, on the person's press, with its switch off until turned on** (0.74.0; the owner,
@@ -283,7 +286,8 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
   repository, never through a shell the Companion adds, its output capped and its process tree ended by Stop, End or after 30
   minutes. **A rule about what commands may do goes in that data file, tested in `core/src/tests/commands.rs`; the sorting reads
   text and is never called a sandbox.** It is handed the kit's MCP server (reports that read). **The agent is its own program with the
-  person's own access to the disk**, and may change files by itself: the page says so before a first start. One runs at a time;
+  person's own access to the disk**, and may change files by itself: the page says so before a first start. **Open screen notes in Chat**
+  (0.225.0, starting off) fills the message box with a note's words; the person sends them. One runs at a time;
   leaving the page, starting another, switching off or closing the program ends its whole process tree. **Agents and tests
   never start a real agent on the owner's computer**: tests stand in the agent on pipes; ask the owner first.
 - **Settings adds to the games list on one press** (0.31.0, Add a game from Steam; `docs/later.md` item 5, the owner's yes of 19
@@ -417,7 +421,9 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
   - the owner's test verdicts (owner, 17 Nov 2026) and, since 0.9.0, their word on notes no row names ("make a row" or "no row
     needed"; owner, 18 Nov 2026, phobos-rimworld's seen-in-play checks), appended in its own folder. phobos-modkit's `test-pass`
     reads both and `apply` writes verdicts into a test list, never this program;
-  - **screen notes** (0.22.0; a question too since 0.130.0), written whole; only the kit's `screen-notes resolve` writes beside them;
+  - **screen notes** (0.22.0; a question too since 0.130.0; since 0.225.0 the text being edited, and the files a session may change,
+    ticked by the person and only where the page names them), written whole; only the kit's `screen-notes resolve` writes beside them.
+    **A saved note is handed to a session filled in, never sent**: Claude Code's panel in Visual Studio Code, or the Chat page;
   - **Back up now** (0.22.0): a copy of this program's records into a new dated folder in the folder the owner chose, while the
     manifest calls it `writes`; it never deletes a copy. **It also runs by itself** (0.29.0; owner, 20 Nov 2026: "every few hours
     when it's open, and if the schedule is missed, the soonest next opportunity"), under the same check, and Home says when one

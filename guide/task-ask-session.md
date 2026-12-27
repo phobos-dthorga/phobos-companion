@@ -3,7 +3,7 @@ title: Ask an agent session about what a page says
 kind: task
 go: mods
 words: ask, question, is this good, check, answer, report back, paste, clipboard, agent, session, AI, Claude
-see: task-ask-ai, task-something-off, term-screen-note, term-agent-session
+see: task-ask-ai, task-publish-ai-text, task-something-off, term-screen-note, term-agent-session
 for: agents
 ---
 1. Press **Ask a session** on the part you want to ask about (below).
@@ -28,8 +28,19 @@ for: agents
 - **Texts**: on the text that is open.
 - **Publish**: beside the buttons of the mod in view. **Safe copies**: at the top.
 
+### Hand the note over
+Once the note is kept, two buttons can take it to a session. Home has them on each open note too.
+
+- **Start in Claude Code** opens Claude Code's own panel in Visual Studio Code, with the note filled in. **Read it there and send it yourself.** When it can't, the button is grey and says what is missing.
+- **Open in Chat** puts the note's words in the [Chat page](task-chat-agent)'s message box. It shows once you switch on **Open screen notes in Chat** in **Settings**, on the **AI** tab.
+
+### May the session change it?
+Where a page knows which files a part is about (the **Workshop page** on Publish does), a tick names them: **A session may change these files without asking me first**. Leave it off, and the session answers and asks before changing anything. It covers those files only, and never an upload or a commit you didn't ask for.
+
 ### What the session gets
 Your question, a picture of that part **and its text**, the folded-away lines included (for the whole log, only the lines on screen), so there is no screenshot to take and nothing to describe. With no session open, do nothing more: the next one reads every open question when it starts.
+
+**A text you are editing goes whole**, with changes you have not saved, so the session sees what you see. A line in the window says so.
 
 A very long part's text is cut short, ending in "…"; the picture has the rest.
 

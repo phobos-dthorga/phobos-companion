@@ -219,6 +219,13 @@ to revise.
   these work**, closed at first.
 - **Each card is three lines**: name and next step; the versions; the item and its visibility.
 
+## A text the AI proposes (0.225.0, kit 1.340.0)
+
+**Ask for a new text**, in the window Ask a session opens on the Workshop page, has the chosen AI service write the whole page anew. The page
+compares it with the person's line by line, lists what the kit's own check finds in it, and **Use this text** puts it in the editor, unsaved.
+**Save the page** passes the fingerprint its text was read with, and the kit refuses to write over a file changed since. `docs/ai.md` says
+what is sent; the choices are in phobos-rimworld's `docs/development/companion-seven-things.md`, CG32 to CG34.
+
 ## Gone from Steam, and starting over (0.159.0, kit 1.213.0)
 
 **Request** (the owner, 7 Dec 2026): "I deleted all of my mods from Steam for Rimworld so I could start over with the CHANGELOGs ...

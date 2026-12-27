@@ -52,6 +52,7 @@ pub mod prefs;
 pub mod process;
 pub mod ready;
 pub mod serve;
+pub mod session_panel;
 pub mod setup;
 pub mod starters;
 pub mod terminals;

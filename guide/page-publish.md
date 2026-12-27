@@ -4,13 +4,13 @@ kind: page
 page: publish
 go: publish
 words: publish, workshop, steam, upload, gone, deleted, start over, still on steam, release, several, batch, all mods, page, description, change note, bbcode, public, private, steamcmd
-see: task-publish-mod, task-publish-pictures, task-publish-several, task-publish-start-over, task-going-online, page-settings, task-ask-session, term-tool-lines
+see: task-publish-mod, task-publish-ai-text, task-publish-pictures, task-publish-several, task-publish-start-over, task-going-online, page-settings, task-ask-session, term-tool-lines
 ---
 **Your mods' place on the Steam Workshop, and the steps to send them**, for every repository of the game that keeps a Workshop catalogue (`config/workshop-publishing.json`).
 
 Each mod has a card, dependencies first, in three lines: its name and next step; the version here against the one on Steam; and its item number or **Not on Steam yet**, with its visibility. Choose one to see:
 
-- **Workshop page**: the page's BBCode on the left and Steam's look on the right, with a byte counter and every problem the tools find. The page's own pictures show there from the repository's copy; a picture from anywhere else is named in a frame instead, since the Companion fetches nothing from the internet. **Save the page** writes the file in the repository, only when it has no problems.
+- **Workshop page**: the page's BBCode on the left and Steam's look on the right, with a byte counter and every problem the tools find. The page's own pictures show there from the repository's copy; a picture from anywhere else is named in a frame instead, since the Companion fetches nothing from the internet. **Save the page** writes the file in the repository, only when it has no problems. If the file changed since it was read here (a session may have edited it), nothing is written and a line says so. The AI can [propose a new text](task-publish-ai-text) to compare with yours.
 - **Change note**: exactly what Steam will get with the next upload: every version since the last one sent.
 - **On Steam**: the item, its visibility, tags, Required items, cover, any hold, and what is still to do on Steam.
 - **Uploads**: each upload sent from this PC.
@@ -30,3 +30,4 @@ Each mod has a card, dependencies first, in three lines: its name and next step;
 - **J** and **K** step through the mods.
 - **R**, or **Look again**, reads the mods and the one in view again. Text, cards or a gallery order you have not saved stay, and a line says so.
 - **O** opens the mod's item in Steam.
+- **Y** uses the AI's proposed text, and **N** leaves it, while one is shown.

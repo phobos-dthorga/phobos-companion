@@ -51,6 +51,18 @@ fn how_commands_are_handled_is_kept_beside_the_switch_and_the_agent() {
 }
 
 #[test]
+fn a_note_opening_here_is_its_own_choice_and_starts_off() {
+    let data = scratch();
+    assert!(!status(&data).notes);
+    choose(&data, "claude").unwrap();
+    assert!(!switch(&data, true).unwrap().notes, "switching the page on does not switch this on");
+    assert!(choose_notes(&data, true).unwrap().notes);
+    assert_eq!((status(&data).on, status(&data).chosen.as_deref()), (true, Some("claude")));
+    assert!(!choose_notes(&data, false).unwrap().notes);
+    std::fs::remove_dir_all(data).unwrap();
+}
+
+#[test]
 fn nothing_starts_while_the_page_is_off_or_no_agent_is_chosen() {
     let data = scratch();
     let none: OnEvent = Arc::new(|_| ());

@@ -66,6 +66,14 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 | 16 | What a failed job had made and cost (0.211.0) | Open the page of **D'thorga Art and Sound**. If its last job there did not fail, open **Settings**, **Plugins** tab, and find **Have it made** of 23 Dec under **What plugins did**. Press **Open the folder with what came for “Have it made”** | It says 1 picture had come, that it is kept, and that you were charged about USD 0.0492. The folder opens with the picture in it |
 | 17 | Finish a failed job with what came (0.211.0) | When a job next fails after its pictures came, press **Finish … with what came…** over the plugin's page. Jobs from before 0.211.0 have no such button | The plan opens again and says nothing is asked again and nothing is charged for that. After your yes, the job finishes with the pictures you already have |
 
+## Publish
+
+| # | What it shows | What to do | What passes |
+| --- | --- | --- | --- |
+| 38 | A new text from the AI (0.225.0) | With an AI service chosen, open **Publish**, a mod's **Workshop page**, and press **Ask a session**. Press **Ask for a new text**, read what goes, press **Send**, and close the window when the answer is whole | **Proposed text** shows your lines and the new ones, marked − and +. **Use this text** puts it in the editor, not saved, and **Go back to my text** brings yours back |
+| 39 | A page changed elsewhere (0.225.0) | Open a mod's **Workshop page** on Publish. Change the same file in your code editor and save it there. Then type a letter on Publish and press **Save the page** | Nothing is written, and a line says the file changed since it was read |
+| 40 | Which files a session may change (0.225.0) | On a mod's **Workshop page**, press **Ask a session** and look under your words | A tick, off, names the page's files. Ticked and saved, the note on Home says which files a session may change |
+
 ## Everywhere
 
 | # | What it shows | What to do | What passes |
@@ -82,6 +90,8 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 | 24 | Look again on any page (0.217.0) | Open **Code map**, choose something, and press **Look again** at the top, then **R**. Do the same on **Publish**, with a word changed in a page's text and not saved | A bar shows and what was on screen stays, then the new answer. Publish keeps your changed text and says it was not read again |
 
 | 26 | The panel on the right stays in view (0.218.0) | With **Follow along** on, stay on a method with a long history in your editor. On **Home**, scroll the panel, then the page. Press **Save a picture** | Home is no longer than before the history came. The panel stays in view, and scrolls by itself. The picture holds the whole history |
+| 41 | A note opened in Claude Code (0.225.0) | Save a note with **!**, then press **Start in Claude Code** | Visual Studio Code comes forward with Claude Code's panel open and the note's words in its box, not sent |
+| 42 | A note opened in Chat (0.225.0) | In **Settings**, on the **AI** tab, switch on **Open screen notes in Chat** (Chat itself on too). Save a note, press **Open in Chat**, and start the agent | The message box holds the note's words, and nothing has gone until you press **Send** |
 
 ## Mod list
 

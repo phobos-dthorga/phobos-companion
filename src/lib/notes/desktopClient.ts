@@ -1,7 +1,7 @@
 import { joinParts } from "../pictures/capture";
 import { ask } from "../shell/desktopClient";
 import type { Failed } from "../shell/types";
-import type { NoteRequest, Notes, SavedNote } from "./notes";
+import type { NoteRequest, Notes, SavedNote, SessionWay } from "./notes";
 
 /**
  * Saves a screen note: the page's picture as the body, a long page's parts one after another (0.187.0), what the window knows of
@@ -43,6 +43,30 @@ export async function showScreenNote(
   return ask<null, { state: "ready" }>("show_screen_note", { id }, () => ({
     state: "ready",
   }));
+}
+
+type Way = { state: "ready"; way: SessionWay } | Failed;
+const way = (found: SessionWay) => ({ state: "ready" as const, way: found });
+
+/** Whether a note can open in a session's panel in the person's editor (0.225.0). Only looks. */
+export async function readSessionWay(): Promise<Way> {
+  return ask<SessionWay, Way>("note_session_way", {}, way);
+}
+
+/** Opens that panel with the note's words in its box, on the person's press. They are not sent. */
+export async function startInPanel(id: string): Promise<Way> {
+  return ask<SessionWay, Way>("note_session_start", { id }, way);
+}
+
+/** A note's words for a session, as the tool kit gives them. */
+export async function noteSessionWords(
+  id: string,
+): Promise<{ state: "ready"; words: string } | Failed> {
+  return ask<string, { state: "ready"; words: string } | Failed>(
+    "note_session_words",
+    { id },
+    (words) => ({ state: "ready", words }),
+  );
 }
 
 /** The person's home folder, hidden in a report's picture (0.100.0); null when it can't be known. */

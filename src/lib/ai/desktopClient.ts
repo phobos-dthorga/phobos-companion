@@ -113,6 +113,11 @@ export async function prepareQuestion(question: AiQuestion): Promise<Prepared> {
   return ask<AiPrepared, Prepared>("ai_prepare_question", { question }, shown);
 }
 
+/** What a question for a whole new text of what is being edited would send (0.225.0). Nothing is sent, and nothing is ever saved. */
+export async function prepareProposal(question: AiQuestion): Promise<Prepared> {
+  return ask<AiPrepared, Prepared>("ai_prepare_proposal", { question }, shown);
+}
+
 type Stepped = { state: "ready"; step: AiStep } | Failed;
 
 function hearing(onEvent: (event: AiEvent) => void): Channel<AiEvent> {

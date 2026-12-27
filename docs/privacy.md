@@ -31,7 +31,7 @@ you, your games, your mods or your files. There are two exceptions. **A plugin y
 its own program, so what it sends is its maker's promise; you allowed its addresses one by one before it was switched on, and it does so
 only on your press, or as often as you said. **The AI
 services**, only on your press: they send exactly the
-text shown to you first, to the service you chose, under that service's own privacy terms. A model on your own computer (Ollama,
+text shown to you first (with a text you are editing, its unsaved changes too), to the service you chose, under that service's own privacy terms. A model on your own computer (Ollama,
 LM Studio) sends nothing anywhere.
 
 ## What it never does
@@ -40,6 +40,8 @@ LM Studio) sends nothing anywhere.
 - It times how long its own pages take to open (0.208.0), and keeps that on your computer: the names of its pages and tools, the times,
   sizes and memory, never the name of a game, a repository or a file. About shows it all.
 - It never sends your files, saves, logs, notes or pictures anywhere by itself.
+- **Start in Claude Code** and **Open in Chat** hand a note you saved to a program on your computer, filled in. That program sends it,
+  under its own terms, only when you press send there.
 - **Something's off** opens a GitHub issue in your browser, filled in, for you to read and send yourself; the Companion sends
   nothing, and your home folder's name is hidden in its picture.
 - It holds no password and no login, for Steam or anything else. A key for an AI service is kept in Windows' own Credential

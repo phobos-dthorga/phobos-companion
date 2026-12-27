@@ -68,6 +68,8 @@ pub struct Status {
     pub running: Option<RunningStatus>,
     /// How its commands are handled (0.84.0); it starts on Ask. A change reaches the next agent started.
     pub commands: Mode,
+    /// Whether a saved screen note offers to open here with its words filled in (0.225.0, phobos-rimworld's CG37); it starts off.
+    pub notes: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -90,6 +92,7 @@ struct Kept {
     on: bool,
     chosen: Option<String>,
     commands: Mode,
+    notes: bool,
 }
 
 fn kept(data: &Path) -> Kept {
@@ -98,19 +101,20 @@ fn kept(data: &Path) -> Kept {
         on: file["on"].as_bool() == Some(true),
         chosen: file["agent"].as_str().filter(|id| acp::agent(id).is_ok()).map(str::to_owned),
         commands: file["commands"].as_str().and_then(Mode::parse).unwrap_or_default(),
+        notes: file["notes"].as_bool() == Some(true),
     }
 }
 
 fn keep(data: &Path, kept: &Kept) -> Result<(), Failure> {
     prefs::write_json(
         &data.join(FILE),
-        &json!({"version": VERSION, "on": kept.on, "agent": kept.chosen, "commands": kept.commands}),
+        &json!({"version": VERSION, "on": kept.on, "agent": kept.chosen, "commands": kept.commands, "notes": kept.notes}),
     )
 }
 
 /// The switch, the agents with whether each is on this computer, and the one running.
 pub fn status(data: &Path) -> Status {
-    let Kept { on, chosen, commands } = kept(data);
+    let Kept { on, chosen, commands, notes } = kept(data);
     let agents = acp::agents()
         .iter()
         .map(|a| AgentStatus {
@@ -124,7 +128,7 @@ pub fn status(data: &Path) -> Status {
         .lock()
         .ok()
         .and_then(|r| r.as_ref().map(|r| RunningStatus { agent: r.agent.clone(), repository: r.repository.clone() }));
-    Status { on, chosen, agents, running, commands }
+    Status { on, chosen, agents, running, commands, notes }
 }
 
 /// Switches the Chat page on or off; off also ends an agent that is running.
@@ -148,6 +152,12 @@ pub fn choose_commands(data: &Path, mode: &str) -> Result<Status, Failure> {
     let commands =
         Mode::parse(mode).ok_or_else(|| Failure::refused(format!("{mode:?} is not a way commands are handled")))?;
     keep(data, &Kept { commands, ..kept(data) })?;
+    Ok(status(data))
+}
+
+/// Keeps whether a saved screen note offers to open here (0.225.0).
+pub fn choose_notes(data: &Path, on: bool) -> Result<Status, Failure> {
+    keep(data, &Kept { notes: on, ..kept(data) })?;
     Ok(status(data))
 }
 
@@ -262,7 +272,7 @@ pub fn try_agent(data: &Path, id: &str) -> Result<Tried, Failure> {
 
 /// Starts the chosen agent in a repository of the game, and opens a conversation; ends any agent running first.
 pub fn start(data: &Path, game: &str, repository: &str, on_event: OnEvent) -> Result<Started, Failure> {
-    let Kept { on, chosen, commands: mode } = kept(data);
+    let Kept { on, chosen, commands: mode, .. } = kept(data);
     if !on {
         return Err(Failure::refused("the Chat page is switched off in Settings → AI"));
     }

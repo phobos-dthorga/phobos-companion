@@ -6,6 +6,7 @@
   import {
     chatChoose,
     chatCommands,
+    chatNotes,
     chatSwitch,
     readChatStatus,
   } from "./desktopClient";
@@ -155,6 +156,25 @@
       {/each}
     </div>
     <p class="small">{t("chat-commands-never")}</p>
+
+    <!-- A screen note opened on the Chat page (0.225.0; the owner's choice by card, 23 Dec 2026): its own switch, off. -->
+    <h3 id="chat-panel-notes-title">{t("chat-notes-title")}</h3>
+    <p class="small">{t("chat-notes-body")}</p>
+    <div class="toggles" role="group" aria-labelledby="chat-panel-notes-title">
+      {#each [false, true] as on (on)}
+        <button
+          type="button"
+          class="toggle"
+          aria-pressed={status.notes === on}
+          disabled={busy}
+          onclick={() =>
+            void change(
+              () => chatNotes(on),
+              on ? t("chat-notes-kept-on") : t("chat-notes-kept-off"),
+            )}>{on ? t("chat-panel-on") : t("chat-panel-off")}</button
+        >
+      {/each}
+    </div>
     <p class="small now">
       {status.on && status.chosen
         ? t("chat-panel-shown")

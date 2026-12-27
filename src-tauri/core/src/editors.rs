@@ -59,6 +59,38 @@ pub struct Editor {
     /// How the D'thorga add-on is put into it (0.151.0, `editor_addons`), for an editor that takes one.
     #[serde(default)]
     pub addon: Option<Addon>,
+    /// How it takes words for a session's panel of its own (0.225.0, `session_panel`), for an editor that has one.
+    #[serde(default)]
+    pub session: Option<SessionPanel>,
+}
+
+/// A session's panel inside an editor: the link that opens it with words in its box, how the editor's own program is handed that
+/// link, and on each operating system the file that says the panel is installed (`%NAME%` and `*` as in `programs`).
+#[derive(Debug, Clone, Deserialize)]
+pub struct SessionPanel {
+    pub name: String,
+    /// The link up to the words, which are put after it, encoded.
+    pub link: String,
+    pub args: Vec<String>,
+    #[serde(default)]
+    windows: Option<String>,
+    #[serde(default)]
+    linux: Option<String>,
+    #[serde(default)]
+    macos: Option<String>,
+}
+
+impl SessionPanel {
+    /// The file that says it is installed, on the operating system this runs on.
+    pub fn here(&self) -> Option<&str> {
+        if cfg!(windows) {
+            self.windows.as_deref()
+        } else if cfg!(target_os = "macos") {
+            self.macos.as_deref()
+        } else {
+            self.linux.as_deref()
+        }
+    }
 }
 
 /// How an editor takes the D'thorga add-on: which of the carried add-ons it takes (`kind`, as the kit's `editors.json` names
@@ -489,7 +521,7 @@ pub fn open(data: &Path, game: &str, repository: &str, file: &str, line: u32, co
 }
 
 /// Starts the editor as its own program, from the repository's folder, with nothing of this program's held open, and lets it go.
-fn start(program: &Path, args: &[String], folder: &Path) -> Result<(), Failure> {
+pub(crate) fn start(program: &Path, args: &[String], folder: &Path) -> Result<(), Failure> {
     let mut command = Command::new(program);
     command.args(args).current_dir(folder).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
     // Started from VS Code's own terminal, this program would hand it on, and VS Code's program would then run as Node.

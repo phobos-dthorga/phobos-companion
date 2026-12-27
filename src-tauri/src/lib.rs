@@ -42,6 +42,7 @@ mod mod_list_lists;
 mod mod_list_page;
 mod mod_list_steam;
 mod nightly;
+mod note_session;
 mod open_work;
 mod other_code_page;
 mod patch_targets;
@@ -1236,6 +1237,26 @@ async fn screen_notes_list(app: tauri::AppHandle) -> Result<screen_notes::Notes,
     blocking(move || Ok(screen_notes::list(&data))).await
 }
 
+/// Whether a note can open in a session's panel in the person's editor, or why not (0.225.0). Only looks.
+#[tauri::command]
+async fn note_session_way() -> Result<companion_core::session_panel::Way, Failure> {
+    blocking(|| Ok(companion_core::session_panel::way())).await
+}
+
+/// Opens that panel with a note's words in its box, on the person's press; the words are not sent.
+#[tauri::command]
+async fn note_session_start(app: tauri::AppHandle, id: String) -> Result<companion_core::session_panel::Way, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || note_session::start(&data, &id)).await
+}
+
+/// A note's words for a session, as the tool kit gives them: for the clipboard and the Chat page. Only reads.
+#[tauri::command]
+async fn note_session_words(app: tauri::AppHandle, id: String) -> Result<String, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || note_session::words(&data, &id)).await
+}
+
 /// Shows a screen note's picture in the file manager.
 #[tauri::command]
 async fn show_screen_note(app: tauri::AppHandle, id: String) -> Result<(), Failure> {
@@ -1551,6 +1572,14 @@ async fn ai_prepare_question(app: tauri::AppHandle, question: ai_help::Question)
     blocking(move || ai_help::prepare_question(&data, &question)).await
 }
 
+/// What a question for a whole new text would send (0.225.0): the person's words and the text being edited, shown whole; nothing is
+/// sent, and the answer is only words for the window to compare.
+#[tauri::command]
+async fn ai_prepare_proposal(app: tauri::AppHandle, question: ai_help::Question) -> Result<ai_help::Prepared, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || ai_help::prepare_proposal(&data, &question)).await
+}
+
 /// Sends the question last prepared, on the person's press, streaming the answer's text and each report the model asks for
 /// through the window's channel; it answers, or waits on the person's yes for a report an online model asked for (0.73.0).
 #[tauri::command]
@@ -1604,6 +1633,13 @@ async fn chat_choose(app: tauri::AppHandle, agent: String) -> Result<chat_page::
 async fn chat_commands(app: tauri::AppHandle, mode: String) -> Result<chat_page::Status, Failure> {
     let data = data_folder(&app)?;
     blocking(move || chat_page::choose_commands(&data, &mode)).await
+}
+
+/// Keeps whether a saved screen note offers to open on the Chat page (0.225.0).
+#[tauri::command]
+async fn chat_notes(app: tauri::AppHandle, on: bool) -> Result<chat_page::Status, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || chat_page::choose_notes(&data, on)).await
 }
 
 /// The person's answer to a command the agent asked to run through the Companion (0.84.0): run, no or for-chat.
@@ -1759,8 +1795,9 @@ async fn publish_save_page(
     repository: String,
     mod_name: String,
     text: String,
+    expect: Option<String>,
 ) -> Result<publish_page::PressResult, Failure> {
-    blocking(move || publish_page::save_page(&game, &repository, &mod_name, &text)).await
+    blocking(move || publish_page::save_page(&game, &repository, &mod_name, &text, expect.as_deref())).await
 }
 
 /// Writes a mod's release notes and stages a checked candidate, offline, on the owner's press (0.69.0).
@@ -3490,6 +3527,9 @@ pub fn run() {
             picture_of_view,
             show_picture,
             save_screen_note,
+            note_session_way,
+            note_session_start,
+            note_session_words,
             screen_notes_list,
             show_screen_note,
             records_status,
@@ -3521,6 +3561,7 @@ pub fn run() {
             ai_prepare_version,
             ai_prepare_update_check,
             ai_prepare_question,
+            ai_prepare_proposal,
             ai_send,
             ai_answer_call,
             ai_choose_tools,
@@ -3533,6 +3574,7 @@ pub fn run() {
             chat_permission,
             chat_write,
             chat_commands,
+            chat_notes,
             chat_command,
             chat_allow_for_chat,
             chat_end,

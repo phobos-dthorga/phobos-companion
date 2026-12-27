@@ -311,16 +311,17 @@ export async function checkPage(
   );
 }
 
-/** Saves the page on the owner's press; the kit refuses a text with problems. */
+/** Saves the page on the owner's press; the kit refuses a text with problems, and a file that changed after `expect` was read. */
 export async function savePage(
   game: string,
   repository: string,
   modName: string,
   text: string,
+  expect: string | null,
 ): Promise<Ready<PressResult> | Failed> {
   return ask<PressResult, Ready<PressResult>>(
     "publish_save_page",
-    { game, repository, modName, text },
+    { game, repository, modName, text, expect },
     ready,
   );
 }

@@ -4,6 +4,34 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.225.0] - 2026-12-27
+
+**The AI can write a whole new Workshop page for you to compare with your own, and a note you save can go straight to a session**
+(slices cg-s6.2, cg-s6.3, cg-s6.5 and cg-s6.6 of phobos-rimworld; tool kit 1.340.0). For every game with a Workshop catalogue, and anyone
+who works with AI agent sessions. **One new setting: Open screen notes in Chat**, off, in Settings, on the AI tab, under Chat with an
+agent. docs/design-record.md.
+
+### Added
+
+- **Ask for a new text**, beside Ask the AI in the window that Ask a session opens on Publish's Workshop page. The answer shows line by line
+  against yours. **Use this text** puts it in the editor, not saved, and **Go back to my text** undoes that. src/lib/notes/ProposedText.svelte.
+- **The text you are editing goes with your question**, with changes you have not saved, so an answer is about what you see.
+  src/lib/notes/editing.ts.
+- **A session may change these files without asking me first**: a tick on a note, off, shown where the page knows its files. Home names the
+  files on the note. src-tauri/src/screen_notes.rs.
+- **Start in Claude Code** opens a saved note in Claude Code's panel in Visual Studio Code, filled in and not sent. It is grey, with the
+  reason, when that can't be done. src-tauri/core/src/session_panel.rs.
+- **Open in Chat** fills the Chat page's message box with a note's words, once **Open screen notes in Chat** is on.
+  src-tauri/src/note_session.rs.
+- **Y and N on Publish** use or leave a proposed text while one shows.
+
+### Changed
+
+- **Save the page never writes over a file changed since it was read**, by a session or in your code editor. It says so instead.
+  src-tauri/src/publish_page.rs.
+- **The Chat page says plainly that it is not a sandbox**, before an agent starts.
+- **Tool kit 1.340.0, from 1.339.0.**
+
 ## [0.224.0] - 2026-12-27
 
 **Designs shows what still has work in it: finished designs wait in a fold at the foot** (the owner's request of 27 Dec 2026 to clean up the

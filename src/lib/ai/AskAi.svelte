@@ -35,11 +35,14 @@
     button,
     prepare: build,
     words = "",
+    onanswer,
   }: {
     key: string;
     button: string;
     prepare: () => Promise<{ state: "ready"; prepared: AiPrepared } | Failed>;
     words?: string;
+    /** What the page makes of the answer (0.225.0: a whole new text, taken to the editor), in words to show under it; "" for none. */
+    onanswer?: (answer: AiAnswer) => string;
   } = $props();
 
   type Step =
@@ -65,6 +68,7 @@
         answer: AiAnswer;
         calls: AiCallView[];
         toolsUnavailable: boolean;
+        outcome: string;
       }
     | { step: "failed"; reason: string };
 
@@ -133,6 +137,7 @@
         answer: answer.step.answer,
         calls: answer.step.calls,
         toolsUnavailable: answer.step.toolsUnavailable,
+        outcome: onanswer?.(answer.step.answer) ?? "",
       };
     }
     void loadAi();
@@ -309,6 +314,9 @@
           <p class="sr-only" role="status">{t("ask-done")}</p>
         {/if}
       </div>
+      {#if now.outcome}
+        <p class="told" role="status">{now.outcome}</p>
+      {/if}
       {#if now.toolsUnavailable}
         <p class="muted small">{t("ask-tools-unavailable")}</p>
       {/if}

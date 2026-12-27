@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onDestroy, onMount, untrack } from "svelte";
+  import { onDestroy, onMount, tick, untrack } from "svelte";
   import { t } from "../i18n/runtime";
   import { register } from "../shortcuts/registry";
   import { capture } from "../pictures/capture";
@@ -15,8 +15,12 @@
     type AskedAbout,
   } from "./saves.svelte";
   import { saveScreenNote } from "./desktopClient";
+  import { editedIn, sentEditing, type Editing } from "./editing";
+  import NoteToSession from "./NoteToSession.svelte";
+  import { proposalIn } from "./proposal";
   import AskAi from "../ai/AskAi.svelte";
-  import { prepareQuestion } from "../ai/desktopClient";
+  import { prepareProposal, prepareQuestion } from "../ai/desktopClient";
+  import type { AiAnswer } from "../ai/types";
   import { ai, loadAi } from "../ai/state.svelte";
 
   /**
@@ -33,6 +37,11 @@
    * never the picture, through the same card as every other help on pages: all of it shown first, then Send. No note is kept unless
    * the person also saves one. Where agent sessions are not in use (`sessions` false) there is no button in the bar, no picture and
    * no note: only the parts' own Ask the AI buttons, and the question.
+   *
+   * **Where the page has an editor of its own** (0.225.0, `editing.ts`; the owner, 23 Dec 2026, by card: "AI proposes, I accept" and
+   * "Note says 'may change'"), the text being edited goes too, saved or not. The AI can be asked for a whole new one, which the page
+   * shows beside the person's and never saves; and a tick lets a session change that text's files without asking first. A saved note
+   * can then be handed to a new session, filled in and not sent (`NoteToSession.svelte`).
    */
   let {
     game,
@@ -54,9 +63,11 @@
         /** What an AI service is given: the part's text, or the whole page's as it stands on screen. */
         read: string;
         question: string;
+        editing: Editing | null;
       }
     | {
         state: "saved";
+        repository: string | null;
         id: string;
         kind: NoteKind;
         line: string;
@@ -68,6 +79,8 @@
   let words = $state("");
   let kind = $state<NoteKind>("off");
   let box = $state<HTMLTextAreaElement | null>(null);
+  /** The person's tick that a session may change the edited text's files; never kept from one note to the next. */
+  let mayChange = $state(false);
 
   const KINDS: { kind: NoteKind; key: string }[] = [
     { kind: "off", key: "note-kind-off" },
@@ -107,6 +120,7 @@
     const shown = asking ? textOf(asking.part) : "";
     const read = asking ? shown : shownText(part.innerText);
     const question = asking?.question ?? t("note-question-start");
+    const editing = editedIn(part);
     const address = addressOf(here());
     const when = new Date();
     note = { state: "drawing" };
@@ -114,6 +128,7 @@
       const drawn = sessions ? await draw(part) : null;
       kind = asking ? "question" : "off";
       words = asking ? question : "";
+      mayChange = false;
       note = {
         state: "writing",
         drawn,
@@ -123,6 +138,7 @@
         shown,
         read,
         question,
+        editing,
       };
     } catch (problem) {
       note = { state: "failed", reason: String(problem) };
@@ -135,6 +151,7 @@
     const { parts, preview } = note.drawn;
     note = { ...asked, state: "sending" };
     const sent = { kind, words: words.trim() };
+    const editing = asked.editing;
     const answer = await saveScreenNote(parts, {
       stamp: noteStamp(asked.when),
       game,
@@ -145,6 +162,11 @@
       height: window.innerHeight,
       kind: sent.kind,
       shown: asked.shown,
+      editing: editing ? sentEditing(editing) : null,
+      mayChange:
+        editing && mayChange && editing.files.length > 0
+          ? { repository: editing.repository, files: editing.files }
+          : null,
     });
     URL.revokeObjectURL(preview);
     if (answer.state === "ready") {
@@ -158,7 +180,14 @@
         words: sent.words.replace(/\s+/g, " ") || t("notes-no-words"),
       });
       const copied = await copyLine(line);
-      note = { state: "saved", id, kind: sent.kind, line, copied };
+      note = {
+        state: "saved",
+        id,
+        kind: sent.kind,
+        line,
+        copied,
+        repository: editing?.repository ?? null,
+      };
     } else {
       note = { state: "failed", reason: answer.failure.detail };
     }
@@ -177,6 +206,31 @@
     if (note.state !== "saved") return;
     const saved = note;
     note = { ...saved, copied: await copyLine(saved.line) };
+  }
+
+  /** A question to the AI about what was asked, its words as they stand now. */
+  function questionOf(asked: Extract<State, { about: string }>) {
+    return {
+      game,
+      page,
+      about: asked.about,
+      address: asked.address,
+      words,
+      shown: asked.read,
+      editing: asked.editing ? sentEditing(asked.editing) : null,
+    };
+  }
+
+  /** A whole new text in the AI's answer goes to the page's editor, shown there beside the person's own; this window then closes. */
+  function proposed(answer: AiAnswer): string {
+    if (note.state !== "writing" || !note.editing?.propose) return "";
+    const { text: from, propose } = note.editing;
+    const found = proposalIn(answer, from);
+    if (found.state === "cut") return t("note-propose-cut");
+    if (found.state === "none") return t("note-propose-none");
+    cancel();
+    void tick().then(() => propose({ text: found.text, why: found.why, from }));
+    return "";
   }
 
   function cancel() {
@@ -240,6 +294,7 @@
           : t("note-failed", { reason: note.reason })}</span
       >
       {#if note.state === "saved"}
+        <NoteToSession id={note.id} {game} repository={note.repository} />
         <button type="button" class="action" onclick={copyAgain}
           >{t("note-copy-again")}</button
         >
@@ -305,6 +360,14 @@
         autofocus
         aria-describedby={note.drawn ? "screen-note-how" : undefined}
       ></textarea>
+      {#if asked.editing}
+        <p class="muted small">
+          {t("note-editing", {
+            name: asked.editing.name,
+            unsaved: asked.editing.unsaved ? "yes" : "no",
+          })}
+        </p>
+      {/if}
       {#if kind === "question"}
         {#if ai.status?.ready}
           <div class="way">
@@ -313,23 +376,52 @@
               key="note"
               button={t("note-ai-ask")}
               {words}
-              prepare={() =>
-                prepareQuestion({
-                  game,
-                  page,
-                  about: asked.about,
-                  address: asked.address,
-                  words,
-                  shown: asked.read,
-                })}
+              prepare={() => prepareQuestion(questionOf(asked))}
             />
           </div>
+          {#if asked.editing?.propose}
+            <div class="way">
+              <p class="muted small">{t("note-propose-how")}</p>
+              {#if sentEditing(asked.editing).cut}
+                <button type="button" class="action" disabled
+                  >{t("note-propose-ask")}</button
+                >
+                <p class="muted small">{t("note-propose-long")}</p>
+              {:else}
+                <AskAi
+                  key="propose"
+                  button={t("note-propose-ask")}
+                  {words}
+                  prepare={() => prepareProposal(questionOf(asked))}
+                  onanswer={proposed}
+                />
+              {/if}
+            </div>
+          {/if}
         {:else if ai.status}
           <p class="muted small">{t("note-ai-choose")}</p>
         {/if}
       {/if}
       {#if note.drawn}
         <div class="way">
+          {#if asked.editing && asked.editing.files.length > 0}
+            <label class="tick">
+              <input
+                type="checkbox"
+                bind:checked={mayChange}
+                disabled={note.state === "sending"}
+              />
+              <span
+                >{t("note-may-change", {
+                  repository: asked.editing.repository,
+                })}
+                <span class="files"
+                  >{#each asked.editing.files as file (file)}<code>{file}</code
+                    >{/each}</span
+                ></span
+              >
+            </label>
+          {/if}
           <p id="screen-note-how" class="muted small">
             {t("note-how", { text: note.shown ? "yes" : "no" })}
           </p>
@@ -422,6 +514,29 @@
     border: 1px solid var(--colour-line);
     border-radius: 4px;
     resize: vertical;
+  }
+
+  .tick {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    min-height: var(--control-min);
+    padding-block: 8px;
+    font-weight: 400;
+    cursor: pointer;
+  }
+
+  .tick input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+  }
+
+  .files {
+    display: flex;
+    flex-direction: column;
+    font-size: var(--type-small);
+    overflow-wrap: anywhere;
   }
 
   .way {

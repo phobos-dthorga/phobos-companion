@@ -208,6 +208,16 @@ answer meant: "I had to save a note with Companion. It might be worthwhile provi
 - **Each question starts afresh.** A conversation that goes on is the Chat page's work.
 - **Copy the answer**, on every card of help on pages: an answer goes when its window closes.
 
+**What is being edited, and a proposed text, built in 0.225.0** (slices cg-s6.2 and cg-s6.3; the owner, 23 Dec 2026, "Everything, in order"; the
+record is phobos-rimworld's `docs/development/companion-seven-things.md`, CG33 and CG34):
+
+- **A part with an editor sends its source**, unsaved changes included, beside the part's text: the page marks it with
+  `src/lib/notes/editing.ts`. At most 10,000 characters; the window says it goes, and the host checks it again.
+- **Ask for a new text** sends the same question under another instruction (`prompts/propose-text.md`). The answer carries the whole new text
+  between two marks, read by `src/lib/notes/proposal.ts`; one that ends before the second mark is not used at all.
+- **The model still has no tool that writes.** The page compares the text with the person's own line by line; **Use this text** puts it in
+  the editor, unsaved, and saving stays the page's own button. Only Publish's Workshop page offers it so far (agent's choice).
+
 **The four questions (`rules/designs.md`):** it lets the person have an answer where they already are, in seconds; it stops them
 nothing, as the note stays beside it; it changes when a session is needed (looking into files, or changing something, not "what does this
 mean?"); outside, the chosen service notices, as with the other buttons. **Risk: moderate, as A2**, under the same **AI services** switch.
@@ -239,6 +249,10 @@ revise):
 - **Process trees on Linux and macOS**: the agent starts as the leader of a process group of its own, and ending it ends the
   group (`process::own_group`, `end_tree`). Written, **not yet built or tried** there.
 - **None of the agents is on the owner's computer** on 23 Nov 2026, so no real agent has been started.
+
+**A screen note opened here, built in 0.225.0** (slice cg-s6.6, CG37): **Open screen notes in Chat**, off until switched on, gives a saved
+note **Open in Chat**. The host asks the kit for the note's words (`screen-notes show`), and the page puts them in the message box; the
+person sends them. The page says plainly that nothing here is a sandbox.
 
 **What it is.** A page where the person talks to an agent they already have installed. The Companion is an ACP *client*: it
 starts the agent as a process, in a repository from the games list, and shows what it says and asks.

@@ -142,7 +142,45 @@ fn question() -> Question {
         address: "dthorga://reports/sample?report=checks".into(),
         words: "  Is there anything to do? ".into(),
         shown: "22 checks: 0 faults\nRead from C:\\Users\\Someone\\Saves\\One.sav".into(),
+        editing: None,
     }
+}
+
+fn edited(unsaved: bool, cut: bool) -> Option<screen_notes::Editing> {
+    Some(screen_notes::Editing {
+        name: "The Workshop page of Base".into(),
+        source: "[h1]Base[/h1]\nA line".into(),
+        unsaved,
+        cut,
+    })
+}
+
+#[test]
+fn a_question_where_a_text_is_edited_carries_that_text_before_what_the_page_looks_like() {
+    let text = question_text(&Question { editing: edited(true, false), ..question() }, None).unwrap();
+    let (source, shown) = (text.find("[h1]Base[/h1]").unwrap(), text.find("What it shows:").unwrap());
+    assert!(source < shown, "a long part is what gets cut, never the text");
+    assert!(text.contains("The text being edited there, The Workshop page of Base (with changes not saved yet):"));
+    let saved = question_text(&Question { editing: edited(false, true), ..question() }, None).unwrap();
+    assert!(saved.contains("(as it is saved; cut short here):"));
+}
+
+#[test]
+fn a_new_text_is_asked_for_only_from_a_whole_one() {
+    let asked = Question { words: "Shorter".into(), editing: edited(true, false), ..question() };
+    let text = proposal_text(&asked, None).unwrap();
+    assert!(text.ends_with("(with changes not saved yet):\n[h1]Base[/h1]\nA line"), "{text}");
+    assert!(text.contains("What I want:\nShorter") && !text.contains("22 checks"));
+    let refused = |question: Question| proposal_text(&question, None).unwrap_err().detail;
+    assert!(refused(Question { editing: edited(true, true), ..asked.clone() }).contains("too long to send whole"));
+    assert!(refused(Question { editing: None, ..asked.clone() }).contains("no text to change"));
+    assert!(refused(Question { words: " ".into(), ..asked }).contains("say first"));
+    // The window reads the new text between these two lines (src/lib/notes/proposal.ts).
+    for mark in ["-----BEGIN NEW TEXT-----", "-----END NEW TEXT-----"] {
+        assert!(PROPOSE_TEXT.lines().any(|line| line == mark), "{mark}");
+    }
+    assert_eq!(room(PROPOSE_TEXT_WHAT, Length::Short), Length::Long.max_tokens());
+    assert_eq!(room(ANSWER_QUESTION_WHAT, Length::Short), Length::Short.max_tokens());
 }
 
 #[test]

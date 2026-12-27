@@ -1,6 +1,6 @@
 # D'thorga Companion: design record (9 Nov 2026)
 
-**Status (27 Dec 2026): a decision log, through 0.224.0.** Each section is one piece of work: what the owner asked, what they
+**Status (27 Dec 2026): a decision log, through 0.225.0.** Each section is one piece of work: what the owner asked, what they
 chose, what the agent chose for them to revise, and the risk where one was graded. **How each piece works is in
 [architecture.md](architecture.md)** ("How each part works"); what each version delivered is in the [changelog](../CHANGELOG.md);
 how to use it is the Guide (F1 in the program). Planning documents of finished work are in [history/](history/README.md).
@@ -2769,3 +2769,23 @@ finished means and where any look still waiting is (5, 7). There is no colour (2
 **Agent choices, owner to revise:** finished means every firm slice built and **no sketch left**, so a design whose last ideas are still
 sketches stays in view; seen in play is not asked for, since Tests holds what waits for a look; the fold is closed each time the page is made
 anew.
+
+## Ask a session changes things (built 27 Dec 2026, 0.225.0, kit 1.340.0)
+
+**The design is phobos-rimworld's** [companion-seven-things.md](https://github.com/phobos-dthorga/phobos-rimworld/blob/main/docs/development/companion-seven-things.md),
+rows CG32 to CG37 (slices cg-s6.1 to cg-s6.6), with the owner's go of 23 Dec 2026: "Everything, in order". What the AI is sent is in
+[ai.md](ai.md), and Publish's part in [publishing.md](publishing.md).
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | Have an AI rewrite a text they are editing and compare it line by line; let a session change named files without asking; hand a note over without the clipboard |
+| What does it stop them doing? | Saving over a file a session changed meanwhile |
+| How does it change the way they work? | A note can end in a change, not only an answer |
+| What outside it notices? | Sessions read the mark and the text being edited; Claude Code's panel opens, filled in |
+
+**Risk: high for the text and the tick (agent's grade)**: a wrong text on a public page. So the AI has no tool that writes, its text goes in the
+editor unsaved, the kit's check is shown first, the person's own text can be brought back, and the tick is off for every new note.
+
+**Agent choices, owner to revise:** only Publish's Workshop page declares an editor so far; the card list beside it could be next; a text over
+10,000 characters is not sent for rewriting; a note goes to Claude Code only through Visual Studio Code, whose address its own registry entry
+gives; **Open screen notes in Chat** is a switch of its own, off, though the Chat page has one already.

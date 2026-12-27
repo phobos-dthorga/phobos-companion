@@ -626,6 +626,18 @@ export const ACTIONS: Action[] = [
     words: "shortcut-publish-pictures-night",
   },
   {
+    id: "publish.use-proposed",
+    scope: "publish",
+    defaultKey: "y",
+    words: "shortcut-publish-use-proposed",
+  },
+  {
+    id: "publish.leave-proposed",
+    scope: "publish",
+    defaultKey: "n",
+    words: "shortcut-publish-leave-proposed",
+  },
+  {
     id: "connections.around",
     scope: "connections",
     defaultKey: "a",

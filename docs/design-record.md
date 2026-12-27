@@ -2670,7 +2670,10 @@ yes, refuses while the game runs or when the file is no longer the one it showed
 - **The page reads a summary, then one mod at a time.** Every value at once is about 28 MB on the owner's list.
 - **A value that looks like a key is hidden by its name or its shape**, and stays with the host until Show it is pressed.
 - **What changed goes back as far as the safe copies do**, and says the times are when they looked.
-- **Files left behind are only listed.** The game never clears them, they do no harm, and a mod may come back.
+- **Files left behind are only listed.** The game never clears them, they do no harm, and a mod may come back. **The owner agreed** (card
+  `cg-left-behind`, 27 Dec 2026); not chosen: putting one away on a press and a yes, or a group in Clean up.
+
+**No other game's settings for now** (the owner, card `cg-settings-next-game`, 27 Dec 2026). Offered: Project Zomboid, Ostranauts, Kenshi.
 
 ## Packed copies and backups on their pages (built 24 Dec 2026, 0.221.0; phobos-rimworld's slice cg-s5.8)
 
@@ -2689,6 +2692,8 @@ yes, refuses while the game runs or when the file is no longer the one it showed
 
 - **Packing is for the whole PC**, as the daily run is, and shows on every game's Safe copies.
 - **The size after is a guess**, from the largest copy that waits.
+- **Keeping files small in place will take only the big files**, save copies and indexes (the owner, card `cg-small-files`, 27 Dec 2026), when
+  slice `cg-s8` is built. Not chosen: the many small decompiled files too.
 - **Older backups pack together, not one by one.**
 - **Clean up gives what removing a group frees, with what it holds beneath.** A packed backup alone frees little, since others share its files.
 

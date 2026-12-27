@@ -49,13 +49,13 @@ what to install when conversion needs it. Browsing the gallery and using already
 | C1 | **One language**: the interface's words are in one catalogue (Australian English) built to be translated; the Guide is English only | Language folders for the catalogue and the Guide, falling back to English entry by entry; a language choice in Settings | Medium |
 | C2 | **Built and checked on Windows only**, though Tauri and most of the kit run elsewhere and the owner prefers Linux | A Linux build next, after the first Windows release | Medium to large |
 | C3 | **Privacy is not stated anywhere a person would read it** | **Built in 0.61.0**: About lists every kind of call to the internet, the address each contacts and whether it is on, beside the Mod list's Steam calls, and the Guide has "Choose what the Companion asks the internet". From 0.61.0 the Companion does go online by itself (gate lights, `docs/online.md`), keyless, reading public pages only; nothing is sent about the person. **From 0.71.0 one kind sends the person's own text**: AI services (`docs/ai.md`, A2), off until switched on, only what the page showed them, on their press, with their own key kept in the system's key store. A stranger needs a model on their own computer, a program they already log in to (0.115.0: Claude Code, Codex or Gemini CLI, no key), or a key from an online service to use it: optional, and the Guide says how | Small |
-| C4 | **Licences of what would be bundled** | MIT for the code and the art clause for the crest are in `LICENSE`; add Python, the kit and the built tools to `THIRD_PARTY_NOTICES.md` when they are bundled. **Built in 0.216.0**: every licence text travels with the installer and each game's tools, About opens them, and the gate fails when one is missing. **Releases 0.85.1 to 0.215.1 went out without them**. **Open: the Visual Studio add-on's Microsoft files** (24 Dec 2026; card `vs-addon-microsoft-files`, [below](#the-visual-studio-add-ons-microsoft-files-c4)) | Small |
+| C4 | **Licences of what would be bundled** | MIT for the code and the art clause for the crest are in `LICENSE`; add Python, the kit and the built tools to `THIRD_PARTY_NOTICES.md` when they are bundled. **Built in 0.216.0**: every licence text travels with the installer and each game's tools, About opens them, and the gate fails when one is missing. **Releases 0.85.1 to 0.215.1 went out without them**. **Decided, to build: the Visual Studio add-on's Microsoft files** (the owner, 27 Dec 2026: the 2026 packages, without what isn't covered; [below](#the-visual-studio-add-ons-microsoft-files-c4)) | Small |
 | C5 | **Something's off goes to agent sessions only** | For others: an opt-in way to turn a note into a report they send themselves, showing exactly what would be sent. **Built in 0.100.0** (the owner's choices by card, 25 Nov 2026): a GitHub issue filled in, opened in their browser to submit themselves, with their words, the page and versions, and the picture saved for them to drag in | Medium |
 
 ## The Visual Studio add-on's Microsoft files (C4)
 
-Read on 24 Dec 2026, from the licence files inside Microsoft's packages and Microsoft's own pages. **Not legal advice.** The choice is
-the owner's: card `vs-addon-microsoft-files`. Every release that carries the add-on (since 0.151.0) has these files.
+Read on 24 Dec 2026, from the licence files inside Microsoft's packages and Microsoft's own pages. **Not legal advice.** The choice was
+the owner's: card `vs-addon-microsoft-files`, answered 27 Dec 2026 ([the answer](#the-owners-answer-27-dec-2026)). Every release that carries the add-on (since 0.151.0) has these files.
 
 **May an add-on ship them? Not by the terms of the packages we build with (17.14); yes, for some, from 18.12.**
 
@@ -82,6 +82,16 @@ the owner's: card `vs-addon-microsoft-files`. Every release that carries the add
 
 **Unknown**: whether the add-on loads without those files; how Microsoft regards add-ons built with the older packages, which its own
 tools fill this way; whether the 18.12 permission was meant to reach back.
+
+### The owner's answer (27 Dec 2026)
+
+Every option offered, the chosen one first. **Not built yet.**
+
+- **Chosen: move to the 2026 packages, and leave out what isn't covered** (the lean). The add-on then needs Visual Studio 2026 (18.12 or
+  newer), and Visual Studio 2022 is dropped. The owner tries it once in Visual Studio before it goes out.
+- Stop shipping it; people build it themselves. **The fallback** if the add-on won't load without the six files.
+- Ask Microsoft first, and leave it as it is meanwhile.
+- Leave it as it is.
 
 ## Built in 0.37.0: it speaks to a stranger (B1, B3, part of B4)
 

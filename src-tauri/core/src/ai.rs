@@ -345,6 +345,8 @@ struct Choices {
     length: Length,
     /// Whether the person switched off the tool kit's reports for the model (0.73.0); they start on.
     tools_off: bool,
+    /// Whether an AI that asks the reports may read mods' saved settings (0.226.0); off until the person switches it on.
+    mod_settings: bool,
 }
 
 fn read_choices(data: &Path) -> Choices {
@@ -360,12 +362,13 @@ fn read_choices(data: &Path) -> Choices {
             .unwrap_or_default(),
         length: serde_json::from_value(file["length"].clone()).unwrap_or_default(),
         tools_off: file["tools"].as_bool() == Some(false),
+        mod_settings: file["modSettings"].as_bool() == Some(true),
     }
 }
 
 fn write_choices(data: &Path, choices: &Choices) -> Result<(), Failure> {
     let file = json!({"version": VERSION, "service": choices.service, "models": choices.models, "length": choices.length,
-                      "tools": !choices.tools_off});
+                      "tools": !choices.tools_off, "modSettings": choices.mod_settings});
     prefs::write_json(&data.join(CHOICES), &file)
 }
 
@@ -459,6 +462,8 @@ pub struct Status {
     pub length: Length,
     /// Whether the model may ask the tool kit's reports while it answers (0.73.0; on until the person switches it off).
     pub tools: bool,
+    /// Whether an AI that asks the reports may read mods' saved settings too (0.226.0; off until the person switches it on).
+    pub mod_settings: bool,
     /// Whether AI services is on in Settings → Going online.
     pub online_on: bool,
     /// The key store's name, or None when this computer has none the program can use.
@@ -517,6 +522,7 @@ pub fn status_with(data: &Path, env: &dyn Fn(&str) -> Option<String>, secrets: &
         chosen: choices.service,
         length: choices.length,
         tools: !choices.tools_off,
+        mod_settings: choices.mod_settings,
         online_on,
         key_store: secrets.name().map(str::to_owned),
         ready,
@@ -573,6 +579,19 @@ pub fn choose_tools(data: &Path, on: bool) -> Result<Status, Failure> {
     choices.tools_off = !on;
     write_choices(data, &choices)?;
     Ok(status(data))
+}
+
+/// Keeps whether an AI that asks the kit's reports may read mods' saved settings (0.226.0; phobos-rimworld's CG42).
+pub fn choose_mod_settings(data: &Path, on: bool) -> Result<Status, Failure> {
+    let mut choices = read_choices(data);
+    choices.mod_settings = on;
+    write_choices(data, &choices)?;
+    Ok(status(data))
+}
+
+/// Whether it may, for the three ways an AI asks them: help on pages, the Chat page's agent, and the lines for AI programs.
+pub fn offers_mod_settings(data: &Path) -> bool {
+    read_choices(data).mod_settings
 }
 
 /// Keeps a key the person typed for a service, in the operating system's key store.

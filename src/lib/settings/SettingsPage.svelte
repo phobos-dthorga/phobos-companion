@@ -41,6 +41,7 @@
   import EditorPanel from "../editors/EditorPanel.svelte";
   import LaunchPanel from "./LaunchPanel.svelte";
   import OnlinePanel from "../online/OnlinePanel.svelte";
+  import AiModSettingsPanel from "../ai/AiModSettingsPanel.svelte";
   import AiProgramsPanel from "../ai/AiProgramsPanel.svelte";
   import AiServicesPanel from "../ai/AiServicesPanel.svelte";
   import ChatPanel from "../chat/ChatPanel.svelte";
@@ -337,6 +338,7 @@
       {/if}
     {:else if tab === "ai"}
       <AiServicesPanel />
+      <AiModSettingsPanel />
       <AiProgramsPanel />
       <ChatPanel />
     {:else}

@@ -1337,6 +1337,24 @@ async fn safe_copies_pack(on_progress: Channel<kit::Progress>) -> Result<safe_co
     blocking(move || safe_copies::pack(Some(&hearing(on_progress)))).await
 }
 
+/// Each place of large files, the room it takes on the disk, and how it is kept small or why not (0.226.0). Only reads.
+#[tauri::command]
+async fn safe_copies_small(on_progress: Channel<kit::Progress>) -> Result<safe_copies::CopyResult, Failure> {
+    blocking(move || safe_copies::small(Some(&hearing(on_progress)))).await
+}
+
+/// Keeps large files small in place, once the owner confirms (0.226.0).
+#[tauri::command]
+async fn safe_copies_keep_small(on_progress: Channel<kit::Progress>) -> Result<safe_copies::CopyResult, Failure> {
+    blocking(move || safe_copies::keep_small(Some(&hearing(on_progress)))).await
+}
+
+/// The daily run leaves large files alone from now on (0.226.0).
+#[tauri::command]
+async fn safe_copies_stop_small(on_progress: Channel<kit::Progress>) -> Result<safe_copies::CopyResult, Failure> {
+    blocking(move || safe_copies::stop_small(Some(&hearing(on_progress)))).await
+}
+
 /// Restore: copies one set, or one training of it, into a folder the owner picked, once they confirm (0.43.0).
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
@@ -1469,8 +1487,9 @@ async fn decisions_list() -> Result<serde_json::Value, Failure> {
 
 /// The lines an AI program needs to start the kit's MCP server (0.70.0, Settings → AI). Only reads.
 #[tauri::command]
-async fn ai_programs_setup() -> Result<serde_json::Value, Failure> {
-    blocking(ai_programs::read).await
+async fn ai_programs_setup(app: tauri::AppHandle) -> Result<serde_json::Value, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || ai_programs::read(&data)).await
 }
 
 /// AI services for help on pages (0.71.0, Settings → AI): the services, the person's choices, where each key comes from, and the
@@ -1605,6 +1624,13 @@ async fn ai_answer_call(
 async fn ai_choose_tools(app: tauri::AppHandle, on: bool) -> Result<companion_core::ai::Status, Failure> {
     let data = data_folder(&app)?;
     blocking(move || companion_core::ai::choose_tools(&data, on)).await
+}
+
+/// Keeps whether an AI that asks the kit's reports may read mods' saved settings too (0.226.0); off until switched on.
+#[tauri::command]
+async fn ai_choose_mod_settings(app: tauri::AppHandle, on: bool) -> Result<companion_core::ai::Status, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || companion_core::ai::choose_mod_settings(&data, on)).await
 }
 
 /// The Chat page's switch, the agents with whether each is on this computer, and the one running (0.74.0). Only reads.
@@ -3542,6 +3568,9 @@ pub fn run() {
             safe_copies_daily,
             safe_copies_packing,
             safe_copies_pack,
+            safe_copies_small,
+            safe_copies_keep_small,
+            safe_copies_stop_small,
             safe_copies_set_daily,
             claims_list,
             decisions_list,
@@ -3565,6 +3594,7 @@ pub fn run() {
             ai_send,
             ai_answer_call,
             ai_choose_tools,
+            ai_choose_mod_settings,
             chat_status,
             chat_switch,
             chat_choose,

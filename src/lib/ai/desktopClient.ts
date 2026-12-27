@@ -152,6 +152,11 @@ export async function answerCall(
   );
 }
 
+/** Keeps whether an AI that asks the reports may read mods' saved settings, plainly harmless values only (0.226.0). */
+export async function chooseAiModSettings(on: boolean): Promise<Status> {
+  return ask<AiStatus, Status>("ai_choose_mod_settings", { on }, ready);
+}
+
 /** Keeps whether the model may ask the tool kit's reports while it answers (0.73.0). */
 export async function chooseAiTools(on: boolean): Promise<Status> {
   return ask<AiStatus, Status>("ai_choose_tools", { on }, ready);

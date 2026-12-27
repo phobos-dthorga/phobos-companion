@@ -468,6 +468,7 @@ export const sampleAiStatus = {
   keyStore: "Windows Credential Manager",
   ready: true,
   tools: true,
+  modSettings: false,
   month: {
     month: "2026-11",
     answers: 3,

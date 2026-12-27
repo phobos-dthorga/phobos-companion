@@ -3,6 +3,7 @@
   import { LOCALE, t } from "../i18n/runtime";
   import AskSession from "../notes/AskSession.svelte";
   import EarlierCopies from "./EarlierCopies.svelte";
+  import KeptSmall from "./KeptSmall.svelte";
   import ProgressBar from "../shell/ProgressBar.svelte";
   import { heard, started } from "../shell/progress";
   import { formatWhen } from "../shell/dates";
@@ -25,6 +26,7 @@
     RUNS_A_DAY,
     kindKey,
     listKey,
+    roomOf,
     setName,
     summarise,
     unsentOf,
@@ -445,6 +447,13 @@
                     name: destinationWords(destination.name),
                     folder: destination.folder,
                   })}
+              {#if roomOf(found.status.sets, destination.name).bytes > 0}
+                {@const held = roomOf(found.status.sets, destination.name)}
+                {t("safe-copies-destination-room", {
+                  size: formatSize(held.bytes, LOCALE),
+                  room: formatSize(held.disk, LOCALE),
+                })}
+              {/if}
               {#if (destination.unsent ?? 0) > 0}
                 <strong
                   >{t("safe-copies-unsent", {
@@ -578,6 +587,7 @@
       {/each}
     {/if}
     <EarlierCopies />
+    <KeptSmall />
     {#if daily.state === "ready" || daily.state === "failed"}
       <div class="daily" role="group" aria-labelledby="safe-copies-daily-title">
         <h3 id="safe-copies-daily-title">{t("safe-copies-daily-title")}</h3>

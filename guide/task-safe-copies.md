@@ -20,6 +20,8 @@ If a copy could not be sent to the private repository, the card says how many ar
 
 **Earlier copies, kept small** says how much room the older copies of your saves would give back if packed. Press **Pack the earlier copies**, then **Yes, pack them**; from then on the daily run packs new ones too. The newest copy of every save stays a plain file. Each packed copy is checked before its plain one goes, and **Restore…** and **Check the copies** read packed ones as before. It stops by itself when a game starts, and carries on at the next run.
 
+**Large files, kept small in place** does the same for files that must stay readable: the tools' own indexes and the newest copy of each save. Press **Keep them small**, then **Yes, keep them small**. The disk does it, so nothing has to be unpacked. A file written again is large until the next daily run. A folder that looks synced, a game's own folder and Steam's are never touched. **Stop keeping new ones small** makes the daily run leave them alone; those already small stay so.
+
 **Kept, no longer copied** lists copies of files the tools no longer take: a save that left your newest pair, or a file gone from its folder. A save that is a folder, as in Kenshi or Ostranauts, is one row. They stay until you press **Let go…** on one and **Remove the copy**; the file it was made from is never touched.
 
 A set made from a game's own files says **Made from a game's files**. It goes only to a folder marked private and local, and **Not kept here** shows where it may not go. Nothing at its source is ever deleted, and no copy in use. A set that keeps a set number of older copies, such as your saves (the newest pair, with five older copies of each), lets the oldest go; every other older copy stays.

@@ -1,6 +1,6 @@
 # D'thorga Companion: design record (9 Nov 2026)
 
-**Status (27 Dec 2026): a decision log, through 0.225.0.** Each section is one piece of work: what the owner asked, what they
+**Status (27 Dec 2026): a decision log, through 0.226.0.** Each section is one piece of work: what the owner asked, what they
 chose, what the agent chose for them to revise, and the risk where one was graded. **How each piece works is in
 [architecture.md](architecture.md)** ("How each part works"); what each version delivered is in the [changelog](../CHANGELOG.md);
 how to use it is the Guide (F1 in the program). Planning documents of finished work are in [history/](history/README.md).
@@ -2789,3 +2789,25 @@ editor unsaved, the kit's check is shown first, the person's own text can be bro
 **Agent choices, owner to revise:** only Publish's Workshop page declares an editor so far; the card list beside it could be next; a text over
 10,000 characters is not sent for rewriting; a note goes to Claude Code only through Visual Studio Code, whose address its own registry entry
 gives; **Open screen notes in Chat** is a switch of its own, off, though the Chat page has one already.
+
+## Files kept small in place, and mods' settings for an AI (built 27 Dec 2026, 0.226.0, kit 1.341.0)
+
+**The design is phobos-rimworld's** [companion-seven-things.md](https://github.com/phobos-dthorga/phobos-rimworld/blob/main/docs/development/companion-seven-things.md),
+rows CG38 to CG42 (slices cg-s8 and cg-s9). The owner's answers: "Caches and the newest save copies" and "Offered, with marked values hidden"
+(23 Dec 2026), and "Only the big files" (27 Dec 2026). How the disk's compression is asked for is in the kit's guide to safe copies, and what
+an AI sees is in its guide to the reports server.
+
+| Question | Files kept small | Mods' settings for an AI |
+| --- | --- | --- |
+| What does it let the person do? | Keep indexes and the newest save copies in less room, still readable by every program | Ask an AI what a mod is set to |
+| What does it stop them doing? | Nothing | Nothing |
+| How does it change the way they work? | Not at all, day to day | Questions about settings need no pasting |
+| What outside it notices? | Clean up's sizes, and the daily run | Help on pages, the AI programs, the Chat page's agent |
+
+**Risk: low for the files (agent's grade)**: the disk does it, a copy is hashed before and after, and a file written again is only large again.
+**Moderate for the settings**: a value sent to an online AI can't be taken back. So the switch starts off, and the kit shows only what is
+plainly harmless.
+
+**Agent choices, owner to revise:** the first press is on Safe copies and not on Clean up, beside packing, which it resembles; the switch is one
+for all three ways an AI asks, with a panel of its own, so it is seen whichever is used; pasted lines are never changed by the Companion,
+so the panel says to copy them again.

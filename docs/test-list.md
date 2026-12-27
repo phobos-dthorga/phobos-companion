@@ -86,12 +86,12 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 | 20 | The tool kit ready beforehand (0.215.0) | Open **Decisions**, **Picks** and **Home** three times each, then **About** and its tab **How fast pages open**, and press each page in the table | Every page shows what it did before. Decisions and Picks took no longer than in 0.214.0, and usually about a tenth of a second less |
 | 21 | An update with the kit waiting (0.215.0) | With this version open for a minute, install the next one, by **Install now** or by closing the Companion | It installs without asking about a file or a Python in use, and no Python of the Companion's is left in Task Manager after closing |
 | 13 | How fast pages open (0.208.0) | Open **Mods**, **Tests** and **Home** three times each, then **About** and its tab **How fast pages open**. Press **Tests** in the table | The three pages are in the table with the time you waited, their tools and the window's memory, and Tests shows below it version by version |
-
 | 24 | Look again on any page (0.217.0) | Open **Code map**, choose something, and press **Look again** at the top, then **R**. Do the same on **Publish**, with a word changed in a page's text and not saved | A bar shows and what was on screen stays, then the new answer. Publish keeps your changed text and says it was not read again |
-
 | 26 | The panel on the right stays in view (0.218.0) | With **Follow along** on, stay on a method with a long history in your editor. On **Home**, scroll the panel, then the page. Press **Save a picture** | Home is no longer than before the history came. The panel stays in view, and scrolls by itself. The picture holds the whole history |
 | 41 | A note opened in Claude Code (0.225.0) | Save a note with **!**, then press **Start in Claude Code** | Visual Studio Code comes forward with Claude Code's panel open and the note's words in its box, not sent |
 | 42 | A note opened in Chat (0.225.0) | In **Settings**, on the **AI** tab, switch on **Open screen notes in Chat** (Chat itself on too). Save a note, press **Open in Chat**, and start the agent | The message box holds the note's words, and nothing has gone until you press **Send** |
+| 43 | Large files kept small (0.226.0) | Open **Safe copies** and find **Large files, kept small in place**. Press **Keep them small**, then **Yes, keep them small**, with no game running | Each place says its size and the room it takes. Afterwards a line says how many files are kept small, and what they took and now take. Tests, the save explorer and **Check the copies** work as before |
+| 44 | Mods' settings kept from an AI (0.226.0) | In **Settings**, on the **AI** tab, look at **Let AI read your mods' settings**, switch it **On**, and look at the lines under **AI programs** | It starts **Off**. Once on, the lines hold `--mod-settings`. Asked what a mod is set to, an AI names switches and numbers, and says the rest is hidden |
 
 ## Mod list
 

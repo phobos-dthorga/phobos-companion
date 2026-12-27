@@ -148,3 +148,14 @@ fn packing_only_looks_until_it_is_asked_to_pack() {
     );
     assert!(pack_arguments(games, true).contains(&"--apply".to_owned()));
 }
+
+#[test]
+fn keeping_files_small_only_looks_until_it_is_asked() {
+    let games = Path::new("D:/list/games.json");
+    assert_eq!(
+        small_arguments(games, None),
+        ["safe-copies", "small", "--games", "D:/list/games.json", "--no-redact", "--json"]
+    );
+    assert!(small_arguments(games, Some("--apply")).contains(&"--apply".to_owned()));
+    assert!(small_arguments(games, Some("--off")).contains(&"--off".to_owned()));
+}

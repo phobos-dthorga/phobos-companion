@@ -10,11 +10,13 @@ import type {
   CopyResult,
   DailyReading,
   DailyRun,
+  KeptSmall,
   ListRef,
   Packing,
   PackingReading,
   RepositoryCopies,
   SafeCopiesReading,
+  SmallReading,
 } from "./types";
 
 /** Every list of safe copies a game's Home shows, read by the host through the kit (0.42.0; the game's own list, 0.44.0). */
@@ -156,6 +158,46 @@ export async function packCopies(
     "safe_copies_pack",
     { onProgress: progressChannel(onProgress) },
     packingOf,
+  );
+}
+
+function smallOf(result: CopyResult): SmallReading {
+  const small = result?.data as unknown as KeptSmall | undefined;
+  return {
+    state: "ready",
+    small: Array.isArray(small?.places) ? small : null,
+  };
+}
+
+/** Each place of large files, the room it takes on the disk, and how it is kept small or why not (0.226.0). Only reads. */
+export async function readSmall(
+  onProgress?: OnProgress,
+): Promise<SmallReading> {
+  if (inBrowser()) return BROWSER;
+  return ask<CopyResult, SmallReading>(
+    "safe_copies_small",
+    { onProgress: progressChannel(onProgress) },
+    smallOf,
+  );
+}
+
+/** Keeps them small, after the owner's yes; the daily run then keeps up (0.226.0). */
+export async function keepSmall(
+  onProgress?: OnProgress,
+): Promise<SmallReading> {
+  return ask<CopyResult, SmallReading>(
+    "safe_copies_keep_small",
+    { onProgress: progressChannel(onProgress) },
+    smallOf,
+  );
+}
+
+/** The daily run leaves them alone from now on (0.226.0). */
+export async function stopKeepingSmall(): Promise<SmallReading> {
+  return ask<CopyResult, SmallReading>(
+    "safe_copies_stop_small",
+    { onProgress: progressChannel() },
+    smallOf,
   );
 }
 

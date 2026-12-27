@@ -554,7 +554,9 @@ fn go(
     ready: &ai::Ready,
     on_event: &mut dyn FnMut(Event),
 ) -> Result<Step, Failure> {
-    let step = drive(&mut conversation, ready, &ai_client::ask, &ai_tools::call, on_event);
+    let mod_settings = ai::offers_mod_settings(data);
+    let answer = |asked: &ToolCall| ai_tools::call(asked, mod_settings);
+    let step = drive(&mut conversation, ready, &ai_client::ask, &answer, on_event);
     match &step {
         Step::Waiting { .. } => {
             *PENDING.lock().map_err(|_| Failure::refused("the question could not be kept"))? = Some(conversation);
@@ -579,7 +581,7 @@ pub fn send(data: &Path, id: u64, on_event: &mut dyn FnMut(Event)) -> Result<Ste
         conversation.started = true;
         if conversation.prepared.tools {
             // The tools come from the kit; if it cannot say, the question goes without them.
-            conversation.tools = ai_tools::definitions().unwrap_or_default();
+            conversation.tools = ai_tools::definitions(ai::offers_mod_settings(data)).unwrap_or_default();
             conversation.tools_unavailable = conversation.tools.is_empty();
         }
     }

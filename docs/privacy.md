@@ -34,6 +34,10 @@ services**, only on your press: they send exactly the
 text shown to you first (with a text you are editing, its unsaved changes too), to the service you chose, under that service's own privacy terms. A model on your own computer (Ollama,
 LM Studio) sends nothing anywhere.
 
+**What your mods are set to is kept from every AI** until you switch on **Let AI read your mods' settings** in Settings → AI. It then sees only
+true or false, a number, or one short plain word. Text, addresses, paths, and any value whose name looks like a key or a password are
+hidden, and only their count is said.
+
 ## What it never does
 
 - Its window never goes online by itself: the part that draws it has no network at all. A plugin's own page is drawn there too.

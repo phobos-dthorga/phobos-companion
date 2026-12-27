@@ -37,6 +37,7 @@ const RESTORE: &str = "restore";
 const LET_GO: &str = "let-go";
 const SCHEDULE: &str = "schedule";
 const PACK: &str = "pack";
+const SMALL: &str = "small";
 /// The kit's rule for a set's or a training's name: letters, digits, dots, dashes and underscores, starting with a letter or digit.
 const MAX_SET_NAME: usize = 81;
 const CONFIG: [&str; 2] = ["config", "safe-copies.json"];
@@ -223,6 +224,32 @@ pub fn packing(listener: Option<kit::Listener>) -> Result<CopyResult, Failure> {
 pub fn pack(listener: Option<kit::Listener>) -> Result<CopyResult, Failure> {
     allowed_by_manifest(&kit::read_manifest()?, TOOL, PACK).map_err(Failure::refused)?;
     Ok(result_of(&kit::run_hearing(TOOL, &pack_arguments(&games::list_file(), true), listener)?))
+}
+
+/// Keeping large files small in place, the tools' indexes and the newest save copies (0.226.0; the owner's cards of 23 and 27 Dec 2026,
+/// kit 1.341.0): only looked at, or with `--apply` done, or with `--off` left alone by the daily run again.
+pub fn small_arguments(games: &Path, how: Option<&'static str>) -> Vec<String> {
+    let arguments = Args::new(TOOL, SMALL).path("--games", games);
+    let arguments = if let Some(flag) = how { arguments.flag(flag) } else { arguments };
+    arguments.flag("--no-redact").json()
+}
+
+/// Each place, the room it takes on the disk, and how it is kept small or why it can't be. Only reads.
+pub fn small(listener: Option<kit::Listener>) -> Result<CopyResult, Failure> {
+    Ok(result_of(&kit::run_hearing(TOOL, &small_arguments(&games::list_file(), None), listener)?))
+}
+
+/// Keeps them small, on the owner's yes. The disk's own compression does it, so every program reads them as before; it stops when a
+/// game starts, and lets the daily run keep up from then on.
+pub fn keep_small(listener: Option<kit::Listener>) -> Result<CopyResult, Failure> {
+    allowed_by_manifest(&kit::read_manifest()?, TOOL, SMALL).map_err(Failure::refused)?;
+    Ok(result_of(&kit::run_hearing(TOOL, &small_arguments(&games::list_file(), Some("--apply")), listener)?))
+}
+
+/// The daily run leaves them alone from now on; what is small stays so until it is written again.
+pub fn stop_small(listener: Option<kit::Listener>) -> Result<CopyResult, Failure> {
+    allowed_by_manifest(&kit::read_manifest()?, TOOL, SMALL).map_err(Failure::refused)?;
+    Ok(result_of(&kit::run_hearing(TOOL, &small_arguments(&games::list_file(), Some("--off")), listener)?))
 }
 
 /// A set's or a training's name, as the kit allows them.

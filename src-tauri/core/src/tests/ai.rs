@@ -255,6 +255,21 @@ fn the_tool_kits_reports_start_on_and_the_choice_is_kept() {
 }
 
 #[test]
+fn mods_settings_are_kept_from_ai_until_switched_on() {
+    let data = scratch();
+    assert!(!status_with(&data, &no_environment, &Empty).mod_settings);
+    assert!(!offers_mod_settings(&data));
+    choose_mod_settings(&data, true).unwrap();
+    choose_tools(&data, false).unwrap();
+    assert!(offers_mod_settings(&data), "another choice keeps it");
+    choose_mod_settings(&data, false).unwrap();
+    assert!(!status_with(&data, &no_environment, &Empty).mod_settings);
+    fs::write(data.join(CHOICES), r#"{"modSettings": "yes"}"#).unwrap();
+    assert!(!offers_mod_settings(&data), "only true itself switches it on");
+    fs::remove_dir_all(&data).unwrap();
+}
+
+#[test]
 fn the_months_count_adds_only_that_month() {
     let data = scratch();
     record_usage(&data, "ollama", "llama3.2", "explain-fault", Some(100), Some(20), Some(4_500)).unwrap();

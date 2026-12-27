@@ -162,8 +162,8 @@ pub fn choose_notes(data: &Path, on: bool) -> Result<Status, Failure> {
 }
 
 /// The tool kit's MCP server, as the protocol hands one to an agent: the kit's own `mcp setup` lines, with an absolute command.
-fn kit_server() -> Option<Value> {
-    let setup = ai_programs::read().ok()?;
+fn kit_server(data: &Path) -> Option<Value> {
+    let setup = ai_programs::read(data).ok()?;
     let command = setup["command"].as_str().filter(|c| Path::new(c).is_absolute())?;
     let env: Vec<Value> = setup["env"]
         .as_object()
@@ -297,7 +297,7 @@ pub fn start(data: &Path, game: &str, repository: &str, on_event: OnEvent) -> Re
     if let Err(problem) = client.initialize(env!("CARGO_PKG_VERSION"), START) {
         return Err(failed(&mut child, problem));
     }
-    let server = kit_server();
+    let server = kit_server(data);
     let kit_reports = server.is_some();
     if let Err(problem) = client.new_session(&found.path, server.into_iter().collect(), START) {
         return Err(failed(&mut child, problem));

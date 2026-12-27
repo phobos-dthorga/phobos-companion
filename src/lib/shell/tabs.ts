@@ -73,7 +73,7 @@ export const PAGE_TABS: Partial<Record<PageName, Tab[]>> = {
     {
       id: "ai",
       words: "settings-tab-ai",
-      panels: ["ai-services", "ai-programs", "chat"],
+      panels: ["ai-services", "ai-mod-settings", "ai-programs", "chat"],
     },
   ],
   mods: [

@@ -4,10 +4,36 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.226.0] - 2026-12-27
+
+**Large files can be kept small on the disk while every program still reads them, and an AI may read your mods' settings once you say so**
+(slice cg-s8.2 and slice cg-s9.2 of phobos-rimworld; tool kit 1.341.0). For anyone with safe copies, and anyone who uses an AI with the
+tool kit's reports. **One new setting: Let AI read your mods' settings**, off, in Settings, on the AI tab. docs/design-record.md.
+
+### Added
+
+- **Large files, kept small in place**, on Safe copies: the tools' indexes and the newest copy of each save, with their size, the room they
+  take on the disk, and how each is kept small or why it can't be. **Keep them small** does it after your yes, and the daily run then keeps
+  up. src/lib/safecopies/KeptSmall.svelte.
+- **Stop keeping new ones small** makes the daily run leave them alone again.
+- **Let AI read your mods' settings**: an AI that asks the reports may ask what your mods are set to. It sees only true or false, a number,
+  or one short plain word; anything else is hidden and counted. src/lib/ai/AiModSettingsPanel.svelte.
+
+### Changed
+
+- **The folder your safe copies go to says the room it takes on the disk**, beside the size of its files.
+- **Clean up counts what removing a group really frees**, and says what its files hold where the disk keeps them small.
+- **The lines for AI programs follow that switch.** Copy them into a program again after changing it.
+- **Tool kit 1.341.0, from 1.340.0.**
+
+### Fixed
+
+- **Tests shows six rows it had left out** (24, 26 and 41 to 44): two blank lines cut the list's table short. docs/test-list.md.
+
 ## [0.225.0] - 2026-12-27
 
 **The AI can write a whole new Workshop page for you to compare with your own, and a note you save can go straight to a session**
-(slices cg-s6.2, cg-s6.3, cg-s6.5 and cg-s6.6 of phobos-rimworld; tool kit 1.340.0). For every game with a Workshop catalogue, and anyone
+(slice cg-s6.2, slice cg-s6.3, slice cg-s6.5 and slice cg-s6.6 of phobos-rimworld; tool kit 1.340.0). For every game with a Workshop catalogue, and anyone
 who works with AI agent sessions. **One new setting: Open screen notes in Chat**, off, in Settings, on the AI tab, under Chat with an
 agent. docs/design-record.md.
 

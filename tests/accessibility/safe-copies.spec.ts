@@ -201,6 +201,69 @@ function packingAnswer(wait: string | null) {
   };
 }
 
+/** Large files kept small in place (kit 1.341.0): indexes that wait, save copies that wait, and a folder that can't. */
+function smallAnswer(started: string | null, done = false) {
+  const place = (over: object) => ({
+    name: "Indexes the tools build",
+    kind: "cache",
+    folders: [],
+    fileSystem: "NTFS",
+    way: "windows",
+    why: null,
+    says: "Windows keeps each file small, and every program reads it as before.",
+    files: 316,
+    bytes: 6_250_000_000,
+    disk: 6_250_000_000,
+    small: 0,
+    waiting: 300,
+    waitingBytes: 6_000_000_000,
+    stays: 0,
+    staysShare: null,
+    ...over,
+  });
+  return {
+    ok: true,
+    title: "Would keep 380 large files small",
+    refusal: null,
+    data: {
+      ok: true,
+      applied: done,
+      started,
+      refused: null,
+      stopped: null,
+      wait: null,
+      places: [
+        place(
+          done
+            ? {
+                disk: 1_700_000_000,
+                waiting: 0,
+                waitingBytes: 0,
+                stays: 2,
+                staysShare: 0.93,
+                done: {
+                  files: 298,
+                  bytes: 5_900_000_000,
+                  disk: 1_600_000_000,
+                  stayed: 2,
+                  failed: [],
+                },
+              }
+            : {},
+        ),
+        place({
+          name: "The newest copy of each save",
+          files: 80,
+          waiting: 0,
+          waitingBytes: 0,
+          way: null,
+          why: "it looks synced or shared (Dropbox)",
+        }),
+      ],
+    },
+  };
+}
+
 function packedAnswer() {
   const answer = packingAnswer(null);
   return {
@@ -231,6 +294,7 @@ async function open(
   daily = dailyAnswer(null),
   setTo = dailyAnswer("03:00"),
   wait: string | null = null,
+  small: unknown = smallAnswer(null),
 ) {
   await mockHost(page, {
     safe_copies_daily: { result: daily },
@@ -239,6 +303,9 @@ async function open(
     kit_status: healthyKit,
     safe_copies_packing: { result: packingAnswer(wait) },
     safe_copies_pack: { result: packedAnswer() },
+    safe_copies_small: { result: small },
+    safe_copies_keep_small: { result: smallAnswer("2026-12-27", true) },
+    safe_copies_stop_small: { result: { ...smallAnswer(null), data: {} } },
     safe_copies_status: { result: copies },
     safe_copies_copy: {
       progress: [
@@ -508,6 +575,64 @@ test.describe("Safe copies, its own page since 0.95.0 (0.42.0)", () => {
     await expect(
       earlier.getByRole("button", { name: "Pack the earlier copies" }),
     ).toBeDisabled();
+  });
+
+  test("large files say the room they take, and are kept small only after a yes (0.226.0)", async ({
+    page,
+  }) => {
+    await open(page, COPIES);
+    const small = page.getByRole("group", {
+      name: "Large files, kept small in place",
+    });
+    await expect(small).toContainText("Indexes the tools build");
+    await expect(small).toContainText(
+      "Left alone: it looks synced or shared (Dropbox).",
+    );
+    await expect(small).toContainText("300 files could take less room");
+    await expect(
+      small.getByRole("button", { name: "Stop keeping new ones small" }),
+    ).toHaveCount(0);
+    await small.getByRole("button", { name: "Keep them small" }).click();
+    const ask = small.getByRole("group", { name: "Waiting for your yes" });
+    await noViolations(page);
+    await expect(small.getByRole("status")).toHaveCount(0);
+    await ask.getByRole("button", { name: "Yes, keep them small" }).click();
+    await expect(small.getByRole("status")).toContainText(
+      "298 files are kept small",
+    );
+    await expect(small.getByRole("status")).toContainText(
+      "2 were left as they were",
+    );
+  });
+
+  test("once started, the daily run can be told to leave large files alone (0.226.0)", async ({
+    page,
+  }) => {
+    await open(
+      page,
+      COPIES,
+      undefined,
+      undefined,
+      null,
+      smallAnswer("2026-12-27", true),
+    );
+    const small = page.getByRole("group", {
+      name: "Large files, kept small in place",
+    });
+    await expect(small).toContainText("the daily run keeps up");
+    await expect(small).toContainText(
+      "2 are left as they were, since they would still take 93% of their size.",
+    );
+    await expect(
+      small.getByRole("button", { name: "Keep them small" }),
+    ).toHaveCount(0);
+    await small
+      .getByRole("button", { name: "Stop keeping new ones small" })
+      .click();
+    await expect(small.getByRole("status")).toContainText(
+      "leaves large files alone from now on",
+    );
+    await noViolations(page);
   });
 
   test("the daily run is set with a press and says when it runs (0.44.0)", async ({

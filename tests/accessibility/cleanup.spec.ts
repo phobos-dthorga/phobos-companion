@@ -119,7 +119,7 @@ test.describe("Clean up (0.27.0)", () => {
     ).toHaveAttribute("aria-pressed", "false");
     await expect(
       panel.getByRole("button", { name: /^Install backups/ }),
-    ).toContainText("Packed: it holds 20 GB");
+    ).toContainText("Kept small: its files hold 20 GB in full");
     await expect(
       panel.getByRole("button", { name: /^Kit build folder/ }),
     ).toHaveAttribute("aria-pressed", "true");

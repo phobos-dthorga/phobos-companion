@@ -4,6 +4,7 @@
 //! **only reports the manifest calls `reads`, repositories by name from the games list, no paths, every answer redacted**, all
 //! checked by the kit. This module only hands the model's call over whole and reads the answer back.
 
+use crate::ai_programs::offering;
 use companion_core::ai_client::{Tool, ToolCall};
 use companion_core::args::Args;
 use companion_core::failure::Failure;
@@ -15,9 +16,10 @@ const NAMES: [&str; 3] = ["find_reports", "describe_report", "ask_report"];
 /// The most characters of a model's arguments handed to the kit, as `mcp call` takes them.
 const MAX_ARGUMENTS: usize = 8_000;
 
-/// The three tools as the kit describes them, with the games list's repositories in `ask_report`.
-pub fn definitions() -> Result<Vec<Tool>, Failure> {
-    let answer = kit::run(TOOL, &Args::new(TOOL, "tools").json())?;
+/// The three tools as the kit describes them, with the games list's repositories in `ask_report`; with mods' saved settings among
+/// the reports only while the person's switch is on (0.226.0).
+pub fn definitions(mod_settings: bool) -> Result<Vec<Tool>, Failure> {
+    let answer = kit::run(TOOL, &offering(Args::new(TOOL, "tools"), mod_settings).json())?;
     Ok(tools_of(&answer["data"]))
 }
 
@@ -37,7 +39,7 @@ pub fn tools_of(data: &Value) -> Vec<Tool> {
 }
 
 /// The kit's arguments for one call: a tool of the three, and the model's arguments as one JSON object of a sane length.
-pub fn call_arguments(call: &ToolCall) -> Result<Vec<String>, String> {
+pub fn call_arguments(call: &ToolCall, mod_settings: bool) -> Result<Vec<String>, String> {
     if !NAMES.contains(&call.name.as_str()) {
         return Err(format!("there is no tool {:?}", call.name));
     }
@@ -48,12 +50,13 @@ pub fn call_arguments(call: &ToolCall) -> Result<Vec<String>, String> {
     if arguments.len() > MAX_ARGUMENTS {
         return Err(format!("the arguments are longer than {MAX_ARGUMENTS} characters"));
     }
-    Ok(Args::new(TOOL, "call").given("--tool", &call.name).given("--arguments", &arguments).json())
+    let asked = Args::new(TOOL, "call").given("--tool", &call.name).given("--arguments", &arguments);
+    Ok(offering(asked, mod_settings).json())
 }
 
 /// One call answered by the kit: its text, and whether it was refused or failed. Never an error: a model is told in words.
-pub fn call(call: &ToolCall) -> (String, bool) {
-    let arguments = match call_arguments(call) {
+pub fn call(call: &ToolCall, mod_settings: bool) -> (String, bool) {
+    let arguments = match call_arguments(call, mod_settings) {
         Ok(arguments) => arguments,
         Err(problem) => return (problem, true),
     };

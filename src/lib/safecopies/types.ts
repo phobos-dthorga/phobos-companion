@@ -8,6 +8,9 @@ export interface DestinationState {
   files?: number;
   why?: string;
   problem?: string;
+  /** Kit 1.341.0, in the plain folder: what the copies hold, and the room they take on the disk. */
+  bytes?: number;
+  disk?: number;
 }
 
 /** One set, or one training of a set, with its kind and its state at each destination. */
@@ -161,6 +164,49 @@ export type PackingReading =
   | { state: "browser" }
   | Failed
   | { state: "ready"; packing: Packing | null };
+
+/** One place of large files kept small in place (0.226.0; kit 1.341.0 `safe-copies small`). */
+export interface SmallPlace {
+  name: string;
+  files: number;
+  bytes: number;
+  /** The room it takes on the disk; null where the file system won't say. */
+  disk: number | null;
+  waiting: number;
+  waitingBytes: number;
+  /** Files left plain, as they would hardly shrink, and what share of their size they would take. */
+  stays: number;
+  staysShare: number | null;
+  /** How this place can be kept small ("windows", "mark"), or null when it can't, with why. */
+  way: string | null;
+  why: string | null;
+  says: string | null;
+  done?: {
+    files?: number;
+    bytes?: number;
+    disk?: number;
+    stayed?: number;
+    marked?: number;
+    failed: { path: string; error: string }[];
+  } | null;
+}
+
+export interface KeptSmall {
+  /** When the owner first pressed it, or null while the daily run leaves these files alone. */
+  started: string | null;
+  refused: string | null;
+  stopped: string | null;
+  /** Why it would wait now, such as a running game. */
+  wait: string | null;
+  places: SmallPlace[];
+}
+
+/** `small` is null when the tool kit in use does not do this yet. */
+export type SmallReading =
+  | { state: "reading" }
+  | { state: "browser" }
+  | Failed
+  | { state: "ready"; small: KeptSmall | null };
 
 export type SafeCopiesReading =
   | { state: "reading" }

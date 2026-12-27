@@ -2,6 +2,7 @@ import type {
   CopyResult,
   DestinationState,
   ListRef,
+  KeptSmall,
   Packing,
   RepositoryCopies,
   SafeSet,
@@ -201,6 +202,58 @@ export function packedCounts(packing: Packing): {
     packed: done.reduce((n, d) => n + d.packed, 0),
     left: done.reduce((n, d) => n + d.left, 0),
     why: done.find((d) => d.stopped)?.stopped ?? null,
+    failed: failed.length,
+    firstProblem: failed[0] ? `${failed[0].path}: ${failed[0].error}` : null,
+  };
+}
+
+/** What a list's copies hold at one place, and the room they take on the disk there (0.226.0); zero where the kit doesn't say. */
+export function roomOf(
+  sets: SafeSet[],
+  destination: string,
+): { bytes: number; disk: number } {
+  const states = sets.flatMap((s) => s.destinations[destination] ?? []);
+  return {
+    bytes: states.reduce((n, s) => n + (s.bytes ?? 0), 0),
+    disk: states.reduce((n, s) => n + (s.disk ?? s.bytes ?? 0), 0),
+  };
+}
+
+/** What the kept-small panel says over every place (0.226.0): what waits, and whether anything here can be kept small at all. */
+export function smallTotals(small: KeptSmall): {
+  waiting: number;
+  waitingBytes: number;
+  can: boolean;
+} {
+  return {
+    waiting: small.places.reduce((n, p) => n + p.waiting, 0),
+    waitingBytes: small.places.reduce((n, p) => n + p.waitingBytes, 0),
+    can: small.places.some((p) => p.way !== null),
+  };
+}
+
+/** What keeping them small did, over every place. */
+export function smallCounts(small: KeptSmall): {
+  files: number;
+  bytes: number;
+  disk: number;
+  stayed: number;
+  marked: number;
+  why: string | null;
+  failed: number;
+  firstProblem: string | null;
+} {
+  const done = small.places.flatMap((p) => (p.done ? [p.done] : []));
+  const sum = (of: (one: (typeof done)[number]) => number | undefined) =>
+    done.reduce((n, one) => n + (of(one) ?? 0), 0);
+  const failed = done.flatMap((one) => one.failed);
+  return {
+    files: sum((d) => d.files),
+    bytes: sum((d) => d.bytes),
+    disk: sum((d) => d.disk),
+    stayed: sum((d) => d.stayed),
+    marked: sum((d) => d.marked),
+    why: small.stopped,
     failed: failed.length,
     firstProblem: failed[0] ? `${failed[0].path}: ${failed[0].error}` : null,
   };

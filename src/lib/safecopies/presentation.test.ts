@@ -8,11 +8,14 @@ import {
   packedCounts,
   packingTotals,
   listKey,
+  roomOf,
   setName,
+  smallCounts,
+  smallTotals,
   summarise,
   wantsCopy,
 } from "./presentation";
-import type { RepositoryCopies, SafeSet } from "./types";
+import type { RepositoryCopies, SafeSet, SmallPlace } from "./types";
 
 describe("a list's key and the daily run's times (0.44.0)", () => {
   it("keeps a repository's own list apart from the game's list it keeps", () => {
@@ -256,6 +259,81 @@ describe("safe copies on Home", () => {
       plain: 910,
       packed: 31,
       left: 4,
+      why: "a game is running",
+      failed: 1,
+      firstProblem: "x: bad",
+    });
+  });
+});
+
+describe("large files kept small in place (0.226.0)", () => {
+  const place = (over: Partial<SmallPlace>): SmallPlace => ({
+    name: "Indexes",
+    files: 0,
+    bytes: 0,
+    disk: 0,
+    waiting: 0,
+    waitingBytes: 0,
+    stays: 0,
+    staysShare: null,
+    way: "windows",
+    why: null,
+    says: null,
+    ...over,
+  });
+  const over = {
+    started: null,
+    refused: null,
+    stopped: null,
+    wait: null,
+  };
+
+  it("adds up what waits, and knows when no place can be kept small", () => {
+    expect(
+      smallTotals({
+        ...over,
+        places: [
+          place({ waiting: 2, waitingBytes: 300 }),
+          place({ waiting: 1, waitingBytes: 50, way: null, why: "synced" }),
+        ],
+      }),
+    ).toEqual({ waiting: 3, waitingBytes: 350, can: true });
+    expect(smallTotals({ ...over, places: [place({ way: null })] }).can).toBe(
+      false,
+    );
+  });
+
+  it("adds up the room a list's copies take at one place", () => {
+    const at = (bytes?: number, disk?: number) =>
+      set("saves", null, { local: { state: "copied", bytes, disk } });
+    expect(roomOf([at(900, 200), at(100, 100), at()], "local")).toEqual({
+      bytes: 1000,
+      disk: 300,
+    });
+    expect(roomOf([at(900, 200)], "repository")).toEqual({ bytes: 0, disk: 0 });
+  });
+
+  it("counts what was done, on Windows and where folders are marked", () => {
+    expect(
+      smallCounts({
+        ...over,
+        stopped: "a game is running",
+        places: [
+          place({
+            done: { files: 3, bytes: 900, disk: 250, stayed: 1, failed: [] },
+          }),
+          place({
+            done: { marked: 2, failed: [{ path: "x", error: "bad" }] },
+          }),
+          place({ way: null, done: null }),
+        ],
+      }),
+    ).toEqual({
+      files: 3,
+      bytes: 900,
+      disk: 250,
+      stayed: 1,
+      marked: 2,
       why: "a game is running",
       failed: 1,
       firstProblem: "x: bad",

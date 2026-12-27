@@ -306,7 +306,7 @@ check as the press.
 | `answers/<command>/<key>.json` | Host, `kept_answers.rs` | After each slow reading `config/kept-answers.json` names, **without a press** | Only those commands, keys of plain names; with its layout, the kit that made it and how long its last five readings took; written whole and moved into place; never a record (the kit's `records` leaves it out) |
 | `setup.json` | Host, `setup_page.rs` | Settings → Setup, I don't need it | Keys of programs the tools list, sorted, each once; `prefs` |
 | `chat.json` | Host, `chat_page.rs` | Settings → AI, Chat with an agent | On or off (starts off); an agent from `config/chat-agents.json`; how its commands are handled (`refused`, `ask`, `automatic`; Ask when absent), sorted by `companion_core::commands` from `config/chat-commands.json` and run by `companion_core::terminals`; whether a screen note may be opened there (starts off); `prefs` |
-| `ai.json` | Core, `ai.rs` | Settings → AI services: a service, a model, a length | A service from `config/ai-services.json`; a model of one line; `prefs` |
+| `ai.json` | Core, `ai.rs` | Settings → AI: a service, a model, a length, two switches | A service from `config/ai-services.json`; a model of one line; whether an AI may read mods' settings (`modSettings`, off unless `true`); `prefs` |
 | `ai-usage.jsonl` | Core, `ai.rs` | Each answer to **Send**, and each one a plugin's job had asked | Appended: time, service, model, tokens, and what it came to; never the text |
 | The system's key store | Core, `ai_keys.rs` | **Keep this key**, **Forget this key** | Keys for AI services only, under "D'thorga Companion"; never in a file |
 | `themes/<id>.json`, `chosen.json` | Core, `themes.rs` | Keep, Import, Remove, Use | Shape, ≤ 32 KB, contrast on every surface |
@@ -502,7 +502,7 @@ The mechanism behind each page's rule in `AGENTS.md`. Every change also passes t
 - **Report links** (`report_links.rs`): the kit's `issue-links where` names each mod's repository; our new-issue text is kept
   first in `report-drafts/report.md`; listing their issues is `issue-links issues`, keyless, with Their reports on.
 - **Records** (`records_backup.rs`): `records backup` into the folder the setting `recordsBackupPath` names.
-- **Safe copies** (`safe_copies.rs`): `safe-copies run`, `verify`, `restore`, `let-go --apply`, `schedule` and `pack` (a preview
+- **Safe copies** (`safe_copies.rs`): `safe-copies run`, `verify`, `restore`, `let-go --apply`, `schedule`, `small` (large files kept small in place; `--apply` and `--off` on a press) and `pack` (a preview
   without `--apply`, for every list on the games list); set names and times of day are checked.
 - **Settings in play** (`settings_play_page.rs`): the game's reader is found by its surface, `settings-in-play`; one mod at a time,
   since every value at once is some 28 MB. `put-back` runs only for a file and time the last answer offered, and writes only after

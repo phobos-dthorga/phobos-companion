@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { onMount } from "svelte";
   import { t } from "../i18n/runtime";
   import FailurePanel from "../shell/FailurePanel.svelte";
   import ProgressBar from "../shell/ProgressBar.svelte";
   import { started } from "../shell/progress";
   import { readAiProgramsSetup } from "./desktopClient";
+  import { ai } from "./state.svelte";
   import type { AiProgramsReading } from "./types";
 
   /**
@@ -30,7 +30,12 @@
     }
   }
 
-  onMount(load);
+  /** Read as the panel opens, and again when the switch above changes what the lines say (0.226.0). */
+  const offered = $derived(ai.status?.modSettings === true);
+  $effect(() => {
+    void offered;
+    void load();
+  });
 </script>
 
 <section

@@ -99,6 +99,9 @@ async function open(
     set_setting: { result: saved },
     ai_programs_setup: { result: sampleAiSetup },
     ai_status: { result: aiStatus },
+    ai_choose_mod_settings: {
+      result: { ...sampleAiStatus, modSettings: true },
+    },
     ai_choose_service: {
       result: { ...sampleAiStatus, chosen: "anthropic", ready: false },
     },
@@ -237,6 +240,30 @@ for (const [name, viewport] of [
           document.documentElement.clientWidth,
       );
       expect(overflow).toBeLessThanOrEqual(0);
+    });
+
+    test("mods' settings are kept from an AI until switched on (0.226.0)", async ({
+      page,
+    }) => {
+      await open(page);
+      await openTab(page, "AI");
+      const panel = page.locator("#settings-ai-mod-settings");
+      await expect(panel.getByRole("button", { name: "Off" })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+      await panel.getByRole("button", { name: "On" }).click();
+      await expect(panel.getByRole("button", { name: "On" })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+      await expect(panel.getByRole("status")).toContainText(
+        "an AI may ask what your mods are set to",
+      );
+      await expect(page.locator("#settings-ai-programs")).toContainText(
+        '"mcpServers"',
+      );
+      await audit(page);
     });
 
     test("the AI tab's services say what runs where, and an online one asks for its key and its switch", async ({

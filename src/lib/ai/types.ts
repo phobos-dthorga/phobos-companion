@@ -77,6 +77,8 @@ export type AiStatus = {
   length: AiLength;
   /** Whether the model may ask the tool kit's reports while it answers (0.73.0). */
   tools: boolean;
+  /** Whether an AI that asks the reports may read mods' saved settings too (0.226.0); off until switched on. */
+  modSettings: boolean;
   /** Whether AI services is on in Settings → Going online. */
   onlineOn: boolean;
   /** The key store's name, or null when this computer has none the program can use. */

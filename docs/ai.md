@@ -147,6 +147,9 @@ and charts by their description). All three buttons share one card (`src/lib/ai/
 **The kit's tools for the model, as built (0.73.0, phobos-modkit 1.110.0; the owner, 23 Nov 2026: "go ahead with the kit's tools
 for the model")** (agent choices, to revise):
 
+- **Mods' saved settings are left out until the person's switch is on** (0.226.0; slice cg-s9.2, CG42): **Let AI read your mods' settings**,
+  off as shipped. `ai_programs::offering` then adds the kit's `--mod-settings` to all three routes: this one, A1's lines and A3's
+  agent. The kit decides which values are plainly harmless, never the Companion.
 - **The same three tools and the same checks as A1**, through two new kit commands: `mcp tools` lists them, and `mcp call` answers
   one call, one process each, so no server runs. The Companion only hands the call over and reads the answer (`ai_tools.rs`).
 - **A model on this computer**: each report runs and is sent at once, and the card lists it. **An online model**: each report runs

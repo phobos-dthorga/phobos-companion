@@ -10,6 +10,7 @@
   import JobLast from "./JobLast.svelte";
   import { jobs, planFromPage } from "./jobs.svelte";
   import type { OpenedPage } from "./types";
+  import Unoffered from "./Unoffered.svelte";
   import { thisPage } from "../shell/thisPage.svelte";
 
   const { here, readsAgain } = thisPage();
@@ -152,11 +153,12 @@
     >{t("plugin-page-settings")}</button
   >
 </div>
+<Unoffered plugin={id} />
 {#if atWork}
   <section class="at-work" aria-label={t("jobs-of-this-page")}>
     <JobAtWork job={atWork} />
   </section>
-{:else if own[0]}
+{:else if own[0] && !(own[0].tell && own[0].how !== "done")}
   <section class="at-work" aria-label={t("jobs-last-of-this-page")}>
     <JobLast job={own[0]} />
   </section>

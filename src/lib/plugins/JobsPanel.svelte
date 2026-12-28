@@ -7,7 +7,7 @@
   import JobAnswers from "./JobAnswers.svelte";
   import JobCame from "./JobCame.svelte";
   import { putBackJob } from "./desktopClient";
-  import { HOW_WORDS, outcome, SHOWN } from "./jobs";
+  import { HOW_WORDS, notOffered, outcome, SHOWN, unofferedLine } from "./jobs";
   import { jobs, useJobs } from "./jobs.svelte";
   import type { PluginJob } from "./types";
 
@@ -121,9 +121,11 @@
                 })}
               </li>
             {/if}
-            {#each job.unpicked as why, index (index)}
-              <li>{t("jobs-unpicked", { why })}</li>
-            {/each}
+            {#if job.how === "done" || job.how === "put-back"}
+              {#each notOffered(job) as thing (thing.place)}
+                <li>{t("jobs-unpicked", { why: unofferedLine(thing) })}</li>
+              {/each}
+            {/if}
           </ul>
           <details class="small">
             <summary>{t("jobs-was-to")}</summary>

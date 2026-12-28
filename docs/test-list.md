@@ -70,6 +70,7 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 | # | What it shows | What to do | What passes |
 | --- | --- | --- | --- |
 | 10 | Several tries, ranked (0.203.0) | On a card in **Picks**, press **Add Try … to your choices** on two tries, and swap them with **Up** | Each try shows its place, the two swap, and **What they mean:** is asked before you pick |
+| 52 | What was made and never offered (0.233.0) | Open **Picks**. If a red-edged panel **Not offered for you to pick** is at the top, press **Show … in its folder** on one of its pictures, then **Got it**. Look at **D'thorga Art and Sound**'s page too | The panel says why each could not be offered and shows its pictures, on both pages. The folder opens with that picture chosen. After **Got it** that one is gone from both |
 
 ## A plugin's page
 

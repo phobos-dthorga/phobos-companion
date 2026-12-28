@@ -31,5 +31,5 @@ A file you changed since is left alone, and you are told which. If one was only 
 - **If the job fails, nothing is put in your repositories.**
 - **The Companion holds it to the files, and to the AI requests it showed.** It can't check anything else a job spends. Set a limit with the paid service itself, if it has one.
 - **Closing the Companion ends a job.** It is then listed as cut short.
-- **Pictures to choose between** are on [Picks](page-picks) when it is done.
+- **Pictures to choose between** are on [Picks](page-picks) when it is done. One that could not be put there is shown at the top of Picks and over the plugin's page, with why, until you press **Got it**.
 - A job never commits anything. Your repository shows its files as changes, as if you had put them there.

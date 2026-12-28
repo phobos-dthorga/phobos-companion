@@ -36,7 +36,8 @@
   import GamePicker from "./lib/home/GamePicker.svelte";
   import PageRail from "./lib/shell/PageRail.svelte";
   import { readWaiting, waiting } from "./lib/shell/waiting.svelte";
-  import { scanIsStale } from "./lib/shell/waiting";
+  import { untoldThings } from "./lib/plugins/jobs";
+  import { plus, scanIsStale } from "./lib/shell/waiting";
   import WherePage from "./lib/home/WherePage.svelte";
   import NotForTools from "./lib/home/NotForTools.svelte";
   import { pageServes } from "./lib/home/kinds";
@@ -244,7 +245,11 @@
   });
 
   const counts = $derived(
-    selected && waiting.game === selected.id ? waiting.counts : {},
+    plus(
+      selected && waiting.game === selected.id ? waiting.counts : {},
+      "picks",
+      agents.shown ? untoldThings(jobs.list) : 0,
+    ),
   );
   const marks = $derived(
     selected && waiting.game === selected.id ? waiting.marks : {},

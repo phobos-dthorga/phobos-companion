@@ -341,8 +341,16 @@ fn picks_are_offered_as_they_were_shown_with_tries_of_its_own() {
         ],
     }));
     assert_eq!(job.picks.iter().map(|pick| pick.title.as_str()).collect::<Vec<_>>(), ["The kettle"]);
-    assert_eq!(job.unpicked.len(), 4, "what stands beside a try is held to the same places: {:?}", job.unpicked);
-    assert!(job.unpicked[1].contains("already waiting as a sound") && job.unpicked[2].contains("made no tries"));
+    let not = |title: &str| job.unoffered.iter().find(|one| one.title == title).unwrap();
+    assert_eq!(job.unoffered.len(), 5, "what stands beside a try is held to the same places: {:?}", job.unoffered);
+    assert!(
+        not("refuse me").why.contains("already waiting as a sound") && not("The pot").why.contains("made no tries")
+    );
+    assert!(not("plate").why.contains("did not name it"), "what nobody said yes to is said, not lost");
+    let shown = |title: &str| not(title).tries.iter().map(|one| one.path.is_file()).collect::<Vec<_>>();
+    assert_eq!((shown("refuse me"), shown("plate"), shown("The lid")), (vec![true], vec![true], vec![true]));
+    assert!(shown("The cup").is_empty() && shown("The pot").is_empty(), "a file elsewhere is never shown");
+    assert!(job.tell);
     let offered = fs::read_to_string(ready.data.join("offered.json")).unwrap();
     let offered: Value = serde_json::from_str(&offered).unwrap();
     assert_eq!((&offered["title"], &offered["from"]), (&json!("The kettle"), &json!("Sizes 1.0.0")));
@@ -350,6 +358,110 @@ fn picks_are_offered_as_they_were_shown_with_tries_of_its_own() {
     assert!(own.is_absolute() && own.is_file());
     assert_eq!(offered["tries"][0]["path"], "art/new.txt");
     assert_eq!(offered["tries"][1]["also"], json!([{"label": "From the side", "path": offered["tries"][1]["path"]}]));
+}
+
+/// A job that offers one pick of one try, with more said of it.
+fn one_pick(more: &Value) -> Value {
+    let mut made = json!({"repository": "mods", "id": "hull", "kind": "picture", "tries": [{"id": "1", "label": "Red", "own": "try.png"}]});
+    made.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+    json!({"files": [], "picks": [{"repository": "mods", "id": "hull", "title": "The hull"}], "made": [made]})
+}
+
+#[test]
+fn a_folder_where_a_file_belongs_leaves_a_finished_picture_told_of_with_the_picture_itself() {
+    let ready = Ready::new(|_| {});
+    fs::create_dir_all(ready.mods.join("Textures/Hulls")).unwrap();
+    for (key, words) in
+        [("slot", "the place it would go, Textures/Hulls: "), ("inUse", "the one in use now, Textures/Hulls: ")]
+    {
+        let job = ready.done(one_pick(&json!({key: "Textures/Hulls"})));
+        assert_eq!((job.how, job.picks.len(), job.unoffered.len(), job.tell), (How::Done, 0, 1, true));
+        let one = &job.unoffered[0];
+        assert_eq!((one.title.as_str(), one.id.as_str(), one.repository.as_str()), ("The hull", "hull", "mods"));
+        assert!(one.why.contains(words) && one.why.contains("is a folder, not a plain file"), "{}", one.why);
+        assert_eq!(one.tries.iter().map(|one| one.label.as_str()).collect::<Vec<_>>(), ["Red"]);
+        assert_eq!(fs::read(an_unoffered(&ready.desk, &job.id, 0, 0).unwrap()).unwrap(), b"a try");
+        assert!(an_unoffered(&ready.desk, &job.id, 0, 1).is_err() && an_unoffered(&ready.desk, "", 0, 0).is_err());
+    }
+}
+
+#[test]
+fn what_was_not_offered_is_told_until_the_person_has_seen_it_or_a_later_job_offers_it() {
+    let ready = Ready::new(|_| {});
+    let failed = ready.done(one_pick(&json!({"kind": "refuse me"})));
+    assert!(failed.tell);
+    let seen_before = ready.done(one_pick(&json!({"kind": "refuse me"})));
+    seen(&ready.desk, &seen_before.id).unwrap();
+    let jobs = all(&ready.desk).unwrap();
+    assert_eq!(jobs.iter().map(|job| job.tell).collect::<Vec<_>>(), [false, true]);
+    assert_eq!(jobs[0].unoffered.len(), 1, "it stays on the record");
+    assert!(seen(&ready.desk, "nothing of the kind").is_err());
+
+    let good = ready.done(one_pick(&json!({})));
+    assert_eq!((good.picks.len(), good.picks[0].id.as_str(), good.tell), (1, "hull", false));
+    let jobs = all(&ready.desk).unwrap();
+    assert!(jobs.iter().all(|job| !job.tell) && jobs[2].unoffered[0].since, "it was offered after all");
+    // A file gone since is not shown, and what became of it is still said.
+    fs::remove_file(ready.desk.store.own_folder(&ready.id).join("try.png")).unwrap();
+    assert!(all(&ready.desk).unwrap()[2].unoffered[0].tries.is_empty());
+}
+
+#[test]
+fn what_an_earlier_version_kept_of_picks_not_offered_is_told_too() {
+    let ready = Ready::new(|_| {});
+    let job = ready.done(one_pick(&json!({})));
+    let path = ready.desk.store.jobs_folder().join(STATE);
+    let mut kept = prefs::read_json(&path).unwrap().unwrap();
+    assert!(kept["jobs"][0].get("unpicked").is_none(), "new jobs no longer write it");
+    let old = |id: char, unpicked: &str| {
+        let mut old = kept["jobs"][0].clone();
+        old["id"] = json!(id.to_string().repeat(32));
+        old["picks"] = json!([]);
+        old["unpicked"] = json!([unpicked]);
+        old.as_object_mut().unwrap().remove("unoffered");
+        old
+    };
+    let (gone, since) = (old('a', "The deck: not a plain file"), old('b', "The hull: the job made no tries for it"));
+    kept["jobs"][0]["picks"][0].as_object_mut().unwrap().remove("id");
+    kept["jobs"].as_array_mut().unwrap().extend([gone, since]);
+    prefs::write_json(&path, &kept).unwrap();
+    let jobs = all(&ready.desk).unwrap();
+    assert_eq!(jobs.iter().map(|job| job.tell).collect::<Vec<_>>(), [false, true, false]);
+    assert_eq!(
+        (jobs[0].id.as_str(), jobs[1].unoffered[0].why.as_str()),
+        (job.id.as_str(), "The deck: not a plain file")
+    );
+}
+
+#[test]
+fn pictures_that_came_for_a_job_that_then_failed_are_told_of_however_old_it_grows() {
+    let ready = Ready::new(|_| {});
+    let picks = json!({"picks": [{"repository": "mods", "id": "hull", "title": "The hull"}]});
+    let (said, _) = broken(&ready, picks);
+    let job = ready.done(said);
+    assert!(job.how == How::Failed && job.tell && job.unoffered[0].why.contains("the paint ran out"));
+    let names = |job: &Record| job.unoffered[0].tries.iter().map(|one| one.label.clone()).collect::<Vec<_>>();
+    assert_eq!(names(&job), ["kettle-1.png", "kettle-2.png"], "the words that came are no picture");
+    let newer = |start: usize| {
+        keep(&ready.desk, |records| {
+            for number in start..start + REMEMBERED {
+                let id = format!("{number:032x}");
+                records.insert(0, Record { id, how: How::Stopped, unoffered: Vec::new(), ..job.clone() });
+            }
+        })
+        .unwrap();
+        all(&ready.desk).unwrap()
+    };
+    let jobs = newer(0);
+    assert_eq!((jobs.len(), jobs[REMEMBERED].tell, names(&jobs[REMEMBERED]).len()), (REMEMBERED + 1, true, 2));
+    seen(&ready.desk, &job.id).unwrap();
+    assert!(newer(REMEMBERED).iter().all(|one| one.id != job.id) && !ready.desk.folder(&job.id).exists());
+
+    // Its pick offered by a later job, there is nothing left to tell.
+    let (said, _) = broken(&ready, json!({"picks": [{"repository": "mods", "id": "hull", "title": "The hull"}]}));
+    let job = ready.done(said);
+    ready.done(one_pick(&json!({})));
+    assert!(all(&ready.desk).unwrap().iter().find(|one| one.id == job.id).is_some_and(|one| !one.tell));
 }
 
 #[test]

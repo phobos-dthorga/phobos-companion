@@ -4,6 +4,27 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.233.0] - 2026-12-28
+
+**A finished picture or sound can no longer go unoffered without you being told.** When a plugin's job makes something for you to pick from and
+can't put it on Picks, it is shown at the top of Picks and over the plugin's own page, such as Art and sound, with the reason and the pictures
+themselves. For every game. Checked with made-up jobs. By your own record of jobs, it tells you of four when you
+first open it, from 17, 23 and 28 Dec. No new setting. docs/design-record.md.
+
+### Added
+
+- **Not offered for you to pick**, a red-edged panel: why each one could not be offered, its pictures and sounds, **Show … in its folder**, **Ask a
+  session**, and **Got it**, which stops telling you. It goes by itself when a later job offers the same. src/lib/plugins/Unoffered.svelte.
+- **It also tells of pictures that came, and were paid for, before their job failed or was cut short**, and of ones the job made and its plan did not
+  name. Those used to be left out without a word.
+- **Home's Picks note and the number beside Picks count them.**
+
+### Changed
+
+- **What came for such a job is kept until you press Got it**, even past the newest twenty jobs.
+- **The reason names the place**: which file or folder of the repository was in the way, and whether it was the picture in use or the place it goes.
+- **Tool kit 1.349.0, from 1.348.0.** It refuses a folder as the place of a pick, so picking one card never answers another that only shares its folder.
+
 ## [0.232.0] - 2026-12-28
 
 **Decisions never shows an old answer as the answer to a new question that reuses its id.** Such a question now waits for you, on the page and

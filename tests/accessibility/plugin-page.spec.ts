@@ -1,8 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import type { mockHost } from "./host";
-import { sampleJob, samplePlan } from "./pluginJobs";
+import { SAMPLE_PNG, type mockHost } from "./host";
+import { sampleJob, samplePlan, sampleUnoffered } from "./pluginJobs";
 import { FRAMES, openWithPluginPage } from "./pluginPages";
 
 /**
@@ -293,6 +293,48 @@ test.describe("A plugin's own page", () => {
     await expect(
       page.getByRole("heading", { name: "What plugins did" }),
     ).toBeVisible();
+  });
+
+  test("shows over it what an earlier job of its own made and could not offer (0.233.0)", async ({
+    page,
+  }) => {
+    const missed = sampleJob({
+      plugin: ID,
+      id: "e".repeat(32),
+      title: "Have it made",
+      unoffered: [sampleUnoffered()],
+      tell: true,
+    });
+    const newest = sampleJob({ plugin: ID, title: "Have another made" });
+    await open(page, {
+      plugin_jobs: {
+        result: [
+          newest,
+          missed,
+          sampleJob({
+            id: "f".repeat(32),
+            title: "Another plugin's",
+            unoffered: [sampleUnoffered({ title: "Which fog?" })],
+            tell: true,
+          }),
+        ],
+      },
+      viewable_file: { result: SAMPLE_PNG },
+      seen_unoffered: { result: [newest, { ...missed, tell: false }] },
+    });
+    await listed(page).click();
+    const told = page.getByRole("region", {
+      name: "Not offered for you to pick",
+    });
+    await expect(told).toContainText("Which cloud?");
+    await expect(told).toContainText("is a folder, not a plain file");
+    await expect(told.getByRole("img", { name: "Tall" })).toBeVisible();
+    await expect(told).not.toContainText("Which fog?");
+    await audit(page);
+    await page.screenshot({ path: "artifacts/plugin-page-unoffered.png" });
+    await told.getByRole("button", { name: /^Got it/ }).click();
+    await expect(told).toHaveCount(0);
+    await expect(page.getByText("You won\u2019t be told of")).toBeFocused();
   });
 
   test("says over it what a failed job had made and cost, with the way to it (0.211.0)", async ({

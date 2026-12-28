@@ -3,9 +3,13 @@ import {
   asksOnline,
   byRepository,
   cameWords,
+  notOffered,
   outcome,
   priceWords,
   requestFacts,
+  unofferedLine,
+  untold,
+  untoldThings,
 } from "./jobs";
 import type { PlanRequest, PluginJob, PluginPlan } from "./types";
 
@@ -50,6 +54,39 @@ describe("what became of a job's files", () => {
       put: 1,
       left: [{ path: "b.txt", why: "it changed since the plan" }],
     });
+  });
+});
+
+describe("what a job could not offer", () => {
+  const thing = (title: string, since = false) => ({
+    repository: "mods",
+    id: title,
+    title,
+    why: "not a plain file",
+    tries: [],
+    since,
+  });
+  const job = (tell: boolean, ...unoffered: ReturnType<typeof thing>[]) =>
+    ({ tell, unoffered }) as Partial<PluginJob> as PluginJob;
+
+  it("is told job by job, without what a later job offered, each by its place on the record", () => {
+    const list = [
+      job(false, thing("seen")),
+      job(true, thing("since", true), thing("hull"), thing("deck")),
+    ];
+    expect(untold(list)).toEqual([list[1]]);
+    expect(notOffered(list[1]).map((one) => [one.title, one.place])).toEqual([
+      ["hull", 1],
+      ["deck", 2],
+    ]);
+    expect(untoldThings(list)).toBe(2);
+  });
+
+  it("is one line with its name, where it has one", () => {
+    expect(unofferedLine(thing("Hull"))).toBe("Hull: not a plain file");
+    expect(unofferedLine({ ...thing(""), why: "The deck: gone" })).toBe(
+      "The deck: gone",
+    );
   });
 });
 

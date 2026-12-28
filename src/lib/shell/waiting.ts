@@ -35,6 +35,15 @@ export function counted(parts: Parts): Partial<Record<PageName, number>> {
   return found;
 }
 
+/** The numbers with more added to one page's: what the window itself holds, beside what a scan found (0.233.0). */
+export function plus(
+  counts: Partial<Record<PageName, number>>,
+  page: PageName,
+  more: number,
+): Partial<Record<PageName, number>> {
+  return more > 0 ? { ...counts, [page]: (counts[page] ?? 0) + more } : counts;
+}
+
 /**
  * Starts `work` for `key` unless it is still running for that key (0.157.0), so asking again while it reads joins it rather than
  * reading everything twice. True when it started; the key is let go once the work ends, however it ends.

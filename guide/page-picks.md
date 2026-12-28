@@ -43,6 +43,10 @@ answered pick shows them again when it opens. For cards made for one file, every
 details**, and every other repository's picks show as usual. Your picks are kept; the next agent session there puts the file
 right, or press **Ask a session** to ask for it.
 
+**Not offered for you to pick**, a red-edged panel at the top (since 0.233.0), is for pictures and sounds a plugin's job made and could not
+put here. Each says why, and shows them; **Show … in its folder** opens where they are. Press **Ask a session** to have it put right,
+or **Got it** to be told no more. It goes by itself once a later job offers the same.
+
 **Anything to add?** takes your words for the pick: what to change, what to try next, or anything the agent should know. They stay with
 that pick while you look at others, and go with your pick however you make it, by button or by key. Once kept, the line at the top
 says so and repeats them, and the list shows them beside the pick, read back from where they were kept.

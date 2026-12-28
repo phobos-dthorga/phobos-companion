@@ -302,6 +302,24 @@ export function putBackJob(id: string): Promise<JobsRead> {
   return ask<PluginJob[], JobsRead>("put_back_plugin_job", { id }, listed);
 }
 
+/** Says the person has seen what a job could not offer them (0.233.0), and how every job stands then. */
+export function seenUnoffered(id: string): Promise<JobsRead> {
+  return ask<PluginJob[], JobsRead>("seen_unoffered", { id }, listed);
+}
+
+/** Shows one file of what a job could not offer in the file manager: the host finds it by its places on the job's record. */
+export function showUnoffered(
+  id: string,
+  thing: number,
+  one: number,
+): Promise<{ state: "ready" } | Failed> {
+  return ask<null, { state: "ready" }>(
+    "show_unoffered",
+    { id, thing, one },
+    () => ({ state: "ready" }),
+  );
+}
+
 /** One picture a waiting plan's request goes by (0.142.0): the host hands over only those of the plan shown. */
 export function planPicture(
   token: string,

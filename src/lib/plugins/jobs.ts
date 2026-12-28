@@ -42,6 +42,27 @@ export function outcome(job: PluginJob): {
   };
 }
 
+/** The jobs with something the person was never offered and is still to be told of (0.233.0). */
+export const untold = (jobs: PluginJob[]): PluginJob[] =>
+  jobs.filter((job) => job.tell);
+
+/** What a job could not offer, each with its place on the record; what a later job offered after all is left out. */
+export function notOffered(
+  job: PluginJob,
+): (PluginJob["unoffered"][number] & { place: number })[] {
+  return job.unoffered
+    .map((thing, place) => ({ ...thing, place }))
+    .filter((thing) => !thing.since);
+}
+
+/** How many such things there are, over all jobs. */
+export const untoldThings = (jobs: PluginJob[]): number =>
+  untold(jobs).reduce((sum, job) => sum + notOffered(job).length, 0);
+
+/** One of them in a line: its name and why. */
+export const unofferedLine = (thing: PluginJob["unoffered"][number]): string =>
+  [thing.title, thing.why].filter((words) => words !== "").join(": ");
+
 type Words = { key: string; args: Record<string, string | number> };
 
 /** The words for what came, by what it is (written out, so the catalogue check finds each). */

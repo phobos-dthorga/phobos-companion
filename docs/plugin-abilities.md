@@ -59,7 +59,7 @@ flowchart TD
 | The plan | What it would do in plain lines, the longest it may take, each file by repository and path, each pick, and the most it says it could cost. [plugin-authors.md](plugin-authors.md) has the form |
 | The dialog | `PlanDialog.svelte`, over whatever page is open. Files that would replace something come first |
 | Putting in place | `plugin_jobs.rs`: plain files only, never through a link that leads out of the repository, each written beside and moved in. What it made and did not plan is left out and counted |
-| Picks | Offered through the kit's `picks offer`, as a repository's own art tools do |
+| Picks | Offered through the kit's `picks offer`, as a repository's own art tools do. One that is refused, that the plan did not name, or whose job failed after its pictures came, is kept on the record with why and its files, and shown on Picks and over the plugin's page until the person has seen it (0.233.0) |
 | The record | `plugins/jobs/jobs.json` in the program's folder, and the files replaced beside it |
 
 **The plan's form is read in two places**: `plugin_plan.rs` here and `check_plan` in the kit's `plugins/form.py`, held together by the

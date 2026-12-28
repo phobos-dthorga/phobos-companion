@@ -10,6 +10,8 @@ import {
   useInstalledPolicy,
 } from "./host";
 
+import { sampleJob, sampleUnoffered } from "./pluginJobs";
+
 /** Made-up picks (0.55.0): two pictures with their tries, as an art tool would offer them. */
 function pick(id: string, title: string, tries: string[]) {
   return {
@@ -122,6 +124,84 @@ test("what stands beside a try is shown and played with it", async ({
   ).toBeVisible();
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations).toEqual([]);
+});
+
+test("what a job made and could not offer is shown with why, until it is seen", async ({
+  page,
+}) => {
+  const missed = sampleJob({ unoffered: [sampleUnoffered()], tell: true });
+  const failed = sampleJob({
+    id: "e".repeat(32),
+    title: "Have it made",
+    how: "failed",
+    why: "the paint ran out",
+    files: [],
+    picks: [],
+    said: [],
+    undo: false,
+    answers: "pictures",
+    unoffered: [
+      sampleUnoffered({
+        id: "",
+        title: "Have it made",
+        why: "the paint ran out",
+        tries: [{ label: "kettle-1.png", path: "C:/Sample/kettle-1.png" }],
+      }),
+    ],
+    tell: true,
+  });
+  await mockHost(page, {
+    home_status: { result: sampleHome() },
+    kit_status: healthyKit,
+    picks_list: {
+      result: { waiting: 0, repositories: [], settledByItself: [] },
+    },
+    plugin_jobs: { result: [missed, failed] },
+    viewable_file: { result: SAMPLE_PNG },
+    show_unoffered: {
+      failure: { code: "plugin", detail: "that file is not there any more" },
+    },
+    seen_unoffered: { result: [{ ...missed, tell: false }, failed] },
+  });
+  await page.goto("/");
+  // Told of on Home too, though no pick waits.
+  await expect(page.locator("body")).toContainText(
+    "2 things made for you to pick from could not be offered.",
+  );
+  await page.getByRole("button", { name: "Go to Picks" }).click();
+  const told = page.getByRole("region", {
+    name: "Not offered for you to pick",
+  });
+  for (const words of [
+    "Which cloud?",
+    "Why: the place it would go, Textures/Clouds: what is there is a folder",
+    "It failed, and nothing was put in your repositories.",
+    "Why: the paint ran out",
+  ])
+    await expect(told).toContainText(words);
+  for (const name of ["Tall", "Flat", "kettle-1.png"])
+    await expect(told.getByRole("img", { name })).toBeVisible();
+  const audited = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag22aa"])
+    .analyze();
+  expect(audited.violations).toEqual([]);
+  await page.screenshot({ path: "artifacts/picks-unoffered.png" });
+
+  await told
+    .getByRole("button", { name: "Show \u201cTall\u201d in its" })
+    .click();
+  await expect(
+    page.getByText(
+      "The folder could not be opened: that file is not there any more",
+    ),
+  ).toBeFocused();
+  await told
+    .getByRole("button", { name: "Got it: \u201cDraw the rain\u201d" })
+    .click();
+  const said = page.getByText("You won\u2019t be told of");
+  await expect(said).toBeFocused();
+  await expect(told).not.toContainText("Which cloud?");
+  await expect(told).toContainText("the paint ran out");
 });
 
 test.describe("a picture of the Picks page", () => {

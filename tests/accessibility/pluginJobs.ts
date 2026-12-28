@@ -73,6 +73,20 @@ export const samplePlan = (change: Record<string, unknown> = {}) => ({
   ...change,
 });
 
+/** What a job made and could not offer (0.233.0). Invented. */
+export const sampleUnoffered = (change: Record<string, unknown> = {}) => ({
+  repository: "first-mods",
+  id: "cloud",
+  title: "Which cloud?",
+  why: "the place it would go, Textures/Clouds: what is there is a folder, not a plain file",
+  tries: [
+    { label: "Tall", path: "C:/Sample/plugins/weather/picks/1.png" },
+    { label: "Flat", path: "C:/Sample/plugins/weather/picks/2.png" },
+  ],
+  since: false,
+  ...change,
+});
+
 export const sampleJob = (change: Record<string, unknown> = {}) => ({
   id: "b".repeat(32),
   plugin: "org.example.weather",
@@ -103,7 +117,8 @@ export const sampleJob = (change: Record<string, unknown> = {}) => ({
   ],
   extra: 1,
   picks: [{ repository: "first-mods", title: "Which rain?" }],
-  unpicked: [] as string[],
+  unoffered: [] as Record<string, unknown>[],
+  tell: false,
   cost: { most: "1.50", currency: "USD" },
   spent: "0.80" as string | null,
   asked: [] as Record<string, unknown>[],

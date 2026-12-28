@@ -46,6 +46,8 @@ const PUT_BACK: usize = 20;
 /// The most one file a job makes may hold.
 const MAX_MADE: u64 = 256 * 1024 * 1024;
 const MAX_SAID: usize = 20;
+/// The most pictures and sounds kept with one thing that was not offered: a pick's tries, and what stands beside them.
+const MAX_SHOWN: usize = 80;
 
 // ---------------------------------------------------------------- what the window is told
 
@@ -107,7 +109,54 @@ pub struct ShownFile {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ShownPick {
     pub repository: String,
+    /// Its name on the Picks page; empty in what was kept before 0.233.0.
+    #[serde(default)]
+    pub id: String,
     pub title: String,
+}
+
+impl ShownPick {
+    /// Whether this is the pick of that name; one kept before names were is told by its title.
+    fn is(&self, repository: &str, id: &str, title: &str) -> bool {
+        self.repository == repository && if self.id.is_empty() { self.title == title } else { self.id == id }
+    }
+}
+
+/// Something a job made for the person to pick from that was never offered to them (0.233.0; the owner's words of 28 Dec 2026: "make it
+/// impossible for a finished picture to go unoffered without the owner being told"): why, and what there is of it to look at.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Unoffered {
+    #[serde(default)]
+    pub repository: String,
+    #[serde(default)]
+    pub id: String,
+    /// Empty for what was kept before 0.233.0: then `why` begins with it.
+    #[serde(default)]
+    pub title: String,
+    pub why: String,
+    /// What it made of it, as far as the files are still there.
+    #[serde(default)]
+    pub tries: Vec<Try>,
+    /// A later job offered it after all.
+    #[serde(default, skip_deserializing)]
+    pub since: bool,
+}
+
+impl Unoffered {
+    fn offered_by(&self, later: &ShownPick) -> bool {
+        if self.title.is_empty() {
+            self.why.starts_with(&format!("{}: ", later.title))
+        } else {
+            later.is(&self.repository, &self.id, &self.title)
+        }
+    }
+}
+
+/// One picture or sound of what was not offered, wherever it is on this PC.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Try {
+    pub label: String,
+    pub path: PathBuf,
 }
 
 /// How a job stands.
@@ -150,9 +199,18 @@ pub struct Record {
     pub extra: usize,
     #[serde(default)]
     pub picks: Vec<ShownPick>,
-    /// Why each pick the plan named was not offered, when one was not.
+    /// Why each pick the plan named was not offered, as versions before 0.233.0 kept it. `all` hands it on in `unoffered`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    unpicked: Vec<String>,
+    /// Each thing it made to pick from that was not offered.
     #[serde(default)]
-    pub unpicked: Vec<String>,
+    pub unoffered: Vec<Unoffered>,
+    /// The person said they had seen what was not offered.
+    #[serde(default)]
+    pub seen: bool,
+    /// Whether the person is still to be told of something in `unoffered`.
+    #[serde(default, skip_deserializing)]
+    pub tell: bool,
     #[serde(default)]
     pub cost: Option<Cost>,
     /// What it says it did cost.
@@ -191,20 +249,22 @@ pub enum Kept {
 impl Kept {
     /// Read from the files themselves, so it holds for the jobs of earlier versions too.
     fn of(folder: &Path) -> Option<Self> {
-        let files = fs::read_dir(folder).ok()?.flatten();
-        let kinds: BTreeSet<_> = files
-            .map(|entry| match entry.path().extension().and_then(|ending| ending.to_str()) {
-                Some("png" | "jpg" | "webp") => "picture",
-                Some("txt") | None => "words",
-                Some(_) => "sound",
-            })
-            .collect();
+        let kinds: BTreeSet<_> = fs::read_dir(folder).ok()?.flatten().map(|entry| kind_of(&entry.path())).collect();
         match kinds.into_iter().collect::<Vec<_>>()[..] {
             [] => None,
             ["picture"] => Some(Self::Pictures),
             ["sound"] => Some(Self::Sounds),
             _ => Some(Self::Answers),
         }
+    }
+}
+
+/// What an answer kept for a job is, by its file's ending.
+fn kind_of(path: &Path) -> &'static str {
+    match path.extension().and_then(|ending| ending.to_str()) {
+        Some("png" | "jpg" | "webp") => "picture",
+        Some("txt") | None => "words",
+        Some(_) => "sound",
     }
 }
 
@@ -466,11 +526,7 @@ fn wait_for_yes(
         minutes: plan.minutes,
         online: job.online,
         files,
-        picks: plan
-            .picks
-            .iter()
-            .map(|pick| ShownPick { repository: pick.repository.clone(), title: pick.title.clone() })
-            .collect(),
+        picks: plan.picks.iter().map(shown_pick).collect(),
         cost: plan.cost.clone(),
         requests: shown_requests(&plan, &prepared),
         asking: asking(desk, &plan, &prepared),
@@ -488,6 +544,10 @@ fn wait_for_yes(
         told,
     });
     Ok(shown)
+}
+
+fn shown_pick(pick: &plugin_plan::Pick) -> ShownPick {
+    ShownPick { repository: pick.repository.clone(), id: pick.id.clone(), title: pick.title.clone() }
 }
 
 fn shown_requests(plan: &Plan, prepared: &[Prepared]) -> Vec<ShownRequest> {
@@ -624,6 +684,9 @@ fn approve_at(desk: &Desk, token: &str, now: u64) -> Result<Approved, Failure> {
         extra: 0,
         picks: Vec::new(),
         unpicked: Vec::new(),
+        unoffered: Vec::new(),
+        seen: false,
+        tell: false,
         cost: shown.cost.clone(),
         spent: None,
         asked: plugin_requests::waiting(&waiting.plan.requests, &waiting.prepared),
@@ -669,7 +732,7 @@ impl Approved {
                     record.files = done.files;
                     record.extra = done.extra;
                     record.picks = done.picks;
-                    record.unpicked = done.unpicked;
+                    record.unoffered = done.unoffered;
                     record.spent = done.spent;
                     record.said = done.said;
                 }
@@ -749,7 +812,7 @@ impl Approved {
                 }
             })
             .collect();
-        let (picks, unpicked) = self.picks(desk, &folder, &answer["data"]["picks"]);
+        let (picks, unoffered) = self.picks(desk, &folder, &answer["data"]["picks"]);
         // What could not be put in place because the person changed it meanwhile is theirs to look at, so it stays.
         if files.iter().all(|file| file.left.is_none() || !made.join(&file.repository).join(&file.path).exists()) {
             let _ = fs::remove_dir_all(&made);
@@ -760,7 +823,7 @@ impl Approved {
             files,
             extra,
             picks,
-            unpicked,
+            unoffered,
             spent: data["spent"]
                 .as_str()
                 .filter(|text| plan.cost.is_some() && plugin_plan::money(text))
@@ -807,15 +870,15 @@ impl Approved {
         })
     }
 
-    /// Offers each pick the plan named, with the tries the job says it made: those offered, and why each other was not.
-    fn picks(&self, desk: &Desk, folder: &Path, said: &Value) -> (Vec<ShownPick>, Vec<String>) {
+    /// Offers each pick the plan named, with the tries the job says it made: those offered, and each other with why it was not. What the
+    /// job made and its plan never named is not offered either, since nobody said yes to it, and is said all the same (0.233.0).
+    fn picks(&self, desk: &Desk, folder: &Path, said: &Value) -> (Vec<ShownPick>, Vec<Unoffered>) {
+        let said = said.as_array().map_or(&[][..], Vec::as_slice);
+        let is = |one: &Value, pick: &plugin_plan::Pick| one["repository"] == *pick.repository && one["id"] == *pick.id;
+        let planned = &self.waiting.plan.picks;
         let (mut offered, mut not) = (Vec::new(), Vec::new());
-        for pick in &self.waiting.plan.picks {
-            let made = said
-                .as_array()
-                .into_iter()
-                .flatten()
-                .find(|one| one["repository"] == *pick.repository && one["id"] == *pick.id);
+        for pick in planned {
+            let made = said.iter().find(|one| is(one, pick));
             let done = made.ok_or_else(|| "the job made no tries for it".to_owned()).and_then(|made| {
                 let root = desk.repository(&pick.repository)?;
                 let offer = self.pick(desk, root, pick, made)?;
@@ -825,24 +888,78 @@ impl Approved {
                 let _ = fs::remove_file(&file);
                 offered
             });
+            let shown = shown_pick(pick);
             match done {
-                Ok(()) => offered.push(ShownPick { repository: pick.repository.clone(), title: pick.title.clone() }),
-                Err(why) => not.push(format!("{}: {}", pick.title, checks::one_line(&why))),
+                Ok(()) => offered.push(shown),
+                Err(why) => not.push(Unoffered {
+                    repository: shown.repository,
+                    id: shown.id,
+                    title: shown.title,
+                    why: checks::one_line(&why),
+                    tries: made.map(|made| self.there(desk, made)).unwrap_or_default(),
+                    since: false,
+                }),
             }
         }
+        let unplanned =
+            said.iter().enumerate().filter_map(|(place, one)| match planned.iter().find(|pick| is(one, pick)) {
+                None => Some((one, "the plan you said yes to did not name it")),
+                Some(pick) if said.iter().position(|first| is(first, pick)) != Some(place) => {
+                    Some((one, "the job named it twice, and only the first was taken"))
+                }
+                Some(_) => None,
+            });
+        for (one, why) in unplanned.take(MAX_SAID) {
+            let word = |key: &str| one[key].as_str().filter(|text| line(text, MAX_LINE)).unwrap_or_default().to_owned();
+            let title =
+                Some(word("id")).filter(|id| !id.is_empty()).unwrap_or_else(|| self.waiting.shown.title.clone());
+            not.push(Unoffered {
+                repository: word("repository"),
+                id: word("id"),
+                title,
+                why: why.to_owned(),
+                tries: self.there(desk, one),
+                since: false,
+            });
+        }
         (offered, not)
+    }
+
+    /// Where a file a job named is, of the repository or of the plugin's own folder and nothing elsewhere: as the tool kit takes it, and
+    /// whole.
+    fn file_of(&self, desk: &Desk, root: Option<&Path>, one: &Value) -> Result<(String, PathBuf), String> {
+        let own = self.held.manifest.asks.folder.then(|| desk.store.own_folder(&self.waiting.shown.plugin));
+        let whole = |root: &Path, path: &str| {
+            place(root, path)?;
+            Ok(path.split('/').fold(root.to_owned(), |place, part| place.join(part)))
+        };
+        match (one["path"].as_str(), one["own"].as_str(), root, own) {
+            (Some(path), None, Some(root), _) => whole(root, path).map(|there| (path.to_owned(), there)),
+            (None, Some(path), _, Some(own)) => whole(&own, path).map(|there| (there.display().to_string(), there)),
+            _ => Err("one of its tries is no file of the repository or of the plugin's own folder".to_owned()),
+        }
+    }
+
+    /// What there is to look at of something a job made: its tries, and what stands beside each.
+    fn there(&self, desk: &Desk, made: &Value) -> Vec<Try> {
+        let list = |value: &Value| value.as_array().cloned().unwrap_or_default();
+        let root = made["repository"].as_str().and_then(|name| desk.repository(name).ok());
+        let mut found: Vec<Try> = Vec::new();
+        for one in list(&made["tries"]).into_iter().flat_map(|one| [vec![one.clone()], list(&one["also"])].concat()) {
+            let Ok((_, path)) = self.file_of(desk, root, &one) else { continue };
+            if found.len() < MAX_SHOWN && path.is_file() && found.iter().all(|known| known.path != path) {
+                let name = path.file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default();
+                let label = one["label"].as_str().filter(|text| line(text, MAX_LINE)).map_or(name, str::to_owned);
+                found.push(Try { label, path });
+            }
+        }
+        found
     }
 
     /// One pick as the tool kit takes it: its title as the person was shown it, and tries that are files of the repository or of the
     /// plugin's own folder, and nothing elsewhere.
     fn pick(&self, desk: &Desk, root: &Path, pick: &plugin_plan::Pick, made: &Value) -> Result<Value, String> {
-        let own = self.held.manifest.asks.folder.then(|| desk.store.own_folder(&self.waiting.shown.plugin));
-        let path = |one: &Value| match (one["path"].as_str(), one["own"].as_str(), &own) {
-            (Some(path), None, _) => place(root, path).map(|_| path.to_owned()),
-            (None, Some(path), Some(own)) => place(own, path)
-                .map(|_| path.split('/').fold(own.clone(), |place, part| place.join(part)).display().to_string()),
-            _ => Err("one of its tries is no file of the repository or of the plugin's own folder".to_owned()),
-        };
+        let path = |one: &Value| self.file_of(desk, Some(root), one).map(|(path, _)| path);
         let mut tries = Vec::new();
         for one in made["tries"].as_array().into_iter().flatten() {
             // What stands beside a try to help the person judge it (0.143.0): files of the same two places.
@@ -856,13 +973,13 @@ impl Approved {
                 "id": one["id"], "label": one["label"], "note": one["note"], "path": path(one)?, "also": also,
             }));
         }
-        let inside = |key: &str| match made[key].as_str() {
-            Some(path) => place(root, path).map(|_| Value::from(path)),
+        let inside = |key: &str, what: &str| match made[key].as_str() {
+            Some(path) => place(root, path).map(|_| Value::from(path)).map_err(|why| format!("{what}, {path}: {why}")),
             None => Ok(Value::Null),
         };
         Ok(json!({
             "id": pick.id, "title": pick.title, "kind": made["kind"], "tries": tries, "context": made["context"],
-            "inUse": inside("inUse")?, "slot": inside("slot")?,
+            "inUse": inside("inUse", "the one in use now")?, "slot": inside("slot", "the place it would go")?,
             "from": format!("{} {}", self.held.manifest.name, self.held.manifest.version),
         }))
     }
@@ -873,7 +990,7 @@ struct Done {
     files: Vec<Placed>,
     extra: usize,
     picks: Vec<ShownPick>,
-    unpicked: Vec<String>,
+    unoffered: Vec<Unoffered>,
     spent: Option<String>,
     said: Vec<String>,
 }
@@ -904,6 +1021,7 @@ pub(crate) fn place(root: &Path, path: &str) -> Result<PathBuf, String> {
     let inside = above.canonicalize().is_ok_and(|real| real.starts_with(&root)) && above.is_dir();
     match fs::symlink_metadata(&target) {
         _ if !inside => Err("a link on the way to it leads somewhere else".into()),
+        Ok(found) if found.is_dir() => Err("what is there is a folder, not a plain file".into()),
         Ok(found) if !found.is_file() => Err("what is there is not a plain file".into()),
         Err(problem) if problem.kind() != ErrorKind::NotFound => Err(problem.to_string()),
         _ => Ok(target),
@@ -1009,16 +1127,25 @@ fn records(desk: &Desk) -> Result<Vec<Record>, Failure> {
     }
 }
 
-/// Changes the record, and lets go of what is too old to be put back.
+/// Changes the record, and lets go of what is too old to be put back. A job the person is still to be told of stays, with what came for
+/// it, however old it is (0.233.0).
 fn keep(desk: &Desk, change: impl FnOnce(&mut Vec<Record>)) -> Result<(), Failure> {
     let _one = lock(&KEEPING);
     let mut jobs = records(desk)?;
     change(&mut jobs);
-    jobs.truncate(REMEMBERED);
-    prefs::write_json(&desk.store.jobs_folder().join(STATE), &json!(State { version: VERSION, jobs: jobs.clone() }))?;
-    let over = |job: &&Record| known(&job.id) && !lock(&NOW).contains_key(&job.id);
-    for old in jobs.iter().skip(PUT_BACK).filter(over) {
-        let _ = fs::remove_dir_all(desk.folder(&old.id));
+    let mut standing = jobs.clone();
+    stand(desk, &mut standing);
+    let untold: BTreeSet<String> = standing.into_iter().filter(|job| job.tell).map(|job| job.id).collect();
+    let over = |job: &&Record| known(&job.id) && !lock(&NOW).contains_key(&job.id) && !untold.contains(&job.id);
+    let old: Vec<PathBuf> = jobs.iter().skip(PUT_BACK).filter(over).map(|job| desk.folder(&job.id)).collect();
+    let mut place = 0;
+    jobs.retain(|job| {
+        place += 1;
+        place <= REMEMBERED || untold.contains(&job.id)
+    });
+    prefs::write_json(&desk.store.jobs_folder().join(STATE), &json!(State { version: VERSION, jobs }))?;
+    for folder in old {
+        let _ = fs::remove_dir_all(folder);
     }
     Ok(())
 }
@@ -1031,7 +1158,15 @@ fn known(id: &str) -> bool {
 /// Every job remembered, the newest first, with how far those at work are.
 pub fn all(desk: &Desk) -> Result<Vec<Record>, Failure> {
     let mut jobs = records(desk)?;
+    stand(desk, &mut jobs);
+    Ok(jobs)
+}
+
+/// Works out how each job stands now, the newest first: what can still be done with it, and what the person is still to be told.
+fn stand(desk: &Desk, jobs: &mut [Record]) {
     let now = lock(&NOW);
+    // What the jobs newer than the one looked at offered.
+    let mut later: Vec<ShownPick> = Vec::new();
     for (place, job) in jobs.iter_mut().enumerate() {
         if job.how == How::Running {
             match now.get(&job.id) {
@@ -1039,20 +1174,52 @@ pub fn all(desk: &Desk) -> Result<Vec<Record>, Failure> {
                 None => job.how = How::CutShort,
             }
         }
-        // One whose files could not all be put back may be tried again: one may only have been open in another program.
-        let kept = place < PUT_BACK && known(&job.id);
-        job.answers = kept.then(|| Kept::of(&desk.answers(&job.id))).flatten();
+        job.answers = known(&job.id).then(|| Kept::of(&desk.answers(&job.id))).flatten();
         let folder = desk.folder(&job.id);
         // One cut short while files were being put in place is left alone: the files it replaced must not be taken for its own.
         job.finish = matches!(job.how, How::Failed | How::Stopped | How::CutShort)
             && job.answers.is_some()
             && folder.join(PAID).is_file()
             && !folder.join("before").exists();
+        // One whose files could not all be put back may be tried again: one may only have been open in another program.
         job.undo = matches!(job.how, How::Done | How::PutBack)
             && place < PUT_BACK
             && job.files.iter().any(|file| file.put.is_some());
+        let before = job.unpicked.drain(..).map(|why| Unoffered { why, ..Unoffered::default() });
+        job.unoffered.extend(before.collect::<Vec<_>>());
+        for one in &mut job.unoffered {
+            one.tries.retain(|one| one.path.is_file());
+            one.since = later.iter().any(|later| one.offered_by(later));
+        }
+        job.unoffered.extend(came_to_nothing(desk, job, &later));
+        job.tell = !job.seen && job.unoffered.iter().any(|one| !one.since);
+        later.extend(job.picks.iter().cloned());
     }
-    Ok(jobs)
+}
+
+/// What AI services had made for a job that then failed or was cut short: finished pictures and sounds that nobody was offered. One the
+/// person stopped is no news to them.
+fn came_to_nothing(desk: &Desk, job: &Record, later: &[ShownPick]) -> Option<Unoffered> {
+    if job.answers.is_none() || !matches!(job.how, How::Failed | How::CutShort) {
+        return None;
+    }
+    let files = fs::read_dir(desk.answers(&job.id)).ok()?.flatten().map(|entry| entry.path());
+    let mut files: Vec<PathBuf> = files.filter(|path| kind_of(path) != "words").collect();
+    files.sort();
+    let plan = prefs::read_json(&desk.folder(&job.id).join(PAID)).ok().flatten();
+    let plan = plan.and_then(|kept| serde_json::from_value::<Paid>(kept).ok()).map(|paid| paid.plan);
+    let is_later = |pick: &plugin_plan::Pick| later.iter().any(|one| one.is(&pick.repository, &pick.id, &pick.title));
+    (!files.is_empty()).then(|| Unoffered {
+        title: job.title.clone(),
+        why: job.why.clone().unwrap_or_default(),
+        since: plan.is_some_and(|plan| !plan.picks.is_empty() && plan.picks.iter().all(is_later)),
+        tries: files
+            .into_iter()
+            .take(MAX_SHOWN)
+            .map(|path| Try { label: path.file_name().unwrap_or_default().to_string_lossy().into_owned(), path })
+            .collect(),
+        ..Unoffered::default()
+    })
 }
 
 const LOOK_EVERY: Duration = Duration::from_millis(200);
@@ -1078,6 +1245,25 @@ pub fn an_answer(desk: &Desk, id: &str) -> Result<PathBuf, Failure> {
     let job = all(desk)?.into_iter().find(|job| job.id == id && job.answers.is_some()).ok_or_else(gone)?;
     let files = fs::read_dir(desk.answers(&job.id)).into_iter().flatten().flatten();
     files.map(|entry| entry.path()).min().ok_or_else(gone)
+}
+
+/// The person has seen what a job could not offer them, and is told of it no more. What became of it stays on the record.
+pub fn seen(desk: &Desk, id: &str) -> Result<(), Failure> {
+    let mut found = false;
+    keep(desk, |records| {
+        if let Some(record) = records.iter_mut().find(|record| record.id == id) {
+            record.seen = true;
+            found = true;
+        }
+    })?;
+    if found { Ok(()) } else { Err(Failure::refused("that job is not on record")) }
+}
+
+/// One picture or sound of what a job could not offer, by its places on the record, for the file manager to show.
+pub fn an_unoffered(desk: &Desk, id: &str, thing: usize, one: usize) -> Result<PathBuf, Failure> {
+    let job = all(desk)?.into_iter().find(|job| job.id == id);
+    let found = job.and_then(|job| job.unoffered.into_iter().nth(thing)?.tries.into_iter().nth(one));
+    found.map(|found| found.path).ok_or_else(|| Failure::refused("that file is not there any more"))
 }
 
 /// Ends a job at work, by its name.

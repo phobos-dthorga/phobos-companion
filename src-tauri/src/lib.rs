@@ -2456,7 +2456,7 @@ async fn answer_plugin_plan(
 #[tauri::command]
 async fn plugin_jobs(app: tauri::AppHandle) -> Result<Vec<companion_core::plugin_jobs::Record>, Failure> {
     let data = data_folder(&app)?;
-    blocking(move || companion_core::plugin_jobs::all(&plugins_page::desk(&data)?)).await
+    blocking(move || plugins_page::jobs(&plugins_page::desk(&data)?)).await
 }
 
 /// Hears how far a job is until it is over.
@@ -2467,7 +2467,7 @@ async fn follow_plugin_job(
     on_progress: Channel<kit::Progress>,
 ) -> Result<Vec<companion_core::plugin_jobs::Record>, Failure> {
     let data = data_folder(&app)?;
-    blocking(move || companion_core::plugin_jobs::follow(&plugins_page::desk(&data)?, &id, &hearing(on_progress))).await
+    blocking(move || plugins_page::follow(&data, &id, &hearing(on_progress))).await
 }
 
 /// Ends a job at work.
@@ -2487,9 +2487,26 @@ async fn put_back_plugin_job(
     blocking(move || {
         let desk = plugins_page::desk(&data)?;
         companion_core::plugin_jobs::put_back(&desk, &id)?;
-        companion_core::plugin_jobs::all(&desk)
+        plugins_page::jobs(&desk)
     })
     .await
+}
+
+/// The person has seen what a job made and could not offer them to pick (0.233.0): they are told of it no more.
+#[tauri::command]
+async fn seen_unoffered(
+    app: tauri::AppHandle,
+    id: String,
+) -> Result<Vec<companion_core::plugin_jobs::Record>, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || plugins_page::seen(&data, &id)).await
+}
+
+/// Shows one picture or sound of what a job could not offer in the file manager (0.233.0), by its places on the job's record.
+#[tauri::command]
+async fn show_unoffered(app: tauri::AppHandle, id: String, thing: usize, one: usize) -> Result<(), Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || plugins_page::show_unoffered(&data, &id, thing, one)).await
 }
 
 /// One picture a waiting plan's request goes by, raw, for the window to show it before the person answers (0.142.0).
@@ -3790,6 +3807,8 @@ pub fn run() {
             follow_plugin_job,
             stop_plugin_job,
             put_back_plugin_job,
+            seen_unoffered,
+            show_unoffered,
             plugin_plan_picture,
             show_plugin_answers,
             plan_to_finish_plugin_job,

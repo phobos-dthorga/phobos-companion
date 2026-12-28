@@ -292,7 +292,20 @@ export type PluginJob = {
   }[];
   extra: number;
   picks: { repository: string; title: string }[];
-  unpicked: string[];
+  /** What it made to pick from that was never offered, or could not be made (0.233.0). */
+  unoffered: {
+    repository: string;
+    id: string;
+    /** Empty for a job from before 0.233.0: then `why` begins with it. */
+    title: string;
+    why: string;
+    /** Its pictures and sounds, wherever they are on this PC. */
+    tries: { label: string; path: string }[];
+    /** A later job offered it after all. */
+    since: boolean;
+  }[];
+  /** Whether the person is still to be told of something in it. */
+  tell: boolean;
   cost: JobCost | null;
   spent: string | null;
   /** What was asked of AI services for it (0.142.0), with what it cost in millionths of a US dollar. */

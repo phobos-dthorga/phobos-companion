@@ -197,9 +197,10 @@ switch it on.
 - **The yes waits 30 minutes**, is for one run, and is refused if a file it would replace changed meanwhile.
 - **Each pick you planned is named again in the job's answer**: `repository` and `id` as in the plan, `kind` (`picture` or `sound`) and
   `tries`, each with an `id`, a `label` and either `path`, a file in the repository, or `own`, one in your own folder. A try may have
-  `also` (0.143.0): up to four more files to look at or hear beside it, each with a `label` and `path` or `own`. `context`, `inUse`
-  and `slot` may be there too: [the kit's page on picks](https://github.com/phobos-dthorga/phobos-modkit/blob/main/docs/picks.md) says
-  what each is.
+  `also` (0.143.0): up to four more files to look at or hear beside it, each with a `label` and `path` or `own`. `context` may be there
+  too, and `inUse` and `slot`, each **one file of the repository with its ending, never a folder**:
+  [the kit's page on picks](https://github.com/phobos-dthorga/phobos-modkit/blob/main/docs/picks.md) says what each is. A pick that is
+  refused is shown to the person, with the reason and its files.
 - **For an AI service, let the Companion ask**: [below](#asking-ai-services). For any other paid service you bring your own key, under
   `asks.money`. Keep nothing in your folder you would not want read.
 - **From your page:** `companion.plan(command, job, { input, onprogress })`. It gives `{ id }` once they said yes, and null when they said no.

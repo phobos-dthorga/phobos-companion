@@ -7,6 +7,7 @@ import {
   sampleJob,
   samplePlan,
   sampleRequests,
+  sampleUnoffered,
 } from "./pluginJobs";
 
 /** A plugin's job (0.139.0, `docs/plugin-abilities.md`): its plan, the person's yes or no, and what it did. Invented data. */
@@ -315,6 +316,17 @@ test.describe("A plugin's job", () => {
     ).toBeEnabled();
     await audit(page);
     await page.screenshot({ path: "artifacts/plugin-plan-ai.png" });
+  });
+
+  test("says in the record what it could not offer (0.233.0)", async ({
+    page,
+  }) => {
+    await open(page, {
+      plugin_jobs: { result: [sampleJob({ unoffered: [sampleUnoffered()] })] },
+    });
+    await expect(did(page)).toContainText(
+      "Not on the Picks page: Which cloud?: the place it would go",
+    );
   });
 
   test("keeps what AI services answered, and says what each request came to (0.142.0)", async ({

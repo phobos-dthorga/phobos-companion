@@ -21,6 +21,7 @@ see: task-add-plugin, task-plugin-job, term-plugin, page-reports
 - It can draw anything in its frame. **Never type a password into one.**
 
 **Good to know**
+- **Not offered for you to pick**, above the frame, shows what a job of this plugin made and could not put on [Picks](page-picks), and why. **Got it** takes it away.
 - **Load it again** starts the page afresh.
 - **Leaving the page ends** whatever its plugin was running for it, except a job you said yes to.
 - A page for one game says so while another game is shown.

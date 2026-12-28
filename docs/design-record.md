@@ -1,6 +1,6 @@
 # D'thorga Companion: design record (9 Nov 2026)
 
-**Status (28 Dec 2026): a decision log, through 0.232.0.** Each section is one piece of work: what the owner asked, what they
+**Status (28 Dec 2026): a decision log, through 0.233.0.** Each section is one piece of work: what the owner asked, what they
 chose, what the agent chose for them to revise, and the risk where one was graded. **How each piece works is in
 [architecture.md](architecture.md)** ("How each part works"); what each version delivered is in the [changelog](../CHANGELOG.md);
 how to use it is the Guide (F1 in the program). Planning documents of finished work are in [history/](history/README.md).
@@ -2900,3 +2900,24 @@ never have been asked. The kit now counts an answer only for the card it was giv
 
 **Agent choices, owner to revise:** one quiet line, not a warning, since nothing is wrong and nothing need be done about it; it does not
 repeat the old answer, which belonged to something else.
+
+## What was made and never offered (built 28 Dec 2026, 0.233.0, kit 1.349.0)
+
+The owner, 28 Dec 2026: "make it impossible for a finished picture to go unoffered without the owner being told." Seven pictures were made that day
+and two could never be picked. One card's place was a folder another card also gave, so picking that one answered it "none" (the kit refuses
+a folder since 1.349.0). The other was refused for the same folder, and only a line in the job's record said so.
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | See a finished picture that could not be offered, why, and where it is, on Picks and on the plugin's page |
+| What does it stop them doing? | Nothing |
+| How does it change the way they work? | They no longer count what they asked for against what came |
+| What outside it notices? | Nothing: only the job's own record |
+
+**Risk: low (agent's grade)**: it only shows, and keeps one more fact on a job's record.
+
+**What counts** (agent's choices, owner to revise): a pick that was refused, by the Companion or by the kit; one the job made and its plan did
+not name; one the plan named and the job made nothing of; and pictures or sounds that came for a job that then failed or was cut short. A
+job the person stopped is no news to them. **Until they press Got it, or a later job offers the same**, it is shown, and the job's record and what
+came for it are kept past the usual limits. Records from before 0.233.0 count too. It is on Home's Picks note and in the number beside
+Picks. **The Companion does not offer it by itself without the place**: a session should know where a picture goes.

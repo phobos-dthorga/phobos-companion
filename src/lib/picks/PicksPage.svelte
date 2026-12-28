@@ -3,6 +3,7 @@
   import { t } from "../i18n/runtime";
   import { forgetAddresses } from "../media/addresses";
   import AskSession from "../notes/AskSession.svelte";
+  import Unoffered from "../plugins/Unoffered.svelte";
   import FailurePanel from "../shell/FailurePanel.svelte";
   import Placeholder from "../shell/Placeholder.svelte";
   import type { Failure } from "../shell/types";
@@ -248,6 +249,9 @@
     </p>
   {/if}
 </div>
+
+<!-- 0.233.0: what was made to pick from and could not be offered here. -->
+<Unoffered />
 
 {#if askingWhy && chosen}
   <section class="why" aria-labelledby="picks-why-title">

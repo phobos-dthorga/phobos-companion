@@ -221,7 +221,35 @@ pub fn answer_plan(data: &Path, token: &str, yes: bool) -> Result<Vec<Record>, F
     } else {
         plugin_jobs::refuse(token);
     }
-    plugin_jobs::all(&desk)
+    jobs(&desk)
+}
+
+/// Every job, the newest first. What was made and never offered to be picked may then be shown in the window (0.233.0).
+pub fn jobs(desk: &Desk) -> Result<Vec<Record>, Failure> {
+    plugin_jobs::all(desk).map(shown)
+}
+
+/// Hears how far a job is until it is over, and then every job.
+pub fn follow(data: &Path, id: &str, listener: companion_core::kit::Listener) -> Result<Vec<Record>, Failure> {
+    plugin_jobs::follow(&desk(data)?, id, listener).map(shown)
+}
+
+fn shown(jobs: Vec<Record>) -> Vec<Record> {
+    let tries = jobs.iter().flat_map(|job| &job.unoffered).flat_map(|one| &one.tries);
+    crate::viewable::remember(tries.map(|one| one.path.clone()));
+    jobs
+}
+
+/// The person has seen what a job could not offer them (0.233.0), and how every job stands then.
+pub fn seen(data: &Path, id: &str) -> Result<Vec<Record>, Failure> {
+    let desk = desk(data)?;
+    plugin_jobs::seen(&desk, id)?;
+    jobs(&desk)
+}
+
+/// Shows one picture or sound of what a job could not offer in the system's file manager.
+pub fn show_unoffered(data: &Path, id: &str, thing: usize, one: usize) -> Result<(), Failure> {
+    crate::pictures::select_in_file_manager(&plugin_jobs::an_unoffered(&desk(data)?, id, thing, one)?)
 }
 
 /// Shows one job's kept answers of AI services in the system's file manager.

@@ -37,7 +37,8 @@ import { counted, onceAtATime, withPart, type Parts } from "./waiting";
  * you"). Each is a reading a page already makes, asked quietly in the background (0.67.0: "a scan after updating to see if a sort
  * is needed", and every other scan the owner chose by card):
  *
- * - Decisions and Picks: those waiting for an answer, while features for agent sessions show.
+ * - Decisions and Picks: those waiting for an answer, while features for agent sessions show. The window adds to Picks what plugins'
+ *   jobs made and could not offer (0.233.0), as it follows those itself (`App.svelte`).
  * - Tests: rows the game saw working that nobody has judged.
  * - Mod list: the check's problems and warnings, plus the mods a sort would move.
  * - Logs: new errors the game's first run showed after the last change to the mod list.

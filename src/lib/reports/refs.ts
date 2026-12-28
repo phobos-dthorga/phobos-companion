@@ -48,7 +48,7 @@ export function refWords(ref: Ref, ours = false): string {
     case "mod":
       return ours ? "ref-open-our-mod" : "ref-open-mod";
     case "signature":
-      return "ref-open-signature";
+      return "ref-open-message";
     case "method":
       return "ref-open-method";
     case "type":

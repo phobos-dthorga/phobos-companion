@@ -262,7 +262,7 @@ for (const [name, viewport] of [
       await open(page);
       await page
         .getByRole("button", {
-          name: `Ask an agent session about recording ${summary.recording}`,
+          name: `Ask a session about recording ${summary.recording}`,
         })
         .click();
       const dialog = page.getByRole("dialog", {
@@ -284,7 +284,7 @@ for (const [name, viewport] of [
       await page.getByRole("button", { name: "Look", exact: true }).click();
       await page
         .getByRole("button", {
-          name: `Ask an agent session about One mod (Sample Boats), recording ${summary.recording}`,
+          name: `Ask a session about One mod (Sample Boats), recording ${summary.recording}`,
         })
         .click();
       await expect(page.getByLabel("What do you want to ask?")).toHaveValue(
@@ -297,7 +297,7 @@ for (const [name, viewport] of [
         .click();
       await expect(
         page.getByRole("button", {
-          name: `Ask an agent session about Our mods across every recording, recording ${summary.recording}`,
+          name: `Ask a session about Our mods across every recording, recording ${summary.recording}`,
         }),
       ).toBeVisible();
       expect(await smallControls(page)).toBe(0);

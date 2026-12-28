@@ -812,7 +812,7 @@ for (const [name, viewport] of [
       await page
         .getByRole("article", { name: "Sample Mod" })
         .getByRole("button", {
-          name: "Show the code behind: Sample boats float.",
+          name: "Show the code for these 2: Sample boats float.",
         })
         .click();
       const viewer = page.getByRole("dialog");
@@ -1094,7 +1094,7 @@ test.describe("Since you last played (0.28.0)", () => {
     await expect(since).toContainText("could not be checked: Sample Sails.");
     await page
       .getByRole("button", {
-        name: "Ask an agent session about Before you play",
+        name: "Ask a session about Before you play",
       })
       .click();
     const dialog = page.getByRole("dialog", {
@@ -1294,16 +1294,16 @@ test.describe("Since you last played (0.28.0)", () => {
     );
     await audit(page);
     await panel
-      .getByRole("button", { name: /I've read row 6 \(Harrier\)/ })
+      .getByRole("button", { name: /^I've read it: .*row 6 \(Harrier\)/ })
       .click();
     await expect(panel).toContainText("Row 6 (Harrier) is marked as read");
     await expect(
-      panel.getByRole("button", { name: /I've read row 6/ }),
+      panel.getByRole("button", { name: /^I've read it: .*row 6/ }),
     ).toHaveCount(0);
     await audit(page);
     await panel.getByRole("button", { name: /Undo: ask about row 6/ }).click();
     await expect(
-      panel.getByRole("button", { name: /I've read row 6 \(Harrier\)/ }),
+      panel.getByRole("button", { name: /^I've read it: .*row 6 \(Harrier\)/ }),
     ).toBeVisible();
   });
 
@@ -1360,7 +1360,7 @@ test.describe("Since you last played (0.28.0)", () => {
     );
     await expect(panel).toContainText("None of the other 2 temporary patches");
     await expect(
-      panel.getByRole("button", { name: /I've read row/ }),
+      panel.getByRole("button", { name: /^I've read it/ }),
     ).toHaveCount(0);
     await audit(page);
   });

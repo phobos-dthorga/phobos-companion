@@ -1269,7 +1269,7 @@ for (const [name, viewport] of [
       const single = page.getByRole("region", { name: "0.4.0" });
       await expect(
         single.getByRole("button", {
-          name: "Show the code behind: Sample lamps glow.",
+          name: "Show the code for this version: 0.4.0",
         }),
       ).toHaveText("Show the code for this version");
     });

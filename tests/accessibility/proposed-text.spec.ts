@@ -235,7 +235,7 @@ async function audit(page: Page) {
 async function ask(page: Page) {
   await page
     .getByRole("button", {
-      name: "Ask an agent session about The Workshop page of Sample Base",
+      name: "Ask a session about The Workshop page of Sample Base",
     })
     .click();
   return page.getByRole("dialog", {

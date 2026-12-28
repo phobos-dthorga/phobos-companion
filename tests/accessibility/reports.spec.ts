@@ -393,7 +393,7 @@ for (const [name, viewport] of [
       // Whatever goes wrong, on any page, can be asked about, its details included (0.132.0).
       await page
         .getByRole("button", {
-          name: "Ask an agent session about the problem “The tool kit started but stopped with an error.”",
+          name: "Ask a session about the problem “The tool kit started but stopped with an error.”",
         })
         .click();
       await expect(page.getByLabel("What do you want to ask?")).toHaveValue(

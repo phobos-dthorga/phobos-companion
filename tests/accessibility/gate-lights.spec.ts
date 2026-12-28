@@ -70,7 +70,7 @@ test.describe("Checks on GitHub, on Home", () => {
     ).toContainText("passed");
     await expect(
       page.getByRole("button", {
-        name: "Ask an agent session about the checks on GitHub",
+        name: "Ask a session about the checks on GitHub",
       }),
     ).toHaveCount(0);
   });

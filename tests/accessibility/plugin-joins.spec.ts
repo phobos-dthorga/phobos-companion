@@ -382,7 +382,7 @@ for (const [name, viewport] of [
       await page.screenshot({ path: `artifacts/plugin-home-${name}.png` });
       await page
         .getByRole("button", {
-          name: "Open the report behind “A relay is weak”",
+          name: "Open its report: “A relay is weak”",
         })
         .click();
       await expect(page.getByRole("heading", { level: 1 })).toContainText(

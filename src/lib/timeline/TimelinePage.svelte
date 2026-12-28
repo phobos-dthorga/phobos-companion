@@ -793,8 +793,10 @@
                           <button
                             type="button"
                             class="chip"
-                            aria-label={t("timeline-read-stood-for", {
-                              product: laneOf(fact) ?? "",
+                            aria-label={t("timeline-chip-stood-for", {
+                              chip: [laneOf(fact), versionWords(fact.version)]
+                                .filter(Boolean)
+                                .join(" "),
                               day: dayWords(group.day),
                             })}
                             onclick={() => readStood(fact)}

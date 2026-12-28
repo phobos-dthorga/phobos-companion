@@ -124,7 +124,7 @@ for (const [name, viewport] of [
       await expect(saves).toContainText("2 saves");
       await expect(saves).toContainText("one is an autosave.");
       await expect(
-        saves.getByRole("button", { name: "Show Colony One in its folder" }),
+        saves.getByRole("button", { name: "Show in folder: Colony One" }),
       ).toBeVisible();
       await expect(
         page.getByRole("region", { name: "Where the space goes" }),

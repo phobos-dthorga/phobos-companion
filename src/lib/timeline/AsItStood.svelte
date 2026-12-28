@@ -8,8 +8,8 @@
   import WindowDialog from "../shell/WindowDialog.svelte";
   import { heard, started } from "../shell/progress";
   import type { EntryRequest } from "../code/types";
-  import { commitRuns, plainText } from "../shell/inline";
-  import { versionWords } from "../changelog/presentation";
+  import { commitRuns } from "../shell/inline";
+  import { codeLabel, versionWords } from "../changelog/presentation";
   import { readAsItStood } from "./desktopClient";
   import { dayOf, dayWords, stoodEntries, timeWords } from "./presentation";
   import type { StoodEntry, StoodReading, StoodRequest } from "./types";
@@ -61,16 +61,6 @@
       },
       commit: first.commit ?? null,
     });
-  }
-
-  /** What a "show the code" button reads out: the entry it opens, and how many more the same commit wrote. */
-  function codeLabel(run: StoodEntry[]) {
-    return run.length > 1
-      ? t("code-show-for-run", {
-          entry: plainText(run[0].lead),
-          more: run.length - 1,
-        })
-      : t("code-show-for", { entry: plainText(run[0].lead) });
   }
 
   onMount(() => {

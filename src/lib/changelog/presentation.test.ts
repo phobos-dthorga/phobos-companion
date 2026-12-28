@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { releasedCount, sections, versionWords } from "./presentation";
+import {
+  codeLabel,
+  releasedCount,
+  sections,
+  versionWords,
+} from "./presentation";
 
 describe("showing a changelog", () => {
   it("puts entries under their sections, in the order the sections first appear", () => {
@@ -13,6 +18,14 @@ describe("showing a changelog", () => {
         ["Added", ["a", "c"]],
         ["Fixed", ["b"]],
       ],
+    );
+  });
+
+  it("names a Show the code button by the words it shows, then its entries", () => {
+    const boats = { lead: "**Boats** float." };
+    expect(codeLabel([boats])).toBe("Show the code behind: Boats float.");
+    expect(codeLabel([boats, { lead: "Lamps glow." }])).toBe(
+      "Show the code for these 2: Boats float., and one more entry the same commit wrote",
     );
   });
 

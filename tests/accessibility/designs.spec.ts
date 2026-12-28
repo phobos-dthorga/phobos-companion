@@ -651,12 +651,12 @@ test.describe("Designs", () => {
     // A claim held now is not a question of meaning: only the clash between two designs is asked about.
     await expect(
       first.getByRole("button", {
-        name: /^Ask an agent session about the clash/,
+        name: /^Ask a session about the clash/,
       }),
     ).toHaveCount(0);
     await second
       .getByRole("button", {
-        name: "Ask an agent session about the clash between lamp-s6 and lamp-s2",
+        name: "Ask a session about the clash between lamp-s6 and lamp-s2",
       })
       .click();
     const dialog = page.getByRole("dialog", {

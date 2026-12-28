@@ -328,13 +328,15 @@ test.describe("The art and sound plugin's page", () => {
       fullPage: true,
     });
 
-    await frame.getByRole("button", { name: "Put The copper lid in…" }).click();
+    await frame
+      .getByRole("button", { name: "Put it in: The copper lid…" })
+      .click();
     expect(await planned(page, frame)).toMatchObject({
       job: "put-in",
       input: { repository: "first-mods", ids: ["lid"] },
     });
 
-    await frame.getByRole("button", { name: "Plan The kettle…" }).click();
+    await frame.getByRole("button", { name: "Plan it: The kettle…" }).click();
     expect(await planned(page, frame)).toMatchObject({
       job: "make",
       input: {
@@ -347,7 +349,7 @@ test.describe("The art and sound plugin's page", () => {
     });
 
     await frame
-      .getByRole("button", { name: "Change The kettle first" })
+      .getByRole("button", { name: "Change it first: The kettle" })
       .click();
     await expect(
       frame.getByRole("heading", { name: "Change it first" }),
@@ -467,14 +469,14 @@ test.describe("The art and sound plugin's page", () => {
     });
     const tries = frame.getByLabel("How many of The kettle to choose from");
     await tries.first().fill("5");
-    await frame.getByRole("button", { name: "Plan The kettle…" }).click();
+    await frame.getByRole("button", { name: "Plan it: The kettle…" }).click();
     expect((await planned(page, frame)).input.ask).toMatchObject({
       key: kettle.key,
       tries: 5,
     });
 
     await frame
-      .getByRole("button", { name: "Add The kettle to the queue" })
+      .getByRole("button", { name: "Add to the queue: The kettle" })
       .click();
     await expect(frame.getByRole("status")).toContainText(
       "Added. 1 waits in the queue.",
@@ -491,7 +493,7 @@ test.describe("The art and sound plugin's page", () => {
       fullPage: true,
     });
     await frame
-      .getByRole("button", { name: "Add The kettle to the queue" })
+      .getByRole("button", { name: "Add to the queue: The kettle" })
       .click();
     await expect(frame.getByRole("status")).toContainText(
       "The kettle is in the queue already.",
@@ -538,7 +540,9 @@ test.describe("The art and sound plugin's page", () => {
     await frame.getByLabel("What it is called").fill("A tin mug");
     await frame.getByRole("button", { name: "Keep it for later" }).click();
     await expect(frame.getByRole("status")).toContainText("Kept.");
-    await frame.getByRole("button", { name: "Go on with A tin mug" }).click();
+    await frame
+      .getByRole("button", { name: "Go on with it: A tin mug" })
+      .click();
     await expect(frame.getByLabel("What it is called")).toHaveValue(
       "A tin mug",
     );
@@ -575,7 +579,7 @@ test.describe("The art and sound plugin's page", () => {
     );
     await audit(page);
     await page
-      .getByRole("button", { name: "Open the page Art and sound" })
+      .getByRole("button", { name: "Open its page: Art and sound" })
       .click();
     await expect(
       page.getByRole("heading", { level: 1, name: "Art and sound" }),

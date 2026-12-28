@@ -1,5 +1,11 @@
 # D'thorga Patch Watch changelog
 
+## [1.1.1] - 2026-12-28
+
+### Fixed
+
+- **Speech control finds Mark as read by the words on it.** Its spoken name had the watch's name in the middle.
+
 ## [1.1.0] - 2026-12-08
 
 ### Added

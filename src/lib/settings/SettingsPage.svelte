@@ -500,9 +500,12 @@
                       <button
                         type="button"
                         class="action"
-                        aria-label={t("settings-browse-for", {
-                          key: setting.key,
-                        })}
+                        aria-label={t(
+                          setting.kind === "folder"
+                            ? "settings-browse-folder-for"
+                            : "settings-browse-file-for",
+                          { key: setting.key },
+                        )}
                         disabled={saving || locked()}
                         onclick={() => browse(setting)}
                         >{setting.kind === "folder"

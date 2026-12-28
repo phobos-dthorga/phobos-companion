@@ -15,8 +15,8 @@
 
 | Plugin | Folder | Version | Its page |
 | --- | --- | --- | --- |
-| D'thorga Patch Watch | `own-plugins/patch-watch` | 1.1.0 | Patch watch |
-| Art and Sound | `own-plugins/art-and-sound` | 1.1.0 | Art and sound |
+| D'thorga Patch Watch | `own-plugins/patch-watch` | 1.1.1 | Patch watch |
+| Art and Sound | `own-plugins/art-and-sound` | 1.1.1 | Art and sound |
 | Game Runs | `own-plugins/game-runs` | 1.0.0 | Game runs |
 | Mod Review | `own-plugins/mod-review` | 1.1.0 | Mod review |
 | VehicleRaid Lists | `own-plugins/vehicleraid-lists` | 1.0.1 | VehicleRaid lists |

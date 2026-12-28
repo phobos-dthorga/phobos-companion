@@ -78,7 +78,7 @@ function line(w, repository) {
     const button = make("button", "Mark as read", { type: "button" });
     button.setAttribute(
       "aria-label",
-      `Mark ${w.name}'s watch as read: ${w.waitsFor}`,
+      `Mark as read: ${w.name}'s watch, ${w.waitsFor}`,
     );
     button.addEventListener("click", () => mark(repository, w));
     item.append(button);

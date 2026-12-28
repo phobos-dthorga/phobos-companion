@@ -168,13 +168,13 @@ for (const [name, viewport] of [
       await expect(list).toContainText("starts at 10");
       await expect(list).toContainText("Hidden: it looks like a key");
       await expect(list).not.toContainText("hunter2");
-      await page.getByRole("button", { name: "Show apiKey" }).click();
+      await page.getByRole("button", { name: "Show it: apiKey" }).click();
       await expect(list).toContainText("hunter2");
       await expect(list.locator("[data-secret]")).toHaveText("hunter2");
       // Nothing on the tab is ever part of what an AI is sent.
       await expect(page.locator("[data-ask]")).toHaveCount(0);
       await audit(page);
-      await page.getByRole("button", { name: "Hide apiKey" }).click();
+      await page.getByRole("button", { name: "Hide it: apiKey" }).click();
       await expect(list).not.toContainText("hunter2");
     });
 
@@ -185,7 +185,9 @@ for (const [name, viewport] of [
       await page.getByRole("button", { name: "What changed" }).click();
       const changes = page.getByRole("list", { name: "What changed" });
       await expect(changes).toContainText("as it started");
-      await changes.getByRole("button", { name: /^Put Mod_/ }).click();
+      await changes
+        .getByRole("button", { name: /^Put it back as it was before .*: Mod_/ })
+        .click();
       const question = page.getByRole("group", {
         name: "Put a settings file back",
       });
@@ -217,7 +219,9 @@ for (const [name, viewport] of [
         }),
       });
       await page.getByRole("button", { name: "What changed" }).click();
-      await page.getByRole("button", { name: /^Put Mod_/ }).click();
+      await page
+        .getByRole("button", { name: /^Put it back as it was before .*: Mod_/ })
+        .click();
       await expect(
         page.getByText("Not now: RimWorld is running."),
       ).toBeVisible();

@@ -282,7 +282,7 @@ test.describe("Records backup", () => {
     await page.locator("#setting-recordsBackupPath .line").click();
     await page
       .getByRole("button", {
-        name: "Choose recordsBackupPath with Windows' picker",
+        name: "Choose a folder for recordsBackupPath, with Windows' picker",
       })
       .click();
     await expect(page.locator("main")).toContainText(

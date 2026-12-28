@@ -43,10 +43,16 @@
     type="button"
     class="cost"
     class:flagged={found.flagged}
-    aria-label={t("performance-cost-label", {
-      share: shareWords(found.share),
-      recording: data.label || data.newest,
-    })}
+    aria-label={found.change === null
+      ? t("performance-cost-label", {
+          share: shareWords(found.share),
+          recording: data.label || data.newest,
+        })
+      : t("performance-cost-changed-label", {
+          share: shareWords(found.share),
+          change: changeWords(found.change),
+          recording: data.label || data.newest,
+        })}
     onclick={() => go(place("performance", game, { recording: data.newest }))}
     >{t("performance-cost", {
       share: shareWords(found.share),

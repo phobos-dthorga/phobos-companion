@@ -306,7 +306,7 @@ for (const [name, viewport] of [
       await open(page);
       await page
         .getByRole("button", {
-          name: "Ask an agent session about First Sample's log",
+          name: "Ask a session about First Sample's log",
         })
         .click();
       const whole = page.getByRole("dialog", {
@@ -325,7 +325,7 @@ for (const [name, viewport] of [
       await page.locator("#log-bdd7badf > summary").click();
       await page
         .getByRole("button", {
-          name: "Ask an agent session about the message “Exception ticking Boat",
+          name: "Ask a session about the message “Exception ticking Boat",
         })
         .click();
       const one = page.getByRole("dialog", {
@@ -371,7 +371,7 @@ for (const [name, viewport] of [
       await keepQuestion(page);
       await page
         .getByRole("button", {
-          name: "Ask an agent session about First Sample's log",
+          name: "Ask a session about First Sample's log",
         })
         .click();
       const dialog = page.getByRole("dialog", {
@@ -419,7 +419,7 @@ for (const [name, viewport] of [
         ...askedAi,
       });
       await expect(
-        page.getByRole("button", { name: /^Ask an agent session/ }),
+        page.getByRole("button", { name: /^Ask a session/ }),
       ).toHaveCount(0);
       await page
         .getByRole("button", { name: "Ask the AI about First Sample's log" })
@@ -445,7 +445,7 @@ for (const [name, viewport] of [
       });
       await page
         .getByRole("button", {
-          name: "Ask an agent session about First Sample's log",
+          name: "Ask a session about First Sample's log",
         })
         .click();
       const dialog = page.getByRole("dialog");

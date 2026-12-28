@@ -77,10 +77,12 @@ test.describe("Appearance", () => {
     const cards = panel.getByRole("list", { name: "Themes on offer" });
     await expect(cards.getByRole("listitem")).toHaveCount(3);
     await expect(
-      panel.getByRole("button", { name: "Use House D'thorga" }),
+      panel.getByRole("button", { name: "Use this theme: House D'thorga" }),
     ).toHaveAttribute("aria-pressed", "true");
     await audit(page);
-    await panel.getByRole("button", { name: "Use Phobos D'thorga" }).click();
+    await panel
+      .getByRole("button", { name: "Use this theme: Phobos D'thorga" })
+      .click();
     await expect(panel.getByRole("status")).toContainText(
       "Phobos D'thorga is in use now.",
     );
@@ -206,7 +208,7 @@ test.describe("Appearance", () => {
     });
     await expect(
       panel.getByRole("button", {
-        name: "Use the code colours This theme's own",
+        name: "Use these code colours: This theme's own",
       }),
     ).toHaveAttribute("aria-pressed", "true");
     await panel
@@ -237,7 +239,7 @@ test.describe("Appearance", () => {
     ).toHaveText("if");
     await audit(page);
     await panel
-      .getByRole("button", { name: "Use the code colours This theme's own" })
+      .getByRole("button", { name: "Use these code colours: This theme's own" })
       .click();
     await expect(sample.locator(".tok-flow").first()).toHaveText("if");
   });
@@ -263,14 +265,16 @@ test.describe("Appearance", () => {
     // 0.189.0: a card's other moves fold under More, and only one card's at a time.
     await expect(
       panel.getByRole("button", {
-        name: "Make your own theme from House D'thorga",
+        name: "Make your own from this theme: House D'thorga",
       }),
     ).toHaveCount(0);
     await panel
       .getByRole("button", { name: "More for House D'thorga" })
       .click();
     await panel
-      .getByRole("button", { name: "Make your own theme from House D'thorga" })
+      .getByRole("button", {
+        name: "Make your own from this theme: House D'thorga",
+      })
       .click();
     const maker = panel.getByRole("region", {
       name: "Make your own theme, starting from House D'thorga",

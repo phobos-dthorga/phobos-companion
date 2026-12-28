@@ -20,6 +20,7 @@
   import { heard, started } from "../shell/progress";
   import { readChanges } from "./desktopClient";
   import {
+    codeLabel,
     releasedCount,
     sections,
     versionWords,
@@ -28,7 +29,7 @@
   import RepositoryCommits from "./RepositoryCommits.svelte";
   import Pager from "../shell/Pager.svelte";
   import { pageFrom, pageOf } from "../shell/paging";
-  import { commitRuns, plainText } from "../shell/inline";
+  import { commitRuns } from "../shell/inline";
   import AskAi from "../ai/AskAi.svelte";
   import { prepareVersion } from "../ai/desktopClient";
   import { ai, loadAi } from "../ai/state.svelte";
@@ -158,16 +159,6 @@
     openDialog({ kind: "code", request });
   }
 
-  /** The label a "show the code" button reads out: the entry it opens, and how many more the same commit wrote. */
-  function codeLabel(run: ChangelogEntry[]) {
-    return run.length > 1
-      ? t("code-show-for-run", {
-          entry: plainText(run[0].lead),
-          more: run.length - 1,
-        })
-      : t("code-show-for", { entry: plainText(run[0].lead) });
-  }
-
   /** The game's test lists, for the rows still waiting on each version (cross-links L3); empty until read, or with none. */
   let testLists = $state<TestList[]>([]);
 
@@ -253,7 +244,9 @@
           <button
             type="button"
             class="action"
-            aria-label={codeLabel(runs[0])}
+            aria-label={t("code-show-version-for", {
+              version: versionWords(version.version),
+            })}
             onclick={() => show(chosen, runs[0][0])}
           >
             {t("code-show-version")}

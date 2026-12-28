@@ -1,4 +1,5 @@
 import { t } from "../i18n/runtime";
+import { plainText } from "../shell/inline";
 
 /** What a changelog calls entries not yet in a version. */
 export const UNRELEASED = "Unreleased";
@@ -12,6 +13,14 @@ export function versionWords(version: string | undefined | null): string {
 /** How many of these versions are real versions, leaving out the entries not yet in one. */
 export function releasedCount(versions: { version: string }[]): number {
   return versions.filter((v) => v.version !== UNRELEASED).length;
+}
+
+/** The spoken name of the button that shows the code behind these entries of one commit: the words it shows, then which entries. */
+export function codeLabel(run: { lead: string }[]): string {
+  const entry = plainText(run[0].lead);
+  return run.length > 1
+    ? t("code-show-run-for", { count: run.length, entry, more: run.length - 1 })
+    : t("code-show-for", { entry });
 }
 
 /** Entries under their sections (Added, Fixed...), in the order the sections first appear. */

@@ -571,7 +571,7 @@ export async function sentNote(page: Page): Promise<Record<string, string>> {
 export async function asks(page: Page, about: string, question: string) {
   await page
     .getByRole("button", {
-      name: `Ask an agent session about ${about}`,
+      name: `Ask a session about ${about}`,
       exact: true,
     })
     .first()

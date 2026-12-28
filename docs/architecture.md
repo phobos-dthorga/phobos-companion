@@ -988,6 +988,7 @@ A checklist, in the order the work usually goes. Each item is something a test o
 10. **Shortcuts.** `src/lib/shortcuts/actions.ts`: `page.<name>`, its moves in a scope of its own (added to `SCOPES` and
     `TOGETHER`), `forAgents` where it applies; the view calls `offerKeys`. A single key first where one is free.
 11. **Words.** Every key in `locales/en-AU.json`: the page's, its shortcuts' (`shortcut-…`), its scope's, its tabs'.
+    A button with a longer spoken name (`aria-label`) starts it with the words it shows, then says which thing: "Move up: Boat".
 12. **The Guide.** `guide/page-<name>.md` (`docs/guide-entries.md` gives the format), any How do I…? entry whose steps change,
     any new word as a `term-` entry; `for: agents` where it applies.
 13. **Cross-links.** The focus keys it reads (and any `tab` values) in `docs/cross-links.md`; a new kind of thing joins

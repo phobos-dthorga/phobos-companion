@@ -259,7 +259,7 @@ for (const [name, viewport] of [
       );
       await expect(
         page.getByRole("button", {
-          name: /^Read Other Sample's changelog as it stood on .*18 Nov/,
+          name: /^Other Sample.*: read its changelog as it stood on .*18 Nov/,
         }),
       ).toBeVisible();
       await expect(page.locator("main")).not.toContainText("first-mods");
@@ -371,7 +371,7 @@ for (const [name, viewport] of [
       await audit(page);
       await running
         .getByRole("button", {
-          name: /^Read Sample Mod's changelog as it stood/,
+          name: /^Read it as it stood on .*: Sample Mod's changelog$/,
         })
         .click();
       await expect(page.getByRole("dialog")).toBeVisible();
@@ -383,7 +383,7 @@ for (const [name, viewport] of [
       await open(page);
       await page
         .getByRole("button", {
-          name: /^Read Sample Mod's changelog as it stood on .*10 Nov/,
+          name: /^Read it as it stood on .*10 Nov.*: Sample Mod's changelog$/,
         })
         .click();
       const stood = page.getByRole("dialog");
@@ -409,7 +409,7 @@ for (const [name, viewport] of [
       await open(page);
       await page
         .getByRole("button", {
-          name: /^Read Sample Mod's changelog as it stood on .*10 Nov/,
+          name: /^Read it as it stood on .*10 Nov.*: Sample Mod's changelog$/,
         })
         .click();
       const stood = page.getByRole("dialog");
@@ -418,7 +418,7 @@ for (const [name, viewport] of [
       );
       await stood
         .getByRole("button", {
-          name: "Show the code behind: Sample wheels turn., and one more entry the same commit wrote",
+          name: "Show the code for these 2: Sample wheels turn., and one more entry the same commit wrote",
         })
         .click();
       const viewer = page.getByRole("dialog", { name: "Sample wheels turn." });

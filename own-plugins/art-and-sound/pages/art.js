@@ -132,7 +132,7 @@ function drawReady() {
       if (one.can) {
         const row = make("div", null, { className: "row" });
         row.append(
-          button("Put it in…", () => put([one.id]), `Put ${one.title} in…`),
+          button("Put it in…", () => put([one.id]), `Put it in: ${one.title}…`),
         );
         card.append(row);
       }
@@ -206,16 +206,16 @@ function drawWaiting() {
         const row = make("div", null, { className: "row" });
         row.append(
           tries,
-          button("Plan it…", () => plan(asked()), `Plan ${one.title}…`),
+          button("Plan it…", () => plan(asked()), `Plan it: ${one.title}…`),
           button(
             "Add to the queue",
             () => enqueue(asked()),
-            `Add ${one.title} to the queue`,
+            `Add to the queue: ${one.title}`,
           ),
           button(
             "Change it first",
             () => open({ kind: "waiting", one }),
-            `Change ${one.title} first`,
+            `Change it first: ${one.title}`,
           ),
         );
         card.append(row);
@@ -325,7 +325,7 @@ function drawQueue() {
         button(
           "Take it out",
           () => changeQueue({ forget: one.id }),
-          `Take ${title} out of the queue`,
+          `Take it out of the queue: ${title}`,
         ),
       );
       line.append(row);
@@ -656,12 +656,12 @@ function drawDrafts() {
         button(
           "Go on with it",
           () => goOn(one.ask),
-          `Go on with ${one.ask.title}`,
+          `Go on with it: ${one.ask.title}`,
         ),
         button(
           "Let it go",
           () => keep({ repository: repository.name, forget: one.ask.title }),
-          `Let ${one.ask.title} go`,
+          `Let it go: ${one.ask.title}`,
         ),
       );
       return line;

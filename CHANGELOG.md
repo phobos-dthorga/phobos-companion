@@ -4,6 +4,21 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.233.1] - 2026-12-28
+
+**Speech control finds a button by the words on it, on every page.** Many buttons were named aloud in other words than they show, so
+saying "click Ask a session" could miss the button that says it. For every game. Checked with axe's rule for this over every page and state
+the window audit visits, and by reading every button in the source. No new setting, and nothing looks different.
+
+### Fixed
+
+- **Ask a session is named "Ask a session about …"**; it was "Ask an agent session about …". Ask the AI already matched.
+- **Buttons beside one thing among many now say their own words first, then which thing**, such as "Move up: Boat", "Use this theme: House
+  D'thorga" and "Show in folder: Colony One". They are on Home, Mods, Changes, Timeline, Game files, Settings in play, Picks, Publish and Settings.
+- **A comparison that is open is named "Hide the comparison"**, as its button says; it was still named "Compare". On Mods.
+- **A mod's cost tag says aloud how it moved against earlier recordings**, which only the screen showed.
+- **D'thorga Art and Sound 1.1.1 and D'thorga Patch Watch 1.1.1**: the same, on those plugins' own pages.
+
 ## [0.233.0] - 2026-12-28
 
 **A finished picture or sound can no longer go unoffered without you being told.** When a plugin's job makes something for you to pick from and

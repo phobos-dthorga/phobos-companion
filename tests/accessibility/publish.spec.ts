@@ -712,7 +712,7 @@ test("gallery order uses keyboard controls and pictures wait for their own yes",
     page.getByRole("heading", { name: "Wanted order" }),
   ).toBeVisible();
   await page
-    .getByRole("button", { name: "Move picture 2 up", exact: true })
+    .getByRole("button", { name: "Move up: picture 2", exact: true })
     .focus();
   await page.keyboard.press("Enter");
   await page

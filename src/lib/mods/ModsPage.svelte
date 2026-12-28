@@ -25,7 +25,8 @@
   import type { EntryRequest } from "../code/types";
   import FailurePanel from "../shell/FailurePanel.svelte";
   import RichText from "../shell/RichText.svelte";
-  import { commitRuns, plainText } from "../shell/inline";
+  import { codeLabel } from "../changelog/presentation";
+  import { commitRuns } from "../shell/inline";
   import ProgressBar from "../shell/ProgressBar.svelte";
   import ToolLines from "../shell/ToolLines.svelte";
   import {
@@ -584,12 +585,7 @@
         <button
           type="button"
           class="action code-button"
-          aria-label={run.length > 1
-            ? t("code-show-for-run", {
-                entry: plainText(run[0].lead),
-                more: run.length - 1,
-              })
-            : t("code-show-for", { entry: plainText(run[0].lead) })}
+          aria-label={codeLabel(run)}
           onclick={() => showCode(source, run[0])}
         >
           {run.length > 1
@@ -981,7 +977,12 @@
                   class="action compare-button"
                   aria-expanded={showAll[`${key}/compare/${file.path}`] ??
                     false}
-                  aria-label={t("mods-compare-for", { path: file.path })}
+                  aria-label={t(
+                    showAll[`${key}/compare/${file.path}`]
+                      ? "mods-compare-hide-for"
+                      : "mods-compare-for",
+                    { path: file.path },
+                  )}
                   onclick={() => toggle(`${key}/compare/${file.path}`)}
                   >{showAll[`${key}/compare/${file.path}`]
                     ? t("mods-compare-hide")

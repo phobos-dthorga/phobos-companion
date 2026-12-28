@@ -1,5 +1,12 @@
 # D'thorga Art and Sound changelog
 
+## [1.1.1] - 2026-12-28
+
+### Fixed
+
+- **Speech control finds each button by the words on it.** Buttons on a request, such as **Plan it…** and **Put it in…**, were named
+  aloud in another order ("Plan The kettle"), so saying what you see could miss them.
+
 ## [1.1.0] - 2026-12-17
 
 **Queue several requests to be made one after the other, and set how many tries each makes when you plan it** (the owner, 17 Dec

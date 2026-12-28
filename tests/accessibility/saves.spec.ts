@@ -344,7 +344,7 @@ for (const [name, viewport] of [
       await expect(section).toContainText("1 arrived and 0 left");
       await expect(
         section.getByRole("button", {
-          name: /^Ask an agent session about what changed between/,
+          name: /^Ask a session about what changed between/,
         }),
       ).toBeVisible();
       await audit(page);

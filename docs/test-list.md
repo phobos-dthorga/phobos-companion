@@ -59,6 +59,12 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 | --- | --- | --- | --- |
 | 50 | What is built in stages in your newest save (0.231.0) | Choose RimWorld and press **Shift+Y** | It shows each work's stage, the one thing it waits for and what it still takes, or, with none under way, which ones are finished |
 
+## Decisions
+
+| # | What it shows | What to do | What passes |
+| --- | --- | --- | --- |
+| 51 | An older answer set aside (0.232.0) | Press **D** and look down the open questions | Most times nothing new shows. A question whose id was used before says **An older answer under this id was set aside** under its name, and is open, with the agent's lean chosen rather than your old answer |
+
 ## Picks
 
 | # | What it shows | What to do | What passes |

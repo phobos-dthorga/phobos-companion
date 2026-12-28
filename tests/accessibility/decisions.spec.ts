@@ -47,11 +47,31 @@ const LIST = {
   ],
 };
 
-async function open(page: Page) {
+/** The same list from kit 1.348.0, where the open card's id once named another question, answered with an option this one lacks. */
+const REUSED = {
+  ...LIST,
+  repositories: LIST.repositories.map((r) => ({
+    ...r,
+    decisions: r.decisions.map((d) => ({
+      ...d,
+      setAside:
+        d.id === "lamp-colour"
+          ? {
+              option: "green",
+              words: "like the old lamp",
+              time: "2026-11-10T09:00:00+00:00",
+              why: "not one of this card's options",
+            }
+          : null,
+    })),
+  })),
+};
+
+async function open(page: Page, list: unknown = LIST) {
   await mockHost(page, {
     home_status: { result: sampleHome() },
     kit_status: healthyKit,
-    decisions_list: { result: LIST },
+    decisions_list: { result: list },
     answer_decision: { result: { ok: true, refusal: null } },
   });
   await page.addInitScript(() => {
@@ -103,6 +123,23 @@ test.describe("Decisions", () => {
       "the decision “Which colour should the sample lamp be?”",
       "Can you explain these choices before I decide?",
     );
+  });
+
+  test("An older answer under a reused id is said to be set aside, on that card only", async ({
+    page,
+  }) => {
+    const line = "An older answer under this id was set aside.";
+    await open(page, REUSED);
+    await page.keyboard.press("d");
+    const card = page.getByRole("article", {
+      name: "Which colour should the sample lamp be?",
+    });
+    await expect(card).toContainText(line);
+    await expect(card.getByRole("radio", { name: /Amber/ })).toBeChecked();
+    await expect(card.getByRole("button", { name: "Decide" })).toBeEnabled();
+    await expect(page.getByText(line)).toHaveCount(1);
+    await expect(page.getByText("You chose Large")).toBeVisible();
+    await audit(page);
   });
 
   test("Decide sends the choice; something else needs words", async ({

@@ -56,6 +56,9 @@
   {#if decision.raised}
     <p class="small muted">{t("decisions-raised")}</p>
   {/if}
+  {#if decision.setAside}
+    <p class="small muted">{t("decisions-set-aside")}</p>
+  {/if}
   {#if decision.context}<p class="context">{decision.context}</p>{/if}
   <fieldset>
     <legend class="small">{t("decisions-choose")}</legend>

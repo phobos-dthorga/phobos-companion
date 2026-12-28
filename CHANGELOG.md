@@ -4,6 +4,22 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.232.0] - 2026-12-28
+
+**Decisions never shows an old answer as the answer to a new question that reuses its id.** Such a question now waits for you, on the page and
+in Home's count. For every repository that keeps decisions. Checked with the tool kit on phobos-rimworld (38 questions, one waiting) and
+phobos-ostranauts (none), where no answer is set aside today. No new setting. docs/design-record.md.
+
+### Added
+
+- **An older answer under this id was set aside**, one quiet line on such a question, which opens on the agent's lean and not on your old answer.
+  src/lib/decisions/DecisionCard.svelte.
+
+### Changed
+
+- **Tool kit 1.348.0, from 1.347.0.** It counts an answer only for the question it was given to: not one given before the question was asked, nor
+  one choosing something it does not offer. It refuses an answer to a question dated later than today, and the page says why.
+
 ## [0.231.0] - 2026-12-28
 
 **A new Works in stages page shows how far each thing you are building in stages is, and what it waits for** (phobos-rimworld's slice

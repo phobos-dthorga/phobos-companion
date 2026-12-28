@@ -1389,6 +1389,7 @@
     "decisions-note-title": "Decisions waiting for you",
     "decisions-note-go": "Go to Decisions",
     "decisions-raised": "You raised this in the Companion. The next agent session writes it into the repository.",
+    "decisions-set-aside": "An older answer under this id was set aside. This question still waits for your word.",
     "raise-button": "Make this a question",
     "raise-label": "Make this a question for the Decisions page: { $question }",
     "raise-saving": "Keeping it…",

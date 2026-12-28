@@ -9,6 +9,16 @@ export interface Decision {
   from: string;
   asked: string;
   answer: { option: string; words: string; time: string } | null;
+  /**
+   * An answer given to an earlier card under the same id, and why it is not this card's; the card is then open (kit 1.348.0; absent
+   * from older kits).
+   */
+  setAside?: {
+    option: string;
+    words: string;
+    time: string;
+    why: string;
+  } | null;
   /** Raised by the owner in the Companion and not yet written into the repository (kit 1.199.0; absent from older kits). */
   raised?: boolean;
 }

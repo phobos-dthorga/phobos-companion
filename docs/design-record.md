@@ -1,6 +1,6 @@
 # D'thorga Companion: design record (9 Nov 2026)
 
-**Status (28 Dec 2026): a decision log, through 0.231.0.** Each section is one piece of work: what the owner asked, what they
+**Status (28 Dec 2026): a decision log, through 0.232.0.** Each section is one piece of work: what the owner asked, what they
 chose, what the agent chose for them to revise, and the risk where one was graded. **How each piece works is in
 [architecture.md](architecture.md)** ("How each part works"); what each version delivered is in the [changelog](../CHANGELOG.md);
 how to use it is the Guide (F1 in the program). Planning documents of finished work are in [history/](history/README.md).
@@ -2883,3 +2883,20 @@ built in stages in the newest save, where it is up to and what it waits for, wit
 **Agent choices, owner to revise:** a page of its own after Plans, since it is a question about a save and not about an attack; Shift+Y, for
 "yard"; the kit's report is drawn as it is, with the totals above it. What a work costs before it is begun (the kit's `bills`) stays on
 Reports. **How a page reads one report of the newest save moved from Plans to `newest_save.rs`**, which both now use.
+
+## An older answer, set aside (built 28 Dec 2026, 0.232.0, kit 1.348.0)
+
+A new card in phobos-rimworld reused an old card's id, and the Decisions page showed the old answer as the answer to it, so the owner would
+never have been asked. The kit now counts an answer only for the card it was given to, and the page reads that from the kit, as it always did.
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | Answer a question that would have looked answered already |
+| What does it stop them doing? | Nothing: answers given to a card's own question count as before |
+| How does it change the way they work? | It doesn't, but for a line on such a card saying why it is open |
+| What outside it notices? | Home's count of what waits, and what a session is told to act on, which both leave such an answer out |
+
+**Risk: low (agent's grade)**: it adds words, and writes nothing.
+
+**Agent choices, owner to revise:** one quiet line, not a warning, since nothing is wrong and nothing need be done about it; it does not
+repeat the old answer, which belonged to something else.

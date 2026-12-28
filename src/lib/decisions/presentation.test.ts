@@ -90,6 +90,26 @@ describe("decisions", () => {
     expect(found[0].open).toHaveLength(1);
   });
 
+  it("keeps a card open when an older answer under its id was set aside, and opens it on the lean (0.232.0)", () => {
+    const reused: Decision = {
+      ...decision,
+      setAside: {
+        option: "keep",
+        words: "as they are",
+        time: "2026-11-20T09:00:00+00:00",
+        why: "from before this card was asked",
+      },
+    };
+    const found = grouped({
+      waiting: 1,
+      repositories: [{ repository: "a", root: "", decisions: [reused] }],
+    });
+    expect(found[0].open).toEqual([reused]);
+    expect(found[0].answered).toEqual([]);
+    expect(firstChoice(reused)).toBe("renumber");
+    expect(chosenLabel(reused, "Something else")).toBe("");
+  });
+
   it("keeps a repository whose file was refused, with the reason, beside the others (0.196.1)", () => {
     const found = grouped({
       waiting: 1,

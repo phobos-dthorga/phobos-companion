@@ -1,7 +1,7 @@
 # Handoff: the new-mods review tool (8 Dec 2026)
 
 For the session that builds it. **Nothing below is built.** The design is phobos-rimworld's
-[`docs/development/mod-review-tool.md`](https://github.com/phobos-dthorga/phobos-rimworld/blob/main/docs/development/mod-review-tool.md)
+[`docs/development/mod-review-tool.md`](https://github.com/phobos-dthorga/phobos-rimworld/blob/main/docs/development/archive/mod-review-tool.md)
 (7 Dec 2026); its test is that repository's `docs/development/new-mods-review-2026-12-07.md`. This file says where each piece goes,
 what tripped sessions up on 7 Dec, and the order. Once built, it moves to `docs/history/` whole.
 

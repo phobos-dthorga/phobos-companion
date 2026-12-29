@@ -200,7 +200,7 @@ Its [sound effects terms](https://elevenlabs.io/sound-effects-terms) and [terms 
 | Naming them | Nothing found that asks for it |
 
 **So a public repository is the trouble**: it offers each sound as a file of its own, and the art branches offer the originals too. Sounds made on
-your own card have no such limit ([phobos-rimworld's record](https://github.com/phobos-dthorga/phobos-rimworld/blob/main/docs/development/sound-generation.md)).
+your own card have no such limit ([phobos-rimworld's record](https://github.com/phobos-dthorga/phobos-rimworld/blob/main/docs/development/art-and-sound/sound-generation.md)).
 
 **What a next game needs:** a `config/art.json` and a program with the six verbs; [the example](../examples/repository-with-art) is about 120 lines. Ostranauts has
 its own export programs already, so its program is a thin one; Kenshi has none yet.

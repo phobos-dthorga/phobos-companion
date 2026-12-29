@@ -283,7 +283,7 @@ The data folder is named by the identifier, which is unchanged, so test verdicts
 **The owner asked for it (18 Nov 2026):** a part "dedicated to the updating, reversing changes, making backups, etc. all with regard
 to our mods", starting with seeing the changelogs "track and update to what I'm either benefitting from or losing as certain changes
 are made". The design behind it is phobos-rimworld's
-[mod installs record](https://github.com/phobos-dthorga/phobos-rimworld/blob/main/docs/development/mod-installs.md); the tool is
+[mod installs record](https://github.com/phobos-dthorga/phobos-rimworld/blob/main/docs/development/archive/mod-installs.md); the tool is
 phobos-modkit 1.20.0's `installs`.
 
 | Question | Answer |
@@ -2772,7 +2772,7 @@ anew.
 
 ## Ask a session changes things (built 27 Dec 2026, 0.225.0, kit 1.340.0)
 
-**The design is phobos-rimworld's** [companion-seven-things.md](https://github.com/phobos-dthorga/phobos-rimworld/blob/main/docs/development/companion-seven-things.md),
+**The design is phobos-rimworld's** [companion-seven-things.md](https://github.com/phobos-dthorga/phobos-rimworld/blob/main/docs/development/archive/companion-seven-things.md),
 rows CG32 to CG37 (slices cg-s6.1 to cg-s6.6), with the owner's go of 23 Dec 2026: "Everything, in order". What the AI is sent is in
 [ai.md](ai.md), and Publish's part in [publishing.md](publishing.md).
 
@@ -2792,7 +2792,7 @@ gives; **Open screen notes in Chat** is a switch of its own, off, though the Cha
 
 ## Files kept small in place, and mods' settings for an AI (built 27 Dec 2026, 0.226.0, kit 1.341.0)
 
-**The design is phobos-rimworld's** [companion-seven-things.md](https://github.com/phobos-dthorga/phobos-rimworld/blob/main/docs/development/companion-seven-things.md),
+**The design is phobos-rimworld's** [companion-seven-things.md](https://github.com/phobos-dthorga/phobos-rimworld/blob/main/docs/development/archive/companion-seven-things.md),
 rows CG38 to CG42 (slices cg-s8 and cg-s9). The owner's answers: "Caches and the newest save copies" and "Offered, with marked values hidden"
 (23 Dec 2026), and "Only the big files" (27 Dec 2026). How the disk's compression is asked for is in the kit's guide to safe copies, and what
 an AI sees is in its guide to the reports server.

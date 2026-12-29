@@ -18,6 +18,7 @@
     clashSlices,
     entryKey,
     inList,
+    once,
   } from "./presentation";
   import type {
     Clash,
@@ -190,7 +191,7 @@
                 class="clashes"
                 aria-label={t("designs-clashes", { slice: entry.id })}
               >
-                {#each entry.clashes as clash (clashKey(clash))}
+                {#each once(entry.clashes, clashKey) as clash (clashKey(clash))}
                   <li data-ask>
                     <span class="kind" class:hard={clash.hard}
                       >{t("designs-clash-line", {

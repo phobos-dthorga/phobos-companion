@@ -20,6 +20,7 @@
     gameOf,
     handoffOffer,
     holdsSlice,
+    once,
     parts,
     projects,
     seenCount,
@@ -202,7 +203,7 @@
     {#if project.records.length > 0}
       <p class="small">
         {t("designs-records")}
-        {#each project.records as record, n (record)}
+        {#each once(project.records, String) as record, n (record)}
           {#if n > 0},
           {/if}<code>{record}</code>
         {/each}
@@ -329,7 +330,7 @@
                     >
                   {/if}
                 {/each}
-                {#each slice.built as built (builtKey(built))}
+                {#each once(slice.built, builtKey) as built (builtKey(built))}
                   <button
                     type="button"
                     class="action wait built"

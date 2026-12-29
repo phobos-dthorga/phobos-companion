@@ -4,6 +4,16 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.233.2] - 2026-12-30
+
+**Designs shows your designs again when a design list names the same file twice.** The whole page was replaced by "The design lists were read, but
+they could not be shown" (the owner's screen note of 30 Dec 2026). For every game. Checked with a made-up list that names a file twice, and by
+reading the lists of phobos-rimworld, where two did. No new setting.
+
+### Fixed
+
+- **A record, a build or a clash named twice is shown once**, on Designs, under Run together and in what Ask a session sends.
+
 ## [0.233.1] - 2026-12-28
 
 **Speech control finds a button by the words on it, on every page.** Many buttons were named aloud in other words than they show, so

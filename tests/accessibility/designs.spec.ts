@@ -44,7 +44,8 @@ const LIST = {
         {
           id: "lamp",
           title: "Sample lamps",
-          records: ["docs/lamps.md"],
+          // Named twice on purpose (0.233.2): the page draws it once.
+          records: ["docs/lamps.md", "docs/lamps.md"],
           file: "config/designs/lamp.json",
           lastChanged: "2026-12-18",
           slices: [
@@ -479,6 +480,17 @@ test.describe("Designs", () => {
       row.getByRole("button", { name: "Sample Kit 1.0.0" }),
     ).toBeVisible();
     await audit(page);
+  });
+
+  test("a record a list names twice is drawn once, and the page still draws (0.233.2, the owner's screen note of 30 Dec 2026)", async ({
+    page,
+  }) => {
+    await open(page);
+    await page.keyboard.press("Shift+L");
+    await expect(page.locator("#slice-first-mods\\/lamp-s1")).toBeVisible();
+    await expect(page.getByText("docs/lamps.md", { exact: true })).toHaveCount(
+      1,
+    );
   });
 
   test("a question it waits on opens Decisions", async ({ page }) => {

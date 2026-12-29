@@ -231,6 +231,19 @@ export function builtPlace(
   };
 }
 
+/**
+ * A list with each thing in it once, in the order given (0.233.2). A design list is written by hand, and the window refuses to draw a
+ * list holding the same key twice: one record named twice left the whole page blank (the owner's screen note of 30 Dec 2026).
+ */
+export function once<T>(items: T[], keyOf: (item: T) => string): T[] {
+  const found = new Map<string, T>();
+  for (const item of items) {
+    const key = keyOf(item);
+    if (!found.has(key)) found.set(key, item);
+  }
+  return [...found.values()];
+}
+
 /** A build's key in a list: a commit and a version never share one. */
 export function builtKey(built: Built): string {
   return "commit" in built
@@ -327,7 +340,7 @@ export function askWords(list: DesignsList | null, ref: PlanSliceRef): string {
   const found = inList(list, ref.repository, ref.id);
   const where = `${ref.repository} ${ref.id}`;
   if (!found) return where;
-  const records = found.project.records.join(", ");
+  const records = once(found.project.records, String).join(", ");
   const rows = (found.slice.rows ?? []).join(", ");
   const parts = [records && `record ${records}`, rows && `rows ${rows}`].filter(
     Boolean,

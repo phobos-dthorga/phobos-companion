@@ -11,6 +11,7 @@ import {
   isFinished,
   reportMarkdown,
   needingYou,
+  once,
   ownerWaits,
   parts,
   projects,
@@ -224,6 +225,14 @@ describe("the Designs page", () => {
     ];
     expect(new Set(keys).size).toBe(2);
     expect(keys[0]).not.toContain("undefined");
+  });
+
+  it("keeps a thing named twice once, in the order given (0.233.2)", () => {
+    expect(once(["b", "a", "b", "b"], String)).toEqual(["b", "a"]);
+    const twice = { mod: "Kit", version: "1.292.0" };
+    expect(
+      once([twice, { commit: "240f656e7" }, { ...twice }], builtKey),
+    ).toEqual([twice, { commit: "240f656e7" }]);
   });
 });
 

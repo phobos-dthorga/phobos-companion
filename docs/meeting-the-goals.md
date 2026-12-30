@@ -1,6 +1,6 @@
 # Meeting the Companion's new goals: where each stands, and what would meet it
 
-**Status (31 Dec 2026): a record of research. Nothing here is built, and no slice it names has a go.** The owner asked for it on 31 Dec 2026:
+**Status (31 Dec 2026): a record of research. Nothing here is built. Nine slices have the owner's go** (the answers below). The owner asked for it on 31 Dec 2026:
 "Companion has recently had a huge overhaul of its goals and I wish to do a research and record purview of how we can now meet those." By
 card they chose all four parts, "a gap record, slices and cards", and deep reading with a second check. The goals are in
 [coordination-centre.md](coordination-centre.md); the slices are list `cc` in phobos-rimworld's `config/designs/cc.json`.
@@ -17,6 +17,23 @@ Marks: **[O]** the owner's words or choice, **[C]** read in code or a maker's ow
 - **Speaking to a session should be a pointer, never free words**: nobody signs a message, and in Codex one arrives as the person's own [C].
 - **Our own hooks may already run inside other agent programs**, which read Claude Code's hook files [C]. Nobody has looked.
 - **Each finding carries the day it was read.** This field changes weekly: **look again before 31 Jan 2027**, and before any public claim.
+
+## The owner's answers (31 Dec 2026, by card, the same day)
+
+| Question | Answer [O] | Slice |
+| --- | --- | --- |
+| When do the first words say agent sessions first? | **Now** | cc-s14 |
+| The game pages, for a person with no game? | **Fold Play into one line** | cc-s20 |
+| Reword the rule "It is a viewer for every game"? | **Reword it, sessions first**; the words are shown to the owner first | none |
+| Which way to a signed installer? | **Ask SignPath, and prepare Certum** | cc-s15 |
+| Where may people give? | "GitHub Sponsors and I believe Patreon might be a good fit unless you disagree." The agent half agreed: Patreon keeps 10% and its members expect posts. Recorded as **both**, each link shown only once the owner has signed up | cc-s18 |
+| Where is Codex's trial run? | **In VS Code, the Codex extension** | cc-s7 |
+| A go for starting sessions? | "**Go**: open in VS Code, I press Enter". A start with no window has no go | cc-s5 |
+| A go for speaking to a session? | "**Go**: a pointer, read at its next step" | cc-s6 |
+
+Of the order below: "I want to get a few parts of it done as rapidly as achievable", which also sets cc-s21 and cc-s12 going. **Still cards**:
+`cc-write-settings`, `cc-third-program`, `cc-next-system`, `cc-marketplace`, `cc-extra-first`. Where a section below names an answered card,
+the answer above stands.
 
 ## The goals, in one table
 

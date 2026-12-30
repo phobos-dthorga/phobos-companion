@@ -2,7 +2,8 @@
 
 **Status (31 Dec 2026):** the direction, recorded on the owner's word the evening the Sessions page was first seen. **Built since**: [the night's
 story](night-story.md), [the coordinator](coordinator.md), and [a first run for a stranger](first-run-with-agents.md). **Start and queue sessions, and
-speak to a session, have no design and no go**; what the makers allow for both is [researched](starting-and-speaking-research.md). Codex is
+speak to a session, have the owner's go of 31 Dec 2026** (to open one in VS Code where they press Enter, and to hand one a pointer) **and no
+design yet**; what the makers allow for both is [researched](starting-and-speaking-research.md). Codex is
 [researched](codex-research.md), not designed. **Where every goal here stands, and what would meet it, is [meeting-the-goals.md](meeting-the-goals.md).**
 
 Marks: **[O]** the owner's words or choice, **[A]** the agent's view or sketch, for the owner to revise.

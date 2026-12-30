@@ -2,7 +2,8 @@
 
 **Status (31 Dec 2026):** the direction, recorded on the owner's word the evening the Sessions page was first seen. **Built since**: [the night's
 story](night-story.md), [the coordinator](coordinator.md), and [a first run for a stranger](first-run-with-agents.md). **Start and queue sessions, and
-speak to a session, have no design and no go.** Codex is [researched](codex-research.md), not designed.
+speak to a session, have no design and no go**; what the makers allow for both is [researched](starting-and-speaking-research.md). Codex is
+[researched](codex-research.md), not designed. **Where every goal here stands, and what would meet it, is [meeting-the-goals.md](meeting-the-goals.md).**
 
 Marks: **[O]** the owner's words or choice, **[A]** the agent's view or sketch, for the owner to revise.
 
@@ -97,4 +98,5 @@ proof it is worth building, and the list of what it must see.
 1. **Design Codex as the second agent program** (slice cc-s7), from the research.
 2. **Start and queue sessions** (cc-s5), then **speak to a session** (cc-s6): each needs a design first.
 
-Each waits for the owner's word. The open choices are cards in `config/decisions.json`.
+Each waits for the owner's word. The open choices are cards in `config/decisions.json`. **A fuller order, with signing, the first words,
+Linux and giving in it, is in [meeting-the-goals.md](meeting-the-goals.md)** (31 Dec 2026).

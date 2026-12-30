@@ -68,7 +68,7 @@ round of its own first (agent's inference, unconfirmed).
 | **Certum Open Source Code Signing** ([Certum](https://shop.certum.eu/open-source-code-signing-on-simplysign.html)) | About €49 | The certificate shows "Open Source Developer" and the owner's own details; identity documents; its SimplySign phone app makes codes, awkward on CI |
 | **Azure Artifact Signing** (formerly Trusted Signing; [Microsoft](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options)) | About US$9.99 a month | Individuals only in the USA and Canada: **not available** to an individual in Australia |
 | A commercial OV certificate | About US$150–300 a year | Reputation still builds over time |
-| The Microsoft Store (MSIX) | Free | No warning, but a different way to hand it out, and Store review |
+| The Microsoft Store | Free to join | **No way round a certificate** (read 31 Dec 2026): "No warning" holds for an MSIX package, and Tauri builds only EXE and MSI, which the Store asks to be signed by a trusted authority, every program inside too. [release-for-strangers-research.md](release-for-strangers-research.md) |
 | **Do nothing yet** | Free | Strangers see the warning; the Guide and download page say why and how past it |
 
 ## What the owner would do, in order

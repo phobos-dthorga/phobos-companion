@@ -11,6 +11,10 @@ Gallery conversion (0.166.0) adds an optional external tool: an installed FFmpeg
 It is not bundled. The kit finds it on PATH or through **FFmpeg for gallery pictures** in Settings → Folders, and explains
 what to install when conversion needs it. Browsing the gallery and using already-small PNG, JPEG or GIF files need no converter.
 
+- **From 30 Dec 2026 the first person is someone with agent sessions and no game** (the owner's direction,
+  [coordination-centre.md](coordination-centre.md)); the person below is now the second. Read again for them on 31 Dec 2026 in
+  [release-for-strangers-research.md](release-for-strangers-research.md): **B5 (signing) and C2 (Linux) matter much more, B3 and B4 are
+  turned over, A4, B2 and B7 matter less.** The findings below keep their numbers and their words.
 - **The person this is for** has never seen these repositories, may mod a game other than RimWorld, may not work with AI agents,
   may not read English, and installs the Companion on a fresh Windows PC from a download.
 - **Findings are grouped by how soon that person would hit them:** A stops a first install working, B spoils the first hour, C

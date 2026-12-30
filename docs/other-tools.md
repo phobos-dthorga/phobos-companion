@@ -128,6 +128,24 @@ landing on one PC [C]. There is a user's request for
 **Others already use Claude Code and Codex together on one PC**
 [R, [one account](https://github.com/anthropics/claude-code/issues/42000#issuecomment-7587950696)].
 
+## Looked at again, 31 Dec 2026
+
+Read a second time for [meeting-the-goals.md](meeting-the-goals.md), and checked; only what differs from the tables above. All [C].
+
+| Tool | What differs |
+| --- | --- |
+| **Kith** | No release since 0.5.2 (29 Dec). It now names "macOS, Linux, or WSL": **WSL is new, native Windows still absent**. It has more than the table says: a mode for one checkout with file locks, `kith mutex`, which "queues commands FIFO", and a landing that "protects overlapping dirty files on the target branch". **Three of our five parts** |
+| **Agent Mail** | Also three of five: one checkout on purpose, file reservations that advise, and build slots, with a native Windows build. No landing line, night report or held questions found |
+| **[agents-can-communicate](https://github.com/automatis-tools/agents-can-communicate)** (new here) | MIT, 357 stars. "On Windows, ACC runs natively, with no WSL". Messages, file claims and a trial merge. No line for heavy runs, no night report, no held questions; "The agents make every commit and merge" |
+| **AgentVera** | It runs on Windows, which the table did not say, with night work, a line for merging and a morning report: by a copy for each task, never one checkout |
+| **[session-queue](https://github.com/niklasrichardson/session-queue)** (new here) | Messages between Claude Code, Codex and Antigravity sessions by files, and a lock for one at a time. Tried on Windows 11. No claims on files |
+| **Claude Code** | Its changes from 3 to 24 Dec 2026 hold no claims on files, no line for heavy commands and no ordered landing between separate sessions. It did gain **messages between sessions on one computer** (2.1.337): [starting-and-speaking-research.md](starting-and-speaking-research.md) |
+| **Codex** | Only unnamed trial builds since; its documents were not read again |
+
+**The safe public sentence holds, narrowly.** Worded as checked: "We found no other tool that joins file claims, one heavy run at a time,
+landing beside unfinished work, turned-back questions and the night's story, on native Windows, in one checkout. Kith and Agent Mail each
+cover three of the five." **Look again before 31 Jan 2027, and before using it** [A].
+
 ## What is not known
 
 - **Whether any of these tools works as its page says.** Nobody has tried them here.

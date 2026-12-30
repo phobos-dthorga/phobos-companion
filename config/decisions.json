@@ -161,6 +161,270 @@
       "why": "What matters is the Codex you would really use beside your other sessions. If its hooks do not run there, the terminal is tried next.",
       "from": "docs/codex-research.md",
       "asked": "2026-12-31"
+    },
+    {
+      "id": "cc-signing-route",
+      "question": "The installer is unsigned, and Windows never learns to trust an unsigned program that changes with every release. Which way to a signed one first?",
+      "context": "You chose SignPath Foundation on 23 Nov 2026, free for open-source projects. Read on 31 Dec 2026, its terms forbid any proprietary part by a project's own maker, and say nothing of an extra sold apart. That may collide with free core, paid extras. It also asks for a reputation the project may not have yet. Certum sells an open-source certificate for 49 euros that depends on nobody's judgement of the project, and shows your own name on it. The Microsoft Store is no way round: it needs a certificate too.",
+      "options": [
+        {
+          "id": "ask-signpath",
+          "label": "Ask SignPath first",
+          "detail": "A session drafts the question for you to send: may a project be signed whose maker also sells an extra apart? Nothing else moves until it answers."
+        },
+        {
+          "id": "certum",
+          "label": "Certum now, SignPath later",
+          "detail": "49 euros and an identity check. The warning still shows at first, then fades, and trust carries from one version to the next. Your own name shows as the publisher."
+        },
+        {
+          "id": "both",
+          "label": "Ask SignPath, and prepare Certum",
+          "detail": "The question goes out, and a session writes what Certum would need in the release build, so either can be switched on."
+        },
+        {
+          "id": "wait",
+          "label": "Stay unsigned for now",
+          "detail": "Strangers go on seeing the warning at every version."
+        }
+      ],
+      "lean": "ask-signpath",
+      "why": "It is free and already your choice, and its answer also settles what licence a paid extra may have. Certum stays open if the answer is no or slow.",
+      "from": "docs/release-for-strangers-research.md",
+      "asked": "2026-12-31"
+    },
+    {
+      "id": "cc-rule-first-words",
+      "question": "The Companion's own rules still open with 'It is a viewer for every game and every framework the owner mods'. Should that rule be reworded for the new order?",
+      "context": "Your words of 19 and 20 Nov 2026, in AGENTS.md. On 30 Dec you put agent sessions first and games second. Every session reads this rule before it designs anything, and its stranger 'may not work with AI agents'. A rule is yours to reword, so no session has touched it.",
+      "options": [
+        {
+          "id": "reword",
+          "label": "Reword it, sessions first",
+          "detail": "A session drafts the new wording for you to revise: a centre for agent sessions first, a viewer for games second, built for a stranger with either or both."
+        },
+        {
+          "id": "add",
+          "label": "Keep it, and add a line",
+          "detail": "The old rule stands whole, and one line beside it says which comes first when a choice favours one."
+        },
+        {
+          "id": "leave",
+          "label": "Leave it",
+          "detail": "The coordination record says the order; the rules stay as written."
+        }
+      ],
+      "lean": "reword",
+      "why": "A session reads the rules before any record. While the rule says games first, new pages will be designed games first.",
+      "from": "docs/meeting-the-goals.md",
+      "asked": "2026-12-31"
+    },
+    {
+      "id": "cc-start-route",
+      "question": "If you give a go for starting sessions from the Companion, which way should it begin?",
+      "context": "No go is given by answering this: it only chooses what a design would be about. Read on 31 Dec 2026, Claude Code has a link that opens a tab in VS Code with the words filled in, and you press Enter. It can also start a session with no window, which is a research preview. The Chat page already starts one agent at a time inside the Companion. Designs already has the queue, and Run together says which handoffs can run side by side.",
+      "options": [
+        {
+          "id": "vscode-link",
+          "label": "Open it in VS Code, I press Enter",
+          "detail": "A queued handoff opens as a tab with its words filled in. You see every one and start each yourself. Nothing runs unseen."
+        },
+        {
+          "id": "no-window",
+          "label": "Start with no window, after a yes",
+          "detail": "The Companion starts it in the background after a yes that names the folder, the mode and the words. Needs a trial on your PC first."
+        },
+        {
+          "id": "chat",
+          "label": "Grow the Chat page",
+          "detail": "Sessions run inside the Companion, which holds each one and answers its permission questions. They are not your usual Claude Code sessions."
+        },
+        {
+          "id": "not-yet",
+          "label": "Not yet",
+          "detail": "Starting sessions stays a sketch."
+        }
+      ],
+      "lean": "vscode-link",
+      "why": "It is the documented way that keeps you in front of every start, and it raises no question about logins.",
+      "from": "docs/starting-and-speaking-research.md",
+      "asked": "2026-12-31"
+    },
+    {
+      "id": "cc-speak-shape",
+      "question": "If you give a go for speaking to a session, what may the Companion hand one?",
+      "context": "No go is given by answering this. Read on 31 Dec 2026: nobody signs a message between sessions, and in Codex a queued one arrives as your own words. Claude Code marks a message as from another session, but documents no way for a program like the Companion to send one. A hook can hand a session text at its next step, which is how answers, notes and clashes reach sessions today.",
+      "options": [
+        {
+          "id": "pointer",
+          "label": "A pointer, read at its next step",
+          "detail": "The Companion keeps the words in a record of its own. A hook hands the session one line: who sent it and where the words are. It counts as arrived when our own hook says it was shown."
+        },
+        {
+          "id": "words",
+          "label": "The words themselves",
+          "detail": "The hook hands over the whole message. Simpler to read, and whatever is written reaches the model as text."
+        },
+        {
+          "id": "own-only",
+          "label": "Only my own notes, never session to session",
+          "detail": "A box for you to send one session a note. Sessions do not message each other through the Companion."
+        },
+        {
+          "id": "not-yet",
+          "label": "Not yet",
+          "detail": "Speaking to a session stays a sketch."
+        }
+      ],
+      "lean": "pointer",
+      "why": "A pointer cannot carry an order from one agent to another, and a record of ours is something the night's story can show.",
+      "from": "docs/starting-and-speaking-research.md",
+      "asked": "2026-12-31"
+    },
+    {
+      "id": "cc-third-program",
+      "question": "After Codex, which agent program should be looked at third?",
+      "context": "Read on 31 Dec 2026, nearly every agent program now has hooks shaped like Claude Code's. Each would need a short trial on a real computer first, as Codex does. None is designed.",
+      "options": [
+        {
+          "id": "copilot",
+          "label": "GitHub Copilot CLI",
+          "detail": "The only one with every part ours needs: a hook that can refuse a permission, records on disk, PowerShell on Windows. It already reads a repository's Claude Code hooks."
+        },
+        {
+          "id": "grok",
+          "label": "Grok Build",
+          "detail": "Its window loads Claude Code's hooks as they are. It is two programs with different hooks, and has no hook for a permission."
+        },
+        {
+          "id": "junie",
+          "label": "JetBrains Junie",
+          "detail": "The best hook for permissions. A trap: a hook that says nothing approves there, so ours must be changed before it is ever run."
+        },
+        {
+          "id": "none",
+          "label": "None until Codex works",
+          "detail": "Two programs first. The third is chosen then."
+        }
+      ],
+      "lean": "none",
+      "why": "Codex will show which of our three Claude-only places are hardest to open. Choosing the third after that costs nothing and is better informed. If you want one named now, Copilot CLI.",
+      "from": "docs/programs-and-editors-research.md",
+      "asked": "2026-12-31"
+    },
+    {
+      "id": "cc-next-system",
+      "question": "Which system should the Companion run on after Windows, and when?",
+      "context": "The release audit of 20 Nov 2026 left this open, leaning Linux after a first Windows release. The person it is now first for, someone with many agent sessions, is often on Linux or macOS. Read on 31 Dec 2026: the kit's coordination parts and much of the host have Linux branches already. The large work is a Python to carry, the build itself, and proving again that the window has no network.",
+      "options": [
+        {
+          "id": "linux-after-signing",
+          "label": "Linux, once the installer is signed",
+          "detail": "One thing at a time for strangers: a Windows release they can trust, then Linux as an AppImage, the one kind Tauri can update."
+        },
+        {
+          "id": "linux-now",
+          "label": "Linux next, before signing",
+          "detail": "Linux needs no certificate. It is the larger piece of work."
+        },
+        {
+          "id": "kit-only",
+          "label": "The kit on Linux first, no window",
+          "detail": "The line, claims, landing and the night's story already run there from a terminal. Say so publicly, and build the window later."
+        },
+        {
+          "id": "windows-only",
+          "label": "Windows only for now",
+          "detail": "Nothing changes."
+        }
+      ],
+      "lean": "linux-after-signing",
+      "why": "Signing is small and helps every Windows stranger at once. The kit's terminal commands can be offered to Linux people in the meantime at no cost.",
+      "from": "docs/release-for-strangers-research.md",
+      "asked": "2026-12-31"
+    },
+    {
+      "id": "cc-marketplace",
+      "question": "Should the lines that let sessions work together also be offered as a Claude Code plugin, from a marketplace of our own?",
+      "context": "Today a person copies those lines from the Sessions page into their Claude Code settings. Read on 31 Dec 2026: anyone may keep a marketplace as one file in a repository, and a Claude Code plugin may carry hooks. The person installs it with Claude Code's own command, and Claude Code warns them first. It bears on the waiting card about writing their settings: this would be a third way, where neither they nor the Companion edits that file.",
+      "options": [
+        {
+          "id": "yes",
+          "label": "Yes, design it",
+          "detail": "A session designs the plugin and the marketplace file for you to see. It is also a place where strangers find the Companion."
+        },
+        {
+          "id": "later",
+          "label": "After Codex",
+          "detail": "The hooks change when a second program is supported. Package them once they have settled."
+        },
+        {
+          "id": "no",
+          "label": "No, copying is enough",
+          "detail": "Nothing changes."
+        }
+      ],
+      "lean": "later",
+      "why": "A plugin people have installed is harder to change than lines they copied, and Codex will change those lines.",
+      "from": "docs/release-for-strangers-research.md",
+      "asked": "2026-12-31"
+    },
+    {
+      "id": "cc-giving",
+      "question": "Donations are always welcome, you said. Where should people be able to give?",
+      "context": "Read on 31 Dec 2026, public facts only. GitHub Sponsors keeps nothing of a person's gift and takes single and monthly gifts. Liberapay keeps nothing either, takes repeating gifts only, and forbids anything in return. Buy Me a Coffee keeps 5 percent. Ko-fi's pages could not be opened. Polar, which suits paid extras, refuses donations. Each asks its own sign-up of you, which no session does.",
+      "options": [
+        {
+          "id": "sponsors",
+          "label": "GitHub Sponsors alone",
+          "detail": "A Sponsor button on the repository, and a link in About and the README. You sign up; a session adds the links."
+        },
+        {
+          "id": "sponsors-and-one",
+          "label": "GitHub Sponsors and one more",
+          "detail": "The same, with a second place for people without a GitHub account. Say which in a note."
+        },
+        {
+          "id": "later",
+          "label": "Not until it is signed and public",
+          "detail": "No link yet. Asked again when the first words change."
+        }
+      ],
+      "lean": "sponsors",
+      "why": "It costs nothing, people who use agent programs have an account there already, and a link adds no program to the Companion.",
+      "from": "docs/money-research.md",
+      "asked": "2026-12-31"
+    },
+    {
+      "id": "cc-extra-first",
+      "question": "Free core, paid extras: what kind of thing should a first paid extra be?",
+      "context": "Nothing is designed or priced by answering this. Read on 31 Dec 2026: no tool looked at charges one person for the program on their own computer. What others sell is sync between machines, work in the cloud, a phone, teams, and work at night. The night is ours already and free. Your first idea was that everything one person needs stays free.",
+      "options": [
+        {
+          "id": "not-yet",
+          "label": "Not chosen yet",
+          "detail": "No extra until SignPath has answered whether a maker's paid part is allowed, and until strangers use the free core."
+        },
+        {
+          "id": "phone",
+          "label": "A note to your phone",
+          "detail": "What needs you, sent to you when you are away. It needs a service kept running, which is a fair thing to charge for."
+        },
+        {
+          "id": "teams",
+          "label": "Work for teams",
+          "detail": "Several people's sessions on one repository. A large design, and the usual thing others sell."
+        },
+        {
+          "id": "early",
+          "label": "Early versions for supporters",
+          "detail": "Supporters get a version first, and everyone gets it later. Simple; some giving services forbid anything in return."
+        }
+      ],
+      "lean": "not-yet",
+      "why": "The answer from SignPath decides what licence an extra may have, and nobody outside has used the free core yet.",
+      "from": "docs/money-research.md",
+      "asked": "2026-12-31"
     }
   ]
 }

@@ -321,6 +321,8 @@ check as the press.
 | `mod-list/<game>/` | Kit, `mod-list` | Each Mod list change; saved lists | Backup before each change; manifest `writes` |
 | `history/` | The kit's tools as they work | Any tool run | Never written by this program |
 | `claims.json` | Kit, `claims` | Agent sessions take or release | This program only reads it |
+| `claims-line.json` | Kit, `claims run` | A session's heavy run waits, runs or ends | Not read here yet |
+| `edit-notes/` | The kit's hook `note-edit.js` | A session edits a file | Path, session and time; kept seven days. Not read here yet |
 | `safe-copies/last-run-all.json` | Kit, the daily run | The scheduled task | Owner set the time |
 | `EBWebView/` | WebView2 | Always | Its own cache; left out of records copies |
 | `.local/games.json` (build) | Core, `games.rs` | First steps; **Add** a game | As installed; never committed |

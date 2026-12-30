@@ -73,9 +73,9 @@
       "shape": "5936533a575b87fd"
     },
     "settings_list": {
-      "layout": 1,
+      "layout": 2,
       "types": ["settings/types.ts#SettingsList"],
-      "shape": "8707fd850c838ecb"
+      "shape": "d9b75198c5d27f8c"
     },
     "test_code": {
       "layout": 1,

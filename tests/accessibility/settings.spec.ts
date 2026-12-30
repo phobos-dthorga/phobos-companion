@@ -51,6 +51,20 @@ const sampleSettings = {
         exists: true,
       },
     ),
+    setting(
+      "sampleChoice",
+      "What a sample tool does when its check fails, while others wait",
+      {
+        name: "When a sample check fails",
+        kind: "choice",
+        value: "let-go",
+        default: "let-go",
+        choices: [
+          { value: "let-go", words: "Let go, and keep its place" },
+          { value: "keep-5", words: "Keep it for 5 minutes" },
+        ],
+      },
+    ),
     setting("sampleGamePath", "The sample game's folder", {
       game: "first",
       value: "C:\\Games\\Sample",
@@ -183,6 +197,32 @@ for (const [name, viewport] of [
           document.documentElement.clientWidth,
       );
       expect(overflow).toBeLessThanOrEqual(0);
+    });
+
+    test("a choice shows its values as buttons, and a press saves one (0.235.0)", async ({
+      page,
+    }) => {
+      await open(page);
+      const line = page.locator("#setting-sampleChoice");
+      await expect(line).toContainText("Let go, and keep its place");
+      await openSetting(page, "sampleChoice");
+      await expect(
+        line.getByRole("button", {
+          name: "Let go, and keep its place",
+          exact: true,
+        }),
+      ).toHaveAttribute("aria-pressed", "true");
+      await expect(
+        line.getByRole("button", { name: /Choose a|Type a path/ }),
+      ).toHaveCount(0);
+      const other = line.getByRole("button", { name: "Keep it for 5 minutes" });
+      await expect(other).toHaveAttribute("aria-pressed", "false");
+      expect((await other.boundingBox())!.height).toBeGreaterThanOrEqual(
+        CONTROL_MIN_PX,
+      );
+      await audit(page);
+      await other.click();
+      await expect(page.getByText("Saved sampleChoice to")).toBeVisible();
     });
 
     test("changes a setting in the central file and says so", async ({

@@ -2114,7 +2114,7 @@
     "stood-removed": "Taken out since.",
     "settings-kicker": "Settings",
     "settings-title": "Where the tools keep and find things",
-    "settings-lead": "Every folder and file the tools read, for every game, and where each value comes from. A change here holds for every repository and every game, unless a repository's own settings name another.",
+    "settings-lead": "Every folder and file the tools read, and the few choices they ask for, for every game, and where each value comes from. A change here holds for every repository and every game, unless a repository's own settings name another.",
     "settings-lead-short": "Where the tools keep and find things, how the Companion looks and answers your keys, and what it may ask the internet.",
     "language-title": "Language",
     "language-body": "The Companion is written in English. A plugin can bring it in another language, and a message that language lacks shows in English. The Guide, and what the tools and the program itself answer, stay in English. Choosing a language loads the window again.",

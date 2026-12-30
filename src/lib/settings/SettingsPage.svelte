@@ -24,6 +24,7 @@
     sendable,
     settingName,
     shown,
+    valueWords,
   } from "./presentation";
   import ShortcutsDialog from "../shortcuts/ShortcutsDialog.svelte";
   import KeySetChoice from "../shortcuts/KeySetChoice.svelte";
@@ -202,6 +203,7 @@
    * the same save as a typed path, so the kit still checks it; closing the picker changes nothing, and says so.
    */
   async function browse(setting: Setting) {
+    if (setting.kind === "choice") return;
     told = null;
     failure = null;
     const picked = await pickPath(
@@ -411,7 +413,9 @@
                   {/if}
                 </span>
                 <span class="value">
-                  {#if setting.value}
+                  {#if setting.kind === "choice"}
+                    {valueWords(setting, setting.value)}
+                  {:else if setting.value}
                     <code>{setting.value}</code>
                   {:else}
                     <span class="muted">{t("settings-value-unset")}</span>
@@ -423,13 +427,15 @@
               {#if open}
                 <div class="detail" id={`setting-detail-${setting.key}`}>
                   {#if setting.name}<p>{setting.description}</p>{/if}
-                  <p class="full">
-                    {#if setting.value}
-                      <code>{setting.value}</code>
-                    {:else}
-                      <span class="muted">{t("settings-value-none")}</span>
-                    {/if}
-                  </p>
+                  {#if setting.kind !== "choice"}
+                    <p class="full">
+                      {#if setting.value}
+                        <code>{setting.value}</code>
+                      {:else}
+                        <span class="muted">{t("settings-value-none")}</span>
+                      {/if}
+                    </p>
+                  {/if}
                   <p class="small">
                     <span class="muted">{t("settings-from")}</span>
                     {fromWords(setting)}
@@ -444,21 +450,39 @@
                     <p class="muted small">
                       {t("settings-overridden", {
                         repository: own.repository,
-                        value: own.value,
+                        value: valueWords(setting, own.value),
                       })}
                     </p>
                   {/each}
                   <p class="muted small">
                     {t("settings-key", { key: setting.key })}
                     {#if setting.default}· {t("settings-default", {
-                        value: setting.default,
+                        value: valueWords(setting, setting.default),
                       })}{/if}
                     {#if setting.central}· {t("settings-central-value", {
-                        value: setting.central,
+                        value: valueWords(setting, setting.central),
                       })}{/if}
                   </p>
 
-                  {#if editing === setting.key}
+                  {#if setting.kind === "choice"}
+                    <!-- A choice of a few values: a press saves it at once (0.235.0). -->
+                    <div
+                      class="toggles"
+                      role="group"
+                      aria-label={settingName(setting)}
+                    >
+                      {#each setting.choices ?? [] as choice (choice.value)}
+                        <button
+                          type="button"
+                          class="toggle"
+                          aria-pressed={setting.value === choice.value}
+                          disabled={saving || locked()}
+                          onclick={() => save(setting.key, choice.value)}
+                          >{choice.words}</button
+                        >
+                      {/each}
+                    </div>
+                  {:else if editing === setting.key}
                     <form
                       class="edit"
                       onsubmit={(event) => {

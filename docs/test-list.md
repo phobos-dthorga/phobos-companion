@@ -132,6 +132,12 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 | --- | --- | --- | --- |
 | 23 | Every licence text (0.216.0) | In the installed program press **I**, then the tab **Built with**. Open **In the program** and press any name | The main libraries are listed, then everything else it carries, in parts, and a press shows the licence in a window. **This version** says what the version brought |
 
+## Settings
+
+| # | What it shows | What to do | What passes |
+| --- | --- | --- | --- |
+| 58 | A setting that is a choice (0.235.0) | Press **S**, open **Folders and files**, and press **When an agent's check fails** | Five buttons in plain words, with the one in use marked. A press on another marks it, and **Use the default** puts the first back |
+
 ## Pictures
 
 | # | What it shows | What to do | What passes |

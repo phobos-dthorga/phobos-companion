@@ -6,6 +6,7 @@ import {
   sendable,
   settingName,
   shown,
+  valueWords,
 } from "./presentation";
 import type { Setting } from "./types";
 
@@ -45,6 +46,17 @@ describe("the settings page", () => {
       ["rimworld", ["a", "c"]],
       ["kenshi", ["d"]],
     ]);
+  });
+
+  it("shows a choice in its words, and a path or a value it does not know as it is", () => {
+    const choice = setting("claimsAfterFailure", null, {
+      kind: "choice",
+      choices: [{ value: "let-go", words: "Let go" }],
+    });
+    expect(valueWords(choice, "let-go")).toBe("Let go");
+    expect(valueWords(choice, "later")).toBe("later");
+    expect(valueWords(setting("a", null), "K:\\one")).toBe("K:\\one");
+    expect(valueWords(choice, null)).toBe("");
   });
 
   it("sends only one line with something in it", () => {

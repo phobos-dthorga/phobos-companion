@@ -1,7 +1,8 @@
 # Coordinating many sessions at once: design record (30 Dec 2026)
 
-**Status (30 Dec 2026): designed, waiting for the owner's go.** Built: two small fixes the owner asked for at once (sc-s1, phobos-modkit
-1.363.0). Nothing else is built. The slices are in phobos-rimworld's `config/designs/sc.json`, so the **Designs** page shows them.
+**Status (30 Dec 2026): sc-s1 to sc-s4 are built** (phobos-modkit 1.363.0 to 1.366.0, and the setting in Companion 0.235.0), on the owner's go
+of the same day: "I want you to go through, `sc-s2`, towards, `sc-s4`, sequentially". **sc-s5 to sc-s8 wait for a go**, and sc-s9 and sc-s10
+are sketches. [What building them changed](#what-building-changed). The slices are in phobos-rimworld's `config/designs/sc.json`, so the **Designs** page shows them.
 
 **The owner's requests** (30 Dec 2026): "It seems as if all the many active sessions could benefit from some coordination"; "see if we can
 get Companion to do this deterministically as much as possible in a future feature addition"; of questions that hold a session up,
@@ -248,9 +249,9 @@ cannot go yet. It never interrupts a run.
 | Slice | What | Where | After |
 | --- | --- | --- | --- |
 | **sc-s1** | **Built, kit 1.363.0.** The guard on stopping a gate decides by itself; a stopped gate's build lock clears at once | Kit | |
-| **sc-s2** | A claim knows its session (SC12-SC19) | Kit | |
-| **sc-s3** | The line and the run (SC20-SC38), in three pieces: the order, the run, the guard with the rules and pins | Kit, then pins | sc-s2 |
-| **sc-s4** | The state of a checkout (SC39-SC42) | Kit | sc-s2 |
+| **sc-s2** | **Built, kit 1.364.0.** A claim knows its session (SC12-SC19) | Kit | |
+| **sc-s3** | **Built, kit 1.365.0, Companion 0.235.0.** The line and the run (SC20-SC38), in three pieces: the order, the run, the guard with the rules and pins | Kit, then pins | sc-s2 |
+| **sc-s4** | **Built, kit 1.366.0.** The state of a checkout (SC39-SC42) | Kit | sc-s2 |
 | **sc-s5** | While the owner is away (SC43-SC49): the kit's half, then the button and Home's line | Kit, Companion | |
 | **sc-s6** | Landing (SC5) | Kit, then phobos-rimworld's `config/landing.json` | sc-s3, sc-s4 |
 | **sc-s7** | The Sessions page and Home's line (SC50-SC59) | Kit's report, then Companion | sc-s3, sc-s4 |
@@ -275,6 +276,21 @@ run beside sc-s2, once their two claims on the kit's version numbers are settled
 
 **A new kind of setting** is needed for sc-s3 and sc-s5: a choice shown as buttons (the kit's settings hold only a folder or a file today [C]).
 Whichever is built first makes it.
+
+### What building changed
+
+All [A], for the owner to revise.
+
+- **A newer version also meets a wait** in the order rules, as SC34 says of `main`. The mock-up's `rules.js` had only the exact one.
+- **After a damaged line file, new numbers go on from the clock**, so a newcomer never comes before those who waited.
+- **`claims take` or `release` inside a run of the same name passes straight through**, as a run inside a run does. So the old
+  hand-written landing scripts still work in the line.
+- **A wait on a version is read from the repositories on the games list**, fetched at most every two minutes.
+- **The guard also reads a script file a command runs**, and stops a loop that only watches the board for the slot. Over the 60,314 commands of
+  the last 14 days it stopped 300.
+- **An edit note is left out once the file was committed after it**, and the report says when a file changed again since its note.
+- **phobos-ostranauts keeps its old pin**: it is over 200 versions behind, and moving it is work of its own. A session there uses the owner's
+  kit checkout.
 
 ## Rules that change, and when
 

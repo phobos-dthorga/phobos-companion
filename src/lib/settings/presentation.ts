@@ -39,6 +39,12 @@ export function settingName(setting: Setting): string {
   return setting.name || setting.description;
 }
 
+/** A value as it is shown: a choice's in its words (0.235.0), a path as it is. */
+export function valueWords(setting: Setting, value: string | null): string {
+  const chosen = setting.choices?.find((choice) => choice.value === value);
+  return chosen?.words ?? value ?? "";
+}
+
 /** A setting that needs you (0.66.0): it names a folder or file that is not on this PC. */
 export function needsYou(setting: Setting): boolean {
   return setting.value !== null && setting.exists === false;

@@ -4,6 +4,22 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.235.0] - 2026-12-30
+
+**Settings can hold a choice, and the first one says what an agent's session does when its check fails.** For people who work on their mods
+with agent sessions. One heavy job runs at a time on the PC, and the sessions now wait for it in a line. This is this program's half of
+phobos-rimworld's slice sc-s3.2 (docs/session-coordination.md), with the tool kit at 1.366.0.
+
+### Added
+
+- **When an agent's check fails**, in Settings, Folders and files, under Every game. **Let go of the PC, and keep its place in the line for an
+  hour** is the default. The others keep the PC for 2, 5 or 10 minutes, or join the line again at the back. A press saves it.
+
+### Changed
+
+- **A setting with a few values shows them as buttons**, where a folder or a file has its picker.
+- **The tool kit goes from 1.349.0 to 1.366.0**, with its `claims run`, `claims mine` and `claims files` for agent sessions.
+
 ## [0.234.1] - 2026-12-30
 
 **Save a picture keeps the colours of everything drawn on a page.** On the new Designs page every scale came out black (the owner, 30 Dec

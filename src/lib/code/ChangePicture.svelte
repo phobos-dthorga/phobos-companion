@@ -1,6 +1,7 @@
 <script lang="ts">
   import { t } from "../i18n/runtime";
   import type { ChangeModel } from "./change";
+  import { groupWords } from "./groupWords";
   import Hoard from "./pictures/Hoard.svelte";
   import type { PictureName } from "./pictures/kept";
   import Plain from "./pictures/Plain.svelte";
@@ -9,8 +10,8 @@
 
   /**
    * The picture of a whole change (0.239.0; the owner, 30 Dec 2026: "in a spectacularly visual manner"): every file a piece of it, as
-   * large as its lines are many, gathered by folder. Folded, it is a strip over the code with the file shown lit. The list beside it says
-   * everything it shows and does everything it does, so it is kept from reading aloud; its totals are words.
+   * large as its lines are many, gathered by folder. Folded, it is a strip over the code with the file shown lit. The list beside it and
+   * the words under it say everything it shows and do everything it does, so it is kept from reading aloud; its totals are words.
    */
   let {
     model,
@@ -25,7 +26,7 @@
   }: {
     model: ChangeModel;
     picture: PictureName;
-    /** The commit's own totals, which count files left out of the list too. */
+    /** The totals of the files listed. The lines of files left out are not in them, and the words under it say so. */
     additions: number;
     deletions: number;
     folded: boolean;
@@ -40,29 +41,11 @@
 
   let width = $state(0);
   let height = $state(0);
-  const groupNames = $derived(
-    model.groups.map((group) =>
-      group.rest
-        ? t("code-picture-elsewhere")
-        : group.folder || t("code-picture-top"),
-    ),
-  );
-  const groupFacts = $derived(
-    model.groups.map((group) => {
-      const files = group.files.map((at) => model.files[at]!);
-      const sum = (of: "additions" | "deletions") =>
-        files.reduce((total, file) => total + file[of], 0);
-      return t("code-picture-group", {
-        files: files.length,
-        additions: sum("additions"),
-        deletions: sum("deletions"),
-      });
-    }),
-  );
+  const words = $derived(groupWords(model));
   const drawn = $derived({
     model,
-    groupNames,
-    groupFacts,
+    groupNames: words.map((one) => one.name),
+    groupFacts: words.map((one) => one.facts),
     width,
     height,
     folded,

@@ -105,6 +105,8 @@ export function groupsOf(
     const worth =
       parted.size <= room ? apart : apart.filter(([, f]) => f.length > 1);
     if (room < 2 || worth.length === 0) {
+      // Files of many folders with none in common do not stand in the top one.
+      if (next.folder === "") next.rest = true;
       next.done = true;
       continue;
     }

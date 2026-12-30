@@ -9,6 +9,7 @@ import {
   pathParts,
   piecesToHtml,
   linesOf,
+  onePerPath,
   shownLines,
   sides,
   writtenWords,
@@ -271,10 +272,34 @@ describe("an entry's words", () => {
       "Sails. Boats have sails.",
     );
     expect(writtenWords("x".repeat(200), 20)).toBe(`${"x".repeat(20)}…`);
-    // The tools give an entry's first line only: one that stops in the middle of a sentence says so.
-    expect(writtenWords("**Sails.** Boats have sails, and now")).toBe(
-      "Sails. Boats have sails, and now…",
-    );
+    // Many write an entry with no full stop: it is whole all the same.
+    expect(writtenWords("Add dark mode")).toBe("Add dark mode");
+  });
+});
+
+describe("files that share a path (0.240.1)", () => {
+  it("joins a link that became a file into one changed file", () => {
+    const one = (change: FileChange["change"], added: number, taken: number) =>
+      ({
+        path: "CLAUDE.md",
+        oldPath: null,
+        change,
+        kind: "words",
+        language: "markdown",
+        binary: false,
+        additions: added,
+        deletions: taken,
+        hunks: [{ header: change, lines: [] }],
+        truncated: false,
+      }) as FileChange;
+    const joined = onePerPath([one("removed", 0, 1), one("added", 2, 0)]);
+    expect(joined).toHaveLength(1);
+    expect(joined[0]).toMatchObject({
+      change: "changed",
+      additions: 2,
+      deletions: 1,
+    });
+    expect(joined[0]!.hunks).toHaveLength(2);
   });
 });
 

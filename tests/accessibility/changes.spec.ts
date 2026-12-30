@@ -1392,6 +1392,37 @@ for (const [name, viewport] of [
       );
     });
 
+    test("marks only the file whose lines are shown, and keeps the keyboard with them as another is pressed in the strip (0.240.1)", async ({
+      page,
+    }) => {
+      await open(page);
+      await page
+        .getByRole("button", {
+          name: "Show the code behind: Sample boats float.",
+        })
+        .click();
+      const viewer = page.getByRole("dialog");
+      const files = viewer.getByRole("navigation", { name: "Files" });
+      const shown = files.locator('[aria-pressed="true"]');
+      await expect(shown).toHaveCount(0);
+      await viewer.getByRole("button", { name: "How it connects" }).click();
+      const lit = viewer.getByRole("button", { name: /Boat\.Float\s*6 lines/ });
+      await expect(lit).toHaveAttribute("aria-pressed", "true");
+      await expect(shown).toHaveCount(1);
+      await expect(shown).toContainText("Boat.cs");
+      await files.getByRole("button").first().click();
+      const first = await viewer
+        .getByRole("region", { name: /^The code of/ })
+        .getAttribute("aria-label");
+      await page.evaluate(() =>
+        (document.activeElement as HTMLElement | null)?.blur(),
+      );
+      await viewer.locator(".art [data-file]").first().dispatchEvent("click");
+      const lines = viewer.getByRole("region", { name: /^The code of/ });
+      await expect(lines).not.toHaveAttribute("aria-label", first!);
+      await expect(lines).toBeFocused();
+    });
+
     test("a version from several commits shows each group's code; one commit, one button", async ({
       page,
     }) => {

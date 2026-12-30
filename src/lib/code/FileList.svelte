@@ -34,6 +34,19 @@
         ?.scrollIntoView({ block: "nearest" });
   });
 
+  // A piece pointed at in the picture brings its row into view. Only the list moves, so the piece stays under the pointer; a row
+  // pointed at or focused here is in view already.
+  $effect(() => {
+    if (over === null || !list) return;
+    const row = list.querySelector<HTMLElement>(".file.over");
+    if (!row || row.matches(":hover, :focus")) return;
+    const room = list.getBoundingClientRect();
+    const own = row.getBoundingClientRect();
+    if (own.top < room.top) list.scrollTop -= room.top - own.top;
+    else if (own.bottom > room.bottom)
+      list.scrollTop += own.bottom - room.bottom;
+  });
+
   const most = $derived(
     Math.max(1, ...files.map((file) => file.additions + file.deletions)),
   );

@@ -15,6 +15,31 @@ import type {
  */
 export type ViewMode = "changes" | "new" | "old" | "connections";
 
+/**
+ * One entry a path: git gives a file whose type changed, such as a link that became a file, as removed and then added under one
+ * path, and everything here finds a file by its path.
+ */
+export function onePerPath(files: readonly FileChange[]): FileChange[] {
+  const found = new Map<string, FileChange>();
+  for (const file of files) {
+    const before = found.get(file.path);
+    found.set(
+      file.path,
+      before
+        ? {
+            ...file,
+            change: "changed",
+            additions: before.additions + file.additions,
+            deletions: before.deletions + file.deletions,
+            hunks: [...before.hunks, ...file.hunks],
+            truncated: before.truncated || file.truncated,
+          }
+        : file,
+    );
+  }
+  return [...found.values()];
+}
+
 /** Whether a mode shows a line: removed lines are left out of the code as it now stands, added lines out of the code as it was. */
 export function showsLine(mode: ViewMode, kind: DiffLine["kind"]): boolean {
   return mode === "new" ? kind !== "-" : mode === "old" ? kind !== "+" : true;
@@ -253,13 +278,10 @@ export function entryParts(entry: { text: string; lead: string }): {
   };
 }
 
-/**
- * An entry as it was written in a commit, without its bold marks, cut to a line. The tools give an entry's first line only, which
- * often stops in the middle of a sentence; such a line ends in "…" too, so it never reads as a whole one.
- */
+/** An entry as it was written in a commit, without its bold marks, cut to a line. The tools give it whole (kit 1.377.2). */
 export function writtenWords(written: string, limit = 110): string {
   const plain = written.replaceAll("**", "").trimEnd();
-  if (plain.length <= limit && /[.!?:…][)"'”’`]*$/.test(plain)) return plain;
+  if (plain.length <= limit) return plain;
   const cut = plain.slice(0, limit).trimEnd();
   // Cut inside a piece of code, its opening mark would stand alone.
   const marks = cut.split("`").length - 1;

@@ -2,6 +2,8 @@
   import { t } from "../i18n/runtime";
   import { openDialog } from "../navigation/navigation.svelte";
   import RichText from "../shell/RichText.svelte";
+  import type { ChangeModel } from "./change";
+  import { groupWords } from "./groupWords";
   import {
     entriesWritten,
     formatDay,
@@ -18,14 +20,19 @@
    */
   let {
     code,
+    model,
     rest,
     repository,
   }: {
     code: EntryCodeData;
+    /** The change as its picture shows it, for each folder's sums in words. */
+    model: ChangeModel;
     /** The entry's words past its bold opening, which is the window's title. */
     rest: string;
     repository: string;
   } = $props();
+
+  const folders = $derived(groupWords(model));
 </script>
 
 <div class="story">
@@ -58,6 +65,18 @@
       </p>
     {/if}
   </section>
+
+  {#if folders.length > 1}
+    <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+    <section tabindex="0" aria-labelledby="change-folders">
+      <h3 id="change-folders">{t("code-folders-title")}</h3>
+      <ul class="entries">
+        {#each folders as folder, index (index)}
+          <li>{folder.name}: {folder.facts}</li>
+        {/each}
+      </ul>
+    </section>
+  {/if}
 
   {#if code.writtenWith.length > 0}
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->

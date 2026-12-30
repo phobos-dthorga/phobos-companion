@@ -14,6 +14,10 @@ see: term-changelog-entry, page-changes, task-compare-pictures-sounds, term-ring
 5. Above a file's lines, a button for each method, class or Def the commit changed in it. Press one to light its lines (an accent
    bar at their end); press it again to put them out. **How … connects** then shows its picture, with its lines beneath.
 
+In **How it connects**, **Some of this is missing** above the picture means the tools could not read all of the built code. It says why; close the viewer, wait a minute and open it again.
+
+Code is coloured as VS Code colours it, with VS Code's own grammars, in your theme's code colours (see [themes](task-change-theme)).
+
 ### Read the picture
 Each piece is a file, larger the more of its lines changed, and it stands with the others of its folder. The same commit always looks the
 same. Point at a piece to see its file lit in the list, and the other way round. **Wing**, **Hoard** and **Rose window** draw the same
@@ -29,12 +33,8 @@ facts three ways; the one you choose is kept.
 | A picture or sound | pale glass with rings | a pearl | pale glass with rings |
 | The file you are reading | slides out, framed in cream | in a gold setting | a gold edge |
 
-In the list, the bar under each file says the same: what it gained, then what it lost. A plain theme such as High contrast shows
+In the list, the bar under each file says the same: what it gained, then what it lost. **By folder**, under the picture, adds that up. A plain theme such as High contrast shows
 blocks instead of a picture.
-
-**Some of this is missing**, above the picture, means the tools could not read all of the built code. It says why; close the viewer, wait a minute and open it again.
-
-Code is coloured as VS Code colours it, with VS Code's own grammars, in your theme's code colours (see [themes](task-change-theme)).
 
 ### Follow a name
 1. In a C#, Lua, Python, XML, TypeScript, Svelte or Rust file, press any name once the line saying the names are being read has gone (a few seconds).

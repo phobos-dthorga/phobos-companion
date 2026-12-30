@@ -20,6 +20,7 @@
     wrapNames,
   } from "./names";
   import FailurePanel from "../shell/FailurePanel.svelte";
+  import RichText from "../shell/RichText.svelte";
   import ProgressBar from "../shell/ProgressBar.svelte";
   import WindowDialog from "../shell/WindowDialog.svelte";
   import CommitConnections from "../connections/CommitConnections.svelte";
@@ -48,6 +49,7 @@
     hunkHtml,
     LINE_MARKS,
     linesOf,
+    onePerPath,
     showsLine,
     sides,
     type ViewMode,
@@ -154,6 +156,14 @@
       ? (code?.files.find((f) => f.path === chosenThing.at!.file) ?? null)
       : null,
   );
+  /** The file whose lines are shown, lit in the list and the strip: in How it connects, the lit thing's, or none. */
+  const shownFile = $derived(
+    pictured
+      ? null
+      : mode === "connections"
+        ? (thingFile?.path ?? null)
+        : chosen,
+  );
 
   /**
    * Where Open in your editor opens the file shown (0.147.0): the name pressed, else the thing lit, else the first line the change
@@ -181,6 +191,8 @@
     const next = await readEntryCode(game, request, (message) => {
       progress = heard(progress, message);
     });
+    if (next.state === "ready" && next.found.found)
+      next.found.code.files = onePerPath(next.found.code.files);
     reading = next;
     if (next.state === "ready" && next.found.found) {
       const first = firstFile(next.found.code.files);
@@ -216,9 +228,10 @@
   let right = $state<HTMLElement | null>(null);
 
   // Folding or opening the picture takes away what stood under it. When that held the keyboard (or a press on the picture let it go),
-  // the keyboard goes to what came instead, so scrolling and Tab carry on from there and not from the top of the window.
+  // the keyboard goes to what came instead, so scrolling and Tab carry on from there and not from the top of the window. Another
+  // file pressed in the folded strip does the same.
   $effect(() => {
-    void [pictured, mode];
+    void [pictured, mode, chosen];
     const room = right;
     const held = document.activeElement;
     if (!room) return;
@@ -532,6 +545,12 @@
   closeLabel={t("code-close")}
   {onclose}
 >
+  <!-- Until the code is found, or where it never is, the entry's own words stand under the title; after that the story says them. -->
+  {#snippet below()}
+    {#if rest && !code}
+      <p class="entry-rest"><RichText text={rest} /></p>
+    {/if}
+  {/snippet}
   {#if reading.state === "reading"}
     <ProgressBar {progress} fallback={t("code-reading")} />
   {:else if reading.state === "failed"}
@@ -543,12 +562,12 @@
   {:else if code}
     {#if code.files.length === 0}
       <p class="lead">{t("code-no-files")}</p>
-      <ChangeStory {code} {rest} repository={request.repository} />
+      <ChangeStory {code} {model} {rest} repository={request.repository} />
     {:else}
       <div class="change" class:folded={!pictured}>
         <FileList
           files={code.files}
-          chosen={pictured ? null : chosen}
+          chosen={shownFile}
           {over}
           onopen={read}
           onover={(path) => (over = path)}
@@ -561,13 +580,18 @@
             additions={code.additions}
             deletions={code.deletions}
             folded={!pictured}
-            chosen={pictured ? null : chosen}
+            chosen={shownFile}
             {over}
             onopen={(index) => read(code.files[index])}
             onover={(path) => (over = path)}
           />
           {#if pictured}
-            <ChangeStory {code} {rest} repository={request.repository} />
+            <ChangeStory
+              {code}
+              {model}
+              {rest}
+              repository={request.repository}
+            />
           {:else}
             {@render readingIt(code)}
           {/if}
@@ -904,6 +928,11 @@
 {/snippet}
 
 <style>
+  .entry-rest {
+    max-width: 110ch;
+    margin: 0;
+    font-size: var(--type-small);
+  }
   .connections-pane {
     flex: 1 0 240px;
     padding: 0 16px 16px;

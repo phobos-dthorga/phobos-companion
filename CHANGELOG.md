@@ -4,6 +4,25 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.240.1] - 2026-12-31
+
+**Mends in the code window, found by a second reader of 0.239.0's code.** With tool kit 1.377.2.
+
+### Added
+
+- **By folder**, under the picture: each folder's files, with the lines added and removed. Before, only the Rose window wrote them out.
+
+### Fixed
+
+- **A commit that turned a link into a file could not be shown.** It showed nothing.
+- **An entry's words after its first ones were not shown** while its code was being read, or where the code could not be found.
+- **The entries written with a change stopped at the end of their first line.** They are whole now, up to a length.
+- **Pointing at a piece of the picture did not bring its file into view** in a long list.
+- **How it connects marked a file as the one shown when none was.** It marks the file whose lines stand beneath.
+- **Files of many folders were said to be in the top folder.** They are said to be in many folders.
+- **Pressing a second file in the folded picture left the keyboard nowhere.** It goes to that file's lines.
+- **The totals over the picture leave out the lines of files that are not listed**, in a change of more than 400 files. It says so now.
+
 ## [0.240.0] - 2026-12-31
 
 **The first run works for a person with agent sessions and no game** (slice cc-s10.2 of phobos-rimworld's list). It needs Claude Code and git, and nothing

@@ -86,6 +86,16 @@ describe("the files of a change gathered by folder", () => {
     expect(groups.flatMap((g) => g.files)).toHaveLength(paths.length);
   });
 
+  it("never says files of many folders stand in the top one", () => {
+    const flat = Array.from({ length: 8 }, (_, i) => `Mod${i}/mod_info.json`);
+    for (const paths of [flat, ["README.md", ...flat]]) {
+      const groups = groupsOf(paths);
+      expect(groups.map((g) => [g.folder, g.rest, g.files.length])).toEqual([
+        ["", true, paths.length],
+      ]);
+    }
+  });
+
   it("keeps files at the repository's own top together, and has nothing to gather from nothing", () => {
     expect(groupsOf(["README.md", "package.json"])).toEqual([
       { folder: "", rest: false, files: [0, 1] },

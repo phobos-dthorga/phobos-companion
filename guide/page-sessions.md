@@ -1,0 +1,56 @@
+---
+title: Sessions
+kind: page
+page: sessions
+go: sessions
+words: sessions, agents, line, queue, waiting, heavy run, gate, dragon, lantern, who is working, put next, checkouts, unfinished files, claims board
+see: task-off-to-sleep, term-claim, term-agent-session, page-home
+for: agents
+---
+**Who is at work on this PC, who has it now, and who goes next.** The first sentence is the answer. The page reads itself again every
+half minute while you look at it.
+
+### The dragon
+**Each heavy run that ended today is a stretch of the dragon's body**, as long as it took.
+- **One spine plate is one minute**, and every fifth is gold.
+- **A gap in the scales is a check that failed.**
+- **The fire is the run going on now.** It grows as the run nears its usual time.
+- **The lanterns are the sessions waiting**, in the order they will go. A dashed one cannot go yet, and a dotted line leads to the one
+  it waits for.
+- **Asleep** means nothing heavy has run today.
+
+The body holds at most ten runs and 75 minutes, the newest nearest the head. In the plain theme it is a row of bars.
+
+### Who goes next
+Each session says about when its turn comes, how long its run takes, and why it stands where it does. "Perhaps" means that session's
+own usual time is not known yet.
+- **Put next** moves one to the front. **The run going on now is never stopped.** Only one session is put next at a time, and **Take it
+  back** undoes it.
+- **A session that waits for another's work goes after it**, whatever you press. The page says what it waits for.
+- **Finished work that stopped on its way** is work a session was sending to GitHub when a check stopped it. Nothing is lost; its session
+  goes on with it.
+
+### Checkouts
+**Whose each unfinished file is**, for every repository on your list. One small scale is one file.
+- **One session's**: that session claimed it.
+- **Nobody claimed it**: ask before anyone throws it away.
+- **Two sessions'**: both changed the same file, so a person or a session should look.
+
+It also says when a repository is behind GitHub, or holds work not sent there yet.
+
+### Every session
+**An eye for each session**, which shows what it is doing by its shape as well as its colour:
+- **Waiting for you**: it asked you something. These come first.
+- **Working**, or **In the line** for the PC.
+- **Finished their turn**: it stopped, and waits for your next words.
+- **Not running**: closed, but it still holds something.
+- **Cannot tell**: its program does not say.
+
+Press a count to see only those. **Holds** opens what a session has [claimed](term-claim). The whole claims board is folded at the foot.
+
+### What it changes
+**Only Put next changes anything**: one mark in the line. The page sends no session a message, and stops none.
+
+### Keys
+- {key:page.sessions} opens Sessions.
+- {key:sessions.next} and {key:sessions.previous} go to the next session and the one before.

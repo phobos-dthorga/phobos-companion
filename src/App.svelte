@@ -66,6 +66,7 @@
   import DecisionsPage from "./lib/decisions/DecisionsPage.svelte";
   import PicksPage from "./lib/picks/PicksPage.svelte";
   import DesignsPage from "./lib/designs/DesignsPage.svelte";
+  import SessionsPage from "./lib/sessions/SessionsPage.svelte";
   import PublishPage from "./lib/publish/PublishPage.svelte";
   import { agents } from "./lib/agents/state.svelte";
   import { hiddenPages } from "./lib/navigation/hidden.svelte";
@@ -280,6 +281,7 @@
     ["page.decisions", "decisions"],
     ["page.picks", "picks"],
     ["page.designs", "designs"],
+    ["page.sessions", "sessions"],
     ["page.chat", "chat"],
     ["page.publish", "publish"],
     ["page.about", "about"],
@@ -577,41 +579,48 @@
                                   ? t("source-body-picks")
                                   : page === "designs"
                                     ? t("source-body-designs")
-                                    : page === "about"
-                                      ? t("source-body-about")
-                                      : page === "gamefiles"
-                                        ? t("source-body-gamefiles")
-                                        : page === "modlist"
-                                          ? t("source-body-modlist")
-                                          : page === "publish"
-                                            ? t("source-body-publish")
-                                            : page === "memory"
-                                              ? t("source-body-memory")
-                                              : page === "performance"
-                                                ? t("source-body-performance")
-                                                : page === "search"
-                                                  ? t("source-body-search")
-                                                  : page === "saves"
-                                                    ? t("source-body-saves")
-                                                    : page === "plans"
-                                                      ? t("source-body-plans")
-                                                      : page === "works"
-                                                        ? t("source-body-works")
-                                                        : page === "safecopies"
+                                    : page === "sessions"
+                                      ? t("source-body-sessions")
+                                      : page === "about"
+                                        ? t("source-body-about")
+                                        : page === "gamefiles"
+                                          ? t("source-body-gamefiles")
+                                          : page === "modlist"
+                                            ? t("source-body-modlist")
+                                            : page === "publish"
+                                              ? t("source-body-publish")
+                                              : page === "memory"
+                                                ? t("source-body-memory")
+                                                : page === "performance"
+                                                  ? t("source-body-performance")
+                                                  : page === "search"
+                                                    ? t("source-body-search")
+                                                    : page === "saves"
+                                                      ? t("source-body-saves")
+                                                      : page === "plans"
+                                                        ? t("source-body-plans")
+                                                        : page === "works"
                                                           ? t(
-                                                              "source-body-safecopies",
+                                                              "source-body-works",
                                                             )
-                                                          : page === "explorer"
+                                                          : page ===
+                                                              "safecopies"
                                                             ? t(
-                                                                "source-body-explorer",
+                                                                "source-body-safecopies",
                                                               )
-                                                            : page === "plugin"
+                                                            : page ===
+                                                                "explorer"
                                                               ? t(
-                                                                  "source-body-plugin",
+                                                                  "source-body-explorer",
                                                                 )
-                                                              : t(
-                                                                  "source-body",
-                                                                )}
+                                                              : page ===
+                                                                  "plugin"
+                                                                ? t(
+                                                                    "source-body-plugin",
+                                                                  )
+                                                                : t(
+                                                                    "source-body",
+                                                                  )}
         </p>
 
         <h2>{t("legend-title")}</h2>
@@ -735,6 +744,8 @@
     <PicksPage />
   {:else if page === "designs" && home.state !== "reading"}
     <DesignsPage />
+  {:else if page === "sessions" && home.state !== "reading"}
+    <SessionsPage />
   {:else if selected && page === "reports"}
     {#key shownFor(selected)}
       <ReportsPage game={selected} />

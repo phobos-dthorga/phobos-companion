@@ -4,9 +4,13 @@ kind: page
 page: home
 go: home
 words: where was I, start, overview, last time, summary, unfinished, uncommitted, handoff, left over, who left it
-see: task-first-steps, term-repository, task-repository-ready, task-agent-features, task-safe-copies, task-going-online, task-after-a-crash, task-ask-session
+see: page-sessions, task-off-to-sleep, task-first-steps, term-repository, task-repository-ready, task-agent-features, task-safe-copies, task-going-online, task-after-a-crash, task-ask-session
 ---
 **Where was I?** The page to come back to after a break, for the game you are looking at (chosen at the top of the window). Under its opening sentence (how long since you were here, and the last thing you did) is **Start the game** ({key:game.start}; **Shift + G** since 0.160.0, when Search took Shift + S), with the arguments it starts with beside it when there are any; change them on the Mod list or in Settings → Games. Then come three tabs; **Alt + 1, 2, 3** jump between them.
+
+**Where you work with agent sessions**, a line above the tabs says which session has the PC, how many wait, and how many wait for you.
+**Open Sessions** shows [the whole picture](page-sessions). **I'm off to sleep** turns their questions back until you are here again (see
+[go to sleep while sessions keep working](task-off-to-sleep)).
 
 ### Needs you
 **Everything waiting on you, one line each, with its button.** Nothing else is on this tab, and when nothing waits it says so. The tab's name says how many wait. A line marked down its edge needs you first. Any of these may show:
@@ -17,6 +21,7 @@ see: task-first-steps, term-repository, task-repository-ready, task-agent-featur
 - **The checks found something** in your newest save (see [find out whether my game is in a state it should never be](task-check-saves)).
 - **A program crashed**, and **after the unexpected shutdown**: files a crash or power cut left empty or filled with zeros, and a game's Workshop mods Steam took away (see [find out what a crash or power cut did](task-after-a-crash)).
 - **Decisions** and **picks** waiting for your answer, and open **[screen notes](term-screen-note)**, when you work with [AI agent sessions](task-agent-features).
+- **What was turned back while you were away**, for a day.
 - **What a plugin you added found**, with its name and when it looked (see [choose what a plugin does](task-plugin-settings)).
 - **Your records want a copy**, **mods ready to publish**, and **room to clear**.
 
@@ -38,7 +43,7 @@ see: task-first-steps, term-repository, task-repository-ready, task-agent-featur
 - **Their code changed**, when a repository's nightly watch found commits in other authors' public source that touch a method your code names. An early warning: read the commit before acting.
 - **Safe copies**, for a repository that lists what cannot be made again (see [safe copies](task-safe-copies)).
 - **Which [tool kit](term-tool-kit) each repository uses**, how far behind the newest it is, and what moving its pin would bring.
-- **Who is working on what** (agent sessions' [claims](term-claim)), and any repository that **couldn't be read**.
+- Any repository that **couldn't be read**.
 
 The very first time, with no games listed yet, Home shows [First steps](task-first-steps) instead. If **git** isn't installed, a line at the top of every page says so, with where to get it.
 

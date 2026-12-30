@@ -43,6 +43,8 @@ hidden, and only their count is said.
 - Its window never goes online by itself: the part that draws it has no network at all. A plugin's own page is drawn there too.
 - It times how long its own pages take to open (0.208.0), and keeps that on your computer: the names of its pages and tools, the times,
   sizes and memory, never the name of a game, a repository or a file. About shows it all.
+- **Sessions** (0.236.0) shows names, folders, process numbers and times of the agent sessions on this computer, never their words. To
+  know whether you are away, the tool kit asks the system how long ago a key or the mouse moved, never which key. It stays on this computer.
 - It never sends your files, saves, logs, notes or pictures anywhere by itself.
 - **Start in Claude Code** and **Open in Chat** hand a note you saved to a program on your computer, filled in. That program sends it,
   under its own terms, only when you press send there.

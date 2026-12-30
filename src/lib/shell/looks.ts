@@ -10,8 +10,10 @@ export type Part =
   | "game"
   /** What Steam has of the game's Workshop on this PC: a mod subscribed to, updated or taken off (0.217.0). */
   | "workshop"
-  /** The Companion's own folder: claims, handoffs, screen notes, answers given, settings. */
-  | "own";
+  /** The Companion's own folder: handoffs, screen notes, answers given, settings. */
+  | "own"
+  /** What agent sessions write there: their claims, the line for the PC, and whether the person is away (0.236.0). */
+  | "sessions";
 
 /** One look: a fingerprint for each part asked for, or null where nothing can be told. */
 export type Look = Partial<Record<Part, string | null>>;
@@ -22,6 +24,7 @@ export const MOST_PAGES: readonly Part[] = [
   "installed",
   "game",
   "own",
+  "sessions",
 ];
 
 /** Whether any of these parts changed between two looks. What cannot be told counts as changed, so a page never shows old facts as new. */

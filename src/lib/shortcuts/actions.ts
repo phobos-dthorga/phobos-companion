@@ -26,7 +26,9 @@ export type Scope =
   /** The Search page (0.160.0). */
   | "search"
   /** The Designs page (0.234.0). */
-  | "designs";
+  | "designs"
+  /** The Sessions page (0.236.0). */
+  | "sessions";
 
 /**
  * The two sets of keys (0.148.0; the owner's choice by card, 6 Dec 2026, "Alt + a near letter"): the usual set, and an easier
@@ -171,6 +173,14 @@ export const ACTIONS: Action[] = [
     scope: "everywhere",
     defaultKey: "Shift+l",
     words: "shortcut-page-designs",
+    forAgents: true,
+  },
+  /** Sessions (0.236.0, slice sc-s7.2; Shift+Z, the last free key with Shift). */
+  {
+    id: "page.sessions",
+    scope: "everywhere",
+    defaultKey: "Shift+z",
+    words: "shortcut-page-sessions",
     forAgents: true,
   },
   {
@@ -865,6 +875,21 @@ export const ACTIONS: Action[] = [
     words: "shortcut-designs-previous",
     forAgents: true,
   },
+  // 0.236.0: Sessions. J and K step through the sessions, as they step through items elsewhere.
+  {
+    id: "sessions.next",
+    scope: "sessions",
+    defaultKey: "j",
+    words: "shortcut-sessions-next",
+    forAgents: true,
+  },
+  {
+    id: "sessions.previous",
+    scope: "sessions",
+    defaultKey: "k",
+    words: "shortcut-sessions-previous",
+    forAgents: true,
+  },
 ];
 
 export const SCOPES: { scope: Scope; words: string }[] = [
@@ -882,6 +907,7 @@ export const SCOPES: { scope: Scope; words: string }[] = [
   { scope: "texts", words: "shortcut-scope-texts" },
   { scope: "search", words: "shortcut-scope-search" },
   { scope: "designs", words: "shortcut-scope-designs" },
+  { scope: "sessions", words: "shortcut-scope-sessions" },
 ];
 
 /**
@@ -905,6 +931,7 @@ const TOGETHER: Record<Scope, Scope[]> = {
     "texts",
     "search",
     "designs",
+    "sessions",
   ],
   code: ["everywhere", "code", "connections", "media"],
   connections: ["everywhere", "code", "connections"],
@@ -919,6 +946,7 @@ const TOGETHER: Record<Scope, Scope[]> = {
   texts: ["everywhere", "texts"],
   search: ["everywhere", "search"],
   designs: ["everywhere", "designs"],
+  sessions: ["everywhere", "sessions"],
 };
 
 /** Whether two scopes' keys can work at the same moment, so may not share a key. */

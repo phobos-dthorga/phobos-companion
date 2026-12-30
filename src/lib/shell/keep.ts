@@ -31,6 +31,7 @@ export const FOR_ANY_GAME: readonly PageName[] = [
   "decisions",
   "picks",
   "designs",
+  "sessions",
   "plugin",
 ];
 

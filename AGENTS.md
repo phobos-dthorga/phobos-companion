@@ -229,6 +229,12 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
   the host checked, and `design-progress plan` over every such repository, each only while the manifest calls it `reads`. Copy puts
   the prompt on the clipboard. **Save to the queue** runs the kit's `design-progress queue-add` on a press, only while the manifest
   calls it `writes`: it writes one handoff's file in this program's handoffs folder. The page never writes a list, a card or a claim.
+- **Sessions page reads, and one press sets one mark** (0.236.0; phobos-rimworld's slices sc-s7 and sc-s8, `docs/session-coordination.md`):
+  the kit's `sessions show` and `sessions checkouts`, while the manifest calls them `reads`. **Put next** runs `claims next` for a place in
+  the line the page last showed; the kit stops no run and passes no stated wait for it. **I'm off to sleep** and **I'm here** on Home
+  (sc-s5) run the kit's `away sleep` and `away here`. All three run only on the owner's press, while the manifest calls them
+  `owner-press`; **agents and tests never press them** on the owner's computer. The program answers no session, sends none a message, stops
+  none and frees no claim.
 - **Settings page writes one file, the central settings file**: only when the owner presses Save or Use the default, or chooses a
   path in Windows' own picker (0.29.0; owner, 20 Nov 2026: "file dialog window pickers ... where ever a directory needs to be
   chosen"); only while the manifest calls it `writes`; only a setting the tools list, as one line. It never writes a repository's
@@ -650,7 +656,7 @@ Names people see, and every public page, follow the shared `external/phobos-modk
 
 ## Checks
 
-**This repository's gate is `python scripts/check-all.py`** (the shared rule: chain the commit on it). It runs the steps in `config/gate.json` and prints only what failed. After
+**Land finished work with the kit's `land start`** (phobos-modkit `docs/landing.md`; `config/landing.json` says how here). **This repository's gate is `python scripts/check-all.py`** (the shared rule: chain the commit on it). It runs the steps in `config/gate.json` and prints only what failed. After
 cloning, run `git submodule update --init` and `npm ci`; the browser check also needs `npx playwright install chromium`.
 
 Build output stays out of the repository: `scripts/with-target.mjs` and the gate send it to `%LOCALAPPDATA%\phobos-modkit\target`.

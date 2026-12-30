@@ -54,6 +54,10 @@ fn the_companions_own_folder_changes_only_with_what_pages_show() {
     fs::write(data.join("answers").join("x.json"), "{}").unwrap();
     fs::write(data.join("page-speed.json"), "{}").unwrap();
     assert_eq!(own(&data), before, "what changes by itself is not looked at");
+    let quiet = sessions(&data);
+    fs::write(data.join("claims-line.json"), "{}").unwrap();
+    assert_eq!(own(&data), before, "what sessions write is a part of its own");
+    assert_ne!(sessions(&data), quiet);
     fs::create_dir_all(data.join("screen-notes").join("1")).unwrap();
     let noted = own(&data);
     assert_ne!(noted, before);

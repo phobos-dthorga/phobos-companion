@@ -108,7 +108,7 @@
   }
 
   onMount(load);
-  readsAgain(["everywhere", "own"], load);
+  readsAgain(["everywhere", "own", "sessions"], load);
 </script>
 
 {#if keptAt}

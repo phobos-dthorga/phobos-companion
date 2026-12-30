@@ -65,6 +65,7 @@
     decisions: "page-decisions",
     picks: "page-picks",
     designs: "page-designs",
+    sessions: "page-sessions",
     about: "page-about",
     guide: "page-guide",
     plugin: "page-plugin",

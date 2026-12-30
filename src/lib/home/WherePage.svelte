@@ -30,9 +30,9 @@
   import WaitingNote from "../reports/WaitingNote.svelte";
   import { pageServes } from "./kinds";
   import SafeCopiesNote from "../safecopies/SafeCopiesNote.svelte";
-  import ClaimsPanel from "../claims/ClaimsPanel.svelte";
-  import { readClaims } from "../claims/desktopClient";
-  import type { Claim } from "../claims/types";
+  import SessionsLine from "../sessions/SessionsLine.svelte";
+  import TurnedBackNote from "../sessions/TurnedBackNote.svelte";
+  import type { SessionsAnswer } from "../sessions/types";
   import DecisionsNote from "../decisions/DecisionsNote.svelte";
   import PicksNote from "../picks/PicksNote.svelte";
   import DesignsNote from "../designs/DesignsNote.svelte";
@@ -67,14 +67,14 @@
   const headline = $derived(headlineWords(game, now));
   const handoffs = $derived(game.handoffs ?? []);
 
-  /** The claims board, to say who holds a repository with work left (0.169.0); none when sessions are hidden or it cannot be read. */
-  let claims = $state<Claim[] | null>(null);
-  $effect(() => {
-    if (!agents.shown) return;
-    void readClaims().then((answer) => {
-      claims = answer.state === "ready" ? answer.board.claims : null;
-    });
-  });
+  /**
+   * What Home's line on the agent sessions last read (0.236.0): its claims say who holds a repository with work left (0.169.0), and
+   * Needs you says what was turned back while you were away. None when sessions are hidden or cannot be read.
+   */
+  let sessions = $state.raw<SessionsAnswer | null>(null);
+  const claims = $derived(
+    sessions && !sessions.trouble ? sessions.claims : null,
+  );
   const last = $derived(game.latest[0]);
 
   /** How many mod settings wait to be looked at (0.21.0); null until read, or when the game keeps none. */
@@ -206,6 +206,8 @@
   {#key game.id}<GameStart {game} />{/key}
 {/if}
 
+<SessionsLine game={game.id} onanswer={(answer) => (sessions = answer)} />
+
 {#snippet needsYou()}
   <ul class="inbox" bind:this={inbox} aria-label={t("home-needs-label")}>
     <UpdateReady />
@@ -229,6 +231,7 @@
       {#key game.id}<PerformanceNote game={game.id} />{/key}
     {/if}
     {#if agents.shown}
+      {#if sessions}<TurnedBackNote answer={sessions} game={game.id} />{/if}
       <DecisionsNote game={game.id} />
       <PicksNote game={game.id} />
       <DesignsNote game={game.id} />
@@ -504,9 +507,6 @@
       </ul>
       <p class="muted small more">{t("pins-how")}</p>
     </section>
-  {/if}
-  {#if agents.shown}
-    <ClaimsPanel />
   {/if}
   {#if game.problems.length > 0}
     <section class="panel">

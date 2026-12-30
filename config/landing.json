@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "description": "How a session's finished work lands on main from here: phobos-modkit's land command (its docs/landing.md; AGENTS.md says when). The gate is the one AGENTS.md names.",
+  "gate": { "run": ["{python}", "scripts/check-all.py"] },
+  "setup": [
+    {
+      "run": ["npm", "ci", "--no-audit", "--no-fund"],
+      "when": ["package-lock.json"]
+    }
+  ],
+  "touch": ["src-tauri/src/lib.rs", "src-tauri/core/src/lib.rs"],
+  "items": [
+    {
+      "path": "CHANGELOG.md",
+      "start": "## \\[(\\d+\\.\\d+\\.\\d+)\\]",
+      "until": "## \\[",
+      "order": "down"
+    },
+    { "path": "docs/test-list.md", "start": "\\| (\\d+) \\|", "order": "up" }
+  ],
+  "versions": [
+    {
+      "path": "package.json",
+      "line": "^  \"version\": \"(\\d+\\.\\d+\\.\\d+)\",$"
+    },
+    {
+      "path": "package-lock.json",
+      "line": "\"name\": \"phobos-companion\",\n +\"version\": \"(\\d+\\.\\d+\\.\\d+)\""
+    },
+    {
+      "path": "src-tauri/tauri.conf.json",
+      "line": "^  \"version\": \"(\\d+\\.\\d+\\.\\d+)\",$"
+    },
+    {
+      "path": "src-tauri/Cargo.toml",
+      "line": "^version = \"(\\d+\\.\\d+\\.\\d+)\"$"
+    },
+    {
+      "path": "src-tauri/Cargo.lock",
+      "line": "^name = \"phobos-companion\"\nversion = \"(\\d+\\.\\d+\\.\\d+)\"$"
+    }
+  ]
+}

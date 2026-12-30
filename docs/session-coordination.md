@@ -1,8 +1,9 @@
 # Coordinating many sessions at once: design record (30 Dec 2026)
 
-**Status (30 Dec 2026): sc-s1 to sc-s4 are built** (phobos-modkit 1.363.0 to 1.366.0, and the setting in Companion 0.235.0), on the owner's go
-of the same day: "I want you to go through, `sc-s2`, towards, `sc-s4`, sequentially". **sc-s5 to sc-s8 wait for a go**, and sc-s9 and sc-s10
-are sketches. [What building them changed](#what-building-changed). The slices are in phobos-rimworld's `config/designs/sc.json`, so the **Designs** page shows them.
+**Status (30 Dec 2026): sc-s1 to sc-s8 are built** (phobos-modkit 1.363.0 to 1.371.0, Companion 0.235.0 and 0.236.0), on the owner's goes of
+the same day: "I want you to go through, `sc-s2`, towards, `sc-s4`, sequentially", then "I want to get as much of, "Coordinating many sessions
+at once", built in one go with the fewest sessions". **sc-s10 is built too**, in kit 1.372.0 (by card: "Design it and build it").
+sc-s9 is a sketch. [What building them changed](#what-building-changed). The slices are in phobos-rimworld's `config/designs/sc.json`, so the **Designs** page shows them.
 
 **The owner's requests** (30 Dec 2026): "It seems as if all the many active sessions could benefit from some coordination"; "see if we can
 get Companion to do this deterministically as much as possible in a future feature addition"; of questions that hold a session up,
@@ -241,8 +242,25 @@ the check and the commit move, only when they must, and the session says so.
 
 ## Putting a session next (sc-s8)
 
-**Put next** marks one waiting session (SC29). One mark at a time; pressing again takes it back. Greyed out with its reason where the session
-cannot go yet. It never interrupts a run.
+**Put next** marks one waiting session (SC29). One mark at a time; pressing again takes it back. No button where the session
+cannot go yet: its reason stands there. It never interrupts a run.
+
+## A failed check that names what it needs (sc-s10)
+
+On the afternoon behind this record, two sessions' checks failed on each other's half-done work, and each ran again and failed again. What was
+missing each time was one version, and somebody was making it.
+
+| # | The rule |
+| --- | --- |
+| SC60 | **A check that finds a fault only another's work can put right names that work**, in the words of a claim: a version ("phobos-modkit 1.372.0") or a claimed file. It hands them to the run around it through a small file, since a gate holds back what its steps print. With no run around it, nothing happens |
+| SC61 | **Only what a check states is used**, never a guess from its words. `claims needs WHAT --why WORDS` does it for a script in any language |
+| SC62 | When the run fails, it says for each: who claims it or brings it, and whether that session runs; or that nobody does, so the fault is this session's to mend |
+| SC63 | **Its kept place then waits for that work by itself.** The same command run again goes only once it landed. `--go-anyway` leaves such a wait out, for a fault mended another way |
+| SC64 | **A circle is said, with every name in it**, and that wait is not set: "A needs X from B, which waits for A". The words ask one of the two to land in two parts, the needed one first |
+| SC65 | **With such a wait it lets go of the PC at once**, whatever the setting "When an agent's check fails" says: keeping it would keep out the one it waits for |
+| SC66 | The first check to use it is the kit's `design-progress check`: a slice marked built in a version whose changelog does not say so yet |
+
+**Risk: low** [A]. A wrong wait costs a session one more command. Nothing is run, freed or taken by it.
 
 ## The slices
 
@@ -252,12 +270,12 @@ cannot go yet. It never interrupts a run.
 | **sc-s2** | **Built, kit 1.364.0.** A claim knows its session (SC12-SC19) | Kit | |
 | **sc-s3** | **Built, kit 1.365.0, Companion 0.235.0.** The line and the run (SC20-SC38), in three pieces: the order, the run, the guard with the rules and pins | Kit, then pins | sc-s2 |
 | **sc-s4** | **Built, kit 1.366.0.** The state of a checkout (SC39-SC42) | Kit | sc-s2 |
-| **sc-s5** | While the owner is away (SC43-SC49): the kit's half, then the button and Home's line | Kit, Companion | |
-| **sc-s6** | Landing (SC5) | Kit, then phobos-rimworld's `config/landing.json` | sc-s3, sc-s4 |
-| **sc-s7** | The Sessions page and Home's line (SC50-SC59) | Kit's report, then Companion | sc-s3, sc-s4 |
-| **sc-s8** | Put next | Companion, kit | sc-s7 |
+| **sc-s5** | **Built, kit 1.370.0, Companion 0.236.0.** While the owner is away (SC43-SC49) | Kit, Companion | |
+| **sc-s6** | **Built, kit 1.369.0.** Landing (SC5) | Kit, then phobos-rimworld's `config/landing.json` | sc-s3, sc-s4 |
+| **sc-s7** | **Built, kit 1.371.0, Companion 0.236.0.** The Sessions page and Home's line (SC50-SC59) | Kit's report, then Companion | sc-s3, sc-s4 |
+| **sc-s8** | **Built, kit 1.371.0, Companion 0.236.0.** Put next | Companion, kit | sc-s7 |
 | sc-s9 | *Sketch.* Rows for other agent programs, when somebody uses one here | Kit | sc-s2 |
-| sc-s10 | *Sketch.* A failed check's step names the claim or slice it is about, so a circle like that afternoon's is seen | Kit | sc-s3 |
+| **sc-s10** | **Built, kit 1.372.0.** A failed check names what it needs, and its session waits for that (SC60-SC66) | Kit | sc-s3 |
 
 **Build sc-s2 and sc-s3 first**: they are small, and take away the loops and most of the messages. **sc-s5 needs none of the others** and can
 run beside sc-s2, once their two claims on the kit's version numbers are settled. sc-s4 can run beside sc-s3; sc-s6 and sc-s7 beside each other.
@@ -289,6 +307,18 @@ All [A], for the owner to revise.
 - **The guard also reads a script file a command runs**, and stops a loop that only watches the board for the slot. Over the 60,314 commands of
   the last 14 days it stopped 300.
 - **An edit note is left out once the file was committed after it**, and the report says when a file changed again since its note.
+- **SC45 was tried in VS Code** (Claude Code 2.1.358): the answer of a hook on a permission request reaches the session at once, beside the
+  extension's own dialog. A question and a plan are met by the hook before the tool runs.
+- **Landing**: a shared checkout's other unfinished files are joined line by line with what `main` changed, and none is touched when one place
+  was changed by both. The higher of two stated versions stands. A session gives its part of a shared file with `--rows`, `--own` or `--whole`.
+- **What was turned back shows on Home for a day**, as a row of Needs you. The kit keeps it a week, without its words.
+- **"Perhaps 4 minutes"** is the middle of today's passed runs, for a session whose own check has not passed often enough to say.
+- **Put next has no button on the first in line**, or on one that cannot go. The mark stays with a place kept after a failed run.
+- **A claim taken no longer makes every open page read again**: the three files have a part of their own in the look for changes.
+- **Landings that stopped** are listed under Who goes next, with why.
+- **sc-s10 met its own case while it was built**: an unfinished Companion changelog named slices whose list was not marked yet, and stopped
+  phobos-rimworld's gate for four sessions. `design-progress check` now reads a neighbour's changelog as committed, and only notes such a slice.
+- **The hook has to be in Claude Code's own settings.** Home and `away show` say so while it is not, since a press would do nothing.
 - **phobos-ostranauts keeps its old pin**: it is over 200 versions behind, and moving it is work of its own. A session there uses the owner's
   kit checkout.
 

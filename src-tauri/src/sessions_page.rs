@@ -1,0 +1,73 @@
+//! The Sessions page (0.236.0; phobos-rimworld's slices sc-s5.2, sc-s7.2 and sc-s8, the owner's go of 30 Dec 2026;
+//! `docs/session-coordination.md`, SC43 to SC59): who has the PC's one heavy run and who waits for it, every agent session and what it
+//! holds, and whose each unfinished file is, from the kit's `sessions` report. Home's one line is from the same answer.
+//!
+//! It only reads, but for three presses, each run only while the kit's manifest calls it `owner-press`: **Put next** (`claims next`: one
+//! waiting session's mark in the line's own file), **I'm off to sleep** and **I'm here** (`away sleep`, `away here`: one small file in
+//! this program's folder). It never sends a session a message, never stops a run, and never answers a question for anybody.
+
+use companion_core::args::Args;
+use companion_core::failure::Failure;
+use companion_core::kit;
+use serde_json::Value;
+
+const TOOL: &str = "sessions";
+const SHOW: &str = "show";
+const CHECKOUTS: &str = "checkouts";
+const CLAIMS: &str = "claims";
+const NEXT: &str = "next";
+const AWAY: &str = "away";
+const SLEEP: &str = "sleep";
+const HERE: &str = "here";
+/// A place in the line, as the kit names one: twelve signs of a random number.
+const PLACE_ID: usize = 12;
+
+fn read_report(report: &str, listener: Option<kit::Listener>) -> Result<Value, Failure> {
+    kit::reads_only(&kit::read_manifest()?, TOOL, report).map_err(Failure::refused)?;
+    Ok(kit::run_hearing(TOOL, &Args::new(TOOL, report).json(), listener)?["data"].clone())
+}
+
+/// All of the page but the checkouts: quick, so it may be asked again each half minute.
+pub fn read() -> Result<Value, Failure> {
+    read_report(SHOW, None)
+}
+
+/// Whose each changed file is, in every repository on the games list: some seconds, so the page asks for it by itself.
+pub fn checkouts(listener: Option<kit::Listener>) -> Result<Value, Failure> {
+    read_report(CHECKOUTS, listener)
+}
+
+/// A place's ID as the kit writes one, so nothing else ever reaches the command line.
+pub fn well_formed_place(id: &str) -> bool {
+    id.len() == PLACE_ID && id.chars().all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase())
+}
+
+pub fn next_arguments(place: &str) -> Vec<String> {
+    Args::new(CLAIMS, NEXT).extend([place.to_owned()]).json()
+}
+
+/// Puts one waiting session next, or takes its mark off again (SC29). One the kit refuses answers with its reason.
+pub fn put_next(place: &str) -> Result<Value, Failure> {
+    if !well_formed_place(place) {
+        return Err(Failure::refused(format!("{place:?} is not a place in the line")));
+    }
+    pressed(CLAIMS, NEXT, &next_arguments(place))
+}
+
+pub fn away_arguments(asleep: bool) -> Vec<String> {
+    Args::new(AWAY, if asleep { SLEEP } else { HERE }).json()
+}
+
+/// I'm off to sleep, or I'm here (SC43): from now on sessions' questions are turned back, or reach the person again.
+pub fn away(asleep: bool) -> Result<Value, Failure> {
+    pressed(AWAY, if asleep { SLEEP } else { HERE }, &away_arguments(asleep))
+}
+
+fn pressed(tool: &str, report: &str, arguments: &[String]) -> Result<Value, Failure> {
+    kit::allowed_on_press(&kit::read_manifest()?, tool, report).map_err(Failure::refused)?;
+    Ok(kit::run(tool, arguments)?["data"].clone())
+}
+
+#[cfg(test)]
+#[path = "tests/sessions_page.rs"]
+mod tests;

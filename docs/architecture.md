@@ -321,7 +321,8 @@ check as the press.
 | `mod-list/<game>/` | Kit, `mod-list` | Each Mod list change; saved lists | Backup before each change; manifest `writes` |
 | `history/` | The kit's tools as they work | Any tool run | Never written by this program |
 | `claims.json` | Kit, `claims` | Agent sessions take or release | This program only reads it |
-| `claims-line.json` | Kit, `claims run` | A session's heavy run waits, runs or ends | Not read here yet |
+| `away.json` | Kit, `away` | **I'm off to sleep** or **I'm here** on Home; a question turned back; while a press stands, the newest key's time | Read here through `sessions show` |
+| `claims-line.json` | Kit, `claims run` | A session's heavy run waits, runs or ends; **Put next** on Sessions sets its one mark | Read here through `sessions show` |
 | `edit-notes/` | The kit's hook `note-edit.js` | A session edits a file | Path, session and time; kept seven days. Not read here yet |
 | `safe-copies/last-run-all.json` | Kit, the daily run | The scheduled task | Owner set the time |
 | `EBWebView/` | WebView2 | Always | Its own cache; left out of records copies |
@@ -719,7 +720,9 @@ The window's content policy allows `blob:` pictures and sounds (`media-src 'self
 | Part | How |
 | --- | --- |
 | Screen notes | The picture is drawn before the dialog opens, so it shows the page, not the dialog. The host writes `picture.png` and `note.json` whole, into a folder made beside its place and then moved; the id is the owner's local time (`20261119-101500`), the time inside is UTC. Sessions read them with the kit's `screen-notes list`; Home shows open notes and the newest five dealt with. A note may be a question, begun in the dialog or by a part's `AskSession.svelte`, which sends the part marked `data-ask` around it, its text too; saving copies a line naming the note's folder. **Ask the AI** in the same dialog sends the question to the AI service the person chose, without the picture, and keeps no note (`docs/ai.md`). **A page with an editor marks it with `edits`** (`src/lib/notes/editing.ts`): its source, unsaved changes too, goes with a note as `editing`, and the files it names may be ticked as `mayChange`. A saved note goes to Claude Code's panel in Visual Studio Code (`companion_core::session_panel`, an address from `config/editors.json`) or the Chat page (`note_session.rs`), filled in, never sent |
-| Claims board | The kit's `claims`: one file (`claimsPath`), changed under a lock file and written whole; a thing is its words, ignoring case and spacing. Home only reads it |
+| Claims board | The kit's `claims`: one file (`claimsPath`), changed under a lock file and written whole; a thing is its words, ignoring case and spacing. Shown at the foot of Sessions, and read only |
+| Sessions (0.236.0) | `sessions_page.rs` runs the kit's `sessions show` and, in the queue, `sessions checkouts`; its presses, `claims next ID` (a place's ID of twelve hexadecimal digits) and `away sleep` or `here`, run only while the manifest calls them `owner-press` (`kit::allowed_on_press`). The look for changes keeps these three files as a part of their own (`changed::SESSIONS`), so a claim taken no longer reads every page again |
+| The dragon | `src/lib/sessions/dragon.ts` works out where everything lies from `presentation.ts`' stretches and turns, with no screen, so it is tested; `Dragon.svelte` only draws. Colours are theme roles; the stark theme has bars in its place |
 | Decisions | Each repository's `config/decisions.json`, read by the kit's `decisions list` over every repository on the list and this program's own; the last answer line decides, so an answer can change until an agent acts on it. One given to an earlier card under the same id is set aside by the kit, and the card stays open (0.232.0) |
 | Shown or hidden | The plugin `agent-sessions` (below). `src/lib/agents/state.svelte.ts` only asks whether it is on |
 | The Guide | `for: agents` marks an entry; it says so at its top with "Show them, in Settings" while they are hidden, and is listed last |

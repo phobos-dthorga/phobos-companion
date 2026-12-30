@@ -313,7 +313,7 @@ test("a page with nothing to read says so, and Home is made afresh", async ({
   await expect(
     page.getByText("There is nothing on this page to read again."),
   ).toHaveCount(0);
-  const before = await asked(page, "claims_list");
+  const before = await asked(page, "sessions_show");
   await lookAgain(page).click();
-  await expect.poll(() => asked(page, "claims_list")).toBeGreaterThan(before);
+  await expect.poll(() => asked(page, "sessions_show")).toBeGreaterThan(before);
 });

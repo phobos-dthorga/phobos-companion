@@ -25,8 +25,10 @@ pub enum Part {
     /// What Steam has of the game's Workshop on this PC: a mod subscribed to, updated or taken off (0.217.0). Apart from `Installed`, so
     /// an update from Steam never makes a page read again that shows only the installed copies.
     Workshop,
-    /// The Companion's own folder: claims, handoffs, screen notes, answers given, settings.
+    /// The Companion's own folder: handoffs, screen notes, answers given, settings.
     Own,
+    /// What agent sessions write there: their claims, the line for the PC, and whether the person is away (0.236.0).
+    Sessions,
 }
 
 pub type Look = BTreeMap<Part, Option<String>>;
@@ -38,6 +40,7 @@ pub fn look(data: &Path, game: Option<&str>, parts: &[Part]) -> Result<Look, Fai
 fn one(data: &Path, game: Option<&str>, part: Part) -> Result<Option<String>, Failure> {
     Ok(match (part, game) {
         (Part::Own, _) => Some(changed::own(data)),
+        (Part::Sessions, _) => Some(changed::sessions(data)),
         (Part::Everywhere, _) => Some(changed::repositories(&paths(games::every_repository()?))),
         (_, None) => None,
         (Part::Repositories, Some(game)) => Some(changed::repositories(&paths(games::repositories_of(game)?))),

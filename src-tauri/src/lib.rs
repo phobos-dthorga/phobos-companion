@@ -11,7 +11,6 @@ mod changed_files;
 mod changed_look;
 mod changes_page;
 mod chat_page;
-mod claims_board;
 mod cleanup_page;
 mod code_colours_page;
 mod code_health_page;
@@ -66,6 +65,7 @@ mod safe_copies;
 mod save_explorer;
 mod screen_notes;
 mod search_page;
+mod sessions_page;
 mod settings_ledger;
 mod settings_page;
 mod settings_play_page;
@@ -1438,10 +1438,28 @@ async fn pick_path(
     blocking(move || pick::pick(&app, kind, &title, current.as_deref())).await
 }
 
-/// Who is working on what: the agent sessions' claims board.
+/// The Sessions page's answer, and Home's line (0.236.0): who has the PC, who waits, every agent session and what it holds.
 #[tauri::command]
-async fn claims_list() -> Result<serde_json::Value, Failure> {
-    blocking(claims_board::read).await
+async fn sessions_show() -> Result<serde_json::Value, Failure> {
+    blocking(sessions_page::read).await
+}
+
+/// Whose each unfinished file is, in every repository on the games list (0.236.0). Only reads; it takes some seconds.
+#[tauri::command]
+async fn sessions_checkouts(on_progress: Channel<kit::Progress>) -> Result<serde_json::Value, Failure> {
+    queued(None, move || sessions_page::checkouts(Some(&hearing(on_progress)))).await
+}
+
+/// Puts one waiting session next, or takes its mark off again, on the owner's press (0.236.0).
+#[tauri::command]
+async fn sessions_put_next(place: String) -> Result<serde_json::Value, Failure> {
+    blocking(move || sessions_page::put_next(&place)).await
+}
+
+/// I'm off to sleep, or I'm here, on the owner's press (0.236.0).
+#[tauri::command]
+async fn sessions_away(asleep: bool) -> Result<serde_json::Value, Failure> {
+    blocking(move || sessions_page::away(asleep)).await
 }
 
 /// How far along each design project is, slice by slice, in every repository that keeps design lists (0.197.0, slice dp-s3).
@@ -3638,7 +3656,10 @@ pub fn run() {
             safe_copies_keep_small,
             safe_copies_stop_small,
             safe_copies_set_daily,
-            claims_list,
+            sessions_show,
+            sessions_checkouts,
+            sessions_put_next,
+            sessions_away,
             decisions_list,
             designs_list,
             designs_handoff,

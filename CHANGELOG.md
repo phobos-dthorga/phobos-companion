@@ -4,6 +4,31 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.236.0] - 2026-12-30
+
+**Sessions, a new page, draws the day's checks as a dragon and says who has the PC, who waits, and who goes next.** For people who work on
+their mods with agent sessions, whichever games they make them for: read on the owner's PC with the repositories of RimWorld, Farming Simulator,
+Workers and Resources and the tools. The owner, 30 Dec 2026: "I want this to look visually spectacular as well, like the redesign we just made
+with Designs". phobos-rimworld's list: slice sc-s7.2, slice sc-s8 and slice sc-s5.2 (docs/session-coordination.md).
+
+### Added
+
+- **The Sessions page** (Shift+Z). Each check that ended today is a stretch of the dragon's body, with one spine plate a minute; the fire is the
+  one running, and the lanterns are those waiting. Below it: who goes next and when, whose each unfinished file is, and an eye for every session.
+- **Put next**: one press moves a waiting session to the front, and **Take it back** undoes it. The run going on is never stopped.
+- **One line on Home** says who has the PC, how many wait, and how many sessions wait for you.
+- **I'm off to sleep** and **I'm here**, on Home. While you are away, a session's question is turned back, so it writes it on Decisions and goes on
+  with the rest. A request for permission is answered no, never yes. Needs you then says what was turned back.
+- **A setting: When I count as away**, in Settings, Folders and files, under Every game. 30 minutes with no key or mouse by default; 15, 60 or
+  never. Home says when Claude Code has not been told to ask, and the Guide says how to set that up.
+- **Two Guide entries**: Sessions, and Go to sleep while agent sessions keep working.
+
+### Changed
+
+- **The claims board moves from Home to the foot of Sessions**, and says when what it shows is an old copy.
+- **A session taking a claim no longer makes the other open pages read again.**
+- **The tool kit goes from 1.366.0 to 1.372.0**, with its `land`, `away` and `sessions`. config/landing.json lets `land` finish work here.
+
 ## [0.235.0] - 2026-12-30
 
 **Settings can hold a choice, and the first one says what an agent's session does when its check fails.** For people who work on their mods

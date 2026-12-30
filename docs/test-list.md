@@ -40,6 +40,18 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 | 55 | The search (0.234.0) | On Designs, press **Ctrl+F** and type part of a slice's name, then a version such as **0.979.0** | The slices with those words show, the words marked, in finished designs too. Words that are nowhere say **Nothing found** |
 | 56 | A big design, opened (0.234.0) | On Designs, open **The strategic submarine** | What is left to do shows first. Her built slices, and her many records, wait in folds |
 
+## Sessions
+
+| # | What it shows | What to do | What passes |
+| --- | --- | --- | --- |
+| 59 | The Sessions page (0.236.0) | Press **Shift+Z** while a session's check runs | One sentence says who has the PC, how many wait and who goes next. The dragon's body holds today's runs, it breathes fire for the one running, and a lantern hangs for each one waiting |
+| 60 | The dragon by itself (0.236.0) | Look at the dragon for a minute, in the theme you use most | It is a dragon you would be happy to be. Its wings and fire move gently, and nothing in it is hard to read |
+| 61 | Put next (0.236.0) | With two or more sessions waiting, press **Put next** on the last one, then **Take it back** | It moves to the front and says you put it there, and the run going on is not stopped. The second press puts it back where it was |
+| 62 | Whose each unfinished file is (0.236.0) | On Sessions, look at **Checkouts** and open a repository's files | Each file is one small scale in one of three shapes, and the list names the session for each |
+| 63 | A session's eye (0.236.0) | On Sessions, press one of the counts under **Every session**, then press it again | Only the sessions doing that show, then all of them. The eyes are told apart by their shape as well as their colour |
+| 64 | Home's line (0.236.0) | Open **Home** while sessions work | One line above the tabs says who has the PC and how many wait, with **Open Sessions** and **I'm off to sleep** beside it |
+| 65 | Off to sleep, and back (0.236.0) | On Home, press **I'm off to sleep** in the evening, with sessions at work. In the morning press **I'm here** | Any session that waits for you already is named first. In the morning **Needs you** says what was turned back, and those questions are on **Decisions** |
+
 ## Tests
 
 | # | What it shows | What to do | What passes |

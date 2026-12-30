@@ -17,10 +17,9 @@ use std::time::SystemTime;
 
 /// What the Companion's own folder holds that a session, the kit or a person puts there and a page shows. Named one by one: the rest
 /// changes by itself (its cache, the kept answers, the tools' history, the page timings).
-pub const OWN: [&str; 24] = [
+pub const OWN: [&str; 23] = [
     "ai.json",
     "chat.json",
-    "claims.json",
     "code-colours",
     "decisions",
     "editor.json",
@@ -43,6 +42,9 @@ pub const OWN: [&str; 24] = [
     "themes",
     "words",
 ];
+/// What agent sessions write there as they work, many times a minute on a busy day (0.236.0): apart from the rest, so only a page
+/// about sessions is read again for it.
+pub const SESSIONS: [&str; 3] = ["away.json", "claims-line.json", "claims.json"];
 /// How many repositories are asked at once.
 const AT_ONCE: usize = 8;
 /// How deep a folder of the Companion's own is read: `mod-list/<game>/<list>`, `screen-notes/<id>/resolved.json`.
@@ -172,6 +174,11 @@ fn entries(places: &[PathBuf], deep: usize) -> String {
 /// What sessions, the kit and the person put in the Companion's own folder.
 pub fn own(data: &Path) -> String {
     entries(&OWN.map(|name| data.join(name)), DEEP)
+}
+
+/// Who holds what, who waits for the PC, and whether the person is away.
+pub fn sessions(data: &Path) -> String {
+    entries(&SESSIONS.map(|name| data.join(name)), 0)
 }
 
 /// What Steam has of a game's Workshop (0.217.0): its own list of the items on this PC (`appworkshop_<app>.acf`, which it writes as a mod

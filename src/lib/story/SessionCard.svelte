@@ -78,7 +78,7 @@
     <p class="small muted none">{t("story-did-nothing")}</p>
   {/if}
   <div class="small now">
-    <Eye doing={session.now?.doing ?? "off"} />
+    <Eye {doing} />
     {t("story-now", { doing: t(DOING_WORDS[doing]) })}
   </div>
   {#if session.id}

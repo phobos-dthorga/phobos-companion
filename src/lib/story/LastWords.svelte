@@ -26,7 +26,7 @@
 
   type Reading =
     | { state: "reading" }
-    | { state: "ready"; words: LastWords; at: string }
+    | { state: "ready"; words: LastWords; at: string; until: string }
     | { state: "failed"; failure: Failure };
 
   let reading = $state<Reading | null>(null);
@@ -34,13 +34,14 @@
 
   async function read() {
     const mine = ++request;
+    const asked = until;
     open = true;
     reading = { state: "reading" };
-    const answer = await readLastWords(id, until);
+    const answer = await readLastWords(id, asked);
     if (mine === request)
       reading =
         answer.state === "ready"
-          ? { ...answer, at: new Date().toISOString() }
+          ? { ...answer, at: new Date().toISOString(), until: asked }
           : answer;
   }
   function letGo() {
@@ -69,7 +70,7 @@
     <p class="small">{t("story-words-none")}</p>
   {:else}
     <div class="said" data-secret>
-      {#each words.messages as message (message.at)}
+      {#each words.messages as message, i (i)}
         <div class="small muted">{clock(message.at, until)}</div>
         <MarkdownDocument blocks={parseDocument(message.text)} top={4} />
       {/each}
@@ -77,6 +78,14 @@
   {/if}
   {#if !words.finished && words.messages.length > 0}
     <p class="small">{t("story-words-unfinished")}</p>
+  {/if}
+  {#if reading.until !== until}
+    <p class="small">
+      {t("story-words-older")}
+      <button type="button" class="toggle" onclick={read}
+        >{t("story-words-again")}</button
+      >
+    </p>
   {/if}
   {#if words.cut}<p class="small">{t("story-words-cut")}</p>{/if}
   <p class="small muted">

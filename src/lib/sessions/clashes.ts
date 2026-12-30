@@ -8,18 +8,25 @@ export const KIND_WORDS: Record<Clash["kind"], string> = {
   shared: "clashes-kind-shared",
 };
 
-/** A file one session only claims is no file two of them changed. */
-export const kindWords = (clash: Clash): string =>
-  clash.kind === "shared" &&
-  clash.sides.some((side) => side.who.some((one) => one.claim))
-    ? "clashes-kind-claimed"
-    : KIND_WORDS[clash.kind];
+/** What the place is, never saying that a session changed a file it only claims, or that two did where one is not known. */
+export function kindWords(clash: Clash): string {
+  const wrote = clash.sides.map(
+    (side) => side.who.filter((one) => !one.claim).length,
+  );
+  if (clash.kind === "shared" && wrote[0]! < 2)
+    return wrote[0] === 1 ? "clashes-kind-claimed" : "clashes-kind-claims";
+  if (clash.kind === "clash" && wrote.includes(0)) return "clashes-kind-pieces";
+  return KIND_WORDS[clash.kind];
+}
 
 /** The first sentence: how many places, with main and in one file told apart; or that every piece joins. */
 export function clashAnswer(found: readonly RepositoryClashes[]): Words[] {
   const all = found.flatMap((one) => one.clashes);
-  const of = (words: string) =>
-    all.filter((clash) => kindWords(clash) === words).length;
+  const between = all.filter((clash) => clash.kind === "clash").length;
+  const files = all.filter((clash) => clash.kind === "shared");
+  const shared = files.filter(
+    (clash) => kindWords(clash) === KIND_WORDS.shared,
+  ).length;
   // One piece of work has a row for each session's own files that main went past, and is still one piece.
   const behind = new Set(
     all
@@ -40,10 +47,10 @@ export function clashAnswer(found: readonly RepositoryClashes[]): Words[] {
         : { key: "clashes-none", args: { count: pieces } },
     ];
   return [
-    { key: "clashes-between", args: { count: of("clashes-kind-clash") } },
+    { key: "clashes-between", args: { count: between } },
     { key: "clashes-with-main", args: { count: behind } },
-    { key: "clashes-shared", args: { count: of("clashes-kind-shared") } },
-    { key: "clashes-claimed", args: { count: of("clashes-kind-claimed") } },
+    { key: "clashes-shared", args: { count: shared } },
+    { key: "clashes-claimed", args: { count: files.length - shared } },
   ].filter((words) => words.args.count > 0);
 }
 
@@ -82,18 +89,21 @@ const STATE_WORDS: Record<string, string> = {
   unknown: "clashes-cannot-tell",
 };
 
-/** One side: who, each with whether it runs, and where their work lies when it is not the checkout sessions share. */
+/** One side: who, each with whether it only claims the file and whether it runs, and where their work lies when it is not the checkout sessions share. */
 export function sideWords(side: ClashSide): {
   who: string | null;
-  people: { name: string; state: string | null }[];
+  people: { name: string; notes: string[] }[];
   at: Words | null;
 } {
   const who = side.who.map((one) => one.name).join(", ");
   return {
     who: who || null,
-    people: side.who.map(({ name, state }) => ({
+    people: side.who.map(({ name, state, claim }) => ({
       name,
-      state: STATE_WORDS[state] ?? null,
+      notes: [
+        ...(claim ? ["clashes-claims-it"] : []),
+        ...(STATE_WORDS[state] ? [STATE_WORDS[state]] : []),
+      ],
     })),
     at:
       side.where === "worktree"
@@ -128,12 +138,19 @@ function untold(sides: readonly ClashSide[]): Words[] {
   ];
 }
 
-/** Whether the one known session hears of it, where the other side is nobody's. */
-function told(sides: readonly ClashSide[], who: string): Words[] {
-  const asked = untold(sides.filter((side) => side.who.length > 0));
-  return asked.length > 0
-    ? asked
-    : [{ key: "clashes-next-told", args: { who } }];
+/** Who hears of it, where the other side is nobody's: by name, as the sentence before speaks of the side nobody knows. */
+function told(sides: readonly ClashSide[]): Words[] {
+  const people = sides.flatMap((side) => side.who);
+  const named = (state: string) =>
+    people
+      .filter((one) => one.state === state)
+      .map((one) => one.name)
+      .join(", ");
+  if (named("running"))
+    return [{ key: "clashes-next-told", args: { who: named("running") } }];
+  return people.every((one) => one.state === "notRunning")
+    ? [{ key: "clashes-next-open-named", args: { who: named("notRunning") } }]
+    : [{ key: "clashes-next-ask" }];
 }
 
 /**
@@ -154,7 +171,7 @@ export function nextWords(clash: Clash): Words[] {
   const side = clash.changes === null ? undefined : clash.sides[clash.changes];
   if (!side)
     return known.includes(null)
-      ? [{ key: "clashes-next-alone" }, ...told(clash.sides, named)]
+      ? [{ key: "clashes-next-alone" }, ...told(clash.sides)]
       : [{ key: "clashes-next-agree" }, ...untold(clash.sides)];
   const who = sideWords(side).who;
   return who
@@ -162,7 +179,7 @@ export function nextWords(clash: Clash): Words[] {
         { key: REASONS[clash.why] ?? "clashes-next-one", args: { who } },
         ...untold([side]),
       ]
-    : [{ key: "clashes-next-unknown" }, ...told(clash.sides, named)];
+    : [{ key: "clashes-next-unknown" }, ...told(clash.sides)];
 }
 
 /** The places of one repository with something to say. */

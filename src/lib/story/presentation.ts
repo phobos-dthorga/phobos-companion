@@ -163,10 +163,17 @@ export function answerWords(story: Story): Words[] {
   return [...said, ...waiting];
 }
 
-/** What a session's card is known by from one reading to the next: its own ID, as the kit numbers the keys afresh in every answer. */
-export function cardKey(sessions: readonly StorySession[], at: number): string {
+/**
+ * What a session's card is known by from one reading to the next: its own ID, as the kit numbers the keys afresh in every answer. In
+ * another night it is another card, so nothing read for one stays in the next.
+ */
+export function cardKey(
+  { sessions, window }: Pick<Story, "sessions" | "window">,
+  at: number,
+): string {
   const { id, key } = sessions[at]!;
-  return id && sessions.findIndex((one) => one.id === id) === at ? id : key;
+  const night = window.why === "away" ? window.from : "";
+  return `${night} ${id && sessions.findIndex((one) => one.id === id) === at ? id : key}`;
 }
 
 /** Checks of one session that ended and nobody knows how, which the kit's counts leave out. */

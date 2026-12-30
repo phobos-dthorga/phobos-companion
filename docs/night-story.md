@@ -40,7 +40,7 @@ built: 41 sessions, 87 commits on main, 8 elsewhere, and 14 failed checks, all p
 | CC8 | **Checks that passed are left out of the list until asked for**; the sky still shows each one | A |
 | CC9 | Commits another person made are counted, never told: the page is about the agents' night | A |
 | CC22 | **Its last words**: "Each session gets a button, Its last words. The message is read then, shown, and not kept or sent anywhere. It is not in pictures or copied addresses." (card `cc-last-words`) | O |
-| CC23 | It is let go when the person presses again, reads another night or leaves the page. It is never offered to an AI service, nor given with a note | A |
+| CC23 | It is let go when the person presses again, reads another night or leaves the page. Where the page is read again meanwhile, it stays, says so, and offers to be read again. It is never offered to an AI service, nor given with a note | A |
 | CC24 | A short last message brings the ones before it, since "Done." says nothing. One that was followed by more work says so | A |
 | CC25 | **A plan turned back is told apart from a question**: its session was told to keep it in a file, so Decisions does not have it | A |
 | CC26 | **The page stands in the page list's first group, Agents, with Sessions**, above Play, now that there are two (card `cc-rail-leads`: "When a second page exists") | O |

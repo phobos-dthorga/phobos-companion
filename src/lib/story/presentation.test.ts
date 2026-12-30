@@ -45,7 +45,18 @@ describe("one session's card", () => {
       session(key, at(30, 1), at(30, 2)),
     );
     const both = [{ ...a!, id: "x" }, { ...b!, id: "x" }, c!];
-    expect(both.map((_, i) => cardKey(both, i))).toEqual(["x", "s2", "s3"]);
+    const night = { from: at(29, 23), to: at(30, 7) };
+    const told = story({ ...night, sessions: both });
+    const keysOf = (one: typeof told) => both.map((_, i) => cardKey(one, i));
+    expect(keysOf(told)).toEqual(
+      ["x", "s2", "s3"].map((key) => `${night.from} ${key}`),
+    );
+    // The last so many hours move with the clock, and are one stretch all the same.
+    const hours = {
+      ...told,
+      window: { ...told.window, why: "hours" as const },
+    };
+    expect(keysOf(hours)).toEqual([" x", " s2", " s3"]);
   });
 
   it("counts a check that nobody knows the end of", () => {

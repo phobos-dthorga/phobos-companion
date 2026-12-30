@@ -34,14 +34,14 @@ own usual time is not known yet.
 ### Where work would clash
 **Two sessions can change one place without knowing of each other.** Then whoever finishes second is stopped, after a long wait. This part
 tries every session's unfinished work against the others' ahead of time, and changes nothing.
-- **Two sessions changed the same place**: the file, both sessions, and which of them is to change it. **Where in it** shows the very lines.
+- **Two sessions, or two pieces of work, changed the same place**: the file, both sessions, and which of them is to change it. **Where in it** shows the very lines.
   Two that gave one number to different things, such as a version, are found too.
 - **[Main](term-main) has changed the same place since**: that piece of work is out of date, and is brought up to main first.
 - **Two sessions changed this one file**, in the same folder: only they can tell their lines apart. One may only have
   [claimed](term-claim) it.
 
-**Where the session named is running, you need do nothing.** It hears of its own as it starts, as it edits that file, and before its work waits
-for the PC. If it cannot settle it, its question comes to you as usual. **One marked "not running" hears nothing** until you open it: open it, or
+**Where the session named is running, you need do nothing.** It hears of its own as it starts and before its work waits for the PC. It also
+hears as it edits the file, where the other's edit was noted in the last two days: at most one question every three minutes. If it cannot settle it, its question comes to you as usual. **One marked "not running" hears nothing** until you open it: open it, or
 ask another to look. **Where nobody is known**, no session is told: ask one to look.
 
 At the foot stands what was not tried: repositories with nowhere to send work, and work nobody touched for seven days.

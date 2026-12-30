@@ -4,6 +4,21 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.238.1] - 2026-12-30
+
+**What Sessions and The night's story say of a session is true in the rarer cases too.** Found by a reader of 0.238.0's code; with tool kit 1.375.1.
+
+### Fixed
+
+- **Its last words stayed as they were when the page was read again, with nothing to say so.** The page says it now, with a button to read them
+  again. They are let go when the page turns to another night.
+- **Its last words left out that the session went on working afterwards**, where it did so without writing anything.
+- **Where work would clash said that a closed session was told**, when another on the same side was running. It names only those that are.
+- **It said a session changed a file which that session only claims.** Such a session is marked "claims it".
+- **It promised a warning at every edit.** One comes where the other session's edit of that file was noted in the last two days, and the page and
+  the Guide say so.
+- **A session whose state is not known had the closed eye of one that is not running.** It has its own now.
+
 ## [0.238.0] - 2026-12-30
 
 **The agent sessions' two pages stand first in the page list, each session's last words are one press away, and a session hears of a clash as it

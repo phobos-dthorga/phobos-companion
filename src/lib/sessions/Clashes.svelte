@@ -84,8 +84,11 @@
               {#each clash.sides as side, number (number)}
                 {@const said = sideWords(side)}
                 <li>
-                  {#each said.people as one, i (i)}{#if i > 0}{", "}{/if}{one.name}{#if one.state}<span
-                        class="muted">{" "}({t(one.state)})</span
+                  {#each said.people as one, i (i)}{#if i > 0}{", "}{/if}{one.name}{#if one.notes.length > 0}<span
+                        class="muted"
+                        >{" "}({one.notes
+                          .map((note) => t(note))
+                          .join(", ")})</span
                       >{/if}{:else}{t(
                       "clashes-nobody-known",
                     )}{/each}{#if said.at}<span class="muted"

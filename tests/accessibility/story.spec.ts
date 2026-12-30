@@ -412,7 +412,11 @@ test.describe("The night's story", () => {
         if (command !== "story_show") return answer;
         const story = structuredClone(answer) as {
           sessions: { key: string }[];
+          window: { to: string };
         };
+        story.window.to = new Date(
+          Date.parse(story.window.to) + 60_000,
+        ).toISOString();
         story.sessions.reverse();
         story.sessions.forEach((one, i) => (one.key = `s${i + 1}`));
         return story;
@@ -424,6 +428,13 @@ test.describe("The night's story", () => {
     );
     await expect(page.locator("li[data-session] [data-secret]")).toHaveCount(1);
     await expect(said).toContainText("Walls are in.");
+    await expect(card).toContainText("The page was read again since.");
+    await picture(page, "story-words-older");
+    await card
+      .getByRole("button", { name: "Read its last words again" })
+      .click();
+    await expect(said).toContainText("Walls are in.");
+    await expect(card).not.toContainText("The page was read again since.");
     await card.getByRole("button", { name: /^Hide its last words/ }).click();
     await expect(said).toHaveCount(0);
     // Another night, or leaving the page, lets them go too.

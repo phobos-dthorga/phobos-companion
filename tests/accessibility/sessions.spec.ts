@@ -449,7 +449,7 @@ test.describe("The Sessions page", () => {
       name: "Where work would clash",
     });
     await expect(clashes).toContainText(
-      "In 1 place two sessions' work would clash. 2 pieces of work would clash with main. 1 file holds two sessions' work.",
+      "In 1 place two pieces of work would clash. 2 pieces of work would clash with main. 1 file holds two sessions' work.",
     );
     await expect(clashes).toContainText("Garden beds, in the worktree garden");
     await expect(clashes).toContainText(

@@ -46,9 +46,11 @@ const keys = (found: RepositoryClashes[]) =>
 
 describe("where work would clash", () => {
   it("says how many of each kind, and only the kinds there are", () => {
+    const both = side("Boats");
+    both.who.push({ name: "Lamps", id: "l", state: "running" });
     expect(
       keys([
-        repository(3, clash(), clash({ kind: "shared" })),
+        repository(3, clash(), clash({ kind: "shared", sides: [both] })),
         repository(2, clash()),
       ]),
     ).toEqual([
@@ -118,7 +120,7 @@ describe("where work would clash", () => {
       "clashes-why-last",
     ]);
     expect(sideWords(closed).people).toEqual([
-      { name: "Lamps", state: "clashes-not-running" },
+      { name: "Lamps", notes: ["clashes-not-running"] },
     ]);
     closed.who[0]!.state = "unknown";
     expect(next(clash({ kind: "main", sides: [closed], changes: 0 }))).toEqual([
@@ -146,8 +148,16 @@ describe("where work would clash", () => {
     closed.who[0]!.state = "notRunning";
     expect(next(clash({ sides: [closed, nobody] }))).toEqual([
       "clashes-next-unknown",
-      "clashes-next-open",
+      "clashes-next-open-named",
     ]);
+    closed.who.push({ name: "Lamps", id: "l", state: "running" });
+    expect(nextWords(clash({ sides: [closed, nobody] }))[1]).toEqual({
+      key: "clashes-next-told",
+      args: { who: "Lamps" },
+    });
+    expect(kindWords(clash({ sides: [closed, nobody] }))).toBe(
+      "clashes-kind-pieces",
+    );
   });
 
   it("does not say a session changed a file it only claims", () => {
@@ -156,6 +166,12 @@ describe("where work would clash", () => {
     const shared = clash({ kind: "shared", sides: [both], changes: null });
     expect(kindWords(shared)).toBe("clashes-kind-claimed");
     expect(keys([repository(1, shared)])).toEqual([["clashes-claimed", 1]]);
+    expect(sideWords(both).people[1]!.notes).toEqual(["clashes-claims-it"]);
+    both.who[0]!.claim = true;
+    expect(kindWords(shared)).toBe("clashes-kind-claims");
+    both.who[0]!.claim = false;
+    both.who.push({ name: "Sails", id: "s", state: "running" });
+    expect(kindWords(shared)).toBe("clashes-kind-shared");
     both.who[1]!.claim = false;
     expect(kindWords(shared)).toBe("clashes-kind-shared");
   });

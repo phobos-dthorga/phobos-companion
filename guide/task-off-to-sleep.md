@@ -22,7 +22,7 @@ When you are back, press **I'm here**. **Your first key after four hours without
   its turn.
 - **A request for permission is answered no**, never yes. The session finds another way, or leaves that part.
 
-**Home says what was turned back** for a day, with a button to Decisions. **[The night's story](page-story) tells everything the
+**Home says what was turned back** for a day, with a button to Decisions for the questions. **[The night's story](page-story) tells everything the
 sessions did**, from your press on.
 
 ### If you forget to press it

@@ -228,7 +228,7 @@
     <section class="panel" aria-labelledby="story-each-title">
       <h2 id="story-each-title">{t("story-each-title")}</h2>
       <ul class="everyone">
-        {#each story.sessions as session, i (cardKey(story.sessions, i))}
+        {#each story.sessions as session, i (cardKey(story, i))}
           <SessionCard
             {session}
             {story}

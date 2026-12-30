@@ -44,8 +44,8 @@ left out until you ask for them, since a busy night has dozens.
 ### Each session
 How long it worked, what came of it, and what it is doing now. **Only this one** keeps the rest out of the list and dims them in the sky.
 
-**Its last words** shows the last message the session finished by the night's end, where it usually sums its work up. If it went on working after
-that, the page says so. It is read when you press, and let go
+**Its last words** shows the last message the session finished by the night's end, where it usually sums its work up. A very short one brings the
+one or two before it. If it went on working after that, the page says so. It is read when you press, and let go
 when you press again or leave the page. A picture of the page covers it.
 
 ### Where it comes from

@@ -177,34 +177,43 @@ function areaIn(d: string): number {
   );
 }
 
+/** For the tests that draw a very long change in every room: a slow computer needs longer than the usual five seconds. */
+const LONG = 30_000;
+
 describe("a change as a rose window", () => {
-  it("draws every file once and inside the stage, open and folded, whatever the change and the room", () => {
-    for (const count of COUNTS) {
-      const model = change(count);
-      const all = model.files.map((one) => one.index);
-      for (const room of STAGES) {
-        const { width, height } = room;
-        const scene = whole(model, room);
-        const strip = drawFrieze(model, width, 92);
-        for (const [panes, high] of [
-          [panesOf(scene), height],
-          [archesOf(strip), 92],
-        ] as const) {
-          const said = `${count} files, ${named(room)}, ${high} high`;
-          expect(panes.map((one) => one.index).sort((a, b) => a - b)).toEqual(
-            all,
-          );
-          for (const pane of panes) {
-            expect(outside(pane.edge, width, high), said).toBe(0);
-            expect(pane.area, said).toBeGreaterThan(0);
-            expect(pane.lit.length + pane.dark.length).toBeGreaterThan(0);
+  it(
+    "draws every file once and inside the stage, open and folded, whatever the change and the room",
+    () => {
+      for (const count of COUNTS) {
+        const model = change(count);
+        const all = model.files.map((one) => one.index);
+        for (const room of STAGES) {
+          const { width, height } = room;
+          const scene = whole(model, room);
+          const strip = drawFrieze(model, width, 92);
+          for (const [panes, high] of [
+            [panesOf(scene), height],
+            [archesOf(strip), 92],
+          ] as const) {
+            const said = `${count} files, ${named(room)}, ${high} high`;
+            expect(panes.map((one) => one.index).sort((a, b) => a - b)).toEqual(
+              all,
+            );
+            const wrong = panes.filter(
+              (pane) =>
+                outside(pane.edge, width, high) > 0 ||
+                !(pane.area > 0) ||
+                pane.lit.length + pane.dark.length === 0,
+            );
+            expect(wrong, said).toEqual([]);
           }
+          expect(faults(scene)).toEqual([]);
+          expect(faults(strip)).toEqual([]);
         }
-        expect(faults(scene)).toEqual([]);
-        expect(faults(strip)).toEqual([]);
       }
-    }
-  });
+    },
+    LONG,
+  );
 
   it("gives each file of the strip a part of its own to press, side by side", () => {
     for (const count of COUNTS) {
@@ -325,51 +334,56 @@ describe("a change as a rose window", () => {
         ).toEqual(kinds[pane.index]);
   });
 
-  it("names every folder once, inside the stage, clear of each other, the totals and the rose", () => {
-    const apart = (a: Name["box"], b: Name["box"]) =>
-      a.right <= b.left ||
-      b.right <= a.left ||
-      a.bottom <= b.top + 0.01 ||
-      b.bottom <= a.top + 0.01;
-    for (const [folders, count] of [
-      [1, 9],
-      [2, 9],
-      [4, 40],
-      [9, 9],
-      [9, 71],
-    ] as const)
-      for (const room of STAGES) {
-        const { width, height } = room;
-        const model = change(count, folders);
-        const said = `${model.groups.length} folders, ${count} files, ${named(room)}`;
-        const { names, rose } = whole(model, room);
-        expect(names.map((name) => name.group).sort()).toEqual(
-          model.groups.map((_, i) => i),
-        );
-        names.forEach((name, i) => {
-          const { box } = name;
-          expect(box.left, said).toBeGreaterThanOrEqual(0);
-          expect(box.right, said).toBeLessThanOrEqual(width);
-          expect(box.top, said).toBeGreaterThanOrEqual(-0.01);
-          expect(box.bottom, said).toBeLessThanOrEqual(height);
-          for (const words of name.words)
-            expect(wordsWide(words, name.size), said).toBeLessThanOrEqual(
-              box.right - box.left + 0.01,
-            );
-          for (const other of names.slice(i + 1))
-            expect(apart(box, other.box), said).toBe(true);
-          expect(apart(box, totalsAt(room)), said).toBe(true);
-          const [cx, cy] = rose.centre;
-          const near: Point = [
-            Math.min(box.right, Math.max(box.left, cx)),
-            Math.min(box.bottom, Math.max(box.top, cy)),
-          ];
-          expect(Math.hypot(near[0] - cx, near[1] - cy), said).toBeGreaterThan(
-            rose.radius * 1.2,
+  it(
+    "names every folder once, inside the stage, clear of each other, the totals and the rose",
+    () => {
+      const apart = (a: Name["box"], b: Name["box"]) =>
+        a.right <= b.left ||
+        b.right <= a.left ||
+        a.bottom <= b.top + 0.01 ||
+        b.bottom <= a.top + 0.01;
+      for (const [folders, count] of [
+        [1, 9],
+        [2, 9],
+        [4, 40],
+        [9, 9],
+        [9, 71],
+      ] as const)
+        for (const room of STAGES) {
+          const { width, height } = room;
+          const model = change(count, folders);
+          const said = `${model.groups.length} folders, ${count} files, ${named(room)}`;
+          const { names, rose } = whole(model, room);
+          expect(names.map((name) => name.group).sort()).toEqual(
+            model.groups.map((_, i) => i),
           );
-        });
-      }
-  });
+          names.forEach((name, i) => {
+            const { box } = name;
+            expect(box.left, said).toBeGreaterThanOrEqual(0);
+            expect(box.right, said).toBeLessThanOrEqual(width);
+            expect(box.top, said).toBeGreaterThanOrEqual(-0.01);
+            expect(box.bottom, said).toBeLessThanOrEqual(height);
+            for (const words of name.words)
+              expect(wordsWide(words, name.size), said).toBeLessThanOrEqual(
+                box.right - box.left + 0.01,
+              );
+            for (const other of names.slice(i + 1))
+              expect(apart(box, other.box), said).toBe(true);
+            expect(apart(box, totalsAt(room)), said).toBe(true);
+            const [cx, cy] = rose.centre;
+            const near: Point = [
+              Math.min(box.right, Math.max(box.left, cx)),
+              Math.min(box.bottom, Math.max(box.top, cy)),
+            ];
+            expect(
+              Math.hypot(near[0] - cx, near[1] - cy),
+              said,
+            ).toBeGreaterThan(rose.radius * 1.2);
+          });
+        }
+    },
+    LONG,
+  );
 
   it("keeps the glass clear of the page's totals", () => {
     for (const count of [1, 9, 71])

@@ -4,6 +4,32 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.242.0] - 2026-12-31
+
+**The Timeline's overview is a night chart: each mod is a river that runs to the sea, which is now.** For any game.
+
+### Added
+
+- **A river runs wider on a day when more happened to that mod.** One that merged into another joins its river, and one that ended alone sinks into the
+  sand.
+- **Every kind of thing that happened has a drawn mark of its own**, on the chart, in the days and in the key.
+- **Each day opens with its own stretch of river**, by the hour, and a count of each kind.
+- **Two strokes cross the dates** where days with nothing on them were left out.
+- **A filter that finds nothing says so.** The page was blank before.
+
+### Changed
+
+- **A day's facts stand by mod**, in columns where the window is wide, with what several mods shared first and backups last. A long part shows its newest,
+  and a button for the rest.
+- **Choosing a mod that ended long ago moves the chart to it.**
+
+### Fixed
+
+- **A name over the day numbers such as Dec 26 read as a date.** It says Dec 2026 now.
+- **Settings that one commit changed in two mods stood under one of them.** Each stands with its own mod.
+- **A mod that merged into one renamed later lost its way to it.** Its river joins, and **Follow it into** is there again.
+- **The checks of the wing and the rose window ran out of time on a slow computer.** They ask less of it, and may take longer.
+
 ## [0.241.0] - 2026-12-31
 
 **Changes opens on a clutch of dragon's eggs, one for each version on the page.** For any repository with a changelog.

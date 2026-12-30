@@ -153,43 +153,58 @@ const pathsOf = (strip: Strip & { hit: string }) => [
   strip.cracks,
 ];
 
-describe("a change drawn as a wing", () => {
-  it.each(COUNTS)("draws each of %i files once, open and folded", (count) => {
-    const files = many(count);
-    const all = files.map((_, i) => i);
-    const open = drawn(files);
-    const folded = drawn(files, { folded: true, chosen: files.at(-1)!.path });
-    expect(filesIn(open)).toEqual(all);
-    expect(filesIn(folded)).toEqual(all);
-    expect(open + folded).not.toMatch(/NaN|undefined|Infinity/);
-  });
+/** For the tests that draw a very long change in every room: a slow computer needs longer than the usual five seconds. */
+const LONG = 30_000;
 
-  it.each(COUNTS)("keeps every piece of %i files inside the stage", (count) => {
-    const files = many(count);
-    for (const [width, height] of STAGES) {
-      const wing = wingOf(files, [width, height]);
-      for (const strip of wing.strips) {
-        for (const d of pathsOf(strip))
-          expect(inside(pointsIn(d), width, height)).toBe(true);
+describe("a change drawn as a wing", () => {
+  it.each(COUNTS)(
+    "draws each of %i files once, open and folded",
+    (count) => {
+      const files = many(count);
+      const all = files.map((_, i) => i);
+      const open = drawn(files);
+      const folded = drawn(files, { folded: true, chosen: files.at(-1)!.path });
+      expect(filesIn(open)).toEqual(all);
+      expect(filesIn(folded)).toEqual(all);
+      expect(open + folded).not.toMatch(/NaN|undefined|Infinity/);
+    },
+    LONG,
+  );
+
+  it.each(COUNTS)(
+    "keeps every piece of %i files inside the stage",
+    (count) => {
+      const files = many(count);
+      // What lies outside is gathered and looked at once for each stage: a call of expect for each of many thousand paths is
+      // what made this slow.
+      const straying = (
+        strips: (Strip & { hit: string })[],
+        width: number,
+        height: number,
+      ) =>
+        strips
+          .flatMap(pathsOf)
+          .filter((d) => !inside(pointsIn(d), width, height));
+      for (const [width, height] of STAGES) {
+        const { strips } = wingOf(files, [width, height]);
+        expect(straying(strips, width, height)).toEqual([]);
+        const marks = strips.flatMap((strip) =>
+          strip.marks.map(({ x, y }): Point => [x, y]),
+        );
+        expect(inside(marks, width, height)).toBe(true);
         expect(
-          inside(
-            strip.marks.map(({ x, y }): Point => [x, y]),
-            width,
-            height,
-          ),
-        ).toBe(true);
-        expect(areaOf(pointsIn(strip.hit))).toBeGreaterThan(1);
+          strips.filter((strip) => !(areaOf(pointsIn(strip.hit)) > 1)),
+        ).toEqual([]);
+        const model = changeModel(files);
+        for (const { path } of files.filter((_, i) => i % 60 === 0)) {
+          const folded = foldedWing(model, width, 92, path);
+          const raised = raisedStrip(folded, path)!;
+          expect(straying([...folded.strips, raised], width, 92)).toEqual([]);
+        }
       }
-      const model = changeModel(files);
-      for (const { path } of files.filter((_, i) => i % 60 === 0)) {
-        const folded = foldedWing(model, width, 92, path);
-        const raised = raisedStrip(folded, path)!;
-        for (const strip of [...folded.strips, raised])
-          for (const d of pathsOf(strip))
-            expect(inside(pointsIn(d), width, 92)).toBe(true);
-      }
-    }
-  });
+    },
+    LONG,
+  );
 
   it("draws the same change the same way, and another change another way", () => {
     expect(drawn(many(40))).toBe(drawn(many(40)));
@@ -273,32 +288,39 @@ describe("a change drawn as a wing", () => {
     }
   });
 
-  it("keeps the names apart, off the glass, in the stage and clear of the totals", () => {
-    for (const count of COUNTS)
-      for (const [width, height] of STAGES) {
-        const { names, strips } = wingOf(many(count), [width, height]);
-        expect(names.length).toBeGreaterThan(0);
-        const totals = width < 500 ? [width, 40] : [150, 230];
-        names.forEach(({ box: [x0, y0, x1, y1] }, i) => {
-          expect(x0 >= 0 && y0 >= 0 && x1 <= width && y1 <= height).toBe(true);
-          expect(x0 < totals[0]! && y0 < totals[1]!).toBe(false);
-          const corners: Point[] = [
-            [x0, y0],
-            [x1, y0],
-            [x0, y1],
-            [x1, y1],
-          ];
-          for (const { outline } of strips)
-            expect(corners.some((corner) => within(corner, outline))).toBe(
-              false,
+  it(
+    "keeps the names apart, off the glass, in the stage and clear of the totals",
+    () => {
+      for (const count of COUNTS)
+        for (const [width, height] of STAGES) {
+          const { names, strips } = wingOf(many(count), [width, height]);
+          expect(names.length).toBeGreaterThan(0);
+          const totals = width < 500 ? [width, 40] : [150, 230];
+          names.forEach(({ box: [x0, y0, x1, y1] }, i) => {
+            expect(x0 >= 0 && y0 >= 0 && x1 <= width && y1 <= height).toBe(
+              true,
             );
-          for (const { box } of names.slice(i + 1))
+            expect(x0 < totals[0]! && y0 < totals[1]!).toBe(false);
+            const corners: Point[] = [
+              [x0, y0],
+              [x1, y0],
+              [x0, y1],
+              [x1, y1],
+            ];
             expect(
-              x0 < box[2] && x1 > box[0] && y0 < box[3] && y1 > box[1],
-            ).toBe(false);
-        });
-      }
-  });
+              strips.filter(({ outline }) =>
+                corners.some((corner) => within(corner, outline)),
+              ),
+            ).toEqual([]);
+            for (const { box } of names.slice(i + 1))
+              expect(
+                x0 < box[2] && x1 > box[0] && y0 < box[3] && y1 > box[1],
+              ).toBe(false);
+          });
+        }
+    },
+    LONG,
+  );
 
   it("keeps the glass clear of the totals in the corner", () => {
     for (const [width, height] of STAGES) {

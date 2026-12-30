@@ -2,6 +2,32 @@
   "schemaVersion": 1,
   "decisions": [
     {
+      "id": "cw-pages-fold",
+      "question": "Changes and the Timeline now open on a large picture. Should it stay open, or fold away?",
+      "context": "Changes opens on a clutch of eggs, one a version (0.241.0). The Timeline opens on a chart where each mod is a river (0.242.0). Both work as buttons for what is below them, and both stand above it, so the first version or day starts further down the page than before.",
+      "options": [
+        {
+          "id": "stay",
+          "label": "Stay open",
+          "detail": "As built. You scroll past the picture to read, or press an egg or a day to jump."
+        },
+        {
+          "id": "fold",
+          "label": "A button that folds it",
+          "detail": "A press folds the picture to a thin strip, as in the code window, and the page remembers it."
+        },
+        {
+          "id": "smaller",
+          "label": "Always smaller",
+          "detail": "About half as tall, with less of the dragons and more of the list in view."
+        }
+      ],
+      "lean": "stay",
+      "why": "The picture is the way to the list: one press takes you to any version or day. A fold is a small addition later if it is in your way.",
+      "from": "docs/design-record.md",
+      "asked": "2026-12-31"
+    },
+    {
       "id": "cw-picture",
       "question": "Which picture should the code behind a change open on?",
       "context": "You asked to see all three before choosing. They are all in the window from 0.239.0: press Show the code on Changes, then Wing, Hoard or Rose window at the right of the row. They are also side by side, with four real changes, on a private page: https://claude.ai/artifact/HKs39B8jZdkbc4sRrF13Si",

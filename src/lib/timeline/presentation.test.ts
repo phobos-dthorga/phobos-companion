@@ -3,6 +3,7 @@ import {
   byDay,
   canReadAsItStood,
   canShowCode,
+  columnsOf,
   dayOf,
   isKnownKind,
   KIND_LOOKS,
@@ -11,11 +12,12 @@ import {
   lookOf,
   mergedFrom,
   OTHER_LOOK,
-  monthStarts,
+  partsOf,
   rows,
   runningOn,
   showingFilter,
   stoodEntries,
+  tallyOf,
   unlisted,
   withShotDays,
 } from "./presentation";
@@ -139,18 +141,9 @@ describe("the overview's lanes", () => {
     ]);
   });
 
-  it("names a month once, where it begins", () => {
-    expect([
-      ...monthStarts(["2026-10-20", "2026-10-28", "2026-11-02", "2026-11-05"]),
-    ]).toEqual(["2026-10-20", "2026-11-02"]);
-  });
-
-  it("gives every kind a mark and a weight, no two the same weight", () => {
+  it("gives every kind a weight, no two the same weight", () => {
     const weights = Object.values(KIND_LOOKS).map((look) => look.weight);
     expect(new Set(weights).size).toBe(weights.length);
-    expect(
-      Object.values(KIND_LOOKS).every((look) => look.mark.length > 0),
-    ).toBe(true);
   });
 
   it("shows a kind it has never heard of plainly, weakest of all, and never throws (0.117.1)", () => {
@@ -400,5 +393,114 @@ describe("saves on their day", () => {
       { name: "Autosave-1", auto: true, before: "PG2" },
       { name: "PG2", auto: false, before: null },
     ]);
+  });
+});
+
+describe("a day in parts (0.242.0)", () => {
+  const at = noon("2026-11-18");
+  const facts = [
+    fact("installed", at, { source: "log", product: "Boats" }),
+    fact("installed", at, { source: "log", product: "Carts" }),
+    fact("version-written", noon("2026-11-18"), { product: "Boats" }),
+    fact("version-written", "2026-11-18T11:00:00+00:00", { product: "Carts" }),
+    fact("entries-added", "2026-11-18T10:00:00+00:00", { product: "Carts" }),
+    fact("mod-list-change", at, { source: "log", product: undefined }),
+    fact("backed-up", at, { source: "log", product: "Boats" }),
+  ];
+
+  it("puts what was done together first, each product next with the busiest first, and quiet things last", () => {
+    const parts = partsOf(rows(facts));
+    expect(parts.map((part) => [part.kind, part.key])).toEqual([
+      ["together", "together"],
+      ["product", "Carts"],
+      ["product", "Boats"],
+      ["whole", "whole"],
+      ["background", "background"],
+    ]);
+    expect(parts.reduce((sum, part) => sum + part.facts, 0)).toBe(facts.length);
+  });
+
+  it("fills columns evenly and loses no part", () => {
+    const parts = partsOf(rows(facts));
+    const found = columnsOf(parts, 3, 4);
+    expect(found).toHaveLength(3);
+    expect(new Set(found.flat())).toEqual(new Set(parts));
+    expect(columnsOf(parts.slice(0, 1), 3, 4)).toHaveLength(1);
+    expect(columnsOf([], 2, 4)).toEqual([]);
+  });
+
+  it("counts each kind, the most telling first", () => {
+    expect(tallyOf(facts)).toEqual([
+      { kind: "installed", failed: false, count: 2 },
+      { kind: "version-written", failed: false, count: 2 },
+      { kind: "mod-list-change", failed: false, count: 1 },
+      { kind: "entries-added", failed: false, count: 1 },
+      { kind: "backed-up", failed: false, count: 1 },
+    ]);
+  });
+
+  it("adds up what one fact holds several of, and counts a failed build apart", () => {
+    const at = "2026-12-18T10:00:00+00:00";
+    expect(
+      tallyOf([
+        fact("entries-added", at, { count: 12 }),
+        fact("entries-added", at),
+        fact("built", at, { ok: true }),
+        fact("built", at, { ok: false }),
+        fact("built", at, { ok: false }),
+      ]),
+    ).toEqual([
+      { kind: "entries-added", failed: false, count: 13 },
+      { kind: "built", failed: false, count: 1 },
+      { kind: "built", failed: true, count: 2 },
+    ]);
+  });
+
+  it("keeps one commit's settings with the mod each belongs to", () => {
+    const at = "2026-12-02T10:00:00+00:00";
+    const setting = (product: string) =>
+      fact("setting-added", at, { product, commit: "abc" });
+    const found = rows([
+      setting("Medical"),
+      setting("Framework"),
+      setting("Medical"),
+    ]);
+    expect(
+      found.map((row) => (row.kind === "settings" ? row.facts.length : 0)),
+    ).toEqual([2, 1]);
+  });
+});
+
+describe("a product that ended (0.242.0)", () => {
+  const day = (n: number) =>
+    `2026-11-${String(n).padStart(2, "0")}T10:00:00+00:00`;
+  const lane = (found: ReturnType<typeof lanes>, name: string) =>
+    found.lanes.find((one) => one.name === name);
+
+  it("joins what it merged into under the name that has now", () => {
+    const facts = [
+      fact("product-started", day(1), { product: "Core", productId: "c" }),
+      fact("product-started", day(1), { product: "Old" }),
+      fact("product-ended", day(5), { product: "Old", mergedInto: "Core" }),
+      fact("product-renamed", day(9), { product: "Kernel", productId: "c" }),
+    ];
+    expect(lane(lanes(facts), "Old")?.mergedInto).toBe("Kernel");
+  });
+
+  it("has ended also when only this PC's facts are shown", () => {
+    const all = [
+      fact("installed", day(20), { product: "Old", source: "log" }),
+      fact("product-ended", day(25), { product: "Old", mergedInto: "Core" }),
+      fact("installed", day(28), { product: "Core", source: "log" }),
+    ];
+    const found = lanes(
+      all.filter((one) => one.source === "log"),
+      all,
+    );
+    expect(lane(found, "Old")).toMatchObject({
+      ended: true,
+      mergedInto: "Core",
+    });
+    expect(lane(found, "Core")?.ended).toBe(false);
   });
 });

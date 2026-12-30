@@ -3000,3 +3000,26 @@ the known ones takes a spare pattern, so it can look different in two changelogs
 **What it cannot show:** how much an entry matters, or how long passed between two versions. **Only entries not yet in a version crack an egg**; a
 numbered version marked as a draft in its heading is drawn whole, with the word still in its panel. A shell with no room for every band says how many are
 drawn; the small egg at the head of a panel does not. In a stark theme the eggs are flat, with no cavern and no dragon.
+
+## The chart: the Timeline page, drawn (built 31 Dec 2026, 0.242.0)
+
+**The third of the three pages the owner asked for** (their card of 30 Dec 2026, "Both, and Timeline too"). What it is drawn as is the agent's choice,
+for the owner to revise.
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | See which mods had a busy time and when, which rose, merged or ended, and what sort of day each was, before reading |
+| What does it stop them doing? | Nothing. Each day of each mod is still a button, and each name still shows that mod alone |
+| How does it change the way they work? | They find a day by its shape on the river, then read it mod by mod, where a day was one long list |
+| What outside it notices? | Nothing: it reads the same facts from the tools as before |
+
+**Risk: none (agent's grade).** Each mod is a river, from the day its changelog began to the sea, which is now. The rows are ordered so that no river crosses
+another. The hills, the woods and the sea dragon are only there to look at, and the key says so.
+
+**What it cannot show:** a river's width counts things that happened, never how large they were, so one commit that adds a hundred settings makes a very wide
+day. Days when nothing happened at all are left out, so length along a river is not even time; two strokes mark each gap. Facts that name no mod, such as a
+change to the mod list, have no river and stand in the days alone. A day's sum adds up entries, where one fact holds several.
+
+**Speed:** the whole chart is worked out once for each answer, and its cost to draw was brought from about 41 to 17 thousandths of a second a frame at 2,560
+pixels wide (measured in a browser with 7,727 facts of a real history). A history of hundreds of mods over years takes seconds to work out, so the
+chart waits until the window's width has held still.

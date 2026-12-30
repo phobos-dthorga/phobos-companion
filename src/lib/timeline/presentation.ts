@@ -2,38 +2,37 @@ import { dayOf } from "../shell/dates";
 export { dayOf, dayWords, shortDay, timeWords } from "../shell/dates";
 import type { Fact, FactKind, StoodEntry } from "./types";
 
-/** How a kind of fact is shown: its mark, its colour's role, and how much it says about a day (the strongest shows in a lane). */
+/** How a kind of fact is shown: its colour's role, and how much it says about a day (the strongest shows in a lane). */
 export type KindLook = {
-  mark: string;
   tone: "observed" | "success" | "risk" | "comparison" | "accent";
   weight: number;
 };
 
-/** Every kind's mark. A mark always comes with words; its colour never carries the meaning alone. */
+/** Every kind's colour and weight; its picture is in `marks.ts` (0.242.0). A mark always comes with words, never colour alone. */
 export const KIND_LOOKS: Record<FactKind, KindLook> = {
-  "version-released": { mark: "★", tone: "success", weight: 100 },
-  "product-ended": { mark: "⇢", tone: "risk", weight: 95 },
-  installed: { mark: "◆", tone: "comparison", weight: 90 },
-  "went-back": { mark: "⤺", tone: "comparison", weight: 88 },
-  "version-written": { mark: "✚", tone: "accent", weight: 80 },
-  "product-started": { mark: "●", tone: "accent", weight: 75 },
-  "product-renamed": { mark: "↻", tone: "observed", weight: 70 },
-  "version-removed": { mark: "✖", tone: "risk", weight: 65 },
-  "entries-removed": { mark: "−", tone: "risk", weight: 50 },
-  "entries-reworded": { mark: "✎", tone: "observed", weight: 40 },
-  "entries-added": { mark: "+", tone: "observed", weight: 35 },
-  "setting-added": { mark: "⚑", tone: "accent", weight: 58 },
-  "setting-default": { mark: "⇄", tone: "observed", weight: 56 },
-  "setting-removed": { mark: "⚐", tone: "risk", weight: 54 },
-  "backed-up": { mark: "▣", tone: "comparison", weight: 30 },
-  "duplicates-removed": { mark: "≡", tone: "comparison", weight: 25 },
-  built: { mark: "⚙", tone: "comparison", weight: 20 },
-  "mod-list-change": { mark: "⇅", tone: "observed", weight: 45 },
-  "safe-copies": { mark: "⧉", tone: "comparison", weight: 28 },
-  "backups-packed": { mark: "▤", tone: "comparison", weight: 22 },
-  "perf-recorded": { mark: "◷", tone: "observed", weight: 32 },
-  "memory-watched": { mark: "◔", tone: "observed", weight: 31 },
-  encoded: { mark: "▦", tone: "comparison", weight: 10 },
+  "version-released": { tone: "success", weight: 100 },
+  "product-ended": { tone: "risk", weight: 95 },
+  installed: { tone: "comparison", weight: 90 },
+  "went-back": { tone: "comparison", weight: 88 },
+  "version-written": { tone: "accent", weight: 80 },
+  "product-started": { tone: "accent", weight: 75 },
+  "product-renamed": { tone: "observed", weight: 70 },
+  "version-removed": { tone: "risk", weight: 65 },
+  "entries-removed": { tone: "risk", weight: 50 },
+  "entries-reworded": { tone: "observed", weight: 40 },
+  "entries-added": { tone: "observed", weight: 35 },
+  "setting-added": { tone: "accent", weight: 58 },
+  "setting-default": { tone: "observed", weight: 56 },
+  "setting-removed": { tone: "risk", weight: 54 },
+  "backed-up": { tone: "comparison", weight: 30 },
+  "duplicates-removed": { tone: "comparison", weight: 25 },
+  built: { tone: "comparison", weight: 20 },
+  "mod-list-change": { tone: "observed", weight: 45 },
+  "safe-copies": { tone: "comparison", weight: 28 },
+  "backups-packed": { tone: "comparison", weight: 22 },
+  "perf-recorded": { tone: "observed", weight: 32 },
+  "memory-watched": { tone: "observed", weight: 31 },
+  encoded: { tone: "comparison", weight: 10 },
 };
 
 /**
@@ -41,7 +40,7 @@ export const KIND_LOOKS: Record<FactKind, KindLook> = {
  * kinds this page has never heard of, and looking one up in `KIND_LOOKS` alone threw and froze the page. It is shown plainly,
  * weakest of all, never thrown.
  */
-export const OTHER_LOOK: KindLook = { mark: "◦", tone: "observed", weight: 0 };
+export const OTHER_LOOK: KindLook = { tone: "observed", weight: 0 };
 
 /** Whether this page knows a kind: has a mark and words for it. */
 export function isKnownKind(kind: string): kind is FactKind {
@@ -130,12 +129,16 @@ export type Lane = {
 
 /**
  * The overview: one lane a product, most recently active first, with a cell for each day something happened to it; and the days
- * anything happened, oldest first. Days when nothing happened are left out, so a long quiet spell takes no room.
+ * anything happened, oldest first. Days when nothing happened are left out, so a long quiet spell takes no room. Where only some
+ * facts are shown, `all` still says how each product is named now and whether it ended.
  */
-export function lanes(facts: Fact[]): { days: string[]; lanes: Lane[] } {
+export function lanes(
+  facts: Fact[],
+  all: Fact[] = facts,
+): { days: string[]; lanes: Lane[] } {
   const found = new Map<string, Lane>();
   const days = new Set<string>();
-  const nameOf = laneNamer(facts);
+  const nameOf = laneNamer(all);
   for (const fact of [...facts].sort((a, b) =>
     a.time < b.time ? -1 : a.time > b.time ? 1 : 0,
   )) {
@@ -156,7 +159,11 @@ export function lanes(facts: Fact[]): { days: string[]; lanes: Lane[] } {
     }
     lane.latest = fact.time;
     lane.ended = fact.kind === "product-ended";
-    lane.mergedInto = lane.ended ? (fact.mergedInto ?? null) : null;
+    // Named as it is called now: the fact keeps the name it had on the day of the merge.
+    lane.mergedInto =
+      lane.ended && fact.mergedInto
+        ? nameOf({ ...fact, product: fact.mergedInto, productId: null })
+        : null;
     const cell = lane.cells.get(day);
     if (!cell)
       lane.cells.set(day, { day, facts: [fact], strongest: fact.kind });
@@ -166,6 +173,14 @@ export function lanes(facts: Fact[]): { days: string[]; lanes: Lane[] } {
         cell.strongest = fact.kind;
     }
   }
+  // A river never runs on to now after its product ended, also when the fact that ended it is not among those shown.
+  if (all.length !== facts.length)
+    for (const whole of lanes(all).lanes) {
+      const lane = found.get(whole.name);
+      if (!lane || lane.ended || !whole.ended) continue;
+      lane.ended = true;
+      lane.mergedInto = whole.mergedInto;
+    }
   return {
     days: [...days].sort(),
     lanes: [...found.values()].sort((a, b) =>
@@ -176,17 +191,6 @@ export function lanes(facts: Fact[]): { days: string[]; lanes: Lane[] } {
           : a.name.localeCompare(b.name),
     ),
   };
-}
-
-/** Where a month begins among the overview's days, so its name is written once above them. */
-export function monthStarts(days: string[]): Set<string> {
-  const starts = new Set<string>();
-  let last = "";
-  for (const day of days) {
-    if (day.slice(0, 7) !== last) starts.add(day);
-    last = day.slice(0, 7);
-  }
-  return starts;
 }
 
 /** Whether a fact can be read as it stood: it names a changelog, and a commit or (for a fact from this PC) a moment. */
@@ -249,10 +253,15 @@ export function rows(facts: Fact[]): Row[] {
     a.time.slice(0, 16) === b.time.slice(0, 16);
   for (const fact of facts) {
     const last = found[found.length - 1];
-    // One commit's settings changes are one row: a commit can add dozens.
+    // One commit's settings changes to one mod are one row: a commit can add dozens.
     if (isSetting(fact) && fact.commit) {
-      if (last?.kind === "settings" && last.commit === fact.commit)
-        last.facts.push(fact);
+      const same = found.find(
+        (row) =>
+          row.kind === "settings" &&
+          row.commit === fact.commit &&
+          laneOf(row.facts[0]!) === laneOf(fact),
+      );
+      if (same?.kind === "settings") same.facts.push(fact);
       else found.push({ kind: "settings", commit: fact.commit, facts: [fact] });
       continue;
     }
@@ -350,4 +359,126 @@ export function savesByDay(
     days.set(on, [entry, ...(days.get(on) ?? [])]);
   });
   return days;
+}
+
+/** What is done to keep things safe or quick rather than to change them: shown last on its day, and quietly (0.242.0). */
+const BACKGROUND: readonly string[] = [
+  "backed-up",
+  "backups-packed",
+  "duplicates-removed",
+  "safe-copies",
+  "encoded",
+];
+
+/** Part of a day: one product's rows, several products' done together, what no product is named for, or the quiet things. */
+export type DayPart = {
+  /** Its product's name for `product`; the kind of part for the others. */
+  key: string;
+  kind: "together" | "product" | "whole" | "background";
+  rows: Row[];
+  /** How many facts its rows hold. */
+  facts: number;
+};
+
+const factsOf = (row: Row): number =>
+  row.kind === "single" ? 1 : row.facts.length;
+
+/**
+ * A day's rows in parts, so a day of forty facts can be scanned (0.242.0): several done together first, then each product with the
+ * busiest first, then what is about the game as a whole, and last what went on in the background. Order inside a part is kept, and
+ * every row is in one part.
+ */
+export function partsOf(
+  dayRows: readonly Row[],
+  nameOf: (fact: Fact) => string | null = laneOf,
+): DayPart[] {
+  const parts = new Map<string, DayPart>();
+  for (const row of dayRows) {
+    const first = row.kind === "single" ? row.fact : row.facts[0]!;
+    const name = nameOf(first);
+    const kind = BACKGROUND.includes(first.kind)
+      ? "background"
+      : row.kind === "batch"
+        ? "together"
+        : name
+          ? "product"
+          : "whole";
+    const key = kind === "product" ? name! : kind;
+    const known = parts.get(`${kind}/${key}`);
+    if (known) {
+      known.rows.push(row);
+      known.facts += factsOf(row);
+    } else
+      parts.set(`${kind}/${key}`, {
+        key,
+        kind,
+        rows: [row],
+        facts: factsOf(row),
+      });
+  }
+  const order = ["together", "product", "whole", "background"];
+  return [...parts.values()].sort(
+    (a, b) =>
+      order.indexOf(a.kind) - order.indexOf(b.kind) || b.facts - a.facts,
+  );
+}
+
+/** How tall a part stands, in lines, so columns can be filled evenly. */
+function linesOf(part: DayPart, most: number): number {
+  return part.rows
+    .slice(0, most)
+    .reduce(
+      (sum, row) =>
+        sum +
+        (row.kind === "single"
+          ? 3 + (row.fact.entries?.length ?? 0) * 1.4
+          : row.kind === "batch"
+            ? 3 + row.facts.length * 0.5
+            : 3 + row.facts.length),
+      2.5,
+    );
+}
+
+/** The parts of a day in so many columns, each part given to the one that ends highest, so opening one moves only its own column. */
+export function columnsOf(
+  parts: readonly DayPart[],
+  columns: number,
+  most: number,
+): DayPart[][] {
+  const found = Array.from({ length: Math.max(1, columns) }, () => ({
+    parts: [] as DayPart[],
+    lines: 0,
+  }));
+  for (const part of parts) {
+    const next = found.reduce((a, b) => (b.lines < a.lines ? b : a));
+    next.parts.push(part);
+    next.lines += linesOf(part, most);
+  }
+  return found.map((one) => one.parts).filter((one) => one.length > 0);
+}
+
+/** Kinds whose words name what one fact holds several of, so the day's sum adds those up. */
+const COUNTED: readonly string[] = [
+  "entries-added",
+  "entries-reworded",
+  "entries-removed",
+  "duplicates-removed",
+];
+
+/** A kind of thing and how many a day holds; a build that failed is counted apart from one that worked. */
+export type Tally = { kind: string; failed: boolean; count: number };
+
+/** How many of each kind a day holds, the most telling kind first. */
+export function tallyOf(facts: readonly Fact[]): Tally[] {
+  const counts = new Map<string, Tally>();
+  for (const fact of facts) {
+    const failed = fact.kind === "built" && fact.ok === false;
+    const key = `${fact.kind}/${failed}`;
+    const one = counts.get(key) ?? { kind: fact.kind, failed, count: 0 };
+    one.count += COUNTED.includes(fact.kind) ? (fact.count ?? 1) : 1;
+    counts.set(key, one);
+  }
+  return [...counts.values()].sort(
+    (a, b) => lookOf(b.kind).weight - lookOf(a.kind).weight,
+  );
 }

@@ -77,12 +77,17 @@
     "pages-mark-newer": "pages-mark-newer",
   };
 
-  /** The groups of 0.22.0, in the same order, each with its colour (0.126.0): one list, `pageGroups.ts`. */
-  const GROUPS = PAGE_GROUPS;
+  /** Each group with its colour (0.126.0) and the pages that are on: one list, `pageGroups.ts`. A group with none is left out. */
+  const groups = $derived(
+    PAGE_GROUPS.map((group) => ({
+      ...group,
+      pages: group.pages.filter((one) => !hiddenPages().includes(one)),
+    })).filter((group) => group.pages.length > 0),
+  );
 </script>
 
 <nav class="rail" aria-label={t("pages-label")}>
-  {#each GROUPS as group (group.id)}
+  {#each groups as group (group.id)}
     <div
       class="group"
       role="group"
@@ -92,7 +97,7 @@
       <span class="group-name" id={`pages-${group.id}`}
         ><span class="sq" aria-hidden="true"></span>{t(group.words)}</span
       >
-      {#each group.pages.filter((p) => !hiddenPages().includes(p)) as next (next)}
+      {#each group.pages as next (next)}
         {@const key = keyFor(`page.${next}`)}
         {@const count = counts[next]}
         {@const mark = count ? undefined : marks[next]}

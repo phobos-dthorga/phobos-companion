@@ -1,6 +1,7 @@
 # The night's story: design record (30 Dec 2026)
 
-**Status (30 Dec 2026): built.** The report is phobos-modkit 1.373.0 (its `docs/story.md`), and the page is Companion 0.237.0. The owner's go of
+**Status (30 Dec 2026): built.** The report is phobos-modkit 1.373.0 (its `docs/story.md`), and the page is Companion 0.237.0. **Its last words**
+(slice cc-s8) came with kit 1.375.0 and Companion 0.238.0, by the owner's card. The owner's go of
 the same day, by card: "As far as the time allows", with "a fairly high degree of trust in you to let you 'run loose'". The slice is cc-s1 in
 phobos-rimworld's `config/designs/cc.json`, so the **Designs** page shows it. **The owner has not seen the page yet.**
 
@@ -11,9 +12,9 @@ Marks: **[O]** the owner's words or choice, **[C]** read in the code or a progra
 ## Read this first (gotchas)
 
 - **It only reads.** Nothing on the page answers, starts, stops or sends anything.
-- **No AI writes any of it.** The same records always give the same story.
+- **No AI puts it together.** The same records always give the same story. Commits' words and sessions' titles were often written by one.
 - **None of a conversation's words are read out or kept**: only times, a session's title, the files it edited, the short names of its commits,
-  and which kind of fault stopped an answer.
+  and which kind of fault stopped an answer. **The one exception is Its last words**, on a press (CC22).
 - **"Reached main" is the only thing called done.** A commit anywhere else says where it is.
 - **It must work for a stranger**: git and one agent program are enough. No repository of ours, no games list, no line, no game.
 - **An agent program's own records are not a promise** [C]. They are read leniently, and a line that cannot be read is passed over.
@@ -38,6 +39,11 @@ built: 41 sessions, 87 commits on main, 8 elsewhere, and 14 failed checks, all p
 | CC7 | What is left, in this order: sessions waiting for an answer, what was turned back, landings that stopped, sessions interrupted for good, checks that failed last | A |
 | CC8 | **Checks that passed are left out of the list until asked for**; the sky still shows each one | A |
 | CC9 | Commits another person made are counted, never told: the page is about the agents' night | A |
+| CC22 | **Its last words**: "Each session gets a button, Its last words. The message is read then, shown, and not kept or sent anywhere. It is not in pictures or copied addresses." (card `cc-last-words`) | O |
+| CC23 | It is let go when the person presses again, reads another night or leaves the page. It is never offered to an AI service, nor given with a note | A |
+| CC24 | A short last message brings the ones before it, since "Done." says nothing. One that was followed by more work says so | A |
+| CC25 | **A plan turned back is told apart from a question**: its session was told to keep it in a file, so Decisions does not have it | A |
+| CC26 | **The page stands in the page list's first group, Agents, with Sessions**, above Play, now that there are two (card `cc-rail-leads`: "When a second page exists") | O |
 
 ## The sky, a living drawing
 
@@ -104,7 +110,5 @@ It is worked out in `src/lib/story/sky.ts` with no screen, so it is tested; `Sky
 
 ## Left open
 
-- **A session's own last words.** Each session ends its night with a message that sums it up. Showing it on a press would say more than any count,
-  and would be the first time the page shows a conversation's words. A card for the owner in phobos-rimworld, `cc-last-words` (slice cc-s8).
 - **"You were away from … to …" on Home**, beside the button. It needs the night in the kit's `sessions show`.
 - **Nights older than a week** are not kept. Nobody has asked for them.

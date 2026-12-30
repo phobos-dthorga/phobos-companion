@@ -4,22 +4,30 @@
   import { DOING_WORDS } from "../sessions/words";
   import Mark from "./Mark.svelte";
   import type { Mark as MarkName } from "./marks";
-  import { fromTo, workedFor, workedWords } from "./presentation";
-  import type { StorySession } from "./types";
+  import LastWords from "./LastWords.svelte";
+  import { fromTo, unknownRuns, workedFor, workedWords } from "./presentation";
+  import type { Story, StorySession } from "./types";
 
-  /** One session's night (0.237.0): when, how long it worked, what it did in counts, and what it is doing now. */
+  /** One session's night (0.237.0): when, how long it worked, what it did in counts, what it is doing now, and its last words on a press. */
   let {
     session,
-    near,
+    story,
     chosen,
     onchoose,
   }: {
     session: StorySession;
-    near: string;
+    story: Story;
     chosen: boolean;
     onchoose: () => void;
   } = $props();
 
+  let reads = $state(false);
+  const near = $derived(story.window.to);
+  /** With no word of it now, it is closed only where the ones that run could be read. */
+  const doing = $derived(
+    session.now?.doing ??
+      (session.id && story.waitingKnown !== false ? "off" : "unknown"),
+  );
   const when = $derived(fromTo(session, near));
   const worked = $derived(workedFor(session));
   const did = $derived(
@@ -30,12 +38,14 @@
         ["failed", "story-did-open", session.open],
         ["mended", "story-did-mended", session.failed - session.open],
         ["turned", "story-did-turned", session.turned],
+        ["passed", "story-did-passed", session.passed],
+        ["unknown", "story-did-unknown", unknownRuns(story, session)],
       ] as [MarkName, string, number][]
     ).filter(([, , count]) => count > 0),
   );
 </script>
 
-<li data-session tabindex="-1" class:chosen>
+<li data-session tabindex="-1" class:chosen class:wide={reads}>
   <div class="top">
     <strong>{session.name}</strong>
     <button
@@ -69,8 +79,16 @@
   {/if}
   <div class="small now">
     <Eye doing={session.now?.doing ?? "off"} />
-    {t("story-now", { doing: t(DOING_WORDS[session.now?.doing ?? "off"]) })}
+    {t("story-now", { doing: t(DOING_WORDS[doing]) })}
   </div>
+  {#if session.id}
+    <LastWords
+      id={session.id}
+      who={session.name}
+      until={near}
+      bind:open={reads}
+    />
+  {/if}
 </li>
 
 <style>
@@ -79,6 +97,10 @@
     border: 1px solid var(--colour-line);
     border-radius: 4px;
     overflow-wrap: anywhere;
+  }
+  /* Words need room: the card takes the whole row while they show. */
+  .wide {
+    grid-column: 1 / -1;
   }
   .chosen {
     border-color: var(--colour-accent);

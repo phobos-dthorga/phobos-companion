@@ -56,6 +56,10 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 | 68 | One session's night (0.237.0) | On The night's story, press **Only this one** on a session, then a commit's words | The rest of the sky dims, the list holds that session alone, and the commit's code opens |
 | 69 | No empty space on Sessions (0.237.0) | Press **Shift+Z** in a wide window | **Every session** stands under **Who goes next**, with nothing empty between them, and Checkouts is beside both |
 | 70 | Where work would clash (0.237.0) | Press **Shift+Z** on an evening with several sessions at work, and read **Where work would clash** | It takes a few seconds, and what it says of each place is true: both sessions changed it, and **Where in it** shows the lines |
+| 71 | The page list's first group (0.238.0) | Look at the top of the page list | **Agents** stands above Play, with Sessions and The night's story. The keys that open them are the same as before |
+| 72 | Its last words (0.238.0) | On The night's story, press **Its last words** on a session you know, read it, then press **Hide its last words** | It is what that session said last that night, easy to read across the page's width, and gone after the second press |
+| 73 | Its last words in a picture (0.238.0) | Press **Its last words**, then take a picture of the page | The picture covers the words, and the page still shows them afterwards |
+| 74 | A session told as it edits (kit 1.375.0) | On an evening with several sessions, read **Where work would clash**, then the sessions it names | A session that edits such a file says so soon after, and the two settle it between them without you |
 
 ## Tests
 

@@ -1455,6 +1455,12 @@ async fn story_show(
     queued(None, move || night_story::read(hours, night.as_deref(), Some(&hearing(on_progress)))).await
 }
 
+/// What one session said last (0.238.0): a conversation's own words, so only on the person's press, and kept nowhere.
+#[tauri::command]
+async fn story_last_words(session: String, until: String) -> Result<serde_json::Value, Failure> {
+    blocking(move || night_story::last_words(&session, &until)).await
+}
+
 /// Whose each unfinished file is, in every repository on the games list (0.236.0). Only reads; it takes some seconds.
 #[tauri::command]
 async fn sessions_checkouts(on_progress: Channel<kit::Progress>) -> Result<serde_json::Value, Failure> {
@@ -3675,6 +3681,7 @@ pub fn run() {
             safe_copies_set_daily,
             sessions_show,
             story_show,
+            story_last_words,
             sessions_checkouts,
             sessions_clashes,
             sessions_put_next,

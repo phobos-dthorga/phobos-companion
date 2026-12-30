@@ -84,13 +84,19 @@
               {#each clash.sides as side, number (number)}
                 {@const said = sideWords(side)}
                 <li>
-                  {said.who ?? t("clashes-nobody-known")}{#if said.at}<span
-                      class="muted">{", "}{t(said.at.key, said.at.args)}</span
+                  {#each said.people as one, i (i)}{#if i > 0}{", "}{/if}{one.name}{#if one.state}<span
+                        class="muted">{" "}({t(one.state)})</span
+                      >{/if}{:else}{t(
+                      "clashes-nobody-known",
+                    )}{/each}{#if said.at}<span class="muted"
+                      >{", "}{t(said.at.key, said.at.args)}</span
                     >{/if}
                 </li>
               {/each}
             </ul>
-            <div class="small">{t(next.key, next.args)}</div>
+            <div class="small">
+              {next.map((words) => t(words.key, words.args)).join(" ")}
+            </div>
             {#if clash.place}
               <details class="small">
                 <summary>{t("clashes-where-in-it")}</summary>

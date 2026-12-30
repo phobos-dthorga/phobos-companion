@@ -1,21 +1,28 @@
 import type { PageName } from "../navigation/place";
 
 /**
- * The page list's groups (0.22.0; down the left side since 0.66.0): what you play with, the code behind it and the tools' own
+ * The page list's groups (0.22.0; down the left side since 0.66.0): the agent sessions at work first (0.238.0, the owner's card of 30 Dec
+ * 2026: a group of its own above Play "when a second page exists", which The night's story is), what you play with, the code behind it and the tools' own
  * pages. Each group has its own colour (0.126.0; the owner's colour round of 29 Nov 2026, "By group"), one of the theme's chart
  * colours by role, never a colour itself: the open page's colour is `--page-hue`, drawn as lines at every amount of colour and as
  * shades from Medium up. The theme checks hold words to each chart colour's shade.
  */
 export type PageGroup = {
-  id: "play" | "code" | "tools" | "plugins";
+  id: "agents" | "play" | "code" | "tools" | "plugins";
   /** The group's name, as a message key (written out, so the catalogue check finds each). */
   words: string;
   /** The theme role the group's pages are coloured with. */
-  hue: "series_1" | "series_7" | "series_3" | "series_5";
+  hue: "series_1" | "series_2" | "series_7" | "series_3" | "series_5";
   pages: PageName[];
 };
 
 export const PAGE_GROUPS: PageGroup[] = [
+  {
+    id: "agents",
+    words: "pages-group-agents",
+    hue: "series_2",
+    pages: ["sessions", "story"],
+  },
   {
     id: "play",
     words: "pages-group-play",
@@ -56,8 +63,6 @@ export const PAGE_GROUPS: PageGroup[] = [
       "decisions",
       "picks",
       "designs",
-      "sessions",
-      "story",
       "about",
       "guide",
     ],
@@ -83,7 +88,10 @@ export const PLUGIN_GROUP: PageGroup = {
 /** The group a page is listed in; Home's for a page in none. */
 export function groupOf(page: PageName): PageGroup {
   if (page === "plugin") return PLUGIN_GROUP;
-  return PAGE_GROUPS.find((g) => g.pages.includes(page)) ?? PAGE_GROUPS[0];
+  return (
+    PAGE_GROUPS.find((g) => g.pages.includes(page)) ??
+    PAGE_GROUPS.find((g) => g.id === "play")!
+  );
 }
 
 /** The open page's colour, as the CSS the window sets for `--page-hue`. */

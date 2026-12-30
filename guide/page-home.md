@@ -22,7 +22,7 @@ see: page-sessions, page-story, task-off-to-sleep, task-first-steps, term-reposi
 - **The checks found something** in your newest save (see [find out whether my game is in a state it should never be](task-check-saves)).
 - **A program crashed**, and **after the unexpected shutdown**: files a crash or power cut left empty or filled with zeros, and a game's Workshop mods Steam took away (see [find out what a crash or power cut did](task-after-a-crash)).
 - **Decisions** and **picks** waiting for your answer, and open **[screen notes](term-screen-note)**, when you work with [AI agent sessions](task-agent-features).
-- **What was turned back while you were away**, for a day.
+- **What was turned back while you were away**, for a day. Questions are on Decisions; a plan is in its session's own file.
 - **What a plugin you added found**, with its name and when it looked (see [choose what a plugin does](task-plugin-settings)).
 - **Your records want a copy**, **mods ready to publish**, and **room to clear**.
 

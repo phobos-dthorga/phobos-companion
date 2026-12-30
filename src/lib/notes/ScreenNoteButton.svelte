@@ -2,7 +2,7 @@
   import { onDestroy, onMount, tick, untrack } from "svelte";
   import { t } from "../i18n/runtime";
   import { register } from "../shortcuts/registry";
-  import { capture } from "../pictures/capture";
+  import { capture, hideSecrets } from "../pictures/capture";
   import { pictureOfView } from "../pictures/desktopClient";
   import WindowDialog from "../shell/WindowDialog.svelte";
   import { addressOf } from "../navigation/place";
@@ -117,8 +117,11 @@
     const part = asking?.part ?? document.querySelector("main");
     if (!(part instanceof HTMLElement)) return;
     const about = asking?.name ?? page;
+    // What a picture covers is not given as text either (0.238.0): a value shown on asking, a session's own words.
+    const putBack = hideSecrets(part);
     const shown = asking ? textOf(asking.part) : "";
     const read = asking ? shown : shownText(part.innerText);
+    putBack();
     const question = asking?.question ?? t("note-question-start");
     const editing = editedIn(part);
     const address = addressOf(here());

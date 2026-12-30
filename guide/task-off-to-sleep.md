@@ -18,7 +18,8 @@ When you are back, press **I'm here**. **Your first key after four hours without
 
 ### What happens while you are away
 - **A question** is turned back. The session is told to put it on [Decisions](page-decisions), and to go on with what does not depend on it.
-- **A plan** that waits for your yes is turned back the same way.
+- **A plan** that waits for your yes is turned back too. The session keeps it in a file, not on Decisions, names that file in its last words, and ends
+  its turn.
 - **A request for permission is answered no**, never yes. The session finds another way, or leaves that part.
 
 **Home says what was turned back** for a day, with a button to Decisions. **[The night's story](page-story) tells everything the

@@ -1,6 +1,6 @@
 import { dayOf, dayWords, timeWords } from "../shell/dates";
 import { markOf, type Mark } from "./marks";
-import type { Night, Story, StoryEvent, StorySession } from "./types";
+import type { Need, Night, Story, StoryEvent, StorySession } from "./types";
 
 /** Words from the catalogue, and what goes into them. */
 export type Words = { key: string; args?: Record<string, string | number> };
@@ -40,9 +40,13 @@ const SHOWS: Record<Filter, readonly Mark[]> = {
   passed: ["passed"],
 };
 
-export function countOf(story: Story, filter: Filter): number {
-  return story.events.filter((event) => SHOWS[filter].includes(markOf(event)))
-    .length;
+/** How many of a kind there are: of one session alone while only that one is shown. */
+export function countOf(
+  story: Story,
+  filter: Filter,
+  session: string | null = null,
+): number {
+  return shownEvents(story, filter, session).length;
 }
 
 /** The events the list shows, in order. */
@@ -134,8 +138,11 @@ export function windowWords({
 export function answerWords(story: Story): Words[] {
   const { counts, needs } = story;
   const said: Words[] = [windowWords(story)];
+  const waits = needs.filter((need) => need.kind === "waits").length;
+  const waiting: Words[] =
+    waits > 0 ? [{ key: "sessions-for-you", args: { count: waits } }] : [];
   if (story.events.length === 0 && story.sessions.length === 0)
-    return [...said, { key: "story-nobody" }];
+    return [...said, { key: "story-nobody" }, ...waiting];
   said.push(
     counts.landed > 0
       ? { key: "story-landed", args: { count: counts.landed } }
@@ -153,9 +160,67 @@ export function answerWords(story: Story): Words[] {
   }
   if (counts.turned > 0)
     said.push({ key: "story-turned", args: { count: counts.turned } });
-  const waits = needs.filter((need) => need.kind === "waits").length;
-  if (waits > 0) said.push({ key: "sessions-for-you", args: { count: waits } });
-  return said;
+  return [...said, ...waiting];
+}
+
+/** What a session's card is known by from one reading to the next: its own ID, as the kit numbers the keys afresh in every answer. */
+export function cardKey(sessions: readonly StorySession[], at: number): string {
+  const { id, key } = sessions[at]!;
+  return id && sessions.findIndex((one) => one.id === id) === at ? id : key;
+}
+
+/** Checks of one session that ended and nobody knows how, which the kit's counts leave out. */
+export const unknownRuns = (story: Story, session: StorySession): number =>
+  story.events.filter(
+    (event) =>
+      event.kind === "run" &&
+      event.passed === null &&
+      event.session === session.key,
+  ).length;
+
+/** What is left for the person, as the page lists it: a plan apart, since it is not on Decisions but where its session left it. */
+export type Left =
+  | Exclude<Need, { kind: "turned" }>
+  | { kind: "turned"; count: number; at: string; repositories: string[] }
+  | {
+      kind: "plan";
+      session: string | null;
+      count: number;
+      at: string;
+      repository: string | null;
+    };
+
+export function leftFor(story: Story): Left[] {
+  return story.needs.flatMap((need): Left[] => {
+    if (need.kind !== "turned") return [need];
+    const turned = story.events.filter((event) => event.kind === "turned");
+    const asked = turned.filter((event) => event.what !== "plan");
+    const plans = new Map<string | null, Extract<Left, { kind: "plan" }>>();
+    for (const { session, at, repository, what } of turned)
+      if (what === "plan")
+        plans.set(session, {
+          kind: "plan",
+          session,
+          count: (plans.get(session)?.count ?? 0) + 1,
+          at,
+          repository,
+        });
+    return [
+      ...(asked.length > 0
+        ? [
+            {
+              kind: "turned" as const,
+              count: asked.length,
+              at: asked.at(-1)!.at,
+              repositories: [
+                ...new Set(asked.flatMap((event) => event.repository ?? [])),
+              ].sort(),
+            },
+          ]
+        : []),
+      ...plans.values(),
+    ];
+  });
 }
 
 /** The kit tells the last time away by itself while it goes on, and for so long after it ended. */

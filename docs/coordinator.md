@@ -1,7 +1,7 @@
 # The coordinator, built in: design record (30 Dec 2026)
 
-**Status (30 Dec 2026): built, but for one part that waits for the owner.** The report is phobos-modkit 1.374.1 (its `docs/clashes.md`), and the
-panel on Sessions is Companion 0.237.0. The owner's go of the same day, by card: "As far as the time allows". The slice is cc-s4 in
+**Status (30 Dec 2026): built.** The report is phobos-modkit 1.374.2 (its `docs/clashes.md`), the panel on Sessions is Companion 0.237.0, and the
+warning at the edit (slice cc-s9) is kit 1.375.0. The owner's go of the same day, by card: "As far as the time allows". The slice is cc-s4 in
 phobos-rimworld's `config/designs/cc.json`, so the **Designs** page shows it. **The owner has not seen the panel yet.**
 
 It is the second part of the coordination centre (`docs/coordination-centre.md`), after [the night's story](night-story.md).
@@ -50,6 +50,8 @@ from (one work going on), the clean copies tools make, and work nobody touched f
 | CC18 | **Who changes theirs**: never one whose landing has its files already; of two landings the later; not one whose session is not running while the other's runs; else whoever changed the file last. Where none settles it, they agree by a message | A |
 | CC19 | **Told at three moments**: as a session starts, as it looks at a landing, and as it begins one, before the wait | A |
 | CC20 | A session hears only of its own, five places at most, and nothing when there is nothing. **Where nobody is known, the panel asks the person** to have a session look | A |
+| CC27 | **Told at the edit too**: one sentence that names the other session and the place, once for each place, asked at most every three minutes. The edit stands (card `cc-tell-at-edit`: "Yes, a warning") | O |
+| CC28 | It is asked only where another session noted the same file in the last two days, by the hook that already notes each edit. So the owner's own Claude settings did not change | A |
 | CC21 | **It is a warning, never a refusal.** Other tools refuse the edit ([other-tools.md](other-tools.md)); in one small trial there, refused agents twice gave up their task | A |
 
 ## The panel on Sessions
@@ -97,7 +99,6 @@ The seven screen lines (`rules/designs.md`):
 
 ## Left open
 
-- **Told at the edit itself.** The moment that helps most is when a session first writes in a place another has changed. It needs one more hook in
-  the owner's own Claude settings. A card in phobos-rimworld, `cc-tell-at-edit` (slice cc-s9).
+- **At the edit, a file nobody noted is not asked about**: one another session wrote with a script, say. It hears of that one as it lands.
 - **The same name for the work of one session in two places**, where it wrote by scripts and nothing says whose the files are.
 - **Two changes that join and are wrong together.** Only checking them together would show it, which costs the PC a whole run.

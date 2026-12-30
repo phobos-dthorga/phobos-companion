@@ -4,7 +4,7 @@ kind: page
 page: sessions
 go: sessions
 words: sessions, agents, line, queue, waiting, heavy run, gate, dragon, lantern, who is working, put next, checkouts, unfinished files, claims board, clash, conflict, merge, two sessions
-see: page-story, task-off-to-sleep, term-claim, term-agent-session, page-home
+see: page-story, task-off-to-sleep, term-claim, term-main, term-agent-session, page-home
 for: agents
 ---
 **Who is at work on this PC, who has it now, and who goes next.** The first sentence is the answer. The page reads itself again every
@@ -36,12 +36,13 @@ own usual time is not known yet.
 tries every session's unfinished work against the others' ahead of time, and changes nothing.
 - **Two sessions changed the same place**: the file, both sessions, and which of them is to change it. **Where in it** shows the very lines.
   Two that gave one number to different things, such as a version, are found too.
-- **Main has changed the same place since**: that piece of work is out of date, and is brought up to main first.
+- **[Main](term-main) has changed the same place since**: that piece of work is out of date, and is brought up to main first.
 - **Two sessions changed this one file**, in the same folder: only they can tell their lines apart. One may only have
   [claimed](term-claim) it.
 
-**Where a session is named, you need do nothing.** It hears of its own as it starts, and before its work waits for the PC. If it cannot settle
-it, its question comes to you as usual. **Where nobody is known**, no session is told: ask one to look.
+**Where the session named is running, you need do nothing.** It hears of its own as it starts, as it edits that file, and before its work waits
+for the PC. If it cannot settle it, its question comes to you as usual. **One marked "not running" hears nothing** until you open it: open it, or
+ask another to look. **Where nobody is known**, no session is told: ask one to look.
 
 At the foot stands what was not tried: repositories with nowhere to send work, and work nobody touched for seven days.
 

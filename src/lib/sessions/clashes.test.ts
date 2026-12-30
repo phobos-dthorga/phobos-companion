@@ -40,6 +40,7 @@ const repository = (
   clashes,
   refusal: null,
 });
+const next = (found: Clash) => nextWords(found).map((words) => words.key);
 const keys = (found: RepositoryClashes[]) =>
   clashAnswer(found).map((words) => [words.key, words.args?.count]);
 
@@ -63,20 +64,33 @@ describe("where work would clash", () => {
     expect(keys([repository(2), repository(3)])).toEqual([["clashes-none", 5]]);
   });
 
+  it("counts one piece of work main went past once, however many sessions' files are in it", () => {
+    const main = (name: string) =>
+      clash({ kind: "main", sides: [side(name)], changes: 0 });
+    expect(keys([repository(2, main("Boats"), main("Lamps"))])).toEqual([
+      ["clashes-with-main", 1],
+    ]);
+    const other = clash({
+      kind: "main",
+      sides: [side("Boats", { where: "worktree", name: "boats" })],
+    });
+    expect(keys([repository(2, main("Boats"), other)])).toEqual([
+      ["clashes-with-main", 2],
+    ]);
+  });
+
   it("names who changes theirs and why, or that they agree", () => {
-    expect(nextWords(clash())).toEqual({
-      key: "clashes-why-last",
-      args: { who: "Lamps" },
-    });
-    expect(nextWords(clash({ changes: null })).key).toBe("clashes-next-agree");
-    expect(nextWords(clash({ kind: "main", changes: 0 })).key).toBe(
+    expect(nextWords(clash())).toEqual([
+      { key: "clashes-why-last", args: { who: "Lamps" } },
+    ]);
+    expect(next(clash({ changes: null }))).toEqual(["clashes-next-agree"]);
+    expect(next(clash({ kind: "main", changes: 0 }))).toEqual([
       "clashes-next-main",
-    );
+    ]);
     // A reason of a newer kit still names who.
-    expect(nextWords(clash({ why: "a new reason" }))).toEqual({
-      key: "clashes-next-one",
-      args: { who: "Lamps" },
-    });
+    expect(nextWords(clash({ why: "a new reason" }))).toEqual([
+      { key: "clashes-next-one", args: { who: "Lamps" } },
+    ]);
     expect(
       nextWords(
         clash({
@@ -86,17 +100,54 @@ describe("where work would clash", () => {
           ],
         }),
       ),
-    ).toEqual({ key: "clashes-next-unknown", args: { who: "Boats" } });
+    ).toEqual([
+      { key: "clashes-next-unknown" },
+      { key: "clashes-next-told", args: { who: "Boats" } },
+    ]);
+  });
+
+  it("asks the person where the one to change it is closed, and says which sessions are", () => {
+    const closed = side("Lamps");
+    closed.who[0]!.state = "notRunning";
+    expect(next(clash({ sides: [side("Boats"), closed] }))).toEqual([
+      "clashes-why-last",
+      "clashes-next-open",
+    ]);
+    // The other side being closed is no trouble: the one that runs is told.
+    expect(next(clash({ sides: [closed, side("Boats")] }))).toEqual([
+      "clashes-why-last",
+    ]);
+    expect(sideWords(closed).people).toEqual([
+      { name: "Lamps", state: "clashes-not-running" },
+    ]);
+    closed.who[0]!.state = "unknown";
+    expect(next(clash({ kind: "main", sides: [closed], changes: 0 }))).toEqual([
+      "clashes-next-main",
+      "clashes-next-ask",
+    ]);
   });
 
   it("asks the person where nobody is known, as no session hears of it", () => {
     const nobody = side(null, { where: "worktree", name: "old" });
-    expect(nextWords(clash({ sides: [nobody, nobody] })).key).toBe(
+    expect(next(clash({ sides: [nobody, nobody] }))).toEqual([
       "clashes-next-nobody",
-    );
+    ]);
+    expect(next(clash({ kind: "main", sides: [nobody], changes: 0 }))).toEqual([
+      "clashes-next-nobody",
+    ]);
     expect(
-      nextWords(clash({ kind: "main", sides: [nobody], changes: 0 })).key,
-    ).toBe("clashes-next-nobody");
+      nextWords(clash({ sides: [side("Boats"), nobody], changes: null })),
+    ).toEqual([
+      { key: "clashes-next-alone" },
+      { key: "clashes-next-told", args: { who: "Boats" } },
+    ]);
+    // A closed one is never said to be told.
+    const closed = side("Boats");
+    closed.who[0]!.state = "notRunning";
+    expect(next(clash({ sides: [closed, nobody] }))).toEqual([
+      "clashes-next-unknown",
+      "clashes-next-open",
+    ]);
   });
 
   it("does not say a session changed a file it only claims", () => {
@@ -104,6 +155,7 @@ describe("where work would clash", () => {
     both.who.push({ name: "Lamps", id: "l", state: "running", claim: true });
     const shared = clash({ kind: "shared", sides: [both], changes: null });
     expect(kindWords(shared)).toBe("clashes-kind-claimed");
+    expect(keys([repository(1, shared)])).toEqual([["clashes-claimed", 1]]);
     both.who[1]!.claim = false;
     expect(kindWords(shared)).toBe("clashes-kind-shared");
   });
@@ -120,12 +172,17 @@ describe("where work would clash", () => {
       { key: "clashes-old", args: { count: 2 } },
     ]);
     expect(leftOutWords([repository(3)])).toEqual([]);
+    const unshared = "it has no main branch on a remote, so nothing is sent";
+    expect(leftOutWords([{ ...refused, refusal: unshared }])).toEqual([
+      { key: "clashes-not-shared", args: { repositories: "a", count: 1 } },
+    ]);
   });
 
   it("says where a side's work lies when it is not the shared checkout", () => {
     expect(sideWords(side("Boats")).at).toBeNull();
     expect(sideWords(side(null, { where: "worktree", name: "old" }))).toEqual({
       who: null,
+      people: [],
       at: { key: "clashes-in-worktree", args: { name: "old" } },
     });
     expect(sideWords(side("Boats", { where: "landing" })).at?.key).toBe(

@@ -2,15 +2,18 @@ import { describe, expect, it } from "vitest";
 import {
   answerWords,
   byDay,
+  cardKey,
   choiceFrom,
   clock,
   countOf,
   earlierNights,
   filterFrom,
+  leftFor,
   placeOf,
   saysDays,
   sessionNamed,
   shownEvents,
+  unknownRuns,
   workedFor,
   workedWords,
 } from "./presentation";
@@ -33,6 +36,71 @@ describe("the stretch of time a place names", () => {
       from: "2026-12-29T11:55:03+00:00",
     });
     expect(choiceFrom("--json")).toEqual({ kind: "last" });
+  });
+});
+
+describe("one session's card", () => {
+  it("is known by its own ID, never twice by the same one", () => {
+    const [a, b, c] = ["s1", "s2", "s3"].map((key) =>
+      session(key, at(30, 1), at(30, 2)),
+    );
+    const both = [{ ...a!, id: "x" }, { ...b!, id: "x" }, c!];
+    expect(both.map((_, i) => cardKey(both, i))).toEqual(["x", "s2", "s3"]);
+  });
+
+  it("counts a check that nobody knows the end of", () => {
+    const told = story({
+      from: at(29, 23),
+      to: at(30, 7),
+      events: [
+        run("a", at(30, 1), 3, null),
+        run("b", at(30, 2), 3, null),
+        run("a", at(30, 3), 3, true),
+      ],
+    });
+    expect(unknownRuns(told, session("a", at(30, 1), at(30, 3)))).toBe(1);
+  });
+});
+
+describe("what is left for the person", () => {
+  const night = { from: at(29, 23), to: at(30, 7) };
+
+  it("tells a plan apart from what is on Decisions", () => {
+    const plan = { ...turned("b", at(30, 3)), what: "plan" as const };
+    const told = story({
+      ...night,
+      events: [turned("a", at(30, 1)), plan, { ...plan, at: at(30, 4) }],
+      needs: [{ kind: "turned", count: 3, at: at(30, 4), repositories: ["x"] }],
+    });
+    expect(leftFor(told)).toEqual([
+      {
+        kind: "turned",
+        count: 1,
+        at: at(30, 1),
+        repositories: ["first-mods"],
+      },
+      {
+        kind: "plan",
+        session: "b",
+        count: 2,
+        at: at(30, 4),
+        repository: "first-mods",
+      },
+    ]);
+    const plans = story({ ...night, events: [plan], needs: told.needs });
+    expect(leftFor(plans).map((one) => one.kind)).toEqual(["plan"]);
+  });
+
+  it("says a session waits though nobody worked", () => {
+    const told = story({
+      ...night,
+      needs: [{ kind: "waits", session: null, name: "Boats", at: null }],
+    });
+    expect(keys(told)).toEqual([
+      "story-away",
+      "story-nobody",
+      "sessions-for-you",
+    ]);
   });
 });
 

@@ -98,7 +98,13 @@ export interface StorySession {
 }
 
 export type Need =
-  | { kind: "waits"; session: string; at: string }
+  /** `session` is null where it did nothing in the time told; its `name` stands beside it since kit 1.374.2. */
+  | {
+      kind: "waits";
+      session: string | null;
+      name?: string;
+      at: string | null;
+    }
   | { kind: "turned"; count: number; at: string; repositories: string[] }
   | {
       kind: "stopped";
@@ -116,6 +122,15 @@ export type Need =
       repository: string | null;
     };
 
+/** What one session said last (kit 1.375.0): its last message, and those before it where that is short. Kept nowhere. */
+export interface LastWords {
+  /** Whether it had finished what it was at. */
+  finished: boolean;
+  /** Whether only the beginning of a very long message is here. */
+  cut: boolean;
+  messages: { at: string; text: string }[];
+}
+
 export interface Story {
   window: Window;
   nights: Night[];
@@ -131,6 +146,8 @@ export interface Story {
   events: StoryEvent[];
   sessions: StorySession[];
   needs: Need[];
+  /** Whether it could be told which sessions wait for an answer now (kit 1.374.2). */
+  waitingKnown?: boolean;
   repositories: {
     name: string;
     root: string;

@@ -14,6 +14,12 @@ describe("the page list's groups and their colours", () => {
     for (const hue of hues) expect(ROLES).toContain(hue);
   });
 
+  it("puts the agent sessions at work first, and a page in no group with Home (0.238.0)", () => {
+    expect(PAGE_GROUPS[0].pages).toEqual(["sessions", "story"]);
+    expect(groupOf("plugin").id).toBe("plugins");
+    expect(groupOf("no such page" as never).id).toBe("play");
+  });
+
   it("gives a page its group's colour as a CSS variable", () => {
     expect(groupOf("mods").id).toBe("play");
     expect(groupOf("timeline").id).toBe("code");

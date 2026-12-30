@@ -20,6 +20,7 @@
     HOURS,
     answerWords,
     byDay,
+    cardKey,
     choiceFrom,
     countOf,
     earlierNights,
@@ -39,7 +40,8 @@
   /**
    * The night's story (0.237.0; phobos-rimworld's slice cc-s1.2, `docs/night-story.md`): what every agent session did, landed, failed at
    * and had turned back while the person was away, in order, drawn as a night sky, with what is left for them first. It only reads:
-   * the kit's `story show`, which needs no repository of ours and no game. No AI writes a word of it.
+   * the kit's `story show`, which needs no repository of ours and no game. No AI puts it together; a session's own last words show only
+   * on a press (0.238.0, `LastWords.svelte`).
    */
   const { here, setFocus, offerKeys, readsAgain, quietly } = thisPage();
 
@@ -109,6 +111,18 @@
     row.focus();
     row.scrollIntoView({ block: "nearest" });
   }
+
+  let everything = $state<HTMLButtonElement>();
+  /** The button that is pressed goes with the choice, so the keyboard is given its neighbour first. */
+  function showEverybody() {
+    everything?.focus();
+    choose({ session: "" });
+  }
+  /** A kind there is none of is off once let go, and so loses the keyboard. */
+  function showOnly(show: string, count: number) {
+    if (count === 0) everything?.focus();
+    choose({ show });
+  }
   offerKeys({
     scope: "story",
     inDialog: false,
@@ -123,6 +137,7 @@
   {@const days = byDay(listed.items)}
   {@const empty =
     story.sessions.length === 0 &&
+    story.needs.length === 0 &&
     story.events.every((event) => event.kind === "pc")}
   <p class="lead">
     {answerWords(story)
@@ -137,6 +152,7 @@
     <section class="panel">
       <p>{t("story-empty")}</p>
       <p>{t("story-empty-how")}</p>
+      {#if story.waitingKnown === false}<p>{t("story-need-unknown")}</p>{/if}
     </section>
   {:else}
     <section class="panel" aria-labelledby="story-needs-title">
@@ -153,19 +169,20 @@
       <h2 id="story-order-title">{t("story-order-title")}</h2>
       <div class="toggles shows" role="group" aria-label={t("story-show")}>
         <button
+          bind:this={everything}
           type="button"
           class="toggle"
           aria-pressed={filter === null}
           onclick={() => choose({ show: "" })}>{t("story-show-all")}</button
         >
         {#each FILTERS as one (one)}
-          {@const count = countOf(story, one)}
+          {@const count = countOf(story, one, only?.key ?? null)}
           <button
             type="button"
             class="toggle"
             aria-pressed={filter === one}
             disabled={count === 0 && filter !== one}
-            onclick={() => choose({ show: filter === one ? "" : one })}
+            onclick={() => showOnly(filter === one ? "" : one, count)}
             >{t(FILTER_WORDS[one], { count })}</button
           >
         {/each}
@@ -174,13 +191,17 @@
             type="button"
             class="toggle"
             aria-pressed="true"
-            onclick={() => choose({ session: "" })}
+            onclick={showEverybody}
             >{t("story-only-now", { who: only.name })}</button
           >
         {/if}
       </div>
       {#if events.length === 0}
-        <p>{t("story-none-shown")}</p>
+        <p>
+          {only
+            ? t("story-none-shown-of", { who: only.name })
+            : t("story-none-shown")}
+        </p>
       {/if}
       {#each days as { day, events: those } (day)}
         {#if saysDays(days, listed.pages, story.window.to)}<h3>
@@ -207,10 +228,10 @@
     <section class="panel" aria-labelledby="story-each-title">
       <h2 id="story-each-title">{t("story-each-title")}</h2>
       <ul class="everyone">
-        {#each story.sessions as session (session.key)}
+        {#each story.sessions as session, i (cardKey(story.sessions, i))}
           <SessionCard
             {session}
-            near={story.window.to}
+            {story}
             chosen={only === session}
             onchoose={() =>
               choose({ session: only === session ? "" : placeOf(session) })}

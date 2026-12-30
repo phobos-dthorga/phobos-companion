@@ -3,11 +3,12 @@ title: The night's story
 kind: page
 page: story
 go: story
-words: night, morning, overnight, while I was away, what happened, story, landed, failed, turned back, sky, constellation, star, summary, history of sessions
-see: page-sessions, task-off-to-sleep, page-decisions, term-agent-session
+words: night, morning, overnight, while I was away, what happened, story, landed, failed, turned back, sky, constellation, star, summary, history of sessions, last words, last message, plan
+see: page-sessions, task-off-to-sleep, page-decisions, term-main, term-agent-session
 for: agents
 ---
-**What every agent session did while you were away, and what is left for you.** The sentences at the top are the answer.
+**What every agent session did while you were away, and what is left for you.** The sentences at the top are the answer. "Reached
+[main](term-main)" is the only thing called done.
 
 ### Which stretch of time
 - **The last time you were away** opens first: from **I'm off to sleep** on [Home](page-home), or from when nobody touched the computer, until
@@ -16,8 +17,12 @@ for: agents
 - **Last 12 hours, 24 hours and 7 days** are the other buttons, with each earlier time away from the past week.
 
 ### Left for you
-**Sessions that wait for your answer come first.** Then questions that were turned back, which are on [Decisions](page-decisions), finished
-work that stopped on its way, sessions that were interrupted and never went on, and checks that failed last. The page answers nothing for you.
+**Sessions that wait for your answer come first.** Then come:
+- **Questions and requests that were turned back.** The questions are on [Decisions](page-decisions).
+- **Plans that were turned back.** They are not on Decisions: the session was told to keep its plan in a file, and to name it in its last words.
+- **Finished work that stopped on its way**, sessions that were interrupted and never went on, and checks that failed last.
+
+The page answers nothing for you.
 
 ### The sky
 **Each session is a constellation**, from when you left on the left to when you came back on the right.
@@ -39,10 +44,14 @@ left out until you ask for them, since a busy night has dozens.
 ### Each session
 How long it worked, what came of it, and what it is doing now. **Only this one** keeps the rest out of the list and dims them in the sky.
 
+**Its last words** shows the last message the session finished by the night's end, where it usually sums its work up. If it went on working after
+that, the page says so. It is read when you press, and let go
+when you press again or leave the page. A picture of the page covers it.
+
 ### Where it comes from
 **From git, the line for the PC, and each agent program's own records.** Any of them may be missing, and the story is told from the rest, so it
-works with git and one agent program alone. No AI writes any of it. **None of your conversations' words are shown or kept**: only times,
-a session's title, the names of files it edited, and why it stopped.
+works with git and one agent program alone. No AI puts it together. It takes times, a session's title, the names of files it edited, and why it
+stopped. **Nothing else of your conversations is shown until you press Its last words, and nothing of them is kept or sent.**
 
 The checks and the times away are kept for about a week, so an older night cannot be told in full.
 

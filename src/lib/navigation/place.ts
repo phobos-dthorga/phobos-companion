@@ -3,6 +3,8 @@ import type { StoodRequest } from "../timeline/types";
 
 /** Every page, in the bar's order. */
 export const PAGE_NAMES = [
+  "sessions",
+  "story",
   "home",
   "mods",
   "modlist",
@@ -31,8 +33,6 @@ export const PAGE_NAMES = [
   "decisions",
   "picks",
   "designs",
-  "sessions",
-  "story",
   "about",
   "guide",
   /** A page a plugin brings (0.135.0): which one is in its focus, `plugin` and `show`. */

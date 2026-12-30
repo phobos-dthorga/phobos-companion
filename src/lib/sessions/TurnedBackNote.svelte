@@ -9,18 +9,21 @@
 
   /**
    * On Home once you are back (0.236.0; SC47): which questions, plans and permissions of agent sessions were turned back while you were
-   * away, for a day. Only that there was one, when and whose is kept, never its words: those the session writes on Decisions.
+   * away, for a day. Only that there was one, when and whose is kept, never its words: those the session writes on Decisions, but for a
+   * plan, which stays in the session's own file. The story opens on the last 24 hours, which hold whatever this note tells.
    */
   let { answer, game }: { answer: SessionsAnswer; game: string } = $props();
   const now = $derived(new Date(answer.at));
   const told = $derived(
     answer.away.away ? [] : toldOnHome(answer.away.turned, now),
   );
+  const plans = $derived(told.filter((one) => one.kind === "plan").length);
 </script>
 
 {#if told.length > 0}
   <NoteRow title={t("sessions-turned-title", { count: told.length })}>
-    <p>{t("sessions-turned-how")}</p>
+    {#if plans < told.length}<p>{t("sessions-turned-how")}</p>{/if}
+    {#if plans > 0}<p>{t("sessions-turned-plans", { count: plans })}</p>{/if}
     <details>
       <summary>{t("sessions-turned-each")}</summary>
       <ul>
@@ -33,12 +36,28 @@
       </ul>
     </details>
     {#snippet actions()}
-      <button
-        type="button"
-        class="action"
-        onclick={() => go({ page: "decisions", game, focus: {}, dialog: null })}
-        >{t("sessions-turned-open")}</button
-      >
+      {#if plans < told.length}
+        <button
+          type="button"
+          class="action"
+          onclick={() =>
+            go({ page: "decisions", game, focus: {}, dialog: null })}
+          >{t("sessions-turned-open")}</button
+        >
+      {/if}
+      {#if plans > 0}
+        <button
+          type="button"
+          class="action"
+          onclick={() =>
+            go({
+              page: "story",
+              game,
+              focus: { time: "24" },
+              dialog: null,
+            })}>{t("story-open")}</button
+        >
+      {/if}
     {/snippet}
   </NoteRow>
 {/if}

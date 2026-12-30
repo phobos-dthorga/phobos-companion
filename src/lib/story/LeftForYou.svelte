@@ -2,23 +2,32 @@
   import { t } from "../i18n/runtime";
   import { go } from "../navigation/navigation.svelte";
   import { thisPage } from "../shell/thisPage.svelte";
-  import { clock, nameOf, type Words } from "./presentation";
-  import type { Need, Story } from "./types";
+  import {
+    clock,
+    leftFor,
+    nameOf,
+    type Left,
+    type Words,
+  } from "./presentation";
+  import type { Story } from "./types";
   import { STOP_WORDS } from "./words";
 
   /**
    * What is left for the person (CC7): what needs an answer first, each with the one place to go. Nothing here is answered or started
-   * from the page.
+   * from the page. A plan that was turned back is not on Decisions: its session was told to keep it in its file (0.238.0).
    */
   let { story }: { story: Story } = $props();
   const { here } = thisPage();
+  const left = $derived(leftFor(story));
 
-  const said = (need: Need): Words => {
+  const said = (need: Left): Words => {
     switch (need.kind) {
       case "waits":
         return { key: "story-need-waits" };
       case "turned":
         return { key: "story-need-turned", args: { count: need.count } };
+      case "plan":
+        return { key: "story-need-plan", args: { count: need.count } };
       case "stopped":
         return { key: "story-need-stopped" };
       case "stop":
@@ -30,17 +39,21 @@
         return { key: "story-need-failed" };
     }
   };
-  const who = (need: Need) =>
+  const who = (need: Left) =>
     need.kind === "turned"
       ? need.repositories.join(", ")
-      : (nameOf(story, need.session) ?? t("story-nobodys"));
+      : (nameOf(story, need.session) ??
+        ("name" in need && need.name ? need.name : t("story-nobodys")));
 </script>
 
-{#if story.needs.length === 0}
+{#if story.waitingKnown === false}
+  <p>{t("story-need-unknown")}</p>
+{:else if left.length === 0}
   <p>{t("story-need-nothing")}</p>
-{:else}
+{/if}
+{#if left.length > 0}
   <ul>
-    {#each story.needs as need, i (i)}
+    {#each left as need, i (i)}
       <li>
         <div>
           <strong>{who(need)}</strong>
@@ -50,10 +63,12 @@
             <div class="small muted">{need.why}</div>
           {/if}
           <div class="small muted">
-            {clock(
-              need.at,
-              story.window.to,
-            )}{#if "repository" in need && need.repository}{" · "}{need.repository}{/if}
+            {[
+              need.at ? clock(need.at, story.window.to) : null,
+              "repository" in need ? need.repository : null,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
           </div>
         </div>
         {#if need.kind === "turned"}

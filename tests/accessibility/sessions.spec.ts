@@ -265,6 +265,19 @@ const CLASHES = {
           files: ["CHANGELOG.md", "src/Lamp.cs", "docs/lamps.md"],
         },
         {
+          kind: "main",
+          path: "src/Fence.cs",
+          place: "both sides changed line 7",
+          sides: [
+            {
+              ...side(null, "worktree", "fences"),
+              who: [{ name: "Fences", id: "f", state: "notRunning" }],
+            },
+          ],
+          changes: 0,
+          why: "main holds the other already",
+        },
+        {
           kind: "shared",
           path: "docs/tests.md",
           place: null,
@@ -436,13 +449,20 @@ test.describe("The Sessions page", () => {
       name: "Where work would clash",
     });
     await expect(clashes).toContainText(
-      "In 1 place two sessions' work would clash. 1 piece of work would clash with main. 1 file holds two sessions' work.",
+      "In 1 place two sessions' work would clash. 2 pieces of work would clash with main. 1 file holds two sessions' work.",
     );
     await expect(clashes).toContainText("Garden beds, in the worktree garden");
     await expect(clashes).toContainText(
       "The one to change it: Garden beds, who changed the file last.",
     );
     await expect(clashes).toContainText("CHANGELOG.md and 2 more files");
+    // A closed session hears nothing, so the person is asked.
+    await expect(clashes).toContainText(
+      "Fences (not running), in the worktree fences",
+    );
+    await expect(clashes).toContainText(
+      "The one to change it: Fences, as main holds the other already. That session is not running, and hears nothing until you open it. Open it, or ask another to look.",
+    );
     await expect(clashes).toContainText(
       "Nobody knows whose this is, so no session is told of it. Ask one to look.",
     );
@@ -450,7 +470,7 @@ test.describe("The Sessions page", () => {
       "1 piece of work that nobody touched for seven days is left out.",
     );
     await expect(clashes).toContainText(
-      "Not looked at: fourth-mods. Why: it has no main branch on a remote.",
+      "Not looked at: fourth-mods. It sends no work to a shared main branch, such as one on GitHub",
     );
     await expect(clashes).toContainText(/press Look again. Read \d/);
     await expect(clashes).toContainText("Boat engines, Garden beds");
@@ -692,7 +712,7 @@ test.describe("Home's line on the sessions", () => {
     const note = page
       .getByRole("listitem")
       .filter({ hasText: "was turned back while you were away" });
-    await expect(note).toContainText("1 question was turned back");
+    await expect(note).toContainText("1 question or request was turned back");
     await note.getByText("What was turned back").click();
     await expect(note).toContainText("A question · Beehives · first-mods");
     await expect(

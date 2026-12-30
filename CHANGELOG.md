@@ -4,6 +4,36 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.238.0] - 2026-12-30
+
+**The agent sessions' two pages stand first in the page list, each session's last words are one press away, and a session hears of a clash as it
+makes it.** For anybody who leaves agent sessions working, whatever they make. The owner's answers of 30 Dec 2026, by card, to phobos-rimworld's
+slice cc-s8.2 (docs/night-story.md) and slice cc-s9 (docs/coordinator.md).
+
+### Added
+
+- **Its last words**, on each session of The night's story. A session usually ends by summing its work up, and now you can read that without
+  opening it. It is read when you press, and let go when you press again or leave the page. It is not kept, not sent, covered in pictures, and
+  never given to an AI service.
+- **A group of their own, Agents, at the top of the page list**, for Sessions and The night's story. Their keys are the same as before.
+- **A session is told as it edits a file another session has changed in the same place** (tool kit 1.375.0). Its edit stands. Before, it heard only
+  as it started and as it finished.
+- **A Guide entry on main**, with what a commit and a worktree are.
+
+### Fixed
+
+- **A plan that was turned back sent you to Decisions, where it is not.** The night's story and Home now say that its session keeps it in a file.
+- **Where work would clash said a session would hear of it, though that session was closed.** It says "not running" now, and asks you to open it
+  or have another look.
+- **A session waiting for you was missing from The night's story if it did nothing that night.** It is named now, and the page says so when
+  it cannot tell whether any session waits.
+- **The count of work that would clash with main counted one piece more than once** where several sessions' files were in it.
+- **With one session chosen, the counts above In order were still everybody's.** They are that session's now.
+- **A session that only ran checks was said to have done nothing.** Its passed checks are counted, and those nobody knows the end of.
+- **A session whose state could not be read was called "Not running".** It says "Cannot tell" now.
+- **The keyboard lost its place when "Only" one session was let go.** It goes to the button beside it.
+- **Asking an AI about a page gave it the words a picture would cover**, such as a value shown on asking. They are covered in its text too.
+
 ## [0.237.0] - 2026-12-30
 
 **The night's story, a new page, tells what every agent session did while you were away, and Sessions says where two sessions' work would clash

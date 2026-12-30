@@ -14,6 +14,7 @@ const session = (
   more: Record<string, unknown> = {},
 ) => ({
   key,
+  id: `id-${key}`,
   name,
   typed: [name],
   program: "Claude Code",
@@ -292,7 +293,7 @@ test.describe("The night's story", () => {
   }) => {
     await open(page);
     await expect(page.locator(".lead")).toHaveText(
-      "You were away from Tue, 29 Dec, 10:55 pm to 7:05 am. 6 pieces of work reached main. 2 checks failed, and 1 of them is not put right yet. 2 questions were turned back. 1 session waits for you.",
+      "You were away from Tue, 29 Dec, 10:55 pm to 7:05 am. 6 pieces of work reached main. 2 checks failed, and 1 of them is not put right yet. 2 questions or requests were turned back. 1 session waits for you.",
     );
     const left = page.getByRole("region", { name: "Left for you" });
     await expect(left.getByRole("listitem").first()).toContainText(
@@ -357,8 +358,128 @@ test.describe("The night's story", () => {
     await expect(order.locator("[data-event]")).toHaveCount(2);
     await expect(page.locator(".sky .lane.dim")).toHaveCount(6);
     await audit(page);
+    // The counts are that session's own, and the keyboard keeps a place once it is let go.
+    await expect(
+      order.getByRole("button", { name: "2 commits" }),
+    ).toBeVisible();
     await order.getByRole("button", { name: "Only Stone walls" }).click();
+    await expect(
+      order.getByRole("button", { name: "All but passed checks" }),
+    ).toBeFocused();
     await expect(order.locator("[data-event]")).toHaveCount(13);
+  });
+
+  test("a session's last words show on a press, under the mark that pictures cover, and are let go", async ({
+    page,
+  }) => {
+    await open(page, {
+      story_last_words: {
+        result: {
+          finished: false,
+          cut: false,
+          messages: [
+            { at: on("01:53"), text: "Walls are in.\n\n- **Three** heights" },
+            { at: on("01:58"), text: "The gate passed." },
+          ],
+        },
+      },
+    });
+    const card = page.locator("li[data-session]", { hasText: "Stone walls" });
+    await expect(card).not.toContainText("Walls are in");
+    const press = card.getByRole("button", { name: /^Its last words/ });
+    await expect(press).toHaveAttribute("aria-expanded", "false");
+    await press.click();
+    const said = card.locator("[data-secret]");
+    await expect(said).toContainText("Walls are in.");
+    await expect(said).toContainText("The gate passed.");
+    await expect(said.locator("strong")).toHaveText("Three");
+    await expect(card).toContainText(
+      "It was still working after it said this.",
+    );
+    await expect(card).toContainText("It is not kept or sent");
+    await audit(page);
+    await picture(page, "story-words");
+    // The kit numbers the sessions afresh in every answer: the words stay with their own session.
+    await page.evaluate(() => {
+      type Host = {
+        invoke: (command: string, args?: unknown) => Promise<unknown>;
+      };
+      const host = (window as never as { __TAURI_INTERNALS__: Host })
+        .__TAURI_INTERNALS__;
+      const real = host.invoke;
+      host.invoke = async (command, args) => {
+        const answer = await real(command, args);
+        if (command !== "story_show") return answer;
+        const story = structuredClone(answer) as {
+          sessions: { key: string }[];
+        };
+        story.sessions.reverse();
+        story.sessions.forEach((one, i) => (one.key = `s${i + 1}`));
+        return story;
+      };
+    });
+    await page.getByRole("button", { name: "Look again" }).first().click();
+    await expect(page.locator("li[data-session]").first()).toContainText(
+      "A question about mice",
+    );
+    await expect(page.locator("li[data-session] [data-secret]")).toHaveCount(1);
+    await expect(said).toContainText("Walls are in.");
+    await card.getByRole("button", { name: /^Hide its last words/ }).click();
+    await expect(said).toHaveCount(0);
+    // Another night, or leaving the page, lets them go too.
+    await card.getByRole("button", { name: /^Its last words/ }).click();
+    await expect(said).toHaveCount(1);
+    await page.getByRole("button", { name: "Last 24 hours" }).click();
+    await expect(card.getByRole("button", { name: /^Its/ })).toBeVisible();
+    await expect(page.locator("[data-secret]")).toHaveCount(0);
+    await card.getByRole("button", { name: /^Its last words/ }).click();
+    await expect(said).toHaveCount(1);
+    await page.getByRole("button", { name: "Home", exact: true }).click();
+    await expect(page.locator("[data-secret]")).toHaveCount(0);
+  });
+
+  test("a session with no record any more says why its last words cannot be read", async ({
+    page,
+  }) => {
+    await open(page, {
+      story_last_words: {
+        failure: { code: "tool_failed", detail: "no record of it is left" },
+      },
+    });
+    await page
+      .getByRole("button", { name: "Its last words: Stone walls" })
+      .click();
+    await expect(page.getByText("no record of it is left")).toBeAttached();
+  });
+
+  test("a plan turned back is not sent to Decisions, and a session with no night of its own is named", async ({
+    page,
+  }) => {
+    const plan = {
+      ...EVENTS.find((event) => event.kind === "turned")!,
+      what: "plan",
+    };
+    await open(page, {
+      story_show: {
+        result: {
+          ...STORY,
+          waitingKnown: false,
+          events: [plan],
+          needs: [
+            { kind: "waits", session: null, name: "Mice", at: null },
+            { kind: "turned", count: 1, at: plan.at, repositories: ["a"] },
+          ],
+        },
+      },
+    });
+    const left = page.getByRole("region", { name: "Left for you" });
+    await expect(left).toContainText("could not be told");
+    await expect(left.getByRole("listitem")).toHaveCount(2);
+    await expect(left.getByRole("listitem").first()).toContainText("Mice");
+    await expect(left).toContainText("A plan of its own was turned back");
+    await expect(
+      left.getByRole("button", { name: "Open Decisions" }),
+    ).toHaveCount(0);
   });
 
   test("another stretch of time is asked of the host, and an earlier night by its beginning", async ({

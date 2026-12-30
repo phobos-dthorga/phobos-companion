@@ -1,4 +1,57 @@
 {
   "schemaVersion": 1,
-  "decisions": []
+  "decisions": [
+    {
+      "id": "cc-what-comes-first",
+      "question": "The coordination centre is for other people from the start. What is built first?",
+      "context": "You chose The night's story as the first page to design, and also that the Companion is for others from the start. A stranger has none of our repositories and perhaps no game. The release audit lists what still stands between the Companion and such a person.",
+      "options": [
+        {
+          "id": "page-first",
+          "label": "The night's story first",
+          "detail": "Designed so it works for a stranger from its first version. The stranger's first run is mended as each page needs it."
+        },
+        {
+          "id": "stranger-first",
+          "label": "A stranger's first run first",
+          "detail": "First a start that works with no repository of ours and no game, and words that assume neither. The new pages follow."
+        },
+        {
+          "id": "side-by-side",
+          "label": "Both, in two sessions",
+          "detail": "They touch different files, so two sessions could work side by side."
+        }
+      ],
+      "lean": "page-first",
+      "why": "A page you use each morning shows faults quickly, and holding it to the stranger's rule from the start keeps the other work small and known.",
+      "from": "docs/coordination-centre.md",
+      "asked": "2026-12-30"
+    },
+    {
+      "id": "cc-rail-leads",
+      "question": "Should the page rail lead with coordination now, above Play?",
+      "context": "Sessions sits in the Tools group, near the bottom of the rail. The new identity would put a group for coordination first. Today that group would hold one page.",
+      "options": [
+        {
+          "id": "when-two",
+          "label": "When a second page exists",
+          "detail": "The rail stays as it is until The night's story is built. Then both pages move to a new first group."
+        },
+        {
+          "id": "now",
+          "label": "Now",
+          "detail": "A new first group holding Sessions alone, so the new identity shows at once. Shift+Z stays its key."
+        },
+        {
+          "id": "stay",
+          "label": "Leave it in Tools",
+          "detail": "The rail does not change. The identity shows in the pages themselves."
+        }
+      ],
+      "lean": "when-two",
+      "why": "A group of one page reads as unfinished, and moving pages twice means learning the rail twice.",
+      "from": "docs/coordination-centre.md",
+      "asked": "2026-12-30"
+    }
+  ]
 }

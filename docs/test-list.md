@@ -136,4 +136,5 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 
 | # | What it shows | What to do | What passes |
 | --- | --- | --- | --- |
+| 57 | A picture of Designs in colour (0.234.1) | Press **Shift+L**, then **Save a picture**, then **Show it in its folder**, and open the picture | The scales, the crest and the small meters at the foot have the colours they have on screen, each tag such as **3 ready** is on one line, and the hint in the search box is faint |
 | 22 | A picture with long buttons (0.215.1) | With **Follow along** on, put your editor's cursor in a method with a long history and wait for its entries in the panel on the right. Press **Save a picture**, then open the picture | The picture ends where the window does, with nothing past the panel on the right. Each entry, and each **backups from before this** button, wraps inside the panel as on screen |

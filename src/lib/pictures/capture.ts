@@ -167,7 +167,8 @@ export function wordsWrap(button: HTMLElement): boolean {
 }
 
 /**
- * Keeps each button's words on one line while the picture is taken (0.194.1); returns a function that puts each back. The picture
+ * Keeps each button's words on one line while the picture is taken (0.194.1), and since 0.234.1 every other line of words that is
+ * whole on screen (`oneLiners`); returns a function that puts each back. The picture
  * copies each button's measured width and draws its words without the page's own font, a touch wider, and a panel lets words
  * break anywhere, so a button's one word split in the picture: the owner's screen note of 17 Dec 2026 showed Build as "Buil" over
  * "d". Its words may now run a pixel past its edge in the picture instead.
@@ -175,9 +176,10 @@ export function wordsWrap(button: HTMLElement): boolean {
  * A button whose words wrap on screen is left to wrap (0.215.1): held to one line, a changelog entry in the Follow along panel ran
  * far past the panel and made the whole picture wider than the window.
  */
-export function keepButtonWordsWhole<
-  B extends { style: { whiteSpace: string } },
->(buttons: Iterable<B>, wraps: (button: B) => boolean): () => void {
+export function keepWordsWhole<B extends { style: { whiteSpace: string } }>(
+  buttons: Iterable<B>,
+  wraps: (button: B) => boolean,
+): () => void {
   const changed: { button: B; was: string }[] = [];
   // All are looked at before any is changed: one button's change can move the words of the next.
   for (const button of [...buttons].filter((one) => !wraps(one))) {
@@ -187,6 +189,122 @@ export function keepButtonWordsWhole<
   return () => {
     for (const { button, was } of changed) button.style.whiteSpace = was;
   };
+}
+
+/**
+ * The boxes with words of their own that a picture could break where the screen does not: a tag in a round border said "3" over
+ * "ready" (0.234.1). Words inside a sentence go with their sentence, and words that keep their own spaces are left as they are.
+ */
+export function oneLiners(element: HTMLElement): HTMLElement[] {
+  return [...element.querySelectorAll<HTMLElement>("*")].filter((one) => {
+    if (!(one instanceof HTMLElement)) return false;
+    if (one instanceof HTMLButtonElement) return true;
+    const words = [...one.childNodes].some(
+      (node) => node instanceof Text && node.data.trim() !== "",
+    );
+    if (!words) return false;
+    const style = getComputedStyle(one);
+    return style.display !== "inline" && style.whiteSpace === "normal";
+  });
+}
+
+/** What a stylesheet can say about how a drawing's shapes and words look; html-to-image copies none of it. */
+export const SHAPE_LOOKS = [
+  "display",
+  "visibility",
+  "opacity",
+  "fill",
+  "fill-opacity",
+  "fill-rule",
+  "stroke",
+  "stroke-width",
+  "stroke-opacity",
+  "stroke-dasharray",
+  "stroke-dashoffset",
+  "stroke-linecap",
+  "stroke-linejoin",
+  "stroke-miterlimit",
+  "paint-order",
+  "vector-effect",
+  "stop-color",
+  "stop-opacity",
+  "transform",
+  "transform-box",
+  "transform-origin",
+  "font-family",
+  "font-size",
+  "font-style",
+  "font-weight",
+  "font-variant-numeric",
+  "letter-spacing",
+  "text-anchor",
+  "dominant-baseline",
+];
+
+/** The part of an element's own style this file reads and writes, so its rules are tested without a page. */
+type OwnStyle = Pick<
+  CSSStyleDeclaration,
+  "getPropertyValue" | "getPropertyPriority" | "setProperty" | "removeProperty"
+>;
+
+/**
+ * Writes onto each shape of a drawing the looks the page's styles give it, while the picture is taken (0.234.1); returns a function
+ * that puts each back. html-to-image copies an SVG whole but not how the styles paint what is inside it, and a shape told no colour
+ * is black: every scale on Designs, the meters at the foot of the window and the connection drawings came out so.
+ */
+export function paintShapes<S extends { style: OwnStyle }>(
+  shapes: Iterable<S>,
+  looks: (shape: S) => Pick<CSSStyleDeclaration, "getPropertyValue">,
+): () => void {
+  // All are read before any is written, so the page is laid out once and not once for each shape.
+  const painted = [...shapes].map((shape) => {
+    const seen = looks(shape);
+    return {
+      shape,
+      looks: SHAPE_LOOKS.map((name) => ({
+        name,
+        value: seen.getPropertyValue(name),
+        was: shape.style.getPropertyValue(name),
+        priority: shape.style.getPropertyPriority(name),
+      })),
+    };
+  });
+  for (const { shape, looks } of painted)
+    for (const { name, value } of looks)
+      if (value) shape.style.setProperty(name, value);
+  return () => {
+    for (const { shape, looks } of painted)
+      for (const { name, was, priority } of looks)
+        if (was) shape.style.setProperty(name, was, priority);
+        else shape.style.removeProperty(name);
+  };
+}
+
+/**
+ * Keeps an empty box's hint in the hint's own colour while the picture is taken (0.234.1); returns a function that puts each back.
+ * The picture copies the box's colour for typed words, which wins over the hint's, so "Filter" read as if it had been typed.
+ */
+export function keepHintsFaint(element: HTMLElement): () => void {
+  const changed = [
+    ...element.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
+      "input:placeholder-shown, textarea:placeholder-shown",
+    ),
+  ].map((box) => ({
+    box,
+    was: box.style.webkitTextFillColor,
+    hint: getComputedStyle(box, "::placeholder").color,
+  }));
+  for (const { box, hint } of changed) box.style.webkitTextFillColor = hint;
+  return () => {
+    for (const { box, was } of changed) box.style.webkitTextFillColor = was;
+  };
+}
+
+/** Every shape inside the element's drawings; a drawing's own outer element is copied with its looks already. */
+function shapesIn(element: HTMLElement): SVGElement[] {
+  return [...element.querySelectorAll("svg *")].filter(
+    (one): one is SVGElement => one instanceof SVGElement,
+  );
 }
 
 /**
@@ -534,12 +652,15 @@ export async function capture(
     frames.length > 0 && view ? await frameShots(frames, view) : null;
   const putSecretsBack = hideSecrets(element);
   const putBoxesBack = openScrollingBoxes(element);
-  const putButtonsBack = keepButtonWordsWhole(
-    element.querySelectorAll<HTMLElement>("button"),
-    wordsWrap,
+  const putWordsBack = keepWordsWhole(oneLiners(element), wordsWrap);
+  const putShapesBack = paintShapes(shapesIn(element), (shape) =>
+    getComputedStyle(shape),
   );
+  const putHintsBack = keepHintsFaint(element);
   const putBack = () => {
-    putButtonsBack();
+    putHintsBack();
+    putShapesBack();
+    putWordsBack();
     putBoxesBack();
     putSecretsBack();
   };

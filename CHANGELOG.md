@@ -4,6 +4,20 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.234.1] - 2026-12-30
+
+**Save a picture keeps the colours of everything drawn on a page.** On the new Designs page every scale came out black (the owner, 30 Dec
+2026). The tool that draws the picture copies such a drawing without the page's styles, and a shape told no colour is black. For every game,
+on every page, and in the picture Something's off sends too. Checked by comparing the colour of every scale on a made-up Designs page with
+its colour in the saved picture. No new setting.
+
+### Fixed
+
+- **Scales, meters, connection drawings and the crest keep their colours in a picture**: Designs, the meters at the foot of the window, the
+  drawings on the Code map, and the crest at the top. src/lib/pictures/capture.ts.
+- **A short tag stays on one line in a picture**; "3 ready" broke in two, with "ready" under its border.
+- **A search box's hint stays faint in a picture**, where it looked like words you had typed.
+
 ## [0.234.0] - 2026-12-30
 
 **Designs is one short page you can search, with every slice drawn as a dragon's scale that fills with colour as it is built.** The owner, 30 Dec

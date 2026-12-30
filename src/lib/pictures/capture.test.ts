@@ -8,10 +8,11 @@ import {
   viewRatio,
   visiblePart,
   joinParts,
-  keepButtonWordsWhole,
+  keepWordsWhole,
   LOADING_MARK,
   MAX_PARTS,
   onSeveralLines,
+  paintShapes,
   PART_MIN_PX,
   partScale,
   pictureSlices,
@@ -83,7 +84,7 @@ describe("pictures of a page", () => {
       { style: { whiteSpace: "" } },
       { style: { whiteSpace: "normal" } },
     ];
-    const putBack = keepButtonWordsWhole(buttons, () => false);
+    const putBack = keepWordsWhole(buttons, () => false);
     expect(buttons.map((b) => b.style.whiteSpace)).toEqual([
       "nowrap",
       "nowrap",
@@ -95,13 +96,46 @@ describe("pictures of a page", () => {
   it("leaves a button whose words wrap on screen to wrap in the picture (0.215.1: a changelog entry ran far past its panel)", () => {
     const short = { long: false, style: { whiteSpace: "" } };
     const entry = { long: true, style: { whiteSpace: "" } };
-    const putBack = keepButtonWordsWhole([entry, short], (b) => b.long);
+    const putBack = keepWordsWhole([entry, short], (b) => b.long);
     expect([entry.style.whiteSpace, short.style.whiteSpace]).toEqual([
       "",
       "nowrap",
     ]);
     putBack();
     expect([entry.style.whiteSpace, short.style.whiteSpace]).toEqual(["", ""]);
+  });
+
+  it("writes the page's looks onto a drawing's shapes and puts back exactly what each had (0.234.1: every scale came out black)", () => {
+    const own = (held: Record<string, [string, string]>) => ({
+      held,
+      style: {
+        getPropertyValue: (name: string) => held[name]?.[0] ?? "",
+        getPropertyPriority: (name: string) => held[name]?.[1] ?? "",
+        setProperty: (name: string, value: string | null, priority = "") => {
+          held[name] = [value ?? "", priority];
+        },
+        removeProperty: (name: string) => {
+          delete held[name];
+          return "";
+        },
+      },
+    });
+    const plain = own({});
+    const styled = own({
+      fill: ["red", "important"],
+      "--tail": ["green", ""],
+    });
+    const putBack = paintShapes([plain, styled], () => ({
+      getPropertyValue: (name) => (name === "fill" ? "rgb(1, 2, 3)" : ""),
+    }));
+    expect(plain.held).toEqual({ fill: ["rgb(1, 2, 3)", ""] });
+    expect(styled.held.fill[0]).toBe("rgb(1, 2, 3)");
+    putBack();
+    expect(plain.held).toEqual({});
+    expect(styled.held).toEqual({
+      fill: ["red", "important"],
+      "--tail": ["green", ""],
+    });
   });
 
   it("tells words over several lines from words of two sizes side by side", () => {

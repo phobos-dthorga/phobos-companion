@@ -824,3 +824,120 @@ test.describe("Designs", () => {
     expect(note.shown).toContain("Both change src/Lamps/");
   });
 });
+
+// 0.234.1: every scale came out black in a saved picture, and "3 ready" broke over two lines.
+test("A saved picture keeps the scales' colours, the search box's hint faint and each tag on one line", async ({
+  page,
+}) => {
+  // Wide enough that the top bar is one row with and without the picture's own buttons, so the page sits where the picture has it.
+  await page.setViewportSize({ width: 1700, height: 900 });
+  await open(page, {
+    save_picture: { result: "C:\\Sample\\Designs.png" },
+  });
+  await page.keyboard.press("Shift+L");
+  await expect(page.locator(".scale").first()).toBeVisible();
+  // Measured before the picture is taken: its notice then moves the page down.
+  const onScreen = await page.evaluate(() => {
+    const scope = window as unknown as {
+      __TAURI_INTERNALS__: {
+        invoke: (c: string, a: unknown, o: unknown) => Promise<unknown>;
+      };
+      sentPicture: Uint8Array | null;
+      heldWhole: number;
+    };
+    const invoke = scope.__TAURI_INTERNALS__.invoke;
+    scope.__TAURI_INTERNALS__.invoke = (command, args, options) => {
+      if (command === "save_picture" && args instanceof Uint8Array)
+        scope.sentPicture = args;
+      return invoke(command, args, options);
+    };
+    // How many tags were held to one line while the page was drawn.
+    scope.heldWhole = 0;
+    new MutationObserver((changes) => {
+      for (const { oldValue } of changes)
+        if (oldValue?.includes("nowrap")) scope.heldWhole += 1;
+    }).observe(document.querySelector(".chips")!, {
+      subtree: true,
+      attributeFilter: ["style"],
+      attributeOldValue: true,
+    });
+    const shell = document.querySelector(".shell")!.getBoundingClientRect();
+    const place = (one: Element) => {
+      const { left, top, width, height } = one.getBoundingClientRect();
+      return { left: left - shell.left, top: top - shell.top, width, height };
+    };
+    const one = new OffscreenCanvas(1, 1).getContext("2d")!;
+    return {
+      width: shell.width,
+      filter: place(document.querySelector("main input:placeholder-shown")!),
+      scales: [...document.querySelectorAll(".scale .edge")].map((edge) => {
+        one.fillStyle = getComputedStyle(edge).fill;
+        one.fillRect(0, 0, 1, 1);
+        return {
+          state: edge.parentElement!.getAttribute("class"),
+          colour: [...one.getImageData(0, 0, 1, 1).data],
+          box: place(edge),
+        };
+      }),
+    };
+  });
+  // The page is as it was once the picture is taken; an emptied style attribute may stay behind, and says nothing.
+  const drawn = async () =>
+    (await page.locator(".shell main").innerHTML()).replaceAll(' style=""', "");
+  const before = await drawn();
+  await page.getByRole("button", { name: "Save a picture" }).click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Saved to" }),
+  ).toBeVisible();
+  expect(await drawn()).toBe(before);
+
+  const inPicture = await page.evaluate(async ({ width, filter, scales }) => {
+    const { sentPicture, heldWhole } = window as unknown as {
+      sentPicture: Uint8Array;
+      heldWhole: number;
+    };
+    const image = await createImageBitmap(
+      new Blob([new Uint8Array(sentPicture)], { type: "image/png" }),
+    );
+    const canvas = new OffscreenCanvas(image.width, image.height);
+    const context = canvas.getContext("2d")!;
+    context.drawImage(image, 0, 0);
+    const sharp = image.width / width;
+    // The brightest spot inside the search box, where only its hint is.
+    const inside = context.getImageData(
+      Math.round((filter.left + 6) * sharp),
+      Math.round((filter.top + 6) * sharp),
+      Math.round((filter.width - 12) * sharp),
+      Math.round((filter.height - 12) * sharp),
+    ).data;
+    let hint = 0;
+    for (let at = 0; at < inside.length; at += 4)
+      hint = Math.max(hint, inside[at + 1]!);
+    return {
+      heldWhole,
+      hint,
+      // Beside the ridge or the mark, and above a half-filled scale's half.
+      scales: scales.map(({ box }) => [
+        ...context.getImageData(
+          Math.round((box.left + box.width * 0.27) * sharp),
+          Math.round((box.top + box.height * 0.38) * sharp),
+          1,
+          1,
+        ).data,
+      ]),
+    };
+  }, onScreen);
+  expect(inPicture.heldWhole).toBeGreaterThan(0);
+  // The hint is a grey (117); typed words are nearly white (238).
+  expect(inPicture.hint).toBeGreaterThan(60);
+  expect(inPicture.hint).toBeLessThan(160);
+  expect(onScreen.scales.length).toBeGreaterThan(4);
+  onScreen.scales.forEach(({ state, colour }, at) => {
+    const picture = inPicture.scales[at]!;
+    for (const n of [0, 1, 2])
+      expect(
+        Math.abs(colour[n]! - picture[n]!),
+        `${state}: ${colour} on screen, ${picture} in the picture`,
+      ).toBeLessThan(12);
+  });
+});

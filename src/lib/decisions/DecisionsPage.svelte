@@ -1,14 +1,23 @@
 <script lang="ts">
   import { onMount, tick, untrack } from "svelte";
   import { t } from "../i18n/runtime";
+  import { go } from "../navigation/navigation.svelte";
+  import GuideLink from "../guide/GuideLink.svelte";
   import AskSession from "../notes/AskSession.svelte";
+  import CopyWords from "../shell/CopyWords.svelte";
   import FailurePanel from "../shell/FailurePanel.svelte";
   import Placeholder from "../shell/Placeholder.svelte";
   import { formatWhen } from "../shell/dates";
   import type { Failure } from "../shell/types";
   import DecisionCard from "./DecisionCard.svelte";
-  import { byRecord, chosenLabel, grouped } from "./presentation";
-  import type { DecisionsList } from "./types";
+  import {
+    answersToTell,
+    byRecord,
+    chosenLabel,
+    grouped,
+  } from "./presentation";
+  import type { Decision, DecisionsList } from "./types";
+  import { readSetUp } from "../sessions/desktopClient";
   import { answerDecision, readDecisions } from "./desktopClient";
   import { thisPage } from "../shell/thisPage.svelte";
 
@@ -52,16 +61,43 @@
     });
   });
 
+  /**
+   * What to tell a session that is not told by itself (0.240.0). A question raised here is kept by this program and is in no file of the
+   * repository, so its words are its own, with the command that takes it off the page.
+   */
+  async function toTell(answered: readonly Decision[]): Promise<string> {
+    const listing = (some: readonly Decision[]) =>
+      answersToTell(
+        some,
+        (question, choice) => t("decisions-tell-line", { question, choice }),
+        t("decisions-other"),
+      );
+    const asked = answered.filter((one) => !one.raised);
+    const raised = answered.filter((one) => one.raised);
+    const parts = asked.length > 0 ? [t("decisions-tell"), listing(asked)] : [];
+    if (raised.length > 0) {
+      const read = await readSetUp();
+      const begins = read.state === "ready" ? read.answer.begins : null;
+      parts.push(t("decisions-tell-raised"), listing(raised));
+      if (begins)
+        parts.push(
+          `${t("decisions-tell-settle")}\n\n${begins} decisions settle --root . --id NAME`,
+        );
+    }
+    return `${parts.join("\n\n")}\n`;
+  }
+
   async function decide(
+    key: string,
     repository: string,
     id: string,
     question: string,
     option: string,
     words: string,
   ) {
-    busy = `${repository}/${id}`;
+    busy = `${key}/${id}`;
     told = null;
-    const answer = await answerDecision(repository, id, option, words);
+    const answer = await answerDecision(repository, key, id, option, words);
     busy = null;
     if (answer.state !== "done") {
       told = {
@@ -74,7 +110,13 @@
         words: t("decisions-failed", { reason: answer.result.refusal ?? "" }),
       };
     } else {
-      told = { ok: true, words: t("decisions-done", { question }) };
+      const hears = groups.find((group) => group.key === key)?.told ?? true;
+      told = {
+        ok: true,
+        words: hears
+          ? t("decisions-done", { question })
+          : t("decisions-done-untold", { question, repository }),
+      };
       changing = null;
     }
     await load();
@@ -105,22 +147,38 @@
   <FailurePanel failure={reading.failure} onretry={load} />
 {:else if groups.length === 0}
   <p class="muted">{t("decisions-none")}</p>
+  <p>{t("decisions-none-how")}</p>
+  <div class="buttons">
+    <GuideLink entry="term-decision" words={t("decisions-none-guide")} />
+    <GuideLink
+      entry="task-sessions-together"
+      words={t("sessions-setup-title")}
+    />
+  </div>
 {:else}
   <p class="count">
     {reading.list.waiting > 0
       ? t("decisions-waiting", { count: reading.list.waiting })
       : t("decisions-none-waiting")}
   </p>
-  {#each groups as group (group.repository)}
-    <section aria-labelledby={`decisions-${group.repository}`}>
-      <h2 id={`decisions-${group.repository}`}>{group.repository}</h2>
+  {#each groups as group, at (group.key)}
+    <section aria-labelledby={`decisions-of-${at}`}>
+      <h2 id={`decisions-of-${at}`}>
+        {group.repository}{#if group.worktree}<span class="small muted"
+            >{" "}{t("decisions-worktree", { name: group.worktree })}</span
+          >{/if}
+      </h2>
       {#if group.refusal}
         <div class="panel-part refused-file" data-ask>
           <p class="problem">
             {t("decisions-refused", { repository: group.repository })}
           </p>
           <p>{t("decisions-refused-safe")}</p>
-          <p>{t("decisions-refused-next")}</p>
+          <p>
+            {group.told
+              ? t("decisions-refused-next", { repository: group.repository })
+              : t("decisions-refused-untold", { repository: group.repository })}
+          </p>
           <div class="buttons">
             <AskSession
               about={t("decisions-refused-ask", {
@@ -145,9 +203,10 @@
           <DecisionCard
             {decision}
             repository={group.repository}
-            busy={busy === `${group.repository}/${decision.id}`}
+            busy={busy === `${group.key}/${decision.id}`}
             ondecide={(option, words) =>
               decide(
+                group.key,
                 group.repository,
                 decision.id,
                 decision.question,
@@ -161,9 +220,32 @@
         <h3 class="answered-title">
           {t("decisions-answered", { count: group.answered.length })}
         </h3>
-        <p class="small muted">
-          {t("decisions-answered-who", { repository: group.repository })}
-        </p>
+        {#if group.told}
+          <p class="small muted">
+            {t("decisions-answered-who", { repository: group.repository })}
+          </p>
+        {:else}
+          <div class="untold">
+            <p>{t("decisions-untold", { repository: group.repository })}</p>
+            <div class="buttons">
+              <CopyWords
+                words={t("decisions-untold-copy")}
+                text={() => toTell(group.answered)}
+              />
+              <button
+                type="button"
+                class="action"
+                onclick={() =>
+                  go({
+                    page: "sessions",
+                    game: here().game,
+                    focus: { set: "up" },
+                    dialog: null,
+                  })}>{t("decisions-untold-setup")}</button
+              >
+            </div>
+          </div>
+        {/if}
         {#each byRecord(group.answered) as part (part.record)}
           <h4 class="record">
             {part.record
@@ -172,7 +254,7 @@
           </h4>
           <ul class="answered">
             {#each part.decisions as decision (decision.id)}
-              {@const key = `${group.repository}/${decision.id}`}
+              {@const key = `${group.key}/${decision.id}`}
               <li>
                 {#if changing === key}
                   <DecisionCard
@@ -181,6 +263,7 @@
                     busy={busy === key}
                     ondecide={(option, words) =>
                       decide(
+                        group.key,
                         group.repository,
                         decision.id,
                         decision.question,
@@ -259,6 +342,13 @@
 
   .answered li:has(:global(article)) {
     align-items: stretch;
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-block: 8px 12px;
   }
 
   .refused-file {

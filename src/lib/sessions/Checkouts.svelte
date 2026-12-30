@@ -12,7 +12,7 @@
   import type { Checkout } from "./types";
 
   /**
-   * Whose each unfinished file is, in every repository on the games list (0.236.0; SC39 to SC42, SC53): a scale for each changed file,
+   * Whose each unfinished file is, in every repository on the games list, or where sessions work with no list (0.236.0, 0.240.0; SC39 to SC42, SC53): a scale for each changed file,
    * in words beside it, and the files themselves one press away. Read by itself, as it takes some seconds.
    */
   const { quietly, readsAgain } = thisPage();
@@ -65,15 +65,22 @@
 {:else if reading.state === "failed"}
   <FailurePanel failure={reading.failure} onretry={load} />
 {:else if speaking.length === 0}
-  <p>{t("sessions-checkouts-clean", { count: reading.checkouts.length })}</p>
+  <p>
+    {reading.checkouts.length === 0
+      ? t("sessions-checkouts-none")
+      : t("sessions-checkouts-clean", { count: reading.checkouts.length })}
+  </p>
 {:else}
   <ul class="all">
-    {#each speaking as one (one.repository)}
+    {#each speaking as one (one.root)}
       {@const by = filesBy(one)}
       {@const files = one.files ?? []}
       <li class="checkout">
         <div>
           <strong>{one.repository}</strong>
+          {#if speaking.some((other) => other !== one && other.repository === one.repository)}
+            <span class="small muted">{one.root}</span>
+          {/if}
           {#if one.main}
             <span class="small muted"
               >{one.behind

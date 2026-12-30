@@ -4,6 +4,40 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.240.0] - 2026-12-31
+
+**The first run works for a person with agent sessions and no game** (slice cc-s10.2 of phobos-rimworld's list). It needs Claude Code and git, and nothing
+else of ours. With tool kit 1.377.1.
+
+### Added
+
+- **First steps has a part for each person**: one who works with agent sessions, one who mods games, and one whose project isn't a game.
+- **Add a project that isn't a game**, on First steps and in Settings, on the Games tab: pick any folder kept with git, and it is on your list.
+- **Let your sessions work together**, on Sessions: what is not set up yet in Claude Code's settings, with the lines to copy for a session of yours. The
+  Companion writes nothing there. It is not shown where everything is set up.
+- **Copy the words for CLAUDE.md**, in the same place: with them a session takes claims and waits its turn. They hold whole commands for this PC.
+- **Copy my answers for a session**, on Decisions, where sessions are not told of your answers by themselves. The page says which repositories those are.
+- **Something's off, and Ask a session, work with no game on the list.**
+- **Two Guide entries**: Let agent sessions work together, and Add a project that isn't a game.
+
+### Changed
+
+- **The features for agent sessions come on by themselves where Claude Code has worked on this PC**, not only where a repository on your list shows it.
+- **Sessions begins with how your sessions stand** where nobody uses the line for the PC, and the line is one folded sentence until someone does.
+- **Decisions and Checkouts look where your sessions work too**, so a question in a repository that is not on your list is found. One in a session's own
+  worktree says so.
+- **Where work would clash** names the one session at work in a folder where nobody noted who changed the file, and says it is only that. A repository
+  with no remote is looked at too.
+
+### Fixed
+
+- **A page about a game showed an error while the list had none.** It says so, and leads to Home.
+- **A question in a repository whose folder has a space or an accent in its name could not be answered**, and with two repositories of one name an
+  answer could go to the other one.
+- **Start in Claude Code, on a note, gave the session commands that only a checkout of the tool kit could run.**
+- **Nothing said that a question is not turned back** where Claude Code had not been told to ask.
+- **A commit in The night's story could open with the wrong game**, where its repository belongs to another one on the list or only shares its name.
+
 ## [0.239.0] - 2026-12-30
 
 **The code behind a change opens on a picture of it.** For any repository; looked at with changes of the Companion's own and of a RimWorld mod's. With

@@ -271,3 +271,70 @@ fn a_gitmodules_file_gives_its_plain_paths() {
         "[submodule \"a\"]\n\tpath = external/a\n[submodule \"b\"]\n  path=\"b\"\n[submodule \"c\"]\n\tpath = ../c\n";
     assert_eq!(submodule_paths(text), ["external/a", "b"]);
 }
+/// A project's full path as this computer writes one.
+fn project(name: &str) -> String {
+    if cfg!(windows) { format!("C:\\work\\{name}") } else { format!("/work/{name}") }
+}
+
+#[test]
+fn a_projects_folder_is_an_entry_of_its_own_and_no_game() {
+    // 0.240.0: a person who makes no mods has a project kept with git, and nothing Steam knows.
+    let text = r#"{"schema_version":1,"games":[]}"#;
+    let (written, id) = with_folder(text, &format!("\"{}/\"", project("My Web Page!")), |_| true).unwrap();
+    assert_eq!(id, "my-web-page");
+    let games = parse(&written).unwrap();
+    assert_eq!((games[0].name.as_str(), games[0].kind), ("My Web Page!", GameKind::Tools));
+    assert_eq!(games[0].repositories[0].path, PathBuf::from(project("My Web Page!")));
+    // A second whose name gives the same id takes a number; one with no letters of ours has a plain word.
+    let (written, id) = with_folder(&written, &project("My web page"), |_| true).unwrap();
+    assert_eq!(id, "my-web-page-2");
+    assert_eq!(with_folder(&written, &project("\u{7adc}\u{7a74}"), |_| true).unwrap().1, "project");
+}
+
+#[test]
+fn a_projects_folder_with_a_games_name_leaves_the_game_to_be_added() {
+    let (written, id) = with_folder(r#"{"schema_version":1,"games":[]}"#, &project("RimWorld"), |_| true).unwrap();
+    assert_eq!(id, "rimworld-2");
+    let game = NewGame {
+        id: "rimworld".into(),
+        name: "RimWorld".into(),
+        steam_app_id: Some(294100),
+        data: None,
+        repositories: vec![],
+    };
+    let both = parse(&with_game(&written, &game, |_| true).unwrap()).unwrap();
+    assert_eq!(
+        both.iter().map(|g| (g.id.as_str(), g.kind)).collect::<Vec<_>>(),
+        [("rimworld-2", GameKind::Tools), ("rimworld", GameKind::Game)]
+    );
+}
+
+#[test]
+fn a_projects_folder_is_refused_where_it_cannot_be_told_apart_or_is_not_kept_with_git() {
+    let text = r#"{"schema_version":1,"games":[]}"#;
+    assert!(with_folder(text, &project("notes"), |_| false).unwrap_err().contains("no .git"));
+    assert!(with_folder(text, "notes", |_| true).unwrap_err().contains("not a project's folder"));
+    assert!(with_folder(text, "", |_| true).is_err());
+    let (written, _) = with_folder(text, &project("notes"), |_| true).unwrap();
+    assert!(with_folder(&written, &project("notes"), |_| true).unwrap_err().contains("already, under notes"));
+    let elsewhere = project("old").replace("old", "old/notes");
+    assert!(with_folder(&written, &elsewhere, |_| true).unwrap_err().contains("called notes already"));
+}
+
+#[test]
+fn a_projects_folder_starts_the_list_and_keeps_the_one_before() {
+    let place = std::env::temp_dir().join(format!("companion-folder-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&place);
+    let (one, two) = (place.join("work").join("one"), place.join("work").join("two"));
+    for repository in [&one, &two] {
+        fs::create_dir_all(repository.join(".git")).unwrap();
+    }
+    let list = place.join("data").join("games.json");
+    assert_eq!(add_folder_at(&list, &one.display().to_string()).unwrap().1, "one");
+    assert!(!place.join("data").join(BEFORE_ADD).exists(), "there was no list before");
+    let first = fs::read_to_string(&list).unwrap();
+    add_folder_at(&list, &two.display().to_string()).unwrap();
+    assert_eq!(parse(&fs::read_to_string(&list).unwrap()).unwrap().len(), 2);
+    assert_eq!(fs::read_to_string(place.join("data").join(BEFORE_ADD)).unwrap(), first);
+    fs::remove_dir_all(&place).unwrap();
+}

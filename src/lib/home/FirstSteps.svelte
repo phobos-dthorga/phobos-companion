@@ -2,14 +2,17 @@
   import { t } from "../i18n/runtime";
   import { go } from "../navigation/navigation.svelte";
   import { place } from "../navigation/place";
+  import AddFolderPanel from "../games/AddFolderPanel.svelte";
   import AddGamePanel from "../games/AddGamePanel.svelte";
   import { startGamesList } from "../games/desktopClient";
   import { pickPath } from "../settings/desktopClient";
+  import WithAgents from "./WithAgents.svelte";
 
   /**
    * First steps (0.36.0; docs/release-audit.md, A3): what a person sees the first time, on a PC where no games list is kept yet.
    * One: where their mod projects are (or that they are not in one folder), which starts the list in their own data folder. Two:
-   * their first game, added from Steam. The Guide's First steps entry says the same, for later.
+   * their first game, added from Steam. A person whose project is no game, or who only works with agent sessions, starts here too
+   * (0.240.0): neither needs a game. The Guide's First steps entry says the same, for later.
    */
   let {
     listFound,
@@ -52,6 +55,8 @@
 <h1>{t("first-steps-title")}</h1>
 <p class="lead">{t("first-steps-lead")}</p>
 
+<WithAgents />
+
 {#if !listFound}
   <section class="panel" aria-labelledby="first-steps-one">
     <h2 id="first-steps-one">{t("first-steps-one-title")}</h2>
@@ -78,6 +83,7 @@
     <AddGamePanel taken={[]} {onchanged} />
   </section>
 {/if}
+<AddFolderPanel {onchanged} />
 
 <div aria-live="polite">
   {#if said}
@@ -107,6 +113,11 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
+    margin-top: 10px;
+  }
+
+  p + .action {
+    margin-top: 10px;
   }
 
   .told {

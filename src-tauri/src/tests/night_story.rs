@@ -41,3 +41,29 @@ fn each_choice_of_time_asks_the_kit_for_that_stretch_alone() {
     assert!(asked(Some(169), None).is_none());
     assert!(asked(Some(24), Some("2026-12-29T11:55:03+00:00")).is_none());
 }
+
+#[test]
+fn a_commit_opens_only_the_code_of_its_own_folder() {
+    let game = |id: &str, path: &str| games::Game {
+        id: id.into(),
+        name: id.into(),
+        repositories: vec![games::Repository { name: path.rsplit('/').next().unwrap().into(), path: path.into() }],
+        kind: games::GameKind::Tools,
+    };
+    let home = checks::home().unwrap().replace('\\', "/");
+    let listed = [
+        game("notes", "C:/work/notes"),
+        game("others", "D:/work/maps"),
+        game("maps", &format!("{home}/maps")),
+        game("twice", "C:/work/twice"),
+    ];
+    let story = serde_json::json!([
+        { "name": "notes", "root": "C:\\other\\notes" },
+        { "name": "maps", "root": "~\\maps" },
+        { "name": "twice", "root": "C:\\work\\twice" },
+        { "name": "twice", "root": "C:\\other\\twice" },
+        { "name": "unlisted", "root": "C:\\work\\unlisted" },
+    ]);
+    assert_eq!(games_of(&story, &listed), BTreeMap::from([("maps".to_owned(), "maps".to_owned())]));
+    assert!(games_of(&serde_json::Value::Null, &listed).is_empty());
+}

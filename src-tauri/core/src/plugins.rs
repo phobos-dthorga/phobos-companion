@@ -28,6 +28,12 @@ const PLUGINS: &str = include_str!("../../../config/plugins.json");
 
 pub const AGENT_SESSIONS: &str = "agent-sessions";
 
+/// Where an agent program keeps its records of sessions (0.240.0): its name in `signs.programs`, the variable and the setting that
+/// may name its folder, that folder in the person's own when neither does, and the folder inside it that fills as sessions run. Only
+/// whether that folder holds anything is asked: nothing in it is opened, and its name is never shown.
+const RECORDS: [(&str, &str, &str, &str, &str); 1] =
+    [("claude-code", "CLAUDE_CONFIG_DIR", "claudeHomePath", ".claude", "projects")];
+
 /// On where something shows it is used (found), always, or never.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -67,6 +73,9 @@ pub struct Plugin {
 pub struct Signs {
     pub repository: Vec<String>,
     pub data: Vec<String>,
+    /// Agent programs whose own records on this PC show they have worked here (0.240.0), by their names in `RECORDS`.
+    #[serde(default)]
+    pub programs: Vec<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -95,6 +104,24 @@ pub struct Looked {
     pub data: PathBuf,
     pub repositories: Vec<PathBuf>,
     pub games: Vec<String>,
+    /// Each agent program's folder of records on this PC; none in a test, unless it says so.
+    pub records: Vec<(String, PathBuf)>,
+}
+
+/// Every agent program's folder of records, free of the environment for its tests.
+fn records(
+    variable: impl Fn(&str) -> Option<PathBuf>,
+    setting: impl Fn(&str) -> Option<PathBuf>,
+) -> Vec<(String, PathBuf)> {
+    let home = variable("USERPROFILE").or_else(|| variable("HOME"));
+    RECORDS
+        .iter()
+        .filter_map(|(program, named, set, own, inside)| {
+            let folder =
+                variable(named).or_else(|| setting(set)).or_else(|| home.as_ref().map(|home| home.join(own)))?;
+            Some(((*program).to_owned(), folder.join(inside)))
+        })
+        .collect()
 }
 
 impl Looked {
@@ -104,6 +131,10 @@ impl Looked {
             data: data.to_path_buf(),
             repositories: crate::games::listed_repository_paths().unwrap_or_default(),
             games: crate::games::load().ok().flatten().unwrap_or_default().into_iter().map(|game| game.id).collect(),
+            records: records(
+                |name| env::var_os(name).filter(|value| !value.is_empty()).map(PathBuf::from),
+                |key| central_value(key, data).map(PathBuf::from),
+            ),
         }
     }
 }
@@ -114,6 +145,7 @@ pub enum SignKind {
     Repository,
     Data,
     Game,
+    Program,
 }
 
 /// One thing that showed a plugin is used: what it is, and the repository it is in, when it is in one.
@@ -133,7 +165,8 @@ pub struct Status {
     pub signs: Vec<Sign>,
 }
 
-/// What shows a plugin is used: in each repository (by its folder), in the program's own folder, in the settings, on the list.
+/// What shows a plugin is used: in each repository (by its folder), in the program's own folder, in an agent program's
+/// records, on the list.
 pub fn signs(plugin: &Plugin, looked: &Looked) -> Vec<Sign> {
     let mut found = Vec::new();
     for repository in &looked.repositories {
@@ -147,6 +180,11 @@ pub fn signs(plugin: &Plugin, looked: &Looked) -> Vec<Sign> {
     for what in &plugin.signs.data {
         if has_anything(&looked.data.join(what)) {
             found.push(Sign { kind: SignKind::Data, what: what.clone(), repository: None });
+        }
+    }
+    for what in &plugin.signs.programs {
+        if looked.records.iter().any(|(program, folder)| program == what && has_anything(folder)) {
+            found.push(Sign { kind: SignKind::Program, what: what.clone(), repository: None });
         }
     }
     for game in plugin.games.iter().filter(|game| looked.games.contains(game)) {

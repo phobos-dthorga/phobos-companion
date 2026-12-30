@@ -46,10 +46,10 @@ see: page-sessions, page-story, task-off-to-sleep, task-first-steps, term-reposi
 - **Which [tool kit](term-tool-kit) each repository uses**, how far behind the newest it is, and what moving its pin would bring.
 - Any repository that **couldn't be read**.
 
-The very first time, with no games listed yet, Home shows [First steps](task-first-steps) instead. If **git** isn't installed, a line at the top of every page says so, with where to get it.
+The very first time, with nothing on your list yet, Home shows [First steps](task-first-steps) instead, with your sessions' line and what waits for you above them where you work with agent sessions. If **git** isn't installed, a line at the top of every page says so, with where to get it.
 
 ### Around the window
-- **The pages are listed down the left**, under Play, Code and Tools, each with its key beside it. A number beside a page says how many things there wait on you. No number means nothing waits.
+- **The pages are listed down the left**, under Play, Code and Tools (and Agents first, where you work with [agent sessions](task-agent-features)), each with its key beside it. A number beside a page says how many things there wait on you. No number means nothing waits.
   - **Mod list:** problems and warnings in your list of active mods, plus how many mods a sort would move.
   - **Logs:** new errors the game's first run showed after your last change to the mod list.
   - **Mods:** things to do before you play (a build, changes not installed, textures to encode), updates that changed a method your mods patch, and mod settings to look at.

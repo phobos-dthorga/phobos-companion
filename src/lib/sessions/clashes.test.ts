@@ -90,6 +90,42 @@ describe("where work would clash", () => {
       "clashes-next-main",
     ]);
     // A reason of a newer kit still names who.
+    // One that only stands in the folder is named and never said to hear of it (0.240.0).
+    const stands = (name: string): Partial<ClashSide> => ({
+      who: [{ name, id: null, state: "running", stands: true }],
+    });
+    expect(
+      nextWords(clash({ sides: [side("Boats", stands("Boats")), side(null)] })),
+    ).toEqual([
+      { key: "clashes-next-unnoted" },
+      { key: "clashes-next-stands", args: { who: "Boats", count: 1 } },
+    ]);
+    expect(
+      nextWords(
+        clash({
+          sides: [
+            side("Boats", stands("Boats")),
+            side("Lamps", stands("Lamps")),
+          ],
+        }),
+      )[1],
+    ).toEqual({
+      key: "clashes-next-stands",
+      args: { who: "Boats, Lamps", count: 2 },
+    });
+    expect(
+      next(clash({ sides: [side("Boats"), side("Lamps", stands("Lamps"))] })),
+    ).toEqual([
+      "clashes-next-unknown",
+      "clashes-next-told",
+      "clashes-next-stands",
+    ]);
+    expect(sideWords(side("Boats", stands("Boats"))).people).toEqual([
+      { name: "Boats", notes: ["clashes-stands"] },
+    ]);
+    expect(
+      kindWords(clash({ sides: [side("Boats", stands("Boats")), side("A")] })),
+    ).toBe("clashes-kind-pieces");
     expect(nextWords(clash({ why: "a new reason" }))).toEqual([
       { key: "clashes-next-one", args: { who: "Lamps" } },
     ]);
@@ -188,7 +224,7 @@ describe("where work would clash", () => {
       { key: "clashes-old", args: { count: 2 } },
     ]);
     expect(leftOutWords([repository(3)])).toEqual([]);
-    const unshared = "it has no main branch on a remote, so nothing is sent";
+    const unshared = "it has no main branch, so nothing is on its way there";
     expect(leftOutWords([{ ...refused, refusal: unshared }])).toEqual([
       { key: "clashes-not-shared", args: { repositories: "a", count: 1 } },
     ]);

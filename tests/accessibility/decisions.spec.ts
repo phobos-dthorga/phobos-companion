@@ -164,6 +164,7 @@ test.describe("Decisions", () => {
     expect(sent).toEqual([
       {
         repository: "first-mods",
+        root: "C:\\Sample\\first-mods",
         id: "lamp-colour",
         option: "other",
         words: "Green",

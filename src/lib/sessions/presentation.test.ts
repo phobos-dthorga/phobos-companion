@@ -7,6 +7,8 @@ import {
   filesBy,
   keyed,
   HEAVY_RUN,
+  leadWords,
+  lineUnused,
   linesOf,
   live,
   middle,
@@ -18,7 +20,14 @@ import {
   turns,
   whole,
 } from "./presentation";
-import type { Holder, Line, Run, Session, Waiting } from "./types";
+import type {
+  Holder,
+  Line,
+  Run,
+  Session,
+  SessionsAnswer,
+  Waiting,
+} from "./types";
 
 /** Midday where the test runs, so "today" is the same day in every time zone. */
 const NOW = new Date(2026, 11, 30, 12, 0, 0);
@@ -272,13 +281,15 @@ describe("small readings", () => {
     const file = (whose: string) => ({ path: whose, whose, who: [] });
     const checkout = {
       repository: "a",
+      root: "a",
       files: [file("one"), file("one"), file("two")],
     };
     expect(filesBy(checkout)).toEqual({ one: 2, nobody: 0, two: 1 });
     expect(speaks(checkout)).toBe(true);
-    expect(speaks({ repository: "a", files: [], behind: 0 })).toBe(false);
-    expect(speaks({ repository: "a", behind: 2 })).toBe(true);
-    expect(speaks({ repository: "a", refusal: "no git" })).toBe(true);
+    const bare = { repository: "a", root: "a" };
+    expect(speaks({ ...bare, files: [], behind: 0 })).toBe(false);
+    expect(speaks({ ...bare, behind: 2 })).toBe(true);
+    expect(speaks({ ...bare, refusal: "no git" })).toBe(true);
   });
 
   it("tell on Home what was turned back in the last day only", () => {
@@ -289,6 +300,29 @@ describe("small readings", () => {
       repository: "b",
     });
     expect(toldOnHome([at(10), at(23 * 60), at(25 * 60)], NOW)).toHaveLength(2);
+  });
+
+  it("speak of the sessions where nobody uses the line, and of the line once anybody has", () => {
+    const quiet = {
+      lines: [],
+      runs: [],
+      landings: [],
+      counts: { you: 1, working: 2, line: 0, idle: 0, off: 3, unknown: 0 },
+    } as unknown as SessionsAnswer;
+    const { main } = linesOf(quiet);
+    expect(lineUnused(quiet)).toBe(true);
+    expect(leadWords(quiet, main, [])).toEqual([
+      { key: "sessions-stand-you", args: { count: 1 } },
+      { key: "sessions-stand-working", args: { count: 2 } },
+    ]);
+    const none = {
+      ...quiet,
+      counts: { ...quiet.counts, you: 0, working: 0 },
+    };
+    expect(leadWords(none, main, [])).toEqual([{ key: "sessions-stand-none" }]);
+    const used = { ...quiet, runs: [run("a", 60 * 40, 5)] };
+    expect(lineUnused(used)).toBe(false);
+    expect(leadWords(used, main, [])[0]).toEqual({ key: "sessions-free" });
   });
 
   it("read only a doing there is from an address", () => {

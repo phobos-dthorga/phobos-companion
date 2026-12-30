@@ -27,16 +27,17 @@ export async function raiseQuestion(
   );
 }
 
-/** Records the owner's answer. The host checks the repository, the ids and the kit's manifest first. */
+/** Records the owner's answer. The host checks the repository, its folder, the ids and the kit's manifest first. */
 export async function answerDecision(
   repository: string,
+  root: string,
   id: string,
   option: string,
   words: string,
 ): Promise<{ state: "done"; result: AnswerResult } | Failed> {
   return ask<AnswerResult, { state: "done"; result: AnswerResult }>(
     "answer_decision",
-    { repository, id, option, words },
+    { repository, root, id, option, words },
     (result) => ({ state: "done", result }),
   );
 }

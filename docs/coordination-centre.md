@@ -1,7 +1,8 @@
 # The Companion as a coordination centre: the owner's direction (30 Dec 2026)
 
-**Status (30 Dec 2026):** a direction and a first brainstorm, recorded on the owner's word the evening the Sessions page was first seen.
-**Nothing here is designed or has a go to build.** The first thing to design is the page called The night's story, below.
+**Status (31 Dec 2026):** the direction, recorded on the owner's word the evening the Sessions page was first seen. **Built since**: [the night's
+story](night-story.md), [the coordinator](coordinator.md), and [a first run for a stranger](first-run-with-agents.md). **Start and queue sessions, and
+speak to a session, have no design and no go.** Codex is [researched](codex-research.md), not designed.
 
 Marks: **[O]** the owner's words or choice, **[A]** the agent's view or sketch, for the owner to revise.
 
@@ -51,7 +52,10 @@ All of it is free of any game, and came from [session-coordination.md](session-c
 | The report | Every session, what it does and holds, and who goes next | kit `sessions show` |
 | Agent programs as data | A row for each program: Claude Code, and the start of Codex | kit `agent-programs.json` |
 | Editors as data | Where the person's editor is, for VS Code and Visual Studio | `config/editors.json` |
-| The pages | Sessions (the dragon), Home's line, Decisions, Designs with its saved handoffs | this program |
+| The rehearsal | Where two sessions' unfinished work would clash, and who changes theirs | kit `clashes` |
+| The story | What every session did while the person was away | kit `story` |
+| The set-up | The lines an agent program needs for all of it, with this PC's own paths | kit `sessions setup` |
+| The pages | Sessions (the dragon), The night's story, Home's line, Decisions, Designs with its saved handoffs | this program |
 
 ## The four pages [O chose them; the sketches are A]
 
@@ -74,7 +78,7 @@ proof it is worth building, and the list of what it must see.
   before a question can be turned back. A program without hooks still gets the line, the claims and landing; the page says "cannot tell".
 - **A second agent program is the honest test** that the rules are generic, as with a shared library's second user. Codex is half begun.
 - **What may be its own**: other tools for many agents, as far as the agent remembers, keep each agent in a separate copy of the code. This
-  one coordinates many in one checkout, on one PC, with the person asleep. **Not checked**: that field moves fast, and needs a look.
+  one coordinates many in one checkout, on one PC, with the person asleep. Looked at on 30 Dec 2026: [other-tools.md](other-tools.md).
 - **The risk is the ground it stands on**: one agent program's hooks, whose maker may build coordination of its own. A second program is
   the cover.
 - **Each coordination page could have its own living drawing**, as Sessions has the dragon.
@@ -83,15 +87,14 @@ proof it is worth building, and the list of what it must see.
 
 - **The licence suits a free core** ([LICENSE](../LICENSE)): MIT, with the names kept. To settle before any paid extra: the licence of
   that extra, and what a contributor's work may be used for ([licences](../external/phobos-modkit/rules/licences.md)).
-- **What stands between the Companion and a stranger** is listed in [release-audit.md](release-audit.md). For this direction it adds: a
-  first run with no repository of ours, and words that assume no game.
+- **What stands between the Companion and a stranger** is listed in [release-audit.md](release-audit.md). For this direction the first run is
+  mended; words that assume a game are still in the README and the installer.
 - **What is free and what is an extra is not chosen.** The owner's first idea: everything one person needs stays free; donations always
   welcome.
 
 ## What a next step would be
 
-1. **Design The night's story**, answering the questions of `rules/designs.md`, for the owner's go.
-2. **Research Codex**: what it lets a hook do, and what a session's files say (the sketch sc-s9).
-3. **Look at the other tools for many agents**, so "what may be its own" is checked.
+1. **Design Codex as the second agent program** (slice cc-s7), from the research.
+2. **Start and queue sessions** (cc-s5), then **speak to a session** (cc-s6): each needs a design first.
 
 Each waits for the owner's word. The open choices are cards in `config/decisions.json`.

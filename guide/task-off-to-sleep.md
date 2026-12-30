@@ -32,5 +32,5 @@ files**, under **When I count as away**: 15, 30 or 60 minutes, or never. With ne
 **A game controller is no key**, and neither is answering from a phone. If you do either for long, choose 60 minutes or never.
 
 ### Set it up once
-**Nothing is turned back until Claude Code is told to ask**, and Home says so while it is not. The tool kit's page on it, `docs/away.md`, has
-the few lines for Claude Code's settings file, `settings.json` in the `.claude` folder of your home folder. A session may add them if you allow it.
+**Nothing is turned back until Claude Code is told to ask**, and Home says so while it is not. Press **How to set it up** there: Sessions has the
+lines, ready to copy to a session of yours. See [let agent sessions work together](task-sessions-together).

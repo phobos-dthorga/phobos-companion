@@ -12,7 +12,8 @@
    * away, for a day. Only that there was one, when and whose is kept, never its words: those the session writes on Decisions, but for a
    * plan, which stays in the session's own file. The story opens on the last 24 hours, which hold whatever this note tells.
    */
-  let { answer, game }: { answer: SessionsAnswer; game: string } = $props();
+  let { answer, game }: { answer: SessionsAnswer; game: string | null } =
+    $props();
   const now = $derived(new Date(answer.at));
   const told = $derived(
     answer.away.away ? [] : toldOnHome(answer.away.turned, now),

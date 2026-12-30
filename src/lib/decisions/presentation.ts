@@ -55,13 +55,37 @@ export function byRecord(
 }
 
 /**
+ * The person's answers in one repository, in words to give a session there (0.240.0): for sessions that are not told of them as they
+ * start. `line` puts one question and its answer into words, `other` stands for an answer in the person's own.
+ */
+export function answersToTell(
+  answered: readonly Decision[],
+  line: (question: string, choice: string) => string,
+  other: string,
+): string {
+  return answered
+    .map((decision) => {
+      const words = decision.answer?.words.trim() ?? "";
+      const own = decision.answer?.option === OTHER && words;
+      const choice = own ? words : chosenLabel(decision, other);
+      const more = !own && words ? ` (${words})` : "";
+      return `- ${decision.id}: ${line(decision.question, choice + more)}`;
+    })
+    .join("\n");
+}
+
+/**
  * Each repository's open and answered decisions, repositories without any left out; one whose file the kit refused stays, with the
  * reason (0.196.1; the owner's card decisions-page-refusal, 18 Dec 2026), so the page says why its questions are missing.
  */
 export function grouped(list: DecisionsList) {
   return list.repositories
     .map((r) => ({
+      /** Two may go by one name: a repository, and a session's own worktree of it (0.240.0). */
+      key: r.root,
       repository: r.repository,
+      worktree: r.worktree ?? null,
+      told: r.told !== false,
       refusal: r.refusal?.trim() ?? "",
       open: r.decisions.filter((d) => d.answer === null),
       answered: r.decisions.filter((d) => d.answer !== null),

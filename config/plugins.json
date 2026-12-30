@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "The plugins that come with the Companion (0.133.0, docs/plugins.md): groups of features a person can do without. Data, checked by the host: a new one is a row here and its words in locales/. id: never changes, kept in the person's choice. name: used in the host's refusals. starts: found (on where something in signs, or one of games on the games list, is found), on, or off, until the person chooses. signs.repository: files or folders in a listed repository. signs.data: folders in the Companion's own folder that hold something. pages: hidden while it is off. commands: the tool kit's commands it owns, refused while it is off. games: games whose own tool kit commands it owns.",
+  "description": "The plugins that come with the Companion (0.133.0, docs/plugins.md): groups of features a person can do without. Data, checked by the host: a new one is a row here and its words in locales/. id: never changes, kept in the person's choice. name: used in the host's refusals. starts: found (on where something in signs, or one of games on the games list, is found), on, or off, until the person chooses. signs.repository: files or folders in a listed repository. signs.data: folders in the Companion's own folder that hold something. signs.programs: agent programs whose own records on this PC hold something (src-tauri/core/src/plugins.rs, RECORDS). pages: hidden while it is off. commands: the tool kit's commands it owns, refused while it is off. games: games whose own tool kit commands it owns.",
   "plugins": [
     {
       "id": "agent-sessions",
@@ -13,7 +13,8 @@
           ".claude",
           "config/decisions.json"
         ],
-        "data": ["screen-notes", "decisions"]
+        "data": ["screen-notes", "decisions"],
+        "programs": ["claude-code"]
       },
       "pages": ["decisions", "picks", "designs", "sessions", "story"],
       "commands": [

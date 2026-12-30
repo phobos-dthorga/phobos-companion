@@ -4,14 +4,20 @@ kind: page
 page: sessions
 go: sessions
 words: sessions, agents, line, queue, waiting, heavy run, gate, dragon, lantern, who is working, put next, checkouts, unfinished files, claims board, clash, conflict, merge, two sessions
-see: page-story, task-off-to-sleep, term-claim, term-main, term-agent-session, page-home
+see: page-story, task-sessions-together, task-off-to-sleep, term-claim, term-main, term-agent-session, page-home
 for: agents
 ---
-**Who is at work on this PC, who has it now, and who goes next.** The first sentence is the answer. The page reads itself again every
+**Who is at work on this PC, who has it now, and who goes next.** The first sentence is the answer. It needs no game and no list: a session
+shows here wherever it works. The page reads itself again every
 half minute while you look at it. **Where work would clash** and **Checkouts** take some seconds, so they are read as the page opens and when
 you press **Look again**.
 
+### Let your sessions work together
+This line shows while something is not set up, and has the words to copy. See [how to](task-sessions-together).
+
 ### The dragon
+**Shown once a session has used the line for the PC.** Until then one folded line says what that is for.
+
 **Each heavy run that ended today is a stretch of the dragon's body**, as long as it took.
 - **One spine plate is one minute**, and every fifth is a brighter colour.
 - **A gap in the scales is a check that failed.**
@@ -40,14 +46,15 @@ tries every session's unfinished work against the others' ahead of time, and cha
 - **Two sessions changed this one file**, in the same folder: only they can tell their lines apart. One may only have
   [claimed](term-claim) it.
 
-**Where the session named is running, you need do nothing.** It hears of its own as it starts and before its work waits for the PC. It also
-hears as it edits the file, where the other's edit was noted in the last two days: at most one question every three minutes. If it cannot settle it, its question comes to you as usual. **One marked "not running" hears nothing** until you open it: open it, or
-ask another to look. **Where nobody is known**, no session is told: ask one to look.
+**Where the session named is running and [set up to](task-sessions-together), you need do nothing.** It hears of its own as it starts and
+before its work waits for the PC. With the tool kit's hook `note-edit`, which those lines leave out, it also hears as it edits the file. If it cannot settle it, its question comes to you as usual. **One marked "not running" hears nothing** until you open it: open it, or
+ask another to look. **Where nobody is known**, no session is told: ask one to look. **"Works in this
+folder"** names the one session running there, which may not be the one that changed the file: ask it first.
 
-At the foot stands what was not tried: repositories with nowhere to send work, and work nobody touched for seven days.
+At the foot stands what was not tried: repositories with no main branch, and work nobody touched for seven days.
 
 ### Checkouts
-**Whose each unfinished file is**, for every repository on your list. One small scale is one file.
+**Whose each unfinished file is**, for every repository on your list and every one a session works in. One small scale is one file.
 - **One session's**: that session claimed it.
 - **Nobody claimed it**: ask before anyone throws it away.
 - **Two sessions'**: both changed the same file, so a person or a session should look.

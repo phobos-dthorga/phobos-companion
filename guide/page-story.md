@@ -38,8 +38,8 @@ Rest the pointer on any of them to read what it was. At most 14 sessions are dra
 In the plain theme the hills are blocks, and nothing is behind the stars.
 
 ### In order
-**Everything that happened, by the clock.** Press a commit's words to read its code. The buttons show one kind only. Checks that passed are
-left out until you ask for them, since a busy night has dozens.
+**Everything that happened, by the clock.** Press a commit's words to read its code, where its repository is on your list
+([add its folder](task-add-project-folder)). The buttons show one kind only. Checks that passed are left out until you ask for them, since a busy night has dozens.
 
 ### Each session
 How long it worked, what came of it, and what it is doing now. **Only this one** keeps the rest out of the list and dims them in the sky.

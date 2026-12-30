@@ -4,11 +4,12 @@
 
 use companion_core::args::Args;
 use companion_core::failure::Failure;
-use companion_core::games::{self, Listed, NewGame};
+use companion_core::games::{self, GameKind, Listed, NewGame};
 use companion_core::kit;
 use companion_core::plugin_store::Store;
 use serde::Serialize;
 use serde_json::Value;
+use std::path::Path;
 
 const TOOL: &str = "game-files";
 const STEAM_GAMES: &str = "steam-games";
@@ -44,14 +45,15 @@ pub fn steam_arguments(known: &[String]) -> Vec<String> {
     arguments.flag("--no-redact").json()
 }
 
-/// The id a Steam game already has on the list: by its app ID, else by its name (the list's older entries have no app ID).
+/// The id a Steam game already has on the list: by its app ID, else by its name (the list's older entries have no app ID). A project's
+/// folder that has a game's name is not that game.
 pub fn listed_as(game: &Value, listed: &[Listed]) -> Option<String> {
     let app = game["appId"].as_u64();
     let name = game["name"].as_str().unwrap_or_default().to_lowercase();
     listed
         .iter()
         .find(|l| app.is_some() && l.steam_app_id.map(u64::from) == app)
-        .or_else(|| listed.iter().find(|l| l.name.to_lowercase() == name))
+        .or_else(|| listed.iter().find(|l| l.kind == GameKind::Game && l.name.to_lowercase() == name))
         .map(|l| l.id.clone())
 }
 
@@ -79,13 +81,18 @@ pub fn steam_games(listener: Option<kit::Listener>) -> Result<SteamGames, Failur
 
 /// Adds the game the owner chose. The host checks everything again, whatever the window sent.
 pub fn add(game: &NewGame) -> Result<Added, Failure> {
-    let path = games::add(game)?;
+    Ok(added(&games::add(game)?, game.id.trim()))
+}
+
+/// Adds the folder of a project that is no game (0.240.0): a set of tools, a web page, anything kept with git.
+pub fn add_folder(folder: &str) -> Result<Added, Failure> {
+    let (path, id) = games::add_folder(folder)?;
+    Ok(added(&path, &id))
+}
+
+fn added(path: &Path, id: &str) -> Added {
     let before = path.parent().map(|folder| folder.join(games::BEFORE_ADD)).unwrap_or_default();
-    Ok(Added {
-        id: game.id.trim().to_owned(),
-        list_file: path.display().to_string(),
-        before: before.display().to_string(),
-    })
+    Added { id: id.to_owned(), list_file: path.display().to_string(), before: before.display().to_string() }
 }
 
 #[cfg(test)]

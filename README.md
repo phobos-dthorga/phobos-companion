@@ -2,7 +2,8 @@
 
 **One desktop program for every game you mod** (search for it as dthorga too). It shows when you last worked on each game, what
 you did, what changed in your mods and their code, what your saves and logs say, and what is ready to play, without typing a
-command. It can also install, back up and publish your mods, always on your press.
+command. It can also install, back up and publish your mods, always on your press. **If you work with agent
+sessions such as Claude Code**, it shows who is at work and what they did while you were away, with no game needed.
 
 **Press F1 for the Guide.** It opens at the entry for the page you are on: what each page, tab and button does, and How do I…?
 answers in numbered steps. **The Guide is the manual**; this page covers only what you need before the window opens.

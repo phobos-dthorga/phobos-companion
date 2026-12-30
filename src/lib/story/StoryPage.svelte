@@ -25,6 +25,7 @@
     countOf,
     earlierNights,
     filterFrom,
+    gameOf,
     nameOf,
     nightWords,
     placeOf,
@@ -151,7 +152,11 @@
   {#if empty}
     <section class="panel">
       <p>{t("story-empty")}</p>
-      <p>{t("story-empty-how")}</p>
+      <p>
+        {t(
+          story.programs.length > 0 ? "story-empty-how" : "story-empty-program",
+        )}
+      </p>
       {#if story.waitingKnown === false}<p>{t("story-need-unknown")}</p>{/if}
     </section>
   {:else}
@@ -209,7 +214,11 @@
           </h3>{/if}
         <ul class="events">
           {#each those as event, i (`${event.at} ${event.kind} ${i}`)}
-            <EventRow {event} name={nameOf(story, event.session)} />
+            <EventRow
+              {event}
+              name={nameOf(story, event.session)}
+              game={gameOf(story, event)}
+            />
           {/each}
         </ul>
       {/each}

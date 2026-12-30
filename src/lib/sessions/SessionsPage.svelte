@@ -3,6 +3,7 @@
   import { t } from "../i18n/runtime";
   import { go } from "../navigation/navigation.svelte";
   import { every } from "../shell/every";
+  import CopyWords from "../shell/CopyWords.svelte";
   import FailurePanel from "../shell/FailurePanel.svelte";
   import Placeholder from "../shell/Placeholder.svelte";
   import { thisPage } from "../shell/thisPage.svelte";
@@ -10,24 +11,28 @@
   import Checkouts from "./Checkouts.svelte";
   import Clashes from "./Clashes.svelte";
   import ClaimsList from "./ClaimsList.svelte";
-  import { putNext, readSessions } from "./desktopClient";
+  import { putNext, readSessions, readSetUp } from "./desktopClient";
   import Dragon from "./Dragon.svelte";
   import Eye from "./Eye.svelte";
   import GoesNext from "./GoesNext.svelte";
   import {
     DOINGS,
-    answerWords,
     doingFrom,
     keyed,
+    leadWords,
+    lineUnused,
     linesOf,
     live,
     share,
     stretches,
     turns,
     whole,
+    type Stretch,
+    type Turn,
   } from "./presentation";
   import SessionRow from "./SessionRow.svelte";
-  import type { SessionsAnswer } from "./types";
+  import SetUpPanel from "./SetUpPanel.svelte";
+  import type { Landing, Line, Session, SessionsAnswer } from "./types";
   import When from "./When.svelte";
   import { DOING_WORDS } from "./words";
 
@@ -37,7 +42,8 @@
   /**
    * Sessions (0.236.0; phobos-rimworld's slices sc-s7.2 and sc-s8, `docs/session-coordination.md`, SC50 to SC59): the day's heavy
    * runs drawn as a dragon, who goes next, whose each unfinished file is, and what every agent session is doing and holds. While it
-   * is on screen it reads again each half minute. It never sends a session a message; its one press that changes anything is Put next.
+   * is on screen it reads again each half minute. Where nobody uses the line (0.240.0) the sessions come first, and the line is a
+   * folded sentence. It never sends a session a message; its one press that changes anything is Put next.
    */
   type Reading =
     | { state: "reading" }
@@ -96,6 +102,12 @@
     pressing = false;
   }
 
+  /** The words that tell a session to take claims and wait its turn, read only when they are asked for. */
+  async function toldWords(): Promise<string | null> {
+    const read = await readSetUp();
+    return read.state === "ready" ? (read.answer.told ?? null) : null;
+  }
+
   const wanted = $derived(doingFrom(here().focus.show));
 
   /** J and K: the keyboard to the next session, or the one before. */
@@ -131,7 +143,8 @@
   {@const main = live(lines.main, now)}
   {@const runs = stretches(answer.runs, now)}
   {@const order = turns(main, runs, now)}
-  {@const said = answerWords(main, order)
+  {@const unused = lineUnused(answer)}
+  {@const said = leadWords(answer, main, order)
     .map((words) => t(words.key, words.args))
     .join(" ")}
   {@const stopped = answer.landings.filter((landing) => landing.stopped)}
@@ -156,11 +169,73 @@
   {/if}
   {#if answer.away.away}
     <p class="told" role="status">
-      {t("sessions-away-here")}
+      {t(
+        answer.away.hook === true
+          ? "sessions-away-here"
+          : "sessions-away-here-unset",
+      )}
       <When iso={answer.away.since} {now} />
     </p>
   {/if}
 
+  <SetUpPanel />
+
+  {#if !unused}{@render picture(answer, main, runs, order, said)}{/if}
+
+  <div class="two">
+    <div>
+      {#if unused}
+        {@render everySession(answer, shown)}
+        <section class="panel" aria-label={t("sessions-next-title")}>
+          <details>
+            <summary>{t("sessions-line-unused")}</summary>
+            <p>{t("sessions-line-unused-how")}</p>
+            {@render whatToTell()}
+          </details>
+        </section>
+      {:else}
+        {@render whoGoesNext(answer, lines, order, stopped)}
+        {@render everySession(answer, shown)}
+      {/if}
+    </div>
+    <div>
+      <section class="panel" aria-labelledby="clashes-title">
+        <h2 id="clashes-title">{t("clashes-title")}</h2>
+        <Clashes {now} />
+      </section>
+      <section class="panel" aria-labelledby="sessions-checkouts-title">
+        <h2 id="sessions-checkouts-title">{t("sessions-checkouts-title")}</h2>
+        <Checkouts />
+      </section>
+      <ClaimsList claims={answer.claims} />
+    </div>
+  </div>
+  <p class="how muted">
+    {t("sessions-how")}
+    <When iso={answer.at} {now} />
+  </p>
+  <p class="how">
+    <button
+      type="button"
+      class="action"
+      onclick={() =>
+        go({
+          page: "guide",
+          game: here().game,
+          focus: { entry: "page-sessions" },
+          dialog: null,
+        })}>{t("sessions-guide")}</button
+    >
+  </p>
+{/snippet}
+
+{#snippet picture(
+  answer: SessionsAnswer,
+  main: Line,
+  runs: Stretch[],
+  order: Turn[],
+  said: string,
+)}
   <section class="panel picture" aria-labelledby="sessions-today">
     <h2 id="sessions-today" class="hidden-words">{t("sessions-today")}</h2>
     <div class="now">
@@ -210,120 +285,107 @@
     <p class="small muted key dragons">{t("sessions-picture-key")}</p>
     <p class="small muted key plain">{t("sessions-picture-key-plain")}</p>
   </section>
+{/snippet}
 
-  <div class="two">
-    <div>
-      <section class="panel" aria-labelledby="sessions-next-title">
-        <h2 id="sessions-next-title">{t("sessions-next-title")}</h2>
-        {#if told}
-          <p class="told" class:refused={told.refused} role="status">
-            {told.words}
-          </p>
-        {/if}
-        {#if order.length > 0}
-          <GoesNext
-            turns={order}
-            {now}
-            held={pressing || locked()}
-            onnext={next}
-          />
-        {:else}
-          <p>
-            {t(
-              answer.runs.length > 0
-                ? "sessions-line-empty"
-                : "sessions-line-never",
-            )}
-          </p>
-        {/if}
-        {#each lines.others as line (line.what)}
-          <h3>{t("sessions-line-for", { what: line.what })}</h3>
-          <p class="small">
-            {line.holder
-              ? t("sessions-other-has", { who: line.holder.by })
-              : t("sessions-other-free")}
-          </p>
-          <GoesNext turns={turns(live(line, now), [], now)} {now} held={true} />
+{#snippet whoGoesNext(
+  answer: SessionsAnswer,
+  lines: { main: Line; others: Line[] },
+  order: Turn[],
+  stopped: Landing[],
+)}
+  <section class="panel" aria-labelledby="sessions-next-title">
+    <h2 id="sessions-next-title">{t("sessions-next-title")}</h2>
+    {#if told}
+      <p class="told" class:refused={told.refused} role="status">
+        {told.words}
+      </p>
+    {/if}
+    {#if order.length > 0}
+      <GoesNext turns={order} {now} held={pressing || locked()} onnext={next} />
+    {:else}
+      <p>
+        {t(
+          answer.runs.length > 0
+            ? "sessions-line-empty"
+            : "sessions-line-never",
+        )}
+      </p>
+    {/if}
+    {#each lines.others as line (line.what)}
+      <h3>{t("sessions-line-for", { what: line.what })}</h3>
+      <p class="small">
+        {line.holder
+          ? t("sessions-other-has", { who: line.holder.by })
+          : t("sessions-other-free")}
+      </p>
+      <GoesNext turns={turns(live(line, now), [], now)} {now} held={true} />
+    {/each}
+    {#if stopped.length > 0}
+      <h3>{t("sessions-stopped-title")}</h3>
+      <ul class="stopped small">
+        {#each stopped as landing (landing.id)}
+          <li>
+            <strong>{landing.what}</strong>
+            <div class="muted">
+              {landing.by} · {landing.repository} ·
+              <When iso={landing.at} {now} />
+            </div>
+            <div>{landing.stopped}</div>
+          </li>
         {/each}
-        {#if stopped.length > 0}
-          <h3>{t("sessions-stopped-title")}</h3>
-          <ul class="stopped small">
-            {#each stopped as landing (landing.id)}
-              <li>
-                <strong>{landing.what}</strong>
-                <div class="muted">
-                  {landing.by} · {landing.repository} ·
-                  <When iso={landing.at} {now} />
-                </div>
-                <div>{landing.stopped}</div>
-              </li>
-            {/each}
-          </ul>
-          <p class="small muted">{t("sessions-stopped-how")}</p>
-        {/if}
-      </section>
-      <section class="panel" aria-labelledby="sessions-every-title">
-        <h2 id="sessions-every-title">{t("sessions-every-title")}</h2>
-        {#if answer.namesOnlyAsTyped && answer.sessions.length > 0}
-          <p class="small">{t("sessions-names-typed")}</p>
-        {/if}
-        {#if answer.sessions.length === 0}
-          <p>{t("sessions-nobody")}</p>
-        {:else}
-          <div class="counts" role="group" aria-label={t("sessions-counts")}>
-            {#each DOINGS as doing (doing)}
-              <button
-                type="button"
-                class="count"
-                aria-pressed={wanted === doing}
-                disabled={answer.counts[doing] === 0 && wanted !== doing}
-                onclick={() =>
-                  setFocus({ show: wanted === doing ? "" : doing })}
-              >
-                <Eye {doing} />
-                <span class="number">{answer.counts[doing]}</span>
-                <span class="small">{t(DOING_WORDS[doing])}</span>
-              </button>
-            {/each}
-          </div>
-          <ul class="everyone">
-            {#each keyed(shown) as { key, session } (key)}
-              <SessionRow {session} {now} />
-            {/each}
-          </ul>
-          {#if shown.length === 0}<p>{t("sessions-none-shown")}</p>{/if}
-        {/if}
-      </section>
-    </div>
-    <div>
-      <section class="panel" aria-labelledby="clashes-title">
-        <h2 id="clashes-title">{t("clashes-title")}</h2>
-        <Clashes {now} />
-      </section>
-      <section class="panel" aria-labelledby="sessions-checkouts-title">
-        <h2 id="sessions-checkouts-title">{t("sessions-checkouts-title")}</h2>
-        <Checkouts />
-      </section>
-      <ClaimsList claims={answer.claims} />
-    </div>
-  </div>
-  <p class="how muted">
-    {t("sessions-how")}
-    <When iso={answer.at} {now} />
-  </p>
-  <p class="how">
-    <button
-      type="button"
-      class="action"
-      onclick={() =>
-        go({
-          page: "guide",
-          game: here().game,
-          focus: { entry: "page-sessions" },
-          dialog: null,
-        })}>{t("sessions-guide")}</button
-    >
-  </p>
+      </ul>
+      <p class="small muted">{t("sessions-stopped-how")}</p>
+    {/if}
+    <details class="small">
+      <summary>{t("sessions-told-title")}</summary>
+      {@render whatToTell()}
+    </details>
+  </section>
+{/snippet}
+
+{#snippet whatToTell()}
+  <p>{t("sessions-told-how")}</p>
+  <CopyWords words={t("sessions-told-copy")} text={toldWords} />
+{/snippet}
+
+{#snippet everySession(answer: SessionsAnswer, shown: Session[])}
+  <section class="panel" aria-labelledby="sessions-every-title">
+    <h2 id="sessions-every-title">{t("sessions-every-title")}</h2>
+    {#if answer.namesOnlyAsTyped && answer.sessions.length > 0}
+      <p class="small">{t("sessions-names-typed")}</p>
+    {/if}
+    {#if answer.sessions.length === 0}
+      <p>
+        {t(
+          answer.namesOnlyAsTyped
+            ? "sessions-nobody-readable"
+            : "sessions-nobody",
+        )}
+      </p>
+    {:else}
+      <div class="counts" role="group" aria-label={t("sessions-counts")}>
+        {#each DOINGS as doing (doing)}
+          <button
+            type="button"
+            class="count"
+            aria-pressed={wanted === doing}
+            disabled={answer.counts[doing] === 0 && wanted !== doing}
+            onclick={() => setFocus({ show: wanted === doing ? "" : doing })}
+          >
+            <Eye {doing} />
+            <span class="number">{answer.counts[doing]}</span>
+            <span class="small">{t(DOING_WORDS[doing])}</span>
+          </button>
+        {/each}
+      </div>
+      <ul class="everyone">
+        {#each keyed(shown) as { key, session } (key)}
+          <SessionRow {session} {now} />
+        {/each}
+      </ul>
+      {#if shown.length === 0}<p>{t("sessions-none-shown")}</p>{/if}
+    {/if}
+  </section>
 {/snippet}
 
 <div bind:this={root} class="sessions">
@@ -373,6 +435,11 @@
     font-weight: 600;
     line-height: 1;
     font-variant-numeric: tabular-nums;
+  }
+  summary {
+    min-height: var(--control-min);
+    padding-block: 10px;
+    cursor: pointer;
   }
   .stuck {
     color: var(--colour-risk);

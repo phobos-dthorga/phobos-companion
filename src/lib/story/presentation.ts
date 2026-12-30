@@ -260,6 +260,10 @@ export function nightWords(night: Night): Words {
 export const nameOf = (story: Story, key: string | null): string | null =>
   story.sessions.find((session) => session.key === key)?.name ?? null;
 
+/** The entry on the list a commit's repository is under, whose code window can open it; null where it is on none. */
+export const gameOf = (story: Story, event: StoryEvent): string | null =>
+  (event.kind === "commit" && story.games?.[event.repository ?? ""]) || null;
+
 /** What a place in the trail names a session by: a key is only good for one answer, and two sessions may have one name. */
 export const placeOf = (session: StorySession): string =>
   session.id ?? session.name;

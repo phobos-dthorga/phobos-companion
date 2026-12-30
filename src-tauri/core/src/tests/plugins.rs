@@ -45,7 +45,8 @@ fn for_a_stranger_every_plugin_starts_off() {
     fs::write(repository.join("CHANGELOG.md"), "# Changelog\n").unwrap();
     // An empty notes folder is not a sign: the program may have made it and kept nothing.
     fs::create_dir_all(data.join("screen-notes")).unwrap();
-    let looked = Looked { data, repositories: vec![repository], games: vec!["another-game".into()] };
+    let looked =
+        Looked { data, repositories: vec![repository], games: vec!["another-game".into()], ..Looked::default() };
     let standing = status(&looked);
     // Safe copies is left out: a backup folder named by this computer's own variables would rightly switch it on.
     for id in [AGENT_SESSIONS, "workshop-publishing", "rimworld"] {
@@ -68,7 +69,7 @@ fn each_is_on_where_it_is_used_and_says_what_showed_it() {
         fs::write(repository.join(format!("config/{file}.json")), "{}").unwrap();
     }
     fs::create_dir_all(data.join("screen-notes").join("one")).unwrap();
-    let looked = Looked { data, repositories: vec![repository], games: vec!["rimworld".into()] };
+    let looked = Looked { data, repositories: vec![repository], games: vec!["rimworld".into()], ..Looked::default() };
     let standing = status(&looked);
     assert!(standing.iter().all(|s| s.on));
     let sign = |kind, what: &str, repository: Option<&str>| Sign {
@@ -115,7 +116,12 @@ fn a_choice_overrides_what_was_found_and_leaves_the_others() {
     let repository = root.join("agent-mods");
     fs::create_dir_all(&repository).unwrap();
     fs::write(repository.join("CLAUDE.md"), "@AGENTS.md\n").unwrap();
-    let looked = Looked { data: root.join("data"), repositories: vec![repository], games: vec!["rimworld".into()] };
+    let looked = Looked {
+        data: root.join("data"),
+        repositories: vec![repository],
+        games: vec!["rimworld".into()],
+        ..Looked::default()
+    };
     let standing = choose(&looked, AGENT_SESSIONS, "off").unwrap();
     assert!(!of(&standing, AGENT_SESSIONS).on);
     assert_eq!(of(&standing, AGENT_SESSIONS).signs.len(), 1, "what was found is still said");
@@ -181,4 +187,30 @@ fn a_plugin_that_is_off_takes_its_commands_with_it_and_says_so() {
     assert!(crate::kit::reads_only(&less, "rimworld-save", "run").unwrap_err().contains("RimWorld tools"));
     assert!(crate::kit::allowed_by_manifest(&less, "changes", "run").is_ok());
     assert!(crate::kit::allowed_by_manifest(&less, "nothing", "run").unwrap_err().contains("has no nothing"));
+}
+#[test]
+fn an_agent_programs_own_records_switch_agent_sessions_on() {
+    // 0.240.0: a person with Claude Code and no games list. Only whether its folder of records holds anything is asked.
+    let root = scratch();
+    let place = |name: &str| root.join(name);
+    let named = |name: &str| (name == "USERPROFILE").then(|| place("home"));
+    let found = records(named, |_| None);
+    assert_eq!(found, vec![("claude-code".to_owned(), place("home").join(".claude").join("projects"))]);
+    assert_eq!(records(named, |_| Some(place("set")))[0].1, place("set").join("projects"));
+    let own = |name: &str| (name == "CLAUDE_CONFIG_DIR").then(|| place("own"));
+    assert_eq!(records(own, |_| Some(place("set")))[0].1, place("own").join("projects"));
+    assert!(records(|_| None, |_| None).is_empty());
+
+    let looked = Looked { data: place("data"), records: found, ..Looked::default() };
+    assert!(!of(&status(&looked), AGENT_SESSIONS).on, "no such folder");
+    fs::create_dir_all(&looked.records[0].1).unwrap();
+    assert!(!of(&status(&looked), AGENT_SESSIONS).on, "an empty one: it was only installed");
+    fs::create_dir_all(looked.records[0].1.join("a-project")).unwrap();
+    let standing = status(&looked);
+    assert!(of(&standing, AGENT_SESSIONS).on);
+    assert_eq!(
+        of(&standing, AGENT_SESSIONS).signs,
+        vec![Sign { kind: SignKind::Program, what: "claude-code".into(), repository: None }]
+    );
+    fs::remove_dir_all(&root).unwrap();
 }

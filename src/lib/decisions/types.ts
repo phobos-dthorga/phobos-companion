@@ -28,6 +28,10 @@ export interface DecisionsList {
   repositories: {
     repository: string;
     root: string;
+    /** A session's own worktree of it, by its folder's name: the questions that began there (kit 1.376.0). */
+    worktree?: string;
+    /** Whether sessions there are told of the answers as they start; null when nobody can say (kit 1.376.0; absent from older kits). */
+    told?: boolean | null;
     decisions: Decision[];
     /** Why the kit could not read this repository's decisions file; it then has no decisions (kit 1.281.0; absent when read). */
     refusal?: string;

@@ -10,4 +10,5 @@ for: agents
 2. Read the question and its options. The agent's lean is marked, and chosen to begin with.
 3. Press **Decide** to take the lean, or pick another option first. **Something else** takes your own words.
 
-The next agent session acts on your answer. Until then, **Change my answer** is there.
+The next agent session that works there acts on your answer. **If the page says its sessions are not told of it**, press **Copy my answers for a session**
+and give one the words. Until then, **Change my answer** is there.

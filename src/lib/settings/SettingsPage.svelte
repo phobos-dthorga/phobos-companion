@@ -30,6 +30,7 @@
   import KeySetChoice from "../shortcuts/KeySetChoice.svelte";
   import RecordsPanel from "../records/RecordsPanel.svelte";
   import CleanupPanel from "../cleanup/CleanupPanel.svelte";
+  import AddFolderPanel from "../games/AddFolderPanel.svelte";
   import AddGamePanel from "../games/AddGamePanel.svelte";
   import ThemesPanel from "../theme/ThemesPanel.svelte";
   import LanguagePanel from "../i18n/LanguagePanel.svelte";
@@ -309,6 +310,12 @@
       <LaunchPanel {games} />
       <AddGamePanel
         taken={games.map((game) => game.id)}
+        onchanged={() => {
+          ongameadded();
+          void load();
+        }}
+      />
+      <AddFolderPanel
         onchanged={() => {
           ongameadded();
           void load();

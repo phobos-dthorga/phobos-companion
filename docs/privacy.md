@@ -43,11 +43,12 @@ hidden, and only their count is said.
 - Its window never goes online by itself: the part that draws it has no network at all. A plugin's own page is drawn there too.
 - It times how long its own pages take to open (0.208.0), and keeps that on your computer: the names of its pages and tools, the times,
   sizes and memory, never the name of a game, a repository or a file. About shows it all.
-- **Sessions** (0.236.0) shows names, folders, process numbers and times of the agent sessions on this computer, never their words. To
-  know whether you are away, the tool kit asks the system how long ago a key or the mouse moved, never which key. It stays on this computer.
-- **The night's story** (0.237.0) reads the records your agent program keeps of its sessions, on this computer. It takes times, a session's
+- **Sessions** shows names, folders, process numbers and times of the agent sessions on this computer, never their words. To
+  know whether you are away, it asks how long ago a key or the mouse moved, never which key. Of Claude Code's settings it reads only which
+  hooks are there.
+- **The night's story** reads the records your agent program keeps on this computer. It takes times, a session's
   title, its folder, the files it edited, the short names of its commits and which kind of fault stopped it. **The words you and a session
-  wrote are not shown, kept or sent**, but for one press: **Its last words** (0.238.0) shows how a session ended, kept
+  wrote are not shown, kept or sent**, but for one press: **Its last words** shows how a session ended, kept
   nowhere, covered in pictures and never given to an AI.
 - It never sends your files, saves, logs, notes or pictures anywhere by itself.
 - **Start in Claude Code** and **Open in Chat** hand a note you saved to a program on your computer, filled in. That program sends it,

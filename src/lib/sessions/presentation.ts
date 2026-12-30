@@ -212,6 +212,41 @@ export function answerWords(line: Line, order: readonly Turn[]): Words[] {
   return words;
 }
 
+/** Each thing a session may be doing, in the order the first sentence tells them, as message keys. */
+const STANDS: [Doing, string][] = [
+  ["you", "sessions-stand-you"],
+  ["working", "sessions-stand-working"],
+  ["idle", "sessions-stand-idle"],
+  ["unknown", "sessions-stand-unknown"],
+];
+
+/**
+ * Whether nobody uses the line for the PC (0.240.0): none has it, none waits, and no run of the last week is kept. Then the page speaks
+ * of the sessions, and the line is folded to a sentence: a person whose sessions run no long checks never meets it.
+ */
+export function lineUnused(
+  answer: Pick<SessionsAnswer, "lines" | "runs" | "landings">,
+): boolean {
+  return (
+    answer.runs.length === 0 &&
+    answer.landings.length === 0 &&
+    answer.lines.every((line) => !line.holder && line.waiting.length === 0)
+  );
+}
+
+/** The page's first sentences: how the sessions stand where nobody uses the line, else who has the PC and who goes next. */
+export function leadWords(
+  answer: SessionsAnswer,
+  line: Line,
+  order: readonly Turn[],
+): Words[] {
+  if (!lineUnused(answer)) return answerWords(line, order);
+  const stand = STANDS.filter(([doing]) => answer.counts[doing] > 0).map(
+    ([doing, key]) => ({ key, args: { count: answer.counts[doing] } }),
+  );
+  return stand.length > 0 ? stand : [{ key: "sessions-stand-none" }];
+}
+
 /** How long ago a moment was, in minutes, hours or days. */
 export function ago(iso: string | null | undefined, now: Date): Words | null {
   const at = time(iso);

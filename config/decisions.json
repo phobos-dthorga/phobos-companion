@@ -33,56 +33,108 @@
       "asked": "2026-12-30"
     },
     {
-      "id": "cc-what-comes-first",
-      "question": "The coordination centre is for other people from the start. What is built first?",
-      "context": "You chose The night's story as the first page to design, and also that the Companion is for others from the start. A stranger has none of our repositories and perhaps no game. The release audit lists what still stands between the Companion and such a person.",
+      "id": "cc-write-settings",
+      "question": "May the Companion write the lines for working together into a person's Claude Code settings, on their press?",
+      "context": "From 0.240.0 the Sessions page shows a person which lines are missing and has buttons to copy them. They, or a session of theirs, add them. Your own PC has them all.",
       "options": [
         {
-          "id": "page-first",
-          "label": "The night's story first",
-          "detail": "Designed so it works for a stranger from its first version. The stranger's first run is mended as each page needs it."
+          "id": "copy",
+          "label": "Copy only, as now",
+          "detail": "The Companion never touches that file. One more step for the person, and nothing of ours can harm it."
         },
         {
-          "id": "stranger-first",
-          "label": "A stranger's first run first",
-          "detail": "First a start that works with no repository of ours and no game, and words that assume neither. The new pages follow."
-        },
-        {
-          "id": "side-by-side",
-          "label": "Both, in two sessions",
-          "detail": "They touch different files, so two sessions could work side by side."
+          "id": "write",
+          "label": "Write on a press",
+          "detail": "A button adds them, keeps a copy of the file beside it, and shows what changed first. Quicker, but a fault of ours could stop every session."
         }
       ],
-      "lean": "page-first",
-      "why": "A page you use each morning shows faults quickly, and holding it to the stranger's rule from the start keeps the other work small and known.",
-      "from": "docs/coordination-centre.md",
-      "asked": "2026-12-30"
+      "lean": "copy",
+      "why": "It is another program's settings file, and a session does the joining well. If people get stuck there, writing on a press is the next step.",
+      "from": "docs/first-run-with-agents.md",
+      "asked": "2026-12-31"
     },
     {
-      "id": "cc-rail-leads",
-      "question": "Should the page rail lead with coordination now, above Play?",
-      "context": "Sessions sits in the Tools group, near the bottom of the rail. The new identity would put a group for coordination first. Today that group would hold one page.",
+      "id": "cc-game-pages",
+      "question": "When a person has no game on their list, what should the page list do with the pages about games?",
+      "context": "A person who only works with agent sessions sees about fifteen pages under Play that can show them nothing. From 0.240.0 each says so and leads to Home. You said the games stay as one area.",
       "options": [
         {
-          "id": "when-two",
-          "label": "When a second page exists",
-          "detail": "The rail stays as it is until The night's story is built. Then both pages move to a new first group."
+          "id": "fold",
+          "label": "Fold Play into one line",
+          "detail": "One line, Play, that opens on a press. It unfolds by itself once a game is added."
+        },
+        {
+          "id": "stay",
+          "label": "Leave them all in view",
+          "detail": "What the program can do stays in view, as now."
+        },
+        {
+          "id": "hide",
+          "label": "Hide them",
+          "detail": "The shortest list. Nothing shows that the pages exist until a game is added."
+        }
+      ],
+      "lean": "fold",
+      "why": "The list gets short for them and nothing is hidden. You would see no change.",
+      "from": "docs/first-run-with-agents.md",
+      "asked": "2026-12-31"
+    },
+    {
+      "id": "cc-first-words",
+      "question": "When should the README and the installer say that the Companion is for agent sessions first?",
+      "context": "Both still open with games you mod. From 0.240.0 the README's first lines name agent sessions second. The wider identity you described would put them first.",
+      "options": [
+        {
+          "id": "after-second",
+          "label": "After Codex works too",
+          "detail": "Until then it is honest to say games first, with sessions beside them."
         },
         {
           "id": "now",
           "label": "Now",
-          "detail": "A new first group holding Sessions alone, so the new identity shows at once. Shift+Z stays its key."
+          "detail": "The next version's README and installer open with coordinating agent sessions, and games follow."
         },
         {
-          "id": "stay",
-          "label": "Leave it in Tools",
-          "detail": "The rail does not change. The identity shows in the pages themselves."
+          "id": "leave",
+          "label": "Leave the words as they are",
+          "detail": "Games first, for good."
         }
       ],
-      "lean": "when-two",
-      "why": "A group of one page reads as unfinished, and moving pages twice means learning the rail twice.",
+      "lean": "after-second",
+      "why": "A centre for agent programs that knows one is a promise. With two it is a description.",
       "from": "docs/coordination-centre.md",
-      "asked": "2026-12-30"
+      "asked": "2026-12-31"
+    },
+    {
+      "id": "cc-codex-trial",
+      "question": "Codex is the second agent program you chose. Where should its short trial be run?",
+      "context": "The research is done, and what is left can only be seen in a real Codex: whether its hooks run, whether a question can be turned back, and whether it can take a claim. A session writes the four small steps and a folder for them; you start Codex there and press yes to its hooks. Nothing of Codex is designed before it.",
+      "options": [
+        {
+          "id": "vscode",
+          "label": "In VS Code, the Codex extension",
+          "detail": "Where you work with Claude Code. Reports disagree on whether its hooks run there, so it is also the least certain."
+        },
+        {
+          "id": "terminal",
+          "label": "In a terminal",
+          "detail": "The most dependable by the reports. A session can prepare nearly all of it."
+        },
+        {
+          "id": "desktop",
+          "label": "In its desktop app",
+          "detail": "Reports say some of its hooks do not run on Windows."
+        },
+        {
+          "id": "later",
+          "label": "Not now",
+          "detail": "The Companion stays with Claude Code, and Codex keeps its sketch."
+        }
+      ],
+      "lean": "vscode",
+      "why": "What matters is the Codex you would really use beside your other sessions. If its hooks do not run there, the terminal is tried next.",
+      "from": "docs/codex-research.md",
+      "asked": "2026-12-31"
     }
   ]
 }

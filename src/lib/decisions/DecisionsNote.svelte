@@ -6,7 +6,7 @@
   import { readDecisions } from "./desktopClient";
 
   /** On Home (0.22.0): how many decisions wait for the owner's word, leading to the Decisions page. Nothing shows when none wait. */
-  let { game }: { game: string } = $props();
+  let { game }: { game: string | null } = $props();
 
   let waiting = $state(0);
 

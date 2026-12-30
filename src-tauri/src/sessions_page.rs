@@ -20,6 +20,7 @@ const NEXT: &str = "next";
 const AWAY: &str = "away";
 const SLEEP: &str = "sleep";
 const HERE: &str = "here";
+const SETUP: &str = "setup";
 /// A place in the line, as the kit names one: twelve signs of a random number.
 const PLACE_ID: usize = 12;
 
@@ -44,6 +45,15 @@ pub fn checkouts(listener: Option<kit::Listener>) -> Result<Value, Failure> {
 /// seconds, so the page asks for it by itself. The sessions hear of it from the kit; this program tells them nothing.
 pub fn clashes(listener: Option<kit::Listener>) -> Result<Value, Failure> {
     read_report(CLASHES, SHOW, listener)
+}
+
+/// What lets sessions work together and is not in Claude Code's settings yet, with the lines to add (0.240.0, kit 1.376.0). Full paths, as
+/// the lines are to be used as they stand. It reads, and this program writes nothing there: the person or a session of theirs does.
+pub fn setup() -> Result<Value, Failure> {
+    kit::reads_only(&kit::read_manifest()?, TOOL, SETUP).map_err(Failure::refused)?;
+    let answer = kit::run(TOOL, &Args::new(TOOL, SETUP).flag("--no-redact").json())?;
+    kit::Outcome::required(&answer)?;
+    Ok(answer["data"].clone())
 }
 
 /// A place's ID as the kit writes one, so nothing else ever reaches the command line.

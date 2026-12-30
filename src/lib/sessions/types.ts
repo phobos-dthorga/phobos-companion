@@ -140,6 +140,8 @@ export interface CheckoutFile {
 
 export interface Checkout {
   repository: string;
+  /** Its folder: two repositories may go by one name. */
+  root: string;
   refusal?: string;
   main?: string;
   behind?: number | null;
@@ -155,7 +157,14 @@ export interface ClashSide {
   /** Whether it has commits of its own (kit 1.374.1). */
   ahead?: boolean;
   /** `claim`: it only holds a claim there, and nothing shows a change of its own (kit 1.374.1). */
-  who: { name: string; id: string | null; state: string; claim?: boolean }[];
+  who: {
+    name: string;
+    id: string | null;
+    state: string;
+    claim?: boolean;
+    /** `stands`: nobody noted or claimed the file, and this is the one session running in that folder (kit 1.376.0). It is not told. */
+    stands?: boolean;
+  }[];
   at: string | null;
 }
 
@@ -188,6 +197,30 @@ export interface RepositoryClashes {
 export interface ClashesAnswer {
   repositories: RepositoryClashes[];
   at: string;
+}
+
+/** One thing that lets sessions work together, and whether Claude Code's settings have it (kit 1.376.0). */
+export interface SetUpPart {
+  id: string;
+  words: string;
+  /** Null where the settings could not be read. */
+  set: boolean | null;
+}
+
+/** What is set up in Claude Code's settings, and the lines for what is not. */
+export interface SetUp {
+  /** The settings file. */
+  file: string;
+  parts: SetUpPart[];
+  /** Every hook is turned off there, whichever are written down. */
+  off?: boolean;
+  lines: string | null;
+  /** What every command of the tool kit begins with on this PC (kit 1.377.1). */
+  begins?: string;
+  /** Words for the person's own CLAUDE.md, with this PC's commands: a claim, and a turn in the line (kit 1.377.0). */
+  told?: string;
+  /** That file. */
+  toldFile?: string;
 }
 
 /** What a press did: the kit's own answer, with its reason where it refused. */

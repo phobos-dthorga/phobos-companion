@@ -248,6 +248,7 @@ const STORY = {
       others: 3,
     },
   ],
+  games: { "first-mods": "first" },
   programs: ["Claude Code"],
   leftOut: 0,
   at: on("07:11"),
@@ -573,7 +574,9 @@ test.describe("The night's story", () => {
     await expect(
       page.getByText("Press I'm off to sleep, on Home"),
     ).toBeVisible();
-    await expect(page.getByText("Choose a longer stretch above")).toBeVisible();
+    await expect(
+      page.getByText("No records of Claude Code were found"),
+    ).toBeVisible();
     await expect(page.locator(".sky")).toHaveCount(0);
     await audit(page);
   });

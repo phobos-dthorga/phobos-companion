@@ -11,7 +11,7 @@ export const KIND_WORDS: Record<Clash["kind"], string> = {
 /** What the place is, never saying that a session changed a file it only claims, or that two did where one is not known. */
 export function kindWords(clash: Clash): string {
   const wrote = clash.sides.map(
-    (side) => side.who.filter((one) => !one.claim).length,
+    (side) => side.who.filter((one) => !one.claim && !one.stands).length,
   );
   if (clash.kind === "shared" && wrote[0]! < 2)
     return wrote[0] === 1 ? "clashes-kind-claimed" : "clashes-kind-claims";
@@ -54,8 +54,8 @@ export function clashAnswer(found: readonly RepositoryClashes[]): Words[] {
   ].filter((words) => words.args.count > 0);
 }
 
-/** The kit's reason for a repository with nowhere to send work, whatever it adds. */
-const NO_REMOTE = "it has no main branch on a remote";
+/** The kit's reason for a repository with no main branch to be on the way to, whatever it adds. */
+const NO_MAIN = "it has no main branch";
 
 /** What was not tried: each reason once, with the repositories it holds for, and the work nobody touched lately. */
 export function leftOutWords(found: readonly RepositoryClashes[]): Words[] {
@@ -66,7 +66,7 @@ export function leftOutWords(found: readonly RepositoryClashes[]): Words[] {
   const old = found.reduce((sum, one) => sum + one.old, 0);
   return [
     ...[...reasons].map(([why, repositories]): Words =>
-      why.startsWith(NO_REMOTE)
+      why.startsWith(NO_MAIN)
         ? {
             key: "clashes-not-shared",
             args: {
@@ -98,9 +98,10 @@ export function sideWords(side: ClashSide): {
   const who = side.who.map((one) => one.name).join(", ");
   return {
     who: who || null,
-    people: side.who.map(({ name, state, claim }) => ({
+    people: side.who.map(({ name, state, claim, stands }) => ({
       name,
       notes: [
+        ...(stands ? ["clashes-stands"] : []),
         ...(claim ? ["clashes-claims-it"] : []),
         ...(STATE_WORDS[state] ? [STATE_WORDS[state]] : []),
       ],
@@ -158,6 +159,30 @@ function told(sides: readonly ClashSide[]): Words[] {
  * for does not run, the person is asked to act.
  */
 export function nextWords(clash: Clash): Words[] {
+  // One that only stands in the folder is no answer to whose the file is, and hears nothing: the person asks it (0.240.0).
+  const standing = clash.sides.flatMap((side) =>
+    side.who.filter((one) => one.stands).map((one) => one.name),
+  );
+  if (standing.length === 0) return wordsFor(clash);
+  const noted = clash.sides.map((side) => ({
+    ...side,
+    who: side.who.filter((one) => !one.stands),
+  }));
+  return [
+    ...(noted.some((side) => side.who.length > 0)
+      ? wordsFor({ ...clash, sides: noted })
+      : [{ key: "clashes-next-unnoted" }]),
+    {
+      key: "clashes-next-stands",
+      args: {
+        who: [...new Set(standing)].join(", "),
+        count: new Set(standing).size,
+      },
+    },
+  ];
+}
+
+function wordsFor(clash: Clash): Words[] {
   const known = clash.sides.map((side) => sideWords(side).who);
   const named = known.find((who) => who !== null);
   if (!named) return [{ key: "clashes-next-nobody" }];

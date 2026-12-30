@@ -156,6 +156,8 @@ export interface Story {
     /** Commits another person made. */
     others: number;
   }[];
+  /** The entry on the list each repository is under (0.240.0), by its name; one that is on none has no code to open here. */
+  games?: Record<string, string>;
   programs: string[];
   leftOut: number;
   at: string;

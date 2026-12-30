@@ -103,7 +103,9 @@ test.describe("Add a game from Steam", () => {
         before: "C:\\Sample\\.local\\games.json.before-add",
       },
     });
-    const panel = page.getByRole("region", { name: "Games on the list" });
+    const panel = page.getByRole("region", {
+      name: "Games and projects on your list",
+    });
     await panel.getByRole("button", { name: "Add a game from Steam" }).click();
     const offered = panel.getByRole("list", {
       name: "Games Steam has installed",
@@ -153,7 +155,9 @@ test.describe("Add a game from Steam", () => {
         detail: "C:\\Gone is not a folder on this PC",
       },
     });
-    const panel = page.getByRole("region", { name: "Games on the list" });
+    const panel = page.getByRole("region", {
+      name: "Games and projects on your list",
+    });
     await panel.getByRole("button", { name: "Add a game from Steam" }).click();
     await panel.getByRole("button", { name: /Sample Submarine/ }).click();
     const id = panel.getByLabel(

@@ -34,13 +34,26 @@ pub struct AnswerResult {
     pub refusal: Option<String>,
 }
 
-/// Every repository on the owner's list that is on this PC, and this program's own, each once.
+/// Every repository on the owner's list that is on this PC, and this program's own, each once. The kit adds those sessions work in,
+/// which a person with no list has too (0.240.0, `--at-work`, kit 1.376.0).
 fn roots() -> Result<Vec<(String, PathBuf)>, Failure> {
     games::every_repository_here_and_own()
 }
 
 pub fn list_arguments(roots: &[PathBuf]) -> Vec<String> {
-    Args::new(TOOL, LIST).roots(roots.iter().map(PathBuf::as_path)).json()
+    Args::new(TOOL, LIST).roots(roots.iter().map(PathBuf::as_path)).flag("--at-work").json()
+}
+
+/// The folder that holds one question, by its repository's name and its id: a session's own worktree goes by its repository's name too,
+/// and holds only the questions that began there. `shown` is the folder of the card that was pressed, as the kit showed it: two repositories
+/// may go by one name.
+fn holding(answer: &Value, repository: &str, id: &str, shown: &str) -> Option<PathBuf> {
+    let found = answer["data"]["repositories"].as_array().into_iter().flatten().find(|one| {
+        one["repository"] == repository
+            && one["root"].as_str().is_some_and(|root| checks::same_folder(shown, std::path::Path::new(root)))
+            && one["decisions"].as_array().into_iter().flatten().any(|decision| decision["id"] == id)
+    })?;
+    found["root"].as_str().map(PathBuf::from)
 }
 
 /// A decision's or option's id, as the kit's config allows them.
@@ -80,7 +93,7 @@ pub fn raise_arguments(root: &std::path::Path, id: &str, question: &str, context
 
 /// The repository a name on the list stands for, refusing any other.
 fn root_of(repository: &str) -> Result<PathBuf, Failure> {
-    if !checks::plain_name(repository) {
+    if !games::plain_folder(repository) {
         return Err(Failure::refused("that is not a repository's name"));
     }
     roots()?
@@ -90,15 +103,30 @@ fn root_of(repository: &str) -> Result<PathBuf, Failure> {
         .ok_or_else(|| Failure::refused(format!("{repository} is not on the list")))
 }
 
-/// Every decision in every repository, open ones first, with any answer.
-pub fn read() -> Result<Value, Failure> {
-    let paths: Vec<PathBuf> = roots()?.into_iter().map(|(_, path)| path).collect();
-    Ok(kit::run(TOOL, &list_arguments(&paths))?["data"].clone())
+fn every_root() -> Result<Vec<PathBuf>, Failure> {
+    Ok(roots()?.into_iter().map(|(_, path)| path).collect())
 }
 
-/// Records the owner's answer to one decision in one repository.
-pub fn answer(repository: &str, id: &str, option: &str, words: &str) -> Result<AnswerResult, Failure> {
-    let root = root_of(repository)?;
+/// Every decision in every repository, open ones first, with any answer.
+pub fn read() -> Result<Value, Failure> {
+    Ok(kit::run(TOOL, &list_arguments(&every_root()?))?["data"].clone())
+}
+
+/// The repository a question is to be answered in, among those the page shows: on the list, or where a session works.
+/// Its name may have a space or an accent: it is only compared, and never reaches the command line.
+fn root_holding(repository: &str, id: &str, shown: &str) -> Result<PathBuf, Failure> {
+    if !games::plain_folder(repository) || !decision_id(id) {
+        return Err(Failure::refused("that is not a repository's name or a decision"));
+    }
+    let mut arguments = list_arguments(&every_root()?);
+    arguments.push("--no-redact".to_owned());
+    holding(&kit::run(TOOL, &arguments)?, repository, id, shown)
+        .ok_or_else(|| Failure::refused(format!("{repository} has no question {id} now")))
+}
+
+/// Records the owner's answer to one decision in one repository, the one whose card was pressed.
+pub fn answer(repository: &str, shown: &str, id: &str, option: &str, words: &str) -> Result<AnswerResult, Failure> {
+    let root = root_holding(repository, id, shown)?;
     kit::allowed_by_manifest(&kit::read_manifest()?, TOOL, ANSWER).map_err(Failure::refused)?;
     let arguments = answer_arguments(&root, id, option, words).map_err(Failure::refused)?;
     let outcome = Outcome::of(&kit::run(TOOL, &arguments)?);

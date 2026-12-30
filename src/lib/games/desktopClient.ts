@@ -25,6 +25,17 @@ export async function addGame(
   );
 }
 
+/** Adds the folder of a project that is no game (0.240.0). The host checks it is kept with git, and starts the list where there is none. */
+export async function addProjectFolder(
+  folder: string,
+): Promise<{ state: "done"; added: Added } | Failed> {
+  return ask<Added, { state: "done"; added: Added }>(
+    "add_project_folder",
+    { folder },
+    (added) => ({ state: "done", added }),
+  );
+}
+
 /** Starts an empty games list on First steps, with the folder the person's projects are in, if they chose one (0.36.0). */
 export async function startGamesList(
   root: string | null,

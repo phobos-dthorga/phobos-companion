@@ -68,7 +68,7 @@ test.describe("First steps", () => {
       .getByRole("button", { name: "They're not in one folder" })
       .click();
     await expect(
-      page.getByRole("heading", { name: "2. Add your first game" }),
+      page.getByRole("heading", { name: "Add your first game" }),
     ).toBeVisible();
     await expect(
       page.getByRole("button", { name: "Add a game from Steam" }),
@@ -85,7 +85,7 @@ test.describe("First steps", () => {
       "closed without choosing a folder",
     );
     await expect(
-      page.getByRole("heading", { name: "1. Where are your mod projects?" }),
+      page.getByRole("heading", { name: "Where are your mod projects?" }),
     ).toBeVisible();
   });
 

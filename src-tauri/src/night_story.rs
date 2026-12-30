@@ -6,9 +6,12 @@
 //! that is a conversation's: read by the kit when the person presses for that session, handed to the page, and written nowhere.
 
 use companion_core::args::Args;
+use companion_core::checks;
 use companion_core::failure::Failure;
+use companion_core::games;
 use companion_core::kit;
 use serde_json::Value;
+use std::collections::BTreeMap;
 
 const TOOL: &str = "story";
 const SHOW: &str = "show";
@@ -66,7 +69,28 @@ pub fn read(hours: Option<u32>, night: Option<&str>, listener: Option<kit::Liste
     kit::reads_only(&kit::read_manifest()?, TOOL, SHOW).map_err(Failure::refused)?;
     let answer = kit::run_hearing(TOOL, &arguments, listener)?;
     kit::Outcome::required(&answer)?; // a time away it keeps no more is refused, and the page gives its reason
-    Ok(answer["data"].clone())
+    let mut story = answer["data"].clone();
+    if let Some(data) = story.as_object_mut() {
+        // Which entry on the list each repository is under (0.240.0), so a commit opens with its own; none is no reason to refuse.
+        let listed = games::load().ok().flatten().unwrap_or_default();
+        data.insert("games".to_owned(), serde_json::json!(games_of(&answer["data"]["repositories"], &listed)));
+    }
+    Ok(story)
+}
+
+/// The entry on the list that each repository of the story is under, by the repository's name. One that lies in another folder than the listed
+/// one of its name has none, nor have two that share a name: their commits would open the wrong code.
+fn games_of(repositories: &Value, listed: &[games::Game]) -> BTreeMap<String, String> {
+    let mut found: BTreeMap<String, Option<String>> = BTreeMap::new();
+    for one in repositories.as_array().into_iter().flatten() {
+        let (Some(name), Some(root)) = (one["name"].as_str(), one["root"].as_str()) else { continue };
+        let game = listed
+            .iter()
+            .find(|g| g.repositories.iter().any(|r| checks::same_folder(root, &r.path)))
+            .map(|g| g.id.clone());
+        found.entry(name.to_owned()).and_modify(|known| *known = None).or_insert(game);
+    }
+    found.into_iter().filter_map(|(name, game)| Some((name, game?))).collect()
 }
 
 #[cfg(test)]

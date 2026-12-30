@@ -16,7 +16,8 @@ pub fn words(data: &Path, id: &str) -> Result<String, Failure> {
     if !folder.is_dir() {
         return Err(Failure::refused(format!("there is no note {id}")));
     }
-    let answer = kit::run(TOOL, &[TOOL.to_owned(), "show".to_owned(), id.to_owned(), "--json".to_owned()])?;
+    // Its commands hold whole paths (kit 1.377.1), and would not run with the home folder written as ~.
+    let answer = kit::run(TOOL, &[TOOL, "show", id, "--no-redact", "--json"].map(str::to_owned))?;
     words_of(&answer)
 }
 

@@ -1,15 +1,24 @@
 <script lang="ts">
   import { commitRequest } from "../code/presentation";
   import { t } from "../i18n/runtime";
-  import { openDialog } from "../navigation/navigation.svelte";
+  import { go } from "../navigation/navigation.svelte";
   import { timeWords } from "../shell/dates";
+  import { thisPage } from "../shell/thisPage.svelte";
   import Mark from "./Mark.svelte";
   import { markOf } from "./marks";
   import type { StoryEvent } from "./types";
   import { MARK_WORDS, eventWords } from "./words";
 
-  /** One thing that happened (0.237.0): when, whose, and what, with a commit's code one press away. */
-  let { event, name }: { event: StoryEvent; name: string | null } = $props();
+  /**
+   * One thing that happened (0.237.0): when, whose, and what, with a commit's code one press away. The code opens with the entry its
+   * repository is under (`game`), whichever game is looked at; one on no list has none, and is words alone (0.240.0).
+   */
+  let {
+    event,
+    name,
+    game,
+  }: { event: StoryEvent; name: string | null; game: string | null } = $props();
+  const { here } = thisPage();
   const mark = $derived(markOf(event));
   const said = $derived(eventWords(event));
 </script>
@@ -20,15 +29,20 @@
   <div>
     <div>
       <span class="hidden-words">{t(MARK_WORDS[mark])}:</span>
-      {#if event.kind === "commit" && event.repository}
+      {#if event.kind === "commit" && event.repository && game}
         {@const repository = event.repository}
         <button
           type="button"
           class="subject"
           onclick={() =>
-            openDialog({
-              kind: "code",
-              request: commitRequest(repository, event.hash, event.subject),
+            go({
+              page: "story",
+              game,
+              focus: here().focus,
+              dialog: {
+                kind: "code",
+                request: commitRequest(repository, event.hash, event.subject),
+              },
             })}>{said.text}</button
         >
       {:else}

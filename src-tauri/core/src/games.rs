@@ -312,12 +312,13 @@ pub struct NewGame {
     pub repositories: Vec<String>,
 }
 
-/// One entry already on the list: enough to say a Steam game is listed, and to keep ids apart.
+/// One entry already on the list: enough to say a Steam game is listed, and to keep ids apart. A project's folder may have a game's name.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Listed {
     pub id: String,
     pub name: String,
     pub steam_app_id: Option<u32>,
+    pub kind: GameKind,
 }
 
 /// Where the list lives.
@@ -343,8 +344,11 @@ pub fn listed() -> Result<Option<Listing>, Failure> {
         Err(problem) => return Err(unreadable(problem.to_string())),
     };
     let list = read_list(&text).map_err(unreadable)?;
-    let games =
-        list.games.into_iter().map(|g| Listed { id: g.id, name: g.name, steam_app_id: g.steam_app_id }).collect();
+    let games = list
+        .games
+        .into_iter()
+        .map(|g| Listed { id: g.id, name: g.name, steam_app_id: g.steam_app_id, kind: g.kind })
+        .collect();
     Ok(Some((games, list.root)))
 }
 
@@ -357,7 +361,7 @@ pub fn valid_id(id: &str) -> bool {
 }
 
 /// A repository named as a plain folder under the root: no separators, no `..`.
-fn plain_folder(name: &str) -> bool {
+pub fn plain_folder(name: &str) -> bool {
     !name.is_empty() && name != "." && name != ".." && !name.contains(['/', '\\', ':']) && name.trim() == name
 }
 
@@ -379,7 +383,9 @@ pub fn with_game(text: &str, game: &NewGame, exists: impl Fn(&Path) -> bool) -> 
     if name.is_empty() || name.chars().count() > MAX_NAME {
         return Err(format!("a game's name is one line of up to {MAX_NAME} characters"));
     }
-    if let Some(same) = list.games.iter().find(|g| g.name.to_lowercase() == name.to_lowercase()) {
+    if let Some(same) =
+        list.games.iter().find(|g| g.kind == GameKind::Game && g.name.to_lowercase() == name.to_lowercase())
+    {
         return Err(format!("{name} is already on the list, as {}", same.id));
     }
     if let Some(app) = game.steam_app_id
@@ -438,6 +444,103 @@ pub fn with_game(text: &str, game: &NewGame, exists: impl Fn(&Path) -> bool) -> 
     Ok(written)
 }
 
+/// An id for a project's folder: its name in the id's own letters, with a number when another entry has it.
+fn id_for(name: &str, taken: impl Fn(&str) -> bool) -> String {
+    let mut id = String::new();
+    for c in name.to_lowercase().chars() {
+        if c.is_ascii_lowercase() || c.is_ascii_digit() {
+            id.push(c);
+        } else if !id.is_empty() && !id.ends_with('-') {
+            id.push('-');
+        }
+    }
+    let id: String = id.chars().take(MAX_ID - 4).collect();
+    let id = Some(id.trim_matches('-')).filter(|id| !id.is_empty()).unwrap_or("project").to_owned();
+    (2..).map(|n| format!("{id}-{n}")).find(|next| !taken(next)).filter(|_| taken(&id)).unwrap_or(id)
+}
+
+/// The list's new text with one project's folder added (0.240.0): an entry of its own, of the kind tools, since a project that is no
+/// game has no saves or game files to look for. `repository` says whether a folder holds a git repository. Refused in words where it
+/// holds none, or it or its name is on the list already: pages and answers name a repository by its folder's name.
+pub fn with_folder(text: &str, folder: &str, repository: impl Fn(&Path) -> bool) -> Result<(String, String), String> {
+    let folder = folder.trim().trim_matches('"').trim_end_matches(['/', '\\']);
+    let path = Path::new(folder);
+    let name = path.file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default();
+    if !path.is_absolute() || name.is_empty() {
+        return Err(format!("{folder} is not a project's folder"));
+    }
+    if !repository(path) {
+        return Err(format!("{folder} is not kept with git: there is no .git in it"));
+    }
+    let games = parse(text)?;
+    let same = |a: &str, b: &str| a.replace('\\', "/").to_lowercase() == b.replace('\\', "/").to_lowercase();
+    for game in &games {
+        for listed in &game.repositories {
+            if same(&listed.path.to_string_lossy(), folder) {
+                return Err(format!("{folder} is on your list already, under {}", game.name));
+            }
+            if same(&listed.name, &name) {
+                return Err(format!(
+                    "{} on your list has a folder called {name} already, and the pages tell them apart by that name",
+                    game.name
+                ));
+            }
+        }
+    }
+    // A game's own id is left for the game: a plugin that knows it by that id would take this folder for it.
+    let id = id_for(&name, |id| {
+        games.iter().any(|game| game.id == id)
+            || crate::plugins::all().iter().any(|plugin| plugin.games.iter().any(|game| game == id))
+    });
+    let mut document: serde_json::Value =
+        serde_json::from_str(text.trim_start_matches('\u{feff}')).map_err(|problem| problem.to_string())?;
+    document
+        .get_mut("games")
+        .and_then(serde_json::Value::as_array_mut)
+        .ok_or("the list has no games")?
+        .push(serde_json::json!({ "id": id, "name": name, "kind": GameKind::Tools, "repositories": [folder] }));
+    let written = serde_json::to_string_pretty(&document).map_err(|problem| problem.to_string())? + "\n";
+    if !parse(&written)?.iter().any(|game| game.id == id) {
+        return Err("the new list did not read back with the project in it; nothing was written".to_owned());
+    }
+    Ok((written, id))
+}
+
+/// Adds a project's folder to the list, starting the list where there is none (0.240.0). Returns the list's path and the entry's id.
+pub fn add_folder(folder: &str) -> Result<(PathBuf, String), Failure> {
+    add_folder_at(&list_path(), folder)
+}
+
+pub fn add_folder_at(path: &Path, folder: &str) -> Result<(PathBuf, String), Failure> {
+    let there = match fs::read_to_string(path) {
+        Ok(text) => Some(text),
+        Err(problem) if problem.kind() == ErrorKind::NotFound => None,
+        Err(problem) => return Err(Failure::new(FailureCode::ListUnreadable, problem.to_string())),
+    };
+    // A list begun this way takes the folder's own parent as its root, so the projects beside it are offered with a game later.
+    let empty = || {
+        let root = Path::new(folder.trim().trim_matches('"')).parent().map(|parent| parent.display().to_string());
+        serde_json::json!({ "schema_version": SCHEMA_VERSION, "root": root, "games": [] }).to_string()
+    };
+    let text = there.clone().unwrap_or_else(empty);
+    let (written, id) = with_folder(&text, folder, |folder| folder.join(".git").exists()).map_err(Failure::refused)?;
+    put(path, there.as_deref(), &written)?;
+    Ok((path.to_path_buf(), id))
+}
+
+/// Writes the list: as it was, kept beside it when there was one (`BEFORE_ADD`), the new one written whole and then put in its place.
+fn put(path: &Path, before: Option<&str>, written: &str) -> Result<(), Failure> {
+    let folder = path.parent().map(Path::to_path_buf).unwrap_or_default();
+    let failed = |problem: std::io::Error| Failure::new(FailureCode::WriteFailed, problem.to_string());
+    fs::create_dir_all(&folder).map_err(failed)?;
+    if let Some(before) = before {
+        fs::write(folder.join(BEFORE_ADD), before).map_err(failed)?;
+    }
+    let fresh = folder.join("games.json.new");
+    fs::write(&fresh, written).map_err(failed)?;
+    fs::rename(&fresh, path).map_err(failed)
+}
+
 /// Adds a game to the list: the list as it was is kept beside it (`BEFORE_ADD`), the new one written whole and then put in its
 /// place. Returns the list's path. Refused in words, writing nothing, when there is no list or the game cannot be added.
 pub fn add(game: &NewGame) -> Result<PathBuf, Failure> {
@@ -453,12 +556,7 @@ pub fn add(game: &NewGame) -> Result<PathBuf, Failure> {
         Err(problem) => return Err(Failure::new(FailureCode::ListUnreadable, problem.to_string())),
     };
     let written = with_game(&text, game, Path::is_dir).map_err(Failure::refused)?;
-    let folder = path.parent().map(Path::to_path_buf).unwrap_or_default();
-    let failed = |problem: std::io::Error| Failure::new(FailureCode::WriteFailed, problem.to_string());
-    fs::write(folder.join(BEFORE_ADD), &text).map_err(failed)?;
-    let fresh = folder.join("games.json.new");
-    fs::write(&fresh, written).map_err(failed)?;
-    fs::rename(&fresh, &path).map_err(failed)?;
+    put(&path, Some(&text), &written)?;
     Ok(path)
 }
 

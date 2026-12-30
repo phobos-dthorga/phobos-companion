@@ -1415,6 +1415,12 @@ async fn add_game(game: companion_core::games::NewGame) -> Result<games_page::Ad
     blocking(move || games_page::add(&game)).await
 }
 
+/// Adds the folder of a project that is no game, once the person picked it (0.240.0); starts the list where there is none.
+#[tauri::command]
+async fn add_project_folder(folder: String) -> Result<games_page::Added, Failure> {
+    blocking(move || games_page::add_folder(&folder)).await
+}
+
 /// Starts an empty games list on First steps, with the folder the person's projects are in if they chose one (0.35.0).
 #[tauri::command]
 async fn start_games_list(root: Option<String>) -> Result<String, Failure> {
@@ -1471,6 +1477,12 @@ async fn sessions_checkouts(on_progress: Channel<kit::Progress>) -> Result<serde
 #[tauri::command]
 async fn sessions_clashes(on_progress: Channel<kit::Progress>) -> Result<serde_json::Value, Failure> {
     queued(None, move || sessions_page::clashes(Some(&hearing(on_progress)))).await
+}
+
+/// What lets sessions work together and is not in Claude Code's settings yet, with the lines to add (0.240.0). Only reads.
+#[tauri::command]
+async fn sessions_setup() -> Result<serde_json::Value, Failure> {
+    blocking(sessions_page::setup).await
 }
 
 /// Puts one waiting session next, or takes its mark off again, on the owner's press (0.236.0).
@@ -1773,11 +1785,12 @@ async fn chat_end() -> Result<(), Failure> {
 #[tauri::command]
 async fn answer_decision(
     repository: String,
+    root: String,
     id: String,
     option: String,
     words: String,
 ) -> Result<decisions_page::AnswerResult, Failure> {
-    blocking(move || decisions_page::answer(&repository, &id, &option, &words)).await
+    blocking(move || decisions_page::answer(&repository, &root, &id, &option, &words)).await
 }
 
 /// Keeps a finding as a question for the owner, in this program's folder, once they press Make this a question (0.153.0).
@@ -3684,6 +3697,7 @@ pub fn run() {
             story_last_words,
             sessions_checkouts,
             sessions_clashes,
+            sessions_setup,
             sessions_put_next,
             sessions_away,
             decisions_list,
@@ -3803,6 +3817,7 @@ pub fn run() {
             pick_path,
             steam_games,
             add_game,
+            add_project_folder,
             game_screenshots,
             screenshot,
             theme_status,

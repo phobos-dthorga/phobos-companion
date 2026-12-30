@@ -26,6 +26,11 @@
     decisions: "plugins-sign-decisions",
   };
 
+  /** An agent program whose own records show it has worked here (0.240.0), by the name the host gives it, as a message key. */
+  const PROGRAM_WORDS: Record<string, string> = {
+    "claude-code": "plugins-sign-claude-code",
+  };
+
   let unread = $state<string | null>(null);
   let busy = $state(false);
   let said = $state<{ plugin: PluginId; ok: boolean; words: string } | null>(
@@ -69,6 +74,8 @@
         repository: sign.repository ?? "",
       });
     if (sign.kind === "game") return t("plugins-sign-game");
+    if (sign.kind === "program")
+      return t(PROGRAM_WORDS[sign.what] ?? "plugins-sign-program");
     return t(DATA_WORDS[sign.what] ?? "plugins-sign-data");
   }
 

@@ -102,6 +102,7 @@
   import ExplorerPage from "./lib/explorer/ExplorerPage.svelte";
   import GuidePage from "./lib/guide/GuidePage.svelte";
   import FirstSteps from "./lib/home/FirstSteps.svelte";
+  import NoGameYet from "./lib/home/NoGameYet.svelte";
   import Crest from "./lib/shell/Crest.svelte";
   import PageFrame from "./lib/shell/PageFrame.svelte";
   import {
@@ -457,16 +458,17 @@
     </span>
     {#if selected}
       <PictureButton game={selected.name} page={t(`page-${page}`)} />
-      {#if agents.shown}
-        <ScreenNoteButton game={selected.name} page={t(`page-${page}`)} />
-      {:else}
-        <ReportButton page={t(`page-${page}`)} />
-        <ScreenNoteButton
-          game={selected.name}
-          page={t(`page-${page}`)}
-          sessions={false}
-        />
-      {/if}
+    {/if}
+    {#if agents.shown && home.state !== "reading"}
+      <!-- With no game too (0.240.0): a question about a decision is asked through it. -->
+      <ScreenNoteButton game={selected?.name ?? ""} page={t(`page-${page}`)} />
+    {:else if selected}
+      <ReportButton page={t(`page-${page}`)} />
+      <ScreenNoteButton
+        game={selected.name}
+        page={t(`page-${page}`)}
+        sessions={false}
+      />
     {/if}
     <span class="look-again">
       {#if !looking && home.state === "ready"}
@@ -861,6 +863,8 @@
     <div class="eyebrow accent">{t("home-kicker")}</div>
     <h1>{t("home-failed-title")}</h1>
     <FailurePanel failure={home.failure} onretry={refresh} />
+  {:else if page !== "home"}
+    <NoGameYet {page} />
   {:else}
     <FirstSteps
       listFound={home.home.list_found}

@@ -170,3 +170,22 @@ fn a_method_pattern_is_one_line_of_a_names_marks() {
     assert!(!method_pattern("A\nB"));
     assert!(!method_pattern(&"x".repeat(MAX_METHOD + 1)));
 }
+
+#[test]
+fn a_folder_is_known_as_the_kit_shows_it() {
+    use std::path::Path;
+    let real = Path::new("C:\\Users\\sample\\Notes");
+    let home = Some("C:\\Users\\sample\\");
+    for shown in ["C:\\Users\\sample\\Notes", "c:/users/sample/notes/", "~\\Notes", "~/notes"] {
+        assert!(same_folder_from(home, shown, real), "{shown}");
+    }
+    for shown in ["", "~", "~tes", "Notes", "C:\\Users\\sample", "~\\Other"] {
+        assert!(!same_folder_from(home, shown, real), "{shown}");
+    }
+    // Another folder with the same ending is not the one in the home folder.
+    for other in ["D:\\work\\Notes", "C:\\Users\\sample\\old\\Notes"] {
+        assert!(!same_folder_from(home, "~\\Notes", Path::new(other)), "{other}");
+    }
+    assert!(!same_folder_from(None, "~\\Notes", real));
+    assert!(!same_folder_from(None, "", Path::new("")));
+}

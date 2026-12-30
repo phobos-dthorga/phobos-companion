@@ -59,6 +59,7 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 | 71 | The page list's first group (0.238.0) | Look at the top of the page list | **Agents** stands above Play, with Sessions and The night's story. The keys that open them are the same as before |
 | 72 | Its last words (0.238.0) | On The night's story, press **Its last words** on a session you know, read it, then press **Hide its last words** | It is what that session said last that night, easy to read across the page's width, and gone after the second press |
 | 73 | Its last words in a picture (0.238.0) | Press **Its last words**, then take a picture of the page | The picture covers the words, and the page still shows them afterwards |
+| 80 | A name where nobody noted who changed a file (0.240.0) | On **Sessions**, read **Where work would clash** for a line saying **works in this folder** | The session it names is the one running in that folder, and the page does not say it changed the file |
 | 74 | A session told as it edits (kit 1.375.0) | On an evening with several sessions, read **Where work would clash**, then the sessions it names | A session that edits such a file says so soon after, and the two settle it between them without you |
 
 ## Tests
@@ -88,6 +89,7 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 
 | # | What it shows | What to do | What passes |
 | --- | --- | --- | --- |
+| 81 | A question in a session's own worktree (0.240.0) | Press **D** while a session works in a worktree of its own and has a question there | The question is listed, and under its repository's name it says **in the session's own worktree** and which |
 | 51 | An older answer set aside (0.232.0) | Press **D** and look down the open questions | Most times nothing new shows. A question whose id was used before says **An older answer under this id was set aside** under its name, and is open, with the agent's lean chosen rather than your old answer |
 
 ## Picks
@@ -157,6 +159,8 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 
 | # | What it shows | What to do | What passes |
 | --- | --- | --- | --- |
+| 82 | A project that isn't a game (0.240.0) | Press **S**, open **Games**, press **Choose the project's folder…** and pick a folder of yours that is kept with git and not on your list yet | It says it was added, and its name is in the menu at the top. Choose it there: Home and Changes show its commits |
+| 83 | The Guide on working together (0.240.0) | Press **F1**, search for **work together**, and open **Let agent sessions work together** | You could follow it from its words alone, and nothing in it assumes you know our repositories. **Copy the words for CLAUDE.md** is where it says |
 | 58 | A setting that is a choice (0.235.0) | Press **S**, open **Folders and files**, and press **When an agent's check fails** | Five buttons in plain words, with the one in use marked. A press on another marks it, and **Use the default** puts the first back |
 
 ## Pictures

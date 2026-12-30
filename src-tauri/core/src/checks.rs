@@ -101,6 +101,27 @@ pub fn method_pattern(text: &str) -> bool {
         && text.chars().all(|c| c.is_alphanumeric() || "._+<>,[]`*?$ ".contains(c))
 }
 
+/// The person's home folder, which the kit writes as `~`.
+pub fn home() -> Option<String> {
+    std::env::var("USERPROFILE").or_else(|_| std::env::var("HOME")).ok()
+}
+
+/// Whether a folder as the kit shows it, the home folder written as `~`, is this one, however its letters and slashes are written.
+pub fn same_folder(shown: &str, real: &std::path::Path) -> bool {
+    same_folder_from(home().as_deref(), shown, real)
+}
+
+/// The same with the home folder given: another folder with the same ending is not this one.
+fn same_folder_from(home: Option<&str>, shown: &str, real: &std::path::Path) -> bool {
+    let plain = |text: &str| text.replace('\\', "/").trim_end_matches('/').to_lowercase();
+    let shown = plain(shown);
+    let whole = match shown.strip_prefix('~') {
+        Some(rest) if rest.is_empty() || rest.starts_with('/') => home.map(|home| plain(home) + rest),
+        _ => Some(shown),
+    };
+    whole.is_some_and(|whole| !whole.is_empty() && whole == plain(&real.to_string_lossy()))
+}
+
 #[cfg(test)]
 #[path = "tests/checks.rs"]
 mod tests;

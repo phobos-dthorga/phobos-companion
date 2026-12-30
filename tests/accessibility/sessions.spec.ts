@@ -308,11 +308,22 @@ const CLASHES = {
       root: "C:\\Sample\\fourth-mods",
       pieces: 0,
       old: 0,
-      refusal: "it has no main branch on a remote",
+      refusal: "it has no main branch, so nothing is on its way there",
       clashes: [],
     },
   ],
   at: NOW.toISOString(),
+};
+
+/** Everything set up, as on a computer where the lines were added. */
+const SET_UP = {
+  file: "~\\.claude\\settings.json",
+  parts: [
+    { id: "away", words: "", set: true },
+    { id: "answers", words: "", set: true },
+    { id: "holds", words: "", set: true },
+  ],
+  lines: null,
 };
 
 async function start(page: Page, answers: Record<string, Answer> = {}) {
@@ -327,6 +338,7 @@ async function start(page: Page, answers: Record<string, Answer> = {}) {
       result: { ok: true, id: "c3", by: "Stone walls", marked: true },
     },
     sessions_away: { result: { ...NOBODY_AWAY, away: true } },
+    sessions_setup: { result: SET_UP },
     decisions_list: { result: [] },
     ...answers,
   });
@@ -470,7 +482,7 @@ test.describe("The Sessions page", () => {
       "1 piece of work that nobody touched for seven days is left out.",
     );
     await expect(clashes).toContainText(
-      "Not looked at: fourth-mods. It sends no work to a shared main branch, such as one on GitHub",
+      "Not looked at: fourth-mods. It has no main branch, so nothing there is on its way to one",
     );
     await expect(clashes).toContainText(/press Look again. Read \d/);
     await expect(clashes).toContainText("Boat engines, Garden beds");
@@ -529,7 +541,8 @@ test.describe("The Sessions page", () => {
         result: {
           ...ANSWER,
           lines: [],
-          runs: [],
+          // One of two days ago: the line is used here, and nothing ran today.
+          runs: [run("old", "Boat engines", 60 * 48, 7)],
           sessions: [],
           claims: [],
           landings: [],
@@ -546,9 +559,6 @@ test.describe("The Sessions page", () => {
     await expect(page.getByText("so the dragon sleeps")).toBeVisible();
     await expect(page.locator(".dragon .flame")).toHaveCount(0);
     await expect(page.locator(".dragon .closed")).toHaveCount(1);
-    await expect(
-      page.getByText("No session has joined the line."),
-    ).toBeVisible();
     await expect(
       page.getByText("No agent session is at work here"),
     ).toBeVisible();
@@ -676,9 +686,7 @@ test.describe("Home's line on the sessions", () => {
     await expect(line).not.toContainText("are turned back until");
     await line.getByRole("button", { name: "How to set it up" }).click();
     await expect(
-      page.getByRole("heading", {
-        name: "Go to sleep while agent sessions keep working",
-      }),
+      page.getByRole("heading", { name: "Who is at work on this PC" }),
     ).toBeVisible();
   });
 

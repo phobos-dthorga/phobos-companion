@@ -1,7 +1,13 @@
 import { ask, progressChannel } from "../shell/desktopClient";
 import type { OnProgress } from "../shell/progress";
 import type { Failed } from "../shell/types";
-import type { Checkout, ClashesAnswer, Pressed, SessionsAnswer } from "./types";
+import type {
+  Checkout,
+  ClashesAnswer,
+  Pressed,
+  SessionsAnswer,
+  SetUp,
+} from "./types";
 
 type Ready<T> = { state: "ready"; answer: T };
 
@@ -32,6 +38,11 @@ export async function readClashes(
     { onProgress: progressChannel(onProgress) },
     ready,
   );
+}
+
+/** What lets sessions work together and is not in Claude Code's settings yet, with the lines to add (0.240.0). Only reads. */
+export async function readSetUp(): Promise<Ready<SetUp> | Failed> {
+  return ask<SetUp, Ready<SetUp>>("sessions_setup", {}, ready);
 }
 
 /** Puts one waiting session next, or takes its mark off again, on the person's press. */

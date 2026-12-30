@@ -2,14 +2,14 @@
   import { t } from "../i18n/runtime";
   import { go } from "../navigation/navigation.svelte";
   import { agents } from "../agents/state.svelte";
-  import GuideLink from "../guide/GuideLink.svelte";
   import { every } from "../shell/every";
   import { thisPage } from "../shell/thisPage.svelte";
   import { readSessions, sayAway } from "./desktopClient";
   import Eye from "./Eye.svelte";
   import {
-    answerWords,
     keyed,
+    leadWords,
+    lineUnused,
     linesOf,
     live,
     stretches,
@@ -27,7 +27,8 @@
   let {
     game,
     onanswer,
-  }: { game: string; onanswer?: (answer: SessionsAnswer) => void } = $props();
+  }: { game: string | null; onanswer?: (answer: SessionsAnswer) => void } =
+    $props();
 
   const { whileShown, locked } = thisPage();
   const AGAIN_MS = 60_000;
@@ -69,10 +70,12 @@
     if (!answer) return "";
     const main = live(linesOf(answer).main, now);
     const order = turns(main, stretches(answer.runs, now), now);
-    return answerWords(main, order)
+    return leadWords(answer, main, order)
       .map((words) => t(words.key, words.args))
       .join(" ");
   });
+  /** Where nobody uses the line, the first sentence says already how many wait for you. */
+  const saysForYou = $derived(answer !== null && lineUnused(answer));
   const forYou = $derived(
     answer?.sessions.filter((session) => session.doing === "you") ?? [],
   );
@@ -86,11 +89,13 @@
           ? "you"
           : linesOf(answer).main.holder
             ? "working"
-            : "idle"}
+            : saysForYou && answer.counts.working > 0
+              ? "working"
+              : "idle"}
       />
       <p>
         {said}
-        {#if forYou.length > 0}
+        {#if forYou.length > 0 && !saysForYou}
           <strong>{t("sessions-for-you", { count: forYou.length })}</strong>
         {/if}
       </p>
@@ -128,14 +133,29 @@
         {/if}
       </div>
     </div>
-    {#if answer.away.hook === false}
+    {#if answer.away.hook !== true}
       <div class="unset small">
-        <span>{t("sessions-no-hook")}</span>
-        <GuideLink
-          entry="task-off-to-sleep"
-          words={t("sessions-no-hook-how")}
-        />
+        <span
+          >{t(
+            answer.away.hook === null
+              ? "sessions-hook-unknown"
+              : "sessions-no-hook",
+          )}</span
+        >
+        <button
+          type="button"
+          class="action"
+          onclick={() =>
+            go({ page: "sessions", game, focus: { set: "up" }, dialog: null })}
+          >{t("sessions-no-hook-how")}</button
+        >
       </div>
+      {#if answer.away.away}
+        <p class="small">
+          {t("sessions-away-unset")}
+          <When iso={answer.away.since} {now} />
+        </p>
+      {/if}
     {:else if answer.away.away}
       <p class="small">
         {t("sessions-away")}

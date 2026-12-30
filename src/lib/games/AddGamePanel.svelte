@@ -155,6 +155,7 @@
     <p class="muted small where">
       {t("games-list-file", { path: steam.list_file })}
     </p>
+    {#if steam.games.length === 0}<p>{t("games-none-installed")}</p>{/if}
     <ul class="steam" aria-label={t("games-steam-label")}>
       {#each offered(steam.games) as game (game.appId)}
         <li>

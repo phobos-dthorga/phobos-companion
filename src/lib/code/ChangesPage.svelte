@@ -10,7 +10,7 @@
   import { waitingOn } from "../tests/links";
   import type { TestList } from "../tests/types";
   import { openDialog } from "../navigation/navigation.svelte";
-  import { onMount } from "svelte";
+  import { onMount, tick } from "svelte";
   import type { GameHome } from "../home/types";
   import { t } from "../i18n/runtime";
   import AskSession from "../notes/AskSession.svelte";
@@ -23,8 +23,14 @@
     codeLabel,
     releasedCount,
     sections,
+    UNRELEASED,
     versionWords,
   } from "../changelog/presentation";
+  import Clutch from "./Clutch.svelte";
+  import { drawEgg } from "./clutchEgg";
+  import ClutchEgg from "./ClutchEgg.svelte";
+  import { COLOURS, looksOf } from "./clutchLooks";
+  import ClutchMark from "./ClutchMark.svelte";
   import RichText from "../shell/RichText.svelte";
   import RepositoryCommits from "./RepositoryCommits.svelte";
   import Pager from "../shell/Pager.svelte";
@@ -36,6 +42,7 @@
   import type {
     ChangelogEntry,
     ChangelogList,
+    ChangelogVersion,
     ChangesReading,
     EntryRequest,
   } from "./types";
@@ -120,6 +127,44 @@
   /** A page turn is a step, so Back turns back. */
   function turn(page: number) {
     go({ ...here(), focus: { ...here().focus, page: String(page) } });
+  }
+
+  /** Every section the chosen changelog uses has one look, so it keeps it from page to page (0.241.0). */
+  const looks = $derived(
+    looksOf(
+      (chosen?.log.versions ?? []).flatMap((v) =>
+        v.entries.map((e) => e.section),
+      ),
+    ),
+  );
+  const pageAt = (page: number) =>
+    page < 1 || page > paged.pages
+      ? []
+      : pageOf(fitting, page, VERSIONS_PER_PAGE).items.map(asEgg);
+
+  function asEgg(version: ChangelogVersion) {
+    return {
+      version: version.version,
+      sections: version.entries.map((e) => e.section),
+      waiting: chosen
+        ? waitingOn(testLists, chosen.log.product, version.version).length
+        : 0,
+      hatching: version.version === UNRELEASED,
+    };
+  }
+
+  /** A section this short is never parted from its heading by the end of a column. */
+  const SHORT = 4;
+
+  const uid = $props.id();
+  const headingId = (index: number) => `${uid}-version-${index}`;
+
+  /** From an egg to its version's own panel: the keyboard goes to its heading. */
+  async function jump(index: number) {
+    await tick();
+    const heading = document.getElementById(headingId(index));
+    heading?.scrollIntoView({ block: "start" });
+    heading?.focus({ preventScroll: true });
   }
 
   function keyOf(choice: Choice) {
@@ -212,131 +257,140 @@
   />
 {:else if chosen}
   {@render toggles()}
-  <p class="muted where">
-    {t("changes-where", {
-      repository: chosen.repository,
-      path: chosen.log.changelog,
-    })}
-    <button type="button" class="action" onclick={() => load(true)}>
-      {t("changes-read-again")}
-    </button>
-  </p>
+  <div class="tools">
+    <FilterBox
+      bind:value={filterText}
+      label={t("changes-filter")}
+      shown={fitting.length}
+      total={chosen.log.versions.length}
+    />
+    <p class="muted where">
+      {t("changes-where", {
+        repository: chosen.repository,
+        path: chosen.log.changelog,
+      })}
+      <button type="button" class="action" onclick={() => load(true)}>
+        {t("changes-read-again")}
+      </button>
+    </p>
+  </div>
 
-  <FilterBox
-    bind:value={filterText}
-    label={t("changes-filter")}
-    shown={fitting.length}
-    total={chosen.log.versions.length}
+  <Clutch
+    versions={pageAt(paged.page)}
+    older={pageAt(paged.page + 1)}
+    newer={pageAt(paged.page - 1)}
+    {looks}
+    none={t(
+      chosen.log.versions.length > 0
+        ? "changes-clutch-none-fit"
+        : "changes-clutch-none",
+    )}
+    onpick={(index) => void jump(index)}
+    onturn={(way) => turn(paged.page + (way === "older" ? 1 : -1))}
   />
   {@render pager()}
-  {#each paged.items as version (version.version)}
+  {#each paged.items as version, index (version.version)}
     {@const runs = commitRuns(version.entries)}
     {@const waiting = waitingOn(testLists, chosen.log.product, version.version)}
     <section class="panel" aria-label={version.version} data-ask>
-      <div class="version-head">
-        <h2>
-          {versionWords(version.version)}
-          {#if version.heading}
-            <span class="muted heading-rest">{version.heading}</span>
+      <div class="version">
+        <header class="about">
+          <div class="title">
+            {@render egg(version, index)}
+            <h2 id={headingId(index)} tabindex="-1">
+              <span class="number">{versionWords(version.version)}</span>
+              {#if version.heading}
+                <span class="muted heading-rest">{version.heading}</span>
+              {/if}
+            </h2>
+          </div>
+          {#if version.summary}
+            <p class="summary">
+              <RichText text={version.summary} />
+            </p>
           {/if}
-        </h2>
-        {#if runs.length === 1}
-          <button
-            type="button"
-            class="action"
-            aria-label={t("code-show-version-for", {
-              version: versionWords(version.version),
-            })}
-            onclick={() => show(chosen, runs[0][0])}
-          >
-            {t("code-show-version")}
-          </button>
+          {#if version.entries.length > 0}
+            <div class="asks">
+              {#if runs.length === 1}
+                <button
+                  type="button"
+                  class="action main"
+                  aria-label={t("code-show-version-for", {
+                    version: versionWords(version.version),
+                  })}
+                  onclick={() => show(chosen, runs[0][0])}
+                >
+                  {t("code-show-version")}
+                </button>
+              {/if}
+              {#if ai.status?.ready}
+                <AskAi
+                  key={`version-${version.version}`}
+                  button={t("summarise-button")}
+                  prepare={() =>
+                    prepareVersion(
+                      game.id,
+                      chosen.repository,
+                      chosen.log.changelog,
+                      version.version,
+                    )}
+                />
+              {/if}
+              <AskSession
+                about={t("changes-ask", {
+                  product: chosen.log.product,
+                  version: versionWords(version.version),
+                })}
+                question={t("changes-ask-question")}
+              />
+            </div>
+          {/if}
+        </header>
+        <div class="told-in">
+          {#if version.entries.length === 0}
+            <p class="muted">{t("changes-no-entries")}</p>
+          {:else if runs.length === 1}
+            <div class="columns">{@render entriesOf(version.entries)}</div>
+          {:else}
+            <p class="muted small">
+              {t("changes-several-commits", { count: runs.length })}
+            </p>
+            <div class="columns">
+              {#each runs as run, runIndex (runIndex)}
+                <div class="run">
+                  {@render entriesOf(run)}
+                  <button
+                    type="button"
+                    class="action run-button"
+                    aria-label={codeLabel(run)}
+                    onclick={() => show(chosen, run[0])}
+                  >
+                    {run.length > 1
+                      ? t("code-show-run", { count: run.length })
+                      : t("code-show")}
+                  </button>
+                </div>
+              {/each}
+            </div>
+          {/if}
+        </div>
+        {#if waiting.length > 0}
+          <div class="waiting">
+            <span class="muted">{t("changes-tests-waiting")}</span>
+            {#each waiting as found (`${found.repository}/${found.row.id}`)}
+              <button
+                type="button"
+                class="action row"
+                onclick={() => openRow(found.repository, found.row.id)}
+                >{t("changes-test-row", {
+                  row: found.row.id,
+                  title: found.row.title,
+                })}</button
+              >
+            {/each}
+          </div>
         {/if}
       </div>
-      {#if version.summary}
-        <p class="summary">{version.summary}</p>
-      {/if}
-      {#if ai.status?.ready && version.entries.length > 0}
-        <AskAi
-          key={`version-${version.version}`}
-          button={t("summarise-button")}
-          prepare={() =>
-            prepareVersion(
-              game.id,
-              chosen.repository,
-              chosen.log.changelog,
-              version.version,
-            )}
-        />
-      {/if}
-      {#if version.entries.length > 0}
-        <AskSession
-          about={t("changes-ask", {
-            product: chosen.log.product,
-            version: versionWords(version.version),
-          })}
-          question={t("changes-ask-question")}
-          row
-        />
-      {/if}
-      {#if waiting.length > 0}
-        <div class="waiting">
-          <span class="muted">{t("changes-tests-waiting")}</span>
-          {#each waiting as found (`${found.repository}/${found.row.id}`)}
-            <button
-              type="button"
-              class="action"
-              onclick={() => openRow(found.repository, found.row.id)}
-              >{t("changes-test-row", {
-                row: found.row.id,
-                title: found.row.title,
-              })}</button
-            >
-          {/each}
-        </div>
-      {/if}
-      {#if version.entries.length === 0}
-        <p class="muted">{t("changes-no-entries")}</p>
-      {:else if runs.length === 1}
-        {#each sections(version.entries) as section (section.section)}
-          {#if section.section}
-            <h3>{section.section}</h3>
-          {/if}
-          <ul class="entries">
-            {#each section.entries as entry, index (index)}
-              <li><RichText text={entry.text} /></li>
-            {/each}
-          </ul>
-        {/each}
-      {:else}
-        <p class="muted small">
-          {t("changes-several-commits", { count: runs.length })}
-        </p>
-        {#each runs as run, runIndex (runIndex)}
-          <div class="run">
-            {#each sections(run) as section (section.section)}
-              {#if section.section}
-                <h3>{section.section}</h3>
-              {/if}
-              <ul class="entries">
-                {#each section.entries as entry, index (index)}
-                  <li><RichText text={entry.text} /></li>
-                {/each}
-              </ul>
-            {/each}
-            <button
-              type="button"
-              class="action run-button"
-              aria-label={codeLabel(run)}
-              onclick={() => show(chosen, run[0])}
-            >
-              {run.length > 1
-                ? t("code-show-run", { count: run.length })
-                : t("code-show")}
-            </button>
-          </div>
-        {/each}
-      {/if}
     </section>
   {/each}
   {@render pager()}
@@ -350,6 +404,49 @@
   {/if}
   <p class="muted how">{t("changes-how")}</p>
 {/if}
+
+{#snippet egg(version: ChangelogVersion, index: number)}
+  {@const drawn = drawEgg({
+    version: version.version,
+    sections: version.entries.map((e) => e.section),
+    looks,
+    // Drawn at twice its size on the page, so its bands are as many as the large one's.
+    height: 184,
+    rows: 7,
+    hatching: version.version === UNRELEASED,
+  })}
+  <svg
+    class="own-egg"
+    viewBox={`-1 -1 ${drawn.width + 2} ${drawn.height + 2}`}
+    aria-hidden="true"
+  >
+    <ClutchEgg egg={drawn} id={`${uid}-own-${index}`} />
+  </svg>
+{/snippet}
+
+{#snippet entriesOf(entries: ChangelogEntry[])}
+  {@const parts = sections(entries)}
+  {#each parts as section (section.section)}
+    {@const look = looks.get(section.section)}
+    <div
+      class="section"
+      class:whole={parts.length > 1 && section.entries.length <= SHORT}
+      style:--look={look && COLOURS[look.colour]}
+    >
+      {#if section.section}
+        <div class="section-head">
+          {#if look}<ClutchMark section={section.section} {look} />{/if}
+          <h3>{section.section}</h3>
+        </div>
+      {/if}
+      <ul class="entries">
+        {#each section.entries as entry, index (index)}
+          <li><RichText text={entry.text} /></li>
+        {/each}
+      </ul>
+    </div>
+  {/each}
+{/snippet}
 
 {#snippet toggles()}
   <div class="toggles" role="group" aria-label={t("changes-products-label")}>
@@ -401,51 +498,131 @@
 {/snippet}
 
 <style>
+  .tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 24px;
+    margin-top: 12px;
+  }
+
+  .tools > :global(.filter-box) {
+    flex: 1 1 20rem;
+    margin-bottom: 0;
+  }
+
   .where {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 6px 16px;
-    margin-block: 10px 6px;
+    margin-block: 6px;
     font-size: var(--type-small);
     overflow-wrap: anywhere;
   }
 
-  .version-head {
+  .panel {
+    container-type: inline-size;
+  }
+
+  .version {
+    display: grid;
+    gap: 14px 40px;
+  }
+
+  .about {
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .about > :global(*) {
+    max-width: 100%;
+  }
+
+  .title {
+    display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 6px 16px;
+    gap: 16px;
+    min-width: 0;
   }
 
-  .run {
-    margin-block: 8px 12px;
-    padding-inline-start: 12px;
-    border-inline-start: 2px solid var(--colour-line);
-  }
-
-  .run-button {
-    margin-top: 6px;
-  }
-
-  .small {
-    margin-block: 4px;
-    font-size: var(--type-small);
+  .own-egg {
+    flex: none;
+    width: 74px;
+    height: 96px;
   }
 
   h2 {
-    margin: 0 0 4px;
+    min-width: 0;
+    scroll-margin-top: 54px;
+    overflow-wrap: anywhere;
+  }
+
+  .number {
+    display: block;
     font-family: var(--font-display);
-    font-size: 1.375rem;
+    font-size: 2rem;
     font-weight: 600;
+    line-height: 1.1;
   }
 
   .heading-rest {
-    margin-inline-start: 10px;
-    font-family: var(--font-body, inherit);
+    display: block;
+    margin-top: 6px;
+    font-family: var(--font-body);
     font-size: var(--type-small);
     font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .summary {
+    max-width: 68ch;
+    line-height: 1.55;
+  }
+
+  /* The one press most people come for: the theme's accent, with its background's colour as the words. */
+  .main {
+    font-weight: 600;
+    color: var(--colour-canvas);
+    background: var(--colour-accent);
+  }
+
+  :global(:root) .main.main:not(:disabled) {
+    background-image: none;
+  }
+
+  .main:hover {
+    background: color-mix(
+      in oklab,
+      var(--colour-accent),
+      var(--colour-text) 22%
+    );
+  }
+
+  .asks {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .asks :global(.action:not(.main)),
+  .row {
+    font-size: var(--type-small);
+    border-color: var(--colour-line);
+  }
+
+  .asks > :global(.ask) {
+    margin-block: 0;
+  }
+
+  .asks > :global(*) {
+    min-width: 0;
+    max-width: 100%;
   }
 
   .waiting {
@@ -453,32 +630,108 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 6px 8px;
-    margin: 0 0 8px;
+    padding-inline-start: 14px;
+    border-inline-start: 3px solid var(--colour-accent);
+    font-size: var(--type-small);
     overflow-wrap: anywhere;
   }
 
-  .summary {
-    max-width: 90ch;
-    margin: 0 0 8px;
-    font-size: var(--type-small);
+  .waiting > .muted {
+    flex-basis: 100%;
+  }
+
+  .row {
+    max-width: 34rem;
+    padding-block: 6px;
+    text-align: start;
+  }
+
+  .told-in {
+    min-width: 0;
+  }
+
+  /* As many columns as there is room for, none so wide that a line is hard to follow. */
+  .columns {
+    columns: 3 33rem;
+    column-gap: 44px;
+  }
+
+  .section {
+    margin-bottom: 18px;
+  }
+
+  .whole {
+    break-inside: avoid;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+    padding-bottom: 5px;
+    border-bottom: 2px solid color-mix(in oklab, var(--look), transparent 45%);
+    break-inside: avoid;
+    break-after: avoid;
   }
 
   h3 {
-    margin: 12px 0 4px;
-    font-size: var(--type-caption);
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.125rem;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--colour-text-muted);
   }
 
   .entries {
-    max-width: 110ch;
+    display: block;
+    max-width: 82ch;
     margin: 0;
-    padding-inline-start: 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
+    padding: 0;
+    list-style: none;
     font-size: var(--type-small);
+    line-height: 1.55;
+  }
+
+  .entries li {
+    position: relative;
+    margin-bottom: 9px;
+    padding-inline-start: 22px;
+    break-inside: avoid;
+  }
+
+  /* A small lozenge in the section's colour; the heading above it carries the word and the pattern. */
+  .entries li::before {
+    content: "";
+    position: absolute;
+    inset: 0.42em auto auto 5px;
+    width: 9px;
+    height: 12px;
+    background: var(--look, var(--colour-text-muted));
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  }
+
+  .run {
+    margin-bottom: 22px;
+    padding-inline-start: 14px;
+    border-inline-start: 2px solid var(--colour-line);
+  }
+
+  .run-button {
+    break-before: avoid;
+  }
+
+  .small {
+    margin-bottom: 12px;
+    font-size: var(--type-small);
+  }
+
+  @container (min-width: 1080px) {
+    .version {
+      grid-template-columns: minmax(20rem, 27rem) minmax(0, 1fr);
+    }
+
+    .waiting {
+      grid-column: 1 / -1;
+    }
   }
 </style>

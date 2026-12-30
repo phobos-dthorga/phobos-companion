@@ -2980,3 +2980,23 @@ the rest count as one more place in it. With hundreds of files a piece can be to
 
 **Agent choices, owner to revise:** the wing first until another is chosen; the choice is kept in the window's own storage, not in Settings; **The
 picture** is the first of the ways to read, in a row that is always first; O opens and folds it; plain blocks in a stark theme.
+
+## The clutch: the Changes page, drawn (built 31 Dec 2026, 0.241.0)
+
+**The second of the three pages the owner asked for** (their card of 30 Dec 2026, "Both, and Timeline too"). What it is drawn as is the agent's choice,
+for the owner to revise.
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | See at once which versions were large, and whether they added, mended or changed things, and go to one with a press |
+| What does it stop them doing? | Nothing. Every button the page had is there, and the page's own turning buttons too |
+| How does it change the way they work? | They choose a version by its size and its kinds, where they scrolled through a list from the top |
+| What outside it notices? | Nothing: it reads the same answer from the tools as before |
+
+**Risk: none (agent's grade).** Each version of the page is an egg, each entry one band of its shell. Six eggs are a page, as before, and the next page's and
+the last page's lie in small nests at the sides. A kind of entry has a pattern as well as a colour, so neither carries it alone; a kind outside
+the known ones takes a spare pattern, so it can look different in two changelogs.
+
+**What it cannot show:** how much an entry matters, or how long passed between two versions. **Only entries not yet in a version crack an egg**; a
+numbered version marked as a draft in its heading is drawn whole, with the word still in its panel. A shell with no room for every band says how many are
+drawn; the small egg at the head of a panel does not. In a stark theme the eggs are flat, with no cavern and no dragon.

@@ -4,6 +4,23 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.241.0] - 2026-12-31
+
+**Changes opens on a clutch of dragon's eggs, one for each version on the page.** For any repository with a changelog.
+
+### Added
+
+- **Each version is an egg.** Each band of its shell is one entry, coloured and patterned by its kind, such as Added or Fixed. More entries make a larger
+  egg, up to 13. Press one to go to its version.
+- **An egg not yet in a version is cracked, and lit from inside**, and the dragon round the nest has one eye open.
+- **A lantern beside an egg** says how many in-game tests still wait on that version.
+- **Nests at the sides** open the newer and the older versions, where the window is wide enough.
+
+### Changed
+
+- **Each version is a panel of its own**, with its entries under their kinds, and in columns where the window is wide. Its waiting tests stand after its
+  entries now.
+
 ## [0.240.1] - 2026-12-31
 
 **Mends in the code window, found by a second reader of 0.239.0's code.** With tool kit 1.377.2.

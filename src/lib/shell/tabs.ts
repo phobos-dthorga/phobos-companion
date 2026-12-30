@@ -117,6 +117,15 @@ export const PAGE_TABS: Partial<Record<PageName, Tab[]>> = {
     { id: "guards", words: "codehealth-tab-guards" },
     { id: "repeats", words: "codehealth-tab-repeats" },
   ],
+  // 0.234.0: Run together, a tick box over the designs before.
+  designs: [
+    {
+      id: "each",
+      words: "designs-tab-each",
+      keys: ["slice", "show", "order", "repository"],
+    },
+    { id: "together", words: "designs-tab-together" },
+  ],
   about: [
     { id: "version", words: "about-tab-version" },
     { id: "where", words: "about-tab-where" },

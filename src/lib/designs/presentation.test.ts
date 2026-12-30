@@ -4,7 +4,6 @@ import {
   builtPlace,
   askWords,
   clashSlices,
-  finishedApart,
   handoffOffer,
   holdsSlice,
   inList,
@@ -157,13 +156,29 @@ describe("the Designs page", () => {
     expect(isFinished(project("a", null, []))).toBe(false);
   });
 
-  it("keeps the finished designs apart, each part in the page's order, and finds a slice's design", () => {
-    const { going, finished } = finishedApart(projects(list));
-    expect(going.map((p) => p.project.id)).toEqual(["draft", "new"]);
-    expect(finished.map((p) => p.project.id)).toEqual(["old"]);
-    expect(holdsSlice(finished[0]!, "game-a/old-s1")).toBe(true);
-    expect(holdsSlice(finished[0]!, "game-b/old-s1")).toBe(false);
-    expect(holdsSlice(going[1]!, "game-a/new-s3")).toBe(true);
+  it("finds a slice's design, in its own repository only", () => {
+    const old = projects(list).find((p) => p.project.id === "old")!;
+    expect(isFinished(old.project)).toBe(true);
+    expect(holdsSlice(old, "game-a/old-s1")).toBe(true);
+    expect(holdsSlice(old, "game-b/old-s1")).toBe(false);
+  });
+
+  it("puts lists last changed on one day in the order of their newest go (0.234.0)", () => {
+    const go = (date: string) => ({ go: { date, words: "Go ahead" } });
+    const same = {
+      repositories: [
+        {
+          repository: "game-a",
+          root: "",
+          projects: [
+            project("a", "2026-12-30", [slice("a-s1", go("2026-12-20"))]),
+            project("b", "2026-12-30", [slice("b-s1", go("2026-12-29"))]),
+            project("c", "2026-12-30", [slice("c-s1")]),
+          ],
+        },
+      ],
+    };
+    expect(projects(same).map((p) => p.project.id)).toEqual(["b", "a", "c"]);
   });
 
   it("leaves a step it cannot work out as unknown, never as not done", () => {

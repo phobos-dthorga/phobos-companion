@@ -22,7 +22,18 @@ export interface Placed {
 export const STEPS = ["designed", "answered", "built", "seenInPlay"] as const;
 export type Step = (typeof STEPS)[number];
 
-/** Every project in every repository, the most recently worked on first; one never committed goes first, being newest. */
+/** The day of the newest go in a project, or "" with none. */
+function newestGo(project: Project): string {
+  return project.slices.reduce((newest, { go }) => {
+    const day = go !== null && typeof go === "object" ? go.date : "";
+    return day > newest ? day : newest;
+  }, "");
+}
+
+/**
+ * Every project in every repository, the most recently worked on first; one never committed goes first, being newest. Lists last
+ * changed on one day go by their newest go (0.234.0): a tidy of the records changes every list at once, and then says nothing.
+ */
 export function projects(list: DesignsList): Placed[] {
   const all = list.repositories.flatMap((r) =>
     r.projects.map((project) => ({ repository: r.repository, project })),
@@ -31,6 +42,7 @@ export function projects(list: DesignsList): Placed[] {
   return all.sort(
     (a, b) =>
       when(b).localeCompare(when(a)) ||
+      newestGo(b.project).localeCompare(newestGo(a.project)) ||
       a.repository.localeCompare(b.repository) ||
       a.project.id.localeCompare(b.project.id),
   );
@@ -77,17 +89,6 @@ export function isFinished(project: Project): boolean {
   return (
     firm.length > 0 && sketches.length === 0 && firm.every((s) => s.steps.built)
   );
-}
-
-/** The designs still going and the finished ones, each in the order given, so the page can fold the finished away. */
-export function finishedApart(placed: Placed[]): {
-  going: Placed[];
-  finished: Placed[];
-} {
-  return {
-    going: placed.filter((p) => !isFinished(p.project)),
-    finished: placed.filter((p) => isFinished(p.project)),
-  };
 }
 
 /** Whether a slice's key, as an address names it, is one of this design's. */

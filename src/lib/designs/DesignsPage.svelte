@@ -3,78 +3,86 @@
   import { toShowAtOnce, type KeptMark } from "../shell/desktopClient";
   import { onMount, tick, untrack } from "svelte";
   import { t } from "../i18n/runtime";
-  import { go } from "../navigation/navigation.svelte";
+  import { countUp } from "../shell/countUp";
   import FailurePanel from "../shell/FailurePanel.svelte";
+  import FilterBox from "../shell/FilterBox.svelte";
   import Placeholder from "../shell/Placeholder.svelte";
   import ProgressBar from "../shell/ProgressBar.svelte";
   import { heard, started } from "../shell/progress";
+  import Tabs from "../shell/Tabs.svelte";
+  import { tabsOf } from "../shell/tabs";
+  import { thisPage } from "../shell/thisPage.svelte";
   import type { Failure } from "../shell/types";
   import { keptDesigns, readDesigns } from "./desktopClient";
-  import HandoffPanel from "./HandoffPanel.svelte";
-  import RunTogether from "./RunTogether.svelte";
+  import DesignRow from "./DesignRow.svelte";
   import {
-    STEPS,
-    builtKey,
-    builtPlace,
-    finishedApart,
-    gameOf,
-    handoffOffer,
-    holdsSlice,
-    once,
-    parts,
-    projects,
-    seenCount,
-    sliceKey,
-    stepDone,
-    testPlace,
-    testRowKey,
-    testRows,
-    totals,
-    waitPlace,
-    type Placed,
-  } from "./presentation";
-  import { thisPage } from "../shell/thisPage.svelte";
-  import type { Built, DesignsList, Slice, Wait } from "./types";
+    ORDERS,
+    STATES,
+    countStates,
+    find,
+    hideOf,
+    inOrder,
+    isAsking,
+    orderFrom,
+    repositoriesOf,
+    statesFrom,
+    type Found,
+    type Order,
+    type State,
+  } from "./finding";
+  import RunTogether from "./RunTogether.svelte";
+  import Scales from "./Scales.svelte";
+  import { holdsSlice, isFinished, projects, totals } from "./presentation";
+  import type { DesignsList } from "./types";
 
-  const { here, readsAgain, quietly, lockWhile } = thisPage();
+  const { here, setFocus, offerKeys, readsAgain, quietly, lockWhile } =
+    thisPage();
 
   /**
-   * Designs (0.197.0; phobos-rimworld's slice dp-s3, the owner's go of 19 Dec 2026; DP10): every design project in every repository
-   * that keeps design lists, the most recently worked on first. Each firm slice is a row with its four steps as marks and what it
-   * waits on as links; sketches are greyed below; dropped and merged slices wait behind Show all. The page only reads.
+   * Designs (0.197.0; phobos-rimworld's slice dp-s3, DP10), laid out anew in 0.234.0 (the owner, 30 Dec 2026: "neaten and tidy up the
+   * Designs page in Companion, maybe even make it look visually striking"): every design in every repository that keeps design lists is
+   * one row that opens, its slices drawn as scales. The counts at the top are the key to the scales and the filters too, and one box
+   * searches everything a slice says. The page only reads.
    *
    * Finished designs wait in a fold at the foot (0.224.0; the owner, 27 Dec 2026: "Some have reached feature completition and
-   * therefore now need to be either archived or deleted"): every slice built and no sketch left. A list is never deleted, so its
-   * slices' names stay findable.
+   * therefore now need to be either archived or deleted"): every slice built and no sketch left. A search looks in them too. A list is
+   * never deleted, so its slices' names stay findable.
    */
   type Reading =
     | { state: "reading" }
     | { state: "ready"; list: DesignsList }
     | { state: "failed"; failure: Failure };
 
-  /** Each step's name, as a message key (written out, so the catalogue check finds each). */
-  const STEP_WORDS: Record<(typeof STEPS)[number], string> = {
-    designed: "designs-step-designed",
-    answered: "designs-step-answered",
-    built: "designs-step-built",
-    seenInPlay: "designs-step-seen",
+  /** Each state's count and each order, as message keys (written out, so the catalogue check finds each). */
+  const COUNT_WORDS: Record<State, string> = {
+    needs: "designs-count-needs",
+    ready: "designs-count-ready",
+    waits: "designs-count-waits",
+    sketch: "designs-count-sketch",
+    built: "designs-count-built",
+    seen: "designs-count-seen",
   };
+  const ORDER_WORDS: Record<Order, string> = {
+    needs: "designs-order-needs",
+    newest: "designs-order-newest",
+    nearest: "designs-order-nearest",
+    most: "designs-order-most",
+    name: "designs-order-name",
+  };
+  /** With this many slices found or fewer, their designs open by themselves: about what a person reads down in one go. */
+  const OPENS_BY_ITSELF = 40;
+  /** How many scales lie in a row of the whole hide. */
+  const HIDE_COLUMNS = 48;
 
   let reading = $state<Reading>({ state: "reading" });
-  let showAll = $state(false);
-  /** Run together (0.202.0, HO8): the waves in place of the projects, read when switched on. */
-  let together = $state(false);
+  let typed = $state("");
   /** The slice whose handoff is open under its row, by its key; one at a time. */
-  let handingOff = $state<string | null>(null);
+  let handing = $state<string | null>(null);
   /** Whether the finished designs' fold is open: closed at first, opened by a press or by a link to a slice in it. */
   let finishedOpen = $state(false);
-
-  /** Each offer's words, as a message key (written out, so the catalogue check finds each). */
-  const OFFER_WORDS = {
-    build: "designs-hand-off",
-    plan: "designs-hand-off-plan",
-    built: "designs-hand-off-built",
-  } as const;
+  /** The designs the person opened or closed, for one search: another search starts with its own. */
+  let pressed = $state<Record<string, boolean>>({});
+  let root = $state<HTMLElement>();
   let progress = $state(started());
   let request = 0;
   /** When what is on screen was read, while it is the last answer kept and a fresh one is read (0.213.0). */
@@ -105,302 +113,308 @@
         : { state: "failed", failure: answer.failure };
   }
 
-  /** A slice a link names is gone to once the lists are read, on a page kept in memory too (0.210.0). */
-  const wanted = $derived(here().focus.slice ?? null);
-  const listed = $derived(reading.state === "ready");
-  $effect(() => {
-    if (!wanted || !listed) return;
-    const key = wanted;
-    const id = `slice-${key}`;
-    untrack(async () => {
-      if (apart.finished.some((placed) => holdsSlice(placed, key)))
-        finishedOpen = true;
-      await tick();
-      document.getElementById(id)?.scrollIntoView({ block: "center" });
-    });
-  });
-
   const placed = $derived(
     reading.state === "ready" ? projects(reading.list) : [],
   );
-  const apart = $derived(finishedApart(placed));
   const refused = $derived(
     reading.state === "ready"
       ? reading.list.repositories.filter((r) => r.refusal)
       : [],
   );
+  const repositories = $derived(
+    reading.state === "ready" ? repositoriesOf(reading.list) : [],
+  );
 
-  /** A step's words, said on hover and to a screen reader: done, not yet, or why it cannot be known yet. */
-  function stepWords(slice: Slice, step: (typeof STEPS)[number]): string {
-    const done = stepDone(slice, step);
-    const name = t(STEP_WORDS[step]);
-    if (done === null)
-      return t("designs-step-unknown", {
-        step: name,
-        why:
-          slice.notYet[step as "answered" | "seenInPlay"] ??
-          t("designs-step-unknown-why"),
-      });
-    if (!done && step === "seenInPlay" && slice.seen?.unread?.length)
-      return t("designs-step-seen-unread", {
-        step: name,
-        passed: slice.seen.passed,
-        named: slice.seen.named,
-        unread: slice.seen.unread.length,
-      });
-    if (!done && step === "seenInPlay" && slice.seen)
-      return t("designs-step-seen-count", {
-        step: name,
-        passed: slice.seen.passed,
-        named: slice.seen.named,
-        accepted: slice.seen.accepted ?? 0,
-      });
-    return done
-      ? t("designs-step-done", { step: name })
-      : t("designs-step-not", { step: name });
+  // What is pressed and chosen is the page's place (`show`, `repository`, `order`), so Back returns to it.
+  const states = $derived(statesFrom(here().focus.show));
+  const order = $derived(orderFrom(here().focus.order));
+  const wanted = $derived({
+    text: typed,
+    states,
+    repository: here().focus.repository || null,
+  });
+  const asking = $derived(isAsking(wanted));
+  const found = $derived(inOrder(find(placed, wanted), order));
+  const slicesFound = $derived(
+    found.reduce((sum, one) => sum + one.slices.length, 0),
+  );
+  const going = $derived(found.filter((f) => !isFinished(f.placed.project)));
+  const finished = $derived(found.filter((f) => isFinished(f.placed.project)));
+
+  const everySlice = $derived(placed.flatMap((one) => one.project.slices));
+  const counts = $derived(countStates(everySlice));
+  const hide = $derived(
+    hideOf(placed, asking ? new Set(found.flatMap((one) => one.slices)) : null),
+  );
+  const firm = $derived(
+    placed.reduce((sum, one) => sum + totals(one.project).slices, 0),
+  );
+  const built = $derived(
+    placed.reduce((sum, one) => sum + totals(one.project).built, 0),
+  );
+  let builtShown = $state(0);
+  $effect(() => {
+    const to = built;
+    return countUp(
+      untrack(() => builtShown),
+      to,
+      (value) => (builtShown = value),
+    );
+  });
+
+  const tabs = $derived(
+    tabsOf("designs", {
+      each: counts.needs
+        ? t("designs-row-needs", { count: counts.needs })
+        : null,
+    }),
+  );
+
+  const search = $derived(
+    JSON.stringify([typed.trim().toLowerCase(), states, wanted.repository]),
+  );
+  const keyOf = (one: Found) =>
+    `${one.placed.repository}/${one.placed.project.id}`;
+  function isOpen(one: Found): boolean {
+    return (
+      pressed[`${search} ${keyOf(one)}`] ??
+      (asking && slicesFound <= OPENS_BY_ITSELF)
+    );
+  }
+  function openThese(these: Found[], open: boolean) {
+    pressed = {
+      ...pressed,
+      ...Object.fromEntries(
+        these.map((one) => [`${search} ${keyOf(one)}`, open]),
+      ),
+    };
   }
 
-  /** A build's words: the mod and version, or the commit (kit 1.292.0). */
-  function builtWords(built: Built): string {
-    return "commit" in built
-      ? t("designs-built-by-commit", { commit: built.commit })
-      : t("designs-built-in", { mod: built.mod, version: built.version });
+  /** A press moves on from the slice a link opened the page at. */
+  function ask(focus: Record<string, string>) {
+    setFocus({ ...focus, slice: "" });
+  }
+  function toggleState(state: State) {
+    const next = states.includes(state)
+      ? states.filter((one) => one !== state)
+      : [...states, state];
+    ask({ show: next.join(",") });
+  }
+  function clear() {
+    typed = "";
+    ask({ show: "", repository: "" });
   }
 
-  function open(wait: Wait, repository: string) {
-    const where = waitPlace(wait, repository, here().game);
-    if (where) go(where);
+  /** A slice a link names is gone to once the lists are read, on a page kept in memory too (0.210.0), its design and folds open. */
+  const wantedSlice = $derived(here().focus.slice || null);
+  const listed = $derived(reading.state === "ready");
+  $effect(() => {
+    if (!wantedSlice || !listed) return;
+    const key = wantedSlice;
+    untrack(async () => {
+      typed = "";
+      const holding = found.find((one) => holdsSlice(one.placed, key));
+      if (!holding) return;
+      openThese([holding], true);
+      if (isFinished(holding.placed.project)) finishedOpen = true;
+      await tick();
+      const row = document.getElementById(`slice-${key}`);
+      for (
+        let fold = row?.closest("details");
+        fold;
+        fold = fold.parentElement?.closest("details")
+      )
+        fold.open = true;
+      row?.scrollIntoView({ block: "center" });
+    });
+  });
+
+  /** J and K: the keyboard to the next design's row, or the one before. */
+  function step(by: 1 | -1) {
+    const rows = [
+      ...(root?.querySelectorAll<HTMLElement>("[data-design]") ?? []),
+    ].filter((row) => row.getClientRects().length > 0);
+    if (rows.length === 0) return;
+    const at = rows.findIndex((row) => row === document.activeElement);
+    const next =
+      at < 0
+        ? by > 0
+          ? 0
+          : rows.length - 1
+        : Math.min(rows.length - 1, Math.max(0, at + by));
+    rows[next]!.focus();
+    rows[next]!.scrollIntoView({ block: "nearest" });
   }
+  offerKeys({
+    scope: "designs",
+    inDialog: false,
+    run: { "designs.next": () => step(1), "designs.previous": () => step(-1) },
+  });
 
   onMount(load);
   readsAgain(["everywhere", "own"], load);
 </script>
 
-<!-- One design's panel, drawn among those going or in the fold of finished ones (0.224.0). -->
-{#snippet design({ repository, project }: Placed, list: DesignsList)}
-  {@const shown = parts(project)}
-  {@const sums = totals(project)}
-  <section
-    class="panel"
-    aria-labelledby={`project-${repository}-${project.id}`}
-  >
-    <h2 id={`project-${repository}-${project.id}`}>{project.title}</h2>
-    <p class="small muted">
-      {t("designs-where", {
-        repository,
-        id: project.id,
-        when: project.lastChanged ?? t("designs-not-committed"),
-      })}
-    </p>
-    <p class="totals">
-      {t("designs-totals", {
-        slices: sums.slices,
-        built: sums.built,
-        seen: sums.seen,
-        waiting: sums.waiting,
-      })}
-    </p>
-    {#if project.records.length > 0}
-      <p class="small">
-        {t("designs-records")}
-        {#each once(project.records, String) as record, n (record)}
-          {#if n > 0},
-          {/if}<code>{record}</code>
-        {/each}
-      </p>
-    {/if}
+{#snippet rows(these: Found[], list: DesignsList)}
+  <ul class="designs">
+    {#each these as one (keyOf(one))}
+      <DesignRow
+        found={one}
+        {list}
+        {typed}
+        {asking}
+        open={isOpen(one)}
+        several={repositories.length > 1}
+        bind:handing
+        ontoggle={() => openThese([one], !isOpen(one))}
+      />
+    {/each}
+  </ul>
+{/snippet}
 
-    {#if shown.firm.length > 0}
-      <table class="slices">
-        <caption class="hidden-words"
-          >{t("designs-table", { title: project.title })}</caption
+{#snippet openers(these: Found[])}
+  <div class="openers">
+    <button
+      type="button"
+      class="action"
+      disabled={these.every(isOpen)}
+      onclick={() => openThese(these, true)}>{t("designs-open-all")}</button
+    >
+    <button
+      type="button"
+      class="action"
+      disabled={!these.some(isOpen)}
+      onclick={() => openThese(these, false)}>{t("designs-close-all")}</button
+    >
+  </div>
+{/snippet}
+
+{#snippet each(list: DesignsList)}
+  <section class="panel" aria-label={t("designs-finder")}>
+    <div class="whole">
+      <p class="figure">
+        <span class="number" aria-hidden="true">{builtShown}</span>
+        <span
+          ><span class="hidden-words">{built}</span>
+          {t("designs-whole", { slices: firm })}</span
         >
-        <thead>
-          <tr>
-            <th scope="col">{t("designs-col-slice")}</th>
-            {#each STEPS as step (step)}
-              <th scope="col" class="step-col">{t(STEP_WORDS[step])}</th>
-            {/each}
-            <th scope="col">{t("designs-col-waits")}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {#each shown.firm as slice (slice.id)}
-            {@const key = sliceKey(repository, slice)}
-            {@const offer = handoffOffer(slice)}
-            <tr
-              id={`slice-${key}`}
-              class:focused={here().focus.slice === key}
-              class:needs={slice.needsYou}
-            >
-              <th scope="row">
-                <code>{slice.id}</code>
-                <span class="name">{slice.name}</span>
-                {#if slice.piecesLive > 0}
-                  <span class="small muted"
-                    >{t("designs-pieces", {
-                      built: slice.piecesBuilt,
-                      live: slice.piecesLive,
-                    })}</span
-                  >
-                {/if}
-                <span class="handoff-offer">
-                  <button
-                    type="button"
-                    class="action"
-                    disabled={offer === "built"}
-                    aria-expanded={offer === "built"
-                      ? undefined
-                      : handingOff === key}
-                    onclick={() =>
-                      (handingOff = handingOff === key ? null : key)}
-                    >{t(OFFER_WORDS[offer])}</button
-                  >{#if offer === "built"}<span class="small muted"
-                      >{t("designs-hand-off-built-why")}</span
-                    >{/if}
-                </span>
-                {#if testRows(slice).length > 0}
-                  <span class="tests small"
-                    >{t("designs-test-rows")}
-                    {#each testRows(slice) as row (testRowKey(row))}
-                      {@const where = testPlace(
-                        list,
-                        row,
-                        repository,
-                        here().game,
-                      )}
-                      {#if where}
-                        <button
-                          type="button"
-                          class="action test-row"
-                          aria-label={row.repository === null
-                            ? t("designs-test-row", { row: row.row })
-                            : t("designs-test-row-in", {
-                                row: row.row,
-                                repository: row.repository,
-                              })}
-                          onclick={() => go(where)}>{testRowKey(row)}</button
-                        >
-                      {:else}
-                        <span class="muted">{testRowKey(row)}</span>
-                      {/if}
-                    {/each}</span
-                  >
-                {/if}
-              </th>
-              {#each STEPS as step (step)}
-                {@const done = stepDone(slice, step)}
-                {@const words = stepWords(slice, step)}
-                <td class="step-col">
-                  <span
-                    class="mark"
-                    class:done={done === true}
-                    class:unknown={done === null}
-                    title={words}
-                    aria-hidden="true"
-                    >{done === true ? "●" : done === null ? "◌" : "○"}</span
-                  >{#if step === "seenInPlay" && seenCount(slice)}<span
-                      class="count small"
-                      aria-hidden="true">{seenCount(slice)}</span
-                    >{#if slice.seen?.accepted}<span
-                        class="count small"
-                        aria-hidden="true"
-                        >{t("designs-seen-accepted", {
-                          count: slice.seen.accepted,
-                        })}</span
-                      >{/if}{/if}<span class="hidden-words">{words}</span>
-                </td>
-              {/each}
-              <td class="waits">
-                {#if slice.needsYou}
-                  <span class="needs-word">{t("designs-needs-you")}</span>
-                {/if}
-                {#each slice.waitsFor as wait, n (n)}
-                  {#if waitPlace(wait, repository, null)}
-                    <button
-                      type="button"
-                      class="action wait"
-                      class:owner={wait.owner}
-                      onclick={() => open(wait, repository)}
-                      >{wait.words}</button
-                    >
-                  {:else}
-                    <span class="wait plain" class:owner={wait.owner}
-                      >{wait.words}</span
-                    >
-                  {/if}
-                {/each}
-                {#each once(slice.built, builtKey) as built (builtKey(built))}
-                  <button
-                    type="button"
-                    class="action wait built"
-                    onclick={() =>
-                      go(
-                        builtPlace(
-                          built,
-                          repository,
-                          gameOf(list, built.repository ?? repository) ??
-                            here().game,
-                        ),
-                      )}>{builtWords(built)}</button
-                  >
-                {/each}
-              </td>
-            </tr>
-            {#if handingOff === key}
-              <tr class="handoff-row">
-                <td colspan={STEPS.length + 2}>
-                  <HandoffPanel
-                    {repository}
-                    slice={slice.id}
-                    onclose={() => (handingOff = null)}
-                  />
-                </td>
-              </tr>
-            {/if}
-          {/each}
-        </tbody>
-      </table>
-    {/if}
-
-    {#if shown.sketches.length > 0}
-      <h3 class="small">{t("designs-sketches")}</h3>
-      <ul class="sketches">
-        {#each shown.sketches as slice (slice.id)}
-          <li id={`slice-${sliceKey(repository, slice)}`}>
-            <code>{slice.id}</code>
-            {slice.name}
-            {#if slice.waitsFor.length > 0}
-              <span class="small"
-                >({t("designs-sketch-waits", {
-                  waits: slice.waitsFor.map((w) => w.words).join("; "),
-                })})</span
-              >
-            {/if}
-          </li>
-        {/each}
-      </ul>
-    {/if}
-
-    {#if showAll && shown.gone.length > 0}
-      <h3 class="small">{t("designs-gone")}</h3>
-      <ul class="sketches">
-        {#each shown.gone as slice (slice.id)}
-          <li>
-            <code>{slice.id}</code>
-            {slice.name}:
-            {slice.state === "dropped"
-              ? t("designs-dropped", { why: slice.why ?? "" })
-              : t("designs-merged", { into: slice.into ?? "" })}
-          </li>
-        {/each}
-      </ul>
-    {:else if shown.gone.length > 0}
-      <p class="small muted">
-        {t("designs-gone-hidden", { count: shown.gone.length })}
+        <span class="small muted"
+          >{t("designs-whole-designs", {
+            designs: placed.length,
+            finished: placed.filter((one) => isFinished(one.project)).length,
+          })}</span
+        >
       </p>
-    {/if}
+      <div class="hide">
+        <Scales
+          scales={hide}
+          columns={HIDE_COLUMNS}
+          fill
+          settle
+          label={t("designs-hide", { slices: hide.length })}
+        />
+      </div>
+    </div>
+    <div class="counts" role="group" aria-label={t("designs-counts")}>
+      {#each STATES as state (state)}
+        <button
+          type="button"
+          class="count"
+          aria-pressed={states.includes(state)}
+          disabled={counts[state] === 0 && !states.includes(state)}
+          onclick={() => toggleState(state)}
+        >
+          <Scales
+            scales={[{ key: state, state, along: 0.3, lit: true }]}
+            columns={1}
+          />
+          <span class="number">{counts[state]}</span>
+          <span class="small">{t(COUNT_WORDS[state])}</span>
+        </button>
+      {/each}
+    </div>
+    <div class="ask">
+      <div class="choice box">
+        <span class="small muted" aria-hidden="true"
+          >{t("designs-search-shown")}</span
+        >
+        <FilterBox bind:value={typed} label={t("designs-search")} />
+      </div>
+      <label class="choice">
+        <span class="small muted">{t("designs-order")}</span>
+        <select
+          value={order}
+          onchange={(event) => setFocus({ order: event.currentTarget.value })}
+        >
+          {#each ORDERS as one (one)}<option value={one}
+              >{t(ORDER_WORDS[one])}</option
+            >{/each}
+        </select>
+      </label>
+      {#if repositories.length > 1}
+        <label class="choice">
+          <span class="small muted">{t("designs-repository")}</span>
+          <select
+            value={wanted.repository ?? ""}
+            onchange={(event) => ask({ repository: event.currentTarget.value })}
+          >
+            <option value="">{t("designs-every-repository")}</option>
+            {#each repositories as name (name)}<option value={name}
+                >{name}</option
+              >{/each}
+          </select>
+        </label>
+      {/if}
+      <button type="button" class="action" disabled={!asking} onclick={clear}
+        >{t("designs-clear")}</button
+      >
+    </div>
   </section>
+
+  <p class="hidden-words" role="status">
+    {asking
+      ? t("designs-found", { slices: slicesFound, designs: found.length })
+      : ""}
+  </p>
+  {#if asking}
+    <section class="panel" aria-labelledby="designs-found">
+      <div class="top">
+        <h2 id="designs-found">
+          {found.length > 0
+            ? t("designs-found", {
+                slices: slicesFound,
+                designs: found.length,
+              })
+            : t("designs-found-nothing")}
+        </h2>
+        {#if found.length > 0}{@render openers(found)}{/if}
+      </div>
+      {#if found.length > 0}
+        {@render rows(found, list)}
+      {:else}
+        <p>{t("designs-found-none")}</p>
+      {/if}
+    </section>
+  {:else}
+    {#if going.length > 0}
+      <section class="panel" aria-labelledby="designs-going">
+        <div class="top">
+          <h2 id="designs-going">
+            {t("designs-going", { count: going.length })}
+          </h2>
+          {@render openers(going)}
+        </div>
+        {@render rows(going, list)}
+      </section>
+    {/if}
+    {#if finished.length > 0}
+      <details class="panel finished" bind:open={finishedOpen}>
+        <summary>{t("designs-finished", { count: finished.length })}</summary>
+        <p class="small muted">{t("designs-finished-how")}</p>
+        {@render rows(finished, list)}
+      </details>
+    {/if}
+  {/if}
 {/snippet}
 
 <div class="eyebrow accent">{t("designs-kicker")}</div>
@@ -447,135 +461,165 @@
       </div>
     {/each}
     {#if placed.length === 0}
-      <p class="muted">{t("designs-none")}</p>
-    {:else}
-      <div class="switches">
-        <label class="show-all">
-          <input type="checkbox" bind:checked={together} />
-          {t("designs-run-together")}
-        </label>
-        {#if !together}
-          <label class="show-all">
-            <input type="checkbox" bind:checked={showAll} />
-            {t("designs-show-all")}
-          </label>
-        {/if}
-      </div>
-    {/if}
-    {#if together && placed.length > 0}
-      <RunTogether list={reading.list} />
-    {:else if placed.length > 0}
-      {@const list = reading.list}
-      {#each apart.going as one (`${one.repository}/${one.project.id}`)}
-        {@render design(one, list)}
-      {/each}
-      {#if apart.finished.length > 0}
-        <details class="finished" bind:open={finishedOpen}>
-          <summary
-            >{t("designs-finished", { count: apart.finished.length })}</summary
-          >
-          <p class="small muted">{t("designs-finished-how")}</p>
-          {#each apart.finished as one (`${one.repository}/${one.project.id}`)}
-            {@render design(one, list)}
-          {/each}
-        </details>
+      <!-- Lists that were refused are there, only not read (the owner's screen note of 30 Dec 2026). -->
+      {#if refused.length === 0}
+        <p class="muted">{t("designs-none")}</p>
       {/if}
+    {:else}
+      {@const list = reading.list}
+      <div class="page" bind:this={root}>
+        <Tabs {tabs} id="designs" label={t("designs-tabs-label")}>
+          {#snippet children(shown)}
+            {#if shown === "together"}
+              <RunTogether {list} />
+            {:else}
+              {@render each(list)}
+            {/if}
+          {/snippet}
+        </Tabs>
+      </div>
     {/if}
     <p class="small muted">{t("designs-how")}</p>
   {/if}
 </svelte:boundary>
 
 <style>
-  .switches {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 20px;
+  .page {
+    container: designs / inline-size;
   }
-  .handoff-offer {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
+  .whole {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px 32px;
     align-items: center;
-    margin-top: 4px;
   }
-  .show-all {
-    display: inline-flex;
+  .whole .figure {
+    display: flex;
+    flex-direction: column;
+    max-width: 13rem;
+  }
+  .whole .number {
+    font-family: var(--font-display);
+    font-size: 4rem;
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    /* Words in the band's own colours, each held to 3:1 by the theme checks, which is what words this large need. */
+    color: transparent;
+    background: var(--band);
+    background-clip: text;
+  }
+  /* A stark theme keeps its plainness (0.183.0), here and in the scales. */
+  :global(:root[data-stark]) .whole .number {
+    color: var(--colour-text);
+    background: none;
+  }
+  .counts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
     gap: 8px;
-    align-items: center;
-    min-height: 44px;
-  }
-  .finished > summary {
-    min-height: 44px;
-    padding: 10px 0;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .totals {
-    font-weight: 600;
-  }
-  .slices {
-    width: 100%;
-    border-collapse: collapse;
-  }
-  .slices th,
-  .slices td {
-    padding: 6px 8px;
-    border-top: 1px solid var(--colour-line);
-    text-align: start;
-    vertical-align: top;
-  }
-  .slices th[scope="row"] {
-    font-weight: 400;
-  }
-  .name {
-    display: block;
-  }
-  .step-col {
-    text-align: center;
-    width: 6.5em;
+    margin-block: 18px 16px;
   }
   .count {
-    margin-inline-start: 4px;
-  }
-  .tests {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0 10px;
     align-items: center;
-    margin-top: 4px;
+    padding: 8px 12px;
+    font: inherit;
+    text-align: start;
+    color: var(--colour-text);
+    background: var(--colour-surface);
+    border: 1px solid var(--colour-line);
+    border-radius: 4px;
+    cursor: pointer;
   }
-  .mark {
-    font-size: 1.2rem;
+  .count > .small {
+    grid-column: 1 / -1;
+  }
+  .count .number {
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+  }
+  .count:hover:not(:disabled) {
+    background: var(--colour-surface-soft);
+  }
+  .count[aria-pressed="true"] {
+    font-weight: 600;
+    background: var(--colour-surface-soft);
+    border-color: var(--colour-accent);
+    box-shadow: inset 0 0 0 1px var(--colour-accent);
+  }
+  .count:disabled {
     color: var(--colour-text-muted);
+    cursor: default;
   }
-  .mark.done {
-    color: var(--colour-success);
-  }
-  .waits {
+  .ask {
     display: flex;
     flex-wrap: wrap;
+    gap: 10px 16px;
+    align-items: end;
+  }
+  .box {
+    flex: 1 1 20rem;
+  }
+  .box > :global(.filter-box) {
+    margin: 0;
+  }
+  .box > :global(.filter-box input) {
+    flex: 1 1 auto;
+  }
+  .choice {
+    display: flex;
+    flex-direction: column;
     gap: 6px;
+  }
+  select {
+    min-height: var(--control-min);
+    padding: 6px 10px;
+    font: inherit;
+    color: var(--colour-text);
+    background: var(--colour-surface-raised);
+    border: 1px solid var(--colour-line);
+    border-radius: 4px;
+  }
+  .ask .action:disabled {
+    cursor: default;
+  }
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
     align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
   }
-  .wait.owner {
+  .top h2,
+  .finished > summary {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
     font-weight: 600;
   }
-  .plain {
-    padding: 4px 0;
+  .openers {
+    display: flex;
+    gap: 8px;
   }
-  .needs-word {
-    font-weight: 600;
-    color: var(--colour-accent);
+  .openers .action:disabled {
+    cursor: default;
   }
-  tr.needs {
-    background-image: linear-gradient(var(--tint-accent), var(--tint-accent));
+  .finished > summary {
+    min-height: var(--control-min);
+    padding: 8px 0;
+    cursor: pointer;
   }
-  tr.focused {
-    outline: 2px solid var(--colour-accent);
-  }
-  .sketches {
-    color: var(--colour-text-muted);
-    padding-inline-start: 1.2em;
+  .designs {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-bottom: 1px solid var(--colour-line);
   }
   .hidden-words {
     position: absolute;
@@ -584,5 +628,10 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+  @container designs (max-width: 44rem) {
+    .whole {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 </style>

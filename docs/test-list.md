@@ -26,15 +26,19 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 
 | # | What it shows | What to do | What passes |
 | --- | --- | --- | --- |
-| 1 | The Designs page (0.197.0, its bar 0.201.0) | Press **Shift+L** | A bar shows while it reads. Then each design is a panel, the one worked on last first, and each slice is a row with four marks and what it waits on |
-| 2 | Seen in play, and the test rows (0.198.0) | On Designs, find a slice with **Test rows:** under its name. Point at its last mark, then press one of its row numbers | The mark has a count beside it such as 0/2, or is filled once every row passed. The button opens Tests at that very row |
+| 1 | The Designs page (0.197.0, its bar 0.201.0) | Press **Shift+L** | A bar shows while it reads. Then each design is a row with a scale for each slice. A press opens it, and each slice has four marks and what it waits on (laid out anew in 0.234.0) |
+| 2 | Seen in play, and the test rows (0.198.0) | On Designs, open a design and find a slice with a **test rows** fold. Point at its last mark, then open the fold and press one of its row numbers | The mark has a count beside it such as 0/2, or is filled once every row passed. The button opens Tests at that very row |
 | 3 | Hand off (0.202.0) | Press **Hand off** or **Hand off to plan** on a slice not built yet, then **Copy the prompt**, and paste it somewhere | The prompt opens under the row, says first whether it is to build or to plan, and the pasted text is the same |
-| 4 | Run together (0.202.0) | Tick **Run together** on Designs | After a bar, the ready slices stand in waves, and each clash is said in words under the slice it holds back |
+| 4 | Run together (0.202.0) | Press the **Run together** tab on Designs | After a bar, the ready slices stand in waves, and each clash is said in words under the slice it holds back |
 | 5 | Save to the queue (0.202.0) | Open a handoff and press **Save to the queue**, then press it again | The first press says it is saved, with its name. The second says it is waiting already, and saves nothing |
 | 6 | A slice's rows in another repository (0.206.0) | On Designs, open the **finished designs** at the foot, find **dp-s6** under **Design progress**, and press **phobos-companion 6** | Tests opens under **D'thorga Tools**, at this row. **Back** returns to Designs |
 | 14 | A slice built in another repository (0.209.0) | On Designs, find **sp-s2** under **D'thorga Companion's own speed**, press **Hand off**, then **Save to the queue** | The prompt says it is for a session in phobos-companion, and the words after saving name phobos-companion, not phobos-rimworld |
 | 35 | Accepted rows on Designs (0.222.0) | On Designs, point at the last mark of a slice whose count has a **+** beside it | The words say how many of its rows passed and how many were accepted without your word |
 | 37 | Finished designs, folded away (0.224.0) | On Designs (**Shift+L**), scroll to the foot and press the line that says how many **finished designs** there are | The page above shows only designs with work left. The press opens the finished ones, each as before, and says what finished means |
+| 53 | Every slice as scales (0.234.0) | Press **Shift+L** and look at the top panel, then at a few designs' rows | The scales run green into teal into blue for what is built, and each other kind is told apart by its shape as well as its colour. The counts below show the same shapes |
+| 54 | The counts as filters (0.234.0) | On Designs, press **Need you**, then **Ready to build** too, then **Show everything** | Only those slices show and only their scales stay bright. The last press puts everything back |
+| 55 | The search (0.234.0) | On Designs, press **Ctrl+F** and type part of a slice's name, then a version such as **0.979.0** | The slices with those words show, the words marked, in finished designs too. Words that are nowhere say **Nothing found** |
+| 56 | A big design, opened (0.234.0) | On Designs, open **The strategic submarine** | What is left to do shows first. Her built slices, and her many records, wait in folds |
 
 ## Tests
 

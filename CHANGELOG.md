@@ -4,6 +4,34 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.234.0] - 2026-12-30
+
+**Designs is one short page you can search, with every slice drawn as a dragon's scale that fills with colour as it is built.** The owner, 30 Dec
+2026: "neaten and tidy up the Designs page ... maybe even make it look visually striking ... It definitely needs a search function with
+filters and the like". Read with phobos-rimworld's 37 designs, the page was about 59 screens long and is now about 3. For every game whose
+repositories keep design lists. No new setting. docs/design-record.md.
+
+### Added
+
+- **A search box** over every design and slice: names, versions, test rows, record files and what a slice waits on. What it finds is marked.
+  src/lib/designs/finding.ts.
+- **Six counts that filter**: need you, ready to build, waiting on others, sketches, built, and seen in play. They are the key to the scales too.
+- **An order to choose**: what needs you, last worked on, nearest finished, most left to do, or by name; and one repository, where several keep lists.
+- **Scales**: every slice of every design at the top, and each design's own on its row, in the colours of the band across the window.
+  src/lib/designs/Scales.svelte.
+- **J and K** step through the designs, and Enter opens one.
+
+### Changed
+
+- **Each design is a row that opens** to what is left to do; its built slices, dropped slices, test rows and long lists of records wait in folds.
+- **Run together is a tab**, where it was a tick box, and dropped and merged slices are in each design's own fold.
+- **What needs you comes first**, where the last worked on did. Designs whose lists changed on the same day now go by their newest go.
+
+### Fixed
+
+- **A repository whose lists could not be read is no longer followed by "No repository keeps design lists yet"** (the owner's screen note of 30 Dec
+  2026).
+
 ## [0.233.2] - 2026-12-30
 
 **Designs shows your designs again when a design list names the same file twice.** The whole page was replaced by "The design lists were read, but

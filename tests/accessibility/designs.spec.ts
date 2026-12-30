@@ -346,6 +346,12 @@ async function open(page: Page, more: Parameters<typeof mockHost>[1] = {}) {
   await page.goto("/");
 }
 
+/** Opens Designs with its key, then one design's row. */
+async function openDesign(page: Page, name = "Sample lamps") {
+  await page.keyboard.press("Shift+L");
+  await page.getByRole("button", { name, exact: true }).click();
+}
+
 async function audit(page: Page) {
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag22aa"])
@@ -368,16 +374,18 @@ test.describe("Designs", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       "How far along each design is",
     );
+    // The link opens the design's row by itself.
     await expect(
-      page.getByText("3 slices: 2 built, 0 seen in play, 1 waiting"),
-    ).toBeVisible();
+      page.getByRole("button", { name: "Sample lamps", exact: true }),
+    ).toHaveAttribute("aria-expanded", "true");
+    await expect(page.getByText("2 of 3", { exact: true })).toBeVisible();
     await expect(page.locator("#slice-first-mods\\/lamp-s2")).toHaveClass(
       /focused/,
     );
     await audit(page);
   });
 
-  test("steps carry their words, sketches show, and dropped ones wait behind Show all", async ({
+  test("a design opens to what is left to do; built slices and dropped ones wait in folds (0.234.0)", async ({
     page,
   }) => {
     await open(page);
@@ -385,17 +393,145 @@ test.describe("Designs", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       "How far along each design is",
     );
+    await expect(page.locator("#slice-first-mods\\/lamp-s2")).toHaveCount(0);
+    await audit(page);
+    const row = page.getByRole("button", { name: "Sample lamps", exact: true });
+    await row.click();
+    await expect(page.locator("#slice-first-mods\\/lamp-s2")).toBeVisible();
+    await expect(page.getByText("A lamp that dims")).toBeVisible();
+    await expect(page.getByText("The first lamp")).toBeHidden();
+    await page.getByText("2 built slices").click();
+    await expect(page.getByText("The first lamp")).toBeVisible();
     await expect(page.getByText("Built: done").first()).toBeAttached();
     await expect(
       page
         .getByText("Seen in play: not worked out yet", { exact: false })
         .first(),
     ).toBeAttached();
-    await expect(page.getByText("A lamp that dims")).toBeVisible();
-    await expect(page.getByText("A lamp that sings")).toHaveCount(0);
-    await page.getByLabel("Show dropped and merged slices too").check();
+    await expect(page.getByText("A lamp that sings")).toBeHidden();
+    await page.getByText("1 dropped or merged slice").click();
     await expect(page.getByText("dropped, too loud")).toBeVisible();
     await audit(page);
+    await row.click();
+    await expect(page.locator("#slice-first-mods\\/lamp-s2")).toHaveCount(0);
+  });
+
+  test("a count shows only its slices, two show both, and Show everything puts all back (0.234.0)", async ({
+    page,
+  }) => {
+    await open(page, { designs_list: { result: WITH_FINISHED } });
+    await page.keyboard.press("Shift+L");
+    const needs = page.getByRole("button", { name: "1 Need you" });
+    await needs.click();
+    await expect(needs).toHaveAttribute("aria-pressed", "true");
+    await expect(
+      page.getByRole("heading", { name: "1 slice found, in 1 design" }),
+    ).toBeVisible();
+    // So few open by themselves, with only what was asked for.
+    await expect(page.locator("#slice-first-mods\\/lamp-s2")).toBeVisible();
+    await expect(page.getByText("A lamp that dims")).toHaveCount(0);
+    await audit(page);
+    await page.getByRole("button", { name: "3 Built" }).click();
+    await expect(
+      page.getByRole("heading", { name: "4 slices found, in 2 designs" }),
+    ).toBeVisible();
+    await expect(page.locator("#slice-first-mods\\/bell-s1")).toBeVisible();
+    // A state no slice is at stays in view, and cannot be pressed.
+    await expect(
+      page.getByRole("button", { name: "0 Seen in play" }),
+    ).toBeDisabled();
+    await page.getByRole("button", { name: "Show everything" }).click();
+    await expect(
+      page.getByRole("heading", { name: "1 design still going" }),
+    ).toBeVisible();
+    await expect(needs).toHaveAttribute("aria-pressed", "false");
+  });
+
+  test("the search finds a slice by any of its words, in finished designs too, marks them, and says when there is none (0.234.0)", async ({
+    page,
+  }) => {
+    await open(page, { designs_list: { result: WITH_FINISHED } });
+    await page.keyboard.press("Shift+L");
+    await page.keyboard.press("Control+f");
+    const box = page.getByRole("searchbox", {
+      name: "Search the designs and their slices",
+    });
+    await expect(box).toBeFocused();
+    await box.fill("bells first");
+    const bell = page.locator("#slice-first-mods\\/bell-s1");
+    await expect(bell).toBeVisible();
+    await expect(bell.locator("mark")).toHaveText(["first"]);
+    await expect(page.locator("#slice-first-mods\\/lamp-s1")).toHaveCount(0);
+    await audit(page);
+    // A version, and a dropped slice's name.
+    await box.fill("sample mod 1.2.0");
+    await expect(page.locator("#slice-first-mods\\/lamp-s1")).toBeVisible();
+    await box.fill("sings");
+    await expect(page.getByText("dropped, too loud")).toBeVisible();
+    await box.fill("no such words");
+    await expect(
+      page.getByRole("heading", { name: "Nothing found" }),
+    ).toBeVisible();
+    await expect(page.getByText("Try fewer words")).toBeVisible();
+    await box.press("Escape");
+    await expect(
+      page.getByRole("heading", { name: "1 design still going" }),
+    ).toBeVisible();
+  });
+
+  test("the filters and the order are part of the place, so Back returns to them (0.234.0)", async ({
+    page,
+  }) => {
+    await open(page, { designs_list: { result: WITH_FINISHED } });
+    await page.keyboard.press("Shift+L");
+    await page.getByRole("button", { name: "1 Need you" }).click();
+    await page.getByLabel("Order").selectOption("By name");
+    await page.getByRole("button", { name: "card lamp-colour" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Decisions waiting for you",
+    );
+    await page.getByRole("button", { name: "Back", exact: true }).click();
+    await expect(
+      page.getByRole("button", { name: "1 Need you" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByLabel("Order")).toHaveValue("name");
+  });
+
+  test("lists that were refused are never said not to be there (0.234.0, the owner's screen note of 30 Dec 2026)", async ({
+    page,
+  }) => {
+    const refusal =
+      "config/designs/lamp.json, lamp-s1: Sample Mod's version 'NEXT' must be three numbers, as 1.2.3";
+    await open(page, {
+      designs_list: {
+        result: {
+          repositories: [
+            { repository: "first-mods", root: "C:\\S", projects: [], refusal },
+          ],
+        },
+      },
+    });
+    await page.keyboard.press("Shift+L");
+    await expect(
+      page.getByText("first-mods's design lists could not be read"),
+    ).toBeVisible();
+    await expect(
+      page.getByText("No repository keeps design lists"),
+    ).toHaveCount(0);
+    await audit(page);
+  });
+
+  test("J and K step through the designs, and Enter opens one (0.234.0)", async ({
+    page,
+  }) => {
+    await open(page);
+    await page.keyboard.press("Shift+L");
+    const row = page.getByRole("button", { name: "Sample lamps", exact: true });
+    await expect(row).toBeVisible();
+    await page.keyboard.press("j");
+    await expect(row).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(row).toHaveAttribute("aria-expanded", "true");
   });
 
   test("a finished design waits in a fold at the foot, and a link to a slice in it opens the fold (0.224.0)", async ({
@@ -404,9 +540,9 @@ test.describe("Designs", () => {
     await open(page, { designs_list: { result: WITH_FINISHED } });
     await page.keyboard.press("Shift+L");
     await expect(
-      page.getByRole("heading", { level: 2, name: "Sample lamps" }),
+      page.getByRole("heading", { level: 3, name: "Sample lamps" }),
     ).toBeVisible();
-    const bells = page.getByRole("heading", { level: 2, name: "Sample bells" });
+    const bells = page.getByRole("heading", { level: 3, name: "Sample bells" });
     await expect(bells).toBeHidden();
     const fold = page.getByText("1 finished design");
     await fold.click();
@@ -417,6 +553,9 @@ test.describe("Designs", () => {
     await audit(page);
     await fold.click();
     await expect(bells).toBeHidden();
+    await page
+      .getByRole("button", { name: "Sample lamps", exact: true })
+      .click();
     await page.getByRole("button", { name: "bell-s1" }).click();
     await expect(bells).toBeVisible();
     await expect(page.locator("#slice-first-mods\\/bell-s1")).toHaveClass(
@@ -428,12 +567,14 @@ test.describe("Designs", () => {
     page,
   }) => {
     await open(page);
-    await page.keyboard.press("Shift+L");
+    await openDesign(page);
+    await page.getByText("2 built slices").click();
     const row = page.locator("#slice-first-mods\\/lamp-s1");
     await expect(row).toContainText("1/2");
     await expect(
       row.getByText("Seen in play: 1 of 2 test rows passed"),
     ).toBeAttached();
+    await row.getByText("2 test rows", { exact: true }).click();
     await expect(
       row.getByRole("button", { name: "Test row 12, on Tests" }),
     ).toBeVisible();
@@ -447,13 +588,15 @@ test.describe("Designs", () => {
     page,
   }) => {
     await open(page);
-    await page.keyboard.press("Shift+L");
+    await openDesign(page);
+    await page.getByText("2 built slices").click();
     const row = page.locator("#slice-first-mods\\/lamp-s5");
     await expect(
       row.getByText(
         "Seen in play: 0 of 2 test rows passed, 1 in a repository or test list not on this computer",
       ),
     ).toBeAttached();
+    await row.getByText("2 test rows", { exact: true }).click();
     await expect(row.getByText("gone 4", { exact: true })).toBeVisible();
     await expect(row.getByRole("button", { name: /gone 4/ })).toHaveCount(0);
     await row
@@ -471,7 +614,8 @@ test.describe("Designs", () => {
     page,
   }) => {
     await open(page);
-    await page.keyboard.press("Shift+L");
+    await openDesign(page);
+    await page.getByText("2 built slices").click();
     const row = page.locator("#slice-first-mods\\/lamp-s5");
     await expect(
       row.getByRole("button", { name: "Commit 240f656e7" }),
@@ -486,7 +630,8 @@ test.describe("Designs", () => {
     page,
   }) => {
     await open(page);
-    await page.keyboard.press("Shift+L");
+    await openDesign(page);
+    await page.getByText("2 built slices").click();
     await expect(page.locator("#slice-first-mods\\/lamp-s1")).toBeVisible();
     await expect(page.getByText("docs/lamps.md", { exact: true })).toHaveCount(
       1,
@@ -495,7 +640,7 @@ test.describe("Designs", () => {
 
   test("a question it waits on opens Decisions", async ({ page }) => {
     await open(page);
-    await page.keyboard.press("Shift+L");
+    await openDesign(page);
     await page.getByRole("button", { name: "card lamp-colour" }).click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       "Decisions waiting for you",
@@ -509,7 +654,8 @@ test.describe("Designs", () => {
       .context()
       .grantPermissions(["clipboard-read", "clipboard-write"]);
     await open(page);
-    await page.keyboard.press("Shift+L");
+    await openDesign(page);
+    await page.getByText("2 built slices").click();
     const built = page.locator("#slice-first-mods\\/lamp-s1");
     await expect(
       built.getByRole("button", { name: "Hand off" }),
@@ -602,7 +748,7 @@ test.describe("Designs", () => {
         },
       },
     });
-    await page.keyboard.press("Shift+L");
+    await openDesign(page);
     await page
       .locator("#slice-first-mods\\/lamp-s2")
       .getByRole("button", { name: "Hand off to plan" })
@@ -626,11 +772,7 @@ test.describe("Designs", () => {
   }) => {
     await open(page);
     await page.keyboard.press("Shift+L");
-    await page
-      .getByLabel(
-        "Run together: show which ready slices can be built side by side",
-      )
-      .check();
+    await page.getByRole("tab", { name: /^Run together/ }).click();
     const first = page.getByRole("region", { name: "Wave 1: 2 slices" });
     await expect(first).toContainText("A coloured lamp");
     await expect(first).toContainText("docs/lamps.md, rows L2, L3");

@@ -24,7 +24,9 @@ export type Scope =
   /** The Mod list's Edit the list (0.108.0). */
   | "modlist"
   /** The Search page (0.160.0). */
-  | "search";
+  | "search"
+  /** The Designs page (0.234.0). */
+  | "designs";
 
 /**
  * The two sets of keys (0.148.0; the owner's choice by card, 6 Dec 2026, "Alt + a near letter"): the usual set, and an easier
@@ -848,6 +850,21 @@ export const ACTIONS: Action[] = [
     defaultKey: "l",
     words: "shortcut-search-mode",
   },
+  // 0.234.0: Designs. J and K step through the designs' rows, as they step through items elsewhere; Enter opens one.
+  {
+    id: "designs.next",
+    scope: "designs",
+    defaultKey: "j",
+    words: "shortcut-designs-next",
+    forAgents: true,
+  },
+  {
+    id: "designs.previous",
+    scope: "designs",
+    defaultKey: "k",
+    words: "shortcut-designs-previous",
+    forAgents: true,
+  },
 ];
 
 export const SCOPES: { scope: Scope; words: string }[] = [
@@ -864,6 +881,7 @@ export const SCOPES: { scope: Scope; words: string }[] = [
   { scope: "codehealth", words: "shortcut-scope-codehealth" },
   { scope: "texts", words: "shortcut-scope-texts" },
   { scope: "search", words: "shortcut-scope-search" },
+  { scope: "designs", words: "shortcut-scope-designs" },
 ];
 
 /**
@@ -886,6 +904,7 @@ const TOGETHER: Record<Scope, Scope[]> = {
     "codehealth",
     "texts",
     "search",
+    "designs",
   ],
   code: ["everywhere", "code", "connections", "media"],
   connections: ["everywhere", "code", "connections"],
@@ -899,6 +918,7 @@ const TOGETHER: Record<Scope, Scope[]> = {
   codehealth: ["everywhere", "codehealth"],
   texts: ["everywhere", "texts"],
   search: ["everywhere", "search"],
+  designs: ["everywhere", "designs"],
 };
 
 /** Whether two scopes' keys can work at the same moment, so may not share a key. */

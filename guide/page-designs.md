@@ -3,14 +3,37 @@ title: Designs
 kind: page
 page: designs
 go: designs
-words: design, slice, progress, record, built, go, waiting, plan, seen, verdict, hand off, handoff, prompt, run together, wave, clash
+words: design, slice, search, filter, find, order, sort, scales, sketch, progress, record, built, go, waiting, plan, seen, verdict, hand off, handoff, prompt, run together, wave, clash
 see: page-decisions, page-picks, page-changes, page-tests, task-install-editor-add-on
 for: agents
 ---
-**How far along each design is, slice by slice**, from every repository that keeps design lists. The design most recently
-worked on comes first.
+**How far along each design is, slice by slice**, from every repository that keeps design lists. A design record splits its work
+into **slices**, and each slice is drawn as a **scale**. A design fills with colour as its slices are built.
 
-A design record splits its work into **slices**. Each slice is a row with four steps, a mark for each:
+**To find something**, do any of these. They work together:
+
+1. **Press a count** at the top, such as **Need you**, to see only those slices. Press a second to see both kinds, and press one again
+   to let it go.
+2. **Type in the search box** ({key:filter}). It looks in names, versions, test rows, record files and what a slice waits on, in
+   finished designs too. Every word must be there, and what it finds is marked.
+3. **Choose an Order**: what needs you, last worked on, nearest finished, most left to do, or by name.
+4. Where more than one repository keeps design lists, choose one under **Repository**.
+
+What you did not ask for goes dim, and when few slices are found their designs open by themselves. **Show everything** puts it all back.
+
+**The counts are also the key to the scales:**
+
+- **Need you** (a mark like !): waits on a go, an answer or a pick from you.
+- **Ready to build** (half filled): has your go, and nothing it waits on is open. It could start now.
+- **Waiting on others** (an empty outline): waits on another slice, or on something its list says in words.
+- **Sketches** (a dashed outline): an idea, not firm yet.
+- **Built** (filled): in a version.
+- **Seen in play** (filled, with a gem): every test row it names has your **Passed**.
+
+**Press a design to open it.** What is left to do comes first, and its built slices wait in a fold, such as **40 built slices**.
+**Open all** and **Close all** do every design in the list at once.
+
+An open slice shows four steps, a mark for each:
 
 1. **Designed**: the slice is firm, not a sketch.
 2. **Answered**: no question on [Decisions](page-decisions) still holds it back.
@@ -24,17 +47,17 @@ A design record splits its work into **slices**. Each slice is a row with four s
 
 A filled mark is done and an empty ring is not yet. Point at a mark, or use a screen reader, to hear its words.
 
-**Test rows:** under a slice's name lists the rows it names by number. Each is a button that opens Tests at that row, where you
+**Test rows** wait in a fold under a slice, such as **10 test rows**. Press it for the rows by number. Each is a button that opens Tests at that row, where you
 give your verdict. A slice built in another repository names rows in that repository's test list, shown with its name, such as
 **a-tool 12**. When that repository is not on this computer, its rows cannot be counted: the mark says how many, and the row has no
 button.
 
 **Waits on** says what each slice still needs. A **question** button opens Decisions at that card, a **picture** button opens
 [Picks](page-picks) at that pick, and another slice's button takes you to that slice. Anything that waits on you is in bold,
-and the row says **Needs you:**. Home gives each slice that needs you a row of its own, with **Open in Designs**.
+and the slice is marked **Needs you**. Home gives each slice that needs you a row of its own, with **Open in Designs**.
 
-**Sketches** are greyed below each design's table. Dropped and merged slices stay hidden until you tick **Show dropped and
-merged slices too**, so their names are never lost.
+**Sketches** are listed under a design's slices. Dropped and merged slices wait in a fold below them, so their names are never lost, and
+the search finds them.
 
 **Finished designs** wait at the foot of the page, in a fold that says how many there are, such as **5 finished designs**. Press it to open
 them. A design is finished when every slice is built and no sketch is left. A link to a slice in one opens the fold for you.
@@ -54,7 +77,7 @@ the repository the slice is built in is told it is waiting, so you can say "take
 that repository once it is saved. A slice already waiting in the queue is not saved twice. With the [D'thorga add-on](task-install-editor-add-on) in VS Code or Visual Studio, the queue is also listed in
 your editor, under **Handoffs**, where you can copy a handoff, open its record or mark it taken.
 
-**Run together** shows the slices that are ready to build in **waves**. The slices in one wave can be built side by side, and a
+**Run together**, the second tab, shows the slices that are ready to build in **waves**. The slices in one wave can be built side by side, and a
 later wave comes once the one before is built. Under each slice, every **clash** is written out in words:
 
 - **Comes after**: build the other slice first.
@@ -78,4 +101,6 @@ Apart from the queue, the page only reads and copies: it never changes a list, a
 other repositories show as usual.
 
 ### Keys
+- {key:designs.next} and {key:designs.previous} go to the next design and the one before; **Enter** opens it.
+- {key:filter} goes to the search box, and **Escape** empties it.
 - **Shift+L** opens Designs.

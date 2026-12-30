@@ -2921,3 +2921,30 @@ not name; one the plan named and the job made nothing of; and pictures or sounds
 job the person stopped is no news to them. **Until they press Got it, or a later job offers the same**, it is shown, and the job's record and what
 came for it are kept past the usual limits. Records from before 0.233.0 count too. It is on Home's Picks note and in the number beside
 Picks. **The Companion does not offer it by itself without the place**: a session should know where a picture goes.
+
+## Designs, searched and drawn as scales (built 30 Dec 2026, 0.234.0)
+
+**The owner's request** (30 Dec 2026): "I want to neaten and tidy up the Designs page in Companion, maybe even make it look visually striking that
+you are so good with doing ... It definitely needs a search function with filters and the like." With phobos-rimworld's 37 designs and 384
+slices the page was 58,642 pixels tall; closed rows make it about 3,200.
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | Find any slice by a word, a version or a test row; see at once what needs them and what could start now |
+| What does it stop them doing? | Nothing: every slice, step, link and handoff is still there, a press away |
+| How does it change the way they work? | They start from the counts ("23 ready to build"), not from the top of a long page |
+| What outside it notices? | Nothing: it only reads. An address can now name what is shown |
+
+**Risk: none (agent's grade).** The seven lines for a screen: each part has a heading or a label (1); every scale's state has its own shape, and
+the counts are its key, in words (2); each count says what it counts, and dates are whole (3); a slice's four steps keep their marks and
+words (4); a state has one name on the counts, the rows and in the Guide (5); the tabs and the search box show their keys (6); a search
+with nothing found says what to do next (7).
+
+**How it is told apart.** A slice stands at one state only, so the six counts add up to every live slice. **"Ready to build" is stricter than Run
+together's**: the kit's plan also calls ready a slice that only follows another ready one, in a later wave; here it still waits.
+
+**Agent choices, owner to revise:** a scale for a slice, coloured along the band; "what needs you first" as the starting order, where the last
+worked on came first; designs open by themselves while 40 slices or fewer are found; built slices in a fold; more than three records in a
+fold; the filters, order and repository are part of the place, so Back returns to them, and the words typed are not, as on other pages; High
+contrast draws what is built in one plain colour, by the owner's "keep it stark". **Left out:** a filter by subject. The only subject a list holds is its
+record's folder, and finished designs' records move to an archive folder, so it would have missed them.

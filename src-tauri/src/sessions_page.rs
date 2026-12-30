@@ -14,6 +14,7 @@ use serde_json::Value;
 const TOOL: &str = "sessions";
 const SHOW: &str = "show";
 const CHECKOUTS: &str = "checkouts";
+const CLASHES: &str = "clashes";
 const CLAIMS: &str = "claims";
 const NEXT: &str = "next";
 const AWAY: &str = "away";
@@ -22,19 +23,27 @@ const HERE: &str = "here";
 /// A place in the line, as the kit names one: twelve signs of a random number.
 const PLACE_ID: usize = 12;
 
-fn read_report(report: &str, listener: Option<kit::Listener>) -> Result<Value, Failure> {
-    kit::reads_only(&kit::read_manifest()?, TOOL, report).map_err(Failure::refused)?;
-    Ok(kit::run_hearing(TOOL, &Args::new(TOOL, report).json(), listener)?["data"].clone())
+fn read_report(tool: &str, report: &str, listener: Option<kit::Listener>) -> Result<Value, Failure> {
+    kit::reads_only(&kit::read_manifest()?, tool, report).map_err(Failure::refused)?;
+    let answer = kit::run_hearing(tool, &Args::new(tool, report).json(), listener)?;
+    kit::Outcome::required(&answer)?;
+    Ok(answer["data"].clone())
 }
 
 /// All of the page but the checkouts: quick, so it may be asked again each half minute.
 pub fn read() -> Result<Value, Failure> {
-    read_report(SHOW, None)
+    read_report(TOOL, SHOW, None)
 }
 
 /// Whose each changed file is, in every repository on the games list: some seconds, so the page asks for it by itself.
 pub fn checkouts(listener: Option<kit::Listener>) -> Result<Value, Failure> {
-    read_report(CHECKOUTS, listener)
+    read_report(TOOL, CHECKOUTS, listener)
+}
+
+/// Where two sessions' unfinished work would clash once both land (0.237.0; phobos-rimworld's slice cc-s4.2, `docs/coordinator.md`): some
+/// seconds, so the page asks for it by itself. The sessions hear of it from the kit; this program tells them nothing.
+pub fn clashes(listener: Option<kit::Listener>) -> Result<Value, Failure> {
+    read_report(CLASHES, SHOW, listener)
 }
 
 /// A place's ID as the kit writes one, so nothing else ever reaches the command line.

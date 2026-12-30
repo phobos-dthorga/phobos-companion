@@ -111,7 +111,7 @@ describe("the owner's keys", () => {
     expect(refusal("page.timeline", "Tab", NOTHING_SAVED)).toEqual({
       reason: "reserved",
     });
-    expect(refusal("page.timeline", "`", NOTHING_SAVED)).toBeNull();
+    expect(refusal("page.timeline", "&", NOTHING_SAVED)).toBeNull();
   });
 
   it("never lets two keys the system holds share a key, whatever their pages (0.122.1)", () => {

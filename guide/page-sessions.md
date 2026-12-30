@@ -3,16 +3,17 @@ title: Sessions
 kind: page
 page: sessions
 go: sessions
-words: sessions, agents, line, queue, waiting, heavy run, gate, dragon, lantern, who is working, put next, checkouts, unfinished files, claims board
-see: task-off-to-sleep, term-claim, term-agent-session, page-home
+words: sessions, agents, line, queue, waiting, heavy run, gate, dragon, lantern, who is working, put next, checkouts, unfinished files, claims board, clash, conflict, merge, two sessions
+see: page-story, task-off-to-sleep, term-claim, term-agent-session, page-home
 for: agents
 ---
 **Who is at work on this PC, who has it now, and who goes next.** The first sentence is the answer. The page reads itself again every
-half minute while you look at it.
+half minute while you look at it. **Where work would clash** and **Checkouts** take some seconds, so they are read as the page opens and when
+you press **Look again**.
 
 ### The dragon
 **Each heavy run that ended today is a stretch of the dragon's body**, as long as it took.
-- **One spine plate is one minute**, and every fifth is gold.
+- **One spine plate is one minute**, and every fifth is a brighter colour.
 - **A gap in the scales is a check that failed.**
 - **The fire is the run going on now.** It grows as the run nears its usual time.
 - **The lanterns are the sessions waiting**, in the order they will go. A dashed one cannot go yet, and a dotted line leads to the one
@@ -29,6 +30,20 @@ own usual time is not known yet.
 - **A session that waits for another's work goes after it**, whatever you press. The page says what it waits for.
 - **Finished work that stopped on its way** is work a session was sending to GitHub when a check stopped it. Nothing is lost; its session
   goes on with it.
+
+### Where work would clash
+**Two sessions can change one place without knowing of each other.** Then whoever finishes second is stopped, after a long wait. This part
+tries every session's unfinished work against the others' ahead of time, and changes nothing.
+- **Two sessions changed the same place**: the file, both sessions, and which of them is to change it. **Where in it** shows the very lines.
+  Two that gave one number to different things, such as a version, are found too.
+- **Main has changed the same place since**: that piece of work is out of date, and is brought up to main first.
+- **Two sessions changed this one file**, in the same folder: only they can tell their lines apart. One may only have
+  [claimed](term-claim) it.
+
+**Where a session is named, you need do nothing.** It hears of its own as it starts, and before its work waits for the PC. If it cannot settle
+it, its question comes to you as usual. **Where nobody is known**, no session is told: ask one to look.
+
+At the foot stands what was not tried: repositories with nowhere to send work, and work nobody touched for seven days.
 
 ### Checkouts
 **Whose each unfinished file is**, for every repository on your list. One small scale is one file.

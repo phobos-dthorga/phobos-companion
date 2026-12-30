@@ -147,6 +147,49 @@ export interface Checkout {
   files?: CheckoutFile[];
 }
 
+/** One side of a clash: a checkout, a worktree or a kept landing, and whose the file is there. */
+export interface ClashSide {
+  where: "checkout" | "worktree" | "landing";
+  name: string;
+  folder: string;
+  /** Whether it has commits of its own (kit 1.374.1). */
+  ahead?: boolean;
+  /** `claim`: it only holds a claim there, and nothing shows a change of its own (kit 1.374.1). */
+  who: { name: string; id: string | null; state: string; claim?: boolean }[];
+  at: string | null;
+}
+
+/** A place where two pieces of unfinished work, or one and `main`, would not join (kit 1.374.0). */
+export interface Clash {
+  kind: "clash" | "main" | "shared";
+  path: string;
+  /** Where in the file, in the kit's words; null for one file of two sessions. */
+  place: string | null;
+  sides: ClashSide[];
+  /** Which side changes its work; null where the rules cannot say. */
+  changes: number | null;
+  why: string;
+  /** With main, every file of that piece that would clash. */
+  files?: string[];
+}
+
+export interface RepositoryClashes {
+  repository: string;
+  root: string;
+  /** How many pieces of unfinished work were tried. */
+  pieces: number;
+  /** How many nobody touched for seven days, and so left out. */
+  old: number;
+  clashes: Clash[];
+  refusal: string | null;
+}
+
+/** The whole answer, and when it was read: this part is not read again each half minute. */
+export interface ClashesAnswer {
+  repositories: RepositoryClashes[];
+  at: string;
+}
+
 /** What a press did: the kit's own answer, with its reason where it refused. */
 export interface Pressed {
   ok: boolean;

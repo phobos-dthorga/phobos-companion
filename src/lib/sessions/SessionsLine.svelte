@@ -102,6 +102,12 @@
             go({ page: "sessions", game, focus: {}, dialog: null })}
           >{t("sessions-open")}</button
         >
+        <button
+          type="button"
+          class="action"
+          onclick={() => go({ page: "story", game, focus: {}, dialog: null })}
+          >{t("story-open")}</button
+        >
         {#if answer.away.away}
           <button
             type="button"

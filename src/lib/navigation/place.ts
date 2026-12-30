@@ -32,6 +32,7 @@ export const PAGE_NAMES = [
   "picks",
   "designs",
   "sessions",
+  "story",
   "about",
   "guide",
   /** A page a plugin brings (0.135.0): which one is in its focus, `plugin` and `show`. */

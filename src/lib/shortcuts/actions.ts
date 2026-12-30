@@ -28,7 +28,8 @@ export type Scope =
   /** The Designs page (0.234.0). */
   | "designs"
   /** The Sessions page (0.236.0). */
-  | "sessions";
+  | "sessions"
+  | "story";
 
 /**
  * The two sets of keys (0.148.0; the owner's choice by card, 6 Dec 2026, "Alt + a near letter"): the usual set, and an easier
@@ -181,6 +182,14 @@ export const ACTIONS: Action[] = [
     scope: "everywhere",
     defaultKey: "Shift+z",
     words: "shortcut-page-sessions",
+    forAgents: true,
+  },
+  /** The night's story (0.237.0, slice cc-s1.2): every letter was taken, so the key left of 1. */
+  {
+    id: "page.story",
+    scope: "everywhere",
+    defaultKey: "`",
+    words: "shortcut-page-story",
     forAgents: true,
   },
   {
@@ -890,6 +899,21 @@ export const ACTIONS: Action[] = [
     words: "shortcut-sessions-previous",
     forAgents: true,
   },
+  // 0.237.0: The night's story. J and K step through what happened.
+  {
+    id: "story.next",
+    scope: "story",
+    defaultKey: "j",
+    words: "shortcut-story-next",
+    forAgents: true,
+  },
+  {
+    id: "story.previous",
+    scope: "story",
+    defaultKey: "k",
+    words: "shortcut-story-previous",
+    forAgents: true,
+  },
 ];
 
 export const SCOPES: { scope: Scope; words: string }[] = [
@@ -908,6 +932,7 @@ export const SCOPES: { scope: Scope; words: string }[] = [
   { scope: "search", words: "shortcut-scope-search" },
   { scope: "designs", words: "shortcut-scope-designs" },
   { scope: "sessions", words: "shortcut-scope-sessions" },
+  { scope: "story", words: "shortcut-scope-story" },
 ];
 
 /**
@@ -932,6 +957,7 @@ const TOGETHER: Record<Scope, Scope[]> = {
     "search",
     "designs",
     "sessions",
+    "story",
   ],
   code: ["everywhere", "code", "connections", "media"],
   connections: ["everywhere", "code", "connections"],
@@ -947,6 +973,7 @@ const TOGETHER: Record<Scope, Scope[]> = {
   search: ["everywhere", "search"],
   designs: ["everywhere", "designs"],
   sessions: ["everywhere", "sessions"],
+  story: ["everywhere", "story"],
 };
 
 /** Whether two scopes' keys can work at the same moment, so may not share a key. */

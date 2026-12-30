@@ -15,16 +15,18 @@
         ],
         "data": ["screen-notes", "decisions"]
       },
-      "pages": ["decisions", "picks", "designs", "sessions"],
+      "pages": ["decisions", "picks", "designs", "sessions", "story"],
       "commands": [
         "away",
         "claims",
+        "clashes",
         "decisions",
         "design-progress",
         "land",
         "picks",
         "screen-notes",
-        "sessions"
+        "sessions",
+        "story"
       ],
       "games": []
     },

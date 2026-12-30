@@ -8,6 +8,7 @@
   import { thisPage } from "../shell/thisPage.svelte";
   import type { Failure } from "../shell/types";
   import Checkouts from "./Checkouts.svelte";
+  import Clashes from "./Clashes.svelte";
   import ClaimsList from "./ClaimsList.svelte";
   import { putNext, readSessions } from "./desktopClient";
   import Dragon from "./Dragon.svelte";
@@ -211,93 +212,101 @@
   </section>
 
   <div class="two">
-    <section class="panel" aria-labelledby="sessions-next-title">
-      <h2 id="sessions-next-title">{t("sessions-next-title")}</h2>
-      {#if told}
-        <p class="told" class:refused={told.refused} role="status">
-          {told.words}
-        </p>
-      {/if}
-      {#if order.length > 0}
-        <GoesNext
-          turns={order}
-          {now}
-          held={pressing || locked()}
-          onnext={next}
-        />
-      {:else}
-        <p>
-          {t(
-            answer.runs.length > 0
-              ? "sessions-line-empty"
-              : "sessions-line-never",
-          )}
-        </p>
-      {/if}
-      {#each lines.others as line (line.what)}
-        <h3>{t("sessions-line-for", { what: line.what })}</h3>
-        <p class="small">
-          {line.holder
-            ? t("sessions-other-has", { who: line.holder.by })
-            : t("sessions-other-free")}
-        </p>
-        <GoesNext turns={turns(live(line, now), [], now)} {now} held={true} />
-      {/each}
-      {#if stopped.length > 0}
-        <h3>{t("sessions-stopped-title")}</h3>
-        <ul class="stopped small">
-          {#each stopped as landing (landing.id)}
-            <li>
-              <strong>{landing.what}</strong>
-              <div class="muted">
-                {landing.by} · {landing.repository} ·
-                <When iso={landing.at} {now} />
-              </div>
-              <div>{landing.stopped}</div>
-            </li>
-          {/each}
-        </ul>
-        <p class="small muted">{t("sessions-stopped-how")}</p>
-      {/if}
-    </section>
-    <section class="panel" aria-labelledby="sessions-checkouts-title">
-      <h2 id="sessions-checkouts-title">{t("sessions-checkouts-title")}</h2>
-      <Checkouts />
-    </section>
+    <div>
+      <section class="panel" aria-labelledby="sessions-next-title">
+        <h2 id="sessions-next-title">{t("sessions-next-title")}</h2>
+        {#if told}
+          <p class="told" class:refused={told.refused} role="status">
+            {told.words}
+          </p>
+        {/if}
+        {#if order.length > 0}
+          <GoesNext
+            turns={order}
+            {now}
+            held={pressing || locked()}
+            onnext={next}
+          />
+        {:else}
+          <p>
+            {t(
+              answer.runs.length > 0
+                ? "sessions-line-empty"
+                : "sessions-line-never",
+            )}
+          </p>
+        {/if}
+        {#each lines.others as line (line.what)}
+          <h3>{t("sessions-line-for", { what: line.what })}</h3>
+          <p class="small">
+            {line.holder
+              ? t("sessions-other-has", { who: line.holder.by })
+              : t("sessions-other-free")}
+          </p>
+          <GoesNext turns={turns(live(line, now), [], now)} {now} held={true} />
+        {/each}
+        {#if stopped.length > 0}
+          <h3>{t("sessions-stopped-title")}</h3>
+          <ul class="stopped small">
+            {#each stopped as landing (landing.id)}
+              <li>
+                <strong>{landing.what}</strong>
+                <div class="muted">
+                  {landing.by} · {landing.repository} ·
+                  <When iso={landing.at} {now} />
+                </div>
+                <div>{landing.stopped}</div>
+              </li>
+            {/each}
+          </ul>
+          <p class="small muted">{t("sessions-stopped-how")}</p>
+        {/if}
+      </section>
+      <section class="panel" aria-labelledby="sessions-every-title">
+        <h2 id="sessions-every-title">{t("sessions-every-title")}</h2>
+        {#if answer.namesOnlyAsTyped && answer.sessions.length > 0}
+          <p class="small">{t("sessions-names-typed")}</p>
+        {/if}
+        {#if answer.sessions.length === 0}
+          <p>{t("sessions-nobody")}</p>
+        {:else}
+          <div class="counts" role="group" aria-label={t("sessions-counts")}>
+            {#each DOINGS as doing (doing)}
+              <button
+                type="button"
+                class="count"
+                aria-pressed={wanted === doing}
+                disabled={answer.counts[doing] === 0 && wanted !== doing}
+                onclick={() =>
+                  setFocus({ show: wanted === doing ? "" : doing })}
+              >
+                <Eye {doing} />
+                <span class="number">{answer.counts[doing]}</span>
+                <span class="small">{t(DOING_WORDS[doing])}</span>
+              </button>
+            {/each}
+          </div>
+          <ul class="everyone">
+            {#each keyed(shown) as { key, session } (key)}
+              <SessionRow {session} {now} />
+            {/each}
+          </ul>
+          {#if shown.length === 0}<p>{t("sessions-none-shown")}</p>{/if}
+        {/if}
+      </section>
+    </div>
+    <div>
+      <section class="panel" aria-labelledby="clashes-title">
+        <h2 id="clashes-title">{t("clashes-title")}</h2>
+        <Clashes {now} />
+      </section>
+      <section class="panel" aria-labelledby="sessions-checkouts-title">
+        <h2 id="sessions-checkouts-title">{t("sessions-checkouts-title")}</h2>
+        <Checkouts />
+      </section>
+      <ClaimsList claims={answer.claims} />
+    </div>
   </div>
-
-  <section class="panel" aria-labelledby="sessions-every-title">
-    <h2 id="sessions-every-title">{t("sessions-every-title")}</h2>
-    {#if answer.namesOnlyAsTyped && answer.sessions.length > 0}
-      <p class="small">{t("sessions-names-typed")}</p>
-    {/if}
-    {#if answer.sessions.length === 0}
-      <p>{t("sessions-nobody")}</p>
-    {:else}
-      <div class="counts" role="group" aria-label={t("sessions-counts")}>
-        {#each DOINGS as doing (doing)}
-          <button
-            type="button"
-            class="count"
-            aria-pressed={wanted === doing}
-            disabled={answer.counts[doing] === 0 && wanted !== doing}
-            onclick={() => setFocus({ show: wanted === doing ? "" : doing })}
-          >
-            <Eye {doing} />
-            <span class="number">{answer.counts[doing]}</span>
-            <span class="small">{t(DOING_WORDS[doing])}</span>
-          </button>
-        {/each}
-      </div>
-      <ul class="everyone">
-        {#each keyed(shown) as { key, session } (key)}
-          <SessionRow {session} {now} />
-        {/each}
-      </ul>
-      {#if shown.length === 0}<p>{t("sessions-none-shown")}</p>{/if}
-    {/if}
-  </section>
-  <ClaimsList claims={answer.claims} />
   <p class="how muted">
     {t("sessions-how")}
     <When iso={answer.at} {now} />
@@ -436,6 +445,7 @@
   .told.refused {
     border-color: var(--colour-risk);
   }
+  /* Two stacks of panels side by side, so a short one leaves no empty space under it (0.237.0; the owner's word of 30 Dec 2026). */
   @container sessions (min-width: 74rem) {
     .two {
       display: grid;

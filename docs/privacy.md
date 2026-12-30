@@ -45,6 +45,9 @@ hidden, and only their count is said.
   sizes and memory, never the name of a game, a repository or a file. About shows it all.
 - **Sessions** (0.236.0) shows names, folders, process numbers and times of the agent sessions on this computer, never their words. To
   know whether you are away, the tool kit asks the system how long ago a key or the mouse moved, never which key. It stays on this computer.
+- **The night's story** (0.237.0) reads the records your agent program keeps of its sessions, on this computer. It takes times, a session's
+  title, its folder, the files it edited, the short names of its commits and which kind of fault stopped it. **The words you and a session
+  wrote are never shown, kept or sent.**
 - It never sends your files, saves, logs, notes or pictures anywhere by itself.
 - **Start in Claude Code** and **Open in Chat** hand a note you saved to a program on your computer, filled in. That program sends it,
   under its own terms, only when you press send there.

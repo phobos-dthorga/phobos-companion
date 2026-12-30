@@ -38,6 +38,7 @@ An address is written `dthorga://page/game?key=value`, with `dialog=code`, `dial
 | Decisions | `decision`, as `repository/id`: the card a link opened it at, marked and scrolled to (0.197.0) |
 | Designs | `slice`, as `repository/id`: the slice a link opened it at, marked and scrolled to (0.197.0); `tab` (`each`, `together`), `show` (`needs`, `ready`, `waits`, `sketch`, `built`, `seen`, with commas), `order` and `repository` (0.234.0) |
 | Sessions | `show` (`you`, `working`, `line`, `idle`, `off`, `unknown`): only the sessions doing that (0.236.0) |
+| The night's story | `time` (`12`, `24`, `168`, or a time away's beginning; none is the last time away), `show` (`landed`, `failed`, `turned`, `passed`), `session` (a session's name), `page` (0.237.0) |
 | Publish | `repository`, `mod` (a mod's catalogue name), and `tab` (`page`, `note`, `steam`, `history`, `gallery` or `pictures`) |
 | Code map | `repository`, `node` (a thing's id, `cs:...`, `def:...`, `lua:...`, `py:...`); `their` (another author's type or member, 0.26.0); `update` (a kept file, such as `Vehicles.dll`), `owner` (its mod's id) and `member` (one declaration's change), 0.26.0 |
 | Timeline | `day` (YYYY-MM-DD) |

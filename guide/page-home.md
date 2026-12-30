@@ -4,12 +4,13 @@ kind: page
 page: home
 go: home
 words: where was I, start, overview, last time, summary, unfinished, uncommitted, handoff, left over, who left it
-see: page-sessions, task-off-to-sleep, task-first-steps, term-repository, task-repository-ready, task-agent-features, task-safe-copies, task-going-online, task-after-a-crash, task-ask-session
+see: page-sessions, page-story, task-off-to-sleep, task-first-steps, term-repository, task-repository-ready, task-agent-features, task-safe-copies, task-going-online, task-after-a-crash, task-ask-session
 ---
 **Where was I?** The page to come back to after a break, for the game you are looking at (chosen at the top of the window). Under its opening sentence (how long since you were here, and the last thing you did) is **Start the game** ({key:game.start}; **Shift + G** since 0.160.0, when Search took Shift + S), with the arguments it starts with beside it when there are any; change them on the Mod list or in Settings → Games. Then come three tabs; **Alt + 1, 2, 3** jump between them.
 
 **Where you work with agent sessions**, a line above the tabs says which session has the PC, how many wait, and how many wait for you.
-**Open Sessions** shows [the whole picture](page-sessions). **I'm off to sleep** turns their questions back until you are here again (see
+**Open Sessions** shows [the whole picture](page-sessions), and **The night's story** shows
+[what they did while you were away](page-story). **I'm off to sleep** turns their questions back until you are here again (see
 [go to sleep while sessions keep working](task-off-to-sleep)).
 
 ### Needs you

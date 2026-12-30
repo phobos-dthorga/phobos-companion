@@ -3,7 +3,7 @@ title: Go to sleep while agent sessions keep working
 kind: task
 go: home
 words: away, asleep, night, overnight, questions, permission, blocked, stuck, I'm here, good night, leave the PC
-see: page-sessions, page-decisions, term-agent-session, task-change-folder
+see: page-story, page-sessions, page-decisions, term-agent-session, task-change-folder
 for: agents
 ---
 **A session that asks you something stops until you answer.** While you are away its questions are turned back instead, so it writes them
@@ -21,7 +21,8 @@ When you are back, press **I'm here**. **Your first key after four hours without
 - **A plan** that waits for your yes is turned back the same way.
 - **A request for permission is answered no**, never yes. The session finds another way, or leaves that part.
 
-**Home says what was turned back** for a day, with a button to Decisions.
+**Home says what was turned back** for a day, with a button to Decisions. **[The night's story](page-story) tells everything the
+sessions did**, from your press on.
 
 ### If you forget to press it
 **After 30 minutes with no key or mouse you count as away by yourself**, until your next key. Change that in **Settings**, on **Folders and

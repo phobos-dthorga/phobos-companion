@@ -34,7 +34,7 @@ async function open(page: Page, saved: unknown = null) {
     settings_list: { result: sampleSettings },
     read_shortcuts: { result: saved },
     save_shortcuts: {
-      result: { format: 1, enabled: true, keys: { "page.settings": "`" } },
+      result: { format: 1, enabled: true, keys: { "page.settings": "\\" } },
     },
   });
   await page.goto("/");
@@ -114,14 +114,14 @@ test.describe("Keyboard shortcuts", () => {
     await expect(editor.getByRole("status")).toContainText(
       "1 already does: Go to Home.",
     );
-    // ` is free; S became Mod list's in 0.45.0, Z the code viewer's flick in 0.50.0, and ; the tab before in 0.66.0.
-    await page.keyboard.press("`");
+    // \ is free; S became Mod list's in 0.45.0, Z the code viewer's flick in 0.50.0, ; the tab before in 0.66.0, and ` The night's story in 0.237.0.
+    await page.keyboard.press("\\");
     await expect(editor.getByRole("status")).toContainText(
-      "Go to Settings is now `.",
+      "Go to Settings is now \\.",
     );
     await editor.getByRole("button", { name: "Close" }).click();
     await page.keyboard.press("1");
-    await page.keyboard.press("`");
+    await page.keyboard.press("\\");
     await expect(settingsHeading(page)).toBeVisible();
   });
 

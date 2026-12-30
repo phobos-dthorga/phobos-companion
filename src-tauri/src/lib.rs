@@ -41,6 +41,7 @@ mod mod_list_lists;
 mod mod_list_page;
 mod mod_list_steam;
 mod newest_save;
+mod night_story;
 mod nightly;
 mod note_session;
 mod open_work;
@@ -1444,10 +1445,26 @@ async fn sessions_show() -> Result<serde_json::Value, Failure> {
     blocking(sessions_page::read).await
 }
 
+/// The night's story (0.237.0): what every agent session did in one stretch of time, by default the last time the person was away.
+#[tauri::command]
+async fn story_show(
+    hours: Option<u32>,
+    night: Option<String>,
+    on_progress: Channel<kit::Progress>,
+) -> Result<serde_json::Value, Failure> {
+    queued(None, move || night_story::read(hours, night.as_deref(), Some(&hearing(on_progress)))).await
+}
+
 /// Whose each unfinished file is, in every repository on the games list (0.236.0). Only reads; it takes some seconds.
 #[tauri::command]
 async fn sessions_checkouts(on_progress: Channel<kit::Progress>) -> Result<serde_json::Value, Failure> {
     queued(None, move || sessions_page::checkouts(Some(&hearing(on_progress)))).await
+}
+
+/// Where two sessions' unfinished work would clash once both land (0.237.0). Only reads; it takes some seconds.
+#[tauri::command]
+async fn sessions_clashes(on_progress: Channel<kit::Progress>) -> Result<serde_json::Value, Failure> {
+    queued(None, move || sessions_page::clashes(Some(&hearing(on_progress)))).await
 }
 
 /// Puts one waiting session next, or takes its mark off again, on the owner's press (0.236.0).
@@ -3657,7 +3674,9 @@ pub fn run() {
             safe_copies_stop_small,
             safe_copies_set_daily,
             sessions_show,
+            story_show,
             sessions_checkouts,
+            sessions_clashes,
             sessions_put_next,
             sessions_away,
             decisions_list,

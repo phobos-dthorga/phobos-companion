@@ -230,11 +230,15 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
   the prompt on the clipboard. **Save to the queue** runs the kit's `design-progress queue-add` on a press, only while the manifest
   calls it `writes`: it writes one handoff's file in this program's handoffs folder. The page never writes a list, a card or a claim.
 - **Sessions page reads, and one press sets one mark** (0.236.0; phobos-rimworld's slices sc-s7 and sc-s8, `docs/session-coordination.md`):
-  the kit's `sessions show` and `sessions checkouts`, while the manifest calls them `reads`. **Put next** runs `claims next` for a place in
+  the kit's `sessions show` and `sessions checkouts`, and `clashes show` (0.237.0, `docs/coordinator.md`), while the manifest calls them
+  `reads`. **Put next** runs `claims next` for a place in
   the line the page last showed; the kit stops no run and passes no stated wait for it. **I'm off to sleep** and **I'm here** on Home
   (sc-s5) run the kit's `away sleep` and `away here`. All three run only on the owner's press, while the manifest calls them
   `owner-press`; **agents and tests never press them** on the owner's computer. The program answers no session, sends none a message, stops
   none and frees no claim.
+- **The night's story only reads** (0.237.0; phobos-rimworld's slice cc-s1.2, `docs/night-story.md`): the kit's `story show`, while the manifest
+  calls it `reads`, for a stretch of hours or a time away the host checked. **It never shows or keeps a word of a conversation**, and it must
+  go on working with git and one agent program alone: nothing on it may need a repository of ours, a games list or a game.
 - **Settings page writes one file, the central settings file**: only when the owner presses Save or Use the default, or chooses a
   path in Windows' own picker (0.29.0; owner, 20 Nov 2026: "file dialog window pickers ... where ever a directory needs to be
   chosen"); only while the manifest calls it `writes`; only a setting the tools list, as one line. It never writes a repository's

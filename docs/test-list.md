@@ -51,6 +51,11 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 | 63 | A session's eye (0.236.0) | On Sessions, press one of the counts under **Every session**, then press it again | Only the sessions doing that show, then all of them. The eyes are told apart by their shape as well as their colour |
 | 64 | Home's line (0.236.0) | Open **Home** while sessions work | One line above the tabs says who has the PC and how many wait, with **Open Sessions** and **I'm off to sleep** beside it |
 | 65 | Off to sleep, and back (0.236.0) | On Home, press **I'm off to sleep** in the evening, with sessions at work. In the morning press **I'm here** | Any session that waits for you already is named first. In the morning **Needs you** says what was turned back, and those questions are on **Decisions** |
+| 66 | The night's story (0.237.0) | After a night with **I'm off to sleep** pressed, press the key left of 1 | The first sentences are true of that night, and **Left for you** holds what really waits for you |
+| 67 | The night sky by itself (0.237.0) | Look at the sky for a minute, in the theme you use most, then in **High contrast** | You can tell which sessions did the most, when, and what went wrong, without reading the lists |
+| 68 | One session's night (0.237.0) | On The night's story, press **Only this one** on a session, then a commit's words | The rest of the sky dims, the list holds that session alone, and the commit's code opens |
+| 69 | No empty space on Sessions (0.237.0) | Press **Shift+Z** in a wide window | **Every session** stands under **Who goes next**, with nothing empty between them, and Checkouts is beside both |
+| 70 | Where work would clash (0.237.0) | Press **Shift+Z** on an evening with several sessions at work, and read **Where work would clash** | It takes a few seconds, and what it says of each place is true: both sessions changed it, and **Where in it** shows the lines |
 
 ## Tests
 

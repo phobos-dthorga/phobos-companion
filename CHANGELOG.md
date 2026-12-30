@@ -4,6 +4,35 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.237.0] - 2026-12-30
+
+**The night's story, a new page, tells what every agent session did while you were away, and Sessions says where two sessions' work would clash
+before either finishes.** For anybody who leaves agent sessions working, whatever they make: it needs git and one agent program, and no game. The
+owner's go of 30 Dec 2026: "As far as the time allows". phobos-rimworld's list: slice cc-s1.2 and slice cc-s2 (docs/night-story.md), slice cc-s4.2
+(docs/coordinator.md), and slice cc-s3, two research records (docs/codex-research.md, docs/other-tools.md).
+
+### Added
+
+- **The night's story** (the key left of 1, and a button on Home). A few sentences sum up the night: when you were away, what reached main, what
+  failed and whether it was put right, what was turned back, and who waits for you.
+- **Left for you** comes first: sessions waiting for your answer, questions that were turned back, finished work that stopped on its way.
+- **The night sky.** Each session is a constellation from when you left to when you came back: full stars for work that reached main, broken rings
+  for checks that failed, crescents for questions turned back. The checks are hills on the horizon, and first light shows once you came back.
+- **In order**, everything that happened by the clock, with each commit's code one press away. **Each session**, with how long it worked and what
+  came of it; **Only this one** keeps the rest out.
+- **Other stretches of time**: the last 12 hours, 24 hours or 7 days, and each earlier time away of the past week.
+- **Where work would clash**, on Sessions: each place two sessions both changed, who they are, and which of them is to change theirs. **Where in
+  it** shows the very lines. It tells work that main has gone past, and one file with two sessions' work in it, as kinds of their own.
+- **The sessions hear of it too**, from the tool kit: as they start, and before their work waits for the PC. Nobody is stopped. Where nobody knows
+  whose the work is, the page asks you to have a session look.
+- **A Guide entry** on The night's story, and more in the one on Sessions.
+
+### Fixed
+
+- **Sessions called every fifth spine plate gold, though its colour follows your theme.** It says "a brighter colour" now.
+- **Sessions left an empty space under Who goes next in a wide window.** Every session now stands there, with Checkouts and the claims beside them.
+- **Sessions said that all of it is read again each half minute.** Checkouts is not, and the page and the Guide say so.
+
 ## [0.236.0] - 2026-12-30
 
 **Sessions, a new page, draws the day's checks as a dragon and says who has the PC, who waits, and who goes next.** For people who work on

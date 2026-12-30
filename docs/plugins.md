@@ -30,7 +30,7 @@ Atlas, its settings, working by itself, plugins without code and AI services are
 
 | Plugin | Adds | On by itself when |
 | --- | --- | --- |
-| **Agent sessions** | Something's off as a note, Ask a session, Decisions, Picks, Designs, Sessions, Home's line on them | A repository has `AGENTS.md`, `CLAUDE.md`, `.claude` or `config/decisions.json`, or notes or answers are kept |
+| **Agent sessions** | Something's off as a note, Ask a session, Decisions, Picks, Designs, Sessions, The night's story, Home's line on them | A repository has `AGENTS.md`, `CLAUDE.md`, `.claude` or `config/decisions.json`, or notes or answers are kept |
 | **Workshop publishing** | The Publish page, its note and its setting | A repository has `config/workshop-publishing.json` |
 | **Safe copies** | The Safe copies page and its note | A repository has `config/safe-copies.json` or a `config/safe-copies` folder |
 | **RimWorld tools** | The tool kit's RimWorld commands | RimWorld is on the games list |

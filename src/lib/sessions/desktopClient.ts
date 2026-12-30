@@ -1,7 +1,7 @@
 import { ask, progressChannel } from "../shell/desktopClient";
 import type { OnProgress } from "../shell/progress";
 import type { Failed } from "../shell/types";
-import type { Checkout, Pressed, SessionsAnswer } from "./types";
+import type { Checkout, ClashesAnswer, Pressed, SessionsAnswer } from "./types";
 
 type Ready<T> = { state: "ready"; answer: T };
 
@@ -20,6 +20,17 @@ export async function readCheckouts(
     "sessions_checkouts",
     { onProgress: progressChannel(onProgress) },
     (answer) => ready(answer.checkouts),
+  );
+}
+
+/** Where two sessions' unfinished work would clash. Only reads; some seconds. */
+export async function readClashes(
+  onProgress?: OnProgress,
+): Promise<Ready<ClashesAnswer> | Failed> {
+  return ask<ClashesAnswer, Ready<ClashesAnswer>>(
+    "sessions_clashes",
+    { onProgress: progressChannel(onProgress) },
+    ready,
   );
 }
 

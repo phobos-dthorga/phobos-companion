@@ -222,6 +222,86 @@ const CHECKOUTS = {
   ],
 };
 
+const side = (
+  who: string | null,
+  where: string = "checkout",
+  name = "the shared checkout",
+) => ({
+  where,
+  name,
+  folder: "C:\\Sample\\first-mods",
+  who: who ? [{ name: who, id: who, state: "running" }] : [],
+  at: null,
+});
+
+const CLASHES = {
+  repositories: [
+    {
+      repository: "first-mods",
+      root: "C:\\Sample\\first-mods",
+      pieces: 4,
+      old: 1,
+      refusal: null,
+      clashes: [
+        {
+          kind: "clash",
+          path: "src/Boat.cs",
+          place:
+            'both sides changed line 48. The first: "Speed = 6;". The second: "Speed = 9;"',
+          sides: [
+            side("Boat engines"),
+            side("Garden beds", "worktree", "garden"),
+          ],
+          changes: 1,
+          why: "it changed the file last",
+        },
+        {
+          kind: "main",
+          path: "CHANGELOG.md",
+          place: "1.4.0 is new on both sides, with different words",
+          sides: [side(null, "worktree", "old-lamps")],
+          changes: 0,
+          why: "main holds the other already",
+          files: ["CHANGELOG.md", "src/Lamp.cs", "docs/lamps.md"],
+        },
+        {
+          kind: "shared",
+          path: "docs/tests.md",
+          place: null,
+          sides: [
+            {
+              ...side("Boat engines"),
+              who: [
+                { name: "Boat engines", id: "b", state: "running" },
+                { name: "Garden beds", id: "g", state: "running" },
+              ],
+            },
+          ],
+          changes: null,
+          why: "numbered",
+        },
+      ],
+    },
+    {
+      repository: "third-mods",
+      root: "C:\\Sample\\third-mods",
+      pieces: 1,
+      old: 0,
+      refusal: null,
+      clashes: [],
+    },
+    {
+      repository: "fourth-mods",
+      root: "C:\\Sample\\fourth-mods",
+      pieces: 0,
+      old: 0,
+      refusal: "it has no main branch on a remote",
+      clashes: [],
+    },
+  ],
+  at: NOW.toISOString(),
+};
+
 async function start(page: Page, answers: Record<string, Answer> = {}) {
   await page.clock.setFixedTime(NOW);
   await mockHost(page, {
@@ -229,6 +309,7 @@ async function start(page: Page, answers: Record<string, Answer> = {}) {
     kit_status: healthyKit,
     sessions_show: { result: ANSWER },
     sessions_checkouts: { result: CHECKOUTS },
+    sessions_clashes: { result: CLASHES },
     sessions_put_next: {
       result: { ok: true, id: "c3", by: "Stone walls", marked: true },
     },
@@ -345,6 +426,79 @@ test.describe("The Sessions page", () => {
     await expect(claims).toContainText("Old mail, for 36 hours: old");
     await expect(claims).toContainText("Lamp pictures, for 18 minutes");
     await expect(claims).toContainText("trying the new lamp");
+  });
+
+  test("where work would clash names the place, both sessions and who changes theirs", async ({
+    page,
+  }) => {
+    await open(page);
+    const clashes = page.getByRole("region", {
+      name: "Where work would clash",
+    });
+    await expect(clashes).toContainText(
+      "In 1 place two sessions' work would clash. 1 piece of work would clash with main. 1 file holds two sessions' work.",
+    );
+    await expect(clashes).toContainText("Garden beds, in the worktree garden");
+    await expect(clashes).toContainText(
+      "The one to change it: Garden beds, who changed the file last.",
+    );
+    await expect(clashes).toContainText("CHANGELOG.md and 2 more files");
+    await expect(clashes).toContainText(
+      "Nobody knows whose this is, so no session is told of it. Ask one to look.",
+    );
+    await expect(clashes).toContainText(
+      "1 piece of work that nobody touched for seven days is left out.",
+    );
+    await expect(clashes).toContainText(
+      "Not looked at: fourth-mods. Why: it has no main branch on a remote.",
+    );
+    await expect(clashes).toContainText(/press Look again. Read \d/);
+    await expect(clashes).toContainText("Boat engines, Garden beds");
+    await expect(clashes).not.toContainText("third-mods");
+    await expect(clashes.getByText("Speed = 9;")).toBeHidden();
+    await clashes.getByText("Where in it").first().click();
+    await expect(clashes.getByText("Speed = 9;")).toBeVisible();
+    await audit(page);
+    // Pictures for a person to look at, only when asked for: `SESSIONS_PICTURES=folder`.
+    const folder = process.env.SESSIONS_PICTURES;
+    if (folder)
+      for (const [name, width] of [
+        ["wide", 2200],
+        ["usual", 1440],
+        ["narrow", 480],
+      ] as const) {
+        await page.setViewportSize({ width, height: 1200 });
+        await clashes.screenshot({ path: `${folder}/clashes-${name}.png` });
+        if (name === "usual") {
+          await page.evaluate(() =>
+            document.documentElement.toggleAttribute("data-stark", true),
+          );
+          await clashes.screenshot({ path: `${folder}/clashes-stark.png` });
+          await page.evaluate(() =>
+            document.documentElement.toggleAttribute("data-stark", false),
+          );
+        }
+        if (name === "wide")
+          await page.screenshot({
+            path: `${folder}/sessions-wide.png`,
+            fullPage: true,
+          });
+      }
+  });
+
+  test("nothing would clash, and a tool kit without the report", async ({
+    page,
+  }) => {
+    await open(page, {
+      sessions_clashes: {
+        result: { ...CLASHES, repositories: [CLASHES.repositories[1]] },
+      },
+    });
+    await expect(
+      page.getByRole("region", { name: "Where work would clash" }),
+    ).toContainText(
+      "Nothing would clash: the one piece of unfinished work joins with main.",
+    );
   });
 
   test("no run today: the dragon sleeps, and an empty page says what to do", async ({

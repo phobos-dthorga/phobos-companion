@@ -2,15 +2,35 @@
 title: See the code behind a changelog entry
 kind: task
 go: changes
-words: code, commit, diff, submodule, pin, inside, what changed in code, show the code, calls gone, calls added, ring, translation key, Def, jump, data file
+words: code, commit, diff, picture, wing, hoard, rose window, submodule, pin, inside, what changed in code, show the code, calls gone, calls added, ring, translation key, Def, jump, data file
 see: term-changelog-entry, page-changes, task-compare-pictures-sounds, term-ring-of-calls, term-rule-for-names
 ---
 1. Find the entry on **Changes** (the **7** key), or on **Mods**.
-2. Press **Show the code**. The viewer opens on the commit that wrote it.
-3. Four ways to read it: **What changed** (the lines added and removed), **The code as it now stands**, **The code as it was**,
-   and **How it connects**.
-4. Above a file's lines, a button for each method, class or Def the commit changed in it. Press one to light its lines (an accent
+2. Press **Show the code**. The viewer opens on a picture of the whole commit that wrote it, with what the entry says, the entries
+   written with it and any submodule it moved beneath.
+3. Press a file, in the list or in the picture. Its lines get the room, and the picture folds to a strip above them with that file lit.
+4. The row of buttons is always first. **The picture** ({key:code.picture}) opens it again; then four ways to read the code: **What
+   changed** (the lines added and removed), **The code as it now stands**, **The code as it was**, and **How it connects**.
+5. Above a file's lines, a button for each method, class or Def the commit changed in it. Press one to light its lines (an accent
    bar at their end); press it again to put them out. **How … connects** then shows its picture, with its lines beneath.
+
+### Read the picture
+Each piece is a file, larger the more of its lines changed, and it stands with the others of its folder. The same commit always looks the
+same. Point at a piece to see its file lit in the list, and the other way round. **Wing**, **Hoard** and **Rose window** draw the same
+facts three ways; the one you choose is kept.
+
+| In the picture | Wing | Hoard | Rose window |
+| --- | --- | --- | --- |
+| A file | a strip of glass, from the wrist to the wing's edge | a gem: long for code, square for data, round for words, a gold coin for the rest | a pane of glass in the round window |
+| Lines removed | a dark, jagged break | a dark red part, cracked | dark red cracked glass |
+| A new file | a star | a star | a star |
+| A removed file | an empty frame with a cross | an empty gold setting | dark glass with a hole |
+| A renamed file | two arrowheads | a paper tag | two arrowheads |
+| A picture or sound | pale glass with rings | a pearl | pale glass with rings |
+| The file you are reading | slides out, framed in cream | in a gold setting | a gold edge |
+
+In the list, the bar under each file says the same: what it gained, then what it lost. A plain theme such as High contrast shows
+blocks instead of a picture.
 
 **Some of this is missing**, above the picture, means the tools could not read all of the built code. It says why; close the viewer, wait a minute and open it again.
 
@@ -56,7 +76,7 @@ A name that nothing in the repository has says so on its card: the game's own, a
 For a ring through the game's own code, the tool kit reads the game's methods a change hands on to, from the game's installed
 files; it never loads or runs them. A game the tool kit cannot read that way gets a line saying so.
 
-An entry not yet committed shows every change not yet committed, new files included. A commit that wrote several entries is shown whole, and says so. In the viewer: **C**, **N**, **Shift + N** and **H** switch the views, **J** and **K** step through the files, and **Shift + E**
+An entry not yet committed shows every change not yet committed, new files included. A commit that wrote several entries is shown whole, and says so. In the viewer: {key:code.picture} opens and folds the picture, **C**, **N**, **Shift + N** and **H** switch the views, **J** and **K** step through the files, and **Shift + E**
 [opens the file shown in your editor](task-open-in-editor): at the name you pressed, else the thing you lit, else the first line the
 change added. A name's card has **Open in your editor** for its declaration too.
 
@@ -66,7 +86,7 @@ A changed picture, texture or sound is drawn or played instead of lines: see [Co
 A repository can hold another inside it, as a submodule, pinned to one of its commits. A commit that moves the pin changes one line
 of its own, so the code it stood for lives in the other repository's commits.
 
-1. Open the commit that moved the pin. Under its totals, **Inside …** names the submodule, from which commit to which, and how many
+1. Open the commit that moved the pin. Under the picture, **Inside …** names the submodule, from which commit to which, and how many
    commits lie between.
 2. Each commit is listed newest first, with its files, lines added and removed, and the changelog entries it wrote.
 3. Press one to open it like any other commit: its files, **How it connects**, names to follow and **Open in your editor** all

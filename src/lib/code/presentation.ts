@@ -253,10 +253,17 @@ export function entryParts(entry: { text: string; lead: string }): {
   };
 }
 
-/** An entry as it was written in a commit, without its bold marks, cut to a line. */
+/**
+ * An entry as it was written in a commit, without its bold marks, cut to a line. The tools give an entry's first line only, which
+ * often stops in the middle of a sentence; such a line ends in "…" too, so it never reads as a whole one.
+ */
 export function writtenWords(written: string, limit = 110): string {
-  const plain = written.replaceAll("**", "");
-  return plain.length > limit ? `${plain.slice(0, limit).trimEnd()}…` : plain;
+  const plain = written.replaceAll("**", "").trimEnd();
+  if (plain.length <= limit && /[.!?:…][)"'”’`]*$/.test(plain)) return plain;
+  const cut = plain.slice(0, limit).trimEnd();
+  // Cut inside a piece of code, its opening mark would stand alone.
+  const marks = cut.split("`").length - 1;
+  return `${marks % 2 === 1 ? cut.replace(/`([^`]*)$/, "$1") : cut}…`;
 }
 
 /**

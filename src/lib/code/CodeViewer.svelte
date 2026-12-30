@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, tick, untrack } from "svelte";
-  import { LOCALE, t } from "../i18n/runtime";
+  import { t } from "../i18n/runtime";
   import { askChanged, askNames } from "../connections/desktopClient";
   import type { Names, Thing } from "../connections/types";
   import { openTheirCode } from "../othercode/navigation";
@@ -21,41 +21,40 @@
   } from "./names";
   import FailurePanel from "../shell/FailurePanel.svelte";
   import ProgressBar from "../shell/ProgressBar.svelte";
-  import RichText from "../shell/RichText.svelte";
   import WindowDialog from "../shell/WindowDialog.svelte";
-  import { openDialog } from "../navigation/navigation.svelte";
   import CommitConnections from "../connections/CommitConnections.svelte";
   import { plainText } from "../shell/inline";
   import { heard, started } from "../shell/progress";
   import { readEntryCode } from "./desktopClient";
+  import { changeModel } from "./change";
   import ChangedFile from "./ChangedFile.svelte";
+  import ChangePicture from "./ChangePicture.svelte";
+  import ChangeStory from "./ChangeStory.svelte";
+  import FileList from "./FileList.svelte";
   import MarkdownRead from "./MarkdownRead.svelte";
+  import {
+    keepPicture,
+    keptPicture,
+    PICTURES,
+    type PictureName,
+  } from "./pictures/kept";
   import { isMarkdownPath } from "../markdown/document";
-  import { formatSize } from "../shell/sizes";
   import { onCodeColours } from "./codeColours";
   import { highlightLines } from "./highlightCore";
   import {
     byKind,
-    CHANGE_WORDS,
     entryParts,
     firstFile,
-    formatDay,
-    entriesWritten,
     hunkHtml,
-    insideRequest,
-    insideWords,
-    KIND_WORDS,
     LINE_MARKS,
     linesOf,
-    pathParts,
-    shortHash,
     showsLine,
     sides,
-    writtenWords,
     type ViewMode,
   } from "./presentation";
   import type {
     DiffLine,
+    EntryCodeData,
     EntryCodeReading,
     EntryRequest,
     FileChange,
@@ -67,6 +66,8 @@
   /**
    * The code behind one changelog entry, over the whole window: the commit that wrote the entry, the files it changed with code
    * first, and one file's changes at a time, coloured by what the code is. Works for any game's repository.
+   * It opens on a picture of the whole change with what it says beneath (0.239.0; the owner's card of 30 Dec 2026, "Picture first,
+   * then it folds"): choosing a file folds the picture to a slim strip, and the code gets the room.
    */
   let {
     game,
@@ -74,6 +75,13 @@
     onclose,
   }: { game: string; request: EntryRequest; onclose: () => void } = $props();
 
+  /** The four ways to read it, each with its words. */
+  const MODES: [ViewMode, string][] = [
+    ["changes", "code-mode-changes"],
+    ["new", "code-mode-new"],
+    ["old", "code-mode-old"],
+    ["connections", "code-mode-connections"],
+  ];
   /** The most changed lines the tools keep for one file (phobos-modkit `changes`). */
   const FILE_LINE_LIMIT = 600;
   /**
@@ -96,12 +104,18 @@
   let progress = $state(started());
   let chosen = $state<string | null>(null);
   let mode = $state<ViewMode>("changes");
+  /** Whether the picture of the change has the room, or is folded to a strip over the code. */
+  let pictured = $state(true);
+  /** The file pointed at, in the picture or in the list: each answers for the other. */
+  let over = $state<string | null>(null);
   /** A Markdown file read as a page (0.154.0) instead of its changes; kept as the person moves between files. */
   let readAsPage = $state(false);
   /** Each opened file's hunks as HTML, one piece a line; plain until the colours arrive. */
   let painted = $state<Record<string, string[][]>>({});
 
   const parts = $derived(entryParts(request.entry));
+  /** What the entry says past the title; nothing where the title is already the whole of it. */
+  const rest = $derived(parts.lead ? parts.rest : "");
   const code = $derived(
     reading.state === "ready" && reading.found.found
       ? reading.found.code
@@ -181,6 +195,60 @@
     const asked = await askChanged(game, request.repository, commit);
     if (asked.state === "ready" && asked.answer.ok)
       things = asked.answer.data.things;
+  }
+
+  const model = $derived(changeModel(code?.files ?? []));
+
+  /** Opens a file from the list or the picture: the picture folds, so its lines have the room. */
+  function read(next: FileChange) {
+    if (mode === "connections") mode = "changes";
+    unfold(false);
+    open(next);
+  }
+
+  /** Opens the picture, or folds it. What was pointed at is let go: a piece that goes from under the pointer never says it left. */
+  function unfold(open: boolean) {
+    pictured = open;
+    over = null;
+  }
+
+  /** The room beside the files: the ways to read, the picture and what is under it. */
+  let right = $state<HTMLElement | null>(null);
+
+  // Folding or opening the picture takes away what stood under it. When that held the keyboard (or a press on the picture let it go),
+  // the keyboard goes to what came instead, so scrolling and Tab carry on from there and not from the top of the window.
+  $effect(() => {
+    void [pictured, mode];
+    const room = right;
+    const held = document.activeElement;
+    if (!room) return;
+    // The dialog itself, or the picture (kept from reading aloud), holds it only after a press on something with no focus of its own.
+    if (held && !held.matches("body, dialog, [aria-hidden='true'] *")) return;
+    const next =
+      room.querySelector<HTMLElement>(".pane, .connections-pane") ??
+      room.querySelector<HTMLElement>('.ways [aria-pressed="true"]');
+    next?.focus({ preventScroll: true });
+  });
+
+  // Another file starts at its top, and in a small window its lines come into view.
+  $effect(() => {
+    if (chosen === null || !pane) return;
+    pane.scrollTo(0, 0);
+    pane.scrollIntoView({ block: "nearest" });
+  });
+
+  /** Which of the pictures it is drawn as, kept for next time. */
+  let picture = $state(keptPicture());
+
+  function drawAs(name: PictureName) {
+    picture = name;
+    keepPicture(name);
+  }
+
+  /** One way to read the change, from its button or key: the picture folds for it. */
+  function look(next: ViewMode) {
+    mode = next;
+    unfold(false);
   }
 
   /** Lights a thing's lines, or puts them out when it is lit already, and brings its first line into view. */
@@ -417,8 +485,12 @@
       0,
       files.findIndex((f) => f.path === chosen),
     );
-    mode = mode === "connections" ? "changes" : mode;
-    open(files[(index + step + files.length) % files.length]);
+    // With the picture still open, the first press shows the file it would have opened on.
+    read(
+      pictured
+        ? files[index]
+        : files[(index + step + files.length) % files.length],
+    );
   }
 
   onMount(() => {
@@ -434,21 +506,24 @@
     scope: "code",
     inDialog: true,
     run: {
-      "code.changes": () => (mode = "changes"),
-      "code.new": () => (mode = "new"),
-      "code.old": () => (mode = "old"),
-      "code.connections": () => (mode = "connections"),
+      "code.changes": () => look("changes"),
+      "code.new": () => look("new"),
+      "code.old": () => look("old"),
+      "code.connections": () => look("connections"),
       "code.next-file": () => stepFile(1),
       "code.previous-file": () => stepFile(-1),
       "code.read": () => {
-        if (readable) readAsPage = !readAsPage;
+        if (readable && !pictured) readAsPage = !readAsPage;
       },
+      "code.picture": () => unfold(!pictured),
     },
   });
 </script>
 
 <WindowDialog
   copyable
+  width={2400}
+  height="94vh"
   kicker={t("code-kicker", {
     product: request.product,
     version: request.entry.version,
@@ -457,12 +532,6 @@
   closeLabel={t("code-close")}
   {onclose}
 >
-  {#snippet below()}
-    {#if parts.lead && parts.rest}
-      <p class="entry-rest"><RichText text={parts.rest} /></p>
-    {/if}
-  {/snippet}
-
   {#if reading.state === "reading"}
     <ProgressBar {progress} fallback={t("code-reading")} />
   {:else if reading.state === "failed"}
@@ -472,481 +541,372 @@
       {t("code-refused", { reason: reading.found.refusal ?? "" })}
     </p>
   {:else if code}
-    <div class="about">
-      {#if code.commit}
-        <p>
-          {t("code-commit", {
-            hash: shortHash(code.commit.hash),
-            day: formatDay(code.commit.time),
-          })}
-          <span class="subject">{code.commit.subject}</span>
-        </p>
-      {:else}
-        <p class="uncommitted">
-          <span aria-hidden="true">◆</span>
-          {t("code-uncommitted")}
-        </p>
-      {/if}
-      {#if code.writtenWith.length > 0}
-        <details class="shared">
-          <summary>
-            <span aria-hidden="true">◆</span>
-            {t("code-written-with", { count: code.writtenWith.length })}
-          </summary>
-          <ul>
-            {#each code.writtenWith as written, index (index)}
-              <li>{writtenWords(written)}</li>
-            {/each}
-          </ul>
-        </details>
-      {/if}
-      <p class="muted totals">
-        {t("code-totals", {
-          files: code.files.length,
-          additions: code.additions,
-          deletions: code.deletions,
-        })}
-        {#if code.filesLeftOut > 0}
-          {t("code-left-out", { count: code.filesLeftOut })}
-        {/if}
-      </p>
-      <!-- Inside a submodule whose pin moved (0.196.0; kit 1.280.0): its own commits, each opened like any other. -->
-      {#each code.inside ?? [] as move (move.path)}
-        {@const words = insideWords(move)}
-        <details class="inside" open>
-          <summary>
-            <span aria-hidden="true">◆</span>
-            {t("code-inside-title", { path: move.path })}
-          </summary>
-          {#if words}
-            <p>
-              {t(words, {
-                count: move.commitsInAll,
-                old: shortHash(move.old ?? ""),
-                new: shortHash(move.new ?? ""),
-              })}
-            </p>
-            <ul class="inside-commits">
-              {#each move.commits as commit (commit.hash)}
-                {@const written = commit.changelogs.flatMap(
-                  (log) => log.entries,
-                )}
-                <li>
-                  <button
-                    type="button"
-                    class="inside-commit"
-                    onclick={() =>
-                      openDialog({
-                        kind: "code",
-                        request: insideRequest(
-                          request.repository,
-                          move,
-                          commit,
-                        ),
-                      })}
-                  >
-                    <span class="subject">{commit.subject}</span>
-                    <span class="muted small"
-                      >{t("code-inside-facts", {
-                        hash: shortHash(commit.hash),
-                        day: formatDay(commit.time),
-                        files: commit.files,
-                        additions: commit.additions,
-                        deletions: commit.deletions,
-                        entries: entriesWritten(commit),
-                      })}</span
-                    >
-                  </button>
-                  {#if written.length > 0}
-                    <ul class="inside-entries">
-                      {#each written as entry, index (index)}
-                        <li>{writtenWords(entry)}</li>
-                      {/each}
-                    </ul>
-                  {/if}
-                </li>
-              {/each}
-            </ul>
-            {#if move.commits.length < move.commitsInAll}
-              <p class="muted">
-                {t("code-inside-more", {
-                  shown: move.commits.length,
-                  count: move.commitsInAll,
-                })}
-              </p>
-            {/if}
-          {:else}
-            <p class="muted">
-              {t("code-inside-none", {
-                reason: move.reason ?? t("code-inside-unmoved"),
-              })}
-            </p>
-          {/if}
-        </details>
-      {/each}
-    </div>
-
     {#if code.files.length === 0}
       <p class="lead">{t("code-no-files")}</p>
+      <ChangeStory {code} {rest} repository={request.repository} />
     {:else}
-      <div class="toggles" role="group" aria-label={t("code-mode-label")}>
-        <button
-          type="button"
-          class="toggle"
-          aria-pressed={mode === "changes"}
-          onclick={() => (mode = "changes")}>{t("code-mode-changes")}</button
-        >
-        <button
-          type="button"
-          class="toggle"
-          aria-pressed={mode === "new"}
-          onclick={() => (mode = "new")}>{t("code-mode-new")}</button
-        >
-        <button
-          type="button"
-          class="toggle"
-          aria-pressed={mode === "old"}
-          onclick={() => (mode = "old")}>{t("code-mode-old")}</button
-        >
-        <button
-          type="button"
-          class="toggle"
-          aria-pressed={mode === "connections"}
-          onclick={() => (mode = "connections")}
-          >{t("code-mode-connections")}</button
-        >
-      </div>
-
-      {#if mode === "connections"}
-        <div class="connections-pane">
-          <CommitConnections
-            {game}
-            repository={request.repository}
-            commit={code.commit?.hash ?? null}
-            bind:chosen={thing}
+      <div class="change" class:folded={!pictured}>
+        <FileList
+          files={code.files}
+          chosen={pictured ? null : chosen}
+          {over}
+          onopen={read}
+          onover={(path) => (over = path)}
+        />
+        <div class="right" bind:this={right}>
+          {@render ways(code)}
+          <ChangePicture
+            {model}
+            {picture}
+            additions={code.additions}
+            deletions={code.deletions}
+            folded={!pictured}
+            chosen={pictured ? null : chosen}
+            {over}
+            onopen={(index) => read(code.files[index])}
+            onover={(path) => (over = path)}
           />
-          <!-- The chosen thing's lines in this commit, beneath its picture (0.78.0): the picture first, then the code it is. -->
-          {#if thing && !chosenThing && things.length > 0}
-            <p class="muted note">{t("code-thing-unchanged")}</p>
-          {:else if chosenThing?.at && thingFile}
-            {@const at = chosenThing.at}
-            <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-            <section
-              class="thing-lines"
-              tabindex="0"
-              aria-label={t("code-thing-lines-title", {
-                name: chosenThing.name,
-                file: at.file,
-                from: at.line,
-                to: at.end,
-              })}
-            >
-              <h3 class="path">
-                {t("code-thing-lines-title", {
-                  name: chosenThing.name,
-                  file: at.file,
-                  from: at.line,
-                  to: at.end,
-                })}
-              </h3>
-              {#each thingFile.hunks as hunk, hunkIndex (hunkIndex)}
-                {@const places = linesOf(hunk, at)}
-                {#if places.size > 0}
-                  <div class="lines code-colours">
-                    {#each hunk.lines as line, lineIndex (lineIndex)}
-                      {#if places.has(lineIndex)}
-                        <div
-                          class="line"
-                          class:diff-added={line.kind === "+"}
-                          class:diff-removed={line.kind === "-"}
-                        >
-                          <span class="number">{line.old ?? ""}</span>
-                          <span class="number">{line.new ?? ""}</span>
-                          <span class="mark diff-sign"
-                            >{LINE_MARKS[line.kind]}</span
-                          >
-                          <!-- eslint-disable-next-line svelte/no-at-html-tags -- escaped by the highlighter, or by hunkHtml -->
-                          <code
-                            >{@html painted[thingFile.path]?.[hunkIndex]?.[
-                              lineIndex
-                            ] ?? ""}</code
-                          >
-                        </div>
-                      {/if}
-                    {/each}
-                  </div>
-                {/if}
-              {/each}
-            </section>
+          {#if pictured}
+            <ChangeStory {code} {rest} repository={request.repository} />
+          {:else}
+            {@render readingIt(code)}
           {/if}
         </div>
-      {:else}
-        <div class="body">
-          <nav class="files" aria-label={t("code-files-label")}>
-            {#each byKind(code.files) as group (group.kind)}
-              <h3>{t(KIND_WORDS[group.kind])}</h3>
-              <ul>
-                {#each group.files as candidate (candidate.path)}
-                  {@const where = pathParts(candidate.path)}
-                  <li>
-                    <button
-                      type="button"
-                      class="file"
-                      aria-pressed={chosen === candidate.path}
-                      onclick={() => open(candidate)}
-                    >
-                      <span class="file-line">
-                        <span class="file-name">{where.name}</span>
-                        <span class="section-tag"
-                          >{t(CHANGE_WORDS[candidate.change])}</span
-                        >
-                      </span>
-                      <span class="file-facts">
-                        <span class="file-folder muted">{where.folder}</span>
-                        {#if candidate.binary && (candidate.sizeAfter ?? candidate.sizeBefore) != null}
-                          <span class="muted"
-                            >{formatSize(
-                              (candidate.sizeAfter ?? candidate.sizeBefore)!,
-                              LOCALE,
-                            )}</span
-                          >
-                        {:else if !candidate.binary}
-                          <span class="plus"
-                            >{t("code-added-count", {
-                              count: candidate.additions,
-                            })}</span
-                          >
-                          <span class="minus"
-                            >{t("code-removed-count", {
-                              count: candidate.deletions,
-                            })}</span
-                          >
-                        {/if}
-                      </span>
-                    </button>
-                  </li>
-                {/each}
-              </ul>
-            {/each}
-          </nav>
-
-          {#if file}
-            <!-- The pane takes a press on a name, and the keys that move between names once one is chosen (0.79.0). -->
-            <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-            <section
-              class="pane code-viewer-pane"
-              tabindex="0"
-              aria-label={t("code-pane-label", { path: file.path })}
-              bind:this={pane}
-              onclick={pressName}
-              onkeydown={nameKeys}
-            >
-              <h3 class="path">{file.path}</h3>
-              <OpenInEditor place={editorPlace} keyed inDialog />
-              {#if readable}
-                <!-- A Markdown file read as a page, with its tables and diagrams (0.154.0), or its changes. -->
-                <div
-                  class="toggles"
-                  role="group"
-                  aria-label={t("code-read-choice")}
-                >
-                  <button
-                    type="button"
-                    class="toggle"
-                    aria-pressed={!readAsPage}
-                    onclick={() => (readAsPage = false)}
-                    >{t("code-read-changes")}</button
-                  >
-                  <button
-                    type="button"
-                    class="toggle"
-                    aria-pressed={readAsPage}
-                    onclick={() => (readAsPage = true)}
-                    >{t("code-read-page")}</button
-                  >
-                </div>
-              {/if}
-              {#if fileThings.length > 0}
-                <!-- What the commit changed in this file (0.78.0): press one to light its lines, then see how it connects. -->
-                <div class="things">
-                  <div
-                    class="toggles"
-                    role="group"
-                    aria-label={t("code-things-label")}
-                  >
-                    {#each fileThings as candidate (candidate.id)}
-                      <button
-                        type="button"
-                        class="toggle"
-                        aria-pressed={thing === candidate.id}
-                        onclick={() => light(candidate)}
-                        >{candidate.name}
-                        <span class="muted small"
-                          >{t("connections-lines-changed", {
-                            count: candidate.linesChanged ?? 0,
-                          })}</span
-                        ></button
-                      >
-                    {/each}
-                  </div>
-                  {#if chosenThing && fileThings.includes(chosenThing) && chosenThing.inGraph !== false}
-                    <button
-                      type="button"
-                      class="action"
-                      onclick={() => (mode = "connections")}
-                      >{t("code-thing-connections", {
-                        name: chosenThing.name,
-                      })}</button
-                    >
-                  {/if}
-                </div>
-              {/if}
-              <!-- Names to follow (0.79.0): how far their reading is, or the card of the one pressed. -->
-              {#if fileNames?.state === "reading"}
-                <p class="muted note" role="status">
-                  {t("code-names-reading")}
-                </p>
-              {:else if fileNames?.state === "failed"}
-                <p class="muted note">
-                  {t("code-names-failed", { reason: fileNames.reason })}
-                </p>
-              {:else if ready && chosenName && taken}
-                <NameCard
-                  name={taken}
-                  pressed={chosenName}
-                  chosenCandidate={candidateChosen}
-                  onchoose={(index) => {
-                    candidateChosen = index;
-                    snippetOpen = false;
-                  }}
-                  {uses}
-                  {snippet}
-                  {snippetOpen}
-                  canConnect={connectable !== null}
-                  their={theirs}
-                  {also}
-                  {alsoSnippet}
-                  {alsoOpen}
-                  declaredAt={taken.declared.file
-                    ? {
-                        game,
-                        repository: request.repository,
-                        file: taken.declared.file,
-                        line: taken.declared.line ?? 1,
-                      }
-                    : null}
-                  onalso={() => (alsoOpen = !alsoOpen)}
-                  onalsoconnect={() => {
-                    if (!also?.node) return;
-                    thing = also.node;
-                    mode = "connections";
-                  }}
-                  ongo={goThere}
-                  onconnect={() => {
-                    thing = connectable;
-                    mode = "connections";
-                  }}
-                  ontheir={() => {
-                    if (theirs) openTheirCode(game, request.repository, theirs);
-                  }}
-                  onletgo={() => {
-                    void chooseName(null);
-                    pane?.focus();
-                  }}
-                />
-              {:else if ready && shownNames.length > 0}
-                <div class="names-help">
-                  <p class="muted small">{t("code-names-help")}</p>
-                  <button type="button" class="action" onclick={stepThrough}
-                    >{t("code-names-start")}</button
-                  >
-                </div>
-              {/if}
-              {#if file.oldPath && file.oldPath !== file.path}
-                <p class="muted note">
-                  {t("code-renamed-from", { path: file.oldPath })}
-                </p>
-              {/if}
-              {#if readsAsPage}
-                <MarkdownRead
-                  {game}
-                  repository={request.repository}
-                  commit={code.commit?.hash ?? null}
-                  {file}
-                />
-              {:else if file.binary}
-                {#if file.media === undefined}
-                  <p class="note">{t("code-binary")}</p>
-                {:else}
-                  <ChangedFile
-                    {game}
-                    repository={request.repository}
-                    commit={code.commit?.hash ?? null}
-                    {file}
-                  />
-                {/if}
-              {:else if file.hunks.length === 0}
-                <p class="note">{t("code-no-lines")}</p>
-              {/if}
-              {#each readsAsPage ? [] : file.hunks as hunk, hunkIndex (hunkIndex)}
-                {@const first = hunk.lines[0]}
-                <p class="hunk-head">
-                  {t("code-hunk", {
-                    line: first?.new ?? first?.old ?? 1,
-                  })}
-                  {#if hunk.header}
-                    <span class="hunk-where">{hunk.header}</span>
-                  {/if}
-                </p>
-                <div class="lines code-colours">
-                  {#each hunk.lines as line, lineIndex (lineIndex)}
-                    {#if showsLine(mode, line.kind)}
-                      <div
-                        class="line"
-                        class:diff-added={line.kind === "+"}
-                        class:diff-removed={line.kind === "-"}
-                        class:lit={lit[hunkIndex]?.has(lineIndex)}
-                      >
-                        {#if mode !== "new"}
-                          <span class="number">{line.old ?? ""}</span>
-                        {/if}
-                        {#if mode !== "old"}
-                          <span class="number">{line.new ?? ""}</span>
-                        {/if}
-                        <span class="mark diff-sign"
-                          >{LINE_MARKS[line.kind]}</span
-                        >
-                        <!-- eslint-disable-next-line svelte/no-at-html-tags -- escaped by the highlighter or hunkHtml; names marked by wrapNames -->
-                        <code
-                          >{@html lineHtml(
-                            file,
-                            hunkIndex,
-                            lineIndex,
-                            line,
-                          )}</code
-                        >
-                      </div>
-                    {/if}
-                  {/each}
-                </div>
-              {/each}
-              {#if file.truncated && !readsAsPage}
-                <p class="note">
-                  {t("code-truncated", { lines: FILE_LINE_LIMIT })}
-                </p>
-              {/if}
-            </section>
-          {/if}
-        </div>
-      {/if}
+      </div>
     {/if}
   {/if}
 </WindowDialog>
 
+{#snippet ways(code: EntryCodeData)}
+  <div class="ways">
+    <div class="toggles" role="group" aria-label={t("code-mode-label")}>
+      <button
+        type="button"
+        class="toggle"
+        aria-pressed={pictured}
+        onclick={() => unfold(true)}>{t("code-mode-picture")}</button
+      >
+      {#each MODES as [name, words] (name)}
+        <button
+          type="button"
+          class="toggle"
+          aria-pressed={!pictured && mode === name}
+          onclick={() => look(name)}>{t(words)}</button
+        >
+      {/each}
+    </div>
+    {#if pictured}
+      <div
+        class="toggles drawn-as"
+        role="group"
+        aria-label={t("code-picture-as")}
+      >
+        {#each PICTURES as [name, words] (name)}
+          <button
+            type="button"
+            class="toggle"
+            aria-pressed={picture === name}
+            onclick={() => drawAs(name)}>{t(words)}</button
+          >
+        {/each}
+      </div>
+    {:else}
+      <span class="muted small"
+        >{t("code-totals", {
+          files: code.files.length,
+          additions: code.additions,
+          deletions: code.deletions,
+        })}</span
+      >
+      <!-- What bears on every line read here is said here too, not only under the picture. -->
+      {#if !code.commit}
+        <p class="attention small">
+          <span aria-hidden="true">◆</span>
+          {t("code-uncommitted")}
+        </p>
+      {/if}
+      {#if code.filesLeftOut > 0}
+        <p class="attention small">
+          <span aria-hidden="true">◆</span>
+          {t("code-left-out", { count: code.filesLeftOut })}
+        </p>
+      {/if}
+    {/if}
+  </div>
+{/snippet}
+
+{#snippet readingIt(code: EntryCodeData)}
+  {#if mode === "connections"}
+    <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+    <section
+      class="connections-pane"
+      tabindex="0"
+      aria-label={t("code-mode-connections")}
+    >
+      <CommitConnections
+        {game}
+        repository={request.repository}
+        commit={code.commit?.hash ?? null}
+        bind:chosen={thing}
+      />
+      <!-- The chosen thing's lines in this commit, beneath its picture (0.78.0): the picture first, then the code it is. -->
+      {#if thing && !chosenThing && things.length > 0}
+        <p class="muted note">{t("code-thing-unchanged")}</p>
+      {:else if chosenThing?.at && thingFile}
+        {@const at = chosenThing.at}
+        <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+        <section
+          class="thing-lines"
+          tabindex="0"
+          aria-label={t("code-thing-lines-title", {
+            name: chosenThing.name,
+            file: at.file,
+            from: at.line,
+            to: at.end,
+          })}
+        >
+          <h3 class="path">
+            {t("code-thing-lines-title", {
+              name: chosenThing.name,
+              file: at.file,
+              from: at.line,
+              to: at.end,
+            })}
+          </h3>
+          {#each thingFile.hunks as hunk, hunkIndex (hunkIndex)}
+            {@const places = linesOf(hunk, at)}
+            {#if places.size > 0}
+              <div class="lines code-colours">
+                {#each hunk.lines as line, lineIndex (lineIndex)}
+                  {#if places.has(lineIndex)}
+                    <div
+                      class="line"
+                      class:diff-added={line.kind === "+"}
+                      class:diff-removed={line.kind === "-"}
+                    >
+                      <span class="number">{line.old ?? ""}</span>
+                      <span class="number">{line.new ?? ""}</span>
+                      <span class="mark diff-sign">{LINE_MARKS[line.kind]}</span
+                      >
+                      <!-- eslint-disable-next-line svelte/no-at-html-tags -- escaped by the highlighter, or by hunkHtml -->
+                      <code
+                        >{@html painted[thingFile.path]?.[hunkIndex]?.[
+                          lineIndex
+                        ] ?? ""}</code
+                      >
+                    </div>
+                  {/if}
+                {/each}
+              </div>
+            {/if}
+          {/each}
+        </section>
+      {/if}
+    </section>
+  {:else}
+    {#if file}
+      <!-- The pane takes a press on a name, and the keys that move between names once one is chosen (0.79.0). -->
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+      <section
+        class="pane code-viewer-pane"
+        tabindex="0"
+        aria-label={t("code-pane-label", { path: file.path })}
+        bind:this={pane}
+        onclick={pressName}
+        onkeydown={nameKeys}
+      >
+        <div class="pane-head">
+          <h3 class="path">{file.path}</h3>
+          <OpenInEditor place={editorPlace} keyed inDialog />
+        </div>
+        {#if readable}
+          <!-- A Markdown file read as a page, with its tables and diagrams (0.154.0), or its changes. -->
+          <div class="toggles" role="group" aria-label={t("code-read-choice")}>
+            <button
+              type="button"
+              class="toggle"
+              aria-pressed={!readAsPage}
+              onclick={() => (readAsPage = false)}
+              >{t("code-read-changes")}</button
+            >
+            <button
+              type="button"
+              class="toggle"
+              aria-pressed={readAsPage}
+              onclick={() => (readAsPage = true)}>{t("code-read-page")}</button
+            >
+          </div>
+        {/if}
+        {#if fileThings.length > 0}
+          <!-- What the commit changed in this file (0.78.0): press one to light its lines, then see how it connects. -->
+          <div class="things">
+            <div
+              class="toggles"
+              role="group"
+              aria-label={t("code-things-label")}
+            >
+              {#each fileThings as candidate (candidate.id)}
+                <button
+                  type="button"
+                  class="toggle"
+                  aria-pressed={thing === candidate.id}
+                  onclick={() => light(candidate)}
+                  >{candidate.name}
+                  <span class="muted small"
+                    >{t("connections-lines-changed", {
+                      count: candidate.linesChanged ?? 0,
+                    })}</span
+                  ></button
+                >
+              {/each}
+            </div>
+            {#if chosenThing && fileThings.includes(chosenThing) && chosenThing.inGraph !== false}
+              <button
+                type="button"
+                class="action"
+                onclick={() => (mode = "connections")}
+                >{t("code-thing-connections", {
+                  name: chosenThing.name,
+                })}</button
+              >
+            {/if}
+          </div>
+        {/if}
+        <!-- Names to follow (0.79.0): how far their reading is, or the card of the one pressed. -->
+        {#if fileNames?.state === "reading"}
+          <p class="muted note" role="status">
+            {t("code-names-reading")}
+          </p>
+        {:else if fileNames?.state === "failed"}
+          <p class="muted note">
+            {t("code-names-failed", { reason: fileNames.reason })}
+          </p>
+        {:else if ready && chosenName && taken}
+          <NameCard
+            name={taken}
+            pressed={chosenName}
+            chosenCandidate={candidateChosen}
+            onchoose={(index) => {
+              candidateChosen = index;
+              snippetOpen = false;
+            }}
+            {uses}
+            {snippet}
+            {snippetOpen}
+            canConnect={connectable !== null}
+            their={theirs}
+            {also}
+            {alsoSnippet}
+            {alsoOpen}
+            declaredAt={taken.declared.file
+              ? {
+                  game,
+                  repository: request.repository,
+                  file: taken.declared.file,
+                  line: taken.declared.line ?? 1,
+                }
+              : null}
+            onalso={() => (alsoOpen = !alsoOpen)}
+            onalsoconnect={() => {
+              if (!also?.node) return;
+              thing = also.node;
+              mode = "connections";
+            }}
+            ongo={goThere}
+            onconnect={() => {
+              thing = connectable;
+              mode = "connections";
+            }}
+            ontheir={() => {
+              if (theirs) openTheirCode(game, request.repository, theirs);
+            }}
+            onletgo={() => {
+              void chooseName(null);
+              pane?.focus();
+            }}
+          />
+        {:else if ready && shownNames.length > 0}
+          <div class="names-help">
+            <p class="muted small">{t("code-names-help")}</p>
+            <button type="button" class="action" onclick={stepThrough}
+              >{t("code-names-start")}</button
+            >
+          </div>
+        {/if}
+        {#if file.oldPath && file.oldPath !== file.path}
+          <p class="muted note">
+            {t("code-renamed-from", { path: file.oldPath })}
+          </p>
+        {/if}
+        {#if readsAsPage}
+          <MarkdownRead
+            {game}
+            repository={request.repository}
+            commit={code.commit?.hash ?? null}
+            {file}
+          />
+        {:else if file.binary}
+          {#if file.media === undefined}
+            <p class="note">{t("code-binary")}</p>
+          {:else}
+            <ChangedFile
+              {game}
+              repository={request.repository}
+              commit={code.commit?.hash ?? null}
+              {file}
+            />
+          {/if}
+        {:else if file.hunks.length === 0}
+          <p class="note">{t("code-no-lines")}</p>
+        {/if}
+        {#each readsAsPage ? [] : file.hunks as hunk, hunkIndex (hunkIndex)}
+          {@const first = hunk.lines[0]}
+          <p class="hunk-head">
+            {t("code-hunk", {
+              line: first?.new ?? first?.old ?? 1,
+            })}
+            {#if hunk.header}
+              <span class="hunk-where">{hunk.header}</span>
+            {/if}
+          </p>
+          <div class="lines code-colours">
+            {#each hunk.lines as line, lineIndex (lineIndex)}
+              {#if showsLine(mode, line.kind)}
+                <div
+                  class="line"
+                  class:diff-added={line.kind === "+"}
+                  class:diff-removed={line.kind === "-"}
+                  class:lit={lit[hunkIndex]?.has(lineIndex)}
+                >
+                  {#if mode !== "new"}
+                    <span class="number">{line.old ?? ""}</span>
+                  {/if}
+                  {#if mode !== "old"}
+                    <span class="number">{line.new ?? ""}</span>
+                  {/if}
+                  <span class="mark diff-sign">{LINE_MARKS[line.kind]}</span>
+                  <!-- eslint-disable-next-line svelte/no-at-html-tags -- escaped by the highlighter or hunkHtml; names marked by wrapNames -->
+                  <code>{@html lineHtml(file, hunkIndex, lineIndex, line)}</code
+                  >
+                </div>
+              {/if}
+            {/each}
+          </div>
+        {/each}
+        {#if file.truncated && !readsAsPage}
+          <p class="note">
+            {t("code-truncated", { lines: FILE_LINE_LIMIT })}
+          </p>
+        {/if}
+      </section>
+    {/if}
+  {/if}
+{/snippet}
+
 <style>
   .connections-pane {
-    flex: 1;
-    min-height: 0;
+    flex: 1 0 240px;
+    padding: 0 16px 16px;
     overflow-y: auto;
   }
 
@@ -1018,198 +978,87 @@
     border-radius: 4px;
   }
 
-  .entry-rest {
-    max-width: 110ch;
-    margin: 0;
-    font-size: var(--type-small);
-  }
-
-  .about p {
-    margin: 0 0 4px;
-    font-size: var(--type-small);
-  }
-
-  .subject {
-    font-weight: 600;
-  }
-
-  .uncommitted,
-  .shared summary {
-    color: var(--colour-accent);
-  }
-
-  .shared summary {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    min-height: var(--control-min);
-    font-size: var(--type-small);
-    font-weight: 600;
-    cursor: pointer;
-  }
-
-  .shared ul {
-    margin: 0 0 8px;
-    padding-inline-start: 22px;
-    font-size: var(--type-small);
-  }
-
-  /* Inside a submodule (0.196.0): its commits as buttons like the file list's, in a list that scrolls on its own, so the files
-     and their lines keep the room beneath. */
-  .inside summary {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    min-height: var(--control-min);
-    font-size: var(--type-small);
-    font-weight: 600;
-    color: var(--colour-accent);
-    cursor: pointer;
-  }
-
-  .inside-commits {
-    max-height: 30vh;
-    overflow-y: auto;
-    margin: 0 0 8px;
-    padding: 0;
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .inside-commit {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    width: 100%;
-    min-height: var(--control-min);
-    padding: 4px 10px;
-    font: inherit;
-    font-size: var(--type-small);
-    text-align: start;
-    color: var(--colour-text);
-    background: transparent;
-    border: 1px solid var(--colour-line);
-    border-radius: 4px;
-    cursor: pointer;
-  }
-
-  .inside-entries {
-    margin: 2px 0 4px;
-    padding-inline-start: 22px;
-    font-size: var(--type-small);
-  }
-
   .refused {
     font-weight: 600;
     color: var(--colour-risk);
   }
 
-  .body {
+  /* The files down the left; the picture, with its story or the code beneath, on the right. */
+  .change {
     flex: 1;
     display: grid;
     grid-template-columns: minmax(240px, 340px) minmax(0, 1fr);
-    gap: 14px;
     min-height: 0;
+    margin: 0 -24px -20px;
+    border-top: 1px solid var(--colour-line);
   }
 
-  .files {
+  /* In a low window it scrolls, so neither the picture, its story nor the code is squeezed to a strip. */
+  .right {
+    display: grid;
+    grid-template-rows: auto minmax(260px, 62fr) minmax(180px, 38fr);
+    min-width: 0;
+    min-height: 0;
     overflow-y: auto;
-    padding-inline-end: 4px;
+    border-inline-start: 1px solid var(--colour-line);
   }
 
-  .files h3 {
-    margin: 8px 0 4px;
-    font-size: var(--type-caption);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--colour-text-muted);
-  }
-
-  .files ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  .folded .right {
     display: flex;
     flex-direction: column;
-    gap: 3px;
   }
 
-  .file {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0;
-    width: 100%;
-    min-height: var(--control-min);
-    padding: 4px 10px;
-    font: inherit;
-    font-size: var(--type-small);
-    text-align: start;
-    color: var(--colour-text);
-    background: transparent;
-    border: 1px solid var(--colour-line);
-    border-radius: 4px;
-    cursor: pointer;
-  }
-
-  .file[aria-pressed="true"] {
-    background: var(--colour-surface-soft);
-    border: 2px solid var(--colour-accent);
-  }
-
-  .file-line {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 8px;
-  }
-
-  .file-name {
-    font-weight: 600;
-    overflow-wrap: anywhere;
-  }
-
-  .file-folder {
-    font-size: var(--type-caption);
-    overflow-wrap: anywhere;
-  }
-
-  .file-facts {
+  /* The ways to read it stay in one place, whichever is chosen; how the picture is drawn, or the totals, at the end of the row. */
+  .ways {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
-    font-size: var(--type-caption);
+    justify-content: space-between;
+    gap: 6px 16px;
+    padding: 10px 16px;
   }
 
-  .section-tag {
-    padding-inline: 6px;
-    color: var(--colour-text-muted);
-    border: 1px solid var(--colour-line);
-    border-radius: 3px;
+  .ways .toggles {
+    margin: 0;
   }
 
-  .plus {
-    color: var(--colour-success);
+  .ways .drawn-as {
+    margin-inline-start: auto;
   }
 
-  .minus {
-    color: var(--colour-risk);
+  /* A stark theme draws none of the three, so it offers no choice between them. */
+  :global(:root[data-stark]) .ways .drawn-as {
+    display: none;
+  }
+
+  .ways .attention {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--colour-accent);
   }
 
   /* A size container, so the card of a name pressed can keep to a share of the pane's own height (0.83.0). Its size comes
-     from the grid it sits in, never from its content. */
+     from the column it sits in, never from its content. */
   .pane {
     container-type: size;
+    flex: 1 0 240px;
     overflow: auto;
     min-width: 0;
     padding: 10px 0;
     background: var(--colour-canvas);
-    border: 1px solid var(--colour-line);
-    border-radius: 4px;
+    border-top: 1px solid var(--colour-line);
+  }
+
+  .pane-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 16px;
+    margin: 0 12px 8px;
+  }
+
+  .pane-head .path {
+    margin: 0;
   }
 
   .path {
@@ -1282,9 +1131,25 @@
   }
 
   @container window (max-width: 56.25rem) {
-    .body {
+    .change {
       grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: minmax(120px, 34%) minmax(0, 1fr);
+      grid-template-rows: minmax(120px, 30%) minmax(0, 1fr);
+      min-height: 480px;
+    }
+
+    .pane,
+    .connections-pane {
+      flex-basis: 320px;
+    }
+
+    /* The picture and what the change says scroll as one, so neither is squeezed. */
+    .change:not(.folded) .right {
+      grid-template-rows: auto 340px auto;
+    }
+
+    .right {
+      border-block-start: 1px solid var(--colour-line);
+      border-inline-start: 0;
     }
   }
 </style>

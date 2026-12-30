@@ -731,6 +731,16 @@ async function open(
   );
 }
 
+/** The viewer opens on the picture of the change (0.239.0): a file pressed in its list shows its code. */
+async function readFile(page: Page, name: RegExp) {
+  await page
+    .getByRole("dialog")
+    .getByRole("navigation", { name: "Files" })
+    .getByRole("button", { name })
+    .first()
+    .click();
+}
+
 async function audit(page: Page) {
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag22aa"])
@@ -852,6 +862,9 @@ for (const [name, viewport] of [
       const files = viewer.getByRole("navigation", { name: "Files" });
       await expect(files.getByRole("button").first()).toContainText("Boat.cs");
       await expect(files).toContainText("Data and definitions");
+      // It opens on the picture of the change; a file pressed folds the picture away and shows its code (0.239.0).
+      await audit(page);
+      await readFile(page, /Boat\.cs/);
       const pane = viewer.getByRole("region", {
         name: "The code of src/Sample/Boat.cs",
       });
@@ -868,6 +881,130 @@ for (const [name, viewport] of [
         CONTROL_MIN_PX,
       );
       expect(small).toBe(0);
+    });
+
+    test("opens on a picture of the change, folds it for a file's code, and keeps which picture was chosen (0.239.0)", async ({
+      page,
+    }) => {
+      await open(page);
+      const show = page.getByRole("button", {
+        name: "Show the code behind: Sample boats float.",
+      });
+      await show.click();
+      const viewer = page.getByRole("dialog");
+      const ways = viewer.getByRole("group", { name: "What to show" });
+      const way = (name: string) =>
+        ways.getByRole("button", { name, exact: true });
+      const drawnAs = viewer.getByRole("group", { name: "Draw it as" });
+      await expect(way("The picture")).toHaveAttribute("aria-pressed", "true");
+      await expect(
+        viewer.getByRole("heading", { name: "What this change says" }),
+      ).toBeVisible();
+      // Each picture draws every file, each one pressed for its code; none is read aloud, as the list beside it says the same.
+      const files = await viewer
+        .getByRole("navigation", { name: "Files" })
+        .getByRole("button")
+        .count();
+      for (const name of ["Wing", "Hoard", "Rose window"]) {
+        await drawnAs.getByRole("button", { name }).click();
+        await expect(viewer.locator(".art [data-file]")).toHaveCount(files);
+        await expect(viewer.locator(".art")).toHaveAttribute(
+          "aria-hidden",
+          "true",
+        );
+        await audit(page);
+      }
+      await viewer.locator(".art [data-file]").first().dispatchEvent("click");
+      await expect(way("What changed")).toHaveAttribute("aria-pressed", "true");
+      await expect(
+        viewer.getByRole("region", { name: /^The code of/ }),
+      ).toBeVisible();
+      await expect(drawnAs).toHaveCount(0);
+      await expect(viewer.locator(".art [data-file]")).toHaveCount(files);
+      await page.keyboard.press("o");
+      await expect(way("The picture")).toHaveAttribute("aria-pressed", "true");
+      await page.keyboard.press("n");
+      await expect(way("The code as it now stands")).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+      await viewer.getByRole("button", { name: "Close" }).click();
+      await show.click();
+      await expect(
+        drawnAs.getByRole("button", { name: "Rose window" }),
+      ).toHaveAttribute("aria-pressed", "true");
+    });
+
+    test("hands the keyboard on as the picture folds, and says over the code what bears on every line of it (0.239.0)", async ({
+      page,
+    }) => {
+      const code = sampleCode();
+      code.result.code.commit = null as never;
+      code.result.code.filesLeftOut = 3;
+      await open(page, code);
+      await page
+        .getByRole("button", {
+          name: "Show the code behind: Sample boats float.",
+        })
+        .click();
+      const viewer = page.getByRole("dialog");
+      // Each card of the story has room to be read, in a small window too.
+      const story = viewer.getByRole("region", {
+        name: "What this change says",
+      });
+      await expect(story).toContainText("in no commit yet");
+      for (const card of await viewer.locator(".story > section").all())
+        expect((await card.boundingBox())!.height).toBeGreaterThan(100);
+      const pane = viewer.getByRole("region", { name: /^The code of/ });
+      await story.focus();
+      await page.keyboard.press("c");
+      await expect(pane).toBeFocused();
+      expect((await pane.boundingBox())!.height).toBeGreaterThanOrEqual(240);
+      await expect(viewer).toContainText("in no commit yet");
+      await expect(viewer).toContainText("3 more files are not listed.");
+      await audit(page);
+      await page.keyboard.press("o");
+      await expect(
+        viewer.getByRole("button", { name: "The picture", exact: true }),
+      ).toBeFocused();
+      // The keyboard on a file in the list lights it as the pointer does.
+      const file = viewer
+        .getByRole("navigation", { name: "Files" })
+        .getByRole("button")
+        .nth(1);
+      await file.focus();
+      await expect(file).toHaveClass(/over/);
+      await page.keyboard.press("Enter");
+      await expect(file).toBeFocused();
+      await expect(file).toHaveAttribute("aria-pressed", "true");
+      await expect(pane).toBeInViewport();
+    });
+
+    test("draws plain blocks in a stark theme, with no choice of picture, and a block opens its file (0.239.0)", async ({
+      page,
+    }) => {
+      await open(page);
+      await page.evaluate(() => {
+        document.documentElement.dataset.stark = "";
+      });
+      await page
+        .getByRole("button", {
+          name: "Show the code behind: Sample boats float.",
+        })
+        .click();
+      const viewer = page.getByRole("dialog");
+      await expect(
+        viewer.getByRole("button", { name: "The picture", exact: true }),
+      ).toBeVisible();
+      await expect(
+        viewer.getByRole("group", { name: "Draw it as" }),
+      ).toBeHidden();
+      await expect(viewer.locator(".plain .block")).toHaveCount(4);
+      await viewer.locator(".plain .block").first().click();
+      await expect(
+        viewer.getByRole("region", { name: /^The code of/ }),
+      ).toBeFocused();
+      await audit(page);
     });
 
     test("shows how the code a commit changed connects", async ({ page }) => {
@@ -1005,6 +1142,7 @@ for (const [name, viewport] of [
         })
         .click();
       const viewer = page.getByRole("dialog");
+      await readFile(page, /Boat\.cs/);
       const pane = viewer.getByRole("region", {
         name: "The code of src/Sample/Boat.cs",
       });
@@ -1048,6 +1186,7 @@ for (const [name, viewport] of [
         })
         .click();
       const viewer = page.getByRole("dialog");
+      await readFile(page, /Boat\.cs/);
       const pane = viewer.getByRole("region", {
         name: "The code of src/Sample/Boat.cs",
       });
@@ -1130,6 +1269,7 @@ for (const [name, viewport] of [
         })
         .click();
       const viewer = page.getByRole("dialog");
+      await readFile(page, /Lamp\.cs/);
       const pane = viewer.getByRole("region", {
         name: "The code of src/Sample/Lamp.cs",
       });
@@ -1287,6 +1427,7 @@ for (const [name, viewport] of [
         })
         .click();
       const viewer = page.getByRole("dialog");
+      await readFile(page, /Armour\.png/);
       await expect(viewer).toContainText("A picture");
       await expect(viewer).toContainText("120 B before, 110 B after");
       const fitted = viewer.getByRole("img", { name: "The picture, After" });
@@ -1331,6 +1472,7 @@ for (const [name, viewport] of [
         })
         .click();
       const viewer = page.getByRole("dialog");
+      await readFile(page, /Horn\.wav/);
       await expect(viewer).toContainText("A sound");
       await expect(
         viewer.getByRole("region", { name: "Before" }),

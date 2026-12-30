@@ -4,6 +4,32 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.239.0] - 2026-12-30
+
+**The code behind a change opens on a picture of it.** For any repository; looked at with changes of the Companion's own and of a RimWorld mod's. With
+tool kit 1.375.2.
+
+### Added
+
+- **A picture of the whole change**, when you press Show the code. Each file is a piece of it, larger the more of its lines changed, beside the others of
+  its folder. Lines removed show as breaks, and a new file has a star. Press a piece to read that file.
+- **Three pictures to choose from**: a dragon's wing of stained glass, a dragon's hoard and a rose window. They draw the same facts, and the one you
+  choose is kept.
+- **O opens the picture, or folds it away.**
+- **A bar under each file in the list**: what it gained, then what it lost.
+
+### Changed
+
+- **The code has nearly the whole window.** What the entry says, the entries written with it and the commits a submodule brought are under the picture
+  now, side by side. They stood over the code before, and a change with many entries left it only a few lines.
+- **Choosing a file folds the picture to a strip**, with that file lit.
+
+### Fixed
+
+- **An entry's words cut short could end in a stray mark**, or as if the sentence were whole, in the list of entries written with it.
+- **A version's opening words were cut at the end of a line** on Changes and Timeline (tool kit 1.375.2). Timeline reads everything again the first time,
+  so it is slower once.
+
 ## [0.238.1] - 2026-12-30
 
 **What Sessions and The night's story say of a session is true in the rarer cases too.** Found by a reader of 0.238.0's code; with tool kit 1.375.1.

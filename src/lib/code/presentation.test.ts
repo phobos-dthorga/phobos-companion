@@ -271,6 +271,10 @@ describe("an entry's words", () => {
       "Sails. Boats have sails.",
     );
     expect(writtenWords("x".repeat(200), 20)).toBe(`${"x".repeat(20)}…`);
+    // The tools give an entry's first line only: one that stops in the middle of a sentence says so.
+    expect(writtenWords("**Sails.** Boats have sails, and now")).toBe(
+      "Sails. Boats have sails, and now…",
+    );
   });
 });
 

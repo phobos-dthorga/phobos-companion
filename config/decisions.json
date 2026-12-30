@@ -2,6 +2,37 @@
   "schemaVersion": 1,
   "decisions": [
     {
+      "id": "cw-picture",
+      "question": "Which picture should the code behind a change open on?",
+      "context": "You asked to see all three before choosing. They are all in the window from 0.239.0: press Show the code on Changes, then Wing, Hoard or Rose window at the right of the row. They are also side by side, with four real changes, on a private page: https://claude.ai/artifact/HKs39B8jZdkbc4sRrF13Si",
+      "options": [
+        {
+          "id": "wing",
+          "label": "The wing",
+          "detail": "A dragon's wing of stained glass. Each file is a pane from the wrist to the edge. The other two go, and so does the switch."
+        },
+        {
+          "id": "hoard",
+          "label": "The hoard",
+          "detail": "A dragon round piles of gems. Each file is a gem, cut by whether it is code, data or words. The other two go, and so does the switch."
+        },
+        {
+          "id": "rose",
+          "label": "The rose window",
+          "detail": "A round window with a dragon coiled about it. Each file is a petal of glass. The other two go, and so does the switch."
+        },
+        {
+          "id": "keep-all",
+          "label": "Keep all three",
+          "detail": "The switch stays, and the window remembers the last one you chose. It costs three pictures to look after instead of one."
+        }
+      ],
+      "lean": "keep-all",
+      "why": "They draw the same facts, each is tested, and people who use the Companion may like different ones. If you want one only, I would keep the wing: it fills the window best and reads well with many files.",
+      "from": "docs/design-record.md",
+      "asked": "2026-12-30"
+    },
+    {
       "id": "cc-what-comes-first",
       "question": "The coordination centre is for other people from the start. What is built first?",
       "context": "You chose The night's story as the first page to design, and also that the Companion is for others from the start. A stranger has none of our repositories and perhaps no game. The release audit lists what still stands between the Companion and such a person.",

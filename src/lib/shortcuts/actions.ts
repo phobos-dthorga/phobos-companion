@@ -475,6 +475,13 @@ export const ACTIONS: Action[] = [
     words: "shortcut-code-previous-file",
   },
   {
+    // The picture of the whole change, opened or folded away (0.239.0): O, for open.
+    id: "code.picture",
+    scope: "code",
+    defaultKey: "o",
+    words: "shortcut-code-picture",
+  },
+  {
     // A Markdown file read as a page, or its changes again (0.154.0): Shift with R, for "read".
     id: "code.read",
     scope: "code",

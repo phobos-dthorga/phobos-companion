@@ -2948,3 +2948,35 @@ worked on came first; designs open by themselves while 40 slices or fewer are fo
 fold; the filters, order and repository are part of the place, so Back returns to them, and the words typed are not, as on other pages; High
 contrast draws what is built in one plain colour, by the owner's "keep it stark". **Left out:** a filter by subject. The only subject a list holds is its
 record's folder, and finished designs' records move to an archive folder, so it would have missed them.
+
+## The code behind a change, drawn (built 30 Dec 2026, 0.239.0, kit 1.375.2)
+
+**The owner's request** (30 Dec 2026, with a picture of the code window): "Can we overhaul this and do it in a spectacularly visual manner
+befitting of such a page and UI too, please, like the two awesome overhauls before it?" Their answers by card the same day: the window, the
+Changes page and the Timeline page, all three ("Both, and Timeline too"); see all three pictures before choosing one ("Show me all three
+first"); and it opens on the picture, which folds away once a file is chosen ("Picture first, then it folds").
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | See how large a change was, where it was and what it took away before reading a line; and read the code with nearly the whole window for it |
+| What does it stop them doing? | Nothing. The code is one press further away, and every key still goes straight to it |
+| How does it change the way they work? | They choose a file by its size and place, where they read a list of names from the top |
+| What outside it notices? | Nothing: it reads the same answer from the tools as before |
+
+**Risk: none (agent's grade).** Before, the commit's words, the entries written with it and what a submodule's pin brought stood over the code, and a
+commit of 13 entries left it a strip a few lines high.
+
+**Three pictures of the same facts**, from one model (`src/lib/code/change.ts`): a wing of stained glass, a dragon's hoard and a rose window. Each
+file is one piece, larger by the square root of its lines so that a file of one line is still seen; files stand with their folder's; lines
+removed are broken glass or dark cracks, never a colour alone; a new file has a star. A folder is named by the deepest one its files share, in
+at most seven groups. **The picture is kept from reading aloud and from the keyboard on purpose**: the list beside it says and does all it does.
+
+**All three ship, with a switch in the window**, because the owner asked to see them before choosing and was asleep when they were ready. The choice is
+a card on the Decisions page (`cw-picture`), and the switch can go once it is answered.
+
+**Where a picture is not exact.** A break in the wing is drawn smaller than its true share where only a few lines changed, or a commit of many small
+edits would look like a ruin. The smallest files share one least size in all three. In a very long file the tools send only the first lines, so
+the rest count as one more place in it. With hundreds of files a piece can be too thin to press; the list never is.
+
+**Agent choices, owner to revise:** the wing first until another is chosen; the choice is kept in the window's own storage, not in Settings; **The
+picture** is the first of the ways to read, in a row that is always first; O opens and folds it; plain blocks in a stark theme.

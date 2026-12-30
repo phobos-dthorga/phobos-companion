@@ -21,13 +21,14 @@ Designs kept as slices show how far along they are on the **Designs** page (Shif
 
 | Design | Where |
 | --- | --- |
-| **Seven things the owner asked for on 23 Dec 2026** (Look again, a mod's pages, Settings in play, packing and more) | phobos-rimworld's `docs/development/companion-seven-things.md`, list `cg` |
-| **The Companion's own speed, round three** | phobos-rimworld's `docs/development/companion-speed.md`, list `sp` |
+| **Seven things the owner asked for on 23 Dec 2026** (Look again, a mod's pages, Settings in play, packing and more) | All built but a sketch, cg-s7. phobos-rimworld's `docs/development/archive/companion-seven-things.md`, list `cg` |
+| **The Companion's own speed, round three** | phobos-rimworld's `docs/development/tools-and-code/companion-speed.md`, list `sp` |
 
 ## Designed, waiting for the owner's word
 
 | What | What is left | The design |
 | --- | --- | --- |
+| **Coordinating many sessions at once** (the owner, 30 Dec 2026): claims that know whether their session still runs, a line for the PC's one heavy run in place of each session's own waiting loop, questions turned back while the owner is away, landing as one command, and a Sessions page that draws the day as a dragon | All but its first slice, two small fixes (phobos-modkit 1.363.0). Its first parts are phobos-modkit's. List `sc`, in phobos-rimworld's `config/designs/` | [session-coordination.md](session-coordination.md) |
 | **Joined statements**: one line on a test row, a version, a fault or a mod saying what several pages know about it together, and the full account in the right-hand panel | Slices 2 to 6. Slice 1, what the pages say of a mod being true first, is built (0.145.0) | [joined-statements.md](joined-statements.md) |
 | **Radio on the Atlas**, as a plugin of our own: backbone and relays, towns on the radio, radar and air watch, the sky | All of it | [radio-atlas-plugin.md](radio-atlas-plugin.md) |
 | **Texts**, after the page (0.146.0) | Home counting what waits; the same words said many times, judged once; translations, once a mod has one | [texts.md](texts.md#what-comes-next) |

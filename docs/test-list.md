@@ -162,6 +162,7 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 | 82 | A project that isn't a game (0.240.0) | Press **S**, open **Games**, press **Choose the project's folder…** and pick a folder of yours that is kept with git and not on your list yet | It says it was added, and its name is in the menu at the top. Choose it there: Home and Changes show its commits |
 | 83 | The Guide on working together (0.240.0) | Press **F1**, search for **work together**, and open **Let agent sessions work together** | You could follow it from its words alone, and nothing in it assumes you know our repositories. **Copy the words for CLAUDE.md** is where it says |
 | 58 | A setting that is a choice (0.235.0) | Press **S**, open **Folders and files**, and press **When an agent's check fails** | Five buttons in plain words, with the one in use marked. A press on another marks it, and **Use the default** puts the first back |
+| 87 | The add-on for Visual Studio (0.242.1) | Close Visual Studio. Press **S**, and on the **Setup** tab, under **Your code editor**, press **Install the add-on** beside Visual Studio | Visual Studio's own installer opens and finishes with no "Package is corrupted". In Visual Studio, **Extensions** has **D'thorga** in it |
 
 ## Pictures
 

@@ -84,12 +84,12 @@ fn own_python(runtime: &Path) -> PathBuf {
     }
 }
 
-/// What the add-ons are told: this program's own Python and kit, and its version.
+/// What the add-ons are told: this program's own Python and kit, written plainly ([`editors::plain`]), and its version.
 pub fn runtime_said(runtime: &Path, version: &str) -> serde_json::Value {
     json!({
         "version": RUNTIME_VERSION,
-        "python": own_python(runtime).to_string_lossy(),
-        "kit": runtime.join("kit").to_string_lossy(),
+        "python": editors::plain(own_python(runtime)).to_string_lossy(),
+        "kit": editors::plain(runtime.join("kit")).to_string_lossy(),
         "companion": version,
     })
 }
@@ -208,6 +208,8 @@ pub struct Installed {
 }
 
 /// The program, its arguments and the variables it needs, to install the file into the editor whose program is `editor_program`.
+/// The file is named plainly: Visual Studio's installer reads it as a web address and stops at Windows' `\\?\` mark, which the
+/// program's own folder carries (0.242.1).
 pub fn plan(
     install: &AddonInstall,
     editor_program: &Path,
@@ -225,6 +227,7 @@ pub fn plan(
     let beside = install.beside.iter().find_map(|pattern| {
         editors::matching(&folder.join(pattern.replace('\\', std::path::MAIN_SEPARATOR_STR))).into_iter().next()
     });
+    let file = editors::plain(file.to_path_buf());
     let file_text = file.to_string_lossy();
     let mut args = Vec::new();
     for part in &install.args {

@@ -821,6 +821,8 @@ test("Look again never takes words typed in a mod's page, and reads the page whe
   await open(page);
   await live(page);
   await page.reload();
+  // A key pressed before the page listens is lost, and the page stays on Home.
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await page.keyboard.press("Shift+W");
   const words = page.getByRole("textbox", {
     name: "The page, in Steam's BBCode",

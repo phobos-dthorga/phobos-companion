@@ -112,6 +112,30 @@ fn the_installer_is_planned_from_the_editors_folder() {
     let _ = fs::remove_dir_all(folder);
 }
 
+/// Visual Studio's installer refused `\\?\C:\...` ("Invalid URI", 27 Dec 2026), which is how Windows names the program's own folder.
+#[test]
+fn editors_are_given_paths_without_windows_own_mark() {
+    let folder = scratch();
+    let editor = folder.join("devenv.exe");
+    write(&editor, "");
+    write(&folder.join("VSIXInstaller.exe"), "");
+    let install = AddonInstall {
+        program: Some("VSIXInstaller.exe".into()),
+        env: Default::default(),
+        beside: vec![],
+        args: vec!["{file}".into()],
+        installed: None,
+        waits: false,
+    };
+    let (_, args) = plan(&install, &editor, Path::new(r"\\?\C:\Companion\an add-on.vsix"), true).unwrap();
+    assert_eq!(args, [r"C:\Companion\an add-on.vsix"]);
+    let said = runtime_said(Path::new(r"\\?\C:\Companion\runtime"), "0.242.1");
+    for key in ["python", "kit"] {
+        assert!(said[key].as_str().unwrap().starts_with(r"C:\Companion\runtime"), "{key}: {}", said[key]);
+    }
+    let _ = fs::remove_dir_all(folder);
+}
+
 #[test]
 fn on_windows_only_a_program_is_started() {
     let folder = scratch();

@@ -4,6 +4,16 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.242.1] - 2026-12-31
+
+**The add-on for Visual Studio can be installed from Settings again.**
+
+### Fixed
+
+- **Visual Studio's installer stopped with "Package is corrupted", error code -2146233033.** Nothing was corrupted, and no repair is needed. The
+  Companion gave it the add-on's place in a form Windows uses for itself, which that installer cannot read. It is given the plain one now.
+- **The add-ons are told where the Companion's own Python is in the plain form too.**
+
 ## [0.242.0] - 2026-12-31
 
 **The Timeline's overview is a night chart: each mod is a river that runs to the sea, which is now.** For any game.

@@ -25,6 +25,7 @@ mod game_key;
 mod game_tools_page;
 mod games_page;
 mod giving;
+mod handoff_queue;
 mod handoffs;
 mod history_page;
 mod home;
@@ -37,6 +38,7 @@ mod logs_page;
 mod lookup;
 mod makeup_page;
 mod memory_page;
+mod messages_page;
 mod mod_list_databases;
 mod mod_list_lists;
 mod mod_list_page;
@@ -1502,6 +1504,60 @@ async fn sessions_put_next(place: String) -> Result<serde_json::Value, Failure> 
 #[tauri::command]
 async fn sessions_away(asleep: bool) -> Result<serde_json::Value, Failure> {
     blocking(move || sessions_page::away(asleep)).await
+}
+
+/// The handoffs that wait to be started, the projects one can be written for, and where a press can open one (0.244.0). Only reads.
+#[tauri::command]
+async fn handoffs_waiting() -> Result<serde_json::Value, Failure> {
+    blocking(handoff_queue::read).await
+}
+
+/// Which of them cannot run side by side (0.244.0). Only reads; it takes some seconds.
+#[tauri::command]
+async fn handoffs_beside(on_progress: Channel<kit::Progress>) -> Result<serde_json::Value, Failure> {
+    queued(None, move || handoff_queue::beside(Some(&hearing(on_progress)))).await
+}
+
+/// Saves a handoff in the owner's own words, on their press (0.244.0): one file in the queue.
+#[tauri::command]
+async fn handoff_write(root: String, name: String, words: String) -> Result<serde_json::Value, Failure> {
+    blocking(move || handoff_queue::write(&root, &name, &words)).await
+}
+
+/// Opens a new session's tab in the owner's editor with a handoff's words in its box, on their press (0.244.0). It sends nothing.
+#[tauri::command]
+async fn handoff_open(id: String, front: bool) -> Result<serde_json::Value, Failure> {
+    blocking(move || handoff_queue::open(&id, front)).await
+}
+
+/// Marks a handoff as needed no more, on the owner's press (0.244.0). Nothing is deleted.
+#[tauri::command]
+async fn handoff_not_needed(id: String) -> Result<serde_json::Value, Failure> {
+    blocking(move || handoff_queue::not_needed(&id)).await
+}
+
+/// Who left which session a message, and whether it was read, without a word of any (0.244.0). Only reads.
+#[tauri::command]
+async fn messages_list() -> Result<serde_json::Value, Failure> {
+    blocking(messages_page::read).await
+}
+
+/// Keeps the owner's words for one session, on their press (0.244.0). The session is told where they are at its next step.
+#[tauri::command]
+async fn message_leave(session: String, words: String) -> Result<serde_json::Value, Failure> {
+    blocking(move || messages_page::leave(&session, &words)).await
+}
+
+/// One message's words, as the owner opens it (0.244.0). Only reads.
+#[tauri::command]
+async fn message_words(id: String) -> Result<serde_json::Value, Failure> {
+    blocking(move || messages_page::words(&id)).await
+}
+
+/// Takes back a message no session has read, on the owner's press (0.244.0): its words are deleted.
+#[tauri::command]
+async fn message_take_back(id: String) -> Result<serde_json::Value, Failure> {
+    blocking(move || messages_page::take_back(&id)).await
 }
 
 /// How far along each design project is, slice by slice, in every repository that keeps design lists (0.197.0, slice dp-s3).
@@ -3707,6 +3763,15 @@ pub fn run() {
             sessions_clashes,
             sessions_setup,
             sessions_put_next,
+            handoffs_waiting,
+            handoffs_beside,
+            handoff_write,
+            handoff_open,
+            handoff_not_needed,
+            messages_list,
+            message_leave,
+            message_words,
+            message_take_back,
             sessions_away,
             decisions_list,
             designs_list,

@@ -31,6 +31,7 @@
   [data-mark="turned"] {
     --ink: var(--colour-comparison);
   }
+  [data-mark="message"],
   [data-mark="stop"] {
     --ink: var(--colour-observed);
   }

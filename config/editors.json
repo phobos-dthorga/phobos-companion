@@ -54,6 +54,7 @@
         "name": "Claude Code",
         "link": "vscode://anthropic.claude-code/open?prompt=",
         "args": ["--open-url", "--", "{link}"],
+        "folder": ["{folder}"],
         "windows": "%USERPROFILE%\\.vscode\\extensions\\anthropic.claude-code-*\\package.json",
         "linux": "%HOME%/.vscode/extensions/anthropic.claude-code-*/package.json",
         "macos": "%HOME%/.vscode/extensions/anthropic.claude-code-*/package.json"
@@ -106,6 +107,7 @@
         "name": "Claude Code",
         "link": "vscode-insiders://anthropic.claude-code/open?prompt=",
         "args": ["--open-url", "--", "{link}"],
+        "folder": ["{folder}"],
         "windows": "%USERPROFILE%\\.vscode-insiders\\extensions\\anthropic.claude-code-*\\package.json",
         "linux": "%HOME%/.vscode-insiders/extensions/anthropic.claude-code-*/package.json",
         "macos": "%HOME%/.vscode-insiders/extensions/anthropic.claude-code-*/package.json"

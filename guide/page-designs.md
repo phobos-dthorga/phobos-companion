@@ -74,7 +74,7 @@ A prompt to plan always stays with the design list's repository.
 
 Where agent sessions are in use, **Save to the queue** keeps the handoff for later instead. The next agent session that starts in
 the repository the slice is built in is told it is waiting, so you can say "take handoff" there rather than paste. The page names
-that repository once it is saved. A slice already waiting in the queue is not saved twice. With the [D'thorga add-on](task-install-editor-add-on) in VS Code or Visual Studio, the queue is also listed in
+that repository once it is saved, and **Open in Visual Studio Code** then [starts one](task-start-handoff) at once. All of them wait on [Sessions](page-sessions). A slice already waiting in the queue is not saved twice. With the [D'thorga add-on](task-install-editor-add-on) in VS Code or Visual Studio, the queue is also listed in
 your editor, under **Handoffs**, where you can copy a handoff, open its record or mark it taken.
 
 **Run together**, the second tab, shows the slices that are ready to build in **waves**. The slices in one wave can be built side by side, and a

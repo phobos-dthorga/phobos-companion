@@ -4,14 +4,23 @@
 //!
 //! The editor's own program is handed the link directly, as the system would do for a link clicked anywhere (`--open-url`), so it
 //! never goes through a shell, and its length is held only by what a command line takes.
+//!
+//! **A session works in the folder of the window its tab is in**, and the link names none (0.244.0; `docs/starting-and-speaking.md`, CC39):
+//! the tab opens in the window in front. So a handoff's own project is opened first, which brings its window to the front where there is
+//! one, and the link follows once the editor has taken that.
 
 use crate::editors::{self, Computer, Editor, SessionPanel};
 use crate::failure::Failure;
 use serde::Serialize;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
+use std::time::Duration;
 
 /// The longest link handed over: Windows takes a command line of 32,767 characters, the program's own path included.
 pub const MAX_LINK: usize = 30_000;
+/// How long the editor may take to say it has the folder. One that was closed never says so: it is starting, and takes the link meanwhile.
+const FOLDER_WAIT: Duration = Duration::from_secs(8);
+/// Its window needs a moment more to be the one in front.
+const FRONT_WAIT: Duration = Duration::from_millis(600);
 
 /// Whether words can go to a session's panel here, and where: the first editor of the table with one, or why there is none.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -92,8 +101,23 @@ pub fn link(panel: &SessionPanel, words: &str) -> String {
     link
 }
 
+/// The link for these words, or for the short ones where the whole is too long to hand over.
+fn fitting(panel: &SessionPanel, words: &str, short: Option<&str>) -> Result<String, Failure> {
+    std::iter::once(words)
+        .chain(short)
+        .map(|said| link(panel, said))
+        .find(|made| made.len() <= MAX_LINK)
+        .ok_or_else(|| Failure::refused("the words are too long to hand to the editor: copy them instead"))
+}
+
 /// Opens the panel with these words in its box, on the person's press. Returns the panel's name and the editor's.
 pub fn open(words: &str) -> Result<Way, Failure> {
+    open_in(None, words, None)
+}
+
+/// The same in the window of `project`, brought to the front or opened first; None: the window in front as it stands. Where the words are
+/// too long, the short ones go.
+pub fn open_in(project: Option<&Path>, words: &str, short: Option<&str>) -> Result<Way, Failure> {
     if !crate::plugins::is_on(crate::editor_addons::PLUGIN) {
         return Err(Failure::refused("Code editors is off in Settings, Plugins"));
     }
@@ -101,14 +125,28 @@ pub fn open(words: &str) -> Result<Way, Failure> {
         candidates(computer).into_iter().find(|found| found.3)
     })
     .ok_or_else(|| Failure::refused("no editor on this computer has a session's panel: copy the words instead"))?;
-    let link = link(panel, words);
-    if link.len() > MAX_LINK {
-        return Err(Failure::refused("the words are too long to hand to the editor: copy them instead"));
-    }
+    let link = fitting(panel, words, short)?;
     let args: Vec<String> = panel.args.iter().map(|part| part.replace("{link}", &link)).collect();
     let folder = program.parent().map(PathBuf::from).unwrap_or_default();
+    if let Some(project) = project {
+        let first = folder_arguments(panel, project)?;
+        editors::start_and_wait(&program, &first, &folder, FOLDER_WAIT)?;
+        std::thread::sleep(FRONT_WAIT);
+    }
     editors::start(&program, &args, &folder)?;
     Ok(Way::Ready { panel: panel.name.clone(), editor: editor.label.clone() })
+}
+
+/// What opens a project's window: refused for what is no folder here, or names none from its root, so it can never be an option.
+fn folder_arguments(panel: &SessionPanel, project: &Path) -> Result<Vec<String>, Failure> {
+    if panel.folder.is_empty() {
+        return Err(Failure::refused("that editor cannot be told which folder to open: open it there first"));
+    }
+    if !project.is_absolute() || !project.is_dir() {
+        return Err(Failure::refused(format!("{} is not a folder on this computer", project.display())));
+    }
+    let project = project.to_string_lossy();
+    Ok(panel.folder.iter().map(|part| part.replace("{folder}", &project)).collect())
 }
 
 #[cfg(test)]

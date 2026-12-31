@@ -31,7 +31,7 @@ for: agents
 ### Hand the note over
 Once the note is kept, two buttons can take it to a session. Home has them on each open note too.
 
-- **Start in Claude Code** opens Claude Code's own panel in Visual Studio Code, with the note filled in. **Read it there and send it yourself.** When it can't, the button is grey and says what is missing.
+- **Open in Visual Studio Code** opens Claude Code's own panel there, with the note filled in. **Read it there and send it yourself.** When it can't, the button is grey and says what is missing.
 - **Open in Chat** puts the note's words in the [Chat page](task-chat-agent)'s message box. It shows once you switch on **Open screen notes in Chat** in **Settings**, on the **AI** tab.
 
 ### May the session change it?

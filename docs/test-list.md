@@ -62,6 +62,11 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 | 73 | Its last words in a picture (0.238.0) | Press **Its last words**, then take a picture of the page | The picture covers the words, and the page still shows them afterwards |
 | 80 | A name where nobody noted who changed a file (0.240.0) | On **Sessions**, read **Where work would clash** for a line saying **works in this folder** | The session it names is the one running in that folder, and the page does not say it changed the file |
 | 74 | A session told as it edits (kit 1.375.0) | On an evening with several sessions, read **Where work would clash**, then the sessions it names | A session that edits such a file says so soon after, and the two settle it between them without you |
+| 88 | A handoff opens in its own project's window (0.244.0) | Open two projects in VS Code, each in its own window, and leave the wrong one in front. On **Sessions**, open **Write a handoff**, write one for the other project, save it, and press **Open in Visual Studio Code** | The right project's window comes to the front. A new tab opens there with your words in its box, and nothing was sent. The row says **No session has taken it yet** |
+| 89 | A handoff opens with VS Code closed (0.244.0) | Close VS Code, then press **Open in Visual Studio Code** on a handoff that waits | VS Code starts with that project, and the tab opens in it with the words in its box. Press Enter there, and the handoff leaves the list |
+| 90 | A message is heard at the next step (0.244.0) | Add the lines for messages, start a session and give it some minutes of work. On **Sessions**, press **Leave a message** beside it and leave it some words | **Messages** goes from **Kept, not shown yet** to **Shown** and then **Read**, and the session does as you said without stopping |
+| 91 | A message for a session that has finished (0.244.0) | Leave a message for one that is **Finished their turn**, then write anything to it | The box said that nothing can wake it. Once you wrote to it, it reads the message before it answers |
+| 92 | The new parts of Sessions (0.244.0) | Read **Waiting to start** and **Messages**, and look at the scrolls | You can tell what each button will do before you press it, and a sealed, a broken and an open scroll from each other |
 
 ## Tests
 

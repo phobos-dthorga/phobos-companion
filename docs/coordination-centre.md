@@ -1,9 +1,8 @@
 # The Companion as a coordination centre: the owner's direction (30 Dec 2026)
 
 **Status (31 Dec 2026):** the direction, recorded on the owner's word the evening the Sessions page was first seen. **Built since**: [the night's
-story](night-story.md), [the coordinator](coordinator.md), and [a first run for a stranger](first-run-with-agents.md). **Start and queue sessions, and
-speak to a session, have the owner's go of 31 Dec 2026** (to open one in VS Code where they press Enter, and to hand one a pointer) **and no
-design yet**; what the makers allow for both is [researched](starting-and-speaking-research.md). Codex is
+story](night-story.md), [the coordinator](coordinator.md), and [a first run for a stranger](first-run-with-agents.md). **Starting a session from
+the queue, and leaving one a message**, are built since 0.244.0 ([record](starting-and-speaking.md), [research](starting-and-speaking-research.md)). Codex is
 [researched](codex-research.md), not designed. **Where every goal here stands, and what would meet it, is [meeting-the-goals.md](meeting-the-goals.md).**
 **Seeing it from away, on a phone**, is a design of its own from 31 Dec 2026: [companion-squared.md](companion-squared.md).
 
@@ -98,7 +97,8 @@ proof it is worth building, and the list of what it must see.
 ## What a next step would be
 
 1. **Design Codex as the second agent program** (slice cc-s7), from the research.
-2. **Start and queue sessions** (cc-s5), then **speak to a session** (cc-s6): each needs a design first.
+
+**Start and queue sessions** (cc-s5) and **speak to a session** (cc-s6) are built since 0.244.0: [the record](starting-and-speaking.md).
 
 Each waits for the owner's word. The open choices are cards in `config/decisions.json`. **A fuller order, with signing, the first words,
 Linux and giving in it, is in [meeting-the-goals.md](meeting-the-goals.md)** (31 Dec 2026).

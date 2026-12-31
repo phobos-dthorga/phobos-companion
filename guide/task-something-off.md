@@ -12,6 +12,6 @@ The picture, the page's address and your words are kept, and **the next agent se
 
 Only want to ask something? Choose **A question** above the words, or see [Ask an agent session](task-ask-session).
 
-Once it is kept, **Start in Claude Code** [hands it over](task-ask-session) without the clipboard.
+Once it is kept, **Open in Visual Studio Code** [hands it over](task-ask-session) without the clipboard.
 
 Home lists the notes still waiting, and the newest ones dealt with, saying how.

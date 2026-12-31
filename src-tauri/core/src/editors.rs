@@ -72,6 +72,9 @@ pub struct SessionPanel {
     /// The link up to the words, which are put after it, encoded.
     pub link: String,
     pub args: Vec<String>,
+    /// What brings the window of a folder to the front, or opens it (0.244.0): the link itself names no folder. None: it cannot.
+    #[serde(default)]
+    pub folder: Vec<String>,
     #[serde(default)]
     windows: Option<String>,
     #[serde(default)]
@@ -522,19 +525,41 @@ pub fn open(data: &Path, game: &str, repository: &str, file: &str, line: u32, co
 
 /// Starts the editor as its own program, from the repository's folder, with nothing of this program's held open, and lets it go.
 pub(crate) fn start(program: &Path, args: &[String], folder: &Path) -> Result<(), Failure> {
-    let mut command = Command::new(program);
-    command.args(args).current_dir(folder).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
-    // Started from VS Code's own terminal, this program would hand it on, and VS Code's program would then run as Node.
-    command.env_remove("ELECTRON_RUN_AS_NODE");
-    crate::process::hide_console(&mut command);
-    let mut child = command
-        .spawn()
-        .map_err(|problem| Failure::new(FailureCode::ToolFailed, format!("{}: {problem}", program.display())))?;
+    let mut child = spawned(program, args, folder)?;
     // Waited for on a thread of its own, so it never lingers as a finished process the system still keeps.
     std::thread::spawn(move || {
         let _ = child.wait();
     });
     Ok(())
+}
+
+/// The same, and waits for it to end, no longer than `most`: an editor that runs already is handed the arguments by a second start of its
+/// program, which ends once it has them. The first start is the editor itself, and goes on.
+pub(crate) fn start_and_wait(
+    program: &Path,
+    args: &[String],
+    folder: &Path,
+    most: std::time::Duration,
+) -> Result<(), Failure> {
+    let mut child = spawned(program, args, folder)?;
+    let (ended, wait) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let _ = child.wait();
+        let _ = ended.send(());
+    });
+    let _ = wait.recv_timeout(most);
+    Ok(())
+}
+
+fn spawned(program: &Path, args: &[String], folder: &Path) -> Result<std::process::Child, Failure> {
+    let mut command = Command::new(program);
+    command.args(args).current_dir(folder).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
+    // Started from VS Code's own terminal, this program would hand it on, and VS Code's program would then run as Node.
+    command.env_remove("ELECTRON_RUN_AS_NODE");
+    crate::process::hide_console(&mut command);
+    command
+        .spawn()
+        .map_err(|problem| Failure::new(FailureCode::ToolFailed, format!("{}: {problem}", program.display())))
 }
 
 #[cfg(test)]

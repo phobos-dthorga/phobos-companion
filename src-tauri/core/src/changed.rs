@@ -44,7 +44,8 @@ pub const OWN: [&str; 23] = [
 ];
 /// What agent sessions write there as they work, many times a minute on a busy day (0.236.0): apart from the rest, so only a page
 /// about sessions is read again for it.
-pub const SESSIONS: [&str; 3] = ["away.json", "claims-line.json", "claims.json"];
+/// Handoffs and messages are folders of files, the messages' two levels further down (0.244.0).
+pub const SESSIONS: [&str; 5] = ["away.json", "claims-line.json", "claims.json", "handoffs", "messages"];
 /// How many repositories are asked at once.
 const AT_ONCE: usize = 8;
 /// How deep a folder of the Companion's own is read: `mod-list/<game>/<list>`, `screen-notes/<id>/resolved.json`.
@@ -178,7 +179,7 @@ pub fn own(data: &Path) -> String {
 
 /// Who holds what, who waits for the PC, and whether the person is away.
 pub fn sessions(data: &Path) -> String {
-    entries(&SESSIONS.map(|name| data.join(name)), 0)
+    entries(&SESSIONS.map(|name| data.join(name)), DEEP)
 }
 
 /// What Steam has of a game's Workshop (0.217.0): its own list of the items on this PC (`appworkshop_<app>.acf`, which it writes as a mod

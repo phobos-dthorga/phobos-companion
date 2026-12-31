@@ -239,8 +239,14 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
   `reads`. **Put next** runs `claims next` for a place in
   the line the page last showed; the kit stops no run and passes no stated wait for it. **I'm off to sleep** and **I'm here** on Home
   (sc-s5) run the kit's `away sleep` and `away here`. All three run only on the owner's press, while the manifest calls them
-  `owner-press`; **agents and tests never press them** on the owner's computer. The program answers no session, sends none a message, stops
+  `owner-press`; **agents and tests never press them** on the owner's computer. The program answers no session, stops
   none and frees no claim.
+- **Sessions opens a tab, and keeps a message; it starts and sends nothing** (0.244.0; phobos-rimworld's slices cc-s5 and cc-s6,
+  `docs/starting-and-speaking.md`). **Open in Visual Studio Code** puts a waiting handoff's words in a new tab's box, in its project's own window by
+  default, and the person presses Enter there. **No start with no window, and none but by a press. Agents and tests never press what opens a tab**, on
+  the owner's computer. The kit's `messages leave` keeps the person's words, and its hook tells the session where they are, **never a word of them**.
+  A message counts as arrived only when that hook or the reading command says so, and it approves nothing. **No page or button is named after
+  Claude Code.**
 - **The night's story only reads** (0.237.0; phobos-rimworld's slice cc-s1.2, `docs/night-story.md`): the kit's `story show`, while the manifest
   calls it `reads`, for a stretch of hours or a time away the host checked. **It never keeps a word of a conversation, and shows one
   only on the person's press of Its last words** (0.238.0; slice cc-s8, the owner's card: "Yes, on a press, never kept"): those stand under

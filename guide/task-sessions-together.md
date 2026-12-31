@@ -25,6 +25,7 @@ for every repository.
 | **A session reads your answers as it starts** | You give it your answers yourself: [Decisions](page-decisions) has a button that copies them |
 | **A session reads the notes you left with Something's off**, on its project | You paste each [note](term-screen-note) to a session |
 | **A session reads what it still holds, and where its work would clash** | You tell it what the Sessions page shows |
+| **A session is told that a message is kept for it**, at its next step | [Leave a message](task-message-session) stays grey |
 
 ### What sessions must be told themselves
 **A session takes a [claim](term-claim), or waits its turn for a long check, only because its instructions say so.** Press **Copy the words for

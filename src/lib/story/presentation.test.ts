@@ -17,6 +17,7 @@ import {
   workedFor,
   workedWords,
 } from "./presentation";
+import type { MessageEvent } from "./types";
 import { markOf } from "./marks";
 import { commit, run, session, story, turned } from "./sample";
 import { eventWords } from "./words";
@@ -239,6 +240,38 @@ describe("the list", () => {
     expect(eventWords(lost).words.key).toBe("story-run-unknown");
     expect(countOf(one, "passed")).toBe(0);
     expect(shownEvents(one, null, null)).toHaveLength(1);
+  });
+});
+
+describe("a message left for a session", () => {
+  const left = (more: Partial<MessageEvent>): MessageEvent => ({
+    kind: "message",
+    at: at(30, 2, 14),
+    session: "a",
+    repository: null,
+    from: "a",
+    to: "b",
+    toName: "Boats",
+    shown: null,
+    read: null,
+    ...more,
+  });
+  it("is told with whether it was read, and never a word of it", () => {
+    expect(markOf(left({}))).toBe("message");
+    expect(eventWords(left({}))).toEqual({
+      text: null,
+      words: { key: "story-message-left", args: { to: "Boats" } },
+      more: [{ key: "story-message-kept" }],
+    });
+    expect(eventWords(left({ from: null })).words.key).toBe(
+      "story-message-yours",
+    );
+    expect(eventWords(left({ shown: at(30, 2, 15) })).more[0]!.key).toBe(
+      "story-message-shown",
+    );
+    expect(eventWords(left({ read: at(30, 2, 15) })).more[0]!.key).toBe(
+      "story-message-read",
+    );
   });
 });
 

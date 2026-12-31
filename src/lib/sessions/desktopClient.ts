@@ -1,6 +1,8 @@
 import { ask, progressChannel } from "../shell/desktopClient";
 import type { OnProgress } from "../shell/progress";
 import type { Failed } from "../shell/types";
+import type { Messages } from "./speaking";
+import type { Beside, Opened, Queue, Said } from "./starting";
 import type {
   Checkout,
   ClashesAnswer,
@@ -55,4 +57,68 @@ export async function sayAway(
   asleep: boolean,
 ): Promise<Ready<Pressed> | Failed> {
   return ask<Pressed, Ready<Pressed>>("sessions_away", { asleep }, ready);
+}
+
+/** The handoffs that wait to be started, and the projects one can be written for (0.244.0). Only reads. */
+export async function readQueue(): Promise<Ready<Queue> | Failed> {
+  return ask<Queue, Ready<Queue>>("handoffs_waiting", {}, ready);
+}
+
+/** Which of them cannot run side by side. Only reads; some seconds. */
+export async function readBeside(): Promise<Ready<Beside[]> | Failed> {
+  return ask<{ handoffs: Beside[] }, Ready<Beside[]>>(
+    "handoffs_beside",
+    { onProgress: progressChannel() },
+    (answer) => ready(answer.handoffs),
+  );
+}
+
+/** Saves a handoff in the person's own words, for one of the projects listed. */
+export async function writeHandoff(
+  root: string,
+  name: string,
+  words: string,
+): Promise<Ready<Said> | Failed> {
+  return ask<Said, Ready<Said>>("handoff_write", { root, name, words }, ready);
+}
+
+/** Opens a new tab with a handoff's words in its box, on the person's press. It sends nothing. */
+export async function openHandoff(
+  id: string,
+  front: boolean,
+): Promise<Ready<Opened> | Failed> {
+  return ask<Opened, Ready<Opened>>("handoff_open", { id, front }, ready);
+}
+
+/** Marks a handoff as needed no more; nothing is deleted. */
+export async function notNeeded(id: string): Promise<Ready<Said> | Failed> {
+  return ask<Said, Ready<Said>>("handoff_not_needed", { id }, ready);
+}
+
+/** Who left whom a message, and whether it was read; never a word of one (0.244.0). Only reads. */
+export async function readMessages(): Promise<Ready<Messages> | Failed> {
+  return ask<Messages, Ready<Messages>>("messages_list", {}, ready);
+}
+
+/** Keeps the person's words for one session, on their press. */
+export async function leaveMessage(
+  session: string,
+  words: string,
+): Promise<Ready<Said> | Failed> {
+  return ask<Said, Ready<Said>>("message_leave", { session, words }, ready);
+}
+
+/** One message's words, as the person opens it. */
+export async function messageWords(
+  id: string,
+): Promise<Ready<Partial<Said> & { words?: string }> | Failed> {
+  return ask<
+    Partial<Said> & { words?: string },
+    Ready<Partial<Said> & { words?: string }>
+  >("message_words", { id }, ready);
+}
+
+/** Takes one back that no session has read: its words are deleted. */
+export async function takeBack(id: string): Promise<Ready<Said> | Failed> {
+  return ask<Said, Ready<Said>>("message_take_back", { id }, ready);
 }

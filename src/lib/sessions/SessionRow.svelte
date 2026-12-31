@@ -1,12 +1,18 @@
 <script lang="ts">
   import { t } from "../i18n/runtime";
   import Eye from "./Eye.svelte";
+  import LeaveMessage from "./LeaveMessage.svelte";
   import { DOING_WORDS, moreWords } from "./words";
   import type { Session } from "./types";
   import When from "./When.svelte";
 
-  /** One agent session (0.236.0): what it is doing, since when, and what it holds on the claims board, one press away. */
-  let { session, now }: { session: Session; now: Date } = $props();
+  /** One agent session (0.236.0): what it is doing, since when, and what it holds on the claims board, one press away; a message can be
+   *  left for it (0.244.0). */
+  let {
+    session,
+    now,
+    onleft,
+  }: { session: Session; now: Date; onleft: () => void } = $props();
   const more = $derived(moreWords(session));
 </script>
 
@@ -36,6 +42,7 @@
         </ul>
       </details>
     {/if}
+    <div class="speak"><LeaveMessage {session} {onleft} /></div>
   </div>
 </li>
 
@@ -52,6 +59,9 @@
   .call {
     background-image: linear-gradient(var(--tint-accent), var(--tint-accent));
     border-inline-start: 3px solid var(--colour-accent);
+  }
+  .speak {
+    margin-top: 8px;
   }
   summary {
     min-height: var(--control-min);

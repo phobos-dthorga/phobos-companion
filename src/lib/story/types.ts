@@ -72,8 +72,25 @@ export interface PcEvent extends Happened {
   kind: "pc";
 }
 
+/** A message left for a session (kit 1.382.0): whose, for whom, and whether it was read. Never a word of it. */
+export interface MessageEvent extends Happened {
+  kind: "message";
+  /** Who left it, by its key; null when it was the person. */
+  from: string | null;
+  to: string;
+  toName: string | null;
+  shown: string | null;
+  read: string | null;
+}
+
 export type StoryEvent =
-  CommitEvent | RunEvent | StoppedEvent | TurnedEvent | StopEvent | PcEvent;
+  | CommitEvent
+  | RunEvent
+  | StoppedEvent
+  | TurnedEvent
+  | StopEvent
+  | PcEvent
+  | MessageEvent;
 
 export interface StorySession {
   key: string;
@@ -106,6 +123,8 @@ export type Need =
       at: string | null;
     }
   | { kind: "turned"; count: number; at: string; repositories: string[] }
+  /** Messages no session has read, and for which sessions (kit 1.382.0). */
+  | { kind: "unread"; count: number; at: string; sessions: string[] }
   | {
       kind: "stopped";
       session: string | null;

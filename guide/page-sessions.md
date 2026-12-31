@@ -3,8 +3,8 @@ title: Sessions
 kind: page
 page: sessions
 go: sessions
-words: sessions, agents, line, queue, waiting, heavy run, gate, dragon, lantern, who is working, put next, checkouts, unfinished files, claims board, clash, conflict, merge, two sessions
-see: page-story, task-sessions-together, task-off-to-sleep, term-claim, term-main, term-agent-session, page-home
+words: handoff, message, waiting to start, sessions, agents, line, queue, waiting, heavy run, gate, dragon, lantern, who is working, put next, checkouts, unfinished files, claims board, clash, conflict, merge, two sessions
+see: page-story, task-start-handoff, task-message-session, task-sessions-together, task-off-to-sleep, term-claim, term-main, term-agent-session, page-home
 for: agents
 ---
 **Who is at work on this PC, who has it now, and who goes next.** The first sentence is the answer. It needs no game and no list: a session
@@ -36,6 +36,14 @@ own usual time is not known yet.
 - **A session that waits for another's work goes after it**, whatever you press. The page says what it waits for.
 - **Finished work that stopped on its way** is work a session was sending to GitHub when a check stopped it. Nothing is lost; its session
   goes on with it.
+
+### Waiting to start
+**Handoffs no session has taken yet**: work written down, to start when there is room. **Open in Visual Studio Code** fills in a new session's words
+there, and you press Enter. Under each stands what it cannot run beside. See [how to](task-start-handoff).
+
+### Messages
+**Leave a message**, beside each session, tells it something without stopping it. **Messages** then says whether it was kept, shown or read. A
+message approves nothing. See [how to](task-message-session).
 
 ### Where work would clash
 **Two sessions can change one place without knowing of each other.** Then whoever finishes second is stopped, after a long wait. This part
@@ -72,7 +80,8 @@ It also says when a repository is behind GitHub, or holds work not sent there ye
 Press a count to see only those. **Holds** opens what a session has [claimed](term-claim). The whole claims board is folded at the foot.
 
 ### What it changes
-**Only Put next changes anything**: one mark in the line. The page sends no session a message, and stops none.
+**Only your presses do.** **Put next** sets one mark in the line. A handoff or a message you write is one file in the Companion's own folder. The page
+starts no session, answers none and stops none.
 
 ### Keys
 - {key:page.sessions} opens Sessions.

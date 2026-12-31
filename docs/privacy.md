@@ -51,8 +51,10 @@ hidden, and only their count is said.
   wrote are not shown, kept or sent**, but for one press: **Its last words** shows how a session ended, kept
   nowhere, covered in pictures and never given to an AI.
 - It never sends your files, saves, logs, notes or pictures anywhere by itself.
-- **Start in Claude Code** and **Open in Chat** hand a note you saved to a program on your computer, filled in. That program sends it,
-  under its own terms, only when you press send there.
+- **Open in Visual Studio Code** and **Open in Chat** hand a note or a handoff to a program on your computer, filled in. That program
+  sends it, under its own terms, only when you press send there.
+- **Handoffs and messages** you write for a session stay in this program's own folder. The session that reads one sends it to its maker, as
+  it does everything it reads.
 - **Something's off** opens a GitHub issue in your browser, filled in, for you to read and send yourself; the Companion sends
   nothing, and your home folder's name is hidden in its picture.
 - It holds no password and no login, for Steam or anything else. A key for an AI service is kept in Windows' own Credential

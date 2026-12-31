@@ -15,6 +15,7 @@
   import Dragon from "./Dragon.svelte";
   import Eye from "./Eye.svelte";
   import GoesNext from "./GoesNext.svelte";
+  import MessagesList from "./MessagesList.svelte";
   import {
     DOINGS,
     doingFrom,
@@ -32,7 +33,9 @@
   } from "./presentation";
   import SessionRow from "./SessionRow.svelte";
   import SetUpPanel from "./SetUpPanel.svelte";
+  import { deafForLines } from "./speaking";
   import type { Landing, Line, Session, SessionsAnswer } from "./types";
+  import WaitingToStart from "./WaitingToStart.svelte";
   import When from "./When.svelte";
   import { DOING_WORDS } from "./words";
 
@@ -43,7 +46,8 @@
    * Sessions (0.236.0; phobos-rimworld's slices sc-s7.2 and sc-s8, `docs/session-coordination.md`, SC50 to SC59): the day's heavy
    * runs drawn as a dragon, who goes next, whose each unfinished file is, and what every agent session is doing and holds. While it
    * is on screen it reads again each half minute. Where nobody uses the line (0.240.0) the sessions come first, and the line is a
-   * folded sentence. It never sends a session a message; its one press that changes anything is Put next.
+   * folded sentence. Handoffs that wait to be started, and messages left for sessions (0.244.0; `docs/starting-and-speaking.md`), are
+   * panels of their own. Nothing here starts a session, stops one or answers one.
    */
   type Reading =
     | { state: "reading" }
@@ -54,12 +58,15 @@
   let reading = $state<Reading>({ state: "reading" });
   let now = $state(new Date());
   let request = 0;
+  /** Goes up with each reading, and tells the handoffs and the messages to read again too. */
+  let round = $state(0);
   let pressing = $state(false);
   let told = $state<{ words: string; refused: boolean } | null>(null);
   let root = $state<HTMLElement>();
 
   async function load() {
     const mine = ++request;
+    round++;
     if (!quietly() && reading.state !== "ready") reading = { state: "reading" };
     const answer = await readSessions();
     if (mine !== request) return;
@@ -186,6 +193,7 @@
     <div>
       {#if unused}
         {@render everySession(answer, shown)}
+        <MessagesList {now} {round} />
         <section class="panel" aria-label={t("sessions-next-title")}>
           <details>
             <summary>{t("sessions-line-unused")}</summary>
@@ -196,9 +204,11 @@
       {:else}
         {@render whoGoesNext(answer, lines, order, stopped)}
         {@render everySession(answer, shown)}
+        <MessagesList {now} {round} />
       {/if}
     </div>
     <div>
+      <WaitingToStart {now} {round} />
       <section class="panel" aria-labelledby="clashes-title">
         <h2 id="clashes-title">{t("clashes-title")}</h2>
         <Clashes {now} />
@@ -378,9 +388,12 @@
           </button>
         {/each}
       </div>
+      {#if deafForLines(answer.sessions)}
+        <p class="small">{t("message-set-up")}</p>
+      {/if}
       <ul class="everyone">
         {#each keyed(shown) as { key, session } (key)}
-          <SessionRow {session} {now} />
+          <SessionRow {session} {now} onleft={() => round++} />
         {/each}
       </ul>
       {#if shown.length === 0}<p>{t("sessions-none-shown")}</p>{/if}

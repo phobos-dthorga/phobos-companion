@@ -28,6 +28,8 @@
         return { key: "story-need-turned", args: { count: need.count } };
       case "plan":
         return { key: "story-need-plan", args: { count: need.count } };
+      case "unread":
+        return { key: "story-need-unread", args: { count: need.count } };
       case "stopped":
         return { key: "story-need-stopped" };
       case "stop":
@@ -42,8 +44,12 @@
   const who = (need: Left) =>
     need.kind === "turned"
       ? need.repositories.join(", ")
-      : (nameOf(story, need.session) ??
-        ("name" in need && need.name ? need.name : t("story-nobodys")));
+      : need.kind === "unread"
+        ? need.sessions
+            .map((one) => nameOf(story, one) ?? t("story-nobodys"))
+            .join(", ")
+        : (nameOf(story, need.session) ??
+          ("name" in need && need.name ? need.name : t("story-nobodys")));
 </script>
 
 {#if story.waitingKnown === false}
@@ -82,6 +88,18 @@
                 focus: {},
                 dialog: null,
               })}>{t("sessions-turned-open")}</button
+          >
+        {:else if need.kind === "unread"}
+          <button
+            type="button"
+            class="action"
+            onclick={() =>
+              go({
+                page: "sessions",
+                game: here().game,
+                focus: {},
+                dialog: null,
+              })}>{t("sessions-open")}</button
           >
         {/if}
       </li>

@@ -40,6 +40,7 @@
     "failed",
     "mended",
     "turned",
+    "message",
     "stop",
   ];
 

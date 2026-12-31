@@ -65,8 +65,8 @@
     disabled={why !== null}
     aria-describedby={why ? `note-panel-why-${id}` : undefined}
     onclick={() => void start()}
-    >{t("note-panel-start", {
-      panel: "panel" in way ? way.panel : "Claude Code",
+    >{t("handoff-open", {
+      editor: "editor" in way ? way.editor : "Visual Studio Code",
     })}</button
   >
   {#if why}

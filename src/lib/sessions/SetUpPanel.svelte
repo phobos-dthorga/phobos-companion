@@ -21,6 +21,7 @@
     answers: "sessions-setup-answers",
     notes: "sessions-setup-notes",
     holds: "sessions-setup-holds",
+    messages: "sessions-setup-messages",
   };
 
   let answer = $state<SetUp | null>(null);

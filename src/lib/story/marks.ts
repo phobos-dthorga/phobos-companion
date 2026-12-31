@@ -10,6 +10,7 @@ export type Mark =
   | "failed"
   | "turned"
   | "stop"
+  | "message"
   | "pc";
 
 export const STAR =
@@ -32,6 +33,11 @@ export const SHAPES: Record<Mark, { fill?: string; line?: string }> = {
     fill: "M-3.5 -4C-2.6 1.6 -1.6 2.6 4 3.5C-1.6 4.4 -2.6 5.4 -3.5 11C-4.4 5.4 -5.4 4.4 -11 3.5C-5.4 2.6 -4.4 1.6 -3.5 -4Z",
     line: "M1.5 -1.5L11 -11M4 1L9 -4M-1 -4L4 -9",
   },
+  // A rolled letter with its seal.
+  message: {
+    line: "M-9 -4.5H9V4.5H-9Z",
+    fill: "M0 -3A3 3 0 1 1 0 3A3 3 0 1 1 0 -3Z",
+  },
   pc: { line: "M0 -9V-1M5 -6.5A8 8 0 1 1 -5 -6.5" },
 };
 
@@ -49,6 +55,8 @@ export function markOf(event: StoryEvent): Mark {
           : "unknown";
     case "turned":
       return "turned";
+    case "message":
+      return "message";
     case "pc":
       return "pc";
     default:

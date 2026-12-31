@@ -13,7 +13,7 @@ Marks: **[O]** the owner's words or choice, **[C]** read in the code, **[A]** th
 - **It rehearses, and changes nothing.** It joins unfinished work in memory by the very rules `land` joins files by later [C].
 - **It warns; it stops nobody.** A landing that would clash still goes on, since the other side may never land.
 - **No AI decides anything.** The same work gives the same answer, and who changes theirs is a rule.
-- **It sends no session a message.** A session hears of a clash from a command it runs anyway.
+- **It sends no session a message**, nor leaves one. A session hears of a clash from a command it runs anyway.
 - **It cannot see** a change nobody has written yet, or two changes that join as text and are wrong together. The gate finds the second.
 - **It must work for a stranger**: git and two worktrees are enough.
 
@@ -95,7 +95,7 @@ The seven screen lines (`rules/designs.md`):
 - **Checkouts** says whose each unfinished file is; this says which of them would not join. A file with two sessions' work is in both.
 - **The line** orders the turns; this never changes the order.
 - **The night's story** tells what happened. It could mark a clash that was foreseen, but nothing keeps those yet.
-- **Speak to a session** is not built, by the owner's word. Until it is, "agree by a message" means the sessions' own way to send one.
+- **Speak to a session** is built since 0.244.0 ([starting-and-speaking.md](starting-and-speaking.md)): "agree by a message" can mean the kit's `messages send`.
 
 ## Left open
 

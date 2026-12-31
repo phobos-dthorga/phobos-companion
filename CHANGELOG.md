@@ -4,6 +4,31 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.244.0] - 2026-12-31
+
+**Work can wait in a queue until you start it, and a session can be left a message.** For any game, and for none. Slice cc-s5 and slice cc-s6 of
+the coordination centre; the owner's goes of 31 Dec 2026: "open in VS Code, I press Enter" and "a pointer, read at its next step".
+
+### Added
+
+- **Waiting to start, on Sessions**: every handoff no session has taken yet. **Open in Visual Studio Code** brings its project's window to the front
+  and opens a new tab with the words filled in. **You read them there and press Enter: nothing starts from here.** Under each stands what it cannot
+  run beside. Where the editor is missing, the button says what is needed, and **Copy its words** works with any agent program.
+- **Write a handoff**: a name, one of your projects and your own words. It needs no design list.
+- **Leave a message, beside each session.** It tells you when the session will hear of it. The session is told, at its next step, that a message is
+  kept for it, and prints the words itself. **Messages** lists the last week's: kept, shown or read. You can take one back until it was read.
+- **A message approves nothing**, and the session is told so. A question or a request for permission still waits for your own answer.
+- **To use messages, add the lines for them once**: **Let your sessions work together**, on Sessions, has a fifth part. Then start new sessions.
+- **Three settings**, on Settings: **Which window a handoff opens in** (its project's own), **A message at the end of a session's turn** (yours keeps
+  the session working, once, to read it) and **How long a message's words are kept** (a week after they were read).
+- **The night's story tells which messages were left, and which nobody read**, never their words.
+- **Designs has Open in Visual Studio Code too**, once a handoff is saved to the queue.
+
+### Changed
+
+- **Start in Claude Code, on a kept note, is Open in Visual Studio Code.** It does the same.
+- **The tool kit is 1.383.1.**
+
 ## [0.243.0] - 2026-12-31
 
 **The Companion says what it is first for: keeping agent sessions working together, and then every game you mod.** For any game, and for none.

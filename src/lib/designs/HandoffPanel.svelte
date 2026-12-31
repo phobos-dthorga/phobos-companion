@@ -4,6 +4,9 @@
   import { t } from "../i18n/runtime";
   import FailurePanel from "../shell/FailurePanel.svelte";
   import type { Failure } from "../shell/types";
+  import { readQueue } from "../sessions/desktopClient";
+  import OpenHandoff from "../sessions/OpenHandoff.svelte";
+  import type { Handoff as Waiting, Queue } from "../sessions/starting";
   import { readHandoff, saveToQueue } from "./desktopClient";
   import { reportMarkdown } from "./presentation";
   import type { Handoff } from "./types";
@@ -16,7 +19,8 @@
    * kit's `design-progress handoff ID` as the prompt a session is given, with Copy. It says first whether it hands off to build, to
    * plan (no go yet) or to build with warnings. **Save to the queue** (kit 1.295.0), shown where agent sessions are in use, keeps
    * the handoff in this program's handoffs folder on a press, so a session starting in the repository the slice is built in is told
-   * of it: the list's own, or another where all of it is built there (kit 1.312.0). It never writes a list, a card or a claim.
+   * of it: the list's own, or another where all of it is built there (kit 1.312.0). Once saved, the same button as on Sessions opens it
+   * in the person's editor (0.244.0). It never writes a list, a card or a claim.
    */
   let {
     repository,
@@ -47,6 +51,8 @@
     | { state: "failed"; failure: Failure }
     | null
   >(null);
+  /** The handoff as it waits in the queue, once it is saved there. */
+  let waiting = $state<{ queue: Queue; handoff: Waiting } | null>(null);
 
   async function queue() {
     queued = { state: "saving" };
@@ -56,6 +62,11 @@
     else if (answer.queued.ok) {
       const { id, repository: builtIn } = answer.queued.handoff;
       queued = { state: "saved", id, repository: builtIn };
+      const read = await readQueue();
+      const handoff =
+        read.state === "ready" &&
+        read.answer.handoffs.find((one) => one.id === id);
+      if (handoff) waiting = { queue: read.answer, handoff };
     } else queued = { state: "refused", reason: answer.queued.refusal };
   }
 
@@ -63,6 +74,7 @@
     reading = { state: "reading" };
     copied = null;
     queued = null;
+    waiting = null;
     const answer = await readHandoff(repository, slice);
     reading =
       answer.state === "ready"
@@ -138,6 +150,15 @@
           >
         {/if}
       </div>
+      {#if waiting}
+        <div class="actions">
+          <OpenHandoff
+            handoff={waiting.handoff}
+            opensIn={waiting.queue.opensIn}
+            way={waiting.queue.way}
+          />
+        </div>
+      {/if}
       {#if queued?.state === "failed"}
         <FailurePanel failure={queued.failure} onretry={queue} />
       {/if}

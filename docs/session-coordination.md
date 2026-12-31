@@ -225,7 +225,7 @@ the check and the commit move, only when they must, and the session says so.
 | SC55 | The names, and "waiting for you", come from Claude Code's own session files [O, SC1]. They are not a promise [C]: read leniently, **never used to decide anything**, and when they cannot be read the page says "names only as typed". Files beside them hold keys, and are **never opened** |
 | SC56 | Times stand both ways: "2:51 pm, 6 minutes ago" |
 | SC57 | The key is **Shift+Z**, the last free one [C]. With the agent features hidden, page, line and key go too |
-| SC58 | The Companion never sends a session a message |
+| SC58 | The Companion never sends a session a message. **Since 0.244.0 it keeps one for it, and the kit's hook says so** (the owner's go of 31 Dec 2026, [starting-and-speaking.md](starting-and-speaking.md)); it still answers none and stops none |
 | SC59 | A damaged board or line is said at the top of the page, with the age of what is shown |
 
 **The seven screen lines** (`rules/designs.md`):

@@ -12,6 +12,7 @@ export const MARK_WORDS: Record<Mark, string> = {
   failed: "story-mark-failed",
   turned: "story-mark-turned",
   stop: "story-mark-stop",
+  message: "story-mark-message",
   pc: "story-mark-pc",
 };
 
@@ -81,6 +82,22 @@ export function eventWords(event: StoryEvent): {
         words: { key: "story-landing-stopped", args: { why: event.why } },
         more: [{ key: "story-landing-stopped", args: { why: event.why } }],
       };
+    case "message": {
+      const read: Words = event.read
+        ? {
+            key: "story-message-read",
+            args: { at: clock(event.read, event.at) },
+          }
+        : { key: event.shown ? "story-message-shown" : "story-message-kept" };
+      return {
+        text: null,
+        words: {
+          key: event.from ? "story-message-left" : "story-message-yours",
+          args: { to: event.toName ?? "" },
+        },
+        more: [read],
+      };
+    }
     case "turned":
       return {
         text: null,

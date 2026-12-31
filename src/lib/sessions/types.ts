@@ -1,3 +1,5 @@
+import type { Deaf } from "./speaking";
+
 /** What an agent session is doing, as the kit's `sessions show` tells it (kit 1.371.0). */
 export type Doing = "you" | "working" | "line" | "idle" | "off" | "unknown";
 
@@ -68,6 +70,10 @@ export interface Session {
   /** What it holds on the claims board. */
   holds: string[];
   place: number | null;
+  /** Its agent program's own ID of it; null where only a name was typed (kit 1.382.0). */
+  id?: string | null;
+  /** Why no message can be left for it; null where one can (kit 1.382.0). */
+  deaf?: Deaf | null;
 }
 
 /** One claim on the agent sessions' board. */

@@ -69,11 +69,29 @@ fn the_way_says_what_is_missing() {
 }
 
 #[test]
+fn words_too_long_for_a_link_go_as_the_short_ones() {
+    let long = "x".repeat(MAX_LINK);
+    assert!(fitting(panel(), "short enough", Some("the short ones")).unwrap().ends_with("short%20enough"));
+    assert!(fitting(panel(), &long, Some("the short ones")).unwrap().ends_with("the%20short%20ones"));
+    assert!(fitting(panel(), &long, None).is_err() && fitting(panel(), &long, Some(&long)).is_err());
+}
+
+#[test]
+fn only_a_whole_folder_that_is_here_is_opened_first() {
+    let here = std::env::temp_dir();
+    assert_eq!(folder_arguments(panel(), &here).unwrap(), [here.to_string_lossy()]);
+    for wrong in [Path::new("--new-window"), Path::new("."), &here.join("no-such-folder-here")] {
+        assert!(folder_arguments(panel(), wrong).is_err(), "{}", wrong.display());
+    }
+}
+
+#[test]
 fn every_row_hands_the_link_over_as_one_argument() {
     for editor in editors::editors() {
         let Some(panel) = &editor.session else { continue };
         assert_eq!(panel.args.iter().filter(|part| part.contains("{link}")).count(), 1, "{}", editor.id);
         assert!(panel.link.ends_with("prompt=") && panel.link.contains("://"), "{}", editor.id);
         assert!(panel.here().is_some(), "{}", editor.id);
+        assert_eq!(panel.folder.iter().filter(|part| part.contains("{folder}")).count(), 1, "{}", editor.id);
     }
 }

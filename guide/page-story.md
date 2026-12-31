@@ -21,6 +21,7 @@ for: agents
 - **Questions and requests that were turned back.** The questions are on [Decisions](page-decisions).
 - **Plans that were turned back.** They are not on Decisions: the session was told to keep its plan in a file, and to name it in its last words.
 - **Finished work that stopped on its way**, sessions that were interrupted and never went on, and checks that failed last.
+- **[Messages](task-message-session) no session has read**: open Sessions to see which.
 
 The page answers nothing for you.
 
@@ -30,6 +31,7 @@ The page answers nothing for you.
 - **A full star is work that reached main.** The more files, the larger the star. **An outlined star** is a commit that is not on main.
 - **A ring broken in two is a check that failed.** Where it was put right later, the ring is whole.
 - **A crescent is a question that was turned back**, and **a falling star is a session that was interrupted**.
+- **A sealed letter is a message left for a session**, by you or by another session. Its words are not shown here.
 - **The hills along the ground are the checks**, as wide as each ran, and higher the longer it took. A dashed hill failed. An empty one ended
   and nobody knows how, as when the computer was turned off.
 - **The first light at the right** shows once you came back.

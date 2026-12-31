@@ -309,7 +309,9 @@ for (const [name, viewport] of [
       await tick.check();
       await audit(page);
       await dialog.getByRole("button", { name: "Save the note" }).click();
-      const start = page.getByRole("button", { name: "Start in Claude Code" });
+      const start = page.getByRole("button", {
+        name: "Open in Visual Studio Code",
+      });
       await expect(start).toBeEnabled();
       await audit(page);
       const note = (await sent(page, "save_screen_note"))[0];
@@ -397,7 +399,7 @@ test("where Claude Code is missing the button stays, greyed, and says what it ne
   const dialog = await ask(page);
   await dialog.getByRole("button", { name: "Save the note" }).click();
   await expect(
-    page.getByRole("button", { name: "Start in Claude Code" }),
+    page.getByRole("button", { name: "Open in Visual Studio Code" }),
   ).toBeDisabled();
   await expect(
     page.getByText("Needs Claude Code in Visual Studio Code"),

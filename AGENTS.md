@@ -18,14 +18,19 @@ reads them.
 ## Working with the owner
 
 - Author: Phobos A. D'thorga (phobosgekko). **Built for humans and dragons first**; agents keep the command line.
-- **It is a viewer for every game and every framework the owner mods, and it is to be released for others** (owner, 19 Nov
-  2026: "any further work designed, changed, or removed with the Companion should be done around the fact that this is going to
-  be a multi-game, multi-framework, viewer"; owner, 20 Nov 2026: "eventually, I wish to make Companion available to others. That's
-  the greater view we should be taking with regard to everything revolving around the Companion"). Before designing, changing or
-  removing anything, ask what it does for a game other than the one in hand, and for a person who is not the owner:
-  - **Design for a stranger.** Someone who has never seen these repositories, may not mod RimWorld, may not work with AI agents
-    and may not read English. Features for agent sessions (claims, screen notes read by sessions, decisions) and for one game's
-    tools are offered where they apply, never assumed; the Guide explains everything in words for that person.
+- **It is first a centre that coordinates agent sessions, and second a viewer for every game and every framework a person mods;
+  it is built for other people from the start** (owner, 30 Dec 2026: "Companion is going to take on an entirely new identity of
+  its own"; 31 Dec 2026: first for people with a lot of agent sessions, second a tool for running mods; the rewording is the
+  owner's yes of 31 Dec 2026, `docs/meeting-the-goals.md`. Of the second part, owner, 19 Nov 2026: "any further work designed,
+  changed, or removed with the Companion should be done around the fact that this is going to be a multi-game, multi-framework,
+  viewer"; owner, 20 Nov 2026: "eventually, I wish to make Companion available to others. That's the greater view we should be
+  taking with regard to everything revolving around the Companion"). Before designing, changing or removing anything, ask what it
+  does for a person with agent sessions and no game, for a game other than the one in hand, and for a person who is not the
+  owner. **When a choice favours one, agent sessions come first.**
+  - **Design for two strangers.** One has an agent program and git, no game and none of these repositories. The other mods a
+    game, perhaps not RimWorld, and may not work with AI agents. Either may not read English. Features for agent sessions
+    (claims, screen notes read by sessions, decisions) and for one game's tools are offered where they apply, never assumed; the
+    Guide explains everything in words for both.
   - **What others bring is data, checked by the host** (themes, guide entries, anything a person imports or a repository
     supplies): never markup, scripts or addresses to fetch, and refused in words when it fails a check. **Installable plugins are
     the one exception** (the owner, 3 Dec 2026, by card): tools that only read (0.134.0), pages of their own in a locked frame

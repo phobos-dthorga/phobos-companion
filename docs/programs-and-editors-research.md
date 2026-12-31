@@ -17,7 +17,10 @@ Marks: **[C]** read in a maker's own pages or our code, **[R]** reported by user
 2. **Two programs already read Claude Code's hook files** [C]. Copilot CLI: "Cross-tool `.claude/settings.json` and
    `.claude/settings.local.json` files in the repository are also read." Grok Build's terminal program reads `.claude/settings.json` too. **A
    hook a repository of ours carries may already run there**, with an answer in the wrong shape, for a session our table does not know.
-   Neither reads the person's own `~/.claude`, where most of ours are.
+   Copilot CLI does not read the person's own `~/.claude`, where most of ours are. **Grok Build's window does** (corrected the same day by
+   the session building cc-s21, from [its page](https://docs.grok.com/build/agents-window/reference/third-party-hooks)): it lists
+   `~/.claude/settings.json` as "User-level hooks, apply globally", on by default, and takes Claude Code's `hookSpecificOutput` answers. A
+   permission hook whose answer is not valid JSON blocks the action there; whether an empty answer counts is not stated.
 3. **Our way of telling a session apart fits few programs.** `agent-programs.json` names one environment variable. Most programs give the ID
    only to a hook, on its input, under four different names [C].
 4. **Only Copilot CLI and Junie can refuse a permission request by a hook** [C]. Elsewhere the nearest is to refuse before a tool runs, so

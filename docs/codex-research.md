@@ -65,6 +65,10 @@ Marks: **[C]** read in code or official documents, **[R]** reported by users onl
   and none on a mapped network drive ([61695](https://github.com/openai/codex/issues/61695)).
 - **In VS Code** no official page says hooks run. The later report says approved ones do, and others are skipped silently
   [R, [issue 42959](https://github.com/openai/codex/issues/42959)]; [an earlier one](https://github.com/openai/codex/issues/33413) says none ran.
+  **Read on 31 Dec 2026** by the session building cc-s21: the extension on the owner's PC (`openai.chatgpt` 26.1218.102019) holds a
+  "Review hooks" dialog with "Allow all", and a Hooks page in its settings [C, its own files; not seen running].
+- **A refusal has Claude Code's shape now** (read the same day) [C, hooks page]: for `PreToolUse` and `PermissionRequest` the page gives
+  the same JSON answer as Claude Code's, and an empty answer lets the normal flow go on.
 
 ### Who is asking
 

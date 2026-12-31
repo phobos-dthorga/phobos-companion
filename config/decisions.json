@@ -80,32 +80,6 @@
       "asked": "2026-12-31"
     },
     {
-      "id": "cc-rule-first-words",
-      "question": "The Companion's own rules still open with 'It is a viewer for every game and every framework the owner mods'. Should that rule be reworded for the new order?",
-      "context": "Your words of 19 and 20 Nov 2026, in AGENTS.md. On 30 Dec you put agent sessions first and games second. Every session reads this rule before it designs anything, and its stranger 'may not work with AI agents'. A rule is yours to reword, so no session has touched it.",
-      "options": [
-        {
-          "id": "reword",
-          "label": "Reword it, sessions first",
-          "detail": "A session drafts the new wording for you to revise: a centre for agent sessions first, a viewer for games second, built for a stranger with either or both."
-        },
-        {
-          "id": "add",
-          "label": "Keep it, and add a line",
-          "detail": "The old rule stands whole, and one line beside it says which comes first when a choice favours one."
-        },
-        {
-          "id": "leave",
-          "label": "Leave it",
-          "detail": "The coordination record says the order; the rules stay as written."
-        }
-      ],
-      "lean": "reword",
-      "why": "A session reads the rules before any record. While the rule says games first, new pages will be designed games first.",
-      "from": "docs/meeting-the-goals.md",
-      "asked": "2026-12-31"
-    },
-    {
       "id": "cc-third-program",
       "question": "After Codex, which agent program should be looked at third?",
       "context": "Read on 31 Dec 2026, nearly every agent program now has hooks shaped like Claude Code's. Each would need a short trial on a real computer first, as Codex does. None is designed.",

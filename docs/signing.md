@@ -71,6 +71,45 @@ round of its own first (agent's inference, unconfirmed).
 | The Microsoft Store | Free to join | **No way round a certificate** (read 31 Dec 2026): "No warning" holds for an MSIX package, and Tauri builds only EXE and MSI, which the Store asks to be signed by a trusted authority, every program inside too. [release-for-strangers-research.md](release-for-strangers-research.md) |
 | **Do nothing yet** | Free | Strangers see the warning; the Guide and download page say why and how past it |
 
+## Preparing Certum (read 31 Dec 2026)
+
+The owner's answer by card, 31 Dec 2026: "Ask SignPath, and prepare Certum" (slice cc-s15). **Nothing is bought or built.** Read from
+Certum's and Tauri's own pages and others' projects; the two Certum pages were opened a second time for their exact words. **[C]** a maker's
+own page or our files, **[R]** others' reports, **[A]** the agent's view.
+
+**Three things to know before buying:**
+
+- **Certum has the same catch as SignPath** [C, [its page](https://support.certum.eu/en/code-signing-required-documents/)]: "If Certum determines
+  that the certificate is being used to sign software distributed commercially, the certificate will be revoked." **Ask Certum the same
+  question about a paid extra sold apart.**
+- **The publisher shown is the person's legal name** [C]: "Open Source Developer" is added to the name, and the organisation reads "Open
+  Source Developer". It can never read D'thorga.
+- **It asks for papers** [C]: an identity check (by its automatic way, a notary, or photographs holding the document), a "utility bill …
+  issued for the subscriber", and the project's address. "The project must be publicly available and indicate clearly the subscriber's
+  relationship with the project", or none is issued. **So the public project must name the person.**
+
+**The rest** [C]: €49, for people only; "a certificate usage limit of 5000 signatures per month". How long it lasts is not on the page.
+
+**How signing would work.** Certum's program logs in with an email and a six-digit code from a phone, and the certificate then appears on the
+computer for Windows' `signtool` [R]. There is no official way to do this in a build on GitHub: every example found drives that program's
+login window, and a redesign broke one in October 2026 [R].
+
+| Way | What is kept where | What a leak allows | Each release |
+| --- | --- | --- | --- |
+| The phone code's seed as a GitHub secret | The seed and the email on GitHub | **Signing anything in the person's name** | Nothing |
+| **The person types a fresh code** (the agent's lean) | The seed only in the phone | Nothing by itself | One code typed |
+| The owner's own PC as the build machine | A logged-in program on that PC | Any build run reaches it | Nothing, with the PC on |
+
+- **The first way breaks our rule** that agents never hold a signing key: a session that can change a workflow could sign.
+- **The second changes another rule**: agents publish releases themselves today (the owner, 8 Dec 2026). **Each release would wait for the
+  owner's code.** That is the owner's choice, and a card when a certificate exists.
+
+**Where it would go in our files** [C]: Tauri signs the program, the uninstaller and the setup file itself when `bundle.windows` has
+`certificateThumbprint`, `digestAlgorithm` and `timestampUrl`, and makes the update signature afterwards, so nothing is made twice. Add them in
+`scripts/installer.mjs`, only when a thumbprint is given, so a build on a person's own PC stays unsigned. **Tauri never sees the Python and
+the tools we carry**, which go in by the installer's own hooks: those need a signing pass of their own, and so do the programs in each game's
+tools.
+
 ## What the owner would do, in order
 
 1. Turn on MFA for GitHub (and SignPath, once there is an account).

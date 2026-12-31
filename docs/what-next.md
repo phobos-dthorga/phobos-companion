@@ -1,6 +1,6 @@
 # What next: work suggested, prepared and kept in sight: design record (31 Dec 2026)
 
-**Status (1 Jan 2027): the parts of cc-s26 and cc-s27 with no screen have their go and are in kit 1.388.0; the pages wait for the mock-up. No other slice has a go.** The owner asked for it on 31 Dec 2026: the Companion "having and managing AI
+**Status (1 Jan 2027): the parts of cc-s26 and cc-s27 with no screen have their go and are in kit 1.388.0; no other slice has a go. [The page is drawn](#the-drawing-1-jan-2027).** The owner asked for it on 31 Dec 2026: the Companion "having and managing AI
 sessions, their relation to each other", and "what can be delegated to AI and what can be left to deterministic functionality ... This is the core of
 our product, I feel." Slices cc-s25 to cc-s31 in phobos-rimworld's `config/designs/cc.json`.
 
@@ -12,6 +12,7 @@ Marks: **[O]** the owner's words or choice, **[C]** read in code, **[M]** measur
 - **No second queue and no second rule.** An offer becomes a handoff in the queue there is; what may run together is Run together's own reckoning.
 - **AI is asked only on a press** [O], and plain code checks its answer before it is shown as fit.
 - **"Ready" in a design list may be wrong.** On 31 Dec the plan called a slice ready that waits on a letter only the owner can send [M].
+  Of the 24 it called ready that evening, 17 were (CC100, CC101) [M].
 - **The reading behind it is slow**: listing one large repository's designs took over two minutes while a check ran [M]. The page opens with the last answer
   and its age, and reads again behind it.
 
@@ -42,9 +43,9 @@ money or reaches others, it is the person's.
 
 | Part | What it holds |
 | --- | --- |
-| **Needs you** | Sessions waiting for an answer, cards, and landings that stopped, the longest wait first |
-| **Ready to start** | Groups that may run side by side. Each has its name, its slices, why it is ready, what it is not to run beside, and **Prepare** |
-| **Looks ready, but nobody can tell** | A slice that names no files, so no clash can be seen |
+| **Needs you** | Sessions waiting for an answer, questions left in last words, cards, and landings that stopped, the longest wait first |
+| **Ready to start** | Groups, in two parts: **Side by side now**, and **One after another**, each with what it comes after. A group has its name, its slices, why it is ready, a box for your words, **Prepare** and **It is not ready** |
+| **Looks ready, but nobody can tell** | A slice that names no files, so no clash can be seen. **It changes these files** and **It waits for this** settle it |
 | **Held back** | Each with its reason in one line. Folded |
 | **Unlisted ideas** | Apart from the rest, each marked as an AI's own |
 
@@ -57,6 +58,13 @@ money or reaches others, it is the person's.
 | CC74 | **Sort these for me** asks the AI program the person already logs in to ([ai.md](ai.md), A4), and shows first what is sent: names, waits, files and records of what is ready. No code, no conversation | O, A |
 | CC75 | **Its answer is checked by code**: every slice exists and has its go; none is lost, or in two groups; no two groups that clash stand side by side. **A failed check is said, line by line**, with the plain sorting beside it | O |
 | CC76 | Whoever opens a slice that was prepared already is told by whom, and when | A |
+| CC100 | **Ready is judged on what is left to build.** A slice whose every unbuilt piece waits is held back, with that piece's reason. The plan reads only the slice's own waits today [C], so four with nothing left but waiting pieces were called ready [M] | A |
+| CC101 | **Files are read from the unbuilt pieces too**, not from the slice alone. Three slices named none at all, and go under "nobody can tell" [M] | A |
+| CC102 | **It is not ready** stands on every offer, with the person's reason in the box beside it. It moves to Held back with those words. One slice looked ready in every record, and the owner had said in a chat that it lands only on their word [M]: no code can know that | A |
+| CC103 | **A merged group says which file joined it, and has Keep apart.** Two slices of one design were joined only by a shared list of patches [M], which is a thin reason to make them one session | A |
+| CC104 | **A group that clashes with a session at work goes under One after another**, with that session's name. The first four groups are shown, and the rest are one press away | A |
+| CC105 | **The AI's answer is checked again when it is used**, since a session may have started in between. A failed check greys **Use its sorting** and offers **Ask it again, with these lines** | A |
+| CC106 | **A box stands on one line with its button.** One above each offer made the page twice as long | A |
 
 ## Unlisted ideas
 
@@ -88,7 +96,7 @@ The owner, on a Companion that offers only the sensible next thing: "the option 
 | --- | --- | --- |
 | CC81 | **Who may tell whom what**: any session may leave any other a message, and it approves nothing. That one started another gives it no say over it | A |
 | CC82 | **What ends with its parent**: only the helpers that run inside a session. A session started from a handoff goes on, and so do its claims | A |
-| CC83 | **Sessions shows it as a family tree**, on a press: one branch for each design, a leaf for each session, joined by what was handed over. A leaf is open while its session runs | A |
+| CC83 | **Sessions shows it as a family tree**, on a press: one branch for each design, a leaf for each session, joined by what was handed over. A leaf is open while its session runs, folded once it has ended, and gold while it waits for the person. One started from another design says so in words, since a line across the tree could not be read | A |
 
 ## Notices: said once, by code
 
@@ -103,6 +111,7 @@ Each has its own setting, starts on, and says one line on Sessions and Home. **N
 | CC88 | **"D: is low"**, with a way to Drive space | The drive report's own word, "low" |
 | CC89 | **"Prepared yesterday, never started"** | A day, as CC45 |
 | CC90 | A notice is said once, and goes when its cause has gone or on **Not now**. Three of one kind become one line | |
+| CC107 | **What stands under Needs you is not a notice on the same page as well.** A waiting session and a stopped landing are said there, and as notices on Home | A |
 
 **Wandering is never a notice.** Whether a session has lost its way takes reading, and a wrong guess would trouble good work. The person can ask for its last words.
 
@@ -129,6 +138,7 @@ Scale-up (hm-s9)?". The page called them "finished its turn".
 | CC97 | **It blocks nothing**, and never says that the second asking is wrong: more may be wanted, as it was that day | O |
 | CC98 | **Close is counted, not judged**: the share of its rarer words found in the other. The number is set by trying it on past sessions before it is built, and one false match in twenty is too many | A |
 | CC99 | **Short messages are left alone**: "go ahead" and "what next?" are asked daily | A |
+| CC108 | **What next says it as well, under the box for a handoff in the person's own words**, as they type: the record, its status, and a way to open it | A |
 
 ## How far it goes: a setting with levels
 
@@ -142,7 +152,18 @@ be stepping into" [O].
 | 2, **Prepares** | Every ready group lies in the queue, its words written. You press Enter | small: a careless Enter starts the wrong work | small | Awake, sitting |
 
 - **Fire is danger, fog is uncertainty**, each with its word beside it. Under each level: uses your plan or not, changes files or not, and the worst that can happen, in a sentence.
-- A stark theme gets bars with the same words.
+- A stark theme gets bars with the same words. **The same word is always the same length**, in fire, fog and bar.
+
+| Level | The worst, in a sentence, as drawn |
+| --- | --- |
+| 0 | "A line here is a few minutes old, and you act on it." |
+| 1 | "A poor suggestion costs you the minute it takes to read." |
+| 2 | "A careless Enter, and a session spends your evening on the wrong thing." |
+
+| # | The rule at level 2 | Whose |
+| --- | --- | --- |
+| CC109 | **It prepares only what can start now**, and the rest as their turn comes. All at once would put two sessions on one file | A |
+| CC110 | **It takes back its own handoff** when the slice is no longer ready and nobody opened it. One the person made, or opened, is never touched | A |
 
 ## The four questions, and the risk (`rules/designs.md`)
 
@@ -181,11 +202,20 @@ logged in, **Sort these for me** is greyed, with the reason.
 | **cc-s27** | The notices, and `land`'s word about a file not named | |
 | **cc-s28** | Prepare several as one, the person's words first, and Sort these for me with its checks | cc-s25 |
 | **cc-s29** | Unlisted ideas | cc-s25 |
-
 | **cc-s30** | Questions left in last words: the page's part (its reckoning is in kit 1.388.0) | cc-s25 |
 | **cc-s31** | Asked before: tried on past sessions first, then a line as a session starts | |
 
-**Two checks, not five** [A]: cc-s25 to cc-s27 in one batch for each repository, then cc-s28 and cc-s29. A drawn page comes before the first [O].
+**Two checks, not five** [A]: cc-s25 to cc-s27 in one batch for each repository, then cc-s28 and cc-s29. The drawn page [O] is made.
+
+## The drawing (1 Jan 2027)
+
+Asked for by the owner, by card, on 31 Dec 2026: "Yes, in a session of its own". It is a private page for the owner to play with, and its source is kept outside this
+repository. **Nothing in it is a go.**
+
+- **Its buttons run the rules above**, over the real plan and sessions of 31 Dec at 8:24 pm. Its test plays 3,000 made-up evenings: no two groups that clash stand side by side,
+  and no slice is lost or in two groups.
+- **What it found is in the rows**: CC100 to CC110, and the changed parts of the page and the tree. The heaviest is CC100: **the plan's word "ready" is not enough for this page.**
+- It was looked at in a dark and a stark theme, and at the width of a phone.
 
 ## What should not be automated
 
@@ -195,5 +225,6 @@ logged in, **Sort these for me** is greyed, with the reason.
 
 ## Left open
 
+- Whether CC100 and CC101 belong in the kit's design plan itself, so that every reader of it gains them. The agent's lean: yes, as the first part of cc-s25.
 - Whether six is the right number for a long session. It comes from one week on one PC.
 - Codex keeps its sessions otherwise. Counting its shortened memory waits for its reader (cc-s12).

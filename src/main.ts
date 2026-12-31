@@ -1,3 +1,4 @@
+import "./lib/shell/began";
 import "./app.css";
 import houseDthorga from "../themes/house-dthorga.json";
 import { takeLanguage } from "./lib/i18n/opening";

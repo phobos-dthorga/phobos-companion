@@ -27,11 +27,12 @@ const listsReady = (lists: TestList[]): TestsReading => ({
 export async function readTestLists(
   game: string,
   ahead = false,
+  panel = false,
 ): Promise<TestsReading> {
   if (inBrowser()) return BROWSER;
   return ask<TestList[], TestsReading>(
     "test_lists",
-    { game, ahead },
+    { game, ahead, panel },
     listsReady,
   );
 }
@@ -80,10 +81,11 @@ export async function readTestCode(
   game: string,
   repository: string,
   ahead = false,
+  panel = false,
 ): Promise<{ state: "ready"; code: CodePlaces } | Failed> {
   return ask<CodePlaces, { state: "ready"; code: CodePlaces }>(
     "test_code",
-    { game, repository, ahead, onProgress: progressChannel() },
+    { game, repository, ahead, panel, onProgress: progressChannel() },
     (code) => ({ state: "ready", code }),
   );
 }

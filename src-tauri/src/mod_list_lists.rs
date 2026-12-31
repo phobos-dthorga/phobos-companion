@@ -113,7 +113,7 @@ pub fn compare(
         ));
     }
     if apply {
-        allowed_by_manifest(&kit::read_manifest()?, TOOL, LOAD).map_err(Failure::refused)?;
+        allowed_by_manifest(&*kit::read_manifest()?, TOOL, LOAD).map_err(Failure::refused)?;
     }
     let result =
         result_of(&kit::run_hearing(TOOL, &compare_arguments(&found, list, source, reference, apply), listener)?);
@@ -160,7 +160,7 @@ pub fn save(game: &str, list: &str, name: &str, replace: bool) -> Result<ChangeR
     if !known_list(game, list) || !sane_name(name) {
         return Err(Failure::refused("give the list a name of 1 to 80 letters, on one line"));
     }
-    allowed_by_manifest(&kit::read_manifest()?, TOOL, SAVE).map_err(Failure::refused)?;
+    allowed_by_manifest(&*kit::read_manifest()?, TOOL, SAVE).map_err(Failure::refused)?;
     Ok(result_of(&kit::run_hearing(TOOL, &save_arguments(&found, list, name, replace), None)?))
 }
 
@@ -174,7 +174,7 @@ pub fn forget(game: &str, reference: &str) -> Result<ChangeResult, Failure> {
     if !known_choice(game, "saved", reference) {
         return Err(Failure::refused("only a list saved by name, as the last listing named it, can be taken away"));
     }
-    allowed_by_manifest(&kit::read_manifest()?, TOOL, FORGET).map_err(Failure::refused)?;
+    allowed_by_manifest(&*kit::read_manifest()?, TOOL, FORGET).map_err(Failure::refused)?;
     Ok(result_of(&kit::run_hearing(TOOL, &forget_arguments(&found, reference), None)?))
 }
 
@@ -209,7 +209,7 @@ pub fn export(
     if !known_list(game, list) || chosen.as_ref().is_some_and(|(s, r)| s == FILE || !known_choice(game, s, r)) {
         return Err(Failure::refused("only the game's list or one the last listing named can be written out"));
     }
-    allowed_by_manifest(&kit::read_manifest()?, TOOL, EXPORT).map_err(Failure::refused)?;
+    allowed_by_manifest(&*kit::read_manifest()?, TOOL, EXPORT).map_err(Failure::refused)?;
     let Some(target) = pick::save_file(app, title, &offered_name(label), &SAVE_FILTER)? else {
         return Ok(None);
     };

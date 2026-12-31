@@ -5,6 +5,7 @@ import { begin, end, hear } from "./activity.svelte";
 import { openings } from "./openings";
 import { asPressed } from "./pressed";
 import type { Look, Part } from "./looks";
+import { scriptsBeganAt } from "./began";
 
 /** What a page shows outside the desktop program, where there is no host to ask. */
 export const BROWSER = { state: "browser" } as const;
@@ -71,7 +72,16 @@ export function tellOpenings(): void {
     void ask<null, null>(command, args, () => null);
   openings.listen({
     opening: (id, page, came, before) =>
-      tell("page_opening", { id, page, came, before }),
+      tell("page_opening", {
+        id,
+        page,
+        came,
+        before,
+        started:
+          came === "start"
+            ? { scriptsAt: scriptsBeganAt, chosenAt: Date.now() }
+            : null,
+      }),
     opened: (id, readyMs, drawMs, readableMs) =>
       tell("page_opened", { id, readyMs, drawMs, readableMs }),
     aside: (id) => tell("page_put_aside", { id }),

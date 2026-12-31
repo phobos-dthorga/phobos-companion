@@ -64,7 +64,7 @@ pub struct ReportResult {
 
 /// The reports on offer for one game.
 pub fn catalogue(game: &str) -> Result<Vec<ReportEntry>, Failure> {
-    Ok(entries(&kit::read_manifest()?, game))
+    Ok(entries(&*kit::read_manifest()?, game))
 }
 
 /// Runs one report, after checking again that it is one the window may run.

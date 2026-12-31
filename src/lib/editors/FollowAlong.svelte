@@ -67,7 +67,9 @@
     if (!counted.has(key))
       counted.set(
         key,
-        askConnections<Around>(game, from, "around", id).then((asked) =>
+        askConnections<Around>(game, from, "around", id, {
+          panel: true,
+        }).then((asked) =>
           asked.state === "ready" && asked.answer.ok
             ? {
                 groups: asked.answer.data.groups.map((group) => ({
@@ -156,6 +158,7 @@
             repository={place.repository}
             node={place.thing.id}
             name={place.thing.name}
+            panel
           />
           <ThingHistory
             {game}
@@ -163,6 +166,7 @@
             node={place.thing.id}
             name={place.thing.name}
             auto
+            panel
           />
         {/key}
       {:else if here && place.thing}

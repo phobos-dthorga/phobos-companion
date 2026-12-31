@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "description": "This repository's checks: python scripts/check-all.py runs them all.",
+  "description": "This repository's checks: python scripts/check-all.py runs them all. A slow step names the files it reads (inputs) and runs again only when one of them changed; scripts/gate-inputs.test.ts holds the lists to what the code reads. Steps marked quick run before a landing waits for the PC.",
   "stages": [
     {
       "name": "Rules",
@@ -8,6 +8,7 @@
         {
           "name": "shared rules",
           "cwd": "external/phobos-modkit/python",
+          "quick": true,
           "run": [
             "{python}",
             "-m",
@@ -21,6 +22,7 @@
         {
           "name": "products",
           "cwd": "external/phobos-modkit/python",
+          "quick": true,
           "run": [
             "{python}",
             "-m",
@@ -34,6 +36,7 @@
         {
           "name": "code guards",
           "cwd": "external/phobos-modkit/python",
+          "quick": true,
           "run": [
             "{python}",
             "-m",
@@ -47,6 +50,7 @@
         {
           "name": "doc budget",
           "cwd": "external/phobos-modkit/python",
+          "quick": true,
           "run": [
             "{python}",
             "-m",
@@ -56,6 +60,10 @@
             "--root",
             "../../.."
           ]
+        },
+        {
+          "name": "audit ports",
+          "run": ["{python}", "scripts/audit-ports.py"]
         },
         {
           "name": "licence texts",
@@ -96,6 +104,16 @@
           "name": "web types",
           "lane": "web",
           "requires": "node",
+          "inputs": [
+            "src/**",
+            "tests/**",
+            "locales/**",
+            "config/plugins.json",
+            "package-lock.json",
+            "*.ts",
+            "svelte.config.js",
+            "tsconfig.json"
+          ],
           "run": [
             "node",
             "node_modules/svelte-check/bin/svelte-check",
@@ -141,6 +159,27 @@
           "env": {
             "CARGO_TARGET_DIR": "{cargo_target}"
           },
+          "inputs": [
+            "src-tauri/**",
+            "rust-toolchain.toml",
+            "config/ai-makers.json",
+            "config/ai-services.json",
+            "config/chat-agents.json",
+            "config/chat-commands.json",
+            "config/editors.json",
+            "config/games.example.json",
+            "config/giving.json",
+            "config/kept-answers.json",
+            "config/plugin-keys.json",
+            "config/plugins.json",
+            "config/repository-starters.json",
+            "config/setup-pages.json",
+            "prompts/**",
+            "themes/**",
+            "src/lib/code/scopeRoles.json",
+            "src/lib/chat/presentation.ts",
+            "external/phobos-modkit"
+          ],
           "run": [
             "cargo",
             "clippy",
@@ -160,6 +199,31 @@
           "env": {
             "CARGO_TARGET_DIR": "{cargo_target}"
           },
+          "inputs": [
+            "src-tauri/**",
+            "rust-toolchain.toml",
+            "config/ai-makers.json",
+            "config/ai-services.json",
+            "config/chat-agents.json",
+            "config/chat-commands.json",
+            "config/editors.json",
+            "config/games.example.json",
+            "config/giving.json",
+            "config/kept-answers.json",
+            "config/plugin-keys.json",
+            "config/plugins.json",
+            "config/repository-starters.json",
+            "config/setup-pages.json",
+            "prompts/**",
+            "themes/**",
+            "src/lib/code/scopeRoles.json",
+            "src/lib/chat/presentation.ts",
+            "external/phobos-modkit",
+            "CHANGELOG.md",
+            "THIRD_PARTY_NOTICES.md",
+            "examples/**",
+            "plugins/**"
+          ],
           "run": ["cargo", "test", "--locked"]
         }
       ]
@@ -171,6 +235,26 @@
           "name": "window audit",
           "lane": "window",
           "requires": "node",
+          "inputs": [
+            "src/**",
+            "index.html",
+            "guide/**",
+            "locales/**",
+            "config/plugins.json",
+            "package.json",
+            "package-lock.json",
+            "vite.config.ts",
+            "svelte.config.js",
+            "tsconfig.json",
+            "tests/**",
+            "playwright.config.ts",
+            "themes/**",
+            "own-plugins/**",
+            "examples/**",
+            "src-tauri/tauri.conf.json",
+            "src-tauri/src/plugin_frame_door.js",
+            "src-tauri/src/plugin_frame_looks.css"
+          ],
           "run": ["node", "node_modules/@playwright/test/cli.js", "test"]
         },
         {
@@ -180,6 +264,36 @@
           "env": {
             "CARGO_TARGET_DIR": "{cargo_target}"
           },
+          "inputs": [
+            "src-tauri/**",
+            "rust-toolchain.toml",
+            "config/ai-makers.json",
+            "config/ai-services.json",
+            "config/chat-agents.json",
+            "config/chat-commands.json",
+            "config/editors.json",
+            "config/games.example.json",
+            "config/giving.json",
+            "config/kept-answers.json",
+            "config/plugin-keys.json",
+            "config/plugins.json",
+            "config/repository-starters.json",
+            "config/setup-pages.json",
+            "prompts/**",
+            "themes/**",
+            "src/lib/code/scopeRoles.json",
+            "src/lib/chat/presentation.ts",
+            "external/phobos-modkit",
+            "src/**",
+            "index.html",
+            "guide/**",
+            "locales/**",
+            "package.json",
+            "package-lock.json",
+            "vite.config.ts",
+            "svelte.config.js",
+            "tsconfig.json"
+          ],
           "run": [
             "node",
             "node_modules/@tauri-apps/cli/tauri.js",

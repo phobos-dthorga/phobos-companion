@@ -15,7 +15,7 @@ answered five questions by card the same day. Agent choices are labelled so the 
   and need one reinstall by hand with a new key.
 - **The public half of the key is in `src-tauri/tauri.conf.json`** (`plugins.updater.pubkey`); it is not secret. Until the owner
   gives it, the updater says "not set up yet" and makes no call.
-- **It installs when the Companion closes**, so it never restarts under the person: **Install now** does it at once and opens the
+- **It installs when the Companion quits, or from the clock while nothing runs** (0.246.0), so it never restarts under the person: **Install now** does it at once and opens the
   new version again. Windows shows the installer's small progress window either way.
 - **A local build is never signed.** `npm run installer` signs only when the key is in its environment, as on GitHub; the owner's
   own installers stay as they are.
@@ -61,9 +61,9 @@ flowchart LR
 | The build | `.github/workflows/release.yml`, on a tag `v*`: the same `npm run installer` as on the owner's PC (pinned Python, the kit, its compiled tools), with the key from the secrets, so the build also writes the installer's `.sig` | Agent |
 | The release | A draft named after the version, holding the installer under a plain name (`DthorgaCompanion_X.Y.Z_x64-setup.exe`), its signature, and `latest.json` (`scripts/release-files.mjs`: version, the changelog's section as notes, the date, the installer's address, the signature); and, since 0.137.0, the file of each game's own tools, which installed Companions fetch from the **published** release ([plugins.md](plugins.md), slice 5) | Owner: a draft. Agent: the files and names |
 | Which tags | An agent tags each Companion version after its commit (the kit already does), so every version builds a draft, and publishes it once every check passed | Owner, 4 Dec 2026 |
-| Checking | Once, a few seconds after the Companion starts, when the `updates` kind is on and the key is set: `latest.json` from the latest published release (`github.com/phobos-dthorga/phobos-companion/releases/latest/download/latest.json`), compared with the running version (only newer) | Owner: auto-updater. Agent: once a start, a minute's timeout |
+| Checking | A few seconds after the Companion starts, and every six hours after (0.246.0), when the `updates` kind is on and the key is set: `latest.json` from the latest published release (`github.com/phobos-dthorga/phobos-companion/releases/latest/download/latest.json`), compared with the running version (only newer) | Owner: auto-updater. Agent: once a start, a minute's timeout |
 | Fetching | At once, in the background; the file is checked against the key before it is kept, and kept in memory | Owner |
-| Installing | When the Companion closes (after a snapshot is released and an agent ended), the installer runs with its progress window and the program does not reopen; **Install now** runs it at once and opens the new version | Owner |
+| Installing | When the Companion quits (after a snapshot is released and an agent ended), the installer runs with its progress window and the program does not reopen. **By the clock** (0.246.0), once no window is open and nothing runs, and it is back there after; **Install now** runs it at once and opens the new version | Owner |
 | A tool still working then | The Companion ends one that only reads as it closes (0.142.1). For any other the installer waits, and after ten seconds asks whether to wait on or end it (0.140.1; a minute until 0.142.1) | Agent |
 | Where it shows | About's Version tab: checking, up to date, nothing published yet (0.86.1), fetching, ready (with its notes and Install now), failed (with why and Check again), off, or not set up; Home: one line while an update is ready | Owner: About and Home. Agent: the words |
 | Its switch | Settings → Going online, `updates` ("github.com"), on by default | Owner (O4's rule) |

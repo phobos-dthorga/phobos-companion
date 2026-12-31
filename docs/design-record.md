@@ -1,6 +1,6 @@
 # D'thorga Companion: design record (9 Nov 2026)
 
-**Status (28 Dec 2026): a decision log, through 0.233.0.** Each section is one piece of work: what the owner asked, what they
+**Status (28 Dec 2026): a decision log, through 0.246.0.** Each section is one piece of work: what the owner asked, what they
 chose, what the agent chose for them to revise, and the risk where one was graded. **How each piece works is in
 [architecture.md](architecture.md)** ("How each part works"); what each version delivered is in the [changelog](../CHANGELOG.md);
 how to use it is the Guide (F1 in the program). Planning documents of finished work are in [history/](history/README.md).
@@ -2999,6 +2999,26 @@ the known ones takes a spare pattern, so it can look different in two changelogs
 **What it cannot show:** how much an entry matters, or how long passed between two versions. **Only entries not yet in a version crack an egg**; a
 numbered version marked as a draft in its heading is drawn whole, with the word still in its panel. A shell with no room for every band says how many are
 drawn; the small egg at the head of a panel does not. In a stark theme the eggs are flat, with no cavern and no dragon.
+
+## By the clock, and a note by e-mail (built 31 Dec 2026, 0.246.0)
+
+**The owner's goes** (31 Dec 2026, by card): "Stay by the clock", "Faster start", and, of the notes by e-mail, "Yes, go". The designs are
+[companion-squared.md](companion-squared.md) (SQ28 to SQ30) and [notes-by-mail.md](notes-by-mail.md) (SQ37 to SQ47).
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | Leave the PC and still hear that something waits; close the window without ending what it does for them |
+| What does it stop them doing? | Ending it by the cross, unless they chose that: once it stays, **Quit** is on the icon |
+| How does it change the way they work? | They look at the phone, not the PC, to learn whether a session is stuck |
+| What outside it notices? | A mail server, an address, an entry in Windows' start list if they ask for one, and an update that arrives while they are out |
+
+**Risk: medium (agent's grade)**, for the mail: it is the first thing the Companion sends about the person by itself. So it starts off, holds a count and no
+words, and needs an account they set up. The password is in the system's key store. For staying: low, since the first close asks.
+
+**Agent choices, owner to revise:** staying is what the setting starts at, though the question comes first; looking for updates every six hours; "nothing
+runs" means no tool at work, reading or changing, and nothing being fetched (a snapshot and a talk with an agent end with the window, as before); away is ten minutes with no key and no mouse; a click opens
+and a right-click has the menu, as other programs there do; the settings are on the Games tab, beside what else runs behind the window; the window is
+made afresh each time, so by the clock it costs no memory for a page nobody sees.
 
 ## The large pictures fold (built 31 Dec 2026, 0.245.0)
 

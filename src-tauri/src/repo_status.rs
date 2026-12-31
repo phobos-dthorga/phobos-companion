@@ -39,7 +39,7 @@ pub fn read(data: &Path, game: &str, pressed: bool, listener: Option<kit::Listen
         return Ok(serde_json::json!({"repositories": [], "online": false, "switchedOn": switched_on}));
     }
     if switched_on {
-        kit::reads_online(&kit::read_manifest()?, TOOL, REPORT).map_err(Failure::refused)?;
+        kit::reads_online(&*kit::read_manifest()?, TOOL, REPORT).map_err(Failure::refused)?;
     }
     let mut answer = kit::run_hearing(TOOL, &arguments(&roots, switched_on, pressed), listener)?["data"].clone();
     answer["switchedOn"] = Value::Bool(switched_on);

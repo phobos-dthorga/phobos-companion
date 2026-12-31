@@ -15,6 +15,7 @@
 use serde::Serialize;
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 use sysinfo::{Disks, Networks, Pid, ProcessRefreshKind, ProcessesToUpdate, System};
 
@@ -219,13 +220,22 @@ pub fn recent() -> Vec<Sample> {
     KEPT_SAMPLES.lock().map(|k| k.iter().copied().collect()).unwrap_or_default()
 }
 
-/// Reads once a second for as long as the program runs, on a thread of its own. The first reading only sets the counters.
+/// Whether a window shows the readings (0.246.0): without one the computer is not read each second.
+static WATCHED: AtomicBool = AtomicBool::new(true);
+
+pub fn watched(by_a_window: bool) {
+    WATCHED.store(by_a_window, Ordering::SeqCst);
+}
+
+/// Reads once a second while there is a window to show it, on a thread of its own. The first reading only sets the counters.
 pub fn start() {
     std::thread::spawn(|| {
         let Ok(mut sampler) = Sampler::new() else { return };
         std::thread::sleep(EVERY);
         loop {
-            keep(sampler.sample());
+            if WATCHED.load(Ordering::SeqCst) {
+                keep(sampler.sample());
+            }
             std::thread::sleep(EVERY);
         }
     });

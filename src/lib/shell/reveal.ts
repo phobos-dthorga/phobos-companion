@@ -11,7 +11,9 @@ export async function reveal(id: string): Promise<boolean> {
   await tick();
   const element = document.getElementById(id);
   if (!element) return false;
-  element.scrollIntoView({ block: "center" });
+  // One taller than the window shows its beginning, where its title is (0.246.0).
+  const tall = element.getBoundingClientRect().height > window.innerHeight;
+  element.scrollIntoView({ block: tall ? "start" : "center" });
   if (!element.hasAttribute("tabindex") && element.tabIndex < 0)
     element.setAttribute("tabindex", "-1");
   element.focus({ preventScroll: true });

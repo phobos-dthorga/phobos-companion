@@ -377,7 +377,7 @@ impl Desk {
 /// Offers one pick through the tool kit, as a repository's own art tools do, while the kit says that only writes.
 fn offer(root: &Path, file: &Path) -> Result<(), String> {
     let asked = || -> Result<Value, Failure> {
-        kit::allowed_by_manifest(&kit::read_manifest()?, "picks", "offer").map_err(Failure::refused)?;
+        kit::allowed_by_manifest(&*kit::read_manifest()?, "picks", "offer").map_err(Failure::refused)?;
         kit::run("picks", &Args::new("picks", "offer").root(root).path("--file", file).json())
     };
     let answer = asked().map_err(|failure| failure.detail)?;

@@ -227,6 +227,26 @@ export interface SetUp {
   told?: string;
   /** That file. */
   toldFile?: string;
+  /** The same parts as a Claude Code plugin (kit 1.384.0). */
+  plugin?: SetUpPlugin;
+}
+
+/** The lines for working together, as a plugin of Claude Code's own (0.246.0; `docs/session-plugin.md`). */
+export interface SetUpPlugin {
+  /** Installed and switched on. */
+  on: boolean;
+  /** It was told where the Companion is, and that is still there. */
+  works: boolean;
+  /** Its name, as Claude Code lists it. */
+  name: string;
+  /** What installs it on this PC; null where the kit runs from somewhere it can't name. */
+  command: string | null;
+  /** The parts the person also has as lines, so each runs twice. */
+  twice: string[];
+  /** What takes it out. */
+  remove: string;
+  /** Its public page. */
+  page: string;
 }
 
 /** What a press did: the kit's own answer, with its reason where it refused. */

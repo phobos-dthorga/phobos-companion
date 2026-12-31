@@ -3,6 +3,8 @@
   import { t } from "../i18n/runtime";
   import { chooseOnline, readOnline } from "./desktopClient";
   import { kindKey } from "./presentation";
+  import NoteMailPanel from "../notemail/NoteMailPanel.svelte";
+  import { NOTE_BY_MAIL } from "../notemail/presentation";
   import type { OnlineKind, OnlineStatus } from "./types";
 
   /** A kind's name, or its id where this window has no words for it yet. */
@@ -66,6 +68,10 @@
     }
     void keep(kind, on);
   }
+
+  const noteByMail = $derived(
+    status?.kinds.find((kind) => kind.id === NOTE_BY_MAIL) ?? null,
+  );
 
   onMount(load);
 </script>
@@ -142,6 +148,14 @@
     {/if}
   </div>
 </section>
+
+{#if noteByMail}
+  <NoteMailPanel
+    on={noteByMail.on}
+    busyElsewhere={busy}
+    onswitch={() => void keep(noteByMail, true)}
+  />
+{/if}
 
 <style>
   h3 {

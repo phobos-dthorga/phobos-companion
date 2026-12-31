@@ -115,6 +115,29 @@ fn readings_ahead_go_in_the_order_they_asked() {
 }
 
 #[test]
+fn the_panels_reading_goes_before_those_ahead_and_after_a_page() {
+    let queue = Arc::new(Queue::new(1));
+    let held = queue.take(Lane::Read, || {});
+    let order = Arc::new(Mutex::new(Vec::new()));
+    let mut asked = Vec::new();
+    for (name, lane) in [("ahead", Lane::Background), ("panel", Lane::Panel), ("page", Lane::Read)] {
+        let (queue, order, told) = (Arc::clone(&queue), Arc::clone(&order), Arc::new(AtomicBool::new(false)));
+        let heard = Arc::clone(&told);
+        asked.push(thread::spawn(move || {
+            let _turn = queue.take(lane, || heard.store(true, Ordering::SeqCst));
+            order.lock().unwrap().push(name);
+        }));
+        assert!(soon(|| told.load(Ordering::SeqCst)), "{name} waits");
+    }
+    drop(held);
+    for one in asked {
+        one.join().unwrap();
+    }
+    assert_eq!(*order.lock().unwrap(), ["page", "panel", "ahead"]);
+    assert_eq!(queue.running(), (0, 0, 0));
+}
+
+#[test]
 fn the_same_reading_asked_ahead_twice_runs_once() {
     let (queue, readings) = (Arc::new(Queue::new(3)), Arc::new(Readings::default()));
     let runs = Arc::new(std::sync::atomic::AtomicUsize::new(0));

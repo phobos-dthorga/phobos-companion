@@ -1,3 +1,4 @@
+import type { NoteMail } from "../../src/lib/notemail/types";
 import { readFileSync } from "node:fs";
 import { expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
@@ -135,6 +136,36 @@ function openDrawn(page: Page) {
   };
 }
 
+/** How the note by e-mail stands (0.246.0): nothing set up, unless a test says otherwise. */
+export function noteMail(change: Partial<NoteMail> = {}): NoteMail {
+  return {
+    on: false,
+    providers: [
+      {
+        id: "gmail",
+        name: "Gmail",
+        server: "smtp.example.com",
+        port: 465,
+        page: "https://example.com/gmail",
+      },
+      {
+        id: "fastmail",
+        name: "Fastmail",
+        server: "smtp.example.org",
+        port: 465,
+        page: "https://example.com/fastmail",
+      },
+    ],
+    account: null,
+    password: false,
+    store: "Windows Credential Manager",
+    quiet: { on: true, from: 1320, until: 480 },
+    last: null,
+    refused: null,
+    ...change,
+  };
+}
+
 /** Stands in for the desktop host, through the same hooks Tauri provides. */
 export async function mockHost(
   page: Page,
@@ -192,6 +223,12 @@ export async function mockHost(
     reading_ahead: { result: true },
     // Pages kept in memory (0.210.0): a test that is not about them keeps none, so each page reads as it opens.
     pages_kept: { result: 0 },
+    // Closing the window (0.246.0): a test that is not about it is never asked. `closeTheWindow` in the page is the first close.
+    watch_closing: { result: null },
+    answer_closing: { result: null },
+    closing_status: { result: { stays: true, withSystem: false } },
+    // The note by e-mail (0.246.0), which Home asks about too: nothing set up, and off.
+    note_mail_status: { result: noteMail() },
     look_for_changes: { result: {} },
     // The answers held in memory (0.213.0) are let go when the PC runs short of it.
     let_answers_go: { result: null },
@@ -306,8 +343,13 @@ export async function mockHost(
           top?: number;
           onProgress?: { onmessage?: (message: unknown) => void };
           onEvent?: { onmessage?: (message: unknown) => void };
+          onClose?: { onmessage?: (message: unknown) => void };
         },
       ) => {
+        // What each command was last asked with, for a test to read.
+        ((scope.askedWith ??= {}) as Record<string, unknown>)[command] = args;
+        const closing = args?.onClose;
+        if (closing) scope.closeTheWindow = () => closing.onmessage?.(null);
         if (args?.onEvent) events = args.onEvent;
         const more = command === "run_report" && (args?.top ?? 0) > 100;
         // One command asked several kinds of question (connections) may have an answer for each kind: "command:kind"; a question

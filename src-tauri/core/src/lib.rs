@@ -32,6 +32,7 @@ pub mod git;
 pub mod held_answers;
 pub mod kit;
 pub mod lanes;
+pub mod note_mail;
 pub mod online;
 pub mod page_times;
 pub mod plugin_adds;

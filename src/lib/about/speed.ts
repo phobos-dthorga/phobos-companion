@@ -18,6 +18,9 @@ export type SpeedRow = {
   answerBytes: number;
   drawMs: number;
   memoryBytes: number | null;
+  /** The program's start alone (0.246.0): until its window's scripts began, and from there to its first page. */
+  windowMs: number | null;
+  scriptsMs: number | null;
   recordingMs: number;
 };
 
@@ -82,6 +85,8 @@ function joined(rows: SpeedRow[]): SpeedRow {
     answerBytes: middle((row) => row.answerBytes),
     drawMs: middle((row) => row.drawMs),
     memoryBytes: together(rows, (row) => row.memoryBytes),
+    windowMs: together(rows, (row) => row.windowMs),
+    scriptsMs: together(rows, (row) => row.scriptsMs),
     recordingMs: middle((row) => row.recordingMs),
   };
 }

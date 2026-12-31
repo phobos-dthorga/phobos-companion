@@ -38,7 +38,7 @@ pub fn repeats_arguments(root: &Path) -> Vec<String> {
 /// The guards of one of the game's repositories, or that it keeps none.
 pub fn guards(game: &str, repository: &str, listener: Option<kit::Listener>) -> Result<GuardsReading, Failure> {
     let found = games::named_repository(game, repository)?;
-    kit::reads_only(&kit::read_manifest()?, TOOL, GUARDS).map_err(Failure::refused)?;
+    kit::reads_only(&*kit::read_manifest()?, TOOL, GUARDS).map_err(Failure::refused)?;
     if !found.path.join(GUARDS_FILE).is_file() {
         return Ok(GuardsReading { available: false, data: Value::Null });
     }
@@ -49,7 +49,7 @@ pub fn guards(game: &str, repository: &str, listener: Option<kit::Listener>) -> 
 /// The repeated blocks of one of the game's repositories, every family.
 pub fn repeats(game: &str, repository: &str, listener: Option<kit::Listener>) -> Result<Value, Failure> {
     let found = games::named_repository(game, repository)?;
-    kit::reads_only(&kit::read_manifest()?, TOOL, REPEATS).map_err(Failure::refused)?;
+    kit::reads_only(&*kit::read_manifest()?, TOOL, REPEATS).map_err(Failure::refused)?;
     let answer = kit::run_hearing(TOOL, &repeats_arguments(&found.path), listener)?;
     Ok(answer["data"].clone())
 }

@@ -4,6 +4,43 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.246.0] - 2026-12-31
+
+**Closing the window can leave the Companion by the clock, and one short e-mail can tell you that something waits at your PC.** For any game, and for none.
+Slice sq-s3, slice sq-s7.1, slice sp-s6.1, slice sp-s6.2, slice sp-s6.3, slice cc-s17.3 and slice sc-s12 of phobos-rimworld's design lists; the owner's goes
+of 31 Dec 2026.
+
+### Added
+
+- **The first time you close the window, it asks**: stay by the clock, or close altogether. By the clock it is an icon at the end of the taskbar, with no
+  window and little memory. Click the icon to open the window; right-click it to quit. **The keys that record from a running game work only while the
+  window is open.**
+- **Two settings for it**, on Settings, Games: **When you close the window** (Stay by the clock) and **Start with Windows** (off).
+- **A note by e-mail, off until you turn it on**, on Settings, Going online. When something waits on you and you are away from the PC, your phone's own
+  mail app gets one short mail. It says how many things wait, never what they are; at most one an hour, and none in your **Quiet hours** (10 pm to
+  8 am, until you change them). It goes from an account you choose to the address you type, and to nobody else.
+- **One command to let your sessions work together**, on Sessions, in place of copying lines into a file: a plugin of Claude Code's own. The page says so
+  when both ways are on at once, or when the plugin no longer finds the Companion. **Take the plugin out before you remove the Companion.**
+- **About's speed tab says how long the whole start took**: until there was a window, and until its first page.
+
+### Changed
+
+- **An update arrives though you never quit.** The Companion looks every six hours as well as at each start. By the clock, it installs by itself while
+  nothing runs, and is back there a moment later.
+- **Starting the Companion while it runs opens the one that runs**, never a second.
+- **Each start is a little quicker.** The list of tools is kept from the last start, and used while nothing that made it has changed.
+- **Follow along waits its turn behind the page**, so it holds no page up, and no page's time counts it.
+- **The tool kit is 1.384.0**: a landing checks the quick things before it waits for the PC, and records name the PC that wrote them.
+
+### Fixed
+
+- **A button that leads to a tall panel shows it from its top**, title and all.
+
+### Documents
+
+- **The gate skips a slow check while the files it reads are unchanged**, so a change of documents alone is checked in a fraction of the time. A test holds
+  each list to what the code takes in, and GitHub's own run skips nothing.
+
 ## [0.245.0] - 2026-12-31
 
 **The large pictures on Changes and the Timeline can be folded away, and Settings says how each starts.** For any game, and for none. The owner's answer of

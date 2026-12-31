@@ -3,9 +3,9 @@ title: Install a newer version of the Companion
 kind: task
 go: about
 words: update companion, new version, installer, upgrade, updater, auto-update, install now
-see: page-about, task-going-online
+see: page-about, task-going-online, task-by-the-clock
 ---
-**The Companion updates itself.** Each time it starts it asks GitHub whether a newer version is published, fetches it in the background, and **installs it when you close the Companion**: it is in place the next time you open it.
+**The Companion updates itself.** Each time it starts, and every six hours while it runs, it asks GitHub whether a newer version is published, and fetches it in the background. It **installs it when you quit the Companion**. While the Companion is [by the clock](task-by-the-clock) with no window, it installs by itself once nothing runs, and is back there a moment later.
 
 1. When one is ready, **Home** says **Version … is ready**, and **About** (the **I** key) says so on its first tab, with what's new.
 2. To install it at once, press **Install now** on About: the Companion closes, Windows shows the installer's small progress window, and the new version opens.

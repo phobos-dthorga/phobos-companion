@@ -36,7 +36,7 @@ pub struct Kind {
 }
 
 /// Every kind, in the order the panel lists them. A new kind joins here, in the locale file and in the Guide in one change.
-pub const KINDS: [Kind; 11] = [
+pub const KINDS: [Kind; 12] = [
     Kind { id: "gate-lights", contacts: "api.github.com", loss: Loss::Severe, starts_on: true },
     // The nightly watch's findings, read from each repository's results branch (0.63.0, `docs/online.md` O3).
     Kind { id: "nightly-watch", contacts: "raw.githubusercontent.com", loss: Loss::Severe, starts_on: true },
@@ -76,6 +76,10 @@ pub const KINDS: [Kind; 11] = [
     // the owner's choice of 23 Nov 2026: shown first, then a press, the switch off until turned on). Unlike every kind above it
     // sends the person's own text and their key, so it **starts off**. A model on this computer is not going online.
     Kind { id: "ai-services", contacts: "the AI service you chose", loss: Loss::Small, starts_on: false },
+    // A note by e-mail when something needs the person (0.246.0, `docs/notes-by-mail.md`; the owner's go of 31 Dec 2026): how many
+    // things wait at the PC, from the person's own mail account to the address they typed. The first kind that says something of the
+    // person by itself, so it **starts off**.
+    Kind { id: "note-by-mail", contacts: "the mail provider you chose", loss: Loss::Small, starts_on: false },
 ];
 
 /// One kind as it stands: on or off, and whether that is the person's choice or the default.

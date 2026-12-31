@@ -1117,17 +1117,29 @@ impl Store {
     /// The manifest with the commands of every plugin that is on, after the tool kit's own, so a plugin never stands in for one of
     /// them. Each is named `<plugin's id>/<command>`, which no kit command is, and says whose it is. Its charts come after its commands
     /// (0.141.0, `plugin_adds`).
-    pub fn joined(&self, mut manifest: Value) -> Value {
-        if let Some(commands) = manifest["data"]["commands"].as_array_mut() {
-            for (_, held) in self.working() {
-                // One with jobs alone answers no question, so there is nothing of it to run from here.
-                let answering = held.manifest.commands.iter().filter(|command| !command.reports.is_empty());
-                commands.extend(answering.map(|command| described(&held.manifest, command)));
-                commands.extend(plugin_adds::charts_of(&held));
-            }
-        }
-        manifest
+    pub fn joined(&self, manifest: Value) -> Value {
+        with_added(manifest, &self.added())
     }
+
+    /// The commands `joined` adds, as the plugins stand now.
+    pub fn added(&self) -> Vec<Value> {
+        let mut added = Vec::new();
+        for (_, held) in self.working() {
+            // One with jobs alone answers no question, so there is nothing of it to run from here.
+            let answering = held.manifest.commands.iter().filter(|command| !command.reports.is_empty());
+            added.extend(answering.map(|command| described(&held.manifest, command)));
+            added.extend(plugin_adds::charts_of(&held));
+        }
+        added
+    }
+}
+
+/// A manifest with these commands after its own.
+pub fn with_added(mut manifest: Value, added: &[Value]) -> Value {
+    if let Some(commands) = manifest["data"]["commands"].as_array_mut() {
+        commands.extend(added.iter().cloned());
+    }
+    manifest
 }
 
 fn found<'a>(state: &'a mut State, id: &str) -> Result<&'a mut Record, Failure> {

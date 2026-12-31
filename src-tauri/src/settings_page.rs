@@ -71,7 +71,7 @@ pub fn set_arguments(key: &str, value: Option<&str>, roots: &[PathBuf]) -> Resul
 
 /// Sets one setting in the central file, or clears it when no value is given.
 pub fn set(key: &str, value: Option<&str>, listener: Option<kit::Listener>) -> Result<SetResult, Failure> {
-    kit::allowed_by_manifest(&kit::read_manifest()?, TOOL, SET).map_err(Failure::refused)?;
+    kit::allowed_by_manifest(&*kit::read_manifest()?, TOOL, SET).map_err(Failure::refused)?;
     let arguments = set_arguments(key, value, &roots()?).map_err(Failure::refused)?;
     let answer = kit::run_hearing(TOOL, &arguments, listener)?;
     Ok(result_of(&answer))

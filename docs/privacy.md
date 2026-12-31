@@ -1,6 +1,6 @@
 # Privacy: what D'thorga Companion sends, and to whom
 
-**The Companion collects nothing about you and sends nothing about you by itself.** It has no account, no analytics, no crash
+**The Companion collects nothing about you, and sends nothing about you by itself** unless you set up [a note by e-mail](#the-exceptions). It has no account, no analytics, no crash
 reporting and no telemetry. Everything it keeps (your games list, your choices, your test verdicts, your notes) stays on your
 computer, in its own folder.
 
@@ -21,13 +21,18 @@ Settings → Going online**, and About lists them too. **Off means off**: a kind
 | A game's own tools | `github.com`, `raw.githubusercontent.com` | The tools only one game's modders use, such as RimWorld's, which the installer leaves out: once for each new version while that game's plugin is on, and when a newer one is on the public list | On |
 | Plugins | The addresses each plugin names | Reports of plugins you added: when you press one that goes online, or as often as you let a plugin work by itself, which starts off | On |
 | The public list of plugins | `raw.githubusercontent.com` | Which plugins anyone may add, which were withdrawn, and newer versions of signed ones you have: about once a day while you have a plugin installed or a game's own tools in use, and when you press it | On |
+| A note by e-mail | The mail server you chose | One short mail from your account to the address you typed, saying how many things wait at this PC: at most one an hour, while you are away | **Off** |
 | AI services | The AI service you chose | Help on a page, only text you were shown, only when you press Send, with your own key | **Off** |
 
 **Open in the browser** hands a page's address to your browser (a mod's Workshop page, or the page its author names), only when you
 press it; the Companion fetches nothing for it.
 
+### The exceptions
+
 These calls send what any web page request sends (your internet address, and which public page is asked for), and nothing about
-you, your games, your mods or your files. There are two exceptions. **A plugin you added** goes online with
+you, your games, your mods or your files. There are three exceptions. **A note by
+e-mail**, by itself once you set it up: it holds how many things wait, the time, and this PC's name if you gave it one. Your mail provider can
+read it. **A plugin you added** goes online with
 its own program, so what it sends is its maker's promise; you allowed its addresses one by one before it was switched on, and it does so
 only on your press, or as often as you said. **The AI
 services**, only on your press: they send exactly the
@@ -57,9 +62,9 @@ hidden, and only their count is said.
   it does everything it reads.
 - **Something's off** opens a GitHub issue in your browser, filled in, for you to read and send yourself; the Companion sends
   nothing, and your home folder's name is hidden in its picture.
-- It holds no password and no login, for Steam or anything else. A key for an AI service is kept in Windows' own Credential
-  Manager, never in a file, and never shown again.
-- It never posts, uploads or publishes anything without your press and, for anything public, your yes.
+- It holds no login for Steam or anything else but what you give it: a key for an AI service, and the password of the account that sends
+  your note. Both are kept in Windows' own Credential Manager, never in a file, and never shown again.
+- But for that note, it never posts, uploads or publishes anything without your press and, for anything public, your yes.
 
 ## Questions
 

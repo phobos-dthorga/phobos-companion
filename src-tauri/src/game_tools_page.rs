@@ -67,7 +67,7 @@ fn fetched(source: &Source) -> Result<PathBuf, Failure> {
     let companion =
         &companion_core::installed().ok_or_else(|| Failure::refused("the program is not ready yet"))?.version;
     let report = if matches!(source, Source::Release(_)) { RELEASE } else { FETCH };
-    kit::reads_online(&kit::read_manifest()?, TOOL, report).map_err(Failure::refused)?;
+    kit::reads_online(&*kit::read_manifest()?, TOOL, report).map_err(Failure::refused)?;
     let answer = kit::run(TOOL, &arguments(source, companion))?;
     kit::Outcome::required(&answer)?;
     let file = answer["data"]["file"].as_str();

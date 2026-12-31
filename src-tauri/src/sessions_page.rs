@@ -25,7 +25,7 @@ const SETUP: &str = "setup";
 const PLACE_ID: usize = 12;
 
 fn read_report(tool: &str, report: &str, listener: Option<kit::Listener>) -> Result<Value, Failure> {
-    kit::reads_only(&kit::read_manifest()?, tool, report).map_err(Failure::refused)?;
+    kit::reads_only(&*kit::read_manifest()?, tool, report).map_err(Failure::refused)?;
     let answer = kit::run_hearing(tool, &Args::new(tool, report).json(), listener)?;
     kit::Outcome::required(&answer)?;
     Ok(answer["data"].clone())
@@ -50,7 +50,7 @@ pub fn clashes(listener: Option<kit::Listener>) -> Result<Value, Failure> {
 /// What lets sessions work together and is not in Claude Code's settings yet, with the lines to add (0.240.0, kit 1.376.0). Full paths, as
 /// the lines are to be used as they stand. It reads, and this program writes nothing there: the person or a session of theirs does.
 pub fn setup() -> Result<Value, Failure> {
-    kit::reads_only(&kit::read_manifest()?, TOOL, SETUP).map_err(Failure::refused)?;
+    kit::reads_only(&*kit::read_manifest()?, TOOL, SETUP).map_err(Failure::refused)?;
     let answer = kit::run(TOOL, &Args::new(TOOL, SETUP).flag("--no-redact").json())?;
     kit::Outcome::required(&answer)?;
     Ok(answer["data"].clone())
@@ -83,7 +83,7 @@ pub fn away(asleep: bool) -> Result<Value, Failure> {
 }
 
 fn pressed(tool: &str, report: &str, arguments: &[String]) -> Result<Value, Failure> {
-    kit::allowed_on_press(&kit::read_manifest()?, tool, report).map_err(Failure::refused)?;
+    kit::allowed_on_press(&*kit::read_manifest()?, tool, report).map_err(Failure::refused)?;
     Ok(kit::run(tool, arguments)?["data"].clone())
 }
 

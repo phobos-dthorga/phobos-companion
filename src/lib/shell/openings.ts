@@ -133,8 +133,12 @@ export function makeOpenings(clock: Clock = BROWSER_CLOCK) {
     /** Something is asked of the host. What is given back is called once it answered. */
     asked(command: string, args: object): () => void {
       const opening = under;
-      const ahead = "ahead" in args && args.ahead === true;
-      if (!opening || ahead || NOT_THE_PAGES.includes(command)) return () => {};
+      // Nor does a page wait for what the panel beside it asks (0.246.0).
+      const behind =
+        ("ahead" in args && args.ahead === true) ||
+        ("panel" in args && args.panel === true);
+      if (!opening || behind || NOT_THE_PAGES.includes(command))
+        return () => {};
       opening.waiting += 1;
       opening.step += 1;
       return () => {

@@ -152,7 +152,7 @@ pub fn checked_groups(groups: &[String]) -> Result<(), String> {
 /// delete are kept.
 pub fn apply(groups: &[String], listener: Option<kit::Listener>) -> Result<Listing, Failure> {
     checked_groups(groups).map_err(Failure::refused)?;
-    kit::allowed_by_manifest(&kit::read_manifest()?, TOOL, "").map_err(Failure::refused)?;
+    kit::allowed_by_manifest(&*kit::read_manifest()?, TOOL, "").map_err(Failure::refused)?;
     let roots = roots()?;
     let mut answers = Vec::new();
     for root in &roots {

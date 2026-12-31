@@ -144,7 +144,7 @@ pub fn read() -> Result<Value, Failure> {
     let mut data = listed(&paths)?;
     let applied: Vec<PathBuf> = with_applied(&data).into_iter().filter(|root| paths.contains(root)).collect();
     let mut settled: Vec<Value> = Vec::new();
-    if !applied.is_empty() && kit::allowed_by_manifest(&kit::read_manifest()?, TOOL, SETTLE).is_ok() {
+    if !applied.is_empty() && kit::allowed_by_manifest(&*kit::read_manifest()?, TOOL, SETTLE).is_ok() {
         for root in &applied {
             if let Ok(answer) = kit::run(TOOL, &settle_arguments(root)) {
                 settled.extend(answer["data"]["settled"].as_array().cloned().unwrap_or_default());
@@ -167,7 +167,7 @@ pub fn answer(repository: &str, id: &str, picks: &[String], used: &str, words: &
         .find(|(name, _)| name == repository)
         .map(|(_, path)| path)
         .ok_or_else(|| Failure::refused(format!("{repository} is not on the list")))?;
-    kit::allowed_by_manifest(&kit::read_manifest()?, TOOL, ANSWER).map_err(Failure::refused)?;
+    kit::allowed_by_manifest(&*kit::read_manifest()?, TOOL, ANSWER).map_err(Failure::refused)?;
     let arguments = answer_arguments(&root, id, picks, used, words).map_err(Failure::refused)?;
     let outcome = Outcome::of(&kit::run(TOOL, &arguments)?);
     Ok(PickResult { ok: outcome.ok, refusal: outcome.refusal })

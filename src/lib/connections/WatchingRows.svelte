@@ -10,28 +10,34 @@
   const placesRead = new Map<string, Promise<CodePlace[]>>();
   const listsRead = new Map<string, Promise<TestList[]>>();
 
-  function placesOf(game: string, repository: string): Promise<CodePlace[]> {
-    const key = `${game}/${repository}`;
-    if (!placesRead.has(key))
-      placesRead.set(
-        key,
-        readTestCode(game, repository).then((answer) =>
-          answer.state === "ready" ? answer.code.places : [],
-        ),
-      );
-    return placesRead.get(key)!;
+  /**
+   * The panel beside the page takes what a page read, but a page never takes the panel's (0.246.0): that one may still wait behind
+   * the page.
+   */
+  function kept<T>(
+    read: Map<string, Promise<T>>,
+    key: string,
+    panel: boolean,
+    ask: () => Promise<T>,
+  ): Promise<T> {
+    const own = panel && !read.has(key) ? `${key} (panel)` : key;
+    if (!read.has(own)) read.set(own, ask());
+    return read.get(own)!;
   }
 
-  function listsOf(game: string): Promise<TestList[]> {
-    if (!listsRead.has(game))
-      listsRead.set(
-        game,
-        readTestLists(game).then((read) =>
-          read.state === "ready" ? read.lists : [],
-        ),
-      );
-    return listsRead.get(game)!;
-  }
+  const placesOf = (game: string, repository: string, panel: boolean) =>
+    kept(placesRead, `${game}/${repository}`, panel, () =>
+      readTestCode(game, repository, false, panel).then((answer) =>
+        answer.state === "ready" ? answer.code.places : [],
+      ),
+    );
+
+  const listsOf = (game: string, panel: boolean) =>
+    kept(listsRead, game, panel, () =>
+      readTestLists(game, false, panel).then((read) =>
+        read.state === "ready" ? read.lists : [],
+      ),
+    );
 </script>
 
 <script lang="ts">
@@ -49,21 +55,29 @@
     repository,
     node,
     name,
-  }: { game: string; repository: string; node: string; name: string } =
-    $props();
+    panel = false,
+  }: {
+    game: string;
+    repository: string;
+    node: string;
+    name: string;
+    /** In the panel beside the page, whose questions wait behind the page's own. */
+    panel?: boolean;
+  } = $props();
 
   let places = $state<CodePlace[]>([]);
   let lists = $state<TestList[]>([]);
 
   onMount(async () => {
-    places = await placesOf(game, repository);
-    if (rowsWatching(places, node).length > 0) lists = await listsOf(game);
+    places = await placesOf(game, repository, panel);
+    if (rowsWatching(places, node).length > 0)
+      lists = await listsOf(game, panel);
   });
 
   // A thing put in the middle later may be watched when the first was not.
   $effect(() => {
     if (rows.length > 0 && lists.length === 0)
-      void listsOf(game).then((found) => (lists = found));
+      void listsOf(game, panel).then((found) => (lists = found));
   });
 
   const rows = $derived(rowsWatching(places, node));

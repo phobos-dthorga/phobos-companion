@@ -2,16 +2,18 @@
 //! auto-updater", fetching in the background and installing when the Companion closes, with Install now).
 //!
 //! Once, a few seconds after the program starts, when the `updates` kind is on in Settings → Going online and the owner's public
-//! update key is in `tauri.conf.json`, it reads `latest.json` from the latest **published** release on GitHub (a draft reaches no
+//! update key is in `tauri.conf.json`, and every six hours after that while it stays open (0.246.0), it reads `latest.json` from the latest **published** release on GitHub (a draft reaches no
 //! one). A newer version is fetched at once, checked against the key, and kept in memory. **It installs when the program closes**,
-//! without opening again, or at once on Install now, which opens the new version. Tauri's own updater does the reading, checking
+//! without opening again, or at once on Install now, which opens the new version. **A program that stays by the clock** (0.246.0,
+//! `by_the_clock`, SQ29) installs it once there is no window and nothing runs, and is back by the clock. Tauri's own updater does the reading, checking
 //! and installing; this module only decides when, and says how it stands. The window only asks.
 
+use crate::by_the_clock;
 use companion_core::online;
 use serde::Serialize;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Mutex;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 use tauri::{AppHandle, Manager};
 use tauri_plugin_updater::{Update, UpdaterExt};
 
@@ -19,6 +21,10 @@ use tauri_plugin_updater::{Update, UpdaterExt};
 pub const KIND: &str = "updates";
 /// How long after the program starts it looks, so the first page is never held up.
 const DELAY: Duration = Duration::from_secs(5);
+/// How often it looks again while the program stays open (agent default).
+const AGAIN: Duration = Duration::from_secs(6 * 60 * 60);
+/// How often a program by the clock asks whether a waiting update may install.
+const ASK: Duration = Duration::from_secs(60);
 /// How long reading `latest.json` or the installer may take before it gives up.
 const TIMEOUT: Duration = Duration::from_secs(10 * 60);
 
@@ -146,14 +152,38 @@ async fn look(app: AppHandle, data: PathBuf) {
     }
 }
 
-/// At start: looks once, a few seconds after the program opens.
-pub fn start(app: &AppHandle) {
+/// At start: looks a few seconds after the program opens, and again every six hours; an update that waits installs from the clock.
+pub fn start(app: &AppHandle, before_exit: fn()) {
     let Ok(data) = app.path().app_local_data_dir() else { return };
     let app = app.clone();
     std::thread::spawn(move || {
         std::thread::sleep(DELAY);
-        tauri::async_runtime::block_on(look(app, data));
+        loop {
+            tauri::async_runtime::block_on(look(app.clone(), data.clone()));
+            let looked = Instant::now();
+            while looked.elapsed() < AGAIN {
+                std::thread::sleep(ASK);
+                if ready() && by_the_clock::alone(&app) && by_the_clock::idle() {
+                    install_by_the_clock(&data, before_exit);
+                }
+            }
+        }
     });
+}
+
+/// Whether an update is fetched and checked.
+fn ready() -> bool {
+    READY.lock().is_ok_and(|update| update.is_some())
+}
+
+/// Installs the update with nobody at the window: the new version opens none either.
+fn install_by_the_clock(data: &Path, before_exit: fn()) {
+    by_the_clock::come_back_quietly(data, true);
+    if let Err(reason) = install_now(before_exit) {
+        // Still here, so it was not installed; it is fetched again at the next look.
+        by_the_clock::come_back_quietly(data, false);
+        set(Status::Failed { reason });
+    }
 }
 
 /// Looks again now, on the person's press (Check again).
@@ -173,7 +203,7 @@ fn install(reopen: bool) -> Result<(), String> {
 
 /// Install now: the update installs at once and the new version opens. What closing does first is done first.
 pub fn install_now(before_exit: impl FnOnce()) -> Result<(), String> {
-    if !READY.lock().is_ok_and(|r| r.is_some()) {
+    if !ready() {
         return Err("no update is ready to install".to_owned());
     }
     before_exit();

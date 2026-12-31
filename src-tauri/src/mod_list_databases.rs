@@ -46,7 +46,7 @@ pub fn databases(
         if !online::is_on(data, MOD_DATABASES) {
             return Err(Failure::refused("Community lists is off in Settings, Going online, so nothing was fetched"));
         }
-        kit::reads_online(&kit::read_manifest()?, TOOL, DATABASES).map_err(Failure::refused)?;
+        kit::reads_online(&*kit::read_manifest()?, TOOL, DATABASES).map_err(Failure::refused)?;
     }
     Ok(kit::run_hearing(TOOL, &databases_arguments(&found, fetch, stale), listener)?["data"].clone())
 }
@@ -58,7 +58,7 @@ pub fn import_arguments(game: &GamePlaces) -> Vec<String> {
 /// Brings the owner's rules kept by the mod manager (RimSort) into their own, each one not kept already, on their press.
 pub fn import_rules(game: &str) -> Result<ChangeResult, Failure> {
     let found = places(game)?;
-    allowed_by_manifest(&kit::read_manifest()?, TOOL, RULES).map_err(Failure::refused)?;
+    allowed_by_manifest(&*kit::read_manifest()?, TOOL, RULES).map_err(Failure::refused)?;
     Ok(result_of(&kit::run_hearing(TOOL, &import_arguments(&found), None)?))
 }
 

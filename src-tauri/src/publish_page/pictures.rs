@@ -212,7 +212,7 @@ fn checked(root: &Path, mod_: &str, list: &str, listener: Option<kit::Listener>)
 /// The mod's pictures, card by card, with what has moved since each was drawn. Only reads.
 pub fn read(game: &str, name: &str, mod_: &str, listener: Option<kit::Listener>) -> Result<Value, Failure> {
     let root = known_mod(game, name, mod_)?;
-    kit::reads_only(&kit::read_manifest()?, CARDS_TOOL, "check").map_err(Failure::refused)?;
+    kit::reads_only(&*kit::read_manifest()?, CARDS_TOOL, "check").map_err(Failure::refused)?;
     match list_of(&root, mod_)? {
         Some(list) => checked(&root, mod_, &list, listener),
         None => {
@@ -236,7 +236,7 @@ fn remembered(root: &Path, mod_: &str) -> Result<Remembered, Failure> {
 pub fn draw(game: &str, name: &str, mod_: &str, listener: Option<kit::Listener>) -> Result<Value, Failure> {
     let root = known_mod(game, name, mod_)?;
     let (list, _, _) = remembered(&root, mod_)?;
-    kit::allowed_by_manifest(&kit::read_manifest()?, CARDS_TOOL, "draw").map_err(Failure::refused)?;
+    kit::allowed_by_manifest(&*kit::read_manifest()?, CARDS_TOOL, "draw").map_err(Failure::refused)?;
     let drawn = kit::run_hearing(CARDS_TOOL, &draw_arguments(&root, &list), listener)?;
     let press = PressResult::of(&drawn);
     let reading = checked(&root, mod_, &list, listener)?;
@@ -252,7 +252,7 @@ fn pressed(game: &str, name: &str, mod_: &str, report: &str, cards: Vec<String>)
     if cards.len() > MAX_CARDS || cards.iter().any(|card| !card_name(card) || !known.contains(card)) {
         return Err(Failure::refused("only a card the last reading named can be chosen: read the pictures again"));
     }
-    kit::allowed_by_manifest(&kit::read_manifest()?, CARDS_TOOL, report).map_err(Failure::refused)?;
+    kit::allowed_by_manifest(&*kit::read_manifest()?, CARDS_TOOL, report).map_err(Failure::refused)?;
     let arguments = if report == "accept" {
         accept_arguments(&root, &list, &cards)
     } else {
@@ -313,7 +313,7 @@ pub fn send_to_night(game: &str, name: &str, mod_: &str, tiles: Vec<NightTile>) 
     let root = known_mod(game, name, mod_)?;
     let (list, _, gaps) = remembered(&root, mod_)?;
     sendable(&tiles, &gaps)?;
-    kit::allowed_by_manifest(&kit::read_manifest()?, CARDS_TOOL, "request").map_err(Failure::refused)?;
+    kit::allowed_by_manifest(&*kit::read_manifest()?, CARDS_TOOL, "request").map_err(Failure::refused)?;
     let text =
         serde_json::to_vec(&json!({"night": null, "tiles": tiles})).map_err(|e| Failure::refused(e.to_string()))?;
     let answer = kit::run_with_input(CARDS_TOOL, &request_arguments(&root, &list), None, Some(&text))?;
@@ -326,7 +326,7 @@ pub fn send_to_night(game: &str, name: &str, mod_: &str, tiles: Vec<NightTile>) 
 pub fn fill(game: &str, name: &str, mod_: &str) -> Result<Value, Failure> {
     let root = known_mod(game, name, mod_)?;
     let (list, _, _) = remembered(&root, mod_)?;
-    kit::allowed_by_manifest(&kit::read_manifest()?, CARDS_TOOL, "fill").map_err(Failure::refused)?;
+    kit::allowed_by_manifest(&*kit::read_manifest()?, CARDS_TOOL, "fill").map_err(Failure::refused)?;
     let answer = kit::run(CARDS_TOOL, &fill_arguments(&root, &list))?;
     let press = PressResult::of(&answer);
     let reading = checked(&root, mod_, &list, None)?;
@@ -380,7 +380,7 @@ pub fn with_whole(root: &Path, mut data: Value) -> (Value, Vec<PathBuf>) {
 pub fn offered(game: &str, name: &str, mod_: &str) -> Result<Value, Failure> {
     let root = known_mod(game, name, mod_)?;
     let (list, _, _) = remembered(&root, mod_)?;
-    kit::reads_only(&kit::read_manifest()?, CARDS_TOOL, "pictures").map_err(Failure::refused)?;
+    kit::reads_only(&*kit::read_manifest()?, CARDS_TOOL, "pictures").map_err(Failure::refused)?;
     let answer = kit::run(CARDS_TOOL, &pictures_arguments(&root, &list))?;
     Outcome::required(&answer)?;
     let (data, files) = with_whole(&root, answer["data"].clone());
@@ -400,7 +400,7 @@ pub fn save(game: &str, name: &str, mod_: &str, spec: Value) -> Result<Value, Fa
     if text.len() > MAX_LIST_BYTES {
         return Err(Failure::refused("that card list is far larger than any real one"));
     }
-    kit::allowed_by_manifest(&kit::read_manifest()?, CARDS_TOOL, "save").map_err(Failure::refused)?;
+    kit::allowed_by_manifest(&*kit::read_manifest()?, CARDS_TOOL, "save").map_err(Failure::refused)?;
     let saved = kit::run_with_input(CARDS_TOOL, &save_arguments(&root, &list), None, Some(&text))?;
     let press = PressResult::of(&saved);
     let reading = checked(&root, mod_, &list, None)?;

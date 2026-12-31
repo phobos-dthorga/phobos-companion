@@ -64,8 +64,26 @@ fn one(page: &str, came: &str, ready: Option<f64>, left: Option<f64>) -> Opening
         kit_ms: 50.0,
         answer_bytes: 1_000.0,
         memory_bytes: None,
+        window_ms: None,
+        scripts_ms: None,
         recording_ms: 0.01,
     }
+}
+
+#[test]
+fn a_start_says_how_long_until_there_was_a_window_and_its_first_page() {
+    let folder = Folder::new();
+    let times = times(&folder, "1.0.0");
+    let said = Started { scripts_at: 9_000_800.0, chosen_at: 9_000_950.0 };
+    let (window, scripts) = said.since(9_000_000.0).unwrap();
+    assert!(times.opening(1, "home", Came::Start).is_none());
+    times.started(1, window, scripts);
+    assert!(times.opened(1, 900.0, 20.0));
+    times.settled(1, None);
+    let row = &times.report().versions[0].pages[0];
+    assert_eq!((row.page.as_str(), row.window_ms, row.scripts_ms), ("start", Some(800.0), Some(150.0)));
+    assert_eq!(said.since(9_001_000.0), None, "a clock set back is no start");
+    assert_eq!(said.since(0.0), None, "nor is a window loaded again an hour later");
 }
 
 #[test]

@@ -113,6 +113,11 @@ const KIND_WORDS: Record<string, KindWords> = {
     body: "online-updates-body",
     loss: "online-updates-loss",
   },
+  "note-by-mail": {
+    name: "online-note-by-mail-name",
+    body: "online-note-by-mail-body",
+    loss: "online-note-by-mail-loss",
+  },
   plugins: {
     name: "online-plugins-name",
     body: "online-plugins-body",

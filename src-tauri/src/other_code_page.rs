@@ -88,7 +88,7 @@ pub fn mark_read(game: &str, repository: &str, row: &str, build: &str, clear: bo
             "only a temporary patch this run's update check asked about can be marked as read: check again".to_owned(),
         ));
     }
-    kit::allowed_by_manifest(&kit::read_manifest()?, REVIEWS, MARK).map_err(Failure::refused)?;
+    kit::allowed_by_manifest(&*kit::read_manifest()?, REVIEWS, MARK).map_err(Failure::refused)?;
     let arguments = mark_arguments(&found.path, row, build, clear).map_err(Failure::refused)?;
     Ok(Answer::of(&kit::run(REVIEWS, &arguments)?))
 }

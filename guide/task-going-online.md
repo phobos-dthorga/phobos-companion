@@ -3,15 +3,17 @@ title: Choose what the Companion asks the internet
 kind: task
 go: settings?panel=online
 words: online, internet, GitHub, network, privacy, gate lights, checks, switch off, offline, AI services, updates, updater
-see: page-settings, page-home, page-about, page-logs, page-modlist, page-publish, task-ai-services
+see: task-note-by-mail, page-settings, page-home, page-about, page-logs, page-modlist, page-publish, task-ai-services
 ---
-**The Companion asks the internet only for what Settings lists under Going online.** Every kind but two only reads public pages: nothing about you is sent. Those kinds are **on** for the repositories on your list, and you can switch any of them off. **AI services starts off**, because it sends text you chose. **Plugins** is the other: a plugin sends what its maker wrote it to.
+**The Companion asks the internet only for what Settings lists under Going online.** Every kind but three only reads public pages: nothing about you is sent. Those kinds are **on** for the repositories on your list, and you can switch any of them off. **AI services starts off**, because it sends text you chose. **Plugins** sends what each plugin's maker wrote it to. **A note by e-mail starts off** too, since it says that something waits on you.
 
 1. Open **Settings** (the **S** key), on the **Going online** tab.
 2. Each kind says what it does and the address it contacts. Press **On** or **Off**.
 3. Switching off a kind you would miss a lot asks first, and says what stops working. Press **Switch it off** or **Keep it on**.
 
 **AI services**: help on pages, such as **Explain this fault** on the [Logs](page-logs) page, from an online AI service you chose, with your own key, or from a program you log in to, such as Claude Code, which sends the question to its own service on your plan ([set it up](task-ai-services)). It sends only what the page showed you, and only when you press **Send**. It is also what [a plugin's job may have asked](task-plugin-ai) of online services, only as its plan showed and after your yes. **Off until you turn it on.** A model on this computer, such as Ollama or LM Studio, is not going online and works either way.
+
+**A note by e-mail**: when something waits on you and you are away from this PC, one short e-mail says how many things, the time, and this PC's name if you gave it one. It goes from an account of yours to the address you typed, and to nobody else ([set it up](task-note-by-mail)). **Off until you turn it on.**
 
 **Workshop pages**: on the [Publish](page-publish) page, **Read Steam back** asks Steam's public pages, without an account, how each of your Workshop items stands: whether it is public, and the day it went public, which it writes into the changelog. On the [Mod list](page-modlist), **What players say** reads a Workshop mod's public page and comments, or the game's and its DLCs' Steam reviews. Each only when you press it.
 
@@ -29,7 +31,7 @@ see: page-settings, page-home, page-about, page-logs, page-modlist, page-publish
 
 **Nightly watch**: each night GitHub's own machine looks through the public source of the mods yours patch, for commits that touch a method your code names. Home's **Their code changed** lists what it found, before those authors' updates reach you. The Companion reads each repository's results at most every six hours, without using any of GitHub's hourly calls. A repository needs its own nightly run to have results; one without simply shows nothing.
 
-**Updates**: once each time the Companion starts, it asks GitHub whether a newer version is published, fetches it in the background and installs it when you close the Companion ([how](task-update-companion)). Only a version signed with the owner's update key is installed.
+**Updates**: each time the Companion starts, and every six hours while it runs, it asks GitHub whether a newer version is published. It fetches it in the background and installs it when you quit, or while it is [by the clock](task-by-the-clock) and nothing runs ([how](task-update-companion)). Only a version signed with the owner's update key is installed.
 
 **Gate lights**: Home shows whether each repository's last push passed its checks on GitHub, and whether its nightly runs still run. It asks GitHub once for each repository, then again only after you push, or while a check is still running. **Look now** on Home asks at once.
 

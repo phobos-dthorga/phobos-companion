@@ -149,7 +149,7 @@ pub fn copy_now(
     listener: Option<kit::Listener>,
 ) -> Result<CopyResult, Failure> {
     let found = opted_in(game, repository, list)?;
-    allowed_by_manifest(&kit::read_manifest()?, TOOL, RUN).map_err(Failure::refused)?;
+    allowed_by_manifest(&*kit::read_manifest()?, TOOL, RUN).map_err(Failure::refused)?;
     Ok(result_of(&kit::run_hearing(TOOL, &run_arguments(&found.path, game, list), listener)?))
 }
 
@@ -201,7 +201,7 @@ pub fn set_daily(at: Option<&str>, times: u8, listener: Option<kit::Listener>) -
     if !RUNS_A_DAY.contains(&times) {
         return Err(Failure::refused("that is not a number of runs a day the daily run offers"));
     }
-    allowed_by_manifest(&kit::read_manifest()?, TOOL, SCHEDULE).map_err(Failure::refused)?;
+    allowed_by_manifest(&*kit::read_manifest()?, TOOL, SCHEDULE).map_err(Failure::refused)?;
     Ok(result_of(&kit::run_hearing(TOOL, &schedule_arguments(at, at.is_none(), &games::list_file(), times), listener)?))
 }
 
@@ -222,7 +222,7 @@ pub fn packing(listener: Option<kit::Listener>) -> Result<CopyResult, Failure> {
 /// Packs them, on the owner's yes. The kit checks each packed copy before its plain one goes, never touches the newest copy, stops
 /// when a game starts, and lets the daily run keep up from then on.
 pub fn pack(listener: Option<kit::Listener>) -> Result<CopyResult, Failure> {
-    allowed_by_manifest(&kit::read_manifest()?, TOOL, PACK).map_err(Failure::refused)?;
+    allowed_by_manifest(&*kit::read_manifest()?, TOOL, PACK).map_err(Failure::refused)?;
     Ok(result_of(&kit::run_hearing(TOOL, &pack_arguments(&games::list_file(), true), listener)?))
 }
 
@@ -242,13 +242,13 @@ pub fn small(listener: Option<kit::Listener>) -> Result<CopyResult, Failure> {
 /// Keeps them small, on the owner's yes. The disk's own compression does it, so every program reads them as before; it stops when a
 /// game starts, and lets the daily run keep up from then on.
 pub fn keep_small(listener: Option<kit::Listener>) -> Result<CopyResult, Failure> {
-    allowed_by_manifest(&kit::read_manifest()?, TOOL, SMALL).map_err(Failure::refused)?;
+    allowed_by_manifest(&*kit::read_manifest()?, TOOL, SMALL).map_err(Failure::refused)?;
     Ok(result_of(&kit::run_hearing(TOOL, &small_arguments(&games::list_file(), Some("--apply")), listener)?))
 }
 
 /// The daily run leaves them alone from now on; what is small stays so until it is written again.
 pub fn stop_small(listener: Option<kit::Listener>) -> Result<CopyResult, Failure> {
-    allowed_by_manifest(&kit::read_manifest()?, TOOL, SMALL).map_err(Failure::refused)?;
+    allowed_by_manifest(&*kit::read_manifest()?, TOOL, SMALL).map_err(Failure::refused)?;
     Ok(result_of(&kit::run_hearing(TOOL, &small_arguments(&games::list_file(), Some("--off")), listener)?))
 }
 
@@ -321,7 +321,7 @@ pub fn restore(
             "choose a whole folder to restore into, such as one picked with Windows' own picker",
         ));
     }
-    allowed_by_manifest(&kit::read_manifest()?, TOOL, RESTORE).map_err(Failure::refused)?;
+    allowed_by_manifest(&*kit::read_manifest()?, TOOL, RESTORE).map_err(Failure::refused)?;
     let arguments = restore_arguments(&found.path, game, list, set, unit, &folder, overwrite);
     Ok(result_of(&kit::run_hearing(TOOL, &arguments, listener)?))
 }
@@ -339,7 +339,7 @@ pub fn let_go(
     if !copy_name(copy) {
         return Err(Failure::refused("that is not the name of a copy"));
     }
-    allowed_by_manifest(&kit::read_manifest()?, TOOL, LET_GO).map_err(Failure::refused)?;
+    allowed_by_manifest(&*kit::read_manifest()?, TOOL, LET_GO).map_err(Failure::refused)?;
     Ok(result_of(&kit::run_hearing(TOOL, &let_go_arguments(&found.path, game, list, copy), listener)?))
 }
 

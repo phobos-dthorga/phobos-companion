@@ -219,7 +219,8 @@ for the page in front and one for each page kept; a hidden one is out of the doc
 - A return to a kept page is a capture marked `kept`, and counts in none of the usual figures.
 
 **Last answers, and the same question asked twice** (`reading` in `lib.rs`, `kept_answers.rs`, and `held_answers.rs` and
-`lanes.rs` in the core). A page's first reading goes through `reading`, which tries three things in this order:
+`lanes.rs` in the core). **A panel beside the page** asks in a lane of its own (0.246.0): behind the page, before readings ahead, and
+counted in no page's opening. A page's first reading goes through `reading`, which tries three things in this order:
 
 1. **Memory.** For the readings `STEADY` names, a *print* is taken: the kit that would answer, the look above at each part it reads,
    this program's own files, and the day. The answer held under the same print is given without running the kit. Up to 32 MB of
@@ -244,6 +245,15 @@ nothing.
 - **When a kept answer was drawn** is told by `KeptNote.svelte` (`openings.showsKept`), so a page that shows one through it needs
   nothing of its own. It travels in `page_opened`, or in the next page's `page_opening` when the page was left early.
 - **Phobos Scope's recorder writes the capture**, one for each opening; this program never writes its JSON.
+
+**The window comes and goes; the program stays** (`src-tauri/src/by_the_clock.rs`, 0.246.0):
+
+- `setup` makes the window from `tauri.conf.json` (`create: false` there), unless the start was told to be quiet. `open` makes it again.
+- Closing it lets go of what only a window uses: the snapshot, the chat, the system's keys, answers in memory, ready runs.
+- `RunEvent::ExitRequested` is held back while the choice is to stay. **Quit** ends it with a code, which is never held back.
+- The updater installs from there once `alone` and `idle`; `note_by_mail.rs` looks every five minutes with or without a window.
+- `tests/clock_trial.rs` closes and opens a real, hidden window by the same code.
+- **Anything new that lives as long as the window** is let go in `let_go`; anything that must go on starts in `setup`, never in the window.
 
 **The Explorer's long-running kit** (`serve.rs`; `src-tauri/src/explorer_page.rs`):
 
@@ -297,18 +307,22 @@ check as the press.
 | Files in a listed repository | Core, `plugin_jobs.rs` | The same two presses | Only the files of the plan shown, when the job ended well; plain paths, no link leading out, none changed since the plan. Written beside and moved in |
 | `plugins/kept/<id>/` | The plugin's own tools | Its reports, when its folder was allowed | Removed only on Remove it and what it kept |
 | `online.json` | Core, `online.rs` | Settings → Going online | A kind from `KINDS`; `prefs` |
+| `closing.json` | Host, `by_the_clock.rs` | The first close's question; Settings → Games, When you close the window | Stays or not (starts at staying), and whether it was asked; `prefs` |
+| `back-by-the-clock` | Host, `by_the_clock.rs` | An update installs from the clock | Empty; read once and removed at the next start; one older than 30 minutes counts for nothing |
+| `note-by-mail.json` | Core, `note_mail.rs` | Settings → Going online, A note by e-mail; each note sent or refused | Addresses, server, quiet hours and the last count. **Never the password**, which is in the key store |
 | `publishing.json` | Host, `publish_page.rs` | Settings → Publishing | `prefs` |
 | `reading-ahead.json` | Host, `kept_answers.rs` | Settings → Games, Read the slow pages ahead | On or off (starts on); `prefs` |
 | `pages-kept.json` | Host, `kept_answers.rs` | Settings → Games, Pages kept in memory | 0, 1, 3 or 5 (starts at 1); `prefs` |
 | `page-speed.json` | Core, `page_times.rs` | Each page opened, **without a press** | Written whole through `prefs`; one it can't read is never written over. A record: it cannot be made again |
 | `<timings folder>/companion-speed/<version>/<time>-<page>.json` (outside the data folder: the setting `companionSpeedPath`, else the tools' cache) | Core, `page_times.rs`, by Phobos Scope's recorder | Each page opened, **without a press** | Never replaces a file; page names of small letters only. Clean up lists those of a version unused for two weeks |
 | `<tools' cache>/companion-compiled/<version>/` (outside the data folder) | The kit's own Python, told by `kit_command` | Any run of the kit, **without a press** | Compiled copies of the kit's own files, never a record. Clean up lists those of a version unused for two weeks |
+| `answers/tools.json` | Core, `kit.rs` | The tools' own list, asked for again | Used only under the same key: the kit's files, a game's tools, the Python and this version. Left out of the records' copies, and made again when lost |
 | `answers/<command>/<key>.json` | Host, `kept_answers.rs` | After each slow reading `config/kept-answers.json` names, **without a press** | Only those commands, keys of plain names; with its layout, the kit that made it and how long its last five readings took; written whole and moved into place; never a record (the kit's `records` leaves it out) |
 | `setup.json` | Host, `setup_page.rs` | Settings → Setup, I don't need it | Keys of programs the tools list, sorted, each once; `prefs` |
 | `chat.json` | Host, `chat_page.rs` | Settings → AI, Chat with an agent | On or off (starts off); an agent from `config/chat-agents.json`; how its commands are handled (`refused`, `ask`, `automatic`; Ask when absent), sorted by `companion_core::commands` from `config/chat-commands.json` and run by `companion_core::terminals`; whether a screen note may be opened there (starts off); `prefs` |
 | `ai.json` | Core, `ai.rs` | Settings → AI: a service, a model, a length, two switches | A service from `config/ai-services.json`; a model of one line; whether an AI may read mods' settings (`modSettings`, off unless `true`); `prefs` |
 | `ai-usage.jsonl` | Core, `ai.rs` | Each answer to **Send**, and each one a plugin's job had asked | Appended: time, service, model, tokens, and what it came to; never the text |
-| The system's key store | Core, `ai_keys.rs` | **Keep this key**, **Forget this key** | Keys for AI services only, under "D'thorga Companion"; never in a file |
+| The system's key store | Core, `ai_keys.rs` | **Keep this key**, **Forget this key**; **Keep these**, **Remove** on the note by e-mail | Keys for AI services and the note's one password, under "D'thorga Companion"; never in a file |
 | `themes/<id>.json`, `chosen.json` | Core, `themes.rs` | Keep, Import, Remove, Use | Shape, ≤ 32 KB, contrast on every surface |
 | `code-colours/<id>.json`, `chosen.json` | Core, `code_colours.rs` | **Bring in**, **Bring in a VS Code theme file…**, **Use these**, Remove | The file chosen or a theme VS Code lists, and the files it builds on in its own folder, ≤ 512 KB each, at most four; kept as selectors, `#RRGGBB` colours and four style words; checked again when read back |
 | `opened-copies/` | Host, `changed_files.rs` | **Open with its own program** | A media kind the kit named, ≤ 64 MB |

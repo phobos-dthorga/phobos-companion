@@ -43,6 +43,7 @@
   import { pluginOn } from "../plugins/state.svelte";
   import GateLights from "../online/GateLights.svelte";
   import UpdateReady from "../updates/UpdateReady.svelte";
+  import NoteMailRefused from "../notemail/NoteMailRefused.svelte";
   import SetupNeeded from "../setup/SetupNeeded.svelte";
   import TheirCodeChanged from "../online/TheirCodeChanged.svelte";
   import GamesPanel from "./GamesPanel.svelte";
@@ -211,6 +212,7 @@
 {#snippet needsYou()}
   <ul class="inbox" bind:this={inbox} aria-label={t("home-needs-label")}>
     <UpdateReady />
+    <NoteMailRefused />
     <SetupNeeded />
     {#if settingsToLook !== null && settingsToLook > 0}
       <NoteRow title={t("home-settings-title")}>

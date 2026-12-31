@@ -78,6 +78,7 @@ describe("how long a page takes to open (0.208.0)", () => {
     openings.choose("mods", "one");
     openings.asked("activity", {});
     openings.asked("report", { ahead: true });
+    openings.asked("connections", { panel: true });
     draw(20);
     left();
     draw(20);

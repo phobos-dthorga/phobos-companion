@@ -11,8 +11,8 @@ use std::env;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitStatus, Stdio};
-use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Mutex, PoisonError, RwLock};
+use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex, PoisonError, RwLock};
 
 const ENVELOPE_FORMAT: u64 = 1;
 const KIT_FOLDER_VARIABLE: &str = "PHOBOS_COMPANION_KIT";
@@ -179,6 +179,7 @@ pub fn run_with_input(
     listener: Option<Listener>,
     input: Option<&[u8]>,
 ) -> Result<Value, Failure> {
+    let _working = Working::begin();
     let plugin = crate::plugin_tools::named(tool).map(|(plugin, _)| plugin.to_owned());
     let reads = plugin.is_some() || only_reads(arguments);
     let _changes = (!reads).then(Changes::begin);
@@ -240,6 +241,29 @@ pub fn run_with_input(
 
 /// How often the kit was told to do something that is not a reading, counted as it begins and as it ends (0.213.0).
 static CHANGES: AtomicU64 = AtomicU64::new(0);
+
+/// How many runs of the kit go on now, readings and all (0.246.0).
+static WORKING: AtomicUsize = AtomicUsize::new(0);
+
+/// How many runs of the kit, and of plugins' own tools, go on now.
+pub fn working() -> usize {
+    WORKING.load(Ordering::SeqCst)
+}
+
+struct Working;
+
+impl Working {
+    fn begin() -> Self {
+        WORKING.fetch_add(1, Ordering::SeqCst);
+        Self
+    }
+}
+
+impl Drop for Working {
+    fn drop(&mut self) {
+        WORKING.fetch_sub(1, Ordering::SeqCst);
+    }
+}
 
 /// A word for how things stand, as far as the kit's own changes go: a reading asked after one never joins a reading begun before it.
 pub fn changes() -> u64 {
@@ -491,12 +515,47 @@ pub fn offered(manifest: &Value, game: &str, surface: &str, report: &str, effect
 /// every check still reads the manifest of the kit that will run. **The commands of plugins that are off are taken out** (0.133.0,
 /// `plugins::without`), and **those of installed plugins that are on are added** (0.134.0, `Store::joined`), both looked at afresh
 /// each time, so switching one off refuses its presses at once. A game's own tools that came in or went (0.137.0) ask it again too.
-pub fn read_manifest() -> Result<Value, Failure> {
-    let manifest = crate::plugins::without(whole_manifest()?, &crate::plugins::off_now());
-    Ok(match crate::plugin_store::Store::here() {
-        Some(store) => store.joined(manifest),
-        None => manifest,
-    })
+/// **One copy is shared** (0.246.0): a copy of its own for each of the hundred places that ask cost about 14 ms a time.
+pub fn read_manifest() -> Result<Arc<Value>, Failure> {
+    let whole = whole_manifest()?;
+    let off = crate::plugins::off_now();
+    let added = crate::plugin_store::Store::here().map(|store| store.added()).unwrap_or_default();
+    Ok(shaped(&SHAPED, whole, &off, added))
+}
+
+/// The kit's list as it was last shaped by the plugins off and on.
+struct Shaped {
+    whole: Arc<Value>,
+    off: Vec<String>,
+    added: Vec<Value>,
+    shared: Arc<Value>,
+}
+
+static SHAPED: Mutex<Option<Shaped>> = Mutex::new(None);
+
+/// The list without what is off and with what was added: the last one again while the kit's own list and both are as they were.
+fn shaped(
+    last: &Mutex<Option<Shaped>>,
+    whole: Arc<Value>,
+    off: &[&crate::plugins::Plugin],
+    added: Vec<Value>,
+) -> Arc<Value> {
+    if off.is_empty() && added.is_empty() {
+        return whole;
+    }
+    let ids: Vec<String> = off.iter().map(|plugin| plugin.id.clone()).collect();
+    let mut last = last.lock().unwrap_or_else(PoisonError::into_inner);
+    if let Some(kept) = last.as_ref()
+        && Arc::ptr_eq(&kept.whole, &whole)
+        && kept.off == ids
+        && kept.added == added
+    {
+        return kept.shared.clone();
+    }
+    let manifest = crate::plugins::without((*whole).clone(), off);
+    let shared = Arc::new(crate::plugin_store::with_added(manifest, &added));
+    *last = Some(Shaped { whole, off: ids, added, shared: shared.clone() });
+    shared
 }
 
 /// A word for the kit in use: its files' fingerprint, and the folders games' own tools come from. None when it cannot be read.
@@ -506,7 +565,7 @@ pub fn made_by() -> Option<String> {
 }
 
 /// The kit's manifest as it describes itself, every plugin's commands included.
-fn whole_manifest() -> Result<Value, Failure> {
+fn whole_manifest() -> Result<Arc<Value>, Failure> {
     let runtime = runtime();
     let key = kit_fingerprint(&runtime.kit.join(PACKAGE)).map(|print| {
         format!("{}|{}|{print}|{:?}", runtime.kit.display(), runtime.python, crate::game_tools::folders())
@@ -523,21 +582,57 @@ fn whole_manifest() -> Result<Value, Failure> {
         return Ok(manifest);
     }
     let arguments = [MANIFEST.to_owned(), "--json".to_owned()];
-    let manifest = crate::lanes::within(crate::lanes::Lane::Free, || run(MANIFEST, &arguments))?;
+    let ask = || crate::lanes::within(crate::lanes::Lane::Free, || run(MANIFEST, &arguments));
+    let manifest = Arc::new(match (&key, crate::installed()) {
+        (Some(key), Some(installed)) => between_starts(
+            &installed.data.join(KEPT_FILE),
+            &start_key(key, &installed.version, &crate::game_tools::folders()),
+            ask,
+        )?,
+        _ => ask()?,
+    });
     if let Some(key) = key {
         *kept_manifest() = Some((key, manifest.clone()));
     }
     Ok(manifest)
 }
 
+/// Where the kit's list is kept between starts (0.246.0; phobos-rimworld's slice sp-s6.1): with the kept answers, which are no record.
+const KEPT_FILE: &str = "answers/tools.json";
+const KEPT_FORMAT: u64 = 1;
+
+/// What the list kept between starts goes by: all that memory goes by, the files of the games' own tools, and this program's version.
+fn start_key(key: &str, version: &str, folders: &[PathBuf]) -> String {
+    let tools: Vec<_> = folders.iter().map(|folder| kit_fingerprint(folder)).collect();
+    format!("{version}|{key}|{tools:?}")
+}
+
+/// The kit's list as the last start left it, while its key is the same; anything else, a file that will not read included, asks the
+/// kit and keeps its answer. It decides which presses are allowed, so it holds the kit's own words and nothing else reads the file.
+/// Asking took 1.0 to 3.4 s, and every other reading of a start waited behind it. A failure to keep it is only a slower next start.
+fn between_starts(file: &Path, key: &str, ask: impl FnOnce() -> Result<Value, Failure>) -> Result<Value, Failure> {
+    if let Ok(Some(mut kept)) = crate::prefs::read_json(file)
+        && kept["format"].as_u64() == Some(KEPT_FORMAT)
+        && kept["key"].as_str() == Some(key)
+        && let Ok(manifest) = checked(kept["manifest"].take(), MANIFEST)
+        && status_of(&manifest).is_ok()
+    {
+        return Ok(manifest);
+    }
+    let manifest = ask()?;
+    let kept = serde_json::json!({ "format": KEPT_FORMAT, "key": key, "manifest": manifest });
+    let _ = crate::prefs::write_json(file, &kept);
+    Ok(manifest)
+}
+
 static ASKING: Mutex<()> = Mutex::new(());
 
-fn kept_manifest() -> std::sync::MutexGuard<'static, Option<(String, Value)>> {
+fn kept_manifest() -> std::sync::MutexGuard<'static, Option<(String, Arc<Value>)>> {
     KEPT_MANIFEST.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
 /// The manifest last read, with the fingerprint of the kit it came from.
-static KEPT_MANIFEST: Mutex<Option<(String, Value)>> = std::sync::Mutex::new(None);
+static KEPT_MANIFEST: Mutex<Option<(String, Arc<Value>)>> = Mutex::new(None);
 
 /// A fingerprint of the kit's Python files: how many, and each one's path, size and time, folded together. None when the folder
 /// cannot be read, so the manifest is asked afresh.
@@ -571,12 +666,18 @@ pub fn kit_fingerprint(package: &Path) -> Option<String> {
 
 /// Reads the kit's manifest and says how many tools it holds.
 pub fn read_status() -> Result<KitStatus, Failure> {
-    status_of(&read_manifest()?)
+    status_of(&*read_manifest()?)
 }
 
 pub(crate) fn parse_envelope(stdout: &[u8], tool: &str) -> Result<Value, Failure> {
+    let value: Value =
+        serde_json::from_slice(stdout).map_err(|problem| Failure::new(FailureCode::Unreadable, problem.to_string()))?;
+    checked(value, tool)
+}
+
+/// The envelope, when it is of the format this program knows and came from the tool that was asked.
+fn checked(value: Value, tool: &str) -> Result<Value, Failure> {
     let unreadable = |detail: &str| Failure::new(FailureCode::Unreadable, detail);
-    let value: Value = serde_json::from_slice(stdout).map_err(|problem| unreadable(&problem.to_string()))?;
     if value["envelope"].as_u64() != Some(ENVELOPE_FORMAT) {
         return Err(unreadable("the envelope's format is not one this program knows"));
     }

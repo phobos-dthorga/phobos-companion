@@ -1,8 +1,9 @@
 # The lines for working together, as a Claude Code plugin: design record (31 Dec 2026)
 
-**Status (31 Dec 2026): designed, with the owner's go; not built.** By card, 31 Dec 2026: "**Yes, design it**", then "**A small new repository, and go**": a
+**Status (31 Dec 2026): built, kit 1.384.0 and Companion 0.246.0**, but the winget entry. Its repository is
+[dthorga-sessions](https://github.com/phobos-dthorga/dthorga-sessions). By card, 31 Dec 2026: "**Yes, design it**", then "**A small new repository, and go**": a
 public repository with only the plugin in it. It is slice cc-s17 in phobos-rimworld's `config/designs/cc.json`. A trial comes first (below), and it is
-built if the trial is clean.
+built if the trial is clean. It was ([what it found](#what-the-trial-found)).
 
 Marks: **[O]** the owner's words or choice, **[C]** read on the maker's own pages on 31 Dec 2026, **[A]** the agent's choice, for the owner to revise.
 
@@ -24,7 +25,7 @@ Today they open Sessions, press **Copy**, and join the lines to a file that may 
 Companion shows with this PC's own path in it:
 
 ```text
-claude plugin install dthorga-sessions --marketplace OWNER/REPOSITORY --config python="…"
+claude plugin install dthorga-sessions --marketplace phobos-dthorga/dthorga-sessions --config python="…"
 ```
 
 Claude Code keeps the plugin, lists it, switches it off and takes it out. **Neither the person nor the Companion edits the settings file**, which keeps
@@ -72,6 +73,21 @@ On this PC, in a settings folder of its own, so the owner's own sessions are nev
 3. **Does the hook's input reach a program started from inside a shell?** The maker's pages do not say.
 4. **What does the fast shape do where the path was never given?** Not said either.
 5. Installed, switched off, updated and removed, from the terminal and from VS Code.
+
+## What the trial found
+
+With Claude Code 2.1.358 on Windows, 31 Dec 2026, in a settings folder of its own. **M** marks what was measured there.
+
+| Question | Answer [M] |
+| --- | --- |
+| 1. A wrong path | The fast shape: one line, "Error occurred while executing hook command: ENOENT", in 1 to 15 ms, and nothing is held up. The shell's shape: "No such file or directory" |
+| 2. The cost of a step | The fast shape 51 to 64 ms with a bare Python; a shell adds 30 to 45 ms. Our own calls take 130 to 300 ms each |
+| 3. The hook's input, through a shell | It arrives |
+| 4. No path given | The install goes through and says one option is not set. Each hook then says: Plugin option "python" isn't set, and where to set it |
+| 5. In, off, on, updated, out | All clean from the terminal. VS Code's own page for plugins was not tried |
+
+**CC64 changed** [A]: the fast shape is used, so with the Companion gone each part says one line at every step. A shell at every step would cost more
+than that ever does. So the plugin's page and the Guide say to take the plugin out before the Companion.
 
 ## Slices
 

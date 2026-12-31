@@ -32,6 +32,8 @@ pub enum News {
 /// The channel of the window that asked last: a window that reloads asks again, and the newest one is told.
 static WINDOW: Mutex<Option<Channel<News>>> = Mutex::new(None);
 static STARTED: Once = Once::new();
+/// A place the editor asked for while the program was by the clock with no window (0.246.0): told to the window that opens for it.
+static ASKED_FOR: Mutex<Option<String>> = Mutex::new(None);
 /// The place last told, so a cursor that has not moved tells nothing.
 static TOLD: Mutex<Option<Option<Place>>> = Mutex::new(None);
 
@@ -63,22 +65,47 @@ fn tell_place(place: Option<Place>) {
 }
 
 /// Starts following, once a run, and answers with where the editor is now. Each call gives the newest window's channel.
-pub fn watch(data: PathBuf, channel: Channel<News>) -> Result<Option<Place>, Failure> {
+pub fn watch(app: tauri::AppHandle, data: PathBuf, channel: Channel<News>) -> Result<Option<Place>, Failure> {
     if let Ok(mut window) = WINDOW.lock() {
         *window = Some(channel);
+    }
+    if let Some(address) = ASKED_FOR.lock().ok().and_then(|mut asked| asked.take()) {
+        tell(News::Open { address });
     }
     let now = place_now(&data);
     if let Ok(mut told) = TOLD.lock() {
         *told = Some(now.clone());
     }
-    let folder = data.clone();
+    listen(app, data);
+    Ok(now)
+}
+
+/// Looks at what the editor asks from now on, with a window or without one, once a run.
+pub fn listen(app: tauri::AppHandle, data: PathBuf) {
     STARTED.call_once(move || {
-        let spawned = std::thread::Builder::new().name("follow-along".into()).spawn(move || look(&folder));
+        let spawned = std::thread::Builder::new().name("follow-along".into()).spawn(move || look(&app, &data));
         if let Err(problem) = spawned {
             eprintln!("Follow along could not start: {problem}");
         }
     });
-    Ok(now)
+}
+
+/// The window has gone: what the editor asks next opens another.
+pub fn window_gone() {
+    if let Ok(mut window) = WINDOW.lock() {
+        *window = None;
+    }
+}
+
+/// Opens a place the editor asked for: told to the window, or kept for the one that opens for it.
+fn asked_for(app: &tauri::AppHandle, address: String) {
+    if WINDOW.lock().is_ok_and(|window| window.is_some()) {
+        return tell(News::Open { address });
+    }
+    if let Ok(mut asked) = ASKED_FOR.lock() {
+        *asked = Some(address);
+    }
+    crate::by_the_clock::open(app);
 }
 
 /// What one look at `open.json` decides: the request to act on, if it is new since the last.
@@ -89,7 +116,7 @@ pub fn new_request(last: &Option<(String, u64)>, request: Option<OpenRequest>) -
 }
 
 /// The thread: looks at both files every `EVERY`, for as long as the program runs.
-fn look(data: &Path) {
+fn look(app: &tauri::AppHandle, data: &Path) {
     let (following_file, open_file) = follow::files(data);
     let mut following_seen: Option<(SystemTime, u64)> = follow::stamp(&following_file);
     let mut open_seen = follow::stamp(&open_file);
@@ -114,7 +141,7 @@ fn look(data: &Path) {
             let read = follow::read_capped(&open_file).as_deref().and_then(follow::open_request);
             if let Some(request) = new_request(&last_request, read) {
                 last_request = Some((request.at.clone(), request.seq));
-                tell(News::Open { address: request.address });
+                asked_for(app, request.address);
             }
         }
     }

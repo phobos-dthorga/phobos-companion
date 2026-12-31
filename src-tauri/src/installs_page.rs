@@ -117,7 +117,7 @@ pub fn make_move(
     if !MOVES.contains(&action) {
         return Err(Failure::refused(format!("{action:?} is not a move this program makes")));
     }
-    allowed_by_manifest(&kit::read_manifest()?, TOOL, action).map_err(Failure::refused)?;
+    allowed_by_manifest(&*kit::read_manifest()?, TOOL, action).map_err(Failure::refused)?;
     let arguments = move_arguments(&found.path, action, mods, backup).map_err(Failure::refused)?;
     Ok(result_of(&kit::run_hearing(TOOL, &arguments, listener)?))
 }
@@ -137,7 +137,7 @@ fn installing(game: &str, repository: &str) -> Result<Repository, Failure> {
 /// (a branch with no upstream) comes back in words.
 pub fn committed_plan(game: &str, repository: &str, listener: Option<kit::Listener>) -> Result<MoveResult, Failure> {
     let found = installing(game, repository)?;
-    kit::reads_only(&kit::read_manifest()?, TOOL, COMMITTED).map_err(Failure::refused)?;
+    kit::reads_only(&*kit::read_manifest()?, TOOL, COMMITTED).map_err(Failure::refused)?;
     Ok(result_of(&kit::run_hearing(TOOL, &committed_arguments(&found.path, None)?, listener)?))
 }
 
@@ -150,7 +150,7 @@ pub fn install_committed(
     listener: Option<kit::Listener>,
 ) -> Result<MoveResult, Failure> {
     let found = installing(game, repository)?;
-    allowed_by_manifest(&kit::read_manifest()?, TOOL, INSTALL_COMMITTED).map_err(Failure::refused)?;
+    allowed_by_manifest(&*kit::read_manifest()?, TOOL, INSTALL_COMMITTED).map_err(Failure::refused)?;
     Ok(result_of(&kit::run_hearing(TOOL, &committed_arguments(&found.path, Some(fingerprint))?, listener)?))
 }
 
@@ -235,7 +235,7 @@ fn reading_command(manifest: &Value, game: &str, report: &str, surface: &str) ->
 
 /// Whether this game's tools pair each picture with its encoded texture (0.53.0): the Mods page offers the comparison only then.
 pub fn has_texture_pairs(game: &str) -> Result<bool, Failure> {
-    Ok(reading_command(&kit::read_manifest()?, game, PAIRS, PAIRS_SURFACE).is_some())
+    Ok(reading_command(&*kit::read_manifest()?, game, PAIRS, PAIRS_SURFACE).is_some())
 }
 
 /// One active mod's pictures, each beside the encoded texture the game loads in its place (0.53.0; the owner's choice of 23 Nov

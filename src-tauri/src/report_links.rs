@@ -131,7 +131,7 @@ pub fn their_reports(data_folder: &Path, game: &str, repository: &str, words: &s
     if !either(game, repository) {
         return Err(Failure::refused("only a repository the Logs page named can be asked about"));
     }
-    kit::reads_online(&kit::read_manifest()?, TOOL, "issues").map_err(Failure::refused)?;
+    kit::reads_online(&*kit::read_manifest()?, TOOL, "issues").map_err(Failure::refused)?;
     let arguments = Args::new(TOOL, "issues")
         .given("--repository", repository)
         .given("--words", &checks::one_line(words).chars().take(MAX_NAME).collect::<String>())

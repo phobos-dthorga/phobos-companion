@@ -17,7 +17,7 @@ const MAX_SESSION_ID: usize = 200;
 
 /// Who left whom one in the last week, and whether it was read; never the words.
 pub fn read() -> Result<Value, Failure> {
-    kit::reads_only(&kit::read_manifest()?, TOOL, LIST).map_err(Failure::refused)?;
+    kit::reads_only(&*kit::read_manifest()?, TOOL, LIST).map_err(Failure::refused)?;
     let answer = kit::run(TOOL, &Args::new(TOOL, LIST).json())?;
     kit::Outcome::required(&answer)?;
     Ok(answer["data"].clone())
@@ -44,7 +44,7 @@ pub fn leave(session: &str, words: &str) -> Result<Value, Failure> {
     if !well_formed_session(session) {
         return Err(Failure::refused(format!("{session:?} is not a session's ID")));
     }
-    kit::allowed_on_press(&kit::read_manifest()?, TOOL, LEAVE).map_err(Failure::refused)?;
+    kit::allowed_on_press(&*kit::read_manifest()?, TOOL, LEAVE).map_err(Failure::refused)?;
     Ok(kit::run_with_input(TOOL, &leave_arguments(session), None, Some(words.as_bytes()))?["data"].clone())
 }
 
@@ -59,14 +59,14 @@ fn checked(id: &str) -> Result<(), Failure> {
 /// One message's words, as the person opens it.
 pub fn words(id: &str) -> Result<Value, Failure> {
     checked(id)?;
-    kit::reads_only(&kit::read_manifest()?, TOOL, WORDS).map_err(Failure::refused)?;
+    kit::reads_only(&*kit::read_manifest()?, TOOL, WORDS).map_err(Failure::refused)?;
     Ok(kit::run(TOOL, &id_arguments(WORDS, id))?["data"].clone())
 }
 
 /// Deletes the words of one no session has read yet.
 pub fn take_back(id: &str) -> Result<Value, Failure> {
     checked(id)?;
-    kit::allowed_by_manifest(&kit::read_manifest()?, TOOL, TAKE_BACK).map_err(Failure::refused)?;
+    kit::allowed_by_manifest(&*kit::read_manifest()?, TOOL, TAKE_BACK).map_err(Failure::refused)?;
     Ok(kit::run(TOOL, &id_arguments(TAKE_BACK, id))?["data"].clone())
 }
 

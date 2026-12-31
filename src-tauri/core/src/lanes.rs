@@ -10,6 +10,9 @@
 //!   the person opens never queues behind one. A Read never waits for a Background run. Since 0.157.0 a reading ahead holds its
 //!   turn for the whole reading (`whole`), not for each kit run in it, so readings ahead never take turns about and all finish
 //!   late; they start in the order asked.
+//! - **Panel** (0.246.0; phobos-rimworld's slice sp-s6.3), what the panel beside every page asks (Follow along): turns of the
+//!   Background lane, taken before any reading ahead and never before a page. Three of its readings held every page's turn for 40 s
+//!   after a start.
 //! - **Joined** (0.157.0, [`Readings`]): a reading asked again while the same one is already asked ahead joins it rather than
 //!   running twice; a page's reading joins one already running ahead, and runs at once, in the Read lane, for one still waiting
 //!   its turn, whose answer it then gives that one too. Since 0.213.0 a page's reading is joined as well, by another page's part or
@@ -44,6 +47,7 @@ pub enum Lane {
     Free,
     Read,
     Background,
+    Panel,
 }
 
 thread_local! {
@@ -93,6 +97,8 @@ struct Counts {
     reads: usize,
     background: usize,
     reads_waiting: usize,
+    /// The panel's readings waiting, which go before those ahead (0.246.0).
+    panels_waiting: usize,
     /// Readings ahead go in the order they asked: the next ticket to hand out, and the one whose turn is next.
     next_ticket: usize,
     serving: usize,
@@ -101,7 +107,7 @@ struct Counts {
 impl Counts {
     /// Whether anything waits for a turn.
     fn waited_for(&self) -> bool {
-        self.reads_waiting > 0 || self.next_ticket > self.serving
+        self.reads_waiting > 0 || self.panels_waiting > 0 || self.next_ticket > self.serving
     }
 }
 
@@ -148,7 +154,7 @@ impl Place {
         let mut counts = self.shared.counts();
         match self.lane {
             Lane::Read => counts.reads -= 1,
-            Lane::Background => counts.background -= 1,
+            Lane::Background | Lane::Panel => counts.background -= 1,
             Lane::Free => {}
         }
         drop(counts);
@@ -188,6 +194,11 @@ impl Queue {
         self.shared.counts()
     }
 
+    /// Whether a reading behind the pages must wait: as many run as were chosen, a page waits, or every turn is taken.
+    fn behind_pages_full(&self, counts: &Counts) -> bool {
+        counts.background >= self.ahead() || counts.reads_waiting > 0 || counts.reads + counts.background >= self.limit
+    }
+
     /// Waits until there is room, telling the one that waits each time it looks. It is told with the counts let go of, as it may take
     /// a moment and looks at who holds the turns.
     fn until_free<'a>(
@@ -225,14 +236,17 @@ impl Queue {
                 let ticket = counts.next_ticket;
                 counts.next_ticket += 1;
                 let full = |counts: &Counts| {
-                    ticket != counts.serving
-                        || counts.background >= self.ahead()
-                        || counts.reads_waiting > 0
-                        || counts.reads + counts.background >= self.limit
+                    ticket != counts.serving || counts.panels_waiting > 0 || self.behind_pages_full(counts)
                 };
                 counts = self.until_free(counts, &full, &mut told);
                 counts.background += 1;
                 counts.serving += 1;
+            }
+            Lane::Panel => {
+                counts.panels_waiting += 1;
+                counts = self.until_free(counts, &|counts| self.behind_pages_full(counts), &mut told);
+                counts.panels_waiting -= 1;
+                counts.background += 1;
             }
         }
         drop(counts);
@@ -377,6 +391,18 @@ impl Readings {
         stands: impl Fn() -> String,
         work: impl FnOnce() -> Result<Value, Failure>,
     ) -> Result<Value, Failure> {
+        self.behind(queue, Lane::Background, name, stands, work)
+    }
+
+    /// `ahead`, in the lane given: the Background one or the Panel's (0.246.0).
+    pub fn behind(
+        &self,
+        queue: &Queue,
+        lane: Lane,
+        name: &str,
+        stands: impl Fn() -> String,
+        work: impl FnOnce() -> Result<Value, Failure>,
+    ) -> Result<Value, Failure> {
         let now = stands();
         let slot = {
             let mut asked = self.asked();
@@ -389,7 +415,7 @@ impl Readings {
             asked.insert(name.to_owned(), Arc::clone(&slot));
             slot
         };
-        let turn = queue.take(Lane::Background, || {});
+        let turn = queue.take(lane, || {});
         {
             let mut phase = slot.phase();
             if let Phase::Done(answer) = &*phase {
@@ -398,7 +424,7 @@ impl Readings {
             *phase = Phase::Running { so: stands(), fresh: false };
         }
         let settling = Settling { readings: self, name, slot: &slot, settled: false };
-        let answer = holding(Lane::Background, turn, work);
+        let answer = holding(lane, turn, work);
         settling.with(&answer);
         answer
     }

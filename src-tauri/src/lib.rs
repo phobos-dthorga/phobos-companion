@@ -7,6 +7,7 @@ mod about_page;
 mod ai_help;
 mod ai_programs;
 mod ai_tools;
+pub mod by_the_clock;
 mod changed_files;
 mod changed_look;
 mod changes_page;
@@ -46,6 +47,7 @@ mod mod_list_steam;
 mod newest_save;
 mod night_story;
 mod nightly;
+mod note_by_mail;
 mod note_session;
 mod open_work;
 mod other_code_page;
@@ -84,6 +86,7 @@ mod viewable;
 mod works_page;
 
 use companion_core::failure::{Failure, FailureCode};
+use companion_core::note_mail;
 use companion_core::{changed, held_answers, kit, lanes, page_times, ready};
 use std::time::Instant;
 use tauri::Manager;
@@ -129,6 +132,23 @@ struct Question {
     narrowed: Option<String>,
 }
 
+impl Asked {
+    /// By the page on screen.
+    fn page(fresh: Option<bool>) -> Self {
+        Self { ahead: None, panel: false, fresh }
+    }
+
+    /// By the page, or by the program itself.
+    fn by(ahead: Option<bool>, fresh: Option<bool>) -> Self {
+        Self { ahead, panel: false, fresh }
+    }
+
+    /// By the panel beside the page, where the window says so.
+    fn or_panel(self, panel: Option<bool>) -> Self {
+        Self { panel: panel == Some(true), ..self }
+    }
+}
+
 impl Question {
     fn new(command: &'static str, key: &[&str]) -> Self {
         Self { command, key: key.iter().map(|&part| part.to_owned()).collect(), narrowed: None }
@@ -144,6 +164,8 @@ impl Question {
 struct Asked {
     /// By the program itself.
     ahead: Option<bool>,
+    /// By the panel beside every page (0.246.0): behind the page, before what is asked ahead, and not held to that setting.
+    panel: bool,
     /// By **Read again**, or by **Look again** on the page (0.217.0): it always reads, and joins no reading begun before it.
     fresh: Option<bool>,
 }
@@ -193,7 +215,9 @@ where
             }
             Ok(answer)
         };
-        if asked.ahead == Some(true) {
+        if asked.panel {
+            lanes::READINGS.behind(&lanes::QUEUE, lanes::Lane::Panel, &name, stands, read)
+        } else if asked.ahead == Some(true) {
             lanes::READINGS.ahead(&lanes::QUEUE, &name, stands, read)
         } else {
             let quick = NEVER_QUEUED.contains(&question.command);
@@ -326,7 +350,7 @@ async fn watch_editors(
     on_event: Channel<follow_along::News>,
 ) -> Result<Option<companion_core::follow::Place>, Failure> {
     let data = data_folder(&app)?;
-    blocking(move || follow_along::watch(data, on_event)).await
+    blocking(move || follow_along::watch(app, data, on_event)).await
 }
 
 /// Brings the window to the front, once it has read a place the editor asked for as one of its own (0.147.0).
@@ -440,6 +464,95 @@ fn before_exit() {
     ready::HERE.end();
 }
 
+/// What closing the window does, and whether the program starts with the system (0.246.0, `by_the_clock`).
+#[tauri::command]
+async fn closing_status(app: tauri::AppHandle) -> Result<by_the_clock::Closing, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || Ok(by_the_clock::status(&app, &data))).await
+}
+
+/// Keeps the person's choice of what closing the window does.
+#[tauri::command]
+async fn choose_closing(app: tauri::AppHandle, stays: bool) -> Result<by_the_clock::Closing, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || by_the_clock::settle(&app, &data, stays)).await
+}
+
+/// Puts the program on Windows' list of those that start with it, or takes it off, on the person's press.
+#[tauri::command]
+async fn choose_with_system(app: tauri::AppHandle, on: bool) -> Result<by_the_clock::Closing, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || by_the_clock::with_system::choose(&app, on).map(|()| by_the_clock::status(&app, &data))).await
+}
+
+/// The window can put the question of its first close, and is told through this channel when to.
+#[tauri::command]
+fn watch_closing(on_close: Channel<()>) {
+    by_the_clock::watch(on_close);
+}
+
+/// The answer to that question: kept, and the window closes by it. None puts it off, and the window stays.
+#[tauri::command]
+async fn answer_closing(app: tauri::AppHandle, stays: Option<bool>) -> Result<(), Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || match stays {
+        Some(stays) => by_the_clock::answer(&app, &data, stays),
+        None => {
+            by_the_clock::put_off();
+            Ok(())
+        }
+    })
+    .await
+}
+
+/// How the note by e-mail stands (0.246.0, `companion_core::note_mail`): never its password, only whether there is one.
+#[tauri::command]
+async fn note_mail_status(app: tauri::AppHandle) -> Result<note_mail::Status, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || Ok(note_by_mail::status(&data))).await
+}
+
+/// Keeps who sends and who receives, and a password typed for it, in the system's own key store.
+#[tauri::command]
+async fn note_mail_set_up(
+    app: tauri::AppHandle,
+    account: note_mail::Account,
+    password: Option<String>,
+) -> Result<note_mail::Status, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || note_by_mail::set_up(&data, &account, password.as_deref())).await
+}
+
+#[tauri::command]
+async fn note_mail_quiet(app: tauri::AppHandle, quiet: note_mail::Quiet) -> Result<note_mail::Status, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || {
+        note_mail::choose_quiet(&data, quiet)?;
+        Ok(note_by_mail::status(&data))
+    })
+    .await
+}
+
+/// Sends one now, on the person's press; how it went is in the status.
+#[tauri::command]
+async fn note_mail_send_now(app: tauri::AppHandle) -> Result<note_mail::Status, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || note_by_mail::send_now(&data)).await
+}
+
+/// Forgets the password and the addresses, on the person's press.
+#[tauri::command]
+async fn note_mail_remove(app: tauri::AppHandle) -> Result<note_mail::Status, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || note_by_mail::remove(&data)).await
+}
+
+/// Opens the page where a provider's password is made, in the browser, on a press.
+#[tauri::command]
+async fn note_mail_page(provider: String) -> Result<(), Failure> {
+    blocking(move || note_by_mail::open_page(&provider)).await
+}
+
 /// Which of these programs run now (0.123.0), so a page that waits on a game closing sees it close. Only reads.
 #[tauri::command]
 async fn programs_running(names: Vec<String>) -> Result<Vec<String>, Failure> {
@@ -454,10 +567,16 @@ async fn activity() -> Vec<companion_core::activity::Sample> {
 
 /// A page was chosen, so its opening is timed (0.208.0, `companion_core::page_times`). It runs at once, on the window's own thread and
 /// before anything the page asks, so what the page asks is counted as its own. `before` says when a page left early had something to
-/// read (0.214.0).
+/// read (0.214.0), `started` how the program came to its first page (0.246.0).
 #[tauri::command]
-fn page_opening(id: u64, page: String, came: page_times::Came, before: Option<page_times::Readable>) {
-    page_times::opening(id, &page, came, before);
+fn page_opening(
+    id: u64,
+    page: String,
+    came: page_times::Came,
+    before: Option<page_times::Readable>,
+    started: Option<page_times::Started>,
+) {
+    page_times::opening(id, &page, came, before, started);
 }
 
 /// The window has drawn the page: how long that took, and how long after the last answer (0.208.0), and when a
@@ -594,10 +713,11 @@ async fn test_lists(
     game: String,
     ahead: Option<bool>,
     fresh: Option<bool>,
+    panel: Option<bool>,
 ) -> Result<serde_json::Value, Failure> {
     let data = data_folder(&app)?;
-    reading(&app, Question::new("test_lists", &[&game]), Asked { ahead, fresh }, move || tests_page::read(&game, &data))
-        .await
+    let asked = Asked::by(ahead, fresh).or_panel(panel);
+    reading(&app, Question::new("test_lists", &[&game]), asked, move || tests_page::read(&game, &data)).await
 }
 
 /// Records the owner's verdict on one test row, in this program's own folder.
@@ -638,7 +758,7 @@ async fn mod_installs(
     fresh: Option<bool>,
     on_progress: Channel<kit::Progress>,
 ) -> Result<serde_json::Value, Failure> {
-    reading(&app, Question::new("mod_installs", &[&game]), Asked { ahead, fresh }, move || {
+    reading(&app, Question::new("mod_installs", &[&game]), Asked::by(ahead, fresh), move || {
         installs_page::read(&game, Some(&hearing(on_progress)))
     })
     .await
@@ -692,7 +812,7 @@ async fn texture_status(
     fresh: Option<bool>,
     on_progress: Channel<kit::Progress>,
 ) -> Result<serde_json::Value, Failure> {
-    reading(&app, Question::new("texture_status", &[&game]), Asked { ahead, fresh }, move || {
+    reading(&app, Question::new("texture_status", &[&game]), Asked::by(ahead, fresh), move || {
         installs_page::read_textures(&game, Some(&hearing(on_progress)))
     })
     .await
@@ -716,7 +836,7 @@ async fn changes_list(
     fresh: Option<bool>,
     on_progress: Channel<kit::Progress>,
 ) -> Result<serde_json::Value, Failure> {
-    let asked = Asked { ahead: None, fresh };
+    let asked = Asked::page(fresh);
     reading(&app, Question::new("changes_list", &[&game]), asked, move || {
         changes_page::read(&game, Some(&hearing(on_progress)))
     })
@@ -823,7 +943,7 @@ async fn timeline(
     fresh: Option<bool>,
     on_progress: Channel<kit::Progress>,
 ) -> Result<serde_json::Value, Failure> {
-    reading(&app, Question::new("timeline", &[&game]), Asked { ahead: None, fresh }, move || {
+    reading(&app, Question::new("timeline", &[&game]), Asked::page(fresh), move || {
         history_page::read(&game, Some(&hearing(on_progress)))
     })
     .await
@@ -859,7 +979,7 @@ async fn settings_list(
     fresh: Option<bool>,
     on_progress: Channel<kit::Progress>,
 ) -> Result<serde_json::Value, Failure> {
-    reading(&app, Question::new("settings_list", &["all"]), Asked { ahead: None, fresh }, move || {
+    reading(&app, Question::new("settings_list", &["all"]), Asked::page(fresh), move || {
         settings_page::read(Some(&hearing(on_progress)))
     })
     .await
@@ -888,6 +1008,7 @@ async fn connections(
     depth: Option<u8>,
     commit: Option<String>,
     fresh: Option<bool>,
+    panel: Option<bool>,
     on_progress: Channel<kit::Progress>,
 ) -> Result<serde_json::Value, Failure> {
     let question = connections_page::question(&kind, value, depth, commit)?;
@@ -897,9 +1018,13 @@ async fn connections(
     if opens {
         // What the Code map opens with: the one answer of these that is kept (0.213.0).
         let kept = Question::new("connections_summary", &[&game, &repository]);
-        return reading(&app, kept, Asked { ahead: None, fresh }, ask).await;
+        return reading(&app, kept, Asked::page(fresh), ask).await;
     }
-    let answer = queued(None, ask).await?;
+    let answer = if panel == Some(true) {
+        blocking(move || lanes::whole(lanes::Lane::Panel, ask)).await?
+    } else {
+        queued(None, ask).await?
+    };
     serde_json::to_value(answer).map_err(|problem| Failure::new(FailureCode::ToolFailed, problem.to_string()))
 }
 
@@ -911,7 +1036,7 @@ async fn read_log(
     fresh: Option<bool>,
     on_progress: Channel<kit::Progress>,
 ) -> Result<serde_json::Value, Failure> {
-    reading(&app, Question::new("read_log", &[&game]), Asked { ahead: None, fresh }, move || {
+    reading(&app, Question::new("read_log", &[&game]), Asked::page(fresh), move || {
         logs_page::read(&game, Some(&hearing(on_progress)))
     })
     .await
@@ -925,9 +1050,11 @@ async fn test_code(
     repository: String,
     ahead: Option<bool>,
     fresh: Option<bool>,
+    panel: Option<bool>,
     on_progress: Channel<kit::Progress>,
 ) -> Result<serde_json::Value, Failure> {
-    reading(&app, Question::new("test_code", &[&game, &repository]), Asked { ahead, fresh }, move || {
+    let asked = Asked::by(ahead, fresh).or_panel(panel);
+    reading(&app, Question::new("test_code", &[&game, &repository]), asked, move || {
         tests_page::code(&game, &repository, Some(&hearing(on_progress)))
     })
     .await
@@ -943,7 +1070,7 @@ async fn code_guards(
     fresh: Option<bool>,
     on_progress: Channel<kit::Progress>,
 ) -> Result<serde_json::Value, Failure> {
-    reading(&app, Question::new("code_guards", &[&game, &repository]), Asked { ahead, fresh }, move || {
+    reading(&app, Question::new("code_guards", &[&game, &repository]), Asked::by(ahead, fresh), move || {
         code_health_page::guards(&game, &repository, Some(&hearing(on_progress)))
     })
     .await
@@ -959,7 +1086,7 @@ async fn code_repeats(
     fresh: Option<bool>,
     on_progress: Channel<kit::Progress>,
 ) -> Result<serde_json::Value, Failure> {
-    reading(&app, Question::new("code_repeats", &[&game, &repository]), Asked { ahead, fresh }, move || {
+    reading(&app, Question::new("code_repeats", &[&game, &repository]), Asked::by(ahead, fresh), move || {
         code_health_page::repeats(&game, &repository, Some(&hearing(on_progress)))
     })
     .await
@@ -980,7 +1107,7 @@ async fn texts_list(
     if opens != Some(true) {
         question.narrowed = Some(format!("{wanted:?}"));
     }
-    reading(&app, question, Asked { ahead: None, fresh }, move || {
+    reading(&app, question, Asked::page(fresh), move || {
         texts_page::list(&game, &repository, &wanted, Some(&hearing(on_progress)))
     })
     .await
@@ -1026,7 +1153,7 @@ async fn makeup(
 ) -> Result<serde_json::Value, Failure> {
     let asked = makeup_page::question(&kind, days)?;
     let question = Question::new("makeup", &[&game, &repository, &makeup_page::name(&asked)]);
-    reading(&app, question, Asked { ahead: None, fresh }, move || {
+    reading(&app, question, Asked::page(fresh), move || {
         makeup_page::ask(&game, &repository, &asked, Some(&hearing(on_progress)))
     })
     .await
@@ -1042,7 +1169,7 @@ async fn mod_settings(
     on_progress: Channel<kit::Progress>,
 ) -> Result<serde_json::Value, Failure> {
     let data = data_folder(&app)?;
-    reading(&app, Question::new("mod_settings", &[&game]), Asked { ahead, fresh }, move || {
+    reading(&app, Question::new("mod_settings", &[&game]), Asked::by(ahead, fresh), move || {
         settings_ledger::read(&game, &data, Some(&hearing(on_progress)))
     })
     .await
@@ -1567,7 +1694,7 @@ async fn designs_list(
     fresh: Option<bool>,
     on_progress: Channel<kit::Progress>,
 ) -> Result<serde_json::Value, Failure> {
-    reading(&app, Question::new("designs_list", &["all"]), Asked { ahead: None, fresh }, move || {
+    reading(&app, Question::new("designs_list", &["all"]), Asked::page(fresh), move || {
         designs_page::read(Some(&hearing(on_progress)))
     })
     .await
@@ -1594,7 +1721,7 @@ async fn designs_plan(
     fresh: Option<bool>,
     on_progress: Channel<kit::Progress>,
 ) -> Result<serde_json::Value, Failure> {
-    reading(&app, Question::new("designs_plan", &["all"]), Asked { ahead: None, fresh }, move || {
+    reading(&app, Question::new("designs_plan", &["all"]), Asked::page(fresh), move || {
         designs_page::plan(Some(&hearing(on_progress)))
     })
     .await
@@ -1889,10 +2016,8 @@ async fn answer_pick(
 #[tauri::command]
 async fn publish_read(app: tauri::AppHandle, game: String, fresh: Option<bool>) -> Result<serde_json::Value, Failure> {
     let data = data_folder(&app)?;
-    reading(&app, Question::new("publish_read", &[&game]), Asked { ahead: None, fresh }, move || {
-        publish_page::read(&game, &data)
-    })
-    .await
+    reading(&app, Question::new("publish_read", &[&game]), Asked::page(fresh), move || publish_page::read(&game, &data))
+        .await
 }
 
 /// How many versions wait for an upload across the game's repositories, for Home's note (0.69.0). Only reads.
@@ -3255,7 +3380,7 @@ async fn mod_list_check(
 ) -> Result<serde_json::Value, Failure> {
     let data = data_folder(&app)?;
     let question = Question::new("mod_list_check", &[&game, if online { "online" } else { "offline" }]);
-    reading(&app, question, Asked { ahead, fresh }, move || {
+    reading(&app, question, Asked::by(ahead, fresh), move || {
         mod_list_page::read(&data, &game, online, Some(&hearing(on_progress)))
     })
     .await
@@ -3527,7 +3652,7 @@ async fn plans_read(
     fresh: Option<bool>,
     on_progress: Channel<kit::Progress>,
 ) -> Result<serde_json::Value, Failure> {
-    reading(&app, Question::new("plans_read", &[&game]), Asked { ahead: None, fresh }, move || {
+    reading(&app, Question::new("plans_read", &[&game]), Asked::page(fresh), move || {
         plans_page::read(&game, Some(&hearing(on_progress)))
     })
     .await
@@ -3541,7 +3666,7 @@ async fn works_read(
     fresh: Option<bool>,
     on_progress: Channel<kit::Progress>,
 ) -> Result<serde_json::Value, Failure> {
-    reading(&app, Question::new("works_read", &[&game]), Asked { ahead: None, fresh }, move || {
+    reading(&app, Question::new("works_read", &[&game]), Asked::page(fresh), move || {
         works_page::read(&game, Some(&hearing(on_progress)))
     })
     .await
@@ -3595,6 +3720,8 @@ pub fn context() -> tauri::Context<tauri::Wry> {
 
 /// Starts the program.
 pub fn run() {
+    // The start is timed from here (0.246.0).
+    page_times::window_wanted();
     let mut context = context();
     if tauri::is_dev() {
         // While the window is worked on it comes from a server on this computer, which the finished program's never needs. Windows
@@ -3607,7 +3734,16 @@ pub fn run() {
             window.data_directory = Some("development-window".into());
         }
     }
-    plugin_frame::with_scheme(tauri::Builder::default())
+    let mut builder = tauri::Builder::default();
+    if !tauri::is_dev() {
+        // A second start opens the window of the one that runs (0.246.0); it must be the first plugin.
+        builder = builder.plugin(tauri_plugin_single_instance::init(|app, words, _| {
+            if !words.iter().any(|word| word == by_the_clock::QUIET) {
+                by_the_clock::open(app);
+            }
+        }));
+    }
+    plugin_frame::with_scheme(builder)
         .invoke_handler(tauri::generate_handler![
             about,
             open_giving,
@@ -3955,8 +4091,20 @@ pub fn run() {
             report_ours,
             report_their_form,
             report_open_issue,
-            report_theirs
+            report_theirs,
+            closing_status,
+            choose_closing,
+            choose_with_system,
+            watch_closing,
+            answer_closing,
+            note_mail_status,
+            note_mail_set_up,
+            note_mail_quiet,
+            note_mail_send_now,
+            note_mail_remove,
+            note_mail_page
         ])
+        .on_window_event(by_the_clock::window_event)
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         // The updater (0.85.0, `docs/releases.md`): the host alone uses it; the window has no permission to call it.
@@ -3988,14 +4136,20 @@ pub fn run() {
             // The records copy themselves every few hours while the program is open (0.29.0).
             records_backup::start();
             // A newer published version is looked for once, a few seconds after the start (0.85.0).
-            updates::start(app.handle());
+            updates::start(app.handle(), before_exit);
             // The computer's activity, read once a second for the status bar (0.86.0).
             companion_core::activity::start();
+            // A note by e-mail when something needs the person, once they set one up (0.246.0).
+            note_by_mail::start(app.handle());
+            // The window, unless the program starts by the clock (0.246.0).
+            by_the_clock::start(app)?;
             Ok(())
         })
         .build(context)
         .expect("the desktop window could not start")
-        .run(|_, event| {
+        .run(|app, event| {
+            // The last window closed, and nobody asked the program to end: it stays by the clock (0.246.0).
+            by_the_clock::goes_on(app, &event);
             // A snapshot of the running game is never left held when the program closes (owner's choice, 20 Nov 2026).
             if let tauri::RunEvent::Exit = event {
                 before_exit();

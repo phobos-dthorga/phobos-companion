@@ -58,7 +58,7 @@ pub fn last_words_arguments(session: &str, until: &str) -> Result<Vec<String>, F
 /// What one session said last by the end of the night told. Only on the person's press.
 pub fn last_words(session: &str, until: &str) -> Result<Value, Failure> {
     let arguments = last_words_arguments(session, until)?;
-    kit::reads_only(&kit::read_manifest()?, TOOL, LAST_WORDS).map_err(Failure::refused)?;
+    kit::reads_only(&*kit::read_manifest()?, TOOL, LAST_WORDS).map_err(Failure::refused)?;
     let answer = kit::run(TOOL, &arguments)?;
     kit::Outcome::required(&answer)?;
     Ok(answer["data"].clone())
@@ -66,7 +66,7 @@ pub fn last_words(session: &str, until: &str) -> Result<Value, Failure> {
 
 pub fn read(hours: Option<u32>, night: Option<&str>, listener: Option<kit::Listener>) -> Result<Value, Failure> {
     let arguments = arguments(hours, night)?;
-    kit::reads_only(&kit::read_manifest()?, TOOL, SHOW).map_err(Failure::refused)?;
+    kit::reads_only(&*kit::read_manifest()?, TOOL, SHOW).map_err(Failure::refused)?;
     let answer = kit::run_hearing(TOOL, &arguments, listener)?;
     kit::Outcome::required(&answer)?; // a time away it keeps no more is refused, and the page gives its reason
     let mut story = answer["data"].clone();

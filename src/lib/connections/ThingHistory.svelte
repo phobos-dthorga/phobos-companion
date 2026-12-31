@@ -26,6 +26,7 @@
     node,
     name,
     auto = false,
+    panel = false,
   }: {
     game: string;
     repository: string;
@@ -33,6 +34,8 @@
     name: string;
     /** Read at once rather than on a press (0.147.0, Follow along, which shows it only once the editor has settled). */
     auto?: boolean;
+    /** In the panel beside the page, whose questions wait behind the page's own (0.246.0). */
+    panel?: boolean;
   } = $props();
 
   type Reading =
@@ -70,6 +73,7 @@
       repository,
       "history",
       node,
+      { panel },
     );
     reading =
       asked.state === "failed"

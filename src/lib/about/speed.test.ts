@@ -28,6 +28,8 @@ function row(page: string, over: Partial<SpeedRow> = {}): SpeedRow {
     answerBytes: 1_000,
     drawMs: 30,
     memoryBytes: null,
+    windowMs: null,
+    scriptsMs: null,
     recordingMs: 0.01,
     ...over,
   };

@@ -2,7 +2,7 @@
 title: Let agent sessions work together
 kind: task
 go: sessions?set=up
-words: set up, setup, hooks, settings.json, Claude Code, told, answers, turned back, first time, coordinate, together, copy the lines
+words: plugin, claude plugin install, command, set up, setup, hooks, settings.json, Claude Code, told, answers, turned back, first time, coordinate, together, copy the lines
 see: page-sessions, task-off-to-sleep, task-answer-decision, term-agent-session, term-claim
 for: agents
 ---
@@ -11,12 +11,15 @@ for every repository.
 
 1. Open **Sessions** ({key:page.sessions}) and open **Let your sessions work together**. It says what is set up and what is not. If it isn't
    there, everything is set up.
-2. Press **Copy for a session** and paste it to a session of yours. It keeps a copy of your settings file, adds the lines, and shows you
+2. **With one command:** press **Copy the command**, run it in a terminal, and start a new session. It installs **D'thorga Sessions**, a plugin of
+   Claude Code's own that holds these lines.
+3. **Or with the lines:** press **Copy for a session** and paste it to a session of yours. It keeps a copy of your settings file, adds the lines, and shows you
    what it changed.
-3. Or press **Copy the lines alone** and add them yourself. **Where the file holds hooks already, put these beside them**, event by event.
-4. **Start a new session.** Those already open don't know of it.
+4. Or press **Copy the lines alone** and add them yourself. **Where the file holds hooks already, put these beside them**, event by event.
+5. **Start a new session.** Those already open don't know of it.
 
-**The Companion never writes in that file**, and reads only whether these lines are there.
+**Use one of the two ways, never both**, or each thing runs twice; the page says so when it does. **The Companion never writes in that file**, and
+reads only whether these lines or the plugin are there.
 
 ### What each part does
 | Part | Without it |
@@ -36,5 +39,7 @@ its turn**, or under **Nobody uses the line for the PC**.
 ### If it doesn't work
 - **It still says not set up**: the lines must stand inside `"hooks"` in the file the page names.
 - **It says every hook is turned off**: take `disableAllHooks` out of that file.
-- **You moved or removed the Companion**: copy the lines again, since they name the folder it is in. Until then a question reaches you as it
-  always did.
+- **You moved the Companion**: copy the lines again, or take the plugin out and install it again, since both name the folder it is in. Until then a
+  question reaches you as it always did.
+- **Before you remove the Companion**, take the plugin out: `claude plugin uninstall dthorga-sessions@dthorga`. Left in, each of its parts says at every
+  step that it could not start.

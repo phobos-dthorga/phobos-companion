@@ -12,6 +12,22 @@ pub fn now_utc() -> String {
     format_utc(now_unix())
 }
 
+/// The minute of the person's own day, by this computer's clock and its place; None when it can't be read.
+#[cfg(windows)]
+pub fn minute_of_the_day() -> Option<u16> {
+    // SAFETY: it takes nothing and only answers.
+    let now = unsafe { windows::Win32::System::SystemInformation::GetLocalTime() };
+    Some(now.wHour * 60 + now.wMinute)
+}
+
+#[cfg(not(windows))]
+pub fn minute_of_the_day() -> Option<u16> {
+    let said = std::process::Command::new("date").arg("+%H:%M").output().ok()?;
+    let said = String::from_utf8(said.stdout).ok()?;
+    let (hour, minute) = said.trim().split_once(':')?;
+    Some(hour.parse::<u16>().ok()? * 60 + minute.parse::<u16>().ok()?)
+}
+
 /// Seconds since 1970 as an ISO time in UTC (Howard Hinnant's civil-from-days arithmetic).
 pub fn format_utc(seconds: u64) -> String {
     let days = (seconds / 86_400) as i64;

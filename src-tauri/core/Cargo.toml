@@ -26,6 +26,8 @@ zip = { version = "9", default-features = false, features = ["deflate-flate2"] }
 # The timings of the program's own pages (0.208.0): Phobos Scope's recorder and format, so nothing here writes its JSON.
 phobos-scope-core = { git = "https://github.com/phobos-dthorga/phobos-scope", rev = "acce1e746a035101445c90b0f49933b45317e9af" }
 sysinfo = { version = "=0.40.1", default-features = false, features = ["system", "disk", "network"] }
+# A note by e-mail (0.246.0, `src/note_mail.rs`): the mail and its way to the person's own provider, with the TLS ureq already brings.
+lettre = { version = "0.11.27", default-features = false, features = ["builder", "smtp-transport", "rustls", "ring", "webpki-roots"] }
 
 [dev-dependencies]
 # Tests sign with a key made for that run and forgotten; the real one is the owner's alone.
@@ -34,7 +36,7 @@ minisign = "0.10"
 [target.'cfg(windows)'.dependencies]
 windows-native-keyring-store = { version = "1.1.0", default-features = false }
 # A reading is held to this program by a Windows job, so it ends with it even when it crashes (0.205.0); the version Tauri uses.
-windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Security", "Win32_System_JobObjects"] }
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Security", "Win32_System_JobObjects", "Win32_System_SystemInformation"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 apple-native-keyring-store = { version = "1.0.3", features = ["keychain"] }

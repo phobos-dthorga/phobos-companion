@@ -347,6 +347,72 @@ test.describe("A first run with agent sessions and no game", () => {
     await audit(page);
   });
 
+  const PLUGIN = {
+    on: false,
+    works: false,
+    name: "D'thorga Sessions",
+    command:
+      'claude plugin install dthorga-sessions --marketplace sample/dthorga-sessions --config python="C:/Sample/python.exe"',
+    twice: [] as string[],
+    remove: "claude plugin uninstall dthorga-sessions@dthorga",
+    page: "https://example.com/dthorga-sessions",
+  };
+
+  test("one command comes before the lines to copy, each under its own name (0.246.0)", async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await start(page, true, {
+      sessions_setup: { result: { ...SET_UP, plugin: PLUGIN } },
+    });
+    await page.getByRole("button", { name: "How to set it up" }).click();
+    const setUp = page.getByRole("region", {
+      name: "Let your sessions work together",
+    });
+    await expect(setUp.getByRole("heading", { level: 3 })).toHaveText([
+      "One command",
+      "Or the lines to copy",
+    ]);
+    await setUp.getByRole("button", { name: "Copy the command" }).click();
+    expect(await copiedText(page)).toBe(PLUGIN.command);
+    await picture(page, "sessions-plugin");
+    await audit(page);
+  });
+
+  test("both ways at once, or a plugin that finds nothing, is said even with nothing missing (0.246.0)", async ({
+    page,
+  }) => {
+    const all = {
+      ...SET_UP,
+      lines: null,
+      parts: SET_UP.parts.map((part) => ({ ...part, set: true })),
+    };
+    const setUp = page.getByRole("region", {
+      name: "Let your sessions work together",
+    });
+    await start(page, true, {
+      sessions_setup: {
+        result: {
+          ...all,
+          plugin: { ...PLUGIN, on: true, works: true, twice: ["holds"] },
+        },
+      },
+    });
+    await open(page, "Sessions");
+    await expect(setUp).toContainText("run twice at every step");
+    await expect(setUp.getByRole("listitem")).toHaveCount(1);
+    await expect(setUp.locator("pre")).toHaveText(PLUGIN.remove);
+    await picture(page, "sessions-plugin-twice");
+    await audit(page);
+    await start(page, true, {
+      sessions_setup: { result: { ...all, plugin: { ...PLUGIN, on: true } } },
+    });
+    await open(page, "Sessions");
+    await expect(setUp).toContainText("it does not find the Companion");
+    await audit(page);
+  });
+
   test("led there twice, the panel opens again; all set up, the words for CLAUDE.md are by the line", async ({
     page,
     context,

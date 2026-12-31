@@ -14,6 +14,9 @@
    * of answers, of what they hold and of time away, with the lines to add. This program writes nothing there: the person adds them,
    * or a session of theirs does. One folded line while anything is missing, open where Home led here; nothing once all is set. A reading
    * that failed is said, since nothing here means that all is set.
+   *
+   * Since 0.246.0 one command does the same, as a plugin of Claude Code's own (`docs/session-plugin.md`); it comes first. Never both ways at
+   * once: where both are there, or the plugin can't find this program, that is said even with nothing missing.
    */
   const { here, readsAgain, onReturn } = thisPage();
   const PART_WORDS: Record<string, string> = {
@@ -31,6 +34,9 @@
   let opened = $state(asked());
   const missing = $derived(answer?.parts.filter((one) => !one.set) ?? []);
   const unread = $derived(answer?.parts.some((one) => one.set === null));
+  const plugin = $derived(answer?.plugin ?? null);
+  const lost = $derived(plugin !== null && plugin.on && !plugin.works);
+  const twice = $derived(plugin !== null && plugin.twice.length > 0);
 
   async function load() {
     const read = await readSetUp();
@@ -49,6 +55,38 @@
     <h2>{t("sessions-setup-title")}</h2>
     <p>{t("sessions-setup-failed")}</p>
     <FailurePanel {failure} onretry={load} />
+  </section>
+{:else if plugin && (lost || twice)}
+  <section class="panel" aria-label={t("sessions-setup-title")}>
+    <h2>{t("sessions-setup-title")}</h2>
+    {#if twice}
+      <p>{t("sessions-plugin-twice", { name: plugin.name })}</p>
+      <ul>
+        {#each plugin.twice as id (id)}
+          <li>
+            <span class="tick" aria-hidden="true">–</span>
+            <span>{PART_WORDS[id] ? t(PART_WORDS[id]) : id}</span>
+          </li>
+        {/each}
+      </ul>
+      <p>{t("sessions-plugin-twice-how", { path: answer?.file ?? "" })}</p>
+    {:else}
+      <p>{t("sessions-plugin-lost", { name: plugin.name })}</p>
+    {/if}
+    <pre>{plugin.remove}</pre>
+    <div class="buttons">
+      <CopyWords
+        words={t("sessions-plugin-copy-remove")}
+        text={plugin.remove}
+      />
+      {#if lost && plugin.command}
+        <CopyWords words={t("sessions-plugin-copy")} text={plugin.command} />
+      {/if}
+      <GuideLink
+        entry="task-sessions-together"
+        words={t("sessions-setup-guide")}
+      />
+    </div>
   </section>
 {:else if answer?.lines && missing.length > 0}
   <section class="panel" aria-label={t("sessions-setup-title")}>
@@ -84,6 +122,18 @@
           </li>
         {/each}
       </ul>
+      {#if plugin?.command}
+        <h3>{t("sessions-plugin-title")}</h3>
+        <p>{t("sessions-plugin-how", { name: plugin.name })}</p>
+        <pre>{plugin.command}</pre>
+        <div class="buttons">
+          <CopyWords words={t("sessions-plugin-copy")} text={plugin.command} />
+          <span class="small muted"
+            >{t("sessions-plugin-page", { page: plugin.page })}</span
+          >
+        </div>
+        <h3>{t("sessions-setup-lines-title")}</h3>
+      {/if}
       <p>{t("sessions-setup-how")}</p>
       <div class="buttons">
         <CopyWords
@@ -122,6 +172,11 @@
     min-height: var(--control-min);
     padding-block: 10px;
     cursor: pointer;
+  }
+  h3 {
+    margin-block: 14px 4px;
+    font-size: 1.0625rem;
+    font-weight: 600;
   }
   ul {
     margin: 8px 0 12px;

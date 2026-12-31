@@ -25,6 +25,77 @@ fn the_kits_fingerprint_moves_with_its_files_and_not_its_bytecode() {
 }
 
 #[test]
+fn the_kits_list_is_kept_between_starts_until_something_it_goes_by_changes() {
+    let folder = env::temp_dir().join(format!("companion-kept-list-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&folder);
+    let (package, tools) = (folder.join(PACKAGE), folder.join("tools"));
+    std::fs::create_dir_all(&package).unwrap();
+    std::fs::create_dir_all(&tools).unwrap();
+    std::fs::write(package.join("__init__.py"), "x = 1\n").unwrap();
+    std::fs::write(tools.join("pack.json"), "{}").unwrap();
+    let file = folder.join(KEPT_FILE);
+    let own = serde_json::json!({"envelope": 1, "tool": "manifest", "kit_version": "1.0.0",
+        "data": {"commands": [{"name": "one"}]}});
+    let asked = std::cell::Cell::new(0);
+    // One start: the answer, and how often the kit was asked for it.
+    let start = |python: &str, version: &str| {
+        let before = asked.get();
+        let key = format!("{python}|{:?}", kit_fingerprint(&package));
+        let key = start_key(&key, version, std::slice::from_ref(&tools));
+        let ask = || {
+            asked.set(asked.get() + 1);
+            Ok(own.clone())
+        };
+        assert_eq!(between_starts(&file, &key, ask).unwrap(), own, "the kit's own words, either way");
+        asked.get() - before
+    };
+    assert_eq!(start("python", "1"), 1, "the first start");
+    assert_eq!(start("python", "1"), 0, "nothing changed");
+    std::fs::write(package.join("__init__.py"), "x = 22\n").unwrap();
+    assert_eq!((start("python", "1"), start("python", "1")), (1, 0), "a changed file of the kit");
+    std::fs::write(package.join("more.py"), "").unwrap();
+    assert_eq!((start("python", "1"), start("python", "1")), (1, 0), "an added file");
+    std::fs::remove_file(package.join("more.py")).unwrap();
+    assert_eq!((start("python", "1"), start("python", "1")), (1, 0), "a removed file");
+    std::fs::write(tools.join("pack.json"), "{\"other\": 1}").unwrap();
+    assert_eq!((start("python", "1"), start("python", "1")), (1, 0), "other tools of a game");
+    assert_eq!((start("other", "1"), start("other", "1")), (1, 0), "another Python");
+    assert_eq!((start("other", "2"), start("other", "2")), (1, 0), "another version of the program");
+    for damage in ["{\"format\": 1, \"key\"", "[]", "{\"format\": 1}"] {
+        std::fs::write(&file, damage).unwrap();
+        assert_eq!((start("other", "2"), start("other", "2")), (1, 0), "a damaged file: {damage}");
+    }
+    let other = std::fs::read_to_string(&file).unwrap().replace("\"manifest\",", "\"cleanup\",");
+    std::fs::write(&file, other).unwrap();
+    assert_eq!(start("other", "2"), 1, "another tool's answer is no list");
+    std::fs::remove_file(&file).unwrap();
+    let failed = between_starts(&file, "k", || Err(Failure::refused("no kit")));
+    assert!(failed.is_err() && !file.exists(), "a failure is never kept");
+    std::fs::remove_dir_all(&folder).unwrap();
+}
+
+#[test]
+fn one_copy_of_the_kits_list_is_shared_until_the_plugins_change() {
+    let last = Mutex::new(None);
+    let whole = Arc::new(serde_json::json!({"data": {"commands": [{"name": "one"}]}}));
+    let names = |list: &Value| -> Vec<String> {
+        list["data"]["commands"].as_array().unwrap().iter().map(|c| c["name"].as_str().unwrap().to_owned()).collect()
+    };
+    let plain = shaped(&last, whole.clone(), &[], Vec::new());
+    assert!(Arc::ptr_eq(&plain, &whole), "nothing to change");
+    let added = vec![serde_json::json!({"name": "mine/two"})];
+    let with = shaped(&last, whole.clone(), &[], added.clone());
+    assert_eq!(names(&with), ["one", "mine/two"]);
+    assert_eq!(names(&whole), ["one"], "the kit's own list stays as it was");
+    assert!(Arc::ptr_eq(&with, &shaped(&last, whole.clone(), &[], added)), "the same again");
+    let off = crate::plugins::all().first().unwrap();
+    let without = shaped(&last, whole.clone(), &[off], Vec::new());
+    assert!(without["data"]["off"].is_object(), "a plugin switched off is seen at once");
+    let again = Arc::new((*whole).clone());
+    assert!(!Arc::ptr_eq(&without, &shaped(&last, again, &[off], Vec::new())), "a list asked afresh is shaped afresh");
+}
+
+#[test]
 fn counts_the_commands_in_a_manifest() {
     let text = envelope(r#"{"envelope":1,"tool":"manifest","kit_version":"1.0.0","data":{"commands":[{},{}]}}"#);
     assert_eq!(

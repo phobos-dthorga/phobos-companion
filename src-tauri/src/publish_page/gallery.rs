@@ -53,7 +53,7 @@ pub fn read(
     listener: Option<kit::Listener>,
 ) -> Result<Value, Failure> {
     let root = known_mod(game, name, mod_)?;
-    kit::allowed_on_press(&kit::read_manifest()?, TOOL, "gallery").map_err(Failure::refused)?;
+    kit::allowed_on_press(&*kit::read_manifest()?, TOOL, "gallery").map_err(Failure::refused)?;
     if refresh {
         online(data)?;
     }
@@ -100,7 +100,7 @@ pub fn plan(
 ) -> Result<Value, Failure> {
     let root = known_mod(game, name, mod_)?;
     checked_entries(&entries, game_files_page::known_shot)?;
-    kit::allowed_on_press(&kit::read_manifest()?, TOOL, "gallery").map_err(Failure::refused)?;
+    kit::allowed_on_press(&*kit::read_manifest()?, TOOL, "gallery").map_err(Failure::refused)?;
     // Retained previews may need downloading to rebuild the tail.
     if entries.as_array().is_some_and(|rows| rows.iter().any(|r| r.get("index").is_some())) {
         online(data)?;
@@ -114,7 +114,7 @@ pub fn plan(
 
 pub fn discard(game: &str, name: &str, mod_: &str) -> Result<Value, Failure> {
     let root = known_mod(game, name, mod_)?;
-    kit::allowed_on_press(&kit::read_manifest()?, TOOL, "gallery").map_err(Failure::refused)?;
+    kit::allowed_on_press(&*kit::read_manifest()?, TOOL, "gallery").map_err(Failure::refused)?;
     let answer = kit::run(TOOL, &arguments(&root, mod_, "discard", &[]))?;
     Outcome::required(&answer)?;
     remember(&root, mod_, &answer["data"]);
@@ -167,7 +167,7 @@ pub fn accepted(game: &str, name: &str, mod_: &str) -> Result<Value, Failure> {
     if !root.join("config/game-runs.json").is_file() {
         return Ok(json!({"list": [], "available": false}));
     }
-    kit::reads_only(&kit::read_manifest()?, "game-runs", "screens").map_err(Failure::refused)?;
+    kit::reads_only(&*kit::read_manifest()?, "game-runs", "screens").map_err(Failure::refused)?;
     let answer = kit::run("game-runs", &Args::new("game-runs", "screens").root(&root).flag("--no-redact").json())?;
     if !Outcome::of(&answer).ok {
         return Ok(json!({"list": [], "available": false, "why": Outcome::of(&answer).refusal}));

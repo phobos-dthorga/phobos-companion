@@ -52,6 +52,12 @@ pub struct Fetching {
     pub ended: Option<Exit>,
 }
 
+impl Fetching {
+    pub fn done(&self) -> bool {
+        self.ended.is_some()
+    }
+}
+
 /// One starter file as a repository stands with it (0.89.0).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]

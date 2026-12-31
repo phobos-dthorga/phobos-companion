@@ -70,7 +70,9 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
   next; anything else needs a design record and a confirmation step. **`owner-only` is never run**, and **the program holds no
   credentials but keys for AI services the person adds** (0.71.0; the owner, 23 Nov 2026, of the old rule: "willing to bend this
   rule now", and "keys for AI services only"): kept in the operating system's own key store, never in a file, never shown again
-  and never sent to the window (`companion_core::ai_keys`). **Steam passwords and every other credential stay never held.**
+  and never sent to the window (`companion_core::ai_keys`); **and one mail password** (0.246.0; the owner's go of 31 Dec 2026), of the
+  account the person chose to send their note by e-mail, kept the same way (`companion_core::note_mail`). **Steam passwords and every
+  other credential stay never held.**
 - **Home's note after a crash only reads, and looks by itself once after each unexpected shutdown** (0.105.0; the owner's choice of
   27 Nov 2026, "Home notices by itself"; `src-tauri/src/crash_look.rs`). It reads the kit's `crash-dump --list` (opens no dump) and
   `zeroed status` at most every half hour, and runs `zeroed check` **only when a fresh `status` says one is due**,
@@ -426,8 +428,9 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
   that takes it online only while the manifest calls it `reads-online`; a look the program makes by itself says so
   (`--automatic`), keeping the hour's last keyless GitHub calls for a press. **Nothing is ever sent about the person by
   itself**: calls only read public pages, keyless, **except AI services** (0.71.0; the owner's choice of 23 Nov 2026), which sends
-  only text the person was shown and chose to send, with their key or through a program they log in to (0.115.0), on their press, or what a plugin's plan showed them, on their yes (0.142.0); **it starts off** (`Kind::starts_on`), the
-  only kind that does; and **except Plugins** (0.134.0), where what is sent is each plugin's maker's word, to addresses the person
+  only text the person was shown and chose to send, with their key or through a program they log in to (0.115.0), on their press, or what a plugin's plan showed them, on their yes (0.142.0); **it starts off** (`Kind::starts_on`);
+  **except a note by e-mail** (0.246.0; the owner's go of 31 Dec 2026), which starts off too and sends one count, by itself, from the person's own
+  account to the address they typed; and **except Plugins** (0.134.0), where what is sent is each plugin's maker's word, to addresses the person
   allowed one by one. Settings → Going online and About show the same list of kinds (`docs/architecture.md` says what each
   contacts). **A new kind
   joins `companion_core::online::KINDS`, the window's words and the Guide's Going online entry in one change.**

@@ -127,7 +127,7 @@ fn root_holding(repository: &str, id: &str, shown: &str) -> Result<PathBuf, Fail
 /// Records the owner's answer to one decision in one repository, the one whose card was pressed.
 pub fn answer(repository: &str, shown: &str, id: &str, option: &str, words: &str) -> Result<AnswerResult, Failure> {
     let root = root_holding(repository, id, shown)?;
-    kit::allowed_by_manifest(&kit::read_manifest()?, TOOL, ANSWER).map_err(Failure::refused)?;
+    kit::allowed_by_manifest(&*kit::read_manifest()?, TOOL, ANSWER).map_err(Failure::refused)?;
     let arguments = answer_arguments(&root, id, option, words).map_err(Failure::refused)?;
     let outcome = Outcome::of(&kit::run(TOOL, &arguments)?);
     Ok(AnswerResult { ok: outcome.ok, refusal: outcome.refusal })
@@ -136,7 +136,7 @@ pub fn answer(repository: &str, shown: &str, id: &str, option: &str, words: &str
 /// Keeps a finding as a question for the owner, in this program's folder, once they press Make this a question.
 pub fn raise(repository: &str, id: &str, question: &str, context: &str) -> Result<AnswerResult, Failure> {
     let root = root_of(repository)?;
-    kit::allowed_by_manifest(&kit::read_manifest()?, TOOL, RAISE).map_err(Failure::refused)?;
+    kit::allowed_by_manifest(&*kit::read_manifest()?, TOOL, RAISE).map_err(Failure::refused)?;
     let arguments = raise_arguments(&root, id, question, context).map_err(Failure::refused)?;
     let outcome = Outcome::of(&kit::run(TOOL, &arguments)?);
     Ok(AnswerResult { ok: outcome.ok, refusal: outcome.refusal })

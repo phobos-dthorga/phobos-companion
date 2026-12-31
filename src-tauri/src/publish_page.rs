@@ -554,7 +554,7 @@ pub fn check_page(game: &str, name: &str, mod_: &str, text: &str) -> Result<Valu
 pub fn save_page(game: &str, name: &str, mod_: &str, text: &str, expect: Option<&str>) -> Result<PressResult, Failure> {
     let root = known_mod(game, name, mod_)?;
     sane_text(text)?;
-    kit::allowed_by_manifest(&kit::read_manifest()?, TOOL, "page").map_err(Failure::refused)?;
+    kit::allowed_by_manifest(&*kit::read_manifest()?, TOOL, "page").map_err(Failure::refused)?;
     let answer = kit::run_with_input(TOOL, &save_arguments(&root, mod_, expect)?, None, Some(text.as_bytes()))?;
     Ok(PressResult::of(&answer))
 }
@@ -583,7 +583,7 @@ fn may_upload(data: &Path, report: &str) -> Result<(), Failure> {
     if !uploads_on(data) {
         return Err(Failure::refused("Workshop uploads are switched off in Settings"));
     }
-    kit::allowed_on_press(&kit::read_manifest()?, TOOL, report).map_err(Failure::refused)
+    kit::allowed_on_press(&*kit::read_manifest()?, TOOL, report).map_err(Failure::refused)
 }
 
 /// Sends one mod's newest candidate, on the owner's press and their yes in the window. `kind` is create, update or public, and
@@ -661,7 +661,7 @@ pub fn batch_plan(
 ) -> Result<Value, Failure> {
     let mods = mods.unwrap_or_default();
     let root = batch_mods(game, name, &mods)?;
-    kit::reads_only(&kit::read_manifest()?, TOOL, "batch-plan").map_err(Failure::refused)?;
+    kit::reads_only(&*kit::read_manifest()?, TOOL, "batch-plan").map_err(Failure::refused)?;
     let answer = kit::run_hearing(TOOL, &batch_plan_arguments(&root, &mods, public, batch_checks(data)), listener)?;
     Outcome::required(&answer)?;
     let plan = answer["data"].clone();
@@ -717,7 +717,7 @@ pub fn pull(game: &str, name: &str, data: &Path, listener: Option<kit::Listener>
     if !online::is_on(data, STEAM_KIND) {
         return Err(Failure::refused("Workshop pages is switched off under Settings, Going online"));
     }
-    kit::allowed_by_manifest(&kit::read_manifest()?, TOOL, "pull").map_err(Failure::refused)?;
+    kit::allowed_by_manifest(&*kit::read_manifest()?, TOOL, "pull").map_err(Failure::refused)?;
     Ok(PressResult::of(&kit::run_hearing(TOOL, &pull_arguments(&root), listener)?))
 }
 
@@ -735,7 +735,7 @@ pub fn on_steam(
     if !client && !online::is_on(data, STEAM_KIND) {
         return Err(Failure::refused("Workshop pages is switched off under Settings, Going online"));
     }
-    kit::allowed_on_press(&kit::read_manifest()?, TOOL, "on-steam").map_err(Failure::refused)?;
+    kit::allowed_on_press(&*kit::read_manifest()?, TOOL, "on-steam").map_err(Failure::refused)?;
     let answer = kit::run_hearing(TOOL, &on_steam_arguments(&root, client), listener)?;
     let result = PressResult::of(&answer);
     if result.ok
@@ -768,7 +768,7 @@ fn named_gone(root: &Path, mods: &[String]) -> Result<(), Failure> {
 pub fn start_over(game: &str, name: &str, mods: &[String]) -> Result<PressResult, Failure> {
     let root = repository(game, name)?;
     named_gone(&root, mods)?;
-    kit::allowed_by_manifest(&kit::read_manifest()?, TOOL, "start-over").map_err(Failure::refused)?;
+    kit::allowed_by_manifest(&*kit::read_manifest()?, TOOL, "start-over").map_err(Failure::refused)?;
     let answer = kit::run(TOOL, &start_over_arguments(&root, mods))?;
     if let Ok(mut gone) = GONE_NAMED.lock() {
         gone.retain(|(path, m)| !(path == &root && mods.contains(m)));

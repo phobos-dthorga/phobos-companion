@@ -233,7 +233,7 @@ test.describe("About", () => {
     await expect(panel).toContainText("Version 9.2.0 is ready");
     await expect(panel).toContainText("2026-11-25");
     await expect(panel).toContainText(
-      "It installs when you close the Companion",
+      "It installs when you quit the Companion, or by itself once the window is closed",
     );
     await page.getByText("What's new in 9.2.0").click();
     // The notes are text: markup in them is shown, never drawn.
@@ -333,6 +333,8 @@ test.describe("About", () => {
       drawMs: 60,
       memoryBytes: 300 * 1024 * 1024,
       recordingMs: 0.02,
+      windowMs: null,
+      scriptsMs: null,
       ...over,
     });
     await mockHost(page, {
@@ -364,7 +366,12 @@ test.describe("About", () => {
                   inAllMs: 9_000,
                   memoryBytes: 340 * 1024 * 1024,
                 }),
-                row("start", { openings: 1, inAllMs: 2_000 }),
+                row("start", {
+                  openings: 1,
+                  inAllMs: 2_000,
+                  windowMs: 700,
+                  scriptsMs: 90,
+                }),
               ],
             },
           ],
@@ -376,7 +383,12 @@ test.describe("About", () => {
     await openTab(page, "How fast pages open");
     const table = page.getByRole("table").first();
     const names = table.getByRole("rowheader");
-    await expect(names).toHaveText(["Mods", "Tests", "The program's start"]);
+    await expect(names).toHaveText([
+      "Mods",
+      "Tests",
+      /^The program's start\s+Before that: .+ until the window began, then .+ to its first page$/,
+    ]);
+    await expect(names.last()).not.toContainText("NaN");
     const tests = table.getByRole("row", { name: "Tests" });
     await expect(tests).toContainText("2 s faster");
     const mods = table.getByRole("row", { name: "Mods" });

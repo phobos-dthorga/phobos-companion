@@ -1,6 +1,6 @@
 # What a day of landings showed: measurements, and five slices (31 Dec 2026)
 
-**Status (31 Dec 2026): measured; nothing here is built.** sc-s11 and sc-s12 wait for the owner's go, and sc-s13 to sc-s15 are sketches. The owner asked on 31 Dec 2026: "Is there any further findings
+**Status (31 Dec 2026): measured; sc-s11, sc-s13 and sc-s14 are built in kit 1.384.0, and sc-s12 in Companion 0.246.0.** sc-s15 is a sketch. The owner asked on 31 Dec 2026: "Is there any further findings
 you can add to the research notes and thusly, the design guides?" It adds to [session-coordination.md](session-coordination.md) and
 [coordinator.md](coordinator.md). The slices are sc-s11 to sc-s15 in phobos-rimworld's `config/designs/sc.json`, so the **Designs** page shows them.
 
@@ -103,6 +103,14 @@ PC. Against it, GitHub's own check remembers no runs, and so runs everything.
 - **SC60 to SC66**: a check that needs another's work still says whose, now sooner.
 - **CC21**, "a warning, never a refusal" [A]: kept by SC72.
 - **For a stranger**: a gate that marks no step `quick` works as it does today.
+
+## How sc-s12 was built
+
+- **The type check, the Rust lints and tests, the window audit and the finished program name their files** in `config/gate.json`.
+  `scripts/gate-inputs.test.ts` holds each list to the paths written in the code, so one left out fails the web tests, which always run.
+- **The web build always runs**: the audit reads what it makes, and that folder is not one git keeps.
+- **The changelog runs the Rust tests again** and nothing else that is slow. It is carried in the program, but no word of it can stop a build.
+- **The audit's two ports are asked for in the first stage** (SC69), not among the quick steps: there, another landing's audit may hold them rightly.
 
 ## Left open
 

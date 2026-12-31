@@ -57,7 +57,7 @@ pub fn status() -> Result<Value, Failure> {
 
 /// Copies the records into a new dated folder.
 pub fn backup() -> Result<BackupResult, Failure> {
-    kit::allowed_by_manifest(&kit::read_manifest()?, TOOL, BACKUP).map_err(Failure::refused)?;
+    kit::allowed_by_manifest(&*kit::read_manifest()?, TOOL, BACKUP).map_err(Failure::refused)?;
     let answer = kit::run(TOOL, &backup_arguments())?;
     Ok(result_of(&answer))
 }

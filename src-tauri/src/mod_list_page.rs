@@ -225,7 +225,7 @@ pub fn write(
             "only mods and a list the last listing named can be saved: read the list again first",
         ));
     }
-    allowed_by_manifest(&kit::read_manifest()?, TOOL, WRITE).map_err(Failure::refused)?;
+    allowed_by_manifest(&*kit::read_manifest()?, TOOL, WRITE).map_err(Failure::refused)?;
     Ok(result_of(&kit::run_with_input(TOOL, &write_arguments(&found, list), listener, Some(&input))?))
 }
 
@@ -250,7 +250,7 @@ pub fn sort(
         return Err(Failure::refused("only a list the last listing named can be sorted: read the list again first"));
     }
     if apply {
-        allowed_by_manifest(&kit::read_manifest()?, TOOL, SORT).map_err(Failure::refused)?;
+        allowed_by_manifest(&*kit::read_manifest()?, TOOL, SORT).map_err(Failure::refused)?;
     }
     Ok(result_of(&kit::run_hearing(TOOL, &sort_arguments(&found, list, full, apply), listener)?))
 }
@@ -288,7 +288,7 @@ pub fn add_rule(game: &str, id: &str, kind: &str, other: &str) -> Result<ChangeR
     if !known_mod(game, id) || (paired && !known_mod(game, other)) {
         return Err(Failure::refused("only mods the last listing named can have rules: read the list again first"));
     }
-    allowed_by_manifest(&kit::read_manifest()?, TOOL, RULES).map_err(Failure::refused)?;
+    allowed_by_manifest(&*kit::read_manifest()?, TOOL, RULES).map_err(Failure::refused)?;
     Ok(result_of(&kit::run_hearing(TOOL, &add_rule_arguments(&found, id, kind, other), None)?))
 }
 
@@ -298,7 +298,7 @@ pub fn drop_rule(game: &str, number: u32) -> Result<ChangeResult, Failure> {
     if number == 0 || number > MAX_RULE {
         return Err(Failure::refused("that is not one of your rules"));
     }
-    allowed_by_manifest(&kit::read_manifest()?, TOOL, RULES).map_err(Failure::refused)?;
+    allowed_by_manifest(&*kit::read_manifest()?, TOOL, RULES).map_err(Failure::refused)?;
     Ok(result_of(&kit::run_hearing(TOOL, &drop_rule_arguments(&found, number), None)?))
 }
 
@@ -399,7 +399,7 @@ pub fn change(
     if !OFFERED.lock().map(|offered| offered.contains(&key)).unwrap_or(false) {
         return Err(Failure::refused("only a change the last check offered can be made: check again first"));
     }
-    allowed_by_manifest(&kit::read_manifest()?, TOOL, FIX).map_err(Failure::refused)?;
+    allowed_by_manifest(&*kit::read_manifest()?, TOOL, FIX).map_err(Failure::refused)?;
     let result = result_of(&kit::run_hearing(TOOL, &fix_arguments(&found, list, action, id), listener)?);
     if result.ok
         && let Ok(mut offered) = OFFERED.lock()
@@ -416,7 +416,7 @@ pub fn undo(game: &str, list: &str, listener: Option<kit::Listener>) -> Result<C
     if !sane_text(list) || !known {
         return Err(Failure::refused("only a list the last check named can be put back"));
     }
-    allowed_by_manifest(&kit::read_manifest()?, TOOL, UNDO).map_err(Failure::refused)?;
+    allowed_by_manifest(&*kit::read_manifest()?, TOOL, UNDO).map_err(Failure::refused)?;
     Ok(result_of(&kit::run_hearing(TOOL, &undo_arguments(&found, list), listener)?))
 }
 

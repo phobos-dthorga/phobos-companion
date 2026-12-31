@@ -32,7 +32,7 @@ pub fn read(data: &Path, game: &str, listener: Option<kit::Listener>) -> Result<
     if roots.is_empty() {
         return Ok(serde_json::json!({"feeds": [], "switchedOn": true}));
     }
-    kit::reads_online(&kit::read_manifest()?, TOOL, REPORT).map_err(Failure::refused)?;
+    kit::reads_online(&*kit::read_manifest()?, TOOL, REPORT).map_err(Failure::refused)?;
     let mut answer = kit::run_hearing(TOOL, &arguments(&roots), listener)?["data"].clone();
     answer["switchedOn"] = Value::Bool(true);
     Ok(answer)

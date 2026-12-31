@@ -17,6 +17,8 @@ export async function askConnections<T>(
   options: {
     depth?: number;
     commit?: string;
+    /** Asked by the panel beside the page: read behind it, and the page never waits for it (0.246.0). */
+    panel?: boolean;
     onProgress?: OnProgress;
   } = {},
 ): Promise<{ state: "ready"; answer: Answer<T> } | Failed> {
@@ -29,6 +31,7 @@ export async function askConnections<T>(
       value,
       depth: options.depth ?? null,
       commit: options.commit ?? null,
+      panel: options.panel ?? false,
       onProgress: progressChannel(options.onProgress),
     },
     (answer) => ({ state: "ready", answer }),

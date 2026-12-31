@@ -80,7 +80,7 @@ pub fn subscribe(
     if !sane_numbers(numbers) {
         return Err(Failure::refused("those are not Workshop numbers"));
     }
-    allowed_by_manifest(&kit::read_manifest()?, TOOL, SUBSCRIBE).map_err(Failure::refused)?;
+    allowed_by_manifest(&*kit::read_manifest()?, TOOL, SUBSCRIBE).map_err(Failure::refused)?;
     let result = result_of(&kit::run_hearing(TOOL, &subscribe_arguments(&found, numbers, wait), listener)?);
     crate::links::remember_items(numbers.iter().cloned());
     Ok(result)
@@ -112,7 +112,7 @@ pub fn unsubscribe(
             "only mods the last listing named can be unsubscribed: read the list again first",
         ));
     }
-    allowed_by_manifest(&kit::read_manifest()?, TOOL, UNSUBSCRIBE).map_err(Failure::refused)?;
+    allowed_by_manifest(&*kit::read_manifest()?, TOOL, UNSUBSCRIBE).map_err(Failure::refused)?;
     Ok(result_of(&kit::run_hearing(TOOL, &unsubscribe_arguments(&found, list, numbers), listener)?))
 }
 
@@ -150,7 +150,7 @@ pub fn fetch_again(game: &str, numbers: &[String], listener: Option<kit::Listene
     if !known {
         return Err(Failure::refused("only items the last reading named can be fetched again: read them again first"));
     }
-    allowed_by_manifest(&kit::read_manifest()?, TOOL, UPDATES).map_err(Failure::refused)?;
+    allowed_by_manifest(&*kit::read_manifest()?, TOOL, UPDATES).map_err(Failure::refused)?;
     Ok(result_of(&kit::run_hearing(TOOL, &fetch_again_arguments(&found, numbers), listener)?))
 }
 
@@ -163,7 +163,7 @@ pub fn start_arguments(game: &GamePlaces) -> Vec<String> {
 /// own program with the arguments line kept for it (the owner's card "Always the game's program").
 pub fn start_game(game: &str) -> Result<ChangeResult, Failure> {
     let found = places(game)?;
-    allowed_by_manifest(&kit::read_manifest()?, TOOL, START).map_err(Failure::refused)?;
+    allowed_by_manifest(&*kit::read_manifest()?, TOOL, START).map_err(Failure::refused)?;
     Ok(result_of(&kit::run_hearing(TOOL, &start_arguments(&found), None)?))
 }
 
@@ -187,7 +187,7 @@ pub fn launch_arguments(game: &GamePlaces, keep: Option<&str>) -> Vec<String> {
 /// The arguments line a game is started with, and its program (0.117.0). Only reads; refused for a game the kit cannot start.
 pub fn launch_line(game: &str) -> Result<ChangeResult, Failure> {
     let found = places(game)?;
-    allowed_by_manifest(&kit::read_manifest()?, TOOL, LAUNCH).map_err(Failure::refused)?;
+    allowed_by_manifest(&*kit::read_manifest()?, TOOL, LAUNCH).map_err(Failure::refused)?;
     Ok(result_of(&kit::run_hearing(TOOL, &launch_arguments(&found, None), None)?))
 }
 
@@ -198,7 +198,7 @@ pub fn keep_launch_line(game: &str, text: &str) -> Result<ChangeResult, Failure>
     if !sane_arguments(text) {
         return Err(Failure::refused("keep the arguments to one line of at most 1,000 characters"));
     }
-    allowed_by_manifest(&kit::read_manifest()?, TOOL, LAUNCH).map_err(Failure::refused)?;
+    allowed_by_manifest(&*kit::read_manifest()?, TOOL, LAUNCH).map_err(Failure::refused)?;
     Ok(result_of(&kit::run_hearing(TOOL, &launch_arguments(&found, Some(text)), None)?))
 }
 
@@ -218,7 +218,7 @@ pub fn players_say(data: &Path, number: &str, listener: Option<kit::Listener>) -
     if !online::is_on(data, WORKSHOP_PAGES) {
         return Err(Failure::refused("Workshop pages is off in Settings, Going online, so nothing was asked of Steam"));
     }
-    kit::reads_online(&kit::read_manifest()?, WORKSHOP_TOOL, REPORT).map_err(Failure::refused)?;
+    kit::reads_online(&*kit::read_manifest()?, WORKSHOP_TOOL, REPORT).map_err(Failure::refused)?;
     Ok(Answer::of(&kit::run_hearing(WORKSHOP_TOOL, &players_arguments(number), listener)?))
 }
 
@@ -240,7 +240,7 @@ pub fn game_reviews(data: &Path, game: &str, name: &str, listener: Option<kit::L
     if !online::is_on(data, WORKSHOP_PAGES) {
         return Err(Failure::refused("Workshop pages is off in Settings, Going online, so nothing was asked of Steam"));
     }
-    kit::reads_online(&kit::read_manifest()?, REVIEWS_TOOL, "").map_err(Failure::refused)?;
+    kit::reads_online(&*kit::read_manifest()?, REVIEWS_TOOL, "").map_err(Failure::refused)?;
     Ok(Answer::of(&kit::run_hearing(REVIEWS_TOOL, &reviews_arguments(app_id, name), listener)?))
 }
 

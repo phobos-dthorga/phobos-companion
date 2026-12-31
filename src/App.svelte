@@ -74,6 +74,7 @@
   import PluginOff from "./lib/plugins/PluginOff.svelte";
   import PluginPage from "./lib/plugins/PluginPage.svelte";
   import PlanDialog from "./lib/plugins/PlanDialog.svelte";
+  import FirstClose from "./lib/closing/FirstClose.svelte";
   import { jobs } from "./lib/plugins/jobs.svelte";
   import { pluginPages } from "./lib/plugins/added.svelte";
   import ToolsOfGame from "./lib/plugins/ToolsOfGame.svelte";
@@ -706,6 +707,7 @@
   {#if jobs.plan}
     {#key jobs.plan.token}<PlanDialog plan={jobs.plan} />{/key}
   {/if}
+  <FirstClose />
 
   {#if helpOpen}
     <ShortcutsDialog editable={false} onclose={() => (helpOpen = false)} />

@@ -1,6 +1,6 @@
 # A note by e-mail when something needs you: design record (31 Dec 2026)
 
-**Status (31 Dec 2026): designed, with the owner's go; not built.** It is slice sq-s7.1 in phobos-rimworld's `config/designs/sq.json`. The idea is the
+**Status (31 Dec 2026): built in Companion 0.246.0 with kit 1.384.0** ([what building it changed](#what-building-it-changed)). It is slice sq-s7.1 in phobos-rimworld's `config/designs/sq.json`. The idea is the
 owner's: "one of them is the end-user making use of the free SMTP features of Google GMail, I believe." Then by card, the same day: "**Yes, go**", and which
 account sends it: "**Let each person choose**".
 
@@ -47,8 +47,18 @@ where the AI services' keys are, never in a file, a log, a backup or a screen no
 | SQ46 | **What counts** is what Home already counts as needing the person. One count, worked out in one place | A |
 | SQ47 | **Remove takes the password out of the key store at once**, and says to end it at the provider too | A |
 
-**The Companion must be running.** Closing its window ends it today, so until it can stay by the clock (sq-s3) the switch says: "Works while the
-Companion is open".
+**The Companion must be running**, with its window or by the clock (sq-s3, built with this).
+
+## What building it changed
+
+- **SQ46: the count is the kit's**, `phone-summary needs`, not Home's. A phone will be told the same one. Home adds small notes of its own to its list,
+  such as an update that is ready, which are no reason to call somebody back.
+- **SQ42, "at the PC"** is a key or the mouse in the last ten minutes [A]. Somebody who said they are away gets the note at once.
+- **What was dealt with is news again**: three told, two dealt with, one more comes, and a note goes.
+- **Another PC's name** is in the subject once a PC has one (cc-s22).
+- **The library is `lettre`**, with `rustls`, so no mail is ever written on an open line. Yahoo's and Fastmail's servers answer on the port that is
+  locked from its first word, and so does Gmail's.
+- **Whether a phone sounds** is still only the owner's to find out: row 97 of [the test list](test-list.md).
 
 ## The seven screen lines (`rules/designs.md`)
 

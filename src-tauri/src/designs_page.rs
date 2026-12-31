@@ -94,7 +94,7 @@ pub fn handoff(repository: &str, id: &str) -> Result<Value, Failure> {
         return Err(Failure::refused(format!("{id:?} is not a slice ID")));
     }
     let root = repository_root(repository)?;
-    kit::reads_only(&kit::read_manifest()?, TOOL, HANDOFF).map_err(Failure::refused)?;
+    kit::reads_only(&*kit::read_manifest()?, TOOL, HANDOFF).map_err(Failure::refused)?;
     let answer = kit::run(TOOL, &handoff_arguments(&root, id))?;
     Ok(serde_json::json!({ "report": answer["report"], "data": answer["data"] }))
 }
@@ -108,7 +108,7 @@ pub fn queue_add(repository: &str, id: &str) -> Result<Value, Failure> {
         return Err(Failure::refused(format!("{id:?} is not a slice ID")));
     }
     let root = repository_root(repository)?;
-    kit::allowed_by_manifest(&kit::read_manifest()?, TOOL, QUEUE_ADD).map_err(Failure::refused)?;
+    kit::allowed_by_manifest(&*kit::read_manifest()?, TOOL, QUEUE_ADD).map_err(Failure::refused)?;
     Ok(kit::run(TOOL, &queue_arguments(&root, id))?["data"].clone())
 }
 
@@ -119,7 +119,7 @@ pub fn plan(listener: Option<kit::Listener>) -> Result<Value, Failure> {
     if paths.is_empty() {
         return Ok(serde_json::json!({ "repositories": [], "waves": [], "heldBack": [], "waitingForGo": [] }));
     }
-    kit::reads_only(&kit::read_manifest()?, TOOL, PLAN).map_err(Failure::refused)?;
+    kit::reads_only(&*kit::read_manifest()?, TOOL, PLAN).map_err(Failure::refused)?;
     Ok(kit::run_hearing(TOOL, &plan_arguments(&paths), listener)?["data"].clone())
 }
 

@@ -54,7 +54,7 @@ fn asked(data: &Path, report: &str, named: &[&str], refresh: bool) -> Result<Val
     if !online::is_on(data, KIND) {
         return Err(Failure::refused("the public list of plugins is switched off in Settings, Going online"));
     }
-    kit::reads_online(&kit::read_manifest()?, TOOL, report).map_err(Failure::refused)?;
+    kit::reads_online(&*kit::read_manifest()?, TOOL, report).map_err(Failure::refused)?;
     let answer = kit::run_hearing(TOOL, &arguments(report, named, refresh), None)?;
     kit::Outcome::required(&answer)?;
     Ok(answer["data"].clone())

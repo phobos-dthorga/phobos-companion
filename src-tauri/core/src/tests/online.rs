@@ -17,11 +17,16 @@ fn scratch() -> PathBuf {
 }
 
 #[test]
-fn every_kind_starts_on_as_the_owner_chose_but_ai_services_starts_off() {
+fn every_kind_starts_on_as_the_owner_chose_but_those_that_send_something_of_the_persons() {
     let data = scratch();
     let answer = status(&data);
     assert!(!answer.kinds.is_empty());
-    assert!(answer.kinds.iter().all(|kind| kind.on == (kind.id != "ai-services") && !kind.chosen));
+    assert!(
+        answer
+            .kinds
+            .iter()
+            .all(|kind| kind.on != ["ai-services", "note-by-mail"].contains(&kind.id.as_str()) && !kind.chosen)
+    );
     assert!(is_on(&data, "gate-lights"));
     assert!(!is_on(&data, "ai-services"));
     fs::remove_dir_all(&data).unwrap();

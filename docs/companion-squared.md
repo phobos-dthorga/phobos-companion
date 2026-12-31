@@ -1,6 +1,6 @@
 # D'thorga Companion Squared: checking on home from a phone, design record (31 Dec 2026)
 
-**Status (31 Dec 2026): researched and designed, nothing built. One slice has a go**, a note by e-mail. Its slices are list `sq` in phobos-rimworld's
+**Status (31 Dec 2026): researched and designed. Built: staying by the clock and a note by e-mail (0.246.0), and the kit's phone summary (1.384.0).** Its slices are list `sq` in phobos-rimworld's
 `config/designs/sq.json`, so the **Designs** page shows them. What other tools do and what each maker allows is in
 [companion-squared-research.md](companion-squared-research.md). A page to press, made for a phone, is
 [the mock-up](https://claude.ai/artifact/CsfPAwKfX689XK93Zersp3) (the owner's alone; everything in it is made up).
@@ -12,8 +12,7 @@ Marks: **[O]** the owner's words or choice, **[C]** read in code or a maker's ow
 - **It is a door into the PC, so it starts off.** Nothing listens until the person pairs a phone.
 - **A phone never gives a "go"** [O]. It shows a question that starts work, and only the PC can answer it: SQ22.
 - **A silent PC is never called asleep.** The phone says when it last heard, and that it cannot know why.
-- **Closing the window ends the Companion today** [C], so a phone would find nobody home. Staying by the clock (SQ28) comes first.
-- **An update installs only when the program closes** [C, `src-tauri/src/updates.rs`]. A Companion that never closes never updates: SQ29.
+- **Closing the window leaves the Companion by the clock** since 0.246.0 (SQ28), where it is not told otherwise, and it updates from there (SQ29).
 - **It does not replace Claude Code's own Remote Control**, which talks to one session. This shows the whole house.
 
 ## The owner's words
@@ -179,7 +178,7 @@ knows no such order from a phone.
 | --- | --- | --- |
 | **sq-s1** | **A trial, thrown away after**: a bare Android app reaches this PC by relay, Tailscale and Wi-Fi, on mobile data. Does a note from the PC wake a sleeping phone? | |
 | **sq-s2** | The kit's phone summary (SQ5 to SQ8) | |
-| **sq-s3** | Staying by the clock, with updates (SQ28 to SQ30) | |
+| **sq-s3** | **Built, 0.246.0.** Staying by the clock, with updates (SQ28 to SQ30) | |
 | **sq-s4** | The door and pairing (SQ9 to SQ14, SQ27) | s1, s2, s3 |
 | **sq-s5** | The Android app: four screens, look only (SQ1 to SQ4, SQ24, SQ25, SQ34, SQ35) | s4 |
 | **sq-s6** | Answering Decisions (SQ15 to SQ23) | s5 |

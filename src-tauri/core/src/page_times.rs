@@ -38,6 +38,7 @@ use serde::{Deserialize, Serialize};
 use std::cell::Cell;
 use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use std::{env, fs, thread};
@@ -58,6 +59,8 @@ const READY: &str = "opening.ready";
 const READABLE: &str = "opening.readable";
 const DRAW: &str = "opening.draw";
 const LEFT: &str = "opening.left";
+const WINDOW: &str = "start.window";
+const SCRIPTS: &str = "start.scripts";
 const MEMORY: &str = "opening.memory";
 const RUN: &str = "kit.run";
 const TURN: &str = "kit.turn";
@@ -112,6 +115,36 @@ pub struct Readable {
     pub ms: f64,
 }
 
+/// What the window says of a start, both in milliseconds of the clock (0.246.0; phobos-rimworld's slice sp-s6.2): when its scripts
+/// began, and when they chose the first page.
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Started {
+    pub scripts_at: f64,
+    pub chosen_at: f64,
+}
+
+impl Started {
+    /// How long until the window's scripts began, from when the window was wanted, and from there to the first page. None for
+    /// anything that is no start: the clock was set, or the window was only loaded again.
+    fn since(self, wanted: f64) -> Option<(f64, f64)> {
+        let (window, scripts) = (self.scripts_at - wanted, self.chosen_at - self.scripts_at);
+        let sound = |ms: f64| ms.is_finite() && (0.0..LONGEST_START).contains(&ms);
+        (sound(window) && sound(scripts)).then_some((window, scripts))
+    }
+}
+
+/// A start longer than this is none, in milliseconds.
+const LONGEST_START: f64 = 600_000.0;
+
+/// When the window was last wanted, as milliseconds of the clock, until a start took it: 0 for none.
+static WANTED: AtomicU64 = AtomicU64::new(0);
+
+/// The window is wanted now: the program began, or it opens again from beside the clock.
+pub fn window_wanted() {
+    WANTED.store(unix_ms(), Ordering::SeqCst);
+}
+
 /// One opening, as its capture says.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Opening {
@@ -130,6 +163,9 @@ pub struct Opening {
     pub kit_ms: f64,
     pub answer_bytes: f64,
     pub memory_bytes: Option<f64>,
+    /// A start's own: until the window's scripts began, and from there to the first page; None before 0.246.0.
+    pub window_ms: Option<f64>,
+    pub scripts_ms: Option<f64>,
     pub recording_ms: f64,
 }
 
@@ -157,6 +193,8 @@ impl Opening {
             kit_ms: ran(RUN).map_or(0.0, |one| one.total_ms),
             answer_bytes: sum(ANSWER).unwrap_or(0.0),
             memory_bytes: last(MEMORY),
+            window_ms: last(WINDOW),
+            scripts_ms: last(SCRIPTS),
             recording_ms: recording_cost(capture).map_or(0.0, |cost| cost.total_ms),
         };
         (opening.ready_ms.is_some() || opening.left_ms.is_some()).then_some(opening)
@@ -187,6 +225,9 @@ pub struct Row {
     pub answer_bytes: f64,
     pub draw_ms: f64,
     pub memory_bytes: Option<f64>,
+    /// The program's start alone (0.246.0): until its window's scripts began, and from there to its first page.
+    pub window_ms: Option<f64>,
+    pub scripts_ms: Option<f64>,
     /// What measuring one opening cost.
     pub recording_ms: f64,
 }
@@ -252,6 +293,8 @@ fn row(page: &str, openings: &[&Opening]) -> Row {
         answer_bytes: every(&|one| Some(one.answer_bytes)),
         draw_ms: every(&|one| one.draw_ms),
         memory_bytes: middle(&|one| one.memory_bytes),
+        window_ms: middle(&|one| one.window_ms),
+        scripts_ms: middle(&|one| one.scripts_ms),
         recording_ms: median(openings.iter().map(|one| one.recording_ms).collect()).unwrap_or_default(),
     }
 }
@@ -355,6 +398,8 @@ pub struct PageTimes {
     draw: Counter,
     left: Counter,
     memory: Counter,
+    window: Counter,
+    scripts: Counter,
     answer: Counter,
     beforehand: Counter,
     reading: ContextLabel,
@@ -379,6 +424,8 @@ impl PageTimes {
             draw: gauge(DRAW, "ms")?,
             left: gauge(LEFT, "ms")?,
             memory: gauge(MEMORY, "bytes")?,
+            window: gauge(WINDOW, "ms")?,
+            scripts: gauge(SCRIPTS, "ms")?,
             answer: recorder.register_counter(ANSWER, "kit", "bytes", CounterKind::Increment)?,
             beforehand: recorder.register_counter(BEFOREHAND, "kit", "runs", CounterKind::Increment)?,
             reading: recorder.register_context(READING, "kit")?,
@@ -423,6 +470,15 @@ impl PageTimes {
         let open = lock(&self.open);
         if said.ms.is_finite() && said.ms >= 0.0 && open.as_ref().is_some_and(|one| one.id == said.id && !one.ready) {
             self.recorder.sample(self.readable, said.ms);
+        }
+    }
+
+    /// How the start under way came to its first page.
+    pub fn started(&self, id: u64, window_ms: f64, scripts_ms: f64) {
+        let open = lock(&self.open);
+        if open.as_ref().is_some_and(|one| one.id == id && !one.ready) {
+            self.recorder.sample(self.window, window_ms);
+            self.recorder.sample(self.scripts, scripts_ms);
         }
     }
 
@@ -499,7 +555,8 @@ impl PageTimes {
 
     /// Whether a run on this thread belongs to the opening under way.
     fn mine(&self, open: Option<&Open>) -> bool {
-        lanes::current() != Lane::Background && open.is_some_and(|one| !one.ready && one.id == here())
+        !matches!(lanes::current(), Lane::Background | Lane::Panel)
+            && open.is_some_and(|one| !one.ready && one.id == here())
     }
 
     /// Times a run of the kit until what it returns is dropped, when it belongs to the opening under way.
@@ -593,7 +650,8 @@ const MAX_PAGE: usize = 40;
 
 /// A page was chosen. Quick, since the window's own thread runs it: what ended is kept on another. `before` is when the page left
 /// for it had something to read, if it did and never got ready.
-pub fn opening(id: u64, page: &str, came: Came, before: Option<Readable>) {
+/// `started` comes with the program's first page alone.
+pub fn opening(id: u64, page: &str, came: Came, before: Option<Readable>, started: Option<Started>) {
     if let Some(said) = before {
         HERE.readable(said);
     }
@@ -602,6 +660,13 @@ pub fn opening(id: u64, page: &str, came: Came, before: Option<Readable>) {
     }
     if let Some(ended) = HERE.opening(id, page, came) {
         thread::spawn(move || HERE.keep(&ended));
+    }
+    if came == Came::Start
+        && let Some((window, scripts)) = started
+            .filter(|_| WANTED.load(Ordering::SeqCst) > 0)
+            .and_then(|said| said.since(WANTED.swap(0, Ordering::SeqCst) as f64))
+    {
+        HERE.started(id, window, scripts);
     }
 }
 

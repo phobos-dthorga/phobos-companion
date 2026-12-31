@@ -138,7 +138,7 @@ pub fn list(
     listener: Option<kit::Listener>,
 ) -> Result<TextsReading, Failure> {
     let found = games::named_repository(game, repository)?;
-    kit::reads_only(&kit::read_manifest()?, TOOL, LIST).map_err(Failure::refused)?;
+    kit::reads_only(&*kit::read_manifest()?, TOOL, LIST).map_err(Failure::refused)?;
     let arguments = list_arguments(&found.path, game, wanted).map_err(Failure::refused)?;
     let answer = kit::run_hearing(TOOL, &arguments, listener)?;
     let outcome = Outcome::of(&answer);
@@ -151,7 +151,7 @@ pub fn list(
 /// Keeps the owner's answer about one text, or takes it back.
 pub fn judge(game: &str, repository: &str, judged: &Judged) -> Result<JudgeResult, Failure> {
     let found = games::named_repository(game, repository)?;
-    kit::allowed_by_manifest(&kit::read_manifest()?, TOOL, JUDGE).map_err(Failure::refused)?;
+    kit::allowed_by_manifest(&*kit::read_manifest()?, TOOL, JUDGE).map_err(Failure::refused)?;
     let arguments = judge_arguments(&found.path, game, judged).map_err(Failure::refused)?;
     let outcome = Outcome::of(&kit::run(TOOL, &arguments)?);
     Ok(JudgeResult { ok: outcome.ok, refusal: outcome.refusal })

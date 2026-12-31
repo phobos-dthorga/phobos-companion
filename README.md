@@ -41,7 +41,7 @@ answers in numbered steps. **The Guide is the manual**; this page covers only wh
 **Download `DthorgaCompanion_<version>_x64-setup.exe` from the
 [latest release](https://github.com/phobos-dthorga/phobos-companion/releases/latest), run it, then open the Companion from the
 Start menu.** It installs for your Windows account only and needs no administrator. Once installed, it fetches newer releases by
-itself and installs them when you close it (Settings → Going online → Updates turns that off).
+itself and installs them when you quit it, or while it stays by the clock (Settings → Going online → Updates turns that off).
 
 **Windows may warn "Windows protected your PC"**, because the installer is not code-signed yet: press **More info**, then **Run
 anyway**. Signing is being applied for (below).

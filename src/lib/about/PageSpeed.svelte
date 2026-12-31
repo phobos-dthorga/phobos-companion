@@ -85,6 +85,15 @@
       : time;
   }
 
+  /** What came before a start's first page (0.246.0); nothing for a page, or a start timed before then. */
+  function startOf(row: SpeedRow): string {
+    if (row.windowMs === null || row.scriptsMs === null) return "";
+    return t("about-speed-before", {
+      window: took(row.windowMs),
+      scripts: took(row.scriptsMs),
+    });
+  }
+
   function changeOf(row: SpeedRow): string {
     const change = changed(
       row,
@@ -228,6 +237,9 @@
                         opened: one === row.page ? "" : row.page,
                       })}>{nameOf(row.page)}</button
                   >
+                  {#if startOf(row)}<div class="small muted before">
+                      {startOf(row)}
+                    </div>{/if}
                 </th>
                 <td class="number">{took(row.inAllMs)}</td>
                 <td class="number">{readable(row)}</td>
@@ -295,6 +307,7 @@
         <p class="small">{t("about-speed-how-counts")}</p>
         <p class="small">{t("about-speed-how-readable")}</p>
         <p class="small">{t("about-speed-how-tools")}</p>
+        <p class="small">{t("about-speed-how-start")}</p>
         <p class="small">{t("about-speed-how-memory")}</p>
       </details>
     {/if}
@@ -343,6 +356,11 @@
 
   td {
     white-space: nowrap;
+  }
+
+  .before {
+    max-width: 26ch;
+    font-weight: normal;
   }
 
   .link {

@@ -29,7 +29,7 @@ pub fn read() -> Result<Value, Failure> {
 }
 
 fn page() -> Result<Value, Failure> {
-    kit::reads_only(&kit::read_manifest()?, TOOL, PAGE).map_err(Failure::refused)?;
+    kit::reads_only(&*kit::read_manifest()?, TOOL, PAGE).map_err(Failure::refused)?;
     let answer = kit::run(TOOL, &Args::new(TOOL, PAGE).flag("--no-redact").json())?;
     kit::Outcome::required(&answer)?;
     Ok(answer["data"].clone())
@@ -37,7 +37,7 @@ fn page() -> Result<Value, Failure> {
 
 /// Which of them cannot run side by side, by the plan's own reckoning: some seconds, so the page asks for it by itself.
 pub fn beside(listener: Option<kit::Listener>) -> Result<Value, Failure> {
-    kit::reads_only(&kit::read_manifest()?, TOOL, BESIDE).map_err(Failure::refused)?;
+    kit::reads_only(&*kit::read_manifest()?, TOOL, BESIDE).map_err(Failure::refused)?;
     let answer = kit::run_hearing(TOOL, &Args::new(TOOL, BESIDE).json(), listener)?;
     kit::Outcome::required(&answer)?;
     Ok(answer["data"].clone())
@@ -65,7 +65,7 @@ pub fn write(root: &str, name: &str, words: &str) -> Result<Value, Failure> {
     if !known {
         return Err(Failure::refused(format!("{root:?} is not one of the projects listed")));
     }
-    kit::allowed_by_manifest(&kit::read_manifest()?, TOOL, WRITE).map_err(Failure::refused)?;
+    kit::allowed_by_manifest(&*kit::read_manifest()?, TOOL, WRITE).map_err(Failure::refused)?;
     Ok(kit::run_with_input(TOOL, &write_arguments(root, name), None, Some(words.as_bytes()))?["data"].clone())
 }
 
@@ -95,7 +95,7 @@ pub fn open(id: &str, front: bool) -> Result<Value, Failure> {
     let (words, short, project) = opening(&page()?, id, front)?;
     let way = session_panel::open_in(project.as_deref(), &words, Some(&short))?;
     // The tab is open, whatever becomes of the note.
-    let noted = kit::allowed_by_manifest(&kit::read_manifest()?, TOOL, OPENED).is_ok()
+    let noted = kit::allowed_by_manifest(&*kit::read_manifest()?, TOOL, OPENED).is_ok()
         && kit::run(TOOL, &id_arguments(OPENED, id)).is_ok_and(|answer| answer["data"]["ok"].as_bool() == Some(true));
     let editor = if let Way::Ready { editor, .. } = way { editor } else { String::new() };
     Ok(json!({"editor": editor, "ownWindow": project.is_some(), "noted": noted}))
@@ -108,7 +108,7 @@ pub fn id_arguments(report: &str, id: &str) -> Vec<String> {
 /// Marks one as needed no more. Nothing is deleted.
 pub fn not_needed(id: &str) -> Result<Value, Failure> {
     checked(id)?;
-    kit::allowed_on_press(&kit::read_manifest()?, TOOL, NOT_NEEDED).map_err(Failure::refused)?;
+    kit::allowed_on_press(&*kit::read_manifest()?, TOOL, NOT_NEEDED).map_err(Failure::refused)?;
     Ok(kit::run(TOOL, &id_arguments(NOT_NEEDED, id))?["data"].clone())
 }
 

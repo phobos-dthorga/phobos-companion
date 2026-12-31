@@ -60,6 +60,7 @@ money or reaches others, it is the person's.
 | CC76 | Whoever opens a slice that was prepared already is told by whom, and when | A |
 | CC100 | **Ready is judged on what is left to build.** A slice whose every unbuilt piece waits is held back, with that piece's reason. The plan reads only the slice's own waits today [C], so four with nothing left but waiting pieces were called ready [M] | A |
 | CC101 | **Files are read from the unbuilt pieces too**, not from the slice alone. Three slices named none at all, and go under "nobody can tell" [M] | A |
+| CC111 | **Both are done in the kit's design plan itself, as the first part of cc-s25**, so that every reader of the plan gains them, not this page alone (the owner's yes, 1 Jan 2027). Where it is done, not yet a go to build it | O |
 | CC102 | **It is not ready** stands on every offer, with the person's reason in the box beside it. It moves to Held back with those words. One slice looked ready in every record, and the owner had said in a chat that it lands only on their word [M]: no code can know that | A |
 | CC103 | **A merged group says which file joined it, and has Keep apart.** Two slices of one design were joined only by a shared list of patches [M], which is a thin reason to make them one session | A |
 | CC104 | **A group that clashes with a session at work goes under One after another**, with that session's name. The first four groups are shown, and the rest are one press away | A |
@@ -214,7 +215,7 @@ repository. **Nothing in it is a go.**
 
 - **Its buttons run the rules above**, over the real plan and sessions of 31 Dec at 8:24 pm. Its test plays 3,000 made-up evenings: no two groups that clash stand side by side,
   and no slice is lost or in two groups.
-- **What it found is in the rows**: CC100 to CC110, and the changed parts of the page and the tree. The heaviest is CC100: **the plan's word "ready" is not enough for this page.**
+- **What it found is in the rows**: CC100 to CC111, and the changed parts of the page and the tree. The heaviest is CC100: **the plan's word "ready" is not enough for this page.**
 - It was looked at in a dark and a stark theme, and at the width of a phone.
 
 ## What should not be automated
@@ -225,6 +226,5 @@ repository. **Nothing in it is a go.**
 
 ## Left open
 
-- Whether CC100 and CC101 belong in the kit's design plan itself, so that every reader of it gains them. The agent's lean: yes, as the first part of cc-s25.
 - Whether six is the right number for a long session. It comes from one week on one PC.
 - Codex keeps its sessions otherwise. Counting its shortened memory waits for its reader (cc-s12).

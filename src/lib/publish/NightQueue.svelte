@@ -20,6 +20,10 @@
     type PicturesReading,
   } from "./pictures";
   import { thisPage } from "../shell/thisPage.svelte";
+  import {
+    isObject,
+    keepUnfinished,
+  } from "../unfinished/keepUnfinished.svelte";
 
   const { here, offerKeys, keepWhile } = thisPage();
 
@@ -149,7 +153,22 @@
   });
 
   // Words typed for pictures not asked for yet.
-  keepWhile(() => Object.values(subjects).some((words) => words.trim() !== ""));
+  const typed = $derived(
+    Object.fromEntries(
+      Object.entries(subjects).filter(([, words]) => words.trim() !== ""),
+    ),
+  );
+  keepWhile(() => Object.keys(typed).length > 0);
+  keepUnfinished<Record<string, string>>({
+    key: () => `night-pictures/${game}/${repository}/${mod}`,
+    read: () => (Object.keys(typed).length > 0 ? typed : null),
+    about: () => t("unfinished-night", { mod }),
+    words: (held) => Object.values(held).join("\n"),
+    bring: (held) => (subjects = held ?? {}),
+    whole: (held): held is Record<string, string> =>
+      isObject(held) &&
+      Object.values(held).every((words) => typeof words === "string"),
+  });
 </script>
 
 {#if gaps && gaps.tiles.length}

@@ -37,6 +37,7 @@
   import { pageServes } from "../home/kinds";
   import type { ListReading, LookKind, ReportReading } from "./types";
   import { thisPage } from "../shell/thisPage.svelte";
+  import { keepUnfinished, texts } from "../unfinished/keepUnfinished.svelte";
 
   const { here, setFocus, offerKeys, keepWhile, onReturn, readsAgain } =
     thisPage();
@@ -237,6 +238,14 @@
 
   // A recording under way, or a name typed for the next.
   keepWhile(() => recordingNow || label !== "");
+  keepUnfinished({
+    key: () => `performance/${game.id}`,
+    read: () => (label.trim() ? { label } : null),
+    about: () => t("unfinished-performance", { game: game.name }),
+    words: (held) => held.label,
+    bring: (held) => (label = held?.label ?? ""),
+    whole: texts("label"),
+  });
 </script>
 
 <div class="eyebrow accent">{t("performance-kicker")}</div>

@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { asks, healthyKit, mockHost, SAMPLE_PNG, sampleHome } from "./host";
 import { answer, askedWith, live } from "./liveHost";
+import { comeBack, halfWritten, remembers } from "./remembering";
 
 /** Invented mods, for the audit only. The program itself never shows sample data. */
 function sampleMod(key: string, name: string, source = "workshop") {
@@ -1610,4 +1611,58 @@ test.describe("A check with something it could not read (0.230.0)", () => {
     // Nothing is left to say, so the notes' panel is not drawn either.
     await expect(page.getByText("What the check could not see")).toHaveCount(0);
   });
+});
+
+test("a list being changed is back after a power cut, and waits when the list itself changed since (0.248.0)", async ({
+  page,
+}) => {
+  await open(page);
+  await live(page);
+  await remembers(page);
+  await page.getByRole("button", { name: "Mod list", exact: true }).click();
+  await page.getByRole("tab", { name: "Edit the list", exact: true }).click();
+  const off = page.getByRole("listbox", { name: "Mods switched off" });
+  const on = page.getByRole("listbox", {
+    name: "Mods switched on, in load order",
+  });
+  const echo = on.getByRole("option", { name: /Echo Engines/ });
+  await off.getByRole("option", { name: /Echo Engines/ }).dblclick();
+  await expect(echo).toBeVisible();
+  await comeBack(page);
+  await expect(echo).toBeVisible();
+  expect(Object.keys(await halfWritten(page))).toHaveLength(1);
+  // The game wrote the list meanwhile: one mod fewer.
+  await page.addInitScript((now) => (window.host.now.mod_list_mods = now), {
+    ...listing,
+    lists: listing.lists.map((list) => ({
+      ...list,
+      entries: list.entries.slice(0, -1),
+    })),
+  });
+  await comeBack(page);
+  const since = page.getByRole("region", {
+    name: "Your unsaved changes from before",
+  });
+  await expect(since).toBeVisible();
+  await expect(echo).toHaveCount(0);
+  await audit(page);
+  await since.getByRole("button", { name: "Put my changes in" }).click();
+  await expect(echo).toBeVisible();
+  await page.getByRole("button", { name: "Throw away" }).click();
+  await expect.poll(() => halfWritten(page)).toEqual({});
+});
+
+test("a name half typed for a saved list is back after a power cut (0.248.0)", async ({
+  page,
+}) => {
+  await open(page);
+  await remembers(page);
+  await page.getByRole("button", { name: "Mod list", exact: true }).click();
+  await page.getByRole("tab", { name: "Saved lists", exact: true }).click();
+  const name = page.getByLabel("Name", { exact: true });
+  await name.fill("Before the war");
+  await comeBack(page);
+  await expect(name).toHaveValue("Before the war");
+  await name.fill("");
+  await expect.poll(() => halfWritten(page)).toEqual({});
 });

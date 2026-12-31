@@ -6,12 +6,14 @@
 //!   window of the one that runs (`tauri-plugin-single-instance`), and so does the icon.
 //! - **What only a window uses goes with it**: a held snapshot of the game, the chat, the keys taken from the system, the kept answers in
 //!   memory and the runs begun beforehand, and the reading of the computer each second.
+//! - **Where the person was, and what they had half written, is on disk before the window's memory goes** (0.248.0; slice sp-s9;
+//!   `companion_core::unfinished`), so the next window opens there.
 //! - **A waiting update installs from here** (`updates`), once there is no window and nothing runs, and the program is back by the clock.
 //! - **Starting with the system is another setting, off until it is chosen**: Windows' own list for this person, which Windows' Startup
 //!   apps shows too. Started so, the program opens no window.
 
 use companion_core::failure::{Failure, FailureCode};
-use companion_core::{activity, held_answers, kit, page_times, prefs, ready};
+use companion_core::{activity, held_answers, kit, page_times, prefs, ready, unfinished};
 use serde::Serialize;
 use serde_json::json;
 use std::path::{Path, PathBuf};
@@ -168,6 +170,7 @@ pub fn window_event(window: &Window, event: &WindowEvent) {
             ASKED.store(false, Ordering::SeqCst);
             *ASKS.lock().unwrap_or_else(PoisonError::into_inner) = None;
             crate::follow_along::window_gone();
+            unfinished::HERE.closed();
             if stays_here(app) {
                 let app = app.clone();
                 std::thread::spawn(move || let_go(&app));

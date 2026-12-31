@@ -2,6 +2,7 @@
   import { tick } from "svelte";
   import { t } from "../i18n/runtime";
   import { thisPage } from "../shell/thisPage.svelte";
+  import { keepUnfinished, texts } from "../unfinished/keepUnfinished.svelte";
   import { leaveMessage } from "./desktopClient";
   import { messageDrafts } from "./drafts.svelte";
   import { DEAF_WORDS, HEARD_WORDS } from "./speaking";
@@ -25,6 +26,18 @@
   let box = $state<HTMLTextAreaElement>();
   const words = $derived(messageDrafts.get(id) ?? "");
   const heard = $derived(t(HEARD_WORDS[session.doing]));
+  keepUnfinished({
+    key: () => (id ? `message/${id}` : null),
+    read: () => (words.trim() ? { words } : null),
+    about: () => t("unfinished-message", { who: session.name }),
+    words: (held) => held.words,
+    bring: (held) => {
+      if (held) messageDrafts.set(id, held.words);
+      else messageDrafts.delete(id);
+      open = held !== null;
+    },
+    whole: texts("words"),
+  });
 
   async function show() {
     open = !open;

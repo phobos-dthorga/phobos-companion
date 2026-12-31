@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { healthyKit, mockHost, openTab, sampleHome } from "./host";
+import { comeBack, halfWritten, remembers } from "./remembering";
 
 /** Themes (0.33.0): the Companion's own three, read from their files, as the host would offer them. */
 const own = (file: string) =>
@@ -315,4 +316,29 @@ test.describe("Appearance", () => {
       panel.getByRole("button", { name: "Remove House D'thorga, mine" }),
     ).toBeVisible();
   });
+});
+
+test("a theme half made opens again in its maker after a power cut, and Cancel lets it go (0.248.0)", async ({
+  page,
+}) => {
+  await open(page);
+  await remembers(page);
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  const panel = page.getByRole("region", { name: "Appearance" });
+  await panel.getByRole("button", { name: "More for House D'thorga" }).click();
+  await panel
+    .getByRole("button", {
+      name: "Make your own from this theme: House D'thorga",
+    })
+    .click();
+  const words = panel.getByLabel("Quieter words", { exact: true });
+  const as = await words.inputValue();
+  expect(await halfWritten(page)).toEqual({});
+  await words.fill("#E4D4EC");
+  await comeBack(page);
+  await expect(words).toHaveValue("#E4D4EC");
+  expect(as).not.toBe("#E4D4EC");
+  await panel.getByRole("button", { name: "Cancel" }).click();
+  await expect(words).toHaveCount(0);
+  expect(await halfWritten(page)).toEqual({});
 });

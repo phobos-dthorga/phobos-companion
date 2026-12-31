@@ -11,6 +11,7 @@ import {
 } from "./host";
 
 import { sampleJob, sampleUnoffered } from "./pluginJobs";
+import { comeBack, halfWritten, remembers } from "./remembering";
 
 /** Made-up picks (0.55.0): two pictures with their tries, as an art tool would offer them. */
 function pick(id: string, title: string, tries: string[]) {
@@ -582,4 +583,27 @@ test.describe("Picks round two (0.96.0)", () => {
       page.getByRole("status").filter({ hasText: "Kept: none of these" }),
     ).toBeVisible();
   });
+});
+
+test("words typed for a pick stand there after a power cut, until they are kept (0.248.0)", async ({
+  page,
+}) => {
+  await open(page);
+  await remembers(page);
+  await page.keyboard.press("Shift+P");
+  const box = page.getByRole("textbox", { name: /Anything to add/ });
+  await box.fill("Both, with different specs");
+  await page.getByRole("heading", { level: 2 }).first().click();
+  await page.keyboard.press("a");
+  await comeBack(page);
+  await expect(box).toHaveValue("Both, with different specs");
+  expect(Object.values(await halfWritten(page))).toEqual([
+    "Both, with different specs",
+  ]);
+  await page.getByRole("heading", { level: 2 }).first().click();
+  await page.keyboard.press("Control+Enter");
+  await expect(
+    page.getByRole("status").filter({ hasText: "Kept:" }),
+  ).toBeVisible();
+  expect(await halfWritten(page)).toEqual({});
 });

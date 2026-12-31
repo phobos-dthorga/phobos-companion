@@ -36,6 +36,7 @@
   import { chat, loadChat } from "./state.svelte";
   import type { ChatOption, ChatStarted, CommandAnswer } from "./types";
   import { thisPage } from "../shell/thisPage.svelte";
+  import { keepUnfinished, texts } from "../unfinished/keepUnfinished.svelte";
 
   const { here, setFocus, inFront, whileShown, keepWhile, readsAgain } =
     thisPage();
@@ -243,6 +244,14 @@
 
   // A message not sent yet.
   keepWhile(() => message.trim() !== "");
+  keepUnfinished({
+    key: () => `chat/${game.id}`,
+    read: () => (message.trim() ? { text: message } : null),
+    about: () => t("unfinished-chat", { game: game.name }),
+    words: ({ text }) => text,
+    bring: (held) => (message = held?.text ?? ""),
+    whole: texts("text"),
+  });
 </script>
 
 <div class="eyebrow accent">{t("chat-kicker")}</div>
@@ -296,6 +305,12 @@
     <section class="panel" aria-labelledby="chat-note-title">
       <h2 id="chat-note-title">{t("chat-note-title", { id: note })}</h2>
       <p class="small">{t("chat-note-how")}</p>
+      <pre class="command">{message}</pre>
+    </section>
+  {:else if message.trim() !== ""}
+    <section class="panel" aria-labelledby="chat-kept-title">
+      <h2 id="chat-kept-title">{t("chat-kept-title")}</h2>
+      <p class="small">{t("chat-kept-how")}</p>
       <pre class="command">{message}</pre>
     </section>
   {/if}

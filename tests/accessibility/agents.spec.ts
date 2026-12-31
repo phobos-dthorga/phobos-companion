@@ -9,6 +9,7 @@ import {
   pluginsWith,
   sampleHome,
 } from "./host";
+import { comeBack, halfWritten, lineOnTop, remembers } from "./remembering";
 
 /** Features for AI agent sessions (0.37.0): hidden unless switched on, or found in a repository. Invented data, for the audit only. */
 async function open(page: Page) {
@@ -91,4 +92,21 @@ test.describe("Features for agent sessions", () => {
       .click();
     await expect(page.locator("#settings-plugin-agent-sessions")).toBeVisible();
   });
+});
+
+test("a report half written is back after a power cut, and Not now lets it go (0.248.0)", async ({
+  page,
+}) => {
+  await open(page);
+  await remembers(page);
+  const take = page.getByRole("button", { name: "Something's off" });
+  const words = page.getByLabel("What looks wrong?", { exact: false });
+  await take.click();
+  await words.fill("The chart is cut off");
+  await comeBack(page);
+  await expect(lineOnTop(page)).toBeVisible();
+  await take.click();
+  await expect(words).toHaveValue("The chart is cut off");
+  await page.keyboard.press("Escape");
+  await expect.poll(() => halfWritten(page)).toEqual({});
 });

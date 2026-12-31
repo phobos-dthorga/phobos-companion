@@ -1,6 +1,6 @@
 # D'thorga Companion: design record (9 Nov 2026)
 
-**Status (28 Dec 2026): a decision log, through 0.247.0.** Each section is one piece of work: what the owner asked, what they
+**Status (28 Dec 2026): a decision log, through 0.248.0.** Each section is one piece of work: what the owner asked, what they
 chose, what the agent chose for them to revise, and the risk where one was graded. **How each piece works is in
 [architecture.md](architecture.md)** ("How each part works"); what each version delivered is in the [changelog](../CHANGELOG.md);
 how to use it is the Guide (F1 in the program). Planning documents of finished work are in [history/](history/README.md).
@@ -2999,6 +2999,25 @@ the known ones takes a spare pattern, so it can look different in two changelogs
 **What it cannot show:** how much an entry matters, or how long passed between two versions. **Only entries not yet in a version crack an egg**; a
 numbered version marked as a draft in its heading is drawn whole, with the word still in its panel. A shell with no room for every band says how many are
 drawn; the small egg at the head of a panel does not. In a stark theme the eggs are flat, with no cavern and no dragon.
+
+## Open where you left off (built 31 Dec 2026, 0.248.0)
+
+**The owner's cards** (31 Dec 2026): "Words and unsaved edits", "Where you were", "A line until Got it", "Until you decide". The design is SP11 of
+[phobos-rimworld's record](https://github.com/phobos-dthorga/phobos-rimworld/blob/main/docs/development/tools-and-code/companion-speed.md).
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | Close the window, or lose the power, in the middle of a sentence, and go on from there |
+| What does it stop them doing? | Nothing: each half is a switch, and each thing kept can be let go |
+| How does it change the way they work? | They need not finish or copy words out before closing. A long page can be written over days |
+| What outside it notices? | Copies of their records hold what is half written too |
+
+**Risk: low (agent's grade).** The two dangers are a secret kept, and old changes put over newer ones. A part with a secret box may not use it, which a
+check holds; and changes to something that has moved on are set aside until the person chooses.
+
+**Agent choices, owner to revise:** half a second between typing and the disk; ten seconds before a page counts as safe to open again; a page that was
+still opening at the end is held once; what is typed on Settings, and in a plugin's settings, is not kept; nor is how far a page was scrolled, or an AI's
+answer not yet taken; the panel is on the Games tab, under **When you close the window**; a thing kept is at most 1 MB, and there are at most 500.
 
 ## Drive space (built 31 Dec 2026, 0.247.0, kit 1.385.0)
 

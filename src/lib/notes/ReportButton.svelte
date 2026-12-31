@@ -4,6 +4,8 @@
   import { register } from "../shortcuts/registry";
   import { capture, hideHome } from "../pictures/capture";
   import WindowDialog from "../shell/WindowDialog.svelte";
+  import { keepUnfinished, texts } from "../unfinished/keepUnfinished.svelte";
+  import { tellUnfinished } from "../unfinished/unfinished.svelte";
   import { openReport, previewReport, readHome } from "./desktopClient";
 
   /**
@@ -29,6 +31,15 @@
 
   let report = $state<State>({ state: "idle" });
   let words = $state("");
+
+  const done = keepUnfinished({
+    key: () => (report.state === "writing" ? "report" : null),
+    read: () => (words.trim() ? { words } : null),
+    about: () => t("unfinished-report"),
+    words: (held) => held.words,
+    bring: (held) => (words = held?.words ?? ""),
+    whole: texts("words"),
+  });
 
   function letGo() {
     if (report.state === "writing" || report.state === "opening")
@@ -74,6 +85,7 @@
     report = { ...taken, state: "opening" };
     const answer = await openReport(taken.parts, words, page);
     URL.revokeObjectURL(taken.preview);
+    if (answer.state === "ready") tellUnfinished("report", null);
     report =
       answer.state === "ready"
         ? { state: "opened", picture: answer.picture }
@@ -81,6 +93,7 @@
   }
 
   function cancel() {
+    done();
     letGo();
     report = { state: "idle" };
   }

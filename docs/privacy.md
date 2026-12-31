@@ -56,6 +56,9 @@ hidden, and only their count is said.
   title, its folder, the files it edited, the short names of its commits and which kind of fault stopped it. **The words you and a session
   wrote are not shown, kept or sent**, but for one press: **Its last words** shows how a session ended, kept
   nowhere, covered in pictures and never given to an AI.
+- **What you have half written** (a message, an answer, a note, a change not saved) is kept in this program's own folder, with the page you
+  were on, until you finish it or let it go. **A password, a key or what stands in a secret box never is.** Settings, Games lists it all,
+  and can turn it off. Copies of your records hold it too.
 - It never sends your files, saves, logs, notes or pictures anywhere by itself.
 - **Open in Visual Studio Code** and **Open in Chat** hand a note or a handoff to a program on your computer, filled in. That program
   sends it, under its own terms, only when you press send there.

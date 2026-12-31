@@ -166,6 +166,16 @@ export function noteMail(change: Partial<NoteMail> = {}): NoteMail {
   };
 }
 
+/** What a window hears when the last one left nothing (0.248.0). */
+export const nothingLeft = {
+  choice: { place: true, words: true },
+  place: null,
+  held: null,
+  suddenly: false,
+  items: [],
+  unread: 0,
+};
+
 /** Stands in for the desktop host, through the same hooks Tauri provides. */
 export async function mockHost(
   page: Page,
@@ -223,6 +233,11 @@ export async function mockHost(
     reading_ahead: { result: true },
     // Pages kept in memory (0.210.0): a test that is not about them keeps none, so each page reads as it opens.
     pages_kept: { result: 0 },
+    // Where the last window was left and what was half written in it (0.248.0): nothing, unless a test keeps it (`remembering`).
+    reopening_open: { result: nothingLeft },
+    reopening_settled: { result: null },
+    reopening_at: { result: null },
+    unfinished_item: { result: null },
     // Closing the window (0.246.0): a test that is not about it is never asked. `closeTheWindow` in the page is the first close.
     watch_closing: { result: null },
     answer_closing: { result: null },

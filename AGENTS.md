@@ -627,6 +627,10 @@ The layers, the folder map, a page's parts, how the kit runs and how to add a pa
      that returns; shortcuts go through `offerKeys`; a chart, the globe or anything else that draws or holds the graphics card is
      drawn only while `inFront()`; `onReturn` catches up. **The one exception is asking after a job the page itself started.**
   3. **It is never let go while it holds unsaved work or a running job**: the part that holds it says so with `keepWhile`.
+     **What a person types outlives the program too** (0.248.0; the owner's cards of 31 Dec 2026): a part that takes typed words keeps them
+     with `keepUnfinished`, `keepEach` or, for an edit of something stored, `keepEdit` (`src/lib/unfinished/keepUnfinished.svelte.ts`),
+     or is listed with its reason in `neverKept.test.ts`, which fails otherwise. **Never beside a password box or a key.** A focus that
+     asks a page to do something, rather than show something, joins `REQUESTS` in `src/lib/unfinished/where.ts`.
   4. **It says what it reads, and how it reads that again** (0.210.0): `readsAgain(parts, run)`. A kept page comes back as it was
      left, a quick look (`look_for_changes`) asks whether one of its parts changed, and only then `run` reads again. In `run` the
      page leaves out its "Reading…" (`quietly()`), and shows a failure like any other. Without `run` it is made afresh; with no

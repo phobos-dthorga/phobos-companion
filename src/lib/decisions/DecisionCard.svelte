@@ -3,8 +3,9 @@
   import { nameOf } from "../notes/notes";
   import AskSession from "../notes/AskSession.svelte";
   import { OTHER, type Decision } from "./types";
-  import { canDecide, firstChoice } from "./presentation";
+  import { answerKey, canDecide, firstChoice } from "./presentation";
   import { thisPage } from "../shell/thisPage.svelte";
+  import { keepUnfinished, texts } from "../unfinished/keepUnfinished.svelte";
 
   const { here, keepWhile, locked } = thisPage();
 
@@ -38,11 +39,27 @@
   );
 
   // An answer begun and not sent.
-  keepWhile(
-    () =>
-      words !== (decision.answer?.words ?? "") ||
+  const begun = $derived(
+    words.trim() !== (decision.answer?.words ?? "").trim() ||
       choice !== firstChoice(decision),
   );
+  keepWhile(() => begun);
+  keepUnfinished({
+    key: () => answerKey(repository, decision.id),
+    read: () => (begun ? { choice: choice ?? "", words } : null),
+    about: () => t("unfinished-decision", { question: decision.question }),
+    words: (held) => held.words,
+    bring: (held) => {
+      const there = [OTHER, ...decision.options.map(({ id }) => id)];
+      choice =
+        held && there.includes(held.choice)
+          ? held.choice
+          : firstChoice(decision);
+      words = held?.words ?? decision.answer?.words ?? "";
+    },
+    whole: texts("choice", "words"),
+    focus: () => ({ decision: `${repository}/${decision.id}` }),
+  });
 </script>
 
 <article

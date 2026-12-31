@@ -29,6 +29,10 @@
         {
           "path": "src/lib/navigation/navigation.svelte.test.ts",
           "why": "the check of the live place itself"
+        },
+        {
+          "path": "src/lib/unfinished/unfinished.svelte.ts",
+          "why": "opens the window where the person left it, before any page is there (0.248.0)"
         }
       ]
     },

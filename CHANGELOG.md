@@ -4,6 +4,38 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.248.0] - 2026-12-31
+
+**The Companion opens where you left it, with your half-written words still in their boxes**: after you close it, after a crash, and after a power cut.
+For any game, and for none. Slice sp-s9 of phobos-rimworld's design lists; the owner's cards of 31 Dec 2026.
+
+### Added
+
+- **The window opens on the page, game and choice you were last at.** If the Companion ended while it was still opening a page, it opens Home that once and
+  names the page, in case the page is what stopped it.
+- **What you had half written comes back**: a message in Chat, an answer or a pick, a note on a test, a note or a handoff to a session, a report from
+  **Something's off**, and changes not saved to a Workshop page, its card list, its gallery, a mod list or a theme. It goes when you send it, save it or
+  let it go, never by its age.
+- **Nothing of yours is ever written over something newer.** If the same page, list or gallery changed meanwhile, you see both, and choose.
+- **A line at the top, From your last visit**, names each page with unfinished words, as buttons, until you press **Got it**. After a sudden end it says
+  so, with a button to Home for its check. It shows only when there is something to say.
+- **Two settings**, on Settings, Games, under **Open where you left off**: **Open on the page you left** and **Keep half-written words**, both on. The same
+  panel lists all that is kept, with **Take me there**, **Copy the words** and **Let go**, which asks first.
+- **Passwords, keys and secret boxes are never kept**, nor what you type on Settings or in a plugin's own settings.
+
+### Changed
+
+- **About's speed tab counts the first page's time only from starts that opened on Home**, so versions still compare fairly.
+
+### Fixed
+
+- **A power cut as a choice is saved leaves the old choice or the new one.** Each small file is now on the disk before it takes the old one's place.
+
+### Documents
+
+- **A check names every part that takes typed words and keeps none, with the reason**, so a new one is never forgotten. Another check ends a writing
+  program part-way, twelve times over, and reads what is left.
+
 ## [0.247.0] - 2026-12-31
 
 **A new page, Drive space, shows how full each drive is and what fills it, and Home warns before one is full.** For any game, and for none. The owner's

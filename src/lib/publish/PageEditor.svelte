@@ -18,6 +18,8 @@
   import { edits } from "../notes/editing";
   import ProposedText from "../notes/ProposedText.svelte";
   import { thisPage } from "../shell/thisPage.svelte";
+  import ChangedSince from "../unfinished/ChangedSince.svelte";
+  import { isText, keepEdit } from "../unfinished/keepUnfinished.svelte";
 
   const { keepWhile, readsAgain, quietly } = thisPage();
 
@@ -69,6 +71,8 @@
   let ownText = $state<string | null>(null);
   /** The page's file as last read or saved. */
   let fingerprint: string | null = null;
+  /** The page the text here is of (0.248.0): what is typed for one never goes by another's name. */
+  let textFor = $state<string | null>(null);
   // The page's pictures (0.171.0): what the last reading or check named, each file read once and kept as a picture in memory.
   let pictures = $state<PagePicture[] | undefined>(undefined);
   let sources = $state<Record<string, string>>({});
@@ -117,6 +121,7 @@
     if (!quiet) {
       proposal = null;
       ownText = null;
+      textFor = null;
       reading = { state: "reading" };
       letPicturesGo();
     }
@@ -136,6 +141,7 @@
     saved = answer.value.exists ? answer.value.text : "";
     problems = answer.value.problems;
     fingerprint = answer.value.fingerprint ?? null;
+    textFor = pageKey;
     learnPictures(answer.value.pictures);
   }
 
@@ -241,6 +247,23 @@
 
   // A page changed and not saved.
   keepWhile(() => changed || busy || proposal !== null);
+  /** The page as its file has it, or the starting text where it has none. */
+  const stored = () =>
+    saved || (reading.state === "ready" ? reading.page.text : "");
+  const edit = keepEdit<string>({
+    key: () => (textFor === null ? null : `workshop-page/${textFor}`),
+    base: () => saved,
+    read: () => (text === stored() ? null : text),
+    about: () => t("unfinished-page", { mod }),
+    words: (held) => held,
+    put: (held) => {
+      text = held ?? stored();
+      edited();
+    },
+    whole: isText,
+    stored: (held) => held === stored(),
+    focus: () => ({ tab: "page" }),
+  });
 </script>
 
 {#if reading.state === "reading"}
@@ -260,6 +283,16 @@
       propose: (proposed) => void propose(proposed),
     }))}
   >
+    {#if edit.earlier}
+      <ChangedSince
+        what={t("unfinished-page", { mod })}
+        now={text}
+        kept={edit.earlier.held}
+        disabled={busy}
+        onuse={edit.use}
+        onleave={edit.leave}
+      />
+    {/if}
     {#if proposal}
       <ProposedText
         now={text}

@@ -9,6 +9,7 @@
   import type { Failure } from "../shell/types";
   import { offeredPictures, readCardList, saveCardList } from "./desktopClient";
   import {
+    cardsKey,
     changed,
     fileName,
     filtered,
@@ -25,6 +26,8 @@
   } from "./cardsForm";
   import type { PicturesReading } from "./pictures";
   import { thisPage } from "../shell/thisPage.svelte";
+  import ChangedSince from "../unfinished/ChangedSince.svelte";
+  import { isObject, keepEdit } from "../unfinished/keepUnfinished.svelte";
 
   const { keepWhile, readsAgain } = thisPage();
 
@@ -156,6 +159,7 @@
       return;
     }
     read = structuredClone($state.snapshot(list) as CardList);
+    edit.done();
     onsaved(answer.value.reading, t("publish-cards-saved"));
   }
   function undo() {
@@ -165,6 +169,22 @@
 
   // A card list changed and not saved.
   keepWhile(() => dirty);
+  const textOf = (cards: CardList | null) =>
+    JSON.stringify(cards, null, 2) ?? "";
+  const edit = keepEdit<CardList>({
+    key: () => (read ? cardsKey(game, repository, mod) : null),
+    base: () => textOf(read),
+    read: () => (dirty ? list : null),
+    about: () => t("unfinished-cards", { mod }),
+    words: textOf,
+    put: (held) => {
+      if (held) list = held;
+      else undo();
+    },
+    whole: (held): held is CardList =>
+      isObject(held) && Array.isArray(held.cards),
+    stored: (held) => textOf(held) === textOf(read),
+  });
 </script>
 
 <section aria-label={t("publish-cards-title")}>
@@ -172,6 +192,16 @@
   <p>{t("publish-cards-how", { list: listName })}</p>
   {#if failure}<FailurePanel {failure} onretry={load} />{/if}
   {#if refusal}<p role="alert">{refusal}</p>{/if}
+  {#if list && edit.earlier}
+    <ChangedSince
+      what={t("unfinished-cards", { mod })}
+      now={textOf(list)}
+      kept={textOf(edit.earlier.held)}
+      {disabled}
+      onuse={edit.use}
+      onleave={edit.leave}
+    />
+  {/if}
   {#if list}
     {#each list.cards as card, c (card.name)}
       {@const heading = headingField(card)}

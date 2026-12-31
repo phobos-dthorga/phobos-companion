@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { asks, healthyKit, mockHost, sampleHome } from "./host";
+import { comeBack, halfWritten, remembers } from "./remembering";
 
 const CONTROL_MIN_PX = 44;
 
@@ -262,4 +263,19 @@ test("a repository whose texts cannot be read is told why", async ({
     "no table says where farm's texts are",
   );
   await audit(page);
+});
+
+test("what is typed for a text stands there after a power cut (0.248.0)", async ({
+  page,
+}) => {
+  await open(page);
+  await remembers(page);
+  await page.getByRole("button", { name: "Texts", exact: true }).click();
+  const box = page.getByLabel(/^What is wrong/);
+  await box.fill("half a thought");
+  await comeBack(page);
+  await expect(box).toHaveValue("half a thought");
+  await page.locator("main h1").click();
+  await page.keyboard.press("y");
+  await expect.poll(() => halfWritten(page)).toEqual({});
 });

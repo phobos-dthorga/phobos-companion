@@ -30,6 +30,7 @@
     ModsListing,
   } from "./types";
   import { thisPage } from "../shell/thisPage.svelte";
+  import { keepUnfinished, texts } from "../unfinished/keepUnfinished.svelte";
 
   const { keepWhile, readsAgain } = thisPage();
 
@@ -252,6 +253,14 @@
 
   // A list being saved or loaded, or a name typed for one.
   keepWhile(() => busy || name.trim() !== "");
+  keepUnfinished({
+    key: () => `mod-list-name/${game.id}`,
+    read: () => (name.trim() ? { name } : null),
+    about: () => t("unfinished-list-name", { game: game.name }),
+    words: (held) => held.name,
+    bring: (held) => (name = held?.name ?? ""),
+    whole: texts("name"),
+  });
 </script>
 
 {#if said}

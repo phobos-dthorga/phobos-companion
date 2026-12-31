@@ -5,6 +5,7 @@ import { takeLanguage } from "./lib/i18n/opening";
 import { applyColourAmount, keptColourAmount } from "./lib/theme/colourAmount";
 import { applyTheme, rememberedTheme } from "./lib/theme/runtime";
 import { applyTextSize, keptTextSize } from "./lib/theme/textSize";
+import { takeUp } from "./lib/unfinished/unfinished.svelte";
 
 // House D'thorga underneath everything, then the theme in use last time, so the window draws in it at once (0.33.0); the host's
 // answer then confirms it, or sets the one it holds.
@@ -15,5 +16,6 @@ if (remembered) applyTheme(remembered);
 applyColourAmount(keptColourAmount());
 // Text size (0.168.0): as last time, or 100 %, before the first frame.
 applyTextSize(keptTextSize());
-// Then the language (0.141.0), and only then everything else, so a word or a date written as a page is read is already in it.
-void takeLanguage().then(() => import("./start"));
+// Then the language (0.141.0), and only then everything else, so a word or a date written as a page is read is already in it. Beside it,
+// where the last window was left and what was half written in it (0.248.0), so the first page drawn is that one.
+void Promise.all([takeLanguage(), takeUp()]).then(() => import("./start"));

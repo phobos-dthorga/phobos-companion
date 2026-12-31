@@ -27,6 +27,8 @@
     type PicturesReading,
   } from "./pictures";
   import { thisPage } from "../shell/thisPage.svelte";
+  import { keptUnder } from "../unfinished/unfinished.svelte";
+  import { cardsKey } from "./cardsForm";
 
   const { offerKeys, keepWhile, readsAgain } = thisPage();
 
@@ -62,8 +64,9 @@
   let asking = $state<string[] | null>(null);
   /** The cards whose words Write the text would write, while its question is open (0.179.0); empty means every one. */
   let askingText = $state<string[] | null>(null);
-  /** Whether the card form shows in place of the pictures (0.178.0). */
-  let editing = $state(false);
+  /** Whether the card form shows in place of the pictures (0.178.0): at once where changes to it wait to be saved (0.248.0). */
+  // svelte-ignore state_referenced_locally
+  let editing = $state(keptUnder(cardsKey(game, repository, mod)).length > 0);
   /** Each shown picture's address, by its path and the reading it came with, so a redrawn picture is read again. */
   let shown = $state<Record<string, string | "failed">>({});
   let generation = $state(0);

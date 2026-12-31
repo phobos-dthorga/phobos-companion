@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { healthyKit, mockHost, sampleHome } from "./host";
 import { answer, askedWith, live } from "./liveHost";
+import { comeBack, halfWritten, remembers } from "./remembering";
 
 /**
  * The Tests page's shelves of accepted rows, taking one back, and the week's spot check (0.219.0; phobos-rimworld's slice ta-s5).
@@ -197,4 +198,23 @@ test("a no in the spot check says how the row was accepted, and the lists are re
     verdict: "taken-back",
     spot: "often",
   });
+});
+
+test("a note on a row stands open after a power cut, and goes with its verdict (0.248.0)", async ({
+  page,
+}) => {
+  await open(page);
+  await remembers(page);
+  await page.getByRole("button", { name: "Tests", exact: true }).click();
+  await page.getByRole("button", { name: "Add a note" }).first().click();
+  await page.locator(".note-field input").fill("The sail is torn");
+  await comeBack(page);
+  await expect(page.locator(".note-field input")).toHaveValue(
+    "The sail is torn",
+  );
+  await page
+    .locator("article", { has: page.locator(".note-field") })
+    .getByRole("button", { name: /Failed/ })
+    .click();
+  await expect.poll(() => halfWritten(page)).toEqual({});
 });

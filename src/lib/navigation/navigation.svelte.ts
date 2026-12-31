@@ -45,6 +45,17 @@ function move(next: trails.Trail) {
   nav.trail = next;
 }
 
+/**
+ * Opens the window at the place the last one was left at (0.248.0), before anything is drawn: with Home behind it, so Back has
+ * somewhere to go.
+ */
+export function openAt(where: Place) {
+  const first = place("home", where.game);
+  nav.trail = samePage(first, where)
+    ? { places: [where], at: 0 }
+    : { places: [first, where], at: 1 };
+}
+
 /** Where a page was left, or null when it has not been. */
 export function leftAt(page: PageName, game: string | null): Place | null {
   return left[leftKey(page, game)] ?? null;

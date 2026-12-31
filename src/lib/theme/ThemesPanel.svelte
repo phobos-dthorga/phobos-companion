@@ -25,6 +25,8 @@
   } from "./textSize";
   import CodeColoursPanel from "./CodeColoursPanel.svelte";
   import ThemeMaker from "./ThemeMaker.svelte";
+  import { keptUnder } from "../unfinished/unfinished.svelte";
+  import { MADE_THEME, isMade } from "./making";
   import type { Offered, Theme, ThemeStatus } from "./types";
 
   /**
@@ -38,7 +40,12 @@
   let removing = $state<string | null>(null);
   /** The theme whose other moves are open under More (0.189.0). */
   let more = $state<string | null>(null);
-  let making = $state<Theme | null>(null);
+  /** The theme one is being made from: at once where one half made was kept (0.248.0). */
+  let making = $state<Theme | null>(
+    keptUnder(MADE_THEME)
+      .map(({ content }) => content.part)
+      .find(isMade)?.from ?? null,
+  );
   let said = $state<{ ok: boolean; words: string } | null>(null);
   let amount = $state<ColourAmount>(keptColourAmount());
   let size = $state<TextSize>(keptTextSize());

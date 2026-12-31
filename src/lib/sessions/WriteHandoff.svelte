@@ -1,6 +1,7 @@
 <script lang="ts">
   import { t } from "../i18n/runtime";
   import { thisPage } from "../shell/thisPage.svelte";
+  import { keepUnfinished, texts } from "../unfinished/keepUnfinished.svelte";
   import { writeHandoff } from "./desktopClient";
   import { handoffDraft as draft } from "./drafts.svelte";
 
@@ -22,6 +23,17 @@
   const { locked } = thisPage();
 
   let open = $state(draft.name !== "" || draft.words !== "");
+  keepUnfinished({
+    key: () => "handoff",
+    read: () => (draft.name.trim() || draft.words.trim() ? { ...draft } : null),
+    about: ({ name }) => t("unfinished-handoff", { name: name.trim() || "–" }),
+    words: (held) => held.words || held.name,
+    bring: (held) => {
+      Object.assign(draft, held ?? { name: "", words: "" });
+      open = held !== null;
+    },
+    whole: texts("name", "root", "words"),
+  });
   let saving = $state(false);
   let said = $state<{ words: string; refused: boolean } | null>(null);
   // The project chosen, or the first while that one is on the list no more.

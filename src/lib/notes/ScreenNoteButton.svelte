@@ -5,6 +5,8 @@
   import { capture, hideSecrets } from "../pictures/capture";
   import { pictureOfView } from "../pictures/desktopClient";
   import WindowDialog from "../shell/WindowDialog.svelte";
+  import { keepUnfinished, texts } from "../unfinished/keepUnfinished.svelte";
+  import { tellUnfinished } from "../unfinished/unfinished.svelte";
   import { addressOf } from "../navigation/place";
   import { here } from "../navigation/navigation.svelte";
   import { noteStamp, shownText, textOf, type NoteKind } from "./notes";
@@ -82,6 +84,26 @@
   /** The person's tick that a session may change the edited text's files; never kept from one note to the next. */
   let mayChange = $state(false);
 
+  /** What the words from before were about, while they stand in the box (0.248.0). */
+  let fromBefore = $state<string | null>(null);
+
+  const UNSENT = "screen-note";
+  const done = keepUnfinished({
+    key: () => (note.state === "writing" ? UNSENT : null),
+    read: () =>
+      note.state === "writing" && words.trim() && words !== note.question
+        ? { words, kind: kind as string, about: fromBefore ?? note.about }
+        : null,
+    about: ({ about }) => t("unfinished-note", { about }),
+    words: (held) => held.words,
+    bring: (held) => {
+      words = held?.words ?? "";
+      if (held) kind = held.kind === "question" ? "question" : "off";
+      fromBefore = held?.about ?? null;
+    },
+    whole: texts("words", "kind", "about"),
+  });
+
   const KINDS: { kind: NoteKind; key: string }[] = [
     { kind: "off", key: "note-kind-off" },
     { kind: "question", key: "note-kind-question" },
@@ -131,6 +153,7 @@
       const drawn = sessions ? await draw(part) : null;
       kind = asking ? "question" : "off";
       words = asking ? question : "";
+      fromBefore = null;
       mayChange = false;
       note = {
         state: "writing",
@@ -173,6 +196,7 @@
     });
     URL.revokeObjectURL(preview);
     if (answer.state === "ready") {
+      tellUnfinished(UNSENT, null);
       noteSaves.count += 1;
       const { id, folder } = answer.saved;
       const line = t("note-line", {
@@ -238,6 +262,7 @@
 
   function cancel() {
     if (note.state !== "writing") return;
+    done();
     letGo();
     note = { state: "idle" };
   }
@@ -259,9 +284,12 @@
     });
   });
 
-  // A question's starting words are chosen, so typing replaces them.
+  // A question's starting words are chosen, so typing replaces them; words from before are not, or a key would lose them.
   $effect(() => {
-    if (note.state === "writing" && box) untrack(() => box?.select());
+    if (note.state === "writing" && box)
+      untrack(() => {
+        if (fromBefore === null) box?.select();
+      });
   });
 
   onMount(() => {
@@ -363,6 +391,20 @@
         autofocus
         aria-describedby={note.drawn ? "screen-note-how" : undefined}
       ></textarea>
+      {#if fromBefore !== null}
+        <p class="small">
+          {t("note-from-before", { about: fromBefore })}
+          <button
+            type="button"
+            class="action"
+            onclick={() => {
+              words = "";
+              fromBefore = null;
+              box?.focus();
+            }}>{t("note-start-empty")}</button
+          >
+        </p>
+      {/if}
       {#if asked.editing}
         <p class="muted small">
           {t("note-editing", {

@@ -12,6 +12,8 @@
   import { applyTheme } from "./runtime";
   import type { Offered, Theme, ThemeStatus } from "./types";
   import { thisPage } from "../shell/thisPage.svelte";
+  import { keepUnfinished } from "../unfinished/keepUnfinished.svelte";
+  import { MADE_THEME, isMade, type Made } from "./making";
 
   const { keepWhile } = thisPage();
 
@@ -188,6 +190,7 @@
       };
       return;
     }
+    done();
     onkept(answer.status);
   }
 
@@ -219,6 +222,25 @@
 
   // A theme being made is unsaved until it is kept, which closes this.
   keepWhile(() => true);
+  // Kept from its first change (0.248.0): one only opened has nothing in it to lose.
+  const asText = () => JSON.stringify([name, author, colours]);
+  const start = asText();
+  const done = keepUnfinished<Made>({
+    key: () => MADE_THEME,
+    read: () => (asText() === start ? null : { from, name, author, colours }),
+    about: (made) => t("unfinished-theme", { name: made.name.trim() || "–" }),
+    words: (made) =>
+      [
+        made.name,
+        ...Object.entries(made.colours).map((one) => one.join(" ")),
+      ].join("\n"),
+    bring: (made) => {
+      if (made) ({ name, author, colours } = made);
+      else oncancel();
+      typed = {};
+    },
+    whole: isMade,
+  });
 </script>
 
 <section class="maker" aria-labelledby="theme-maker-title">
@@ -397,7 +419,10 @@
           type="button"
           class="action"
           disabled={working}
-          onclick={oncancel}>{t("themes-cancel")}</button
+          onclick={() => {
+            done();
+            oncancel();
+          }}>{t("themes-cancel")}</button
         >
       </div>
       <div aria-live="polite">

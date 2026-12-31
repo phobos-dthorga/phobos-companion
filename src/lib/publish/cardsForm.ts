@@ -117,3 +117,7 @@ export function filtered(pictures: Offered[], filter: string): Offered[] {
 export function fileName(path: string): string {
   return path.split("/").pop() ?? path;
 }
+
+/** What changes to a card list are kept by until they are saved (0.248.0, `src/lib/unfinished/`). */
+export const cardsKey = (game: string, repository: string, mod: string) =>
+  `card-list/${game}/${repository}/${mod}`;

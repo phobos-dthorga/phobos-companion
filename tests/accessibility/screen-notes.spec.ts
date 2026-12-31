@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { healthyKit, mockHost, sampleHome } from "./host";
+import { comeBack, halfWritten, remembers } from "./remembering";
 
 const NOTES = {
   open: [
@@ -192,4 +193,31 @@ test.describe("Screen notes", () => {
     );
     expect(sent).toBe(0);
   });
+});
+
+test("a note half written is in the next one's box after a power cut, never chosen for typing over (0.248.0)", async ({
+  page,
+}) => {
+  await open(page);
+  await remembers(page);
+  await page.getByRole("button", { name: "Something's off" }).click();
+  const box = page.locator("#screen-note-words");
+  await box.fill("The legend hides");
+  await comeBack(page);
+  await page.getByRole("button", { name: "Something's off" }).click();
+  await expect(box).toHaveValue("The legend hides");
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText(
+    "These words are from before, about Home.",
+  );
+  await box.press("End");
+  await box.pressSequentially(" the bar");
+  await expect(box).toHaveValue("The legend hides the bar");
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag22aa"])
+    .analyze();
+  expect(results.violations.map((v) => v.id)).toEqual([]);
+  await box.press("Control+Enter");
+  await expect(dialog).toHaveCount(0);
+  await expect.poll(() => halfWritten(page)).toEqual({});
 });

@@ -259,7 +259,8 @@ fn median(mut values: Vec<f64>) -> Option<f64> {
 }
 
 /// The rows of one version's openings, one for each page, by name. The program's start is a row of its own, and so is a page read
-/// again on the person's press (0.217.0): "again" and its name, since such a reading takes nothing from memory.
+/// again on the person's press (0.217.0): "again" and its name, since such a reading takes nothing from memory. A start may open on
+/// any page (0.248.0), so how long its first page took is told from those that opened on Home alone, or it would change with the page.
 pub fn rows(openings: &[Opening]) -> Vec<Row> {
     let mut pages: BTreeMap<String, Vec<&Opening>> = BTreeMap::new();
     for opening in openings {
@@ -273,15 +274,20 @@ pub fn rows(openings: &[Opening]) -> Vec<Row> {
     pages.into_iter().map(|(page, openings)| row(&page, &openings)).collect()
 }
 
+const HOME: &str = "home";
+
 fn row(page: &str, openings: &[&Opening]) -> Row {
-    let ready: Vec<&Opening> = openings.iter().copied().filter(|one| one.ready_ms.is_some()).collect();
+    let start = page == "start";
+    let told: Vec<&Opening> = openings.iter().copied().filter(|one| !start || one.page == HOME).collect();
+    let ready: Vec<&Opening> = told.iter().copied().filter(|one| one.ready_ms.is_some()).collect();
+    let before = |of: &dyn Fn(&Opening) -> Option<f64>| median(openings.iter().filter_map(|one| of(one)).collect());
     let middle = |of: &dyn Fn(&Opening) -> Option<f64>| median(ready.iter().filter_map(|one| of(one)).collect());
-    let readable: Vec<f64> = openings.iter().filter_map(|one| one.readable_ms).collect();
+    let readable: Vec<f64> = told.iter().filter_map(|one| one.readable_ms).collect();
     let every = |of: &dyn Fn(&Opening) -> Option<f64>| middle(of).unwrap_or_default();
     Row {
         page: page.to_owned(),
         openings: ready.len() as u64,
-        left: (openings.len() - ready.len()) as u64,
+        left: (told.len() - ready.len()) as u64,
         in_all_ms: openings.iter().filter_map(|one| one.ready_ms.or(one.left_ms)).sum(),
         ready_ms: every(&|one| one.ready_ms),
         slowest_ms: ready.iter().filter_map(|one| one.ready_ms).fold(0.0, f64::max),
@@ -293,8 +299,8 @@ fn row(page: &str, openings: &[&Opening]) -> Row {
         answer_bytes: every(&|one| Some(one.answer_bytes)),
         draw_ms: every(&|one| one.draw_ms),
         memory_bytes: middle(&|one| one.memory_bytes),
-        window_ms: middle(&|one| one.window_ms),
-        scripts_ms: middle(&|one| one.scripts_ms),
+        window_ms: before(&|one| one.window_ms),
+        scripts_ms: before(&|one| one.scripts_ms),
         recording_ms: median(openings.iter().map(|one| one.recording_ms).collect()).unwrap_or_default(),
     }
 }

@@ -48,6 +48,8 @@
   import { shareWords } from "../performance/presentation";
   import CostRanking from "../performance/CostRanking.svelte";
   import { thisPage } from "../shell/thisPage.svelte";
+  import ChangedSince from "../unfinished/ChangedSince.svelte";
+  import { isObject, keepEdit } from "../unfinished/keepUnfinished.svelte";
 
   const { offerKeys, keepWhile, readsAgain } = thisPage();
 
@@ -162,6 +164,50 @@
     drafts[draftKey(game.id, next.listKey)] = next;
   }
 
+  /** The list being made, kept past the program's end (0.248.0): its order, and the last few steps for Undo. */
+  type Made = { order: string[]; history: string[][] };
+  const STEPS_KEPT = 20;
+  const isNames = (held: unknown): held is string[] =>
+    Array.isArray(held) && held.every((one) => typeof one === "string");
+  const listName = () => t("unfinished-list", { game: game.name });
+  const edit = keepEdit<Made>({
+    key: () =>
+      listing && draft?.listKey === listKey
+        ? `mod-list/${game.id}/${listKey}`
+        : null,
+    base: () => JSON.stringify(draft?.was ?? []),
+    read: () =>
+      draft && pending
+        ? { order: draft.order, history: draft.history.slice(-STEPS_KEPT) }
+        : null,
+    about: listName,
+    words: ({ order }) => order.join("\n"),
+    put: (made) => {
+      if (!draft || !listing) return;
+      const next = made
+        ? withoutGone({ ...draft, ...made }, listing)
+        : { draft: throwAway(draft), gone: [] };
+      keep(next.draft);
+      if (next.gone.length > 0) said = goneWords(next.gone);
+    },
+    whole: (held): held is Made =>
+      isObject(held) &&
+      isNames(held.order) &&
+      Array.isArray(held.history) &&
+      held.history.every(isNames),
+    stored: ({ order }) =>
+      JSON.stringify(order) === JSON.stringify([...new Set(draft?.was)]),
+  });
+  function goneWords(gone: string[], names = new Map<string, string>()) {
+    return {
+      text: t("modlist-board-gone", {
+        count: gone.length,
+        names: gone.map((k) => names.get(k) ?? k).join(", "),
+      }),
+      refused: true,
+    };
+  }
+
   /** Each reading has a number, and only the newest one's answer is shown. */
   let request = 0;
   let loading = false;
@@ -203,17 +249,12 @@
       kept &&
       kept.was.length === fresh.was.length &&
       kept.was.every((k, n) => k === fresh.was[n]);
-    if (kept && !same && unsaved(kept))
+    if (kept && !same && unsaved(kept)) {
       said = { text: t("modlist-board-set-aside"), refused: true };
+      edit.setAside({ order: kept.order, history: [] });
+    }
     const left = withoutGone(same ? kept : fresh, read);
-    if (left.gone.length > 0)
-      said = {
-        text: t("modlist-board-gone", {
-          count: left.gone.length,
-          names: left.gone.map((k) => names.get(k) ?? k).join(", "),
-        }),
-        refused: true,
-      };
+    if (left.gone.length > 0) said = goneWords(left.gone, names);
     const first = draft === null;
     keep(left.draft);
     const here = new Set([...left.draft.order, ...read.mods.map((m) => m.key)]);
@@ -639,6 +680,16 @@
     </label>
   {/if}
 
+  {#if edit.earlier}
+    <ChangedSince
+      what={listName()}
+      now={draft.order.map(nameOf).join("\n")}
+      kept={edit.earlier.held.order.map(nameOf).join("\n")}
+      disabled={busy}
+      onuse={edit.use}
+      onleave={edit.leave}
+    />
+  {/if}
   <div
     class="bar"
     class:pending

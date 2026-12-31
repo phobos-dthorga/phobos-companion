@@ -9,6 +9,7 @@ import {
   savedNote,
   sentNote,
 } from "./host";
+import { comeBack, remembers } from "./remembering";
 
 const CONTROL_MIN_PX = 44;
 
@@ -398,3 +399,15 @@ for (const [name, viewport] of [
     });
   });
 }
+
+test("a recording's label stands there after a power cut (0.248.0)", async ({
+  page,
+}) => {
+  await open(page);
+  await remembers(page);
+  await page.keyboard.press("Shift+F");
+  const label = page.locator(".label-field textarea").first();
+  await label.fill("Raid at dusk");
+  await comeBack(page);
+  await expect(label).toHaveValue("Raid at dusk");
+});

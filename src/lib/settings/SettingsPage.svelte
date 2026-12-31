@@ -39,6 +39,7 @@
   import { pluginOn } from "../plugins/state.svelte";
   import PublishingPanel from "../publish/PublishingPanel.svelte";
   import ClosingPanel from "../closing/ClosingPanel.svelte";
+  import ReopeningPanel from "./ReopeningPanel.svelte";
   import ReadingAheadPanel from "./ReadingAheadPanel.svelte";
   import LargePicturesPanel from "./LargePicturesPanel.svelte";
   import PagesKeptPanel from "./PagesKeptPanel.svelte";
@@ -309,6 +310,7 @@
       </section>
     {:else if tab === "games"}
       <ClosingPanel />
+      <ReopeningPanel />
       <ReadingAheadPanel />
       <PagesKeptPanel />
       <LaunchPanel {games} />

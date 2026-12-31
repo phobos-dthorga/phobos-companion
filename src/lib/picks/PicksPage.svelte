@@ -24,8 +24,16 @@
     NONE_REASONS,
     type Placed,
   } from "./presentation";
-  import { NONE, TOP, type PicksList, type PickTry, type Use } from "./types";
+  import {
+    ALL,
+    NONE,
+    TOP,
+    type PicksList,
+    type PickTry,
+    type Use,
+  } from "./types";
   import { thisPage } from "../shell/thisPage.svelte";
+  import { isObject, keepEach } from "../unfinished/keepUnfinished.svelte";
 
   const { here, setFocus, offerKeys, keepWhile, readsAgain, locked } =
     thisPage();
@@ -226,6 +234,52 @@
       Object.keys(choicesOf).length > 0 ||
       Object.values(wordsOf).some((words) => words.trim() !== ""),
   );
+  type Begun = { words: string; choices?: string[]; use?: Use };
+  const isBegun = (held: unknown): held is Begun =>
+    isObject(held) &&
+    typeof held.words === "string" &&
+    (held.use === undefined || held.use === TOP || held.use === ALL) &&
+    (held.choices === undefined ||
+      (Array.isArray(held.choices) &&
+        held.choices.every((one) => typeof one === "string")));
+  keepEach<Begun>({
+    scope: () => "pick",
+    read: () => {
+      const begun: Record<string, Begun> = {};
+      for (const key of new Set([
+        ...Object.keys(wordsOf),
+        ...Object.keys(choicesOf),
+        ...Object.keys(useOf),
+      ])) {
+        const words = wordsOf[key] ?? "";
+        const choices = choicesOf[key];
+        const use = useOf[key];
+        if (words.trim() || choices || use)
+          begun[key] = {
+            words,
+            ...(choices && { choices }),
+            ...(use && { use }),
+          };
+      }
+      return begun;
+    },
+    about: (key) =>
+      t("unfinished-pick", {
+        title: placed.find((one) => keyOf(one) === key)?.pick.title ?? key,
+      }),
+    words: ({ words }) => words,
+    bring: (key, begun) => {
+      delete wordsOf[key];
+      delete choicesOf[key];
+      delete useOf[key];
+      if (!begun) return;
+      wordsOf[key] = begun.words;
+      if (begun.choices) choicesOf[key] = begun.choices;
+      if (begun.use) useOf[key] = begun.use;
+    },
+    whole: isBegun,
+    focus: (pick) => ({ pick }),
+  });
 </script>
 
 <div class="eyebrow accent">{t("picks-kicker")}</div>

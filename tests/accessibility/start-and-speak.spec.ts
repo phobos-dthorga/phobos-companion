@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { healthyKit, mockHost, sampleHome, type Answer } from "./host";
+import { comeBack, halfWritten, remembers } from "./remembering";
 
 /**
  * Handoffs that wait to be started, and messages left for sessions (0.244.0; `docs/starting-and-speaking.md`). Every name is invented and
@@ -432,4 +433,34 @@ test.describe("A message for a session", () => {
     });
     await expect(page.getByRole("region", { name: "Messages" })).toHaveCount(0);
   });
+});
+
+test("a handoff and a message half written stand open after a power cut (0.248.0)", async ({
+  page,
+}) => {
+  await open(page, {
+    handoffs_waiting: { result: { ...QUEUE, handoffs: [] } },
+  });
+  await remembers(page);
+  await page.getByRole("button", { name: "Sessions", exact: true }).click();
+  const waiting = page.getByRole("region", { name: "Waiting to start" });
+  await waiting.getByText("Write a handoff").click();
+  await waiting.getByLabel("Name").fill("Tidy the README");
+  await waiting.getByLabel("Words for the session").fill("Make it shorter.");
+  const every = page.getByRole("region", { name: "Every session" });
+  await every
+    .getByRole("button", { name: "Leave a message: Lamp pictures" })
+    .click();
+  await every.getByLabel("For Lamp pictures").fill("Leave the crane.");
+  await comeBack(page);
+  await expect(waiting.getByLabel("Name")).toHaveValue("Tidy the README");
+  await expect(waiting.getByLabel("Words for the session")).toHaveValue(
+    "Make it shorter.",
+  );
+  await expect(every.getByLabel("For Lamp pictures")).toHaveValue(
+    "Leave the crane.",
+  );
+  await waiting.getByRole("button", { name: "Save to the queue" }).click();
+  await every.getByRole("button", { name: "Leave it", exact: true }).click();
+  await expect.poll(() => halfWritten(page)).toEqual({});
 });

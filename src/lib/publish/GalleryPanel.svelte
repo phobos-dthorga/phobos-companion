@@ -26,6 +26,8 @@
     type GalleryEntry,
   } from "./gallery";
   import { thisPage } from "../shell/thisPage.svelte";
+  import ChangedSince from "../unfinished/ChangedSince.svelte";
+  import { isObject, keepEdit } from "../unfinished/keepUnfinished.svelte";
 
   const { offerKeys, keepWhile, readsAgain } = thisPage();
 
@@ -226,6 +228,80 @@
 
   // A gallery changed and not prepared, or being prepared or sent.
   keepWhile(() => dirty || working !== null);
+
+  /** An order as it is kept: a picture there already by its place in the gallery, one added by its file. */
+  type Order = ReturnType<typeof orderOf>;
+  const storedOrder = $derived(
+    orderOf(galleryState?.wanted ?? galleryState?.base ?? []),
+  );
+  const edit = keepEdit<Order>({
+    key: () =>
+      galleryState && (galleryState.base !== null || !galleryState.itemId)
+        ? `gallery/${game}/${repository}/${mod}`
+        : null,
+    base: () =>
+      JSON.stringify([
+        (galleryState?.base ?? []).map(({ filename }) => filename ?? ""),
+        storedOrder,
+      ]),
+    read: () => (dirty ? orderOf(draft) : null),
+    about: () => t("unfinished-gallery", { mod }),
+    words: (order) =>
+      order
+        .map((one) =>
+          "source" in one
+            ? one.source
+            : (known(one.index)?.filename ?? String(one.index + 1)),
+        )
+        .join("\n"),
+    put: (order) => {
+      if (order) void putOrder(order);
+      else if (galleryState) remember(galleryState);
+    },
+    whole: (held): held is Order =>
+      Array.isArray(held) &&
+      held.every(
+        (one) =>
+          isObject(one) &&
+          (typeof one.index === "number" || typeof one.source === "string"),
+      ),
+    stored: (order) => JSON.stringify(order) === JSON.stringify(storedOrder),
+  });
+  function known(index: number): GalleryEntry | undefined {
+    return [
+      ...(galleryState?.wanted ?? []),
+      ...(galleryState?.base ?? []),
+    ].find((entry) => entry.index === index);
+  }
+  /**
+   * An order from before, put back. The program takes only pictures it has offered in this run, so the ones added then are looked for
+   * again; one that is offered no more, such as a file chosen by hand, is named to be chosen again.
+   */
+  async function putOrder(order: Order) {
+    draft = order.flatMap((one) => {
+      if ("source" in one) return [{ source: one.source }];
+      const entry = known(one.index);
+      return entry ? [entry] : [];
+    });
+    dirty = true;
+    const added = order.flatMap((one) => ("source" in one ? [one.source] : []));
+    if (added.length === 0) return;
+    const [mine, accepted] = await Promise.all([
+      readScreenshots(game),
+      acceptedGalleryPictures(game, repository, mod),
+    ]);
+    const offered = new Set([
+      ...(mine.state === "ready" ? mine.shots.list : []).map(
+        ({ path }) => path,
+      ),
+      ...(accepted.state === "ready" ? accepted.value.list : []).map(
+        ({ path }) => path,
+      ),
+    ]);
+    const gone = added.filter((path) => !offered.has(path));
+    if (gone.length > 0)
+      message = t("unfinished-gallery-again", { files: gone.join(", ") });
+  }
 </script>
 
 <section aria-label={t("publish-gallery-title")}>
@@ -276,6 +352,14 @@
           {/each}
         </div>
       </details>
+    {/if}
+    {#if edit.earlier}
+      <ChangedSince
+        what={t("unfinished-gallery", { mod })}
+        {disabled}
+        onuse={edit.use}
+        onleave={edit.leave}
+      />
     {/if}
     <h4>{t("publish-gallery-order")}</h4>
     {#if draft.length === 0}<p class="muted">

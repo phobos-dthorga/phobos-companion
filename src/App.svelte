@@ -74,6 +74,8 @@
   import PluginOff from "./lib/plugins/PluginOff.svelte";
   import PluginPage from "./lib/plugins/PluginPage.svelte";
   import PlanDialog from "./lib/plugins/PlanDialog.svelte";
+  import LeftOff from "./lib/unfinished/LeftOff.svelte";
+  import { placeIs, settled } from "./lib/unfinished/unfinished.svelte";
   import FirstClose from "./lib/closing/FirstClose.svelte";
   import { jobs } from "./lib/plugins/jobs.svelte";
   import { pluginPages } from "./lib/plugins/added.svelte";
@@ -143,6 +145,9 @@
     // One kept in memory is there already (0.210.0), so nothing is opened.
     untrack(() => openings.choose(next, game, isKept(next, game)));
   });
+
+  // Where the person is, for the next window to open at (0.248.0).
+  $effect(() => placeIs(place));
 
   // The open page's colour (0.126.0, the colour round): its group's, on the root so dialogs and the page list draw with it too.
   $effect(() => {
@@ -263,6 +268,9 @@
     if (selected && scanIsStale(waiting.at, Date.now())) readWaiting(selected);
   }
 
+  /** The window has drawn its first page and still answers after this long. */
+  const SETTLED_MS = 10_000;
+
   let helpOpen = $state(false);
   let goToOpen = $state(false);
 
@@ -336,6 +344,8 @@
     void refresh();
     void loadShortcuts();
     const stopKeeping = startKeeping();
+    // A page that stops the window never lets this run, so the next start doesn't open it again by itself (0.248.0).
+    const settles = setTimeout(() => void settled(), SETTLED_MS);
     // Follow along (0.147.0): where the person's editor is, and places it asks to open, for as long as the window is open.
     void startFollowing();
     const unregister = register({
@@ -404,6 +414,7 @@
     document.addEventListener("visibilitychange", seen);
     return () => {
       stopKeeping();
+      clearTimeout(settles);
       document.removeEventListener("visibilitychange", seen);
       unregister();
       unregisterInDialog();
@@ -518,6 +529,7 @@
     </div>
 
     <main class="canvas">
+      <LeftOff {page} {games} />
       {#if home.state === "ready" && home.home.git_found === false}
         <p class="no-git" role="status">
           {t("home-no-git")}

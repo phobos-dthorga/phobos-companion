@@ -7,6 +7,7 @@
   import { go } from "../navigation/navigation.svelte";
   import { reveal } from "../shell/reveal";
   import { thisPage } from "../shell/thisPage.svelte";
+  import { isText, keepEach } from "../unfinished/keepUnfinished.svelte";
   import { untrack } from "svelte";
   import { onMount } from "svelte";
   import { readList } from "../performance/desktopClient";
@@ -88,6 +89,29 @@
   keepWhile(
     () => busy !== null || (noting !== null && !!notes[noting]?.trim()),
   );
+  keepEach<string>({
+    scope: () => `test/${game.id}`,
+    read: () =>
+      Object.fromEntries(
+        Object.entries(notes).filter(([, words]) => words?.trim()),
+      ),
+    about: (key) => t("unfinished-test", { row: key }),
+    words: (words) => words,
+    bring: (key, words) => {
+      if (words === null) {
+        delete notes[key];
+        if (noting === key) noting = null;
+      } else {
+        notes[key] = words;
+        noting = key;
+      }
+    },
+    whole: isText,
+    focus: (key) => ({
+      repository: key.slice(0, key.lastIndexOf("/")),
+      row: key.slice(key.lastIndexOf("/") + 1),
+    }),
+  });
   let said = $state("");
   /** Where each repository's code notes its rows (kit 1.36.0), read after the lists; missing while read or when it fails. */
   let code = $state<Record<string, CodePlace[]>>({});
@@ -204,6 +228,7 @@
       row.pending = verdict;
     }
     noting = null;
+    if (note) delete notes[key];
     said = t(VERDICT_WORDS[verdict].recorded, { row: row.id });
     if (spot && list.spot_check) {
       list.spot_check.rows = list.spot_check.rows.filter((id) => id !== row.id);

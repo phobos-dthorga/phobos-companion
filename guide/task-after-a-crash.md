@@ -3,9 +3,9 @@ title: Find out what a crash or power cut did
 kind: task
 go: home
 words: crash, crashed, power cut, blackout, unexpected shutdown, crash dump, dmp, zero, zeros, zeroed, damaged file, corrupt, workshop gone, mods gone, steam deleted
-see: page-home, page-reports
+see: page-home, page-reports, task-open-where-you-left-off
 ---
-**Home tells you by itself.** Open **Home**: a note called **After a crash** shows when there is something to say, and nothing otherwise.
+**Home tells you by itself.** After a power cut the Companion [opens on the page you left](task-open-where-you-left-off), and the line at its top has **Go to Home**. Open **Home**: a note called **After a crash** shows when there is something to say, and nothing otherwise.
 
 1. **When a program crashed** since you last looked, and Windows kept a crash dump, the note names each program and when. **Why did it crash?** opens the Reports page at the newest dump's answer; **Got it** puts these away until the next crash.
 2. **When your PC shut down unexpectedly** (a crash, a power cut, holding the power button), the note looks once, by itself, for files the shutdown damaged: a file being written at that moment can come back empty, or its full size with every byte zero, or with a stretch of zeros inside. It takes a few minutes, shows a bar, and changes nothing.

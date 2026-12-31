@@ -59,6 +59,9 @@ const NOT_THE_PAGES: readonly string[] = [
   "activity",
   "pages_kept",
   "look_for_changes",
+  "reopening_at",
+  "reopening_settled",
+  "unfinished_item",
 ];
 
 /** The answer is on screen once the frame after the one that drew it begins. */

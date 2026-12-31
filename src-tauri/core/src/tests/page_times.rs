@@ -188,6 +188,19 @@ fn a_page_is_its_middle_opening_and_a_start_is_not_the_pages() {
 }
 
 #[test]
+fn a_start_that_opened_on_another_page_says_nothing_of_how_long_home_takes() {
+    let started = |page: &str, ready: f64, window: f64| {
+        let mut opening = one(page, "start", Some(ready), None);
+        opening.window_ms = Some(window);
+        opening
+    };
+    let all = [started("home", 1_000.0, 700.0), started("atlas", 9_000.0, 900.0), started("home", 1_200.0, 800.0)];
+    let row = rows(&all).remove(0);
+    assert_eq!((row.openings, row.left, row.ready_ms, row.slowest_ms), (2, 0, 1_100.0, 1_200.0));
+    assert_eq!(row.window_ms, Some(800.0), "what came before the page is every start's");
+}
+
+#[test]
 fn something_to_read_is_told_apart_from_being_ready() {
     let folder = Folder::new();
     let times = times(&folder, "1.0.0");

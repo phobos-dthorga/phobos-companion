@@ -59,6 +59,7 @@ pub mod starters;
 pub mod terminals;
 pub mod themes;
 pub mod time;
+pub mod unfinished;
 pub mod watched;
 
 use std::path::{Path, PathBuf};

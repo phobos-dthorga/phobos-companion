@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { asks, healthyKit, mockHost, sampleHome } from "./host";
+import { comeBack, remembers } from "./remembering";
 
 const CONTROL_MIN_PX = 44;
 
@@ -134,3 +135,15 @@ for (const [name, viewport] of [
     });
   });
 }
+
+test("a watch's label stands there after a power cut (0.248.0)", async ({
+  page,
+}) => {
+  await open(page, false);
+  await remembers(page);
+  await page.keyboard.press("u");
+  const label = page.locator(".label-field textarea").first();
+  await label.fill("Ten caravans");
+  await comeBack(page);
+  await expect(label).toHaveValue("Ten caravans");
+});

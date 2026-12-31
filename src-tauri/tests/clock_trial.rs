@@ -14,6 +14,7 @@ fn main() {
 
 #[cfg(windows)]
 mod trial {
+    use companion_core::unfinished::{HERE, Item};
     use phobos_companion_lib::by_the_clock;
     use std::path::Path;
     use std::sync::atomic::{AtomicU32, Ordering};
@@ -66,9 +67,27 @@ mod trial {
         by_the_clock::open(app);
         until("the window is back", || !gone());
         watch();
+        // Told a moment before the close, as a person who types and closes at once (0.248.0).
+        let place = "dthorga://chat/sample";
+        assert_eq!(HERE.open(data).place, None);
+        HERE.settled();
+        HERE.at(place).unwrap();
+        let half = Item {
+            address: place.to_owned(),
+            about: "A message".to_owned(),
+            begins: "Half a".to_owned(),
+            content: serde_json::json!({ "words": "Half a sentence" }),
+        };
+        HERE.item("chat/sample", Some(half.clone())).unwrap();
         close(app);
         until("a second close asks nothing", gone);
         assert_eq!(ASKED.load(Ordering::SeqCst), 2);
+        // The window's end wrote it before anything of it went, and the next one finds it.
+        thread::sleep(Duration::from_millis(300));
+        let left = HERE.open(data);
+        assert_eq!((left.place.as_deref(), left.suddenly), (Some(place), false));
+        assert_eq!(left.items.iter().map(|one| &one.item).collect::<Vec<_>>(), [&half]);
+        HERE.settled();
 
         by_the_clock::open(app);
         until("the window is back again", || !gone());

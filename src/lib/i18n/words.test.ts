@@ -112,6 +112,7 @@ const ASKING = [
   "src/lib/updates/*.svelte",
   "src/lib/cleanup/*.svelte",
   "src/lib/i18n/LanguagePanel.svelte",
+  "src/lib/unfinished/ChangedSince.svelte",
 ];
 /** Words of theirs that warn of nothing: a page's name, Back, "Copied". */
 const PLAIN = /^(?:action|copy|page|problems)-/;

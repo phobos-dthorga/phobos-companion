@@ -255,6 +255,19 @@ nothing.
 - `tests/clock_trial.rs` closes and opens a real, hidden window by the same code.
 - **Anything new that lives as long as the window** is let go in `let_go`; anything that must go on starts in `setup`, never in the window.
 
+**The window opens where the person left it** (`src-tauri/core/src/unfinished.rs`, `src/lib/unfinished/`, 0.248.0):
+
+- `main.ts` asks `reopening_open` before it draws: the page left, how the last window ended, and every half-written thing.
+- The App tells each place (`placeIs`); a part tells what it holds (`keepEach`, `keepUnfinished`, `keepEdit`). `Keeper` writes both within
+  half a second on its own thread, and `closed` at once as the window goes.
+- **A page that stops the window is not opened twice**: the place is kept as `opening` until the window has answered for ten seconds.
+  One that ended before that opens Home, and says which page it was.
+- **An edit of something stored** (`keepEdit`) keeps what it started from. When that has changed since, the edit is set aside and
+  `ChangedSince.svelte` shows both; nothing stored is written until the person saves.
+- `LeftOff.svelte` is the line at the top; `ReopeningPanel.svelte` has the switches, and lists what is kept.
+- `neverKept.test.ts` lists every part that takes words and keeps none, each with its reason. A part with a secret box may not
+  import any of this. `core/tests/power_cut.rs` ends a writing process mid-write, twelve times, and reads what is left.
+
 **The Explorer's long-running kit** (`serve.rs`; `src-tauri/src/explorer_page.rs`):
 
 1. `Served::start` runs the game's `look-serve` (found by the `look-inside` surface, `runs`) with its input kept
@@ -279,7 +292,7 @@ check as the press.
   settings and mod-list backups there, finding it with its own `paths.companion_data`
   (`external/phobos-modkit/python/phobos_modkit/paths.py`). The table says which.
 - **Small choice files are written whole**, through a `.tmp` file and a rename (`prefs::write_json`,
-  `src-tauri/core/src/prefs.rs`).
+  `src-tauri/core/src/prefs.rs`), and the new file is on the disk before the rename (0.248.0): a power cut leaves the old one or the new one.
 - **Answer files are appended**, one JSON line each, and the last line for a thing decides.
 
 **One table for every place:** its rows down to `EBWebView/` are inside the data folder; the rows after it are elsewhere.
@@ -308,6 +321,9 @@ check as the press.
 | `plugins/kept/<id>/` | The plugin's own tools | Its reports, when its folder was allowed | Removed only on Remove it and what it kept |
 | `online.json` | Core, `online.rs` | Settings → Going online | A kind from `KINDS`; `prefs` |
 | `closing.json` | Host, `by_the_clock.rs` | The first close's question; Settings → Games, When you close the window | Stays or not (starts at staying), and whether it was asked; `prefs` |
+| `reopening.json` | Core, `unfinished.rs` | Settings → Games, Open where you left off | Two switches, both starting on; `prefs` |
+| `where-you-were.json` | Core, `unfinished.rs` | Each place shown, **without a press**; the window opening, answering, closing | One address, and how that window stands; within half a second, and at once on closing; gone while its switch is off |
+| `unfinished/<hash of its key>.json` | Core, `unfinished.rs` | Words typed or changes made in a part that keeps them, **without a press** | One file for each half-written thing, ≤ 1 MB, at most 500; written whole. Removed when it is finished, or on **Let go**, never by its age. **Never what a secret box holds** |
 | `back-by-the-clock` | Host, `by_the_clock.rs` | An update installs from the clock | Empty; read once and removed at the next start; one older than 30 minutes counts for nothing |
 | `note-by-mail.json` | Core, `note_mail.rs` | Settings → Going online, A note by e-mail; each note sent or refused | Addresses, server, quiet hours and the last count. **Never the password**, which is in the key store |
 | `publishing.json` | Host, `publish_page.rs` | Settings → Publishing | `prefs` |

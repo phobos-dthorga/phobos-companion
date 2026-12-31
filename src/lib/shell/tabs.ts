@@ -34,7 +34,15 @@ export const PAGE_TABS: Partial<Record<PageName, Tab[]>> = {
     {
       id: "games",
       words: "settings-tab-games",
-      panels: ["closing", "games", "folder", "ahead", "pages-kept", "launch"],
+      panels: [
+        "closing",
+        "reopening",
+        "games",
+        "folder",
+        "ahead",
+        "pages-kept",
+        "launch",
+      ],
     },
     {
       id: "setup",

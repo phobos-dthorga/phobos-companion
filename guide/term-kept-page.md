@@ -3,7 +3,7 @@ title: Pages kept in memory
 kind: term
 go: settings?tab=games&panel=pages-kept
 words: look again, read again, refresh, R key, kept page, keep pages, memory, RAM, go back, instant, reload, previous page, as I left it, something changed while you were away
-see: page-settings, task-go-back, task-slow-pages, term-last-reading
+see: page-settings, task-open-where-you-left-off, task-go-back, task-slow-pages, term-last-reading
 ---
 **The last page you left stays as it was, so going back to it is instant**: the same tab, filters, choice and place on the page. **Back**, its key and its name in the list all return you there. Press the name again while you are on the page to go to its start.
 
@@ -21,6 +21,8 @@ see: page-settings, task-go-back, task-slow-pages, term-last-reading
 - While less than a tenth of this PC's memory is free.
 
 A page with something unsaved, or a job running, always stays. A plugin's own page never does.
+
+**Closing the window lets them all go.** The next one [opens on the page you left](task-open-where-you-left-off), with your half-written words, and reads the rest again.
 
 ### What the check cannot see
 A game starting or closing, and anything online. **Look again** (**R**) does: it reads everything the page shows, except what comes from the internet while its switch is off in [Going online](task-going-online).

@@ -2,6 +2,8 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { asks, healthyKit, mockHost, sampleHome } from "./host";
+import { answer, live } from "./liveHost";
+import { comeBack, halfWritten, remembers } from "./remembering";
 
 const LIST = {
   waiting: 1,
@@ -188,4 +190,32 @@ test.describe("Decisions", () => {
     }
     await audit(page);
   });
+});
+
+test("an answer begun stands on its card after a power cut, until it is sent (0.248.0)", async ({
+  page,
+}) => {
+  await open(page);
+  await live(page);
+  await remembers(page);
+  await page.keyboard.press("d");
+  const card = page.getByRole("article", {
+    name: "Which colour should the sample lamp be?",
+  });
+  await card.getByRole("radio", { name: "Something else" }).check();
+  await card.getByLabel("What would you like instead?").fill("Green");
+  await comeBack(page);
+  await expect(
+    card.getByRole("radio", { name: "Something else" }),
+  ).toBeChecked();
+  await expect(card.getByLabel("What would you like instead?")).toHaveValue(
+    "Green",
+  );
+  // The list read again no longer has the card, as after a real answer.
+  await answer(page, { decisions_list: { waiting: 0, repositories: [] } });
+  await card.getByRole("button", { name: "Decide" }).click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Decided:" }),
+  ).toBeVisible();
+  await expect.poll(() => halfWritten(page)).toEqual({});
 });

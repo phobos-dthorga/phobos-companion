@@ -88,7 +88,7 @@ mod works_page;
 
 use companion_core::failure::{Failure, FailureCode};
 use companion_core::note_mail;
-use companion_core::{changed, held_answers, kit, lanes, page_times, ready};
+use companion_core::{changed, held_answers, kit, lanes, page_times, ready, unfinished};
 use std::time::Instant;
 use tauri::Manager;
 use tauri::ipc::Channel;
@@ -454,6 +454,8 @@ async fn run_report(
 /// What closing the program does first: a snapshot of the running game is never left held (owner's choice, 20 Nov 2026), and an
 /// agent ends with everything it started. Install now (0.85.0) does it too, before the installer takes over.
 fn before_exit() {
+    // Where the person was and what they had half written, first (0.248.0): Windows gives a program little time as it shuts down.
+    unfinished::HERE.closed();
     // The page being timed is kept (0.208.0).
     page_times::HERE.end();
     explorer_page::release_at_exit();
@@ -463,6 +465,39 @@ fn before_exit() {
     companion_core::at_work::HERE.end();
     // And those begun beforehand hold the very Python an update writes over (0.215.0).
     ready::HERE.end();
+}
+
+/// What the last window left (0.248.0, `companion_core::unfinished`): the page to open on, and everything half written. Asked once, as
+/// a window opens, before it draws anything.
+#[tauri::command]
+async fn reopening_open(app: tauri::AppHandle) -> Result<unfinished::Opened, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || Ok(unfinished::HERE.open(&data))).await
+}
+
+/// The window has drawn its first page and answers.
+#[tauri::command]
+fn reopening_settled() {
+    unfinished::HERE.settled();
+}
+
+/// The person is on this page now. Answers why the last writing failed, when it did.
+#[tauri::command]
+async fn reopening_at(address: String) -> Result<Option<String>, Failure> {
+    blocking(move || unfinished::HERE.at(&address)).await
+}
+
+/// Something half written as it stands now, or none once it is finished or let go. Answers as `reopening_at`.
+#[tauri::command]
+async fn unfinished_item(key: String, item: Option<unfinished::Item>) -> Result<Option<String>, Failure> {
+    blocking(move || unfinished::HERE.item(&key, item)).await
+}
+
+/// Keeps the person's choice of what is kept for the next opening.
+#[tauri::command]
+async fn choose_reopening(app: tauri::AppHandle, place: bool, words: bool) -> Result<unfinished::Choice, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || unfinished::HERE.choose(&data, unfinished::Choice { place, words })).await
 }
 
 /// What closing the window does, and whether the program starts with the system (0.246.0, `by_the_clock`).
@@ -4121,6 +4156,11 @@ pub fn run() {
             report_their_form,
             report_open_issue,
             report_theirs,
+            reopening_open,
+            reopening_settled,
+            reopening_at,
+            unfinished_item,
+            choose_reopening,
             closing_status,
             choose_closing,
             choose_with_system,

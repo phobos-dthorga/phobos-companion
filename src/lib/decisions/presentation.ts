@@ -92,3 +92,7 @@ export function grouped(list: DecisionsList) {
     }))
     .filter((r) => r.refusal || r.open.length + r.answered.length > 0);
 }
+
+/** What an answer begun and not sent is kept by (0.248.0, `src/lib/unfinished/`). */
+export const answerKey = (repository: string, id: string) =>
+  `decision/${repository}/${id}`;

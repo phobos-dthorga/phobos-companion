@@ -11,6 +11,7 @@
   import type { Failure } from "../shell/types";
   import DecisionCard from "./DecisionCard.svelte";
   import {
+    answerKey,
     answersToTell,
     byRecord,
     chosenLabel,
@@ -20,6 +21,7 @@
   import { readSetUp } from "../sessions/desktopClient";
   import { answerDecision, readDecisions } from "./desktopClient";
   import { thisPage } from "../shell/thisPage.svelte";
+  import { tellUnfinished } from "../unfinished/unfinished.svelte";
 
   const { here, readsAgain } = thisPage();
 
@@ -118,6 +120,7 @@
           : t("decisions-done-untold", { question, repository }),
       };
       changing = null;
+      tellUnfinished(answerKey(repository, id), null);
     }
     await load();
   }

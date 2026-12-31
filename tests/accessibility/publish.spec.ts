@@ -4,6 +4,7 @@ import type { Page } from "@playwright/test";
 import type { Answer } from "./host";
 import { answer, askedWith, live } from "./liveHost";
 import { asks, healthyKit, mockHost, sampleHome, SAMPLE_PNG } from "./host";
+import { comeBack, halfWritten, remembers } from "./remembering";
 
 /**
  * The Publish page (0.69.0), against a stand-in host: nothing here reaches Steam, and the stand-in's upload only answers. Mods,
@@ -848,4 +849,151 @@ test("Look again never takes words typed in a mod's page, and reads the page whe
   await words.fill(pageText.text);
   await lookAgain.click();
   await expect(words).toHaveValue("Theirs");
+});
+
+const bbcode = (page: Page) =>
+  page.getByRole("textbox", { name: "The page, in Steam's BBCode" });
+
+test("a page not saved stands in its editor after a power cut (0.248.0)", async ({
+  page,
+}) => {
+  await open(page);
+  await live(page);
+  await remembers(page);
+  await page.keyboard.press("Shift+W");
+  await bbcode(page).fill("Words of my own");
+  await comeBack(page);
+  await expect(bbcode(page)).toHaveValue("Words of my own");
+  await page
+    .getByRole("button", { name: "Undo", exact: false })
+    .first()
+    .click();
+  await expect(bbcode(page)).toHaveValue(pageText.text);
+  expect(await halfWritten(page)).toEqual({});
+});
+
+test("a page whose file changed since is not written over: both are kept until the person says (0.248.0)", async ({
+  page,
+}) => {
+  await open(page);
+  await live(page);
+  await remembers(page);
+  await page.keyboard.press("Shift+W");
+  await bbcode(page).fill("Words of my own");
+  // The file is another one by the time the window is back.
+  await page.addInitScript(
+    (theirs) => (window.host.now.publish_page_text = theirs),
+    { ...pageText, text: "Theirs" },
+  );
+  await comeBack(page);
+  const since = page.getByRole("region", {
+    name: "Your unsaved changes from before",
+  });
+  await expect(since).toBeVisible();
+  await expect(bbcode(page)).toHaveValue("Theirs");
+  await audit(page);
+  await comeBack(page);
+  await expect(since).toBeVisible();
+  // What is typed meanwhile is kept beside it.
+  await bbcode(page).fill("Theirs, and mine");
+  expect(Object.values(await halfWritten(page)).sort()).toEqual([
+    "Theirs, and mine",
+    "Words of my own",
+  ]);
+  await since.getByRole("button", { name: "Put my changes in" }).click();
+  await expect(bbcode(page)).toHaveValue("Words of my own");
+  await since.getByRole("button", { name: "Let my changes go" }).click();
+  await since.getByRole("button", { name: "Yes, let it go" }).click();
+  await expect(since).toHaveCount(0);
+  expect(Object.values(await halfWritten(page))).toEqual(["Words of my own"]);
+});
+
+test("a gallery's order not prepared is back after a power cut, and names a picture to choose again (0.248.0)", async ({
+  page,
+}) => {
+  await open(page);
+  await remembers(page);
+  await page.keyboard.press("Shift+W");
+  await page.getByRole("tab", { name: "Gallery", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Move up: picture 2", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Choose a file…", exact: true })
+    .click();
+  await expect(page.locator(".gallery-order li")).toHaveCount(3);
+  await comeBack(page);
+  await expect(page.locator(".gallery-order li")).toHaveCount(3);
+  await expect(page.getByText(/^Your order is back/)).toContainText(
+    "X:/chosen.png",
+  );
+  expect(Object.keys(await halfWritten(page))).toHaveLength(1);
+});
+
+test("a card list not saved, and what a picture should show, are back after a power cut (0.248.0)", async ({
+  page,
+}) => {
+  const tile = { label: "Hut", line: "", card: "features", index: 0 };
+  const pictures = {
+    list: "workshop/SampleBase/cards.json",
+    check: {
+      ok: true,
+      lists: [],
+      totals: {
+        pictures: 1,
+        stale: 0,
+        emptyTiles: 1,
+        typedFigures: 0,
+        untrackedWords: 0,
+      },
+    },
+    gaps: {
+      list: "workshop/SampleBase/cards.json",
+      settings: "config/night.json",
+      nextNight: 2,
+      nextFile: "night-2.json",
+      tiles: [
+        {
+          ...tile,
+          state: "gap",
+          request: null,
+          entry: null,
+          subject: null,
+          shipsAs: null,
+          tries: 0,
+          references: [],
+        },
+      ],
+      counts: { gap: 1, waiting: 0, tried: 0, declined: 0, arrived: 0 },
+    },
+  };
+  const spec = {
+    cards: [{ name: "features", layout: "grid", headline: "What it adds" }],
+  };
+  await open(page, false, {
+    publish_pictures_read: { result: pictures },
+    publish_pictures_list: { result: { list: pictures.list, spec } },
+    publish_pictures_offered: {
+      result: { pictures: [], folders: [], cut: false },
+    },
+  });
+  await remembers(page);
+  await page.keyboard.press("Shift+W");
+  await page.getByRole("tab", { name: "Pictures", exact: true }).click();
+  const seen = page.getByLabel("What is seen in Hut");
+  await seen.fill("A small white hut above the waves");
+  await comeBack(page);
+  await expect(seen).toHaveValue("A small white hut above the waves");
+  await page.getByRole("button", { name: "Edit the cards" }).click();
+  const headline = page.getByLabel("Headline", { exact: true });
+  await headline.fill("What it brings");
+  // The form is open again by itself, since changes to it wait.
+  await comeBack(page);
+  await expect(headline).toHaveValue("What it brings");
+  expect(Object.keys(await halfWritten(page))).toHaveLength(2);
+  await page.getByRole("button", { name: "Undo changes" }).click();
+  await expect(headline).toHaveValue("What it adds");
+  await expect
+    .poll(async () => Object.values(await halfWritten(page)))
+    .toEqual(["A small white hut above the waves"]);
 });

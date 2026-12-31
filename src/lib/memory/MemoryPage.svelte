@@ -38,6 +38,7 @@
   import type { ReportReading, StatusData, StatusReading } from "./types";
   import { beginWatch, startedFor } from "./watching.svelte";
   import { thisPage } from "../shell/thisPage.svelte";
+  import { keepUnfinished, texts } from "../unfinished/keepUnfinished.svelte";
 
   const {
     here,
@@ -303,6 +304,17 @@
 
   // A watch this window started, or words typed for a mark or a watch.
   keepWhile(() => myWatchRunning || markText !== "" || label !== "");
+  keepUnfinished({
+    key: () => `memory/${game.id}`,
+    read: () => (markText.trim() || label.trim() ? { label, markText } : null),
+    about: () => t("unfinished-memory", { game: game.name }),
+    words: (held) => [held.label, held.markText].filter(Boolean).join("\n"),
+    bring: (held) => {
+      label = held?.label ?? "";
+      markText = held?.markText ?? "";
+    },
+    whole: texts("label", "markText"),
+  });
 </script>
 
 <div class="eyebrow accent">{t("memory-kicker")}</div>

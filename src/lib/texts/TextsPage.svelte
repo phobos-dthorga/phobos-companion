@@ -34,6 +34,7 @@
   import TextView from "./TextView.svelte";
   import type { Answers, Reading, Text } from "./types";
   import { thisPage } from "../shell/thisPage.svelte";
+  import { isObject, keepEach } from "../unfinished/keepUnfinished.svelte";
 
   const { here, setFocus, offerKeys, keepWhile, readsAgain, lockWhile } =
     thisPage();
@@ -68,6 +69,8 @@
   /** What is chosen and typed for each text until it is kept, so that moving to another text and back loses nothing. */
   let chosen = $state<Record<string, Answers>>({});
   let notes = $state<Record<string, string>>({});
+  /** The repository they are for: another's never go by its name. */
+  let answersFor = $state<string | null>(null);
 
   /** Each reading has a number, and only the newest one's answer is shown. */
   let asked = 0;
@@ -138,6 +141,7 @@
       keptAt = null;
       chosen = {};
       notes = {};
+      answersFor = repository;
       folder = "";
       told = null;
       top = PAGE;
@@ -265,6 +269,36 @@
     () =>
       saving || Object.keys(chosen).length > 0 || Object.keys(notes).length > 0,
   );
+  type Begun = { answers?: Answers; note: string };
+  keepEach<Begun>({
+    scope: () => (answersFor === null ? null : `text/${answersFor}`),
+    read: () => {
+      const begun: Record<string, Begun> = {};
+      for (const id of new Set([
+        ...Object.keys(chosen),
+        ...Object.keys(notes),
+      ])) {
+        const note = notes[id] ?? "";
+        if (chosen[id] || note.trim())
+          begun[id] = { note, ...(chosen[id] && { answers: chosen[id] }) };
+      }
+      return begun;
+    },
+    about: (id) => t("unfinished-text", { id }),
+    words: ({ note }) => note,
+    bring: (id, begun) => {
+      delete chosen[id];
+      delete notes[id];
+      if (!begun) return;
+      if (begun.answers) chosen[id] = begun.answers;
+      if (begun.note) notes[id] = begun.note;
+    },
+    whole: (held): held is Begun =>
+      isObject(held) &&
+      typeof held.note === "string" &&
+      (held.answers === undefined || isObject(held.answers)),
+    focus: (text) => ({ repository: answersFor ?? "", text }),
+  });
 </script>
 
 <div class="eyebrow accent">{t("texts-kicker")}</div>

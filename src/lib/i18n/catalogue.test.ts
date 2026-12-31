@@ -36,7 +36,11 @@ describe("the message catalogue", () => {
   });
 
   it("has no key the code never mentions", () => {
-    expect(keys.filter((key) => !code.includes(`"${key}"`))).toEqual([]);
+    // Read once for every name in quotes: a search of all the code for each key grew past GitHub's five seconds (31 Dec 2026).
+    const named = new Set(
+      [...code.matchAll(/"(?=([\w.-]+)")/g)].map((match) => match[1]),
+    );
+    expect(keys.filter((key) => !named.has(key))).toEqual([]);
   });
 
   it("counts in words a person would say", () => {

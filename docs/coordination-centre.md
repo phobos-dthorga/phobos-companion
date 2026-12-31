@@ -5,6 +5,7 @@ story](night-story.md), [the coordinator](coordinator.md), and [a first run for 
 speak to a session, have the owner's go of 31 Dec 2026** (to open one in VS Code where they press Enter, and to hand one a pointer) **and no
 design yet**; what the makers allow for both is [researched](starting-and-speaking-research.md). Codex is
 [researched](codex-research.md), not designed. **Where every goal here stands, and what would meet it, is [meeting-the-goals.md](meeting-the-goals.md).**
+**Seeing it from away, on a phone**, is a design of its own from 31 Dec 2026: [companion-squared.md](companion-squared.md).
 
 Marks: **[O]** the owner's words or choice, **[A]** the agent's view or sketch, for the owner to revise.
 

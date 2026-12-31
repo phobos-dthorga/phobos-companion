@@ -153,3 +153,7 @@ cover three of the five." **Look again before 31 Jan 2027, and before using it**
 - **Prices**, other than AgentVera's.
 - **How many small rivals there are**, and how many people use them. GitHub's search finds them unevenly.
 - **What Kith does next.** A list of "which agent needs you" is planned for its version 0.6.0 [C]. **Look again each month** [A].
+
+**On a phone** (read 31 Dec 2026 for [companion-squared.md](companion-squared.md)) [C]: Claude Code's Remote Control and Codex through ChatGPT's app each
+speak to a session, and so do Happy, Paseo, HAPI, Orca and Paradev. amux shows a board, Kilo a morning summary, Zaivern Code claims. **None was
+found that shows the line, claims, landings, held questions and the night together.** Look again before saying so in public [A].

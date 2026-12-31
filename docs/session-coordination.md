@@ -3,7 +3,7 @@
 **Status (30 Dec 2026): sc-s1 to sc-s8 are built** (phobos-modkit 1.363.0 to 1.371.0, Companion 0.235.0 and 0.236.0), on the owner's goes of
 the same day: "I want you to go through, `sc-s2`, towards, `sc-s4`, sequentially", then "I want to get as much of, "Coordinating many sessions
 at once", built in one go with the fewest sessions". **sc-s10 is built too**, in kit 1.372.0 (by card: "Design it and build it").
-sc-s9 is a sketch. [What building them changed](#what-building-changed). The slices are in phobos-rimworld's `config/designs/sc.json`, so the **Designs** page shows them.
+sc-s9 is a sketch. **[What a day of landings showed](landings-measured.md)** adds sc-s11 to sc-s15; none has a go. [What building them changed](#what-building-changed). The slices are in phobos-rimworld's `config/designs/sc.json`, so the **Designs** page shows them.
 
 **The owner's requests** (30 Dec 2026): "It seems as if all the many active sessions could benefit from some coordination"; "see if we can
 get Companion to do this deterministically as much as possible in a future feature addition"; of questions that hold a session up,
@@ -168,7 +168,7 @@ on each other. Rule 3 is what bounds that: it goes after three such, however lon
 
 | # | The rule |
 | --- | --- |
-| SC43 | **Away** is on after 30 minutes with no key or mouse, or at once by the button **I'm off to sleep**. The next key ends the first. The button is ended by **I'm here** on Home, or by the first key after four hours without one, so a bumped mouse at night does not end it [A] |
+| SC43 | **Away** is on after 30 minutes with no key or mouse, or at once by the button **I'm off to sleep**. The next key ends the first. The button is ended by **I'm here** on Home, or by the first key after four hours without one, so a bumped mouse at night does not end it [A]. An answer given from a phone will not end it either ([companion-squared.md](companion-squared.md), SQ23: designed, not built) |
 | SC44 | **A question card is turned back with words**: write it on the Decisions page with your lean and every option, then go on with what does not depend on it. If all of it does, end the turn and say so. Claude Code documents that its hooks see this tool and may refuse it with words the session reads [C, [its hooks](https://code.claude.com/docs/en/hooks)] |
 | SC45 | **A request for permission is answered "no, find another way"**, never yes. What truly needs it is written down for the morning. **To try first**: the same page gives a hook for this, but does not say in so many words that it runs in VS Code, where the owner works |
 | SC46 | **A card already open when the owner leaves stays open**: no program can take it back [C]. So the button first lists the sessions waiting for an answer |

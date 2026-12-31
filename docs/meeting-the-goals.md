@@ -121,7 +121,8 @@ real load, and the research found no rival with a workload of its own to test ag
   no server of ours, and refuses gifts. Lemon Squeezy is closing.
 - **Nobody read charges one person for the program on their own computer** [C]. What is sold: sync, the cloud, a phone, teams, the night.
   The night is ours already, and free.
-- **What can fairly be sold is what costs us to keep running** [A]: a note to a phone, the story sent somewhere, work for teams.
+- **What can fairly be sold is what costs us to keep running** [A]: the story sent somewhere, work for teams. A note to a phone need not cost us
+  a server, as was thought ([companion-squared.md](companion-squared.md)).
 
 **Options, my lean first** [A]: a Sponsor link in About and the README (`cc-s18`, card `cc-giving`); no extra chosen until SignPath has
 answered (`cc-s19`, card `cc-extra-first`).

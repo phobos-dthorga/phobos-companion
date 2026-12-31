@@ -60,7 +60,9 @@ no program to the Companion: a link in About and the README is all.
 charges one person for the program on their own computer.** That agrees with the owner's first idea: everything one person needs stays free.
 
 **For the Companion** [A]: AgentVera sells the night; ours is free and is what sets it apart, so it should stay so. What costs us to keep
-running is what can fairly be sold: anything needing a server (a note to a phone, the night's story sent somewhere), or work for teams.
+running is what can fairly be sold: anything needing a server (the night's story sent somewhere), or work for teams. **Corrected the same day**:
+this said a note to a phone needs a server of ours. It need not ([companion-squared-research.md](companion-squared-research.md)), so the
+agent leans to keeping the phone app free.
 
 ## Licences for "free core, paid extras"
 

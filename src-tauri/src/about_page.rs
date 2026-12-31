@@ -60,6 +60,8 @@ pub struct About {
     /// The installer built for the repository's version, when it is not this one and has been built.
     pub installer: Option<String>,
     pub libraries: Vec<Library>,
+    /// Where people may give, each only once its address is set (0.243.0, `giving`).
+    pub giving: Vec<crate::giving::Way>,
 }
 
 /// Everything the page shows; whatever cannot be read is left out, never a failure.
@@ -95,6 +97,7 @@ pub fn read(data_folder: Option<PathBuf>) -> About {
         newer: newer_than(&version_notes(&newest), VERSION),
         installer,
         libraries: libraries(NOTICES),
+        giving: crate::giving::ways(),
     }
 }
 

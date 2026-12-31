@@ -40,7 +40,7 @@
   import { plus, scanIsStale } from "./lib/shell/waiting";
   import WherePage from "./lib/home/WherePage.svelte";
   import NotForTools from "./lib/home/NotForTools.svelte";
-  import { pageServes } from "./lib/home/kinds";
+  import { holdsNoGame, pageServes } from "./lib/home/kinds";
   import { VERSION } from "./lib/about/version";
   import { readHome } from "./lib/home/desktopClient";
   import { formatTime } from "./lib/home/presentation";
@@ -499,6 +499,7 @@
       <PageRail
         {page}
         kind={selected?.kind}
+        noGame={home.state === "ready" && holdsNoGame(games)}
         {counts}
         {marks}
         own={pluginPages(selected?.id ?? null)}

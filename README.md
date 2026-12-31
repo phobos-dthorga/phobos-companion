@@ -1,9 +1,14 @@
 # D'thorga Companion
 
-**One desktop program for every game you mod** (search for it as dthorga too). It shows when you last worked on each game, what
-you did, what changed in your mods and their code, what your saves and logs say, and what is ready to play, without typing a
-command. It can also install, back up and publish your mods, always on your press. **If you work with agent
-sessions such as Claude Code**, it shows who is at work and what they did while you were away, with no game needed.
+**One desktop program that keeps your agent sessions working together, and looks after every game you mod** (search for it as
+dthorga too). Neither part needs the other.
+
+- **For agent sessions such as Claude Code**: who is at work, who waits for you, where two sessions' work would clash, and what
+  they did while you were away. Set up once, they take turns at heavy work and hear the answers you gave.
+- **For the games you mod**: when you last worked on each, what changed in your mods and their code, what your saves and logs say,
+  and what is ready to play. It also installs, backs up and publishes your mods, always on your press.
+
+You type no command for any of it.
 
 **Press F1 for the Guide.** It opens at the entry for the page you are on: what each page, tab and button does, and How do I…?
 answers in numbered steps. **The Guide is the manual**; this page covers only what you need before the window opens.
@@ -16,12 +21,13 @@ answers in numbered steps. **The Guide is the manual**; this page covers only wh
 
 ## Before you start
 
-- **It needs git**, to read your projects' history; every page says so if it is missing.
+- **It needs git**, to read your projects' history and what your sessions did; every page says so if it is missing.
 - **The installer brings its own Python and tool kit, and the kit's compiled tools ready-built**, so nothing else need be
   installed. Run beside the repository it was built from, it uses that repository's kit and the Python on the PATH instead;
   `PHOBOS_COMPANION_KIT` and `PHOBOS_COMPANION_PYTHON` name others, and `PHOBOS_COMPANION_BUNDLED=1` tries what another PC's
   install does.
-- **It reads a list of your games**: `.local/games.json` beside the repository it was built from; else the list named in
+- **Agent sessions need no list.** Where Claude Code has worked on this PC, its sessions are found by themselves.
+- **For games and other projects it reads a list**: `.local/games.json` beside the repository it was built from; else the list named in
   Settings (**Your games list**), or `games.json` in its own data folder. **First steps makes it for you** (below), and **Add a game from Steam** adds to it; to write one
   by hand, `config/games.example.json` shows how. Each game names its repositories, and may name its folders (`places`: `data`,
   `saves`, `screenshots`) and its Steam app ID (`steam_app_id`).
@@ -65,7 +71,8 @@ build and run a newer one over the top; to remove it, use Windows' **Installed a
 ## First steps
 
 1. **Open it from the Start menu.** The first time on a PC, Home shows **First steps**.
-2. **Choose where your mod projects are**, then **Add a game from Steam**.
+2. **Do only the part that is yours.** With agent sessions there is nothing to add: open **Sessions**. For games, choose where your
+   mod projects are, then **Add a game from Steam**.
 3. **Press F1** on any page to learn what it does. The Guide's **First steps** entry walks through the rest.
 
 ## Try it from source
@@ -104,6 +111,8 @@ certificate by [SignPath Foundation](https://signpath.org)*, and Windows will sh
 - **Privacy**: [docs/privacy.md](docs/privacy.md) says what the program asks the internet and why; it sends nothing about you.
 - How signing would fit the release workflow, and the alternatives: [docs/signing.md](docs/signing.md).
 - Publishing our own plugins to the public list, and installing one from a file meanwhile: [docs/publishing-plugins.md](docs/publishing-plugins.md).
+
+<!-- Links to give stand here once config/giving.json holds an address; src/lib/about/giving.test.ts then asks for them. -->
 
 ## Credits
 

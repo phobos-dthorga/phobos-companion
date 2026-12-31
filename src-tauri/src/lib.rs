@@ -24,6 +24,7 @@ mod game_files_page;
 mod game_key;
 mod game_tools_page;
 mod games_page;
+mod giving;
 mod handoffs;
 mod history_page;
 mod home;
@@ -372,6 +373,12 @@ fn hearing(channel: Channel<kit::Progress>) -> impl Fn(kit::Progress) + Sync {
 #[tauri::command]
 async fn about(app: tauri::AppHandle) -> Result<about_page::About, Failure> {
     blocking(move || Ok(about_page::read(data_folder(&app).ok()))).await
+}
+
+/// Opens one way to give in the browser, on a press (0.243.0, `giving`).
+#[tauri::command]
+async fn open_giving(way: String) -> Result<(), Failure> {
+    blocking(move || giving::open(&way)).await
 }
 
 /// Everything the program carries that others made, with its licence (0.216.0, `licences`).
@@ -3547,6 +3554,7 @@ pub fn run() {
     plugin_frame::with_scheme(tauri::Builder::default())
         .invoke_handler(tauri::generate_handler![
             about,
+            open_giving,
             licences,
             licence_texts,
             kept_answer,

@@ -6,7 +6,7 @@ go: home
 words: where was I, start, overview, last time, summary, unfinished, uncommitted, handoff, left over, who left it
 see: page-sessions, page-story, task-off-to-sleep, task-first-steps, term-repository, task-repository-ready, task-agent-features, task-safe-copies, task-going-online, task-after-a-crash, task-ask-session
 ---
-**Where was I?** The page to come back to after a break, for the game you are looking at (chosen at the top of the window). Under its opening sentence (how long since you were here, and the last thing you did) is **Start the game** ({key:game.start}; **Shift + G** since 0.160.0, when Search took Shift + S), with the arguments it starts with beside it when there are any; change them on the Mod list or in Settings → Games. Then come three tabs; **Alt + 1, 2, 3** jump between them.
+**Where was I?** The page to come back to after a break, for the game or project you are looking at (chosen at the top of the window). Under its opening sentence (how long since you were here, and the last thing you did) is **Start the game** ({key:game.start}; **Shift + G** since 0.160.0, when Search took Shift + S), with the arguments it starts with beside it when there are any; change them on the Mod list or in Settings → Games. Then come three tabs; **Alt + 1, 2, 3** jump between them.
 
 **Where you work with agent sessions**, a line above the tabs says which session has the PC, how many wait, and how many wait for you.
 **Open Sessions** shows [the whole picture](page-sessions), and **The night's story** shows
@@ -29,7 +29,7 @@ see: page-sessions, page-story, task-off-to-sleep, task-first-steps, term-reposi
 **Ask a session** on a crash, a failed check on GitHub or another author's changed code, where you work with AI agent sessions, sends it [with your question](task-ask-session).
 
 ### Recent work
-- **Your games**, each with when you last worked on it, and **Look at this** to switch to another.
+- **Your games and projects**, each with when you last worked on it, and **Look at this** to switch to another.
 - **Left unfinished:** files changed but not yet committed, with when they were last changed and, where you work with agent
   sessions, which session claims that repository on the board. "No session claims it" often means a ChatGPT session, or one that
   ended, left it.
@@ -49,7 +49,7 @@ see: page-sessions, page-story, task-off-to-sleep, task-first-steps, term-reposi
 The very first time, with nothing on your list yet, Home shows [First steps](task-first-steps) instead, with your sessions' line and what waits for you above them where you work with agent sessions. If **git** isn't installed, a line at the top of every page says so, with where to get it.
 
 ### Around the window
-- **The pages are listed down the left**, under Play, Code and Tools (and Agents first, where you work with [agent sessions](task-agent-features)), each with its key beside it. A number beside a page says how many things there wait on you. No number means nothing waits.
+- **The pages are listed down the left**, under Play, Code and Tools (and Agents first, where you work with [agent sessions](task-agent-features)), each with its key beside it. A number beside a page says how many things there wait on you. No number means nothing waits. **With no game on your list**, Home stands alone at the top and the other pages about games are one line, **Play**: press it to open or close them. A page's key still opens it. Once you add a game, they stand open under Play by themselves.
   - **Mod list:** problems and warnings in your list of active mods, plus how many mods a sort would move.
   - **Logs:** new errors the game's first run showed after your last change to the mod list.
   - **Mods:** things to do before you play (a build, changes not installed, textures to encode), updates that changed a method your mods patch, and mod settings to look at.

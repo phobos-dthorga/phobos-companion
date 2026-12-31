@@ -69,6 +69,39 @@ export const PAGE_GROUPS: PageGroup[] = [
   },
 ];
 
+/** A group as the page list draws it: Home stands alone with no name, and a folded group is one line that opens on a press. */
+export type RailGroup = PageGroup & { shape: "group" | "alone" | "folded" };
+
+/**
+ * The groups the page list draws, without the pages that are hidden. With no game on the list (0.243.0; the owner's cards of 31 Dec
+ * 2026, "Fold Play into one line" and "Alone at the top"), Home stands alone above the rest, since its first steps serve everyone, and
+ * the other pages about games are one line.
+ */
+export function railGroups(
+  hidden: readonly PageName[],
+  noGame: boolean,
+): RailGroup[] {
+  const groups: RailGroup[] = PAGE_GROUPS.map((group) => ({
+    ...group,
+    shape: "group",
+    pages: group.pages.filter((page) => !hidden.includes(page)),
+  }));
+  if (!noGame) return groups.filter((group) => group.pages.length > 0);
+  const play = groups.find((group) => group.id === "play")!;
+  return [
+    { ...play, shape: "alone" as const, pages: ["home" as const] },
+    ...groups.map((group) =>
+      group === play
+        ? {
+            ...play,
+            shape: "folded" as const,
+            pages: play.pages.filter((page) => page !== "home"),
+          }
+        : group,
+    ),
+  ].filter((group) => group.pages.length > 0);
+}
+
 /** A role as the CSS variable the theme sets for it. */
 export function roleVariable(role: string): string {
   return `var(--colour-${role.replaceAll("_", "-")})`;

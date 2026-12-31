@@ -17,6 +17,7 @@ const about: About = {
   newer: [],
   installer: null,
   libraries: [],
+  giving: [],
 };
 
 describe("where the running program stands", () => {

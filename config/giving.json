@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "description": "Where people may give the author something for the Companion (0.243.0; slice cc-s18, the owner's card of 31 Dec 2026: GitHub Sponsors and Patreon). A way is shown on About only once its address is set. address: null until the owner has signed up there and gives the address; it must begin as begins says, and end in the page's own name. When one is set, src/lib/about/giving.test.ts asks for the same address in README.md and .github/FUNDING.yml; docs/privacy.md then also names it under Open in the browser.",
+  "ways": [
+    {
+      "id": "github-sponsors",
+      "name": "GitHub Sponsors",
+      "begins": "https://github.com/sponsors/",
+      "address": null
+    },
+    {
+      "id": "patreon",
+      "name": "Patreon",
+      "begins": "https://www.patreon.com/",
+      "address": null
+    }
+  ]
+}

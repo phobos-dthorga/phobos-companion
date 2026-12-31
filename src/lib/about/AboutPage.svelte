@@ -12,6 +12,7 @@
   import { listedWith, standing } from "./presentation";
   import type { About, AboutReading } from "./types";
   import BuiltWith from "./BuiltWith.svelte";
+  import Giving from "./Giving.svelte";
   import PageSpeed from "./PageSpeed.svelte";
   import AboutOnline from "../online/AboutOnline.svelte";
   import UpdatesPanel from "../updates/UpdatesPanel.svelte";
@@ -69,7 +70,8 @@
 {#if reading.state === "ready"}
   {@const about = reading.about}
   <h1>{t("about-title", { version: about.version })}</h1>
-  <p class="lead">
+  <p class="lead">{t("about-what")}</p>
+  <p class="muted">
     {about.built_commit && about.built_unix
       ? t("about-built", {
           commit: about.built_commit,
@@ -157,6 +159,8 @@
       >
     {/if}
   </section>
+
+  <Giving ways={about.giving} />
 {/snippet}
 
 {#snippet where(about: About)}

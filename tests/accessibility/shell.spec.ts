@@ -133,10 +133,12 @@ for (const [name, viewport] of [
         page,
       }) => {
         await page.getByRole("tab", { name: "Recent work" }).click();
-        const panel = page.getByRole("region", { name: "Your games" });
+        const panel = page.getByRole("region", {
+          name: "Your games and projects",
+        });
         await expect(panel).toContainText("Second Sample");
         await panel
-          .getByRole("button", { name: "Look at this game: Second Sample" })
+          .getByRole("button", { name: "Look at this: Second Sample" })
           .click();
         await expect(page.getByRole("heading", { level: 1 })).toContainText(
           "You left Second Sample 40 days ago.",

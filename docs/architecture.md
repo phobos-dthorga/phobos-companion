@@ -520,7 +520,8 @@ The mechanism behind each page's rule in `AGENTS.md`. Every change also passes t
   report named.
 
 **Addresses** reach the system only through `open_address`: a mod's Workshop page in the Steam client or the browser for a
-number a reading named, or the address its own files gave a listing (`links.rs`), a Workshop search for the game's own app id, or a GitHub address for a repository the kit's `issue-links where` named.
+number a reading named, or the address its own files gave a listing (`links.rs`), a Workshop search for the game's own app id, a GitHub address for a repository the kit's `issue-links where`
+named, or a way to give that `config/giving.json` holds an address for (`giving.rs`; none yet, so About shows none).
 
 ## How each part works
 

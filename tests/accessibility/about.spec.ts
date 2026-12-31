@@ -41,6 +41,7 @@ function about(newer: boolean) {
       { name: "Tauri", licence: "MIT OR Apache-2.0" },
       { name: "Svelte", licence: "MIT" },
     ],
+    giving: [] as { id: string; name: string; address: string }[],
   };
 }
 
@@ -98,6 +99,38 @@ test.describe("About", () => {
     await expect(page.getByRole("main")).toContainText("abc1234");
     await openTab(page, "Built with");
     await expect(page.getByRole("main")).toContainText("Tauri");
+    await audit(page);
+  });
+
+  test("says what it is, and asks for nothing until a way to give has an address (0.243.0)", async ({
+    page,
+  }) => {
+    await open(page, false);
+    await page.keyboard.press("i");
+    const main = page.getByRole("main");
+    await expect(main).toContainText("keeps your agent sessions working");
+    await expect(main).toContainText("What this version brought");
+    await expect(main).not.toContainText("give something");
+    await mockHost(page, {
+      home_status: { result: sampleHome() },
+      kit_status: healthyKit,
+      about: {
+        result: {
+          ...about(false),
+          giving: [
+            { id: "one", name: "A Sample", address: "https://example.org/a" },
+          ],
+        },
+      },
+      open_giving: { failure: { code: "refused", detail: "a sample reason" } },
+    });
+    await page.goto("/");
+    await page.keyboard.press("i");
+    const give = page.getByRole("region", {
+      name: "If you would like to give something",
+    });
+    await give.getByRole("button", { name: "A Sample" }).click();
+    await expect(give).toContainText("did not open: a sample reason");
     await audit(page);
   });
 

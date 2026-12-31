@@ -57,6 +57,7 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 | 69 | No empty space on Sessions (0.237.0) | Press **Shift+Z** in a wide window | **Every session** stands under **Who goes next**, with nothing empty between them, and Checkouts is beside both |
 | 70 | Where work would clash (0.237.0) | Press **Shift+Z** on an evening with several sessions at work, and read **Where work would clash** | It takes a few seconds, and what it says of each place is true: both sessions changed it, and **Where in it** shows the lines |
 | 71 | The page list's first group (0.238.0) | Look at the top of the page list | **Agents** stands above Play, with Sessions and The night's story. The keys that open them are the same as before |
+| 85 | The page list with games (0.243.0) | Look at the page list | It is as before: **Agents**, then **Play** with Home at its top and every page about games open under it |
 | 72 | Its last words (0.238.0) | On The night's story, press **Its last words** on a session you know, read it, then press **Hide its last words** | It is what that session said last that night, easy to read across the page's width, and gone after the second press |
 | 73 | Its last words in a picture (0.238.0) | Press **Its last words**, then take a picture of the page | The picture covers the words, and the page still shows them afterwards |
 | 80 | A name where nobody noted who changed a file (0.240.0) | On **Sessions**, read **Where work would clash** for a line saying **works in this folder** | The session it names is the one running in that folder, and the page does not say it changed the file |
@@ -154,6 +155,8 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 | # | What it shows | What to do | What passes |
 | --- | --- | --- | --- |
 | 23 | Every licence text (0.216.0) | In the installed program press **I**, then the tab **Built with**. Open **In the program** and press any name | The main libraries are listed, then everything else it carries, in parts, and a press shows the licence in a window. **This version** says what the version brought |
+| 84 | What the Companion says it is (0.243.0) | Press **I** and read the lines under the version, then the README's opening on GitHub | Both say agent sessions first and games second, in the same sentence, and it sounds right to you |
+| 86 | Nothing asks for a gift yet (0.243.0) | On **About**, read **This version** to its foot | Nothing there speaks of giving, since no address is set |
 
 ## Settings
 

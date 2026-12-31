@@ -64,7 +64,7 @@ The same reading added the screen notes to the set-up, and the words for `CLAUDE
 | CC30 | "Copy for a session" comes first, and asks it to keep a copy of the file and everything in it | Joining JSON by hand is where people slip |
 | CC31 | The plugin **Agent sessions** comes on where Claude Code's folder of records holds anything | It asks only whether there is anything, and opens nothing |
 | CC32 | A project's folder becomes an entry of its own on the list, with no Steam game | The list already allows one; no new kind of thing |
-| CC33 | A game's pages stay in the page list with no game | The owner: the games "stay as one area". A card asks |
+| CC33 | A game's pages stay in the page list with no game, as one line since 0.243.0 | The owner's cards of 31 Dec 2026: "Fold Play into one line", and Home "Alone at the top" |
 | CC34 | The one session that stands in a folder is named as a guess, and said to be no more | A name to ask is worth more than "nobody known" |
 | CC35 | Claims and the line are asked for in words for the person's own `CLAUDE.md`, copied by a button | No hook can make a session take a claim. The words hold this PC's paths, so no repository others read should have them |
 | CC36 | The warning as a session edits a file is not in the set-up | It needs Node.js. The kit's `claude-hooks/README.md` has it |
@@ -77,4 +77,4 @@ its hooks in its own file, and asks its person to trust each one: [codex-researc
 ## Left out
 
 - **A stranger's trial on Linux or macOS.** The kit's part is written for both and its tests run on both; the window is built for Windows alone so far.
-- **Words that assume a game**, in the README and the installer: a card asks when they change.
+- **Words that assumed a game**, in the README and the installer, until 0.243.0 (the owner's card: "Now").

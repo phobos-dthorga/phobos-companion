@@ -23,6 +23,11 @@ export const GAME_ONLY_PAGES: readonly string[] = [
   "explorer",
 ];
 
+/** Whether a list holds no game (0.243.0): empty, or only projects that are none. An entry from an older list is a game. */
+export function holdsNoGame(entries: readonly { kind?: GameKind }[]): boolean {
+  return entries.every((entry) => entry.kind === "tools");
+}
+
 /** Whether a page has anything to show for an entry of this kind; an entry from an older list is a game. */
 export function pageServes(kind: GameKind | undefined, page: string): boolean {
   return kind !== "tools" || !GAME_ONLY_PAGES.includes(page);

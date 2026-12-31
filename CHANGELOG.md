@@ -4,6 +4,23 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.243.0] - 2026-12-31
+
+**The Companion says what it is first for: keeping agent sessions working together, and then every game you mod.** For any game, and for none.
+Slice cc-s14, slice cc-s20 and slice cc-s18 of the coordination centre; the owner's cards of 31 Dec 2026.
+
+### Added
+
+- **With no game on your list, the pages about games are one line, Play.** Press it to open them. Home stands alone at the top. Once you add a game,
+  the list is as it always was.
+- **About says what the Companion is**, above the version.
+- **A place on About for links to give.** None is set yet, so nothing shows.
+
+### Changed
+
+- **The README, the installer and First steps speak of agent sessions first and games second.** All of them say it in one sentence.
+- **Your games is Your games and projects**, since a project that is no game can be on the list too.
+
 ## [0.242.1] - 2026-12-31
 
 **The add-on for Visual Studio can be installed from Settings again.**

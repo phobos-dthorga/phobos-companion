@@ -13,6 +13,15 @@ export async function readAbout(): Promise<
   }));
 }
 
+/** Opens one way to give in the browser (0.243.0). The host knows its address; the window only names the way. */
+export async function openGiving(
+  way: string,
+): Promise<{ state: "ready" } | Failed> {
+  return ask<null, { state: "ready" }>("open_giving", { way }, () => ({
+    state: "ready",
+  }));
+}
+
 export type LicencesReading =
   | { state: "reading" }
   | { state: "ready"; licences: Licences }

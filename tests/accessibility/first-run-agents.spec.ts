@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { healthyKit, mockHost, type Answer } from "./host";
+import { healthyKit, mockHost, sampleHome, type Answer } from "./host";
 
 /**
  * The first run of a person with Claude Code and git, no game and no list (0.240.0, `docs/first-run-with-agents.md`). Invented names, for
@@ -252,6 +252,38 @@ test.describe("A first run with agent sessions and no game", () => {
     await expect(
       page.getByText("While you are away, a question"),
     ).toBeVisible();
+  });
+
+  test("the pages about games are one line, which a press or a page's key opens, and a game unfolds (0.243.0)", async ({
+    page,
+  }) => {
+    await start(page);
+    const rail = page.getByRole("navigation", { name: "Pages" });
+    const play = rail.getByRole("button", { name: /^Play/ });
+    const mods = rail.getByRole("button", { name: "Mods", exact: true });
+    await expect(play).toHaveAttribute("aria-expanded", "false");
+    await expect(rail.getByRole("button").first()).toHaveText(/Home/);
+    await expect(mods).toHaveCount(0);
+    await play.click();
+    await expect(mods).toBeVisible();
+    await picture(page, "play-open");
+    await audit(page);
+    await play.click();
+    await expect(mods).toHaveCount(0);
+    await page.keyboard.press("2");
+    await expect(mods).toHaveAttribute("aria-current", "page");
+    await play.click();
+    await expect(play).toHaveAttribute("aria-current", "page");
+    await audit(page);
+    const [game] = sampleHome().games;
+    const only = (kind: "game" | "tools") => ({
+      home_status: { result: { ...HOME, games: [{ ...game, kind }] } },
+    });
+    await start(page, true, only("tools"));
+    await expect(play).toHaveAttribute("aria-expanded", "false");
+    await start(page, true, only("game"));
+    await expect(mods).toBeVisible();
+    await expect(play).toHaveCount(0);
   });
 
   test("nothing found: one press shows the pages, and opens Sessions", async ({

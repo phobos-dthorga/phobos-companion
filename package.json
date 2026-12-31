@@ -1,8 +1,8 @@
 {
   "name": "phobos-companion",
-  "version": "0.242.1",
+  "version": "0.243.0",
   "private": true,
-  "description": "D'thorga Companion: one desktop program for every game you mod.",
+  "description": "D'thorga Companion: one desktop program that keeps your agent sessions working together, and looks after every game you mod.",
   "license": "MIT",
   "type": "module",
   "engines": {

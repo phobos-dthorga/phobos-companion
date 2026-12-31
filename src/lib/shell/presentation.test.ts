@@ -39,3 +39,19 @@ describe("versions", () => {
     expect(config.version).toBe(web);
   });
 });
+
+describe("what the program says it is", () => {
+  it("is one sentence in the README, the installer, both packages and About (0.243.0)", () => {
+    const read = (path: string) => readFileSync(path, "utf-8");
+    const says: string = JSON.parse(read("src-tauri/tauri.conf.json")).bundle
+      .shortDescription;
+    const inside = says[0].toLowerCase() + says.slice(1);
+    expect(says).toContain("agent sessions");
+    expect(read("README.md").replace(/\s+/g, " ")).toContain(`**${says}**`);
+    expect(JSON.parse(read("package.json")).description).toContain(inside);
+    expect(read("src-tauri/Cargo.toml")).toContain(inside);
+    expect(JSON.parse(read("locales/en-AU.json")).messages["about-what"]).toBe(
+      `${says}. Neither needs the other.`,
+    );
+  });
+});

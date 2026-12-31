@@ -22,6 +22,9 @@ export type Carried = {
 /** Everything carried, and the page beside the program that holds every licence text. */
 export type Licences = { page: string; components: Carried[] };
 
+/** A way to give whose address is set (0.243.0). */
+export type Way = { id: string; name: string; address: string };
+
 /** What the host says about the running program (0.25.0). */
 export type About = {
   version: string;
@@ -39,6 +42,7 @@ export type About = {
   newer: VersionNote[];
   installer: string | null;
   libraries: Library[];
+  giving: Way[];
 };
 
 export type AboutReading =

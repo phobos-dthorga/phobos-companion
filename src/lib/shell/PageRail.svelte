@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { hiddenPages } from "../navigation/hidden.svelte";
   import { pageServes, type GameKind } from "../home/kinds";
   import { t } from "../i18n/runtime";
@@ -6,7 +7,7 @@
   import { keyWords } from "../shortcuts/keys";
   import { keyFor } from "../shortcuts/state.svelte";
   import type { OwnPage } from "../plugins/types";
-  import { PAGE_GROUPS, PLUGIN_GROUP, roleVariable } from "./pageGroups";
+  import { PLUGIN_GROUP, railGroups, roleVariable } from "./pageGroups";
 
   /**
    * The pages, down the window's left side (0.66.0; the owner's choice of 23 Nov 2026, in place of the bar across the top that
@@ -16,6 +17,7 @@
   let {
     page,
     kind,
+    noGame = false,
     counts,
     marks = {},
     own = [],
@@ -25,6 +27,8 @@
   }: {
     page: PageName;
     kind: GameKind | undefined;
+    /** The list was read and holds no game (0.243.0): the pages about games are one line that opens on a press. */
+    noGame?: boolean;
     counts: Partial<Record<PageName, number>>;
     /** Pages marked without a number (0.67.0), each with the words for why, as a message key. */
     marks?: Partial<Record<PageName, string>>;
@@ -78,53 +82,92 @@
   };
 
   /** Each group with its colour (0.126.0) and the pages that are on: one list, `pageGroups.ts`. A group with none is left out. */
-  const groups = $derived(
-    PAGE_GROUPS.map((group) => ({
-      ...group,
-      pages: group.pages.filter((one) => !hiddenPages().includes(one)),
-    })).filter((group) => group.pages.length > 0),
+  const groups = $derived(railGroups(hiddenPages(), noGame));
+
+  /** Whether the folded group is open: on a press, or since a page in it was opened by its key or a link. */
+  let unfolded = $state(false);
+  const folded = $derived(
+    groups.find((group) => group.shape === "folded")?.pages ?? [],
+  );
+  $effect(() => {
+    if (folded.includes(page)) untrack(() => (unfolded = true));
+  });
+  /** What waits on the pages out of sight, so folding hides no number. */
+  const waitingInside = $derived(
+    folded.reduce((sum, one) => sum + (counts[one] ?? 0), 0),
   );
 </script>
 
+{#snippet row(next: PageName)}
+  {@const key = keyFor(`page.${next}`)}
+  {@const count = counts[next]}
+  {@const mark = count ? undefined : marks[next]}
+  <button
+    type="button"
+    class="page"
+    class:elsewhere={!pageServes(kind, next)}
+    aria-current={page === next ? "page" : undefined}
+    aria-describedby={count || mark ? `pages-waiting-${next}` : undefined}
+    onclick={() => onchoose(next)}
+  >
+    <span class="here" aria-hidden="true">◆</span><span
+      class="dot"
+      aria-hidden="true"
+    ></span>
+    <span class="words">{t(PAGE_WORDS[next])}</span>
+    {#if count}<span class="count" aria-hidden="true">{count}</span
+      >{:else if mark}<span class="count" aria-hidden="true">◆</span>{/if}
+    {#if key}<kbd aria-hidden="true">{keyWords(key)}</kbd>{/if}
+  </button>
+  <!-- The count, read out as the page's description: its name stays the page's own, whatever waits (0.66.0). -->
+  {#if count}<span class="unseen" id={`pages-waiting-${next}`}
+      >{t("pages-waiting-label", { count })}</span
+    >{:else if mark}<span class="unseen" id={`pages-waiting-${next}`}
+      >{t(MARK_WORDS[mark] ?? "pages-mark-newer")}</span
+    >{/if}
+{/snippet}
+
 <nav class="rail" aria-label={t("pages-label")}>
-  {#each groups as group (group.id)}
+  {#each groups as group (`${group.id} ${group.shape}`)}
+    {@const alone = group.shape === "alone"}
     <div
       class="group"
-      role="group"
-      aria-labelledby={`pages-${group.id}`}
+      role={alone ? undefined : "group"}
+      aria-labelledby={alone ? undefined : `pages-${group.id}`}
       style:--group-hue={roleVariable(group.hue)}
     >
-      <span class="group-name" id={`pages-${group.id}`}
-        ><span class="sq" aria-hidden="true"></span>{t(group.words)}</span
-      >
-      {#each group.pages as next (next)}
-        {@const key = keyFor(`page.${next}`)}
-        {@const count = counts[next]}
-        {@const mark = count ? undefined : marks[next]}
+      {#if group.shape === "folded"}
         <button
           type="button"
-          class="page"
-          class:elsewhere={!pageServes(kind, next)}
-          aria-current={page === next ? "page" : undefined}
-          aria-describedby={count || mark ? `pages-waiting-${next}` : undefined}
-          onclick={() => onchoose(next)}
+          class="page fold"
+          aria-expanded={unfolded}
+          aria-current={!unfolded && folded.includes(page) ? "page" : undefined}
+          onclick={() => (unfolded = !unfolded)}
         >
-          <span class="here" aria-hidden="true">◆</span><span
-            class="dot"
-            aria-hidden="true"
-          ></span>
-          <span class="words">{t(PAGE_WORDS[next])}</span>
-          {#if count}<span class="count" aria-hidden="true">{count}</span
-            >{:else if mark}<span class="count" aria-hidden="true">◆</span>{/if}
-          {#if key}<kbd aria-hidden="true">{keyWords(key)}</kbd>{/if}
+          <span class="turn" class:open={unfolded} aria-hidden="true">▸</span>
+          <span class="group-name" id={`pages-${group.id}`}
+            >{t(group.words)}</span
+          >
+          <span class="words small"
+            >{t("pages-folded", { count: group.pages.length })}</span
+          >
+          {#if waitingInside > 0 && !unfolded}<span
+              class="count"
+              aria-hidden="true">{waitingInside}</span
+            ><span class="unseen"
+              >{t("pages-waiting-label", { count: waitingInside })}</span
+            >{/if}
         </button>
-        <!-- The count, read out as the page's description: its name stays the page's own, whatever waits (0.66.0). -->
-        {#if count}<span class="unseen" id={`pages-waiting-${next}`}
-            >{t("pages-waiting-label", { count })}</span
-          >{:else if mark}<span class="unseen" id={`pages-waiting-${next}`}
-            >{t(MARK_WORDS[mark] ?? "pages-mark-newer")}</span
-          >{/if}
-      {/each}
+      {:else if !alone}
+        <span class="group-name" id={`pages-${group.id}`}
+          ><span class="sq" aria-hidden="true"></span>{t(group.words)}</span
+        >
+      {/if}
+      {#if group.shape !== "folded" || unfolded}
+        {#each group.pages as next (next)}
+          {@render row(next)}
+        {/each}
+      {/if}
     </div>
   {/each}
   {#if own.length > 0}
@@ -214,6 +257,24 @@
     border: 1px solid transparent;
     border-radius: 4px;
     cursor: pointer;
+  }
+
+  /* The pages about games as one line (0.243.0): the group's name, how many pages it holds, and which way it is. */
+  .fold .group-name {
+    padding: 0;
+  }
+
+  .turn {
+    flex: none;
+    width: 12px;
+    font-size: 1.375rem;
+    line-height: 1;
+    text-align: center;
+    color: var(--group-hue);
+  }
+
+  .turn.open {
+    transform: rotate(90deg);
   }
 
   .page:hover {

@@ -5,6 +5,7 @@ story](night-story.md), [the coordinator](coordinator.md), and [a first run for 
 the queue, and leaving one a message**, are built since 0.244.0 ([record](starting-and-speaking.md), [research](starting-and-speaking-research.md)). Codex is
 [researched](codex-research.md), not designed. **Where every goal here stands, and what would meet it, is [meeting-the-goals.md](meeting-the-goals.md).**
 **Seeing it from away, on a phone**, is a design of its own from 31 Dec 2026: [companion-squared.md](companion-squared.md).
+**What to do next, how sessions are related, and what an AI may suggest**, is designed and not built: [what-next.md](what-next.md).
 
 Marks: **[O]** the owner's words or choice, **[A]** the agent's view or sketch, for the owner to revise.
 
@@ -15,6 +16,7 @@ Marks: **[O]** the owner's words or choice, **[A]** the agent's view or sketch, 
 - **It is built for other people from the start** [O], so every new coordination page must work for a stranger from its first version:
   no repository of ours, no game, perhaps one agent program.
 - **Its rules stay fixed rules.** A line, a claim and a landing are worked out the same way every time; no AI decides who goes next.
+  An AI may suggest, on a press, and code checks what it says ([what-next.md](what-next.md)).
 - **Most of the work is still the kit's** (phobos-modkit), as [session-coordination.md](session-coordination.md) says: sessions run the kit,
   and the Companion shows it.
 

@@ -1,0 +1,172 @@
+# What next: work suggested, prepared and kept in sight: design record (31 Dec 2026)
+
+**Status (31 Dec 2026): a design. Nothing is built, and no slice has a go.** The owner asked for it the same day: the Companion "having and managing AI
+sessions, their relation to each other", and "what can be delegated to AI and what can be left to deterministic functionality ... This is the core of
+our product, I feel." Slices cc-s25 to cc-s29 in phobos-rimworld's `config/designs/cc.json`.
+
+Marks: **[O]** the owner's words or choice, **[C]** read in code, **[M]** measured on the owner's PC, **[A]** the agent's choice, for the owner to revise.
+
+## Read this first (gotchas)
+
+- **Nothing here starts a session.** The person presses Enter, as in [starting-and-speaking.md](starting-and-speaking.md).
+- **No second queue and no second rule.** An offer becomes a handoff in the queue there is; what may run together is Run together's own reckoning.
+- **AI is asked only on a press** [O], and plain code checks its answer before it is shown as fit.
+- **"Ready" in a design list may be wrong.** On 31 Dec the plan called a slice ready that waits on a letter only the owner can send [M].
+- **The reading behind it is slow**: listing one large repository's designs took over two minutes while a check ran [M]. The page opens with the last answer
+  and its age, and reads again behind it.
+
+## What it is for
+
+"What next?" was sent to a session twice in one day, hours apart. It is a question for the Companion. So is each of these, all from December 2026:
+
+| What went wrong | Who noticed |
+| --- | --- |
+| Six sessions offered at once were sorted and merged by hand | The owner |
+| Of 236 sessions in seven days, 149 had their memory shortened at least once, 49 three times or more, and 16 six times or more; one had 18 [M] | Nobody |
+| A landing failed three times for a file its session had not named | The third failure |
+| A drive fell to 7 GB free | Nobody |
+| A session waited 59.6 hours for an answer | A count, made later |
+
+## Who decides what
+
+**The test: would two careful people, given the same facts, always agree? Then it is code.** If it takes reading, an AI may offer. If it cannot be undone, costs
+money or reaches others, it is the person's.
+
+| Plain code | An AI, on a press | Only the person |
+| --- | --- | --- |
+| What is ready, what it waits on, what clashes, who holds what, how full a drive is, how often a session's memory was shortened, that a step failed twice | Which small pieces read the same material and make one session; the first words; an idea nobody listed | A go; money; anything public; deleting; a permission |
+
+**Each line on the page says which it was**: "Worked out", "Suggested by Claude", "Yours".
+
+## The page: What next, first on Sessions
+
+| Part | What it holds |
+| --- | --- |
+| **Needs you** | Sessions waiting for an answer, cards, and landings that stopped, the longest wait first |
+| **Ready to start** | Groups that may run side by side. Each has its name, its slices, why it is ready, what it is not to run beside, and **Prepare** |
+| **Looks ready, but nobody can tell** | A slice that names no files, so no clash can be seen |
+| **Held back** | Each with its reason in one line. Folded |
+| **Unlisted ideas** | Apart from the rest, each marked as an AI's own |
+
+| # | The choice | Whose |
+| --- | --- | --- |
+| CC70 | **The order is a rule**: what the person put first; then the design plan's waves, in the lists' order; then handoffs in the person's own words, oldest first | A |
+| CC71 | **Code merges only what it can prove belongs together**: slices of one project that change the same files, and so would have to wait for each other. How large a slice is, no list says | A |
+| CC72 | **A box for the person's own words stands beside every offer and every choice.** They come first in the handoff, under "From the person", never shortened | O |
+| CC73 | **Prepare** saves one handoff in the queue, for one slice or several. Each slice keeps its own commit, and the words say so | A |
+| CC74 | **Sort these for me** asks the AI program the person already logs in to ([ai.md](ai.md), A4), and shows first what is sent: names, waits, files and records of what is ready. No code, no conversation | O, A |
+| CC75 | **Its answer is checked by code**: every slice exists and has its go; none is lost, or in two groups; no two groups that clash stand side by side. **A failed check is said, line by line**, with the plain sorting beside it | O |
+| CC76 | Whoever opens a slice that was prepared already is told by whom, and when | A |
+
+## Unlisted ideas
+
+The owner, on a Companion that offers only the sensible next thing: "the option for extra input and notes, and perhaps the suggestions of yourself as well."
+
+| # | The choice | Whose |
+| --- | --- | --- |
+| CC77 | **A session may leave one as it ends**: a sentence, and why. It costs no call of its own | O |
+| CC78 | **A button asks for one: Ask for an unlisted idea** | O, that there is one; A, its name |
+| CC79 | **It has no go, and is never started by itself.** The person makes a handoff of it, keeps it as a note, or waves it away | O |
+| CC80 | The newest five are kept. One waved away is remembered by its words, so it is not offered again | A |
+
+## How sessions are related
+
+**Most of it is worked out, not kept.** Only the first three need a record.
+
+| Relation | Where it comes from |
+| --- | --- |
+| **Started from** a handoff | The handoff, as it is taken. It keeps a typed name today, and gains the session's own ID [C] |
+| **Handed over to** another | The handoff says which session wrote it |
+| **Started by** a session | The same, where a session wrote the handoff |
+| **Continues** itself, after a restart | Its ID stays the same |
+| **Waits on** | The line, and `--after` |
+| **Clashes with** | [The coordinator](coordinator.md) |
+| **Lands with** | Two landings that name each other's versions |
+| **Same design** | The slices' project |
+
+| # | The rule | Whose |
+| --- | --- | --- |
+| CC81 | **Who may tell whom what**: any session may leave any other a message, and it approves nothing. That one started another gives it no say over it | A |
+| CC82 | **What ends with its parent**: only the helpers that run inside a session. A session started from a handoff goes on, and so do its claims | A |
+| CC83 | **Sessions shows it as a family tree**, on a press: one branch for each design, a leaf for each session, joined by what was handed over. A leaf is open while its session runs | A |
+
+## Notices: said once, by code
+
+Each has its own setting, starts on, and says one line on Sessions and Home. **None stops anything.**
+
+| # | It says | When, to begin with |
+| --- | --- | --- |
+| CC84 | **"This session has grown long. Hand over?"** A press leaves it a message that asks for a handoff of what is left | Its memory was shortened six times: about two sessions a day here [M] |
+| CC85 | **"It waits for you"**, with how long | 20 minutes, while the person is at the PC. Away has its own rule |
+| CC86 | **"This landing has stopped twice for the same reason"**, and the reason | The second time |
+| CC87 | **"You changed this file too, and did not name it."** `land` says it to the session, before the wait. It knows the file from the note made at each edit, and says nothing today [C]. A change made by a script leaves no note | Every time |
+| CC88 | **"D: is low"**, with a way to Drive space | The drive report's own word, "low" |
+| CC89 | **"Prepared yesterday, never started"** | A day, as CC45 |
+| CC90 | A notice is said once, and goes when its cause has gone or on **Not now**. Three of one kind become one line | |
+
+**Wandering is never a notice.** Whether a session has lost its way takes reading, and a wrong guess would trouble good work. The person can ask for its last words.
+
+## How far it goes: a setting with levels
+
+"This should actually be a setting" [O], and each level shows its danger and its uncertainty in a picture, "so the end-user properly understands what they might
+be stepping into" [O].
+
+| Level | What it does | Danger | Uncertainty | The dragon |
+| --- | --- | --- | --- | --- |
+| 0, **Shows** | What is ready and what waits. No offers | none | none | Asleep |
+| 1, **Suggests** (to begin with) | Groups, notices and unlisted ideas | none | none | One eye open |
+| 2, **Prepares** | Every ready group lies in the queue, its words written. You press Enter | small: a careless Enter starts the wrong work | small | Awake, sitting |
+
+- **Fire is danger, fog is uncertainty**, each with its word beside it. Under each level: uses your plan or not, changes files or not, and the worst that can happen, in a sentence.
+- A stark theme gets bars with the same words.
+
+## The four questions, and the risk (`rules/designs.md`)
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | Come to the PC, see what is next, and start it in one press and Enter |
+| What does it stop them doing? | Asking a session what is next, sorting offers by hand, finding out late |
+| How does it change the way they work? | Work is chosen from one place, and long sessions are handed over before they forget |
+| What outside it notices? | The queue, the sessions, Home, the night's story |
+
+**Risk: low** [A]. It starts nothing and changes no file of the person's. Its worst fault is a poor suggestion, or too many notices.
+
+## The seven screen lines
+
+| Line | How it is met |
+| --- | --- |
+| Each part has a name | The five above, and Family, Notices, How far it goes |
+| No meaning by colour alone | "Worked out", "Suggested by", "Yours"; fire and fog have their words |
+| Figures say time and unit | "Waits for you: 42 minutes" |
+| A step shows its answer | Prepare: "In the queue. Open it in Visual Studio Code" |
+| One thing, one name | **Handoff**, **group**, **unlisted idea** in the kit, the page and the Guide |
+| Keys are shown | J and K, as now |
+| An empty screen says what next | "Nothing with a go is left. Give one on Designs, or write a handoff here" |
+
+## For a stranger
+
+With no design list, Ready to start holds their own handoffs, and nothing is sorted. Family, notices and unlisted ideas work from the first session. With no AI program
+logged in, **Sort these for me** is greyed, with the reason.
+
+## Slices
+
+| Slice | What | After |
+| --- | --- | --- |
+| **cc-s25** | What next, in plain code: the kit's report, the page's parts, and the levels with their picture | |
+| **cc-s26** | Who came from whom: the session's ID in a handoff, and the family tree | |
+| **cc-s27** | The notices, and `land`'s word about a file not named | |
+| **cc-s28** | Prepare several as one, the person's words first, and Sort these for me with its checks | cc-s25 |
+| **cc-s29** | Unlisted ideas | cc-s25 |
+
+**Two checks, not five** [A]: cc-s25 to cc-s27 in one batch for each repository, then cc-s28 and cc-s29. A drawn page comes before the first [O].
+
+## What should not be automated
+
+- **A go**, or a guess at one from what was liked before.
+- **Which session is wandering**, said as if it were known.
+- **Filling an empty list so that it looks busy.** What is short is the person's time to look, not work.
+
+## Left open
+
+- Whether six is the right number for a long session. It comes from one week on one PC.
+- Codex keeps its sessions otherwise. Counting its shortened memory waits for its reader (cc-s12).

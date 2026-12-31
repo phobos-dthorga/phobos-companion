@@ -2971,8 +2971,7 @@ file is one piece, larger by the square root of its lines so that a file of one 
 removed are broken glass or dark cracks, never a colour alone; a new file has a star. A folder is named by the deepest one its files share, in
 at most seven groups. **The picture is kept from reading aloud and from the keyboard on purpose**: the list beside it says and does all it does.
 
-**All three ship, with a switch in the window**, because the owner asked to see them before choosing and was asleep when they were ready. The choice is
-a card on the Decisions page (`cw-picture`), and the switch can go once it is answered.
+**All three stay, with the switch in the window**: the owner's answer by card, 31 Dec 2026, "Keep all three".
 
 **Where a picture is not exact.** A break in the wing is drawn smaller than its true share where only a few lines changed, or a commit of many small
 edits would look like a ruin. The smallest files share one least size in all three. In a very long file the tools send only the first lines, so
@@ -3000,6 +2999,24 @@ the known ones takes a spare pattern, so it can look different in two changelogs
 **What it cannot show:** how much an entry matters, or how long passed between two versions. **Only entries not yet in a version crack an egg**; a
 numbered version marked as a draft in its heading is drawn whole, with the word still in its panel. A shell with no room for every band says how many are
 drawn; the small egg at the head of a panel does not. In a stark theme the eggs are flat, with no cavern and no dragon.
+
+## The large pictures fold (built 31 Dec 2026, 0.245.0)
+
+**The owner's answer** (31 Dec 2026) to whether the pictures on Changes and the Timeline should stay open: "Let the user decide in settings, maybe?"
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | Go straight to the list, on one page for now or on both for good |
+| What does it stop them doing? | Nothing: one button brings the picture back |
+| How does it change the way they work? | Somebody who reads the list each day no longer scrolls past the picture |
+| What outside it notices? | Nothing |
+
+**Risk: none (agent's grade).** Settings, Look and keys, has three choices: **Open** (the start, as before), **Folded away**, and **As I left each one**.
+The button above each picture works whatever is chosen; under the first two its press lasts until the page is opened afresh. A folded picture
+is not drawn at all, so the page opens sooner. The key to the marks stays when the chart is folded, since the days use the marks too.
+
+**Agent choices, owner to revise:** a picture is open or folded, with no smaller size, since both draw their words at reading size; the choice is kept in the
+window's own storage, as the text size is; no key of its own, for want of a free one that means the same on both pages.
 
 ## The chart: the Timeline page, drawn (built 31 Dec 2026, 0.242.0)
 

@@ -31,9 +31,17 @@ Marks: **[O]** the owner's words or choice, **[C]** read in code or a maker's ow
 | A go for starting sessions? | "**Go**: open in VS Code, I press Enter". A start with no window has no go | cc-s5 |
 | A go for speaking to a session? | "**Go**: a pointer, read at its next step" | cc-s6 |
 
-Of the order below: "I want to get a few parts of it done as rapidly as achievable", which also sets cc-s21 and cc-s12 going. **Still cards**:
-`cc-write-settings`, `cc-third-program`, `cc-next-system`, `cc-marketplace`, `cc-extra-first`. Where a section below names an answered card,
-the answer above stands.
+Of the order below: "I want to get a few parts of it done as rapidly as achievable", which also sets cc-s21 and cc-s12 going. **Later the same day, the other five cards**:
+
+| Question | Answer [O] | Slice |
+| --- | --- | --- |
+| Write the lines into a person's settings? | **Copy only, as now** | none |
+| The third agent program? | **GitHub Copilot CLI**, after Codex | cc-s11 |
+| The next system? | **Linux next, before signing**, with server features explored: [linux-and-servers.md](linux-and-servers.md) | cc-s16, cc-s22 |
+| A plugin from a marketplace of our own? | **Yes, design it**: [session-plugin.md](session-plugin.md) | cc-s17 |
+| The first paid extra? | **What is built stays free**; paid work is private | cc-s19 |
+
+Where a section below names an answered card, the answer above stands.
 
 ## The goals, in one table
 
@@ -137,10 +145,10 @@ separate sessions. Claude Code did gain messages between sessions on one compute
 
 1. **The owner sees what is built**: rows 66 to 74 and 80 to 83.
 2. **Codex's trial**, the three places opened, and our hooks quiet toward strangers (`cc-s7`, `cc-s12`, `cc-s21`).
-3. **The question to SignPath, then a signed installer** (`cc-s15`).
+3. **Linux** (`cc-s16`), before signing by the owner's word; the question to SignPath can be asked meanwhile, then a signed installer (`cc-s15`).
 4. **The first words, winget and a marketplace** (`cc-s14`, `cc-s17`), and a Sponsor link (`cc-s18`).
 5. **Start in VS Code by the link; speak by a pointer** (`cc-s5`, `cc-s6`), each on a new go.
-6. **Linux** (`cc-s16`), then a third program (`cc-s11`), then plugins that bring one, and a paid extra (`cc-s13`, `cc-s19`).
+6. A third program, Copilot CLI (`cc-s11`), then plugins that bring one, and a paid extra (`cc-s13`, `cc-s19`).
 
 Steps 2 to 4 touch different files and could run side by side. Each waits for the owner's word.
 

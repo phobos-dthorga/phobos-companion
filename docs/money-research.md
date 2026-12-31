@@ -12,6 +12,9 @@ licence key, and no server of ours, can be sold through Polar, which refuses gif
 Prices are in US dollars unless said, as read on 31 Dec 2026. Marks: **[C]** read on the service's own page, **[R]** reported by others
 only, **[A]** the agent's own view.
 
+**The owner's answers, 31 Dec 2026**: what is built stays free, and paid work has a private repository of its own. This record stays about what is open to
+one maker, and says no more of any extra.
+
 ## Read this first (gotchas)
 
 1. **Polar refuses gifts** [C, [its rules](https://polar.sh/docs/merchant-of-record/acceptable-use)]: among what it does not accept are

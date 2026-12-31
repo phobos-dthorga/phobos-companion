@@ -33,6 +33,7 @@
   import ClutchMark from "./ClutchMark.svelte";
   import RichText from "../shell/RichText.svelte";
   import RepositoryCommits from "./RepositoryCommits.svelte";
+  import LargePicture from "../shell/LargePicture.svelte";
   import Pager from "../shell/Pager.svelte";
   import { pageFrom, pageOf } from "../shell/paging";
   import { commitRuns } from "../shell/inline";
@@ -275,19 +276,21 @@
     </p>
   </div>
 
-  <Clutch
-    versions={pageAt(paged.page)}
-    older={pageAt(paged.page + 1)}
-    newer={pageAt(paged.page - 1)}
-    {looks}
-    none={t(
-      chosen.log.versions.length > 0
-        ? "changes-clutch-none-fit"
-        : "changes-clutch-none",
-    )}
-    onpick={(index) => void jump(index)}
-    onturn={(way) => turn(paged.page + (way === "older" ? 1 : -1))}
-  />
+  <LargePicture page="changes" name={t("large-picture-changes")}>
+    <Clutch
+      versions={pageAt(paged.page)}
+      older={pageAt(paged.page + 1)}
+      newer={pageAt(paged.page - 1)}
+      {looks}
+      none={t(
+        chosen.log.versions.length > 0
+          ? "changes-clutch-none-fit"
+          : "changes-clutch-none",
+      )}
+      onpick={(index) => void jump(index)}
+      onturn={(way) => turn(paged.page + (way === "older" ? 1 : -1))}
+    />
+  </LargePicture>
   {@render pager()}
   {#each paged.items as version, index (version.version)}
     {@const runs = commitRuns(version.entries)}

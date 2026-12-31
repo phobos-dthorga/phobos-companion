@@ -39,6 +39,7 @@
   import { pluginOn } from "../plugins/state.svelte";
   import PublishingPanel from "../publish/PublishingPanel.svelte";
   import ReadingAheadPanel from "./ReadingAheadPanel.svelte";
+  import LargePicturesPanel from "./LargePicturesPanel.svelte";
   import PagesKeptPanel from "./PagesKeptPanel.svelte";
   import EditorPanel from "../editors/EditorPanel.svelte";
   import LaunchPanel from "./LaunchPanel.svelte";
@@ -292,6 +293,7 @@
   {#snippet children(tab)}
     {#if tab === "look"}
       <ThemesPanel />
+      <LargePicturesPanel />
       <LanguagePanel />
       <section class="panel" aria-labelledby="settings-keyboard-title">
         <h2 id="settings-keyboard-title">{t("settings-keyboard-title")}</h2>

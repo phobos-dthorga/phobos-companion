@@ -96,7 +96,8 @@ proof it is worth building, and the list of what it must see.
 
 ## What a next step would be
 
-1. **Design Codex as the second agent program** (slice cc-s7), from the research.
+1. **Codex as the second agent program** (slice cc-s7): its trial waits for the owner to run it. Then Copilot CLI.
+2. **With the owner's go of 31 Dec 2026**: [the plugin](session-plugin.md), and [Linux and records that name their PC](linux-and-servers.md).
 
 **Start and queue sessions** (cc-s5) and **speak to a session** (cc-s6) are built since 0.244.0: [the record](starting-and-speaking.md).
 

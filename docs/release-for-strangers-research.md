@@ -81,6 +81,8 @@ The card `cc-first-words` asks when these change.
 
 ## Linux
 
+**The owner's choice, 31 Dec 2026, by card: "Linux next, before signing"**, with server features to be explored: [linux-and-servers.md](linux-and-servers.md).
+
 **What Tauri gives** [C, [tauri.app](https://v2.tauri.app/distribute/appimage/)]: deb, rpm and AppImage are built in. **Only AppImage is named
 for the updater.** Build on "the oldest base system you intend to support". A blank window on some NVIDIA cards has a workaround, to ship
 "only … if you have verified your app is affected".

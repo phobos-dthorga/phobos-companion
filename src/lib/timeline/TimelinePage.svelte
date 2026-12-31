@@ -14,6 +14,7 @@
   import { matchesFilter } from "../shell/filter";
   import FilterBox from "../shell/FilterBox.svelte";
   import KeptNote from "../shell/KeptNote.svelte";
+  import LargePicture from "../shell/LargePicture.svelte";
   import Pager from "../shell/Pager.svelte";
   import { pageHolding, pageOf } from "../shell/paging";
   import Placeholder from "../shell/Placeholder.svelte";
@@ -291,17 +292,19 @@
       {#if overview.lanes.length > 0 || shots.size > 0}
         <section class="overview" aria-labelledby="timeline-overview-title">
           <h2 id="timeline-overview-title">{t("timeline-overview-title")}</h2>
-          <p class="muted small about">{t("timeline-overview-about")}</p>
-          <Chart
-            lanes={overview.lanes}
-            days={overviewDays}
-            shots={shotCounts}
-            {only}
-            room={still - 2}
-            text={(letters || 16) / 16}
-            onday={jump}
-            ononly={(name) => (only = name)}
-          />
+          <LargePicture page="timeline" name={t("large-picture-timeline")}>
+            <p class="muted small about">{t("timeline-overview-about")}</p>
+            <Chart
+              lanes={overview.lanes}
+              days={overviewDays}
+              shots={shotCounts}
+              {only}
+              room={still - 2}
+              text={(letters || 16) / 16}
+              onday={jump}
+              ononly={(name) => (only = name)}
+            />
+          </LargePicture>
           <details class="legend">
             <summary>{t("timeline-legend-title")}</summary>
             <p class="muted small">{t("timeline-legend-water")}</p>

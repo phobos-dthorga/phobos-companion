@@ -4,6 +4,26 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.245.0] - 2026-12-31
+
+**The large pictures on Changes and the Timeline can be folded away, and Settings says how each starts.** For any game, and for none. The owner's answer of
+31 Dec 2026: "Let the user decide in settings, maybe?"
+
+### Added
+
+- **A button above each picture**: **Fold the eggs away** on Changes, **Fold the chart away** on the Timeline. Folded, the page opens straight on its
+  list, and nothing is drawn. The same button brings the picture back.
+- **A setting for how they start**, on Settings, Look and keys: **Open** (as before, and the default), **Folded away**, or **As I left each one**.
+
+### Changed
+
+- **The three pictures of the code behind a change all stay**, with their switch: the wing, the hoard and the rose window.
+
+### Documents
+
+- **The owner's thirteen answers are in their records**, and their questions have left Decisions. Designed since: notes by e-mail when something needs you, the
+  lines for working together as a Claude Code plugin, and what Linux and a Companion with no window would take. None of the three is built.
+
 ## [0.244.0] - 2026-12-31
 
 **Work can wait in a queue until you start it, and a session can be left a message.** For any game, and for none. Slice cc-s5 and slice cc-s6 of

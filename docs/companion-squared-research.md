@@ -41,6 +41,9 @@ runs in a browser too, always by a relay [C].
 
 **So an earlier record was wrong**: [money-research.md](money-research.md) called a note to a phone a thing that must cost us a server. It need not.
 
+**E-mail from the person's own account** was the owner's idea, and was not in this list. It needs no server of ours and no app. What the providers allow,
+and its two catches, are in [notes-by-mail.md](notes-by-mail.md).
+
 ## Android
 
 - **[Tauri](https://v2.tauri.app/) makes Android apps on Windows** [C]: 2.13.1 is the stable one; Android 7 and later. Its own plugins show

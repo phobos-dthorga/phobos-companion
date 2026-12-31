@@ -10,7 +10,8 @@ Marks: **[O]** the owner's words or choice, **[C]** seen in a trial or the code,
 
 - **The person this is for** has Claude Code and git. They have no game, no repository of ours, no Node.js, perhaps no remote, and have never read our rules.
 - **On the owner's PC little changes**: everything here is set up already, so the new panel is not drawn.
-- **The Companion never writes in Claude Code's settings** [A]. It shows lines to copy.
+- **The Companion never writes in Claude Code's settings** [O, by card, 31 Dec 2026: "Copy only, as now"]. It shows lines to copy. A second way, where
+  nobody edits that file, is designed: [session-plugin.md](session-plugin.md).
 - **Python ends with 2 when a file is gone, and Claude Code takes 2 as "blocked"** [C]. The lines end with 1 for every fault, so a removed
   Companion can never stop a person's questions.
 - **Not tried on a second computer** [C]: the trial was an empty home folder on this PC.
@@ -60,7 +61,7 @@ The same reading added the screen notes to the set-up, and the words for `CLAUDE
 
 | ID | Choice | Why |
 | --- | --- | --- |
-| CC29 | The lines are copied, never written by the Companion | A person's own settings file; a fault there would stop every session. A card asks |
+| CC29 | The lines are copied, never written by the Companion | A person's own settings file; a fault there would stop every session. **The owner's choice** since 31 Dec 2026 |
 | CC30 | "Copy for a session" comes first, and asks it to keep a copy of the file and everything in it | Joining JSON by hand is where people slip |
 | CC31 | The plugin **Agent sessions** comes on where Claude Code's folder of records holds anything | It asks only whether there is anything, and opens nothing |
 | CC32 | A project's folder becomes an entry of its own on the list, with no Steam game | The list already allows one; no new kind of thing |

@@ -57,7 +57,7 @@ Marks: **[C]** read in a maker's own pages or our code, **[R]** reported by user
 
 **Which would cost least after Codex** [A]:
 
-1. **Copilot CLI.** The one program with all of a permission hook, a question point, records on disk, PowerShell and a start that adds text.
+1. **Copilot CLI: the owner's choice for the third program** (by card, 31 Dec 2026), after Codex. The one program with all of a permission hook, a question point, records on disk, PowerShell and a start that adds text.
    Its ID reaches hooks only, so claims taken by a command need the start-up hook to tell the session its ID.
 2. **Grok Build, the window.** It loads Claude Code's hooks as they are. The cost is two programs, and no permission hook.
 3. **Junie**, once gotcha 1 is met: the best permission hook of all, and a weak start.

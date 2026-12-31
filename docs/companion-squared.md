@@ -1,6 +1,6 @@
 # D'thorga Companion Squared: checking on home from a phone, design record (31 Dec 2026)
 
-**Status (31 Dec 2026): researched and designed, nothing built, and no slice has a go.** Its slices are list `sq` in phobos-rimworld's
+**Status (31 Dec 2026): researched and designed, nothing built. One slice has a go**, a note by e-mail. Its slices are list `sq` in phobos-rimworld's
 `config/designs/sq.json`, so the **Designs** page shows them. What other tools do and what each maker allows is in
 [companion-squared-research.md](companion-squared-research.md). A page to press, made for a phone, is
 [the mock-up](https://claude.ai/artifact/CsfPAwKfX689XK93Zersp3) (the owner's alone; everything in it is made up).
@@ -10,7 +10,7 @@ Marks: **[O]** the owner's words or choice, **[C]** read in code or a maker's ow
 ## Read this first (gotchas)
 
 - **It is a door into the PC, so it starts off.** Nothing listens until the person pairs a phone.
-- **An answer to Decisions can be a "go" that starts real work.** A stolen, unlocked phone could give one. SQ15 to SQ22 are about that.
+- **A phone never gives a "go"** [O]. It shows a question that starts work, and only the PC can answer it: SQ22.
 - **A silent PC is never called asleep.** The phone says when it last heard, and that it cannot know why.
 - **Closing the window ends the Companion today** [C], so a phone would find nobody home. Staying by the clock (SQ28) comes first.
 - **An update installs only when the program closes** [C, `src-tauri/src/updates.rs`]. A Companion that never closes never updates: SQ29.
@@ -36,13 +36,24 @@ And, a little later: "Oooooh, we could call it Companion Squared!"
 | What may a locked phone show? | **A setting, starting at how many** |
 | What does closing the window do? | **A setting, starting at stay by the clock** |
 
+**The six cards, answered the same day:**
+
+| Question | Answer |
+| --- | --- |
+| How does a note reach a closed phone? | **By e-mail**, from an account of the person's own: the owner's idea, with a go to build it now, since it needs no phone app: [notes-by-mail.md](notes-by-mail.md) |
+| Whose relay? | **The free ones, after asking** their makers, before anybody else is given the app |
+| The iPhone? | **Wait for March 2027** |
+| Registering with Google? | **Not yet** |
+| Which questions may a phone show but not answer? | **All that start work too**: "A go is given only at the PC. The phone answers matters of taste and choice" |
+| A session's question while you are away? | "**Up to what the end-user chooses in their settings**" |
+
 ## What it is for
 
 | The question | The answer [A] |
 | --- | --- |
-| What does it let a person do? | See from anywhere whether anything needs them, and answer it, so work goes on |
+| What does it let a person do? | See from anywhere whether anything needs them, and answer a matter of taste, so that part goes on. A go waits for the PC |
 | What does it stop them doing? | Nothing. It is never needed: every page works without it |
-| How does it change what they do? | A question asked at noon is answered at noon, not that evening. "Nothing needs you" lets them put the phone away |
+| How does it change what they do? | "Which picture?" asked at noon is answered at noon, not that evening. "Nothing needs you" lets them put the phone away |
 | What outside notices? | Sessions, through Decisions as today. Each answer says which phone gave it |
 
 ## The choices
@@ -81,14 +92,15 @@ And, a little later: "Oooooh, we could call it Companion Squared!"
 | # | The choice | Whose |
 | --- | --- | --- |
 | SQ15 | **Only while the phone is unlocked**, by its own lock. A setting asks for a finger or face at each answer | A |
-| SQ16 | **Two taps**: one chooses, one sends, at another place on the screen. An answer that starts work says so beside Send | A |
+| SQ16 | **Two taps**: one chooses, one sends, at another place on the screen | A |
 | SQ17 | **An answer carries a print of the question.** The PC refuses it, with the reason, if the question changed, is gone, or a session acted on it already | A |
 | SQ18 | **The later answer stands**, wherever it was given | A |
 | SQ19 | With no way home it **waits on the phone** and says "Not at your PC yet". After a day of waiting it asks once more before it goes | A |
 | SQ20 | It can be changed until a session acts | A |
 | SQ21 | The PC keeps **which phone** gave an answer, and Decisions shows it. The kit's record gains one optional field | A |
-| SQ22 | **A question may be marked "only at your PC"**: the phone shows it and cannot answer. Which ones: card `sq-pc-only-cards` | A |
-| SQ23 | **An answer from the phone does not end being away.** The person still is, and the next question should still be turned back | A |
+| SQ22 | **A question that starts work, or cannot be undone, is answered only at the PC** [O]. The phone shows it whole, with "Only at your PC" where the buttons would be. The session that writes a question says which kind it is; **one that does not say counts as starting work**, so a forgotten mark can never let a go through. The PC refuses such an answer too, whatever the phone sends | O, A |
+| SQ23 | **An answer from the phone does not end being away.** The person still is | A |
+| SQ36 | **What happens to a session's question while you are away is a setting** [O], *While I'm away, with a phone*: **Turned back to Decisions** (the start, as today), or **Held for** 5, 15, 30 or 60 minutes, then turned back. Only a matter of taste is held: a go could not be answered from the phone, so it is turned back at once | O, A |
 
 ### When the PC is not there
 
@@ -113,7 +125,7 @@ And, a little later: "Oooooh, we could call it Companion Squared!"
 | --- | --- | --- |
 | SQ31 | **A locked phone shows how many**, unless the person chooses names too, or only that something waits [O]. No button there answers | O, A |
 | SQ32 | One note that is replaced, never a pile. Quiet hours are kept on the PC. Nothing needs you: no note, and the old one goes | A |
-| SQ33 | How a note reaches a closed phone is card `sq-notes-route`. Whatever carries it never sees the words | A |
+| SQ33 | **E-mail reaches a closed phone** [O]. The app also looks for itself, every 15 minutes at best. Whatever carries a note sees how many, never the words | O, A |
 
 ### The hand and the eye
 
@@ -136,9 +148,8 @@ And, a little later: "Oooooh, we could call it Companion Squared!"
 
 ## The risk
 
-**High** [A]: a door from outside into a PC, with answers that can start work. So it starts off, by the shared rule. The person can lose
-their privacy (names and questions read by whoever holds the phone), or have work started that they did not want. They would see it: each
-answer is on Decisions with the phone's name. It can never delete, install, publish, approve a permission or run a command, since the PC
+**High** [A]: a door from outside into a PC. So it starts off, by the shared rule. The person can lose their privacy (names and questions read by
+whoever holds the phone), or have a matter of taste answered for them. They would see it: each answer is on Decisions with the phone's name. It can never delete, install, publish, approve a permission or run a command, since the PC
 knows no such order from a phone.
 
 ## Thought through ahead
@@ -159,7 +170,8 @@ knows no such order from a phone.
 - `AGENTS.md`: "Nothing is ever sent about the person by itself", with its list of exceptions; and "What the program may do", a line for the
   phone's two orders, *give me the summary* and *here is an answer*.
 - `companion_core::online::KINDS`, the window's words and the Guide's Going online entry, together, as that file asks.
-- phobos-modkit's `decisions answer`: the optional name of the phone.
+- phobos-modkit's `decisions`: the optional name of the phone on an answer, and on a card what kind of question it is (SQ22).
+- phobos-modkit's `away judge`: holding a question for a while (SQ36). Claude Code gives a hook a time limit, so the trial of that comes first.
 
 ## Slices
 
@@ -171,15 +183,14 @@ knows no such order from a phone.
 | **sq-s4** | The door and pairing (SQ9 to SQ14, SQ27) | s1, s2, s3 |
 | **sq-s5** | The Android app: four screens, look only (SQ1 to SQ4, SQ24, SQ25, SQ34, SQ35) | s4 |
 | **sq-s6** | Answering Decisions (SQ15 to SQ23) | s5 |
-| **sq-s7** | Notes to the phone (SQ31 to SQ33) | s5, `sq-notes-route` |
+| **sq-s7** | Notes to the phone: **s7.1 by e-mail** ([its record](notes-by-mail.md)), needing nothing before it; s7.2 by the app itself (SQ31 to SQ33) | s7.2: s5 |
 | **sq-s8** | The sealed note (SQ26) | s5 |
-| **sq-s9** | Handing it out: a signed file on GitHub, Google's registration, the Guide | s6, `sq-android-register` |
+| **sq-s9** | Handing it out: a signed file on GitHub, Google's registration, the Guide. First, the relay's makers are asked | s6 |
 
-**Sketches**: sq-s10 the iPhone; sq-s11 a dragon for the home screen; sq-s12 a few presses and a message to a session; sq-s13 **Open in Claude**,
+**Sketches**: sq-s10 the iPhone, looked at again after March 2027; sq-s11 a dragon for the home screen; sq-s12 a few presses and a message to a session; sq-s13 **Open in Claude**,
 and "send to my phone" as a second choice while away.
 **For sq-s12**, from the session that built messages: keep the sender as "the person" and add a field for where it came from, and change the
 words a session is told, which say it was left "at this PC" ([starting-and-speaking-research.md](starting-and-speaking-research.md) is its research).
 
-**Waiting for the owner**: each slice's go; the cards `sq-notes-route`, `sq-relay`, `sq-iphone-route`, `sq-android-register`,
-`sq-pc-only-cards` and `sq-away-phone`; and, before sq-s1, a yes to installing Rust's Android parts and Android platform 36 on the PC. **The
+**Waiting for the owner**: each slice's go, and, before sq-s1, a yes to installing Rust's Android parts and Android platform 36 on the PC. **The
 key that signs the Android app is made and held by the owner alone**, as with the updates' key.

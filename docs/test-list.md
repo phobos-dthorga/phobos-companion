@@ -163,6 +163,16 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 | 84 | What the Companion says it is (0.243.0) | Press **I** and read the lines under the version, then the README's opening on GitHub | Both say agent sessions first and games second, in the same sentence, and it sounds right to you |
 | 86 | Nothing asks for a gift yet (0.243.0) | On **About**, read **This version** to its foot | Nothing there speaks of giving, since no address is set |
 
+## Drive space
+
+| # | What it shows | What to do | What passes |
+| --- | --- | --- | --- |
+| 103 | What fills a drive (0.247.0) | Press the backslash key, or **Drive space** under Tools. Choose D: | It says how full each drive is, and which is nearly full. D: shows what fills it, largest first, without waiting |
+| 104 | Down to where it divides (0.247.0) | On D:, press the button that goes to where its room divides. Open a folder by its name, then go back up by the line above | Each level opens at once. You can tell where you are, and what takes the room, without help |
+| 105 | A look at a whole drive (0.247.0) | On D:, press **Look now** | A bar shows how far it is, and it ends in well under a minute. **What changed** then says what grew and what shrank |
+| 106 | Home's warning (0.247.0) | Press **1**. Read the line about D:, then press **Remind me in a week** | The line says how much is free. After the press it goes, and Home says nothing of D: |
+| 107 | Names stay here (0.247.0) | On Drive space, press **Save a picture**, then open the picture | The sizes are there, and every folder's and file's name is covered |
+
 ## Settings
 
 | # | What it shows | What to do | What passes |

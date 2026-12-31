@@ -66,6 +66,7 @@
     chat: "page-chat",
     settings: "page-settings",
     safecopies: "page-safecopies",
+    drivespace: "page-drivespace",
     decisions: "page-decisions",
     picks: "page-picks",
     designs: "page-designs",

@@ -1,6 +1,6 @@
 # D'thorga Companion: design record (9 Nov 2026)
 
-**Status (28 Dec 2026): a decision log, through 0.246.0.** Each section is one piece of work: what the owner asked, what they
+**Status (28 Dec 2026): a decision log, through 0.247.0.** Each section is one piece of work: what the owner asked, what they
 chose, what the agent chose for them to revise, and the risk where one was graded. **How each piece works is in
 [architecture.md](architecture.md)** ("How each part works"); what each version delivered is in the [changelog](../CHANGELOG.md);
 how to use it is the Guide (F1 in the program). Planning documents of finished work are in [history/](history/README.md).
@@ -2999,6 +2999,36 @@ the known ones takes a spare pattern, so it can look different in two changelogs
 **What it cannot show:** how much an entry matters, or how long passed between two versions. **Only entries not yet in a version crack an egg**; a
 numbered version marked as a draft in its heading is drawn whole, with the word still in its panel. A shell with no room for every band says how many are
 drawn; the small egg at the head of a panel does not. In a stark theme the eggs are flat, with no cavern and no dragon.
+
+## Drive space (built 31 Dec 2026, 0.247.0, kit 1.385.0)
+
+**The owner's go** (31 Dec 2026): "make it a proper part of the toolkit", after D: was down to 7.2 GB free of 932. How it reads a drive, and what each
+figure means, is the kit's `docs/drive-space.md`.
+
+| The owner's card | Their answer |
+| --- | --- |
+| When it warns | "Two steps": getting full under 50 GB or 10% free, whichever is less; nearly full under 20 GB or 5% |
+| Where it lives | "Its own page" |
+| When it looks | "Also once a day by itself" |
+| Its buttons | "Show in folder, Copy path" |
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | See what fills a drive, level by level, and hear of it before the drive is full |
+| What does it stop them doing? | Nothing. It never deletes, and it never says that a thing may go |
+| How does it change the way they work? | They look for the few large things first, where they used to hunt through folders |
+| What outside it notices? | The disk: a look reads the whole drive, once a day |
+
+**Risk: low (agent's grade).** A look only reads. It took 10 seconds for about a million files and under two minutes for 4.4 million, on this PC's drives,
+and the daily one may come while a game runs. It waits in the lane that holds nothing up.
+
+**Agent choices, owner to revise:** its key, the backslash, with **J** and **K** along the rows; its place under Tools; the 60 largest of each level, the rest as one
+line; changes from 100 MB; the daily look's times; **Remind me in a week**, which ends sooner if the drive gets worse; Home's line in First
+steps too, for someone with no game; names covered in pictures and kept from an AI, and folders as opaque words in an address.
+
+**The seven lines for a screen:** (1) each part has a heading; (2) the bars and the warning marks have words beside them; (3) sizes say their unit, and
+the look says when it was made; (4) it has no steps; (5) "getting full" and "nearly full" are the same words on Home; (6) its keys are in the Guide
+and on the keys' own list; (7) a drive never looked at says to press **Look now**.
 
 ## By the clock, and a note by e-mail (built 31 Dec 2026, 0.246.0)
 

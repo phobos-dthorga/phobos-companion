@@ -22,6 +22,7 @@
   import NoteToSession from "../notes/NoteToSession.svelte";
   import { noteSaves } from "../notes/saves.svelte";
   import RecordsNote from "../records/RecordsNote.svelte";
+  import DriveNote from "../drivespace/DriveNote.svelte";
   import CleanupNote from "../cleanup/CleanupNote.svelte";
   import CrashNote from "../crash/CrashNote.svelte";
   import PerformanceNote from "../performance/PerformanceNote.svelte";
@@ -229,6 +230,7 @@
     {/if}
     <WaitingNote game={game.id} />
     <CrashNote game={game.id} />
+    <DriveNote game={game.id} />
     {#if pageServes(game.kind, "performance")}
       {#key game.id}<PerformanceNote game={game.id} />{/key}
     {/if}

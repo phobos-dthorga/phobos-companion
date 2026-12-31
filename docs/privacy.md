@@ -48,6 +48,7 @@ hidden, and only their count is said.
 - Its window never goes online by itself: the part that draws it has no network at all. A plugin's own page is drawn there too.
 - It times how long its own pages take to open (0.208.0), and keeps that on your computer: the names of its pages and tools, the times,
   sizes and memory, never the name of a game, a repository or a file. About shows it all.
+- **Drive space** reads the names and sizes of your files, and keeps the larger ones' on this computer. Pictures and what an AI is given leave them out.
 - **Sessions** shows names, folders, process numbers and times of the agent sessions on this computer, never their words. To
   know whether you are away, it asks how long ago a key or the mouse moved, never which key. Of Claude Code's settings it reads only which
   hooks are there.

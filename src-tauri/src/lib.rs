@@ -19,6 +19,7 @@ mod connections_page;
 mod crash_look;
 mod decisions_page;
 mod designs_page;
+mod drive_space_page;
 mod explorer_page;
 mod follow_along;
 mod game_files_page;
@@ -3698,6 +3699,30 @@ async fn crash_restore_workshop(
     blocking(move || crash_look::restore_workshop(&game, Some(&hearing(on_progress)))).await
 }
 
+/// Every drive of this PC, its room and when it was last looked at (0.247.0). Quick; only reads.
+#[tauri::command]
+async fn drive_space_drives() -> Result<serde_json::Value, Failure> {
+    blocking(drive_space_page::drives).await
+}
+
+/// One folder's level from a drive's last look (0.247.0), or its top. Only reads what was kept.
+#[tauri::command]
+async fn drive_space_open(drive: String, at: String) -> Result<serde_json::Value, Failure> {
+    blocking(move || drive_space_page::open(&drive, &at)).await
+}
+
+/// Reads a whole drive now, on the person's press (0.247.0). It only reads, and holds up no page: it takes no turn in the queue.
+#[tauri::command]
+async fn drive_space_look(drive: String, on_progress: Channel<kit::Progress>) -> Result<serde_json::Value, Failure> {
+    blocking(move || drive_space_page::look(&drive, Some(&hearing(on_progress)))).await
+}
+
+/// Opens the file manager at a file or folder that Drive space listed (0.247.0).
+#[tauri::command]
+async fn drive_space_show(path: String) -> Result<(), Failure> {
+    blocking(move || drive_space_page::show(&path)).await
+}
+
 /// What the tools, builds and tests left behind, by group. Only reads.
 #[tauri::command]
 async fn cleanup_list(on_progress: Channel<kit::Progress>) -> Result<cleanup_page::Listing, Failure> {
@@ -3783,6 +3808,10 @@ pub fn run() {
             setup_preview_starter,
             chat_try,
             cleanup_list,
+            drive_space_drives,
+            drive_space_open,
+            drive_space_look,
+            drive_space_show,
             crash_status,
             look_up,
             plans_read,
@@ -4135,6 +4164,8 @@ pub fn run() {
             }
             // The records copy themselves every few hours while the program is open (0.29.0).
             records_backup::start();
+            // A drive looked at once is looked at again a day later (0.247.0).
+            drive_space_page::start();
             // A newer published version is looked for once, a few seconds after the start (0.85.0).
             updates::start(app.handle(), before_exit);
             // The computer's activity, read once a second for the status bar (0.86.0).

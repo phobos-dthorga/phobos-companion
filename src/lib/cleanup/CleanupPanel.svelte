@@ -8,6 +8,7 @@
   import { formatSize } from "../shell/sizes";
   import type { Failure } from "../shell/types";
   import { applyCleanup, readCleanup } from "./desktopClient";
+  import { goPage } from "../navigation/navigation.svelte";
   import { keep } from "./latest.svelte";
   import { chosenBytes, DAEMONS, firstChoice } from "./presentation";
   import type { CleanupListing } from "./types";
@@ -99,6 +100,11 @@
 <section id="settings-cleanup" class="panel" aria-labelledby="cleanup-title">
   <h2 id="cleanup-title">{t("cleanup-title")}</h2>
   <p class="small">{t("cleanup-body")}</p>
+  <p>
+    <button type="button" class="action" onclick={() => goPage("drivespace")}
+      >{t("cleanup-drives")}</button
+    >
+  </p>
 
   {#if reading.state === "reading"}
     <ProgressBar {progress} fallback={t("cleanup-reading")} />

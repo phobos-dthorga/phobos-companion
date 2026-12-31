@@ -6,6 +6,7 @@
   import AddGamePanel from "../games/AddGamePanel.svelte";
   import { startGamesList } from "../games/desktopClient";
   import { pickPath } from "../settings/desktopClient";
+  import DriveNote from "../drivespace/DriveNote.svelte";
   import WithAgents from "./WithAgents.svelte";
 
   /**
@@ -57,6 +58,9 @@
 
 <WithAgents />
 
+<!-- A drive nearly full is anyone's to know, with a game or without (0.247.0). -->
+<ul class="notes"><DriveNote game={null} /></ul>
+
 {#if !listFound}
   <section class="panel" aria-labelledby="first-steps-one">
     <h2 id="first-steps-one">{t("first-steps-one-title")}</h2>
@@ -102,6 +106,13 @@
 >
 
 <style>
+  .notes {
+    margin: 0 0 16px;
+    padding: 0;
+    list-style: none;
+    background: var(--colour-surface-raised);
+  }
+
   h2 {
     margin-bottom: 6px;
     font-family: var(--font-display);

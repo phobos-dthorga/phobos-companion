@@ -60,6 +60,7 @@ export const PAGE_GROUPS: PageGroup[] = [
       "chat",
       "settings",
       "safecopies",
+      "drivespace",
       "decisions",
       "picks",
       "designs",

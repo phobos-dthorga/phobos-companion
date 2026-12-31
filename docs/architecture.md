@@ -852,6 +852,16 @@ The design and the owner's answers are in [plugins.md](plugins.md).
 | Listing | The kit's `cleanup` for every repository with `config/cleanup.json` (else the first on the list, for the kit's own leftovers), items merged by path, groups summed, largest first |
 | Home | `CleanupNote` from 5 GB, from the latest listing shared with the panel (`latest.svelte.ts`), read at most every half hour. `formatSize` gives GB from 1 GB |
 
+### Drive space
+
+| Part | How |
+| --- | --- |
+| Asking | `drive_space_page.rs`: the kit's `drive-space` `drives` (quick, always fresh), `open` (from the kept look) and `look` (the whole drive, with its progress). The window names a drive by its id; the host puts in the root |
+| Kept | By the kit, in its cache's `drive-space/`: the last looks of each drive, folders and files of 10 MB or more. Taking them away only means looking again |
+| By itself | `start` asks 10 minutes after the start and every 30 after: a drive whose last look is a day old is read again in the background lane; one that failed waits 6 hours |
+| A folder in an address | `places.ts` gives each folder opened a word (`f1`, `f2`), for this run only |
+| Home | `DriveNote`, also in First steps. **Remind me in a week** is kept in the window's own storage (`putOff.ts`), and ends sooner if the drive gets worse |
+
 ### Themes
 
 | Part | How |

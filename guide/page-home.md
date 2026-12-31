@@ -4,7 +4,7 @@ kind: page
 page: home
 go: home
 words: where was I, start, overview, last time, summary, unfinished, uncommitted, handoff, left over, who left it
-see: page-sessions, page-story, task-off-to-sleep, task-first-steps, term-repository, task-repository-ready, task-agent-features, task-safe-copies, task-going-online, task-after-a-crash, task-ask-session
+see: page-sessions, page-story, task-off-to-sleep, task-first-steps, term-repository, task-repository-ready, task-agent-features, task-safe-copies, task-going-online, task-after-a-crash, task-ask-session, page-drivespace
 ---
 **Where was I?** The page to come back to after a break, for the game or project you are looking at (chosen at the top of the window). Under its opening sentence (how long since you were here, and the last thing you did) is **Start the game** ({key:game.start}; **Shift + G** since 0.160.0, when Search took Shift + S), with the arguments it starts with beside it when there are any; change them on the Mod list or in Settings → Games. Then come three tabs; **Alt + 1, 2, 3** jump between them.
 
@@ -24,6 +24,7 @@ see: page-sessions, page-story, task-off-to-sleep, task-first-steps, term-reposi
 - **Decisions** and **picks** waiting for your answer, and open **[screen notes](term-screen-note)**, when you work with [AI agent sessions](task-agent-features).
 - **What was turned back while you were away**, for a day. Questions are on Decisions; a plan is in its session's own file.
 - **What a plugin you added found**, with its name and when it looked (see [choose what a plugin does](task-plugin-settings)).
+- **A drive is getting full**, or nearly full, with what is free (see [Drive space](page-drivespace)). **Remind me in a week** puts it off, unless it gets worse.
 - **Your records want a copy**, **mods ready to publish**, and **room to clear**.
 
 **Ask a session** on a crash, a failed check on GitHub or another author's changed code, where you work with AI agent sessions, sends it [with your question](task-ask-session).

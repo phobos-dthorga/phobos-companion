@@ -356,6 +356,11 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
   confirmation, while the manifest calls it `writes`. The kit deletes nothing its listing did not name and never touches saves,
   game or mod folders or settings. **Never start a clean-up by itself**, and install backups start unchosen. Home's note only
   reads, at most every half hour.
+- **Drive space page only reads, and it never says that a thing may go** (0.247.0; the owner's cards of 31 Dec 2026, `docs/design-record.md`,
+  "Drive space"; `src-tauri/src/drive_space_page.rs`): the kit's `drive-space`, each report only while the manifest calls it `reads`. What may go
+  stays with Clean up and the person. **Show in folder** opens the file manager only at a thing an answer named in this run. **It looks by itself
+  once a day, only at a drive somebody looked at once**, in the background lane. **A folder's or a file's name never leaves this PC**: names are
+  under `data-secret`, so pictures and what an AI is given leave them out, and an address holds a word such as `f3` in place of a folder.
 - **How it connects and the Code map only read.** Their pictures' geometry is in `src/lib/connections/layout.ts`, tested without a
   screen. **Every question to the kit's `connections` names the game** (0.83.0), so a game whose adapter has a table of the names
   between its data files and its code shows the same things in the viewer and on the map; **which text counts as such a name is

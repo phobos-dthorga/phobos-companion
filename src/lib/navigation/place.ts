@@ -30,6 +30,7 @@ export const PAGE_NAMES = [
   "chat",
   "settings",
   "safecopies",
+  "drivespace",
   "decisions",
   "picks",
   "designs",

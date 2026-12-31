@@ -4,6 +4,32 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.247.0] - 2026-12-31
+
+**A new page, Drive space, shows how full each drive is and what fills it, and Home warns before one is full.** For any game, and for none. The owner's
+go of 31 Dec 2026, "make it a proper part of the toolkit", and their four cards.
+
+### Added
+
+- **Drive space**, under Tools (the backslash key). It shows the largest folders and files first, opened one level at a time, with a button straight to where a
+  drive's room divides. **It only reads: nothing on it deletes, moves or changes a file.**
+- **What kinds of things fill the drive, in plain words**: videos, archives, git repositories, build output, AI models, Steam games, and which can come back.
+- **What changed since the look before**, and what could not be read, with the reason.
+- **Show in folder** and **Copy path** on each folder and file, and a button to Clean up where that lists the thing.
+- **A line on Home when a drive is getting full** (under 50 GB or 10% free, whichever is less) **or nearly full** (under 20 GB or 5%). **Remind me in a
+  week** puts it off, unless the drive gets worse.
+- **A look once a day by itself**, only at a drive you looked at once, while the Companion runs. The last answer shows at once, with its date.
+- **No name of a file or folder leaves this PC.** They are covered in pictures of the page and in what an AI is given.
+
+### Changed
+
+- **Clean up has a button to Drive space**, on Settings, Backups and space. Clean up stays where it was.
+- **The tool kit is 1.385.0**, which brings the `drive-space` command.
+
+### Documents
+
+- **The Guide has a page on Drive space**, and the design record has the owner's cards and what the agent chose.
+
 ## [0.246.0] - 2026-12-31
 
 **Closing the window can leave the Companion by the clock, and one short e-mail can tell you that something waits at your PC.** For any game, and for none.

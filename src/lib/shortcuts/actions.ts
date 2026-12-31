@@ -29,7 +29,9 @@ export type Scope =
   | "designs"
   /** The Sessions page (0.236.0). */
   | "sessions"
-  | "story";
+  | "story"
+  /** The Drive space page (0.247.0). */
+  | "drivespace";
 
 /**
  * The two sets of keys (0.148.0; the owner's choice by card, 6 Dec 2026, "Alt + a near letter"): the usual set, and an easier
@@ -222,6 +224,13 @@ export const ACTIONS: Action[] = [
     scope: "everywhere",
     defaultKey: "Shift+b",
     words: "shortcut-page-safecopies",
+  },
+  /** Drive space (0.247.0; agent's choice of \\, a single key nothing used, above Enter on most keyboards). */
+  {
+    id: "page.drivespace",
+    scope: "everywhere",
+    defaultKey: "\\",
+    words: "shortcut-page-drivespace",
   },
   {
     id: "page.memory",
@@ -921,6 +930,19 @@ export const ACTIONS: Action[] = [
     words: "shortcut-story-previous",
     forAgents: true,
   },
+  // 0.247.0: Drive space. J and K step through the folders and files; Enter opens the one with the keyboard.
+  {
+    id: "drivespace.next",
+    scope: "drivespace",
+    defaultKey: "j",
+    words: "shortcut-drivespace-next",
+  },
+  {
+    id: "drivespace.previous",
+    scope: "drivespace",
+    defaultKey: "k",
+    words: "shortcut-drivespace-previous",
+  },
 ];
 
 export const SCOPES: { scope: Scope; words: string }[] = [
@@ -940,6 +962,7 @@ export const SCOPES: { scope: Scope; words: string }[] = [
   { scope: "designs", words: "shortcut-scope-designs" },
   { scope: "sessions", words: "shortcut-scope-sessions" },
   { scope: "story", words: "shortcut-scope-story" },
+  { scope: "drivespace", words: "shortcut-scope-drivespace" },
 ];
 
 /**
@@ -965,6 +988,7 @@ const TOGETHER: Record<Scope, Scope[]> = {
     "designs",
     "sessions",
     "story",
+    "drivespace",
   ],
   code: ["everywhere", "code", "connections", "media"],
   connections: ["everywhere", "code", "connections"],
@@ -981,6 +1005,7 @@ const TOGETHER: Record<Scope, Scope[]> = {
   designs: ["everywhere", "designs"],
   sessions: ["everywhere", "sessions"],
   story: ["everywhere", "story"],
+  drivespace: ["everywhere", "drivespace"],
 };
 
 /** Whether two scopes' keys can work at the same moment, so may not share a key. */

@@ -33,6 +33,7 @@ export const FOR_ANY_GAME: readonly PageName[] = [
   "designs",
   "sessions",
   "story",
+  "drivespace",
   "plugin",
 ];
 

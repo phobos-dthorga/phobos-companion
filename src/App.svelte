@@ -99,6 +99,7 @@
     takeRecordKey,
   } from "./lib/performance/desktopClient";
   import { heardFromGame, recording } from "./lib/performance/recording.svelte";
+  import DriveSpacePage from "./lib/drivespace/DriveSpacePage.svelte";
   import SafeCopiesPage from "./lib/safecopies/SafeCopiesPage.svelte";
   import ExplorerPage from "./lib/explorer/ExplorerPage.svelte";
   import GuidePage from "./lib/guide/GuidePage.svelte";
@@ -296,6 +297,7 @@
     ["page.plans", "plans"],
     ["page.works", "works"],
     ["page.safecopies", "safecopies"],
+    ["page.drivespace", "drivespace"],
     ["page.explorer", "explorer"],
     ["page.guide", "guide"],
   ];
@@ -630,9 +632,14 @@
                                                                   ? t(
                                                                       "source-body-plugin",
                                                                     )
-                                                                  : t(
-                                                                      "source-body",
-                                                                    )}
+                                                                  : page ===
+                                                                      "drivespace"
+                                                                    ? t(
+                                                                        "source-body-drivespace",
+                                                                      )
+                                                                    : t(
+                                                                        "source-body",
+                                                                      )}
         </p>
 
         <h2>{t("legend-title")}</h2>
@@ -761,6 +768,8 @@
     <SessionsPage />
   {:else if page === "story" && home.state !== "reading"}
     <StoryPage />
+  {:else if page === "drivespace" && home.state !== "reading"}
+    <DriveSpacePage />
   {:else if selected && page === "reports"}
     {#key shownFor(selected)}
       <ReportsPage game={selected} />

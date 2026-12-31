@@ -4,6 +4,11 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+### Changed
+
+- **Tool kit 1.387.0, from 1.385.0.** A gate can leave out a build whose files have not changed, and the guard for agent sessions mends a
+  command with an empty Python in it instead of refusing it. Nothing in the window changes.
+
 ## [0.248.0] - 2026-12-31
 
 **The Companion opens where you left it, with your half-written words still in their boxes**: after you close it, after a crash, and after a power cut.

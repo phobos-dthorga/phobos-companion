@@ -1,8 +1,8 @@
 # What next: work suggested, prepared and kept in sight: design record (31 Dec 2026)
 
-**Status (31 Dec 2026): a design. Nothing is built, and no slice has a go.** The owner asked for it the same day: the Companion "having and managing AI
+**Status (1 Jan 2027): the parts of cc-s26 and cc-s27 with no screen have their go and are in kit 1.388.0; the pages wait for the mock-up. No other slice has a go.** The owner asked for it on 31 Dec 2026: the Companion "having and managing AI
 sessions, their relation to each other", and "what can be delegated to AI and what can be left to deterministic functionality ... This is the core of
-our product, I feel." Slices cc-s25 to cc-s29 in phobos-rimworld's `config/designs/cc.json`.
+our product, I feel." Slices cc-s25 to cc-s31 in phobos-rimworld's `config/designs/cc.json`.
 
 Marks: **[O]** the owner's words or choice, **[C]** read in code, **[M]** measured on the owner's PC, **[A]** the agent's choice, for the owner to revise.
 
@@ -106,6 +106,30 @@ Each has its own setting, starts on, and says one line on Sessions and Home. **N
 
 **Wandering is never a notice.** Whether a session has lost its way takes reading, and a wrong guess would trouble good work. The person can ask for its last words.
 
+## Two things found missing (1 Jan 2027)
+
+The owner's yes to both, by card. Each was seen that morning in the real records.
+
+**A question left in a session's last words.** 17 of 269 sessions of seven days ended on a plain question nobody answered there [M], such as "Shall I start on
+Scale-up (hm-s9)?". The page called them "finished its turn".
+
+| # | The choice | Whose |
+| --- | --- | --- |
+| CC91 | **It goes under Needs you, with that one sentence**, and **Not now** | O |
+| CC92 | **Plain code finds it**: an answer's last line ends in a question mark, and the person neither wrote there since nor answered a card | A |
+| CC93 | **It stands though the session spoke again**, as when a landing ended later. Counted so, there were 24 on 1 Jan [M] | A |
+| CC94 | **The sentence is read when the page opens and kept nowhere.** No AI program is offered it | A |
+| CC95 | One settled elsewhere still shows, for at most seven days. **Not now** is the way out, since a guess would hide true ones | A |
+
+**Asked before.** The owner asked for this whole design twice, a day apart, and nothing said that it was done.
+
+| # | The choice | Whose |
+| --- | --- | --- |
+| CC96 | **A session's first message is held against earlier first messages and the owner's words in the design records.** A close match is said to the session, with the record and its status, and to the person | O |
+| CC97 | **It blocks nothing**, and never says that the second asking is wrong: more may be wanted, as it was that day | O |
+| CC98 | **Close is counted, not judged**: the share of its rarer words found in the other. The number is set by trying it on past sessions before it is built, and one false match in twenty is too many | A |
+| CC99 | **Short messages are left alone**: "go ahead" and "what next?" are asked daily | A |
+
 ## How far it goes: a setting with levels
 
 "This should actually be a setting" [O], and each level shows its danger and its uncertainty in a picture, "so the end-user properly understands what they might
@@ -157,6 +181,9 @@ logged in, **Sort these for me** is greyed, with the reason.
 | **cc-s27** | The notices, and `land`'s word about a file not named | |
 | **cc-s28** | Prepare several as one, the person's words first, and Sort these for me with its checks | cc-s25 |
 | **cc-s29** | Unlisted ideas | cc-s25 |
+
+| **cc-s30** | Questions left in last words: the page's part (its reckoning is in kit 1.388.0) | cc-s25 |
+| **cc-s31** | Asked before: tried on past sessions first, then a line as a session starts | |
 
 **Two checks, not five** [A]: cc-s25 to cc-s27 in one batch for each repository, then cc-s28 and cc-s29. A drawn page comes before the first [O].
 

@@ -85,6 +85,7 @@ mod themes_page;
 mod updates;
 mod view_picture;
 mod viewable;
+mod what_next;
 mod works_page;
 
 use companion_core::failure::{Failure, FailureCode};
@@ -1715,6 +1716,46 @@ async fn handoffs_beside(on_progress: Channel<kit::Progress>) -> Result<serde_js
     queued(None, move || handoff_queue::beside(Some(&hearing(on_progress)))).await
 }
 
+/// What needs the owner, what can be started side by side now, and why the rest is held back (0.250.0, What next). Only reads. Kept:
+/// the last reading of the design lists sorted again, in about a second; else every list is read, which takes some seconds or more.
+#[tauri::command]
+async fn next_work(
+    app: tauri::AppHandle,
+    kept: bool,
+    on_progress: Channel<kit::Progress>,
+) -> Result<serde_json::Value, Failure> {
+    let data = data_folder(&app)?;
+    if kept {
+        return blocking(move || what_next::read(&data, true, None)).await;
+    }
+    queued(None, move || what_next::read(&data, false, Some(&hearing(on_progress)))).await
+}
+
+/// Keeps the owner's own word about one slice, on their press (0.250.0): held back with a reason, first, or the files it changes.
+#[tauri::command]
+async fn next_work_mark(
+    kind: String,
+    repository: String,
+    slice: String,
+    words: String,
+) -> Result<serde_json::Value, Failure> {
+    blocking(move || what_next::mark(&kind, &repository, &slice, &words)).await
+}
+
+/// How far What next goes (0.250.0): 0 shows, 1 suggests.
+#[tauri::command]
+async fn how_far(app: tauri::AppHandle) -> Result<u64, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || Ok(what_next::level(&data))).await
+}
+
+/// Keeps the owner's choice of it; a level that is not built is refused.
+#[tauri::command]
+async fn choose_how_far(app: tauri::AppHandle, level: u64) -> Result<u64, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || what_next::choose_level(&data, level)).await
+}
+
 /// Saves a handoff in the owner's own words, on their press (0.244.0): one file in the queue.
 #[tauri::command]
 async fn handoff_write(root: String, name: String, words: String) -> Result<serde_json::Value, Failure> {
@@ -1777,10 +1818,14 @@ async fn designs_handoff(repository: String, slice: String) -> Result<serde_json
 }
 
 /// Saves one slice's handoff in the queue, on the owner's press (0.202.0): one file in this program's handoffs folder, which the
-/// session-start hook lists.
+/// session-start hook lists. The owner's own words go first in it, whole (0.250.0).
 #[tauri::command]
-async fn designs_queue_add(repository: String, slice: String) -> Result<serde_json::Value, Failure> {
-    blocking(move || designs_page::queue_add(&repository, &slice)).await
+async fn designs_queue_add(
+    repository: String,
+    slice: String,
+    words: Option<String>,
+) -> Result<serde_json::Value, Failure> {
+    blocking(move || designs_page::queue_add(&repository, &slice, words.as_deref().unwrap_or_default())).await
 }
 
 /// What can run together: the ready slices' waves and clashes across every repository that keeps design lists (0.202.0). Only
@@ -4003,6 +4048,10 @@ pub fn run() {
             sessions_put_next,
             handoffs_waiting,
             handoffs_beside,
+            next_work,
+            next_work_mark,
+            how_far,
+            choose_how_far,
             handoff_write,
             handoff_open,
             handoff_not_needed,

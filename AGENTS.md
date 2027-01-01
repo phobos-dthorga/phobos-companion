@@ -243,6 +243,10 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
   (sc-s5) run the kit's `away sleep` and `away here`. All three run only on the owner's press, while the manifest calls them
   `owner-press`; **agents and tests never press them** on the owner's computer. The program answers no session, stops
   none and frees no claim.
+- **What next only sorts, and keeps the person's word about a slice** (0.250.0; phobos-rimworld's slice cc-s25.2, `docs/what-next.md`): the
+  kit's `next-work show`, while the manifest calls it `reads`. **Prepare** is Save to the queue with the person's own words; **It is not ready**, **Put
+  first** and the files of a slice run `next-work mark`, `owner-press`, and **agents and tests never press them** on the owner's computer. How far it
+  goes is a setting (`how-far.json`): 0 shows, 1 suggests. **No level starts a session, and no AI is asked.** The host refuses a level that is not built.
 - **Sessions opens a tab, and keeps a message; it starts and sends nothing** (0.244.0; phobos-rimworld's slices cc-s5 and cc-s6,
   `docs/starting-and-speaking.md`). **Open in Visual Studio Code** puts a waiting handoff's words in a new tab's box, in its project's own window by
   default, and the person presses Enter there. **No start with no window, and none but by a press. Agents and tests never press what opens a tab**, on

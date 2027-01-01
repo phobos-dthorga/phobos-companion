@@ -349,8 +349,9 @@ async function open(page: Page, answers: Record<string, Answer> = {}) {
   await start(page, answers);
   await page.getByRole("button", { name: "Sessions", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "Who is at work on this PC" }),
+    page.getByRole("heading", { name: "What can start, and who is at work" }),
   ).toBeVisible();
+  await page.getByRole("tab", { name: "At work" }).click();
 }
 
 async function audit(page: Page) {
@@ -637,8 +638,13 @@ test.describe("Home's line on the sessions", () => {
     await audit(page);
     await line.getByRole("button", { name: "Open Sessions" }).click();
     await expect(
-      page.getByRole("heading", { name: "Who is at work on this PC" }),
+      page.getByRole("heading", { name: "What can start, and who is at work" }),
     ).toBeVisible();
+    // Home's line is about who is at work, so that is the tab it opens.
+    await expect(page.getByRole("tab", { name: "At work" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
   });
 
   test("I'm off to sleep first says which sessions wait for an answer", async ({
@@ -686,7 +692,7 @@ test.describe("Home's line on the sessions", () => {
     await expect(line).not.toContainText("are turned back until");
     await line.getByRole("button", { name: "How to set it up" }).click();
     await expect(
-      page.getByRole("heading", { name: "Who is at work on this PC" }),
+      page.getByRole("heading", { name: "What can start, and who is at work" }),
     ).toBeVisible();
   });
 

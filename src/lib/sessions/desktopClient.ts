@@ -1,6 +1,7 @@
 import { ask, progressChannel } from "../shell/desktopClient";
 import type { OnProgress } from "../shell/progress";
 import type { Failed } from "../shell/types";
+import type { MarkKind, NextWork } from "./nextWork";
 import type { Messages } from "./speaking";
 import type { Beside, Opened, Queue, Said } from "./starting";
 import type {
@@ -121,4 +122,44 @@ export async function messageWords(
 /** Takes one back that no session has read: its words are deleted. */
 export async function takeBack(id: string): Promise<Ready<Said> | Failed> {
   return ask<Said, Ready<Said>>("message_take_back", { id }, ready);
+}
+
+/**
+ * What needs the person, what can be started side by side now, and why the rest is held back (0.250.0). Only reads. Kept: the last reading
+ * of the design lists, sorted again with everything else as it is now; otherwise every list is read, which takes some seconds or more.
+ */
+export async function readNextWork(
+  kept: boolean,
+  onProgress?: OnProgress,
+): Promise<Ready<NextWork> | Failed> {
+  return ask<NextWork, Ready<NextWork>>(
+    "next_work",
+    { kept, onProgress: progressChannel(onProgress) },
+    ready,
+  );
+}
+
+/** Keeps the person's own word about one slice, on their press. */
+export async function markSlice(
+  kind: MarkKind,
+  repository: string,
+  slice: string,
+  words: string,
+): Promise<Ready<{ ok: boolean; refusal?: string }> | Failed> {
+  return ask<
+    { ok: boolean; refusal?: string },
+    Ready<{ ok: boolean; refusal?: string }>
+  >("next_work_mark", { kind, repository, slice, words }, ready);
+}
+
+/** How far What next goes: 0 shows, 1 suggests. */
+export async function askHowFar(): Promise<Ready<number> | Failed> {
+  return ask<number, Ready<number>>("how_far", {}, ready);
+}
+
+/** Keeps the person's choice of that, on their press. */
+export async function chooseHowFar(
+  level: number,
+): Promise<Ready<number> | Failed> {
+  return ask<number, Ready<number>>("choose_how_far", { level }, ready);
 }

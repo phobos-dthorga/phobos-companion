@@ -67,6 +67,10 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 | 90 | A message is heard at the next step (0.244.0) | Add the lines for messages, start a session and give it some minutes of work. On **Sessions**, press **Leave a message** beside it and leave it some words | **Messages** goes from **Kept, not shown yet** to **Shown** and then **Read**, and the session does as you said without stopping |
 | 91 | A message for a session that has finished (0.244.0) | Leave a message for one that is **Finished their turn**, then write anything to it | The box said that nothing can wake it. Once you wrote to it, it reads the message before it answers |
 | 92 | The new parts of Sessions (0.244.0) | Read **Waiting to start** and **Messages**, and look at the scrolls | You can tell what each button will do before you press it, and a sealed, a broken and an open scroll from each other |
+| 118 | What next (0.250.0) | Press **Shift + Z**. Read the first sentence, **Needs you** and **Ready to start** | In half a minute you know what needs you and what you could start. Nothing under **Side by side now** is something you know must wait |
+| 119 | Prepare, with your words (0.250.0) | Type a few words beside a slice you would start, press **Prepare**, then find it under **Waiting to start** and open **Its words** | Your words come first, whole. Nothing started by itself |
+| 120 | It is not ready (0.250.0) | On one that should wait, type why and press **It is not ready**. Open **Held back**, then press **It is ready now** | It moves there with your words, then back. It is plain which reasons are yours |
+| 121 | How far it goes (0.250.0) | At the foot of What next, or on **Settings**, **Games**, look at the three dragons. Press **Use Shows**, look at the page, then **Use Suggests** | Fire and fog say at a glance what each level risks. At **Shows** the boxes and **Prepare** are gone |
 
 ## Tests
 

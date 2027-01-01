@@ -177,9 +177,12 @@ async function open(page: Page, answers: Record<string, Answer> = {}) {
   await page.goto("/");
   await page.getByRole("button", { name: "Sessions", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "Who is at work on this PC" }),
+    page.getByRole("heading", { name: "What can start, and who is at work" }),
   ).toBeVisible();
 }
+
+const atWork = (page: Page) =>
+  page.getByRole("tab", { name: "At work" }).click();
 
 const asked = (page: Page, command: string) =>
   page.evaluate(
@@ -340,6 +343,7 @@ test.describe("A message for a session", () => {
     page,
   }) => {
     await open(page);
+    await atWork(page);
     const every = page.getByRole("region", { name: "Every session" });
     const leave = every.getByRole("button", {
       name: "Leave a message: Lamp pictures",
@@ -365,6 +369,7 @@ test.describe("A message for a session", () => {
     await open(page, {
       message_leave: { result: { ok: false, refusal: "it closed just now" } },
     });
+    await atWork(page);
     const deaf = page.getByRole("button", {
       name: "Leave a message: A sample program",
     });
@@ -394,6 +399,7 @@ test.describe("A message for a session", () => {
         },
       },
     });
+    await atWork(page);
     await expect(
       page.getByText("the lines for messages must be in your settings"),
     ).toBeVisible();
@@ -406,6 +412,7 @@ test.describe("A message for a session", () => {
     page,
   }) => {
     await open(page);
+    await atWork(page);
     const list = page.getByRole("region", { name: "Messages" });
     await expect(list.getByRole("listitem")).toHaveCount(3);
     await expect(list.getByRole("listitem").nth(0)).toContainText(
@@ -431,6 +438,7 @@ test.describe("A message for a session", () => {
     await open(page, {
       messages_list: { result: { ...MESSAGES, messages: [] } },
     });
+    await atWork(page);
     await expect(page.getByRole("region", { name: "Messages" })).toHaveCount(0);
   });
 });
@@ -447,20 +455,23 @@ test("a handoff and a message half written stand open after a power cut (0.248.0
   await waiting.getByText("Write a handoff").click();
   await waiting.getByLabel("Name").fill("Tidy the README");
   await waiting.getByLabel("Words for the session").fill("Make it shorter.");
+  await atWork(page);
   const every = page.getByRole("region", { name: "Every session" });
   await every
     .getByRole("button", { name: "Leave a message: Lamp pictures" })
     .click();
   await every.getByLabel("For Lamp pictures").fill("Leave the crane.");
   await comeBack(page);
+  await page.getByRole("tab", { name: "What next" }).click();
   await expect(waiting.getByLabel("Name")).toHaveValue("Tidy the README");
   await expect(waiting.getByLabel("Words for the session")).toHaveValue(
     "Make it shorter.",
   );
+  await waiting.getByRole("button", { name: "Save to the queue" }).click();
+  await atWork(page);
   await expect(every.getByLabel("For Lamp pictures")).toHaveValue(
     "Leave the crane.",
   );
-  await waiting.getByRole("button", { name: "Save to the queue" }).click();
   await every.getByRole("button", { name: "Leave it", exact: true }).click();
   await expect.poll(() => halfWritten(page)).toEqual({});
 });

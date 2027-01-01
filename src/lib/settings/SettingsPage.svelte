@@ -46,6 +46,7 @@
   import PagesKeptPanel from "./PagesKeptPanel.svelte";
   import EditorPanel from "../editors/EditorPanel.svelte";
   import LaunchPanel from "./LaunchPanel.svelte";
+  import LevelsPanel from "../sessions/LevelsPanel.svelte";
   import OnlinePanel from "../online/OnlinePanel.svelte";
   import AiModSettingsPanel from "../ai/AiModSettingsPanel.svelte";
   import AiProgramsPanel from "../ai/AiProgramsPanel.svelte";
@@ -314,6 +315,7 @@
       <ReopeningPanel />
       <ReadingAheadPanel />
       <PagesKeptPanel />
+      {#if pluginOn("agent-sessions")}<LevelsPanel />{/if}
       <LaunchPanel {games} />
       <AddGamePanel
         taken={games.map((game) => game.id)}

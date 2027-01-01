@@ -314,6 +314,23 @@ export async function mockHost(
     },
     handoffs_beside: { result: { handoffs: [] } },
     messages_list: { result: { messages: [], unread: [], maxLetters: 4000 } },
+    // What next (0.250.0): a test that is not about it has no design lists, and nothing that needs the person.
+    next_work: {
+      result: {
+        at: new Date(1_795_000_000_000).toISOString(),
+        planAt: null,
+        changed: false,
+        lists: 0,
+        refused: [],
+        waitingForGo: 0,
+        needs: { items: [], count: 0, unread: 0 },
+        groups: [],
+        own: [],
+        heldBack: [],
+        unknown: [],
+      },
+    },
+    how_far: { result: 1 },
     // The updater is read on About and Home (0.85.0); a test that is not about it sees this version as the newest.
     updates_status: { result: { state: "current", checked: 1_795_000_000 } },
     // The code colours in use are read at every start (0.77.0); a test that is not about them sees the theme's own.

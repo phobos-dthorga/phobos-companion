@@ -1,6 +1,6 @@
 # What next: work suggested, prepared and kept in sight: design record (31 Dec 2026)
 
-**Status (1 Jan 2027): the parts of cc-s26 and cc-s27 with no screen have their go and are in kit 1.388.0; no other slice has a go. [The page is drawn](#the-drawing-1-jan-2027).** The owner asked for it on 31 Dec 2026: the Companion "having and managing AI
+**Status (1 Jan 2027): the page, cc-s25.2, has its go: "It looks good, you may go ahead with what's next", said of [the drawing](#the-drawing-1-jan-2027). **It is built: kit 1.391.0 and Companion 0.250.0** ([as built](#as-built-1-jan-2027)). In the kit already: cc-s25.1 (1.389.0), and the parts of cc-s26 and cc-s27 with no screen (1.388.0). Which of the three smaller parts come next is a card on Decisions; no other slice has a go.** The owner asked for it on 31 Dec 2026: the Companion "having and managing AI
 sessions, their relation to each other", and "what can be delegated to AI and what can be left to deterministic functionality ... This is the core of
 our product, I feel." Slices cc-s25 to cc-s31 in phobos-rimworld's `config/designs/cc.json`.
 
@@ -61,6 +61,7 @@ money or reaches others, it is the person's.
 | CC100 | **Ready is judged on what is left to build.** A slice whose every unbuilt piece waits is held back, with that piece's reason. The plan reads only the slice's own waits today [C], so four with nothing left but waiting pieces were called ready [M] | A |
 | CC101 | **Files are read from the unbuilt pieces too**, not from the slice alone. Three slices named none at all, and go under "nobody can tell" [M] | A |
 | CC111 | **Both are done in the kit's design plan itself, as the first part of cc-s25**, so that every reader of the plan gains them, not this page alone (the owner's yes, 1 Jan 2027). Where it is done, not yet a go to build it | O |
+| CC112 | **Until cc-s28 is built, the page offers only what works**: a merged group shows its slices one after another, each with its own **Prepare**, and level 2 is drawn with its dragon but cannot be chosen, with the reason beside it | A |
 | CC102 | **It is not ready** stands on every offer, with the person's reason in the box beside it. It moves to Held back with those words. One slice looked ready in every record, and the owner had said in a chat that it lands only on their word [M]: no code can know that | A |
 | CC103 | **A merged group says which file joined it, and has Keep apart.** Two slices of one design were joined only by a shared list of patches [M], which is a thin reason to make them one session | A |
 | CC104 | **A group that clashes with a session at work goes under One after another**, with that session's name. The first four groups are shown, and the rest are one press away | A |
@@ -206,8 +207,6 @@ logged in, **Sort these for me** is greyed, with the reason.
 | **cc-s30** | Questions left in last words: the page's part (its reckoning is in kit 1.388.0) | cc-s25 |
 | **cc-s31** | Asked before: tried on past sessions first, then a line as a session starts | |
 
-**Two checks, not five** [A]: cc-s25 to cc-s27 in one batch for each repository, then cc-s28 and cc-s29. The drawn page [O] is made.
-
 ## The drawing (1 Jan 2027)
 
 Asked for by the owner, by card, on 31 Dec 2026: "Yes, in a session of its own". It is a private page for the owner to play with, and its source is kept outside this
@@ -217,6 +216,19 @@ repository. **Nothing in it is a go.**
   and no slice is lost or in two groups.
 - **What it found is in the rows**: CC100 to CC111, and the changed parts of the page and the tree. The heaviest is CC100: **the plan's word "ready" is not enough for this page.**
 - It was looked at in a dark and a stark theme, and at the width of a phone.
+
+## As built (1 Jan 2027)
+
+Kit 1.391.0's `next-work` sorts ([its page](https://github.com/phobos-dthorga/phobos-modkit/blob/main/docs/next-work.md)); the Companion draws. All the agent's choices:
+
+| # | The choice |
+| --- | --- |
+| CC113 | **Two tabs on Sessions**, What next and At work. Waiting to start moved to What next |
+| CC114 | **It opens with the last reading of the lists, sorted again with everything of now**, and reads the lists behind it when one changed or after half an hour, at most every two minutes |
+| CC115 | **Suggests to begin with.** The host refuses level 2 until cc-s28. **At Shows, each slice stands alone**, with no box and no Prepare |
+| CC116 | **A claim of a session that is not running holds nothing back**; the group only says so |
+| CC117 | **Questions on Decisions are one line for a repository**, with the one that waited longest |
+| CC118 | **Left out**: the drawn box for your words about how far it should go, which nothing would read before cc-s28 |
 
 ## What should not be automated
 

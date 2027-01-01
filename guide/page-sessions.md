@@ -3,17 +3,53 @@ title: Sessions
 kind: page
 page: sessions
 go: sessions
-words: handoff, message, waiting to start, sessions, agents, line, queue, waiting, heavy run, gate, dragon, lantern, who is working, put next, checkouts, unfinished files, claims board, clash, conflict, merge, two sessions
+words: what next, prepare, ready to start, held back, not ready, side by side, how far, levels, handoff, message, waiting to start, sessions, agents, line, queue, waiting, heavy run, gate, dragon, lantern, who is working, put next, checkouts, unfinished files, claims board, clash, conflict, merge, two sessions
 see: page-story, task-start-handoff, task-message-session, task-sessions-together, task-off-to-sleep, term-claim, term-main, term-agent-session, page-home
 for: agents
 ---
-**Who is at work on this PC, who has it now, and who goes next.** The first sentence is the answer. It needs no game and no list: a session
-shows here wherever it works. The page reads itself again every
-half minute while you look at it. **Where work would clash** and **Checkouts** take some seconds, so they are read as the page opens and when
-you press **Look again**.
+**What needs you, what you could start now, and who is at work.** Two tabs: **What next** comes first, then **At work**. Neither needs a game.
+Both read again by themselves every half minute while you look at them.
 
 ### Let your sessions work together
 This line shows while something is not set up, and has the words to copy. See [how to](task-sessions-together).
+
+### What next
+The first sentence is the answer. **Worked out** marks what plain counting found, and **Yours** what you said yourself. No AI is asked.
+
+**Needs you** has sessions that wait for your answer, questions on [Decisions](page-decisions), and finished work that stopped on its way while its
+session is closed. The longest wait comes first.
+
+**Ready to start** has every slice of your [design lists](page-designs) with your go and nothing left to wait for. A slice is one piece of planned work.
+- **Side by side now**: all of these can run together, and beside what is running, since none changes another's files.
+- **One after another**: each changes a file that something before it changes. It says what it comes after, and which file.
+- **Slices under one name** change the same files, so they are built one after another.
+- **Prepare** writes a handoff for it. What you type in the box goes first in it, whole. **Nothing starts.**
+- **It is not ready** holds it back. Type what it waits for first.
+- **Put first** moves it to the front. Press it again to put it back.
+
+**Looks ready, but nobody can tell**: its list names no file, so a clash could not be seen. Type what it waits for, or the files it changes, then press
+the button that fits. Name several files with commas between them.
+
+**Held back**: everything else with your go, and why. One you held back yourself has **It is ready now**.
+
+**Shown from the last reading.** The line under the picture says when the design lists were read. They are read again behind the page when one changes,
+which can take a minute on a busy PC.
+
+### Waiting to start
+**Handoffs no session has taken yet**: work written down, to start when there is room. **Open in Visual Studio Code** fills in a new session's words
+there, and you press Enter. Under each stands what it cannot run beside. See [how to](task-start-handoff).
+
+### How far it goes
+At the foot of What next, and on [Settings](page-settings). **No level starts a session.**
+- **Shows**: what needs you, what is ready and what waits. No boxes, and no **Prepare**.
+- **Suggests**, to begin with: groups, and **Prepare** when you press it.
+- **Prepares** is drawn and cannot be chosen yet.
+
+The dragon's fire is danger: what you can lose. The fog is uncertainty: how little can be foreseen. The plain theme has two bars.
+
+### At work
+**Who has this PC now, and who goes next.** A session shows here wherever it works. **Where work would clash** and **Checkouts** take some seconds, so
+they are read as the tab opens and when you press **Look again**.
 
 ### The dragon
 **Shown once a session has used the line for the PC.** Until then one folded line says what that is for.
@@ -36,10 +72,6 @@ own usual time is not known yet.
 - **A session that waits for another's work goes after it**, whatever you press. The page says what it waits for.
 - **Finished work that stopped on its way** is work a session was sending to GitHub when a check stopped it. Nothing is lost; its session
   goes on with it.
-
-### Waiting to start
-**Handoffs no session has taken yet**: work written down, to start when there is room. **Open in Visual Studio Code** fills in a new session's words
-there, and you press Enter. Under each stands what it cannot run beside. See [how to](task-start-handoff).
 
 ### Messages
 **Leave a message**, beside each session, tells it something without stopping it. **Messages** then says whether it was kept, shown or read. A
@@ -80,8 +112,8 @@ It also says when a repository is behind GitHub, or holds work not sent there ye
 Press a count to see only those. **Holds** opens what a session has [claimed](term-claim). The whole claims board is folded at the foot.
 
 ### What it changes
-**Only your presses do.** **Put next** sets one mark in the line. A handoff or a message you write is one file in the Companion's own folder. The page
-starts no session, answers none and stops none.
+**Only your presses do.** **Put next** sets one mark in the line. A handoff or a message you write is one file in the Companion's own folder. Your word about a
+slice is kept there too. The page starts no session, answers none and stops none.
 
 ### Keys
 - {key:page.sessions} opens Sessions.

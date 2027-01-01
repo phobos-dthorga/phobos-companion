@@ -7,3 +7,6 @@ import { SvelteMap } from "svelte/reactivity";
 export const messageDrafts = new SvelteMap<string, string>();
 
 export const handoffDraft = $state({ name: "", root: "", words: "" });
+
+/** The person's own words about a slice on What next, by `repository/slice`. */
+export const sliceDrafts = new SvelteMap<string, string>();

@@ -2,6 +2,7 @@
   import { t } from "../i18n/runtime";
   import { timeWords } from "../shell/dates";
   import { drawDragon } from "./dragon";
+  import { colourAlong, type Along } from "./hide";
   import LanternMark from "./LanternMark.svelte";
   import { whole, type Stretch, type Turn } from "./presentation";
 
@@ -30,7 +31,7 @@
   const eye = $derived(asleep ? "shut" : running === false ? "half" : "open");
 
   /** The body's colours from the tail on: the band across the window, then the dragon's own hide. */
-  const ALONG: [number, string][] = [
+  const ALONG: Along = [
     [0, "--fin"],
     [0.2, "--teal"],
     [0.42, "--green"],
@@ -38,14 +39,6 @@
     [0.78, "--hide"],
     [1, "--hide"],
   ];
-  function colourAt(along: number): string {
-    const passed = ALONG.filter(([from]) => from <= along).length;
-    const i = Math.min(ALONG.length - 2, Math.max(0, passed - 1));
-    const [from, first] = ALONG[i]!;
-    const [to, second] = ALONG[i + 1]!;
-    const share = Math.round(((along - from) / (to - from)) * 100);
-    return `color-mix(in oklab, var(${first}), var(${second}) ${Math.min(100, Math.max(0, share))}%)`;
-  }
 
   const WING =
     "M0 0C-6 -40 -22 -78 -62 -112C-100 -112 -150 -92 -196 -52C-172 -58 -152 -54 -140 -38C-118 -52 -98 -46 -88 -22C-70 -36 -52 -30 -44 -4C-32 -12 -14 -10 0 0Z";
@@ -127,7 +120,7 @@
           })}</title
         >
         {#each one.pieces as piece, i (i)}
-          <path style:fill={colourAt(piece.along)} d={piece.d} />
+          <path style:fill={colourAlong(ALONG, piece.along)} d={piece.d} />
         {/each}
         {#if one.gap}
           <path class="gap" d={one.gap} />

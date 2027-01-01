@@ -82,8 +82,9 @@ fn repository_root(repository: &str) -> Result<PathBuf, Failure> {
 }
 
 /// The queue's arguments: the checked ID and the slice's own repository. Who queued it is the kit's default, this program.
-pub fn queue_arguments(root: &Path, id: &str) -> Vec<String> {
-    Args::new(TOOL, QUEUE_ADD).extend([id.to_owned()]).root(root).json()
+pub fn queue_arguments(root: &Path, id: &str, with_words: bool) -> Vec<String> {
+    let args = Args::new(TOOL, QUEUE_ADD).extend([id.to_owned()]).root(root);
+    (if with_words { args.flag("--with-words") } else { args }).json()
 }
 
 /// One slice's handoff (0.202.0, HO8): the kit's `design-progress handoff ID` for a repository that keeps design lists and a
@@ -102,14 +103,18 @@ pub fn handoff(repository: &str, id: &str) -> Result<Value, Failure> {
 /// Saves one slice's handoff in the queue (0.202.0, HO7), on the owner's press: the kit's `design-progress queue-add ID`, for a
 /// repository that keeps design lists and a well-formed ID, only while the manifest calls it `writes`. It writes one file in this
 /// program's handoffs folder and nothing else. A slice the kit refuses (built, or queued already and not taken) answers with
-/// `ok` false, its reason and the handoff already waiting.
-pub fn queue_add(repository: &str, id: &str) -> Result<Value, Failure> {
+/// `ok` false, its reason and the handoff already waiting. Words of the owner's own go first in it, whole (0.250.0, What next): they are
+/// sent to the tool, never put on its command line.
+pub fn queue_add(repository: &str, id: &str, words: &str) -> Result<Value, Failure> {
     if !well_formed_slice(id) {
         return Err(Failure::refused(format!("{id:?} is not a slice ID")));
     }
     let root = repository_root(repository)?;
     kit::allowed_by_manifest(&*kit::read_manifest()?, TOOL, QUEUE_ADD).map_err(Failure::refused)?;
-    Ok(kit::run(TOOL, &queue_arguments(&root, id))?["data"].clone())
+    let words = words.trim();
+    let arguments = queue_arguments(&root, id, !words.is_empty());
+    let input = (!words.is_empty()).then_some(words.as_bytes());
+    Ok(kit::run_with_input(TOOL, &arguments, None, input)?["data"].clone())
 }
 
 /// What can run together (0.202.0, HO4 and HO8): the kit's `design-progress plan` over every repository that keeps design lists,

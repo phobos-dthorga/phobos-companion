@@ -42,15 +42,17 @@ export async function readPlan(
 
 /**
  * Saves one slice's handoff in the queue, on the owner's press (0.202.0, HO7; kit 1.295.0): one file in this program's handoffs
- * folder, which a session starting in that repository is told of. A slice the kit refuses answers with its reason.
+ * folder, which a session starting in that repository is told of. A slice the kit refuses answers with its reason. The person's own
+ * words go first in it, whole (0.250.0, What next).
  */
 export async function saveToQueue(
   repository: string,
   slice: string,
+  words = "",
 ): Promise<{ state: "ready"; queued: Queued } | Failed> {
   return ask<Queued, { state: "ready"; queued: Queued }>(
     "designs_queue_add",
-    { repository, slice },
+    { repository, slice, words },
     (queued) => ({ state: "ready", queued }),
   );
 }

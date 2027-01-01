@@ -4,6 +4,28 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.250.0] - 2027-01-01
+
+**Sessions opens with What next: what needs you, what can start now side by side, and why the rest waits.** You press one button to prepare a piece of
+work, with your own words first. For any project that keeps design lists, and useful without one. slice cc-s25.2 of phobos-rimworld's design lists; the
+owner's go of 1 Jan 2027, after playing with the drawing.
+
+### Added
+
+- **What next**, the first tab on **Sessions**. **Needs you** has sessions that wait for your answer, questions on Decisions, and finished work that
+  stopped on its way.
+- **Ready to start** puts together the slices that change the same files, and says which can run side by side now and what the others come after.
+- **Prepare** saves a handoff with your own words first, whole. Nothing starts until you open it and press Enter.
+- **It is not ready** holds a slice back with your reason until you press **It is ready now**. **Put first** moves one to the front.
+- **Looks ready, but nobody can tell** has the slices whose list names no file. You say what each waits for, or which files it changes.
+- **How far it goes**, a setting, at the foot of What next and on Settings, **Games**: **Shows** offers nothing, **Suggests** (the default) groups and
+  prepares on a press. Each level's danger is drawn as a dragon's fire, and its uncertainty as fog. A third level is drawn and cannot be chosen yet.
+
+### Changed
+
+- **Who is at work has its own tab on Sessions, At work.** Home's button opens it. **Waiting to start** is on What next.
+- **Tool kit 1.391.0.** It sorts the work, keeps your word about a slice, and puts your words in a handoff.
+
 ## [0.249.0] - 2027-01-01
 
 **The copies made before each install take a third of the room, and the old ones can be thinned.** They had filled 11.45 GB in 61 copies. The owner's five

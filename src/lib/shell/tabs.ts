@@ -41,6 +41,7 @@ export const PAGE_TABS: Partial<Record<PageName, Tab[]>> = {
         "folder",
         "ahead",
         "pages-kept",
+        "how-far",
         "launch",
       ],
     },
@@ -123,6 +124,11 @@ export const PAGE_TABS: Partial<Record<PageName, Tab[]>> = {
     { id: "history", words: "publish-tab-history" },
     { id: "gallery", words: "publish-tab-gallery" },
     { id: "pictures", words: "publish-tab-pictures" },
+  ],
+  // 0.250.0: What next, and who is at work. An older link to one kind of session (`show`) lands on At work.
+  sessions: [
+    { id: "next", words: "sessions-tab-next" },
+    { id: "work", words: "sessions-tab-work", keys: ["show"] },
   ],
   // 0.129.0: Code health's two tools, each a tab.
   codehealth: [

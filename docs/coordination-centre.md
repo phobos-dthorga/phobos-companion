@@ -5,7 +5,7 @@ story](night-story.md), [the coordinator](coordinator.md), and [a first run for 
 the queue, and leaving one a message**, are built since 0.244.0 ([record](starting-and-speaking.md), [research](starting-and-speaking-research.md)). Codex is
 [researched](codex-research.md), not designed. **Where every goal here stands, and what would meet it, is [meeting-the-goals.md](meeting-the-goals.md).**
 **Seeing it from away, on a phone**, is a design of its own from 31 Dec 2026: [companion-squared.md](companion-squared.md).
-**What to do next, how sessions are related, and what an AI may suggest**, is designed and not built: [what-next.md](what-next.md).
+**What to do next, how sessions are related, and what an AI may suggest**, is built in its first part, the page What next (0.250.0): [what-next.md](what-next.md).
 
 Marks: **[O]** the owner's words or choice, **[A]** the agent's view or sketch, for the owner to revise.
 

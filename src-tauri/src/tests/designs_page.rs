@@ -41,6 +41,8 @@ fn only_a_slice_id_as_the_lists_write_them_reaches_the_kit() {
 
 #[test]
 fn saving_to_the_queue_names_the_slice_and_its_own_repository() {
-    let arguments = queue_arguments(Path::new("/a"), "ho-s4");
+    let arguments = queue_arguments(Path::new("/a"), "ho-s4", false);
     assert_eq!(arguments, ["design-progress", "queue-add", "ho-s4", "--root", "/a", "--json"]);
+    let with_words = queue_arguments(Path::new("/a"), "ho-s4", true);
+    assert_eq!(with_words, ["design-progress", "queue-add", "ho-s4", "--root", "/a", "--with-words", "--json"]);
 }

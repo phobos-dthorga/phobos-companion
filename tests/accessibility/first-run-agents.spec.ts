@@ -299,7 +299,7 @@ test.describe("A first run with agent sessions and no game", () => {
     await audit(page);
     await page.getByRole("button", { name: "Show these pages" }).click();
     await expect(
-      page.getByRole("heading", { name: "Who is at work on this PC" }),
+      page.getByRole("heading", { name: "What can start, and who is at work" }),
     ).toBeVisible();
   });
 
@@ -310,6 +310,7 @@ test.describe("A first run with agent sessions and no game", () => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await start(page);
     await open(page, "Sessions");
+    await page.getByRole("tab", { name: "At work" }).click();
     await expect(page.locator(".lead")).toHaveText(
       "1 session waits for you. 1 is working.",
     );
@@ -440,6 +441,7 @@ test.describe("A first run with agent sessions and no game", () => {
       },
     });
     await open(page, "Sessions");
+    await page.getByRole("tab", { name: "At work" }).click();
     await page.getByText("Nobody uses the line for the PC").click();
     await expect(
       page.getByRole("region", { name: "Let your sessions work together" }),
@@ -484,6 +486,7 @@ test.describe("A first run with agent sessions and no game", () => {
       },
     });
     await open(page, "Sessions");
+    await page.getByRole("tab", { name: "At work" }).click();
     await expect(page.getByText("C:\\Sample\\one\\app")).toBeVisible();
     await expect(page.getByText("C:\\Sample\\two\\app")).toBeVisible();
     await audit(page);

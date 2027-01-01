@@ -104,8 +104,12 @@
           type="button"
           class="action"
           onclick={() =>
-            go({ page: "sessions", game, focus: {}, dialog: null })}
-          >{t("sessions-open")}</button
+            go({
+              page: "sessions",
+              game,
+              focus: { tab: "work" },
+              dialog: null,
+            })}>{t("sessions-open")}</button
         >
         <button
           type="button"

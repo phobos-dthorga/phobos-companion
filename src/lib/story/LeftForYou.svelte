@@ -97,7 +97,7 @@
               go({
                 page: "sessions",
                 game: here().game,
-                focus: {},
+                focus: { tab: "work" },
                 dialog: null,
               })}>{t("sessions-open")}</button
           >

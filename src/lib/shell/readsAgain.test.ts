@@ -12,7 +12,10 @@ const said = Object.entries(FILES).map(
 const pages = said.filter(([path]) => path.endsWith("Page.svelte"));
 
 /** Pages that leave it to a part of theirs. A page that says nothing is made afresh whenever anything changed. */
-const SAYS_NOTHING = ["safecopies/SafeCopiesPage.svelte"];
+const SAYS_NOTHING = [
+  "safecopies/SafeCopiesPage.svelte",
+  "sessions/SessionsPage.svelte",
+];
 /** Made afresh: Home gathers from everywhere. */
 const MADE_AFRESH = ["home/WherePage.svelte"];
 /** Nothing here to read again: a conversation, a snapshot taken on a press, what is built in, and a plugin's own page. */

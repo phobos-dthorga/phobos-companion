@@ -81,9 +81,11 @@
     const who =
       part.kind === "Session"
         ? "own-search-session-began"
-        : part.target.who === "person"
-          ? "own-search-you-at"
-          : "own-search-agent-at";
+        : part.target.picked
+          ? "own-search-picked-at"
+          : part.target.who === "person"
+            ? "own-search-you-at"
+            : "own-search-agent-at";
     return t(who, { when: formatWhen(part.target.at) });
   }
 </script>

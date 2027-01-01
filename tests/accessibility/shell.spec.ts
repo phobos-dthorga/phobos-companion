@@ -88,6 +88,45 @@ for (const [name, viewport] of [
         await audit(page);
       });
 
+      // 0.257.0 (the owner's card of 2 Jan 2027, "Fold it to one line").
+      test("what the colours mean is one line, opened and closed with the keyboard, and stays as left on another page", async ({
+        page,
+      }) => {
+        const panel = page.locator(".inspector");
+        const title = panel.getByRole("heading", {
+          name: "What the colours mean",
+        });
+        const line = panel.locator("summary", {
+          has: page.getByRole("heading", { name: "What the colours mean" }),
+        });
+        const first = panel.getByText("Read from a file or a repository");
+        await expect(title).toBeVisible();
+        await expect(first).toBeHidden();
+        const tall = await line.evaluate((one) => one.clientHeight);
+        expect(tall).toBeGreaterThanOrEqual(24);
+        expect(tall).toBeLessThan(48);
+
+        await line.focus();
+        await page.keyboard.press("Enter");
+        await expect(first).toBeVisible();
+        await expect(panel.getByText("Something went wrong")).toBeVisible();
+        await expect(line).toBeFocused();
+        await audit(page);
+
+        // No page turns as it is pressed, and another page finds it open.
+        await expect(page.getByRole("heading", { level: 1 })).toContainText(
+          "First Sample today",
+        );
+        await page.keyboard.press("7");
+        await expect(page.getByRole("heading", { level: 1 })).not.toContainText(
+          "First Sample today",
+        );
+        await expect(first).toBeVisible();
+        await line.focus();
+        await page.keyboard.press("Space");
+        await expect(first).toBeHidden();
+      });
+
       test("keeps text above the floor and inside the window", async ({
         page,
       }) => {

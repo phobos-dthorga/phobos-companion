@@ -63,6 +63,7 @@ The very first time, with nothing on your list yet, Home shows [First steps](tas
   - **Decisions** and **Picks:** those waiting for your answer.
   - **About** shows a mark, not a number, when a newer version of the Companion waits.
 - **The numbers come from scans made by themselves**, which only read: when the Companion starts, on **Look again**, and when you come back to its window after five minutes or more away, such as after an update (fifteen while a game runs).
+- **The panel on the right of every page** says where what you see comes from and how the tools are. **What the colours mean** is one line there: press it, or **Tab** to it and press **Enter** or **Space**, and it opens; the same closes it. It stays as you left it while the window is open. In a narrow window the panel is under the page.
 - **The game you are looking at is at the top**: press it to choose another, each with when you last worked on it.
 - **Settings, Mods and About are in tabs**, one part at a time; a tab says when something in it needs you.
 - **Anything that takes a while shows a progress bar**: what it is doing, the steps already done, and a count where the work can be counted (else about how long is left, from last time). A strip along the bottom follows any work, on any page.

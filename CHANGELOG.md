@@ -4,6 +4,21 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.257.0] - 2027-01-02
+
+**Search finds what you chose on a question card, and the panel on the right is tidier.** The owner's answers of 2 Jan 2027, by card.
+
+### Added
+
+- **Search finds what you picked on a card an agent put to you**, such as "Yes", and what you typed there in place of a choice. The match says **You, on a card**
+  and shows the question with it; `kind:pick` finds only those. It is part of **Your past conversations**, so it is found only while that switch is on, and by
+  agent sessions only while **Let agent sessions search them too** is on as well. Neither switch was changed.
+
+### Changed
+
+- **What the colours mean**, in the panel on the right, is one line that opens when you press it, by mouse or by keyboard.
+- **The index of your past conversations is made once more** the next time Search opens, if that switch is on: about half a minute.
+
 ## [0.256.1] - 2027-01-01
 
 **Three small things found by starting the released Linux file in Ubuntu and in Debian.** On Windows nothing looks different.

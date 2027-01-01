@@ -65,7 +65,7 @@ Five bands, from Republic Observatory's `docs/dashboard-and-interface.md` (the c
 | Observation bar | What you are looking at, and whether anything can change |
 | Navigator | Your games |
 | Canvas | The answer first, then the detail |
-| Inspector | Where it came from, and how the tools are |
+| Inspector | Where it came from, what the colours mean (one line that opens, since 0.257.0) and how the tools are |
 
 **For unreliable fine motor control:** controls are at least 44 px, nothing needs a drag, nothing appears only on hover, and
 every control is reachable from the keyboard. **For reading:** the answer comes first, body text is 16 px and the floor is

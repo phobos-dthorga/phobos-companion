@@ -172,6 +172,7 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 | 150 | When an error started (0.253.0) | On **Logs**, open an error you know and read **About this** | When it began fits what you remember, and nothing there claims a cause it can't know |
 | 151 | The Mod list's words (0.253.0) | Open **Mod list**, **Edit the list**, and scroll both lists | It opens as fast as before. Only a few mods carry words, and the rows are no taller |
 | 152 | The key there and back (0.253.0) | With a row chosen on Tests, press **Alt + V** twice | The first press goes to About this, the second back to where you were |
+| 167 | The colours, folded (0.257.0) | Look at the panel on the right, then press **What the colours mean**. Press it again with **Enter** or **Space** | Closed, it is one line and easy to find. Open, it says what each colour means, and the panel looks tidier than before |
 
 ## Game files and the Timeline
 
@@ -192,6 +193,7 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 | 144 | Your conversations (0.253.0) | On **Settings**, **Games**, switch **Your past conversations** on, then look for something you remember saying. Switch it off again | You find the words and who said them. Once it is off, Search says so and shows none |
 | 145 | The switch for sessions (0.253.0) | Read **Let agent sessions search them too**, on **Settings**, **Games** | It is plain what a session could then see, and where that goes |
 | 146 | Search with no game chosen (0.253.0) | Choose **D'thorga Tools**, and open **Search** | It opens, and finds your records |
+| 166 | What you chose on a card (0.257.0) | With **Your past conversations** on, look on **Search** for a word from an answer you gave on a question card, with `kind:pick` before it. Press the match | It says **You, on a card**, and shows the question with what you chose. Opened, the agent's card stands just before it |
 
 ## Mod list
 

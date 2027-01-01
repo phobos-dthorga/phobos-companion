@@ -21,7 +21,8 @@ Narrow it with `repo:Name`, with `kind:card` (or changelog, rules, handoff), or 
 **These are private, and not read until you say so.** In [Settings](page-settings), Games, **What Search may read of yours**:
 
 - **Agents' notes**: what agents wrote down for later sessions.
-- **Your past conversations**: what you and the agent wrote, never what a tool was told or answered.
+- **Your past conversations**: what you and the agent wrote, and what you chose or typed on a question card, such as **Yes**. Such a match says **You, on a card**
+  and shows the question with it; `kind:pick` finds only those. Never what any other tool was told or answered.
 - **Let agent sessions search them too**: a switch of its own. What a session finds goes to that session's AI service.
 
 Switching either of the first two off deletes the index made from it, and takes it from sessions too. Help on a page never gets them. A picture of this page, and anything you ask an AI about it, leave their words out.

@@ -64,6 +64,8 @@ export type OwnTarget =
       began: string | null;
       at: string | null;
       who?: "person" | "agent";
+      /** What the person chose, or typed, on a question card (0.257.0, kit 1.395.0). */
+      picked?: boolean;
     };
 
 /** One entry in the reading panel: the match, or what stands before or after it. */

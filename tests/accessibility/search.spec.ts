@@ -483,6 +483,56 @@ for (const [name, viewport] of [
   });
 }
 
+test("what the person chose on a card says so, in the list and opened, and is covered for pictures", async ({
+  page,
+}) => {
+  const CHOSE = "Shall the slab be steel? \u2192 Yes";
+  const target = { ...chatTarget, picked: true };
+  const kind = "Your pick on a card";
+  await mockHost(page, {
+    home_status: { result: sampleHome() },
+    kit_status: healthyKit,
+    search_build: reading({ game: "first", sources }),
+    search_sources: reading({ game: "first", sources }),
+    search_overview: reading(overview),
+    search_snapshot: { result: { held: false, answer: null } },
+    search_own_build: reading({ sources: ownState(["notes"]) }),
+    search_own_overview: reading(ownOverview(["notes"])),
+    search_own_all: reading(
+      ownMatches("", [ownMatch("chats", { kind, text: CHOSE, target })]),
+    ),
+    search_own_open: reading(
+      opened(target, [
+        {
+          spot: 3,
+          name: "",
+          text: CHOSE,
+          label: "",
+          kind,
+          here: true,
+          cut: false,
+          target,
+        },
+      ]),
+    ),
+  });
+  await page.goto("/");
+  await page.locator("main h1").click();
+  await page.keyboard.press("Shift+S");
+  await lookInRecords(page);
+  const main = page.locator("main");
+  await page
+    .getByRole("button", { name: "Every match in your own records" })
+    .click();
+  await expect(main.locator("[data-secret]", { hasText: CHOSE })).toBeVisible();
+  await main.getByRole("button", { name: /^You, on a card/ }).click();
+  await expect(
+    main.getByRole("heading", { name: /^You, on a card, / }),
+  ).toBeVisible();
+  await expect(main.locator("article[data-secret]")).toContainText(CHOSE);
+  await audit(page);
+});
+
 test("every match in the person's own records is one list, and its key brings it", async ({
   page,
 }) => {

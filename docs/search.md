@@ -143,6 +143,8 @@ both work on a set of tools, and with no game listed.
   Off deletes its index.
 - **A third switch lets agent sessions, Chat here included, search those that are on** (owner: "Me, and sessions if I switch it on"). What a session
   finds goes to its AI service. Help on pages and What next's sorting never get them.
+- **What the person chose on a question card is found too** (0.257.0, kit 1.395.0; the owner's yes of 2 Jan 2027, by card), with its question, as part of past
+  conversations and so under the same switches. It says **You, on a card**; `kind:pick` finds only those.
 - **The window asks `private-search`, a session `record-search`** ([what each reads](https://github.com/phobos-dthorga/phobos-modkit/blob/main/docs/record-search.md)).
   Chat refuses any report the kit keeps from AI programs.
 

@@ -45,7 +45,13 @@
     const target = targetOf(match);
     if (match.name) return match.name;
     if (target.kind === "chat")
-      return t(target.who === "person" ? "own-search-you" : "own-search-agent");
+      return t(
+        target.picked
+          ? "own-search-picked"
+          : target.who === "person"
+            ? "own-search-you"
+            : "own-search-agent",
+      );
     return ("title" in target && target.title) || match.kind;
   }
 

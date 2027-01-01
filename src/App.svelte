@@ -706,13 +706,20 @@
                                                                       )}
         </p>
 
-        <h2>{t("legend-title")}</h2>
-        <ul class="legend">
-          <li><span class="swatch observed"></span>{t("legend-observed")}</li>
-          <li><span class="swatch worked"></span>{t("legend-worked")}</li>
-          <li><span class="swatch attention"></span>{t("legend-attention")}</li>
-          <li><span class="swatch wrong"></span>{t("legend-wrong")}</li>
-        </ul>
+        <!-- One line until it is pressed (0.257.0; the owner's card of 2 Jan 2027, "Fold it to one line"). -->
+        <details class="legend-fold">
+          <summary><h2>{t("legend-title")}</h2></summary>
+          <ul class="legend">
+            <li>
+              <span class="swatch observed"></span>{t("legend-observed")}
+            </li>
+            <li><span class="swatch worked"></span>{t("legend-worked")}</li>
+            <li>
+              <span class="swatch attention"></span>{t("legend-attention")}
+            </li>
+            <li><span class="swatch wrong"></span>{t("legend-wrong")}</li>
+          </ul>
+        </details>
 
         <h2>{t("tools-title")}</h2>
         <div aria-live="polite">
@@ -1149,8 +1156,22 @@
     margin-top: 6px;
   }
 
+  .legend-fold {
+    margin-block: 20px;
+  }
+
+  .legend-fold summary {
+    min-height: 24px;
+    cursor: pointer;
+  }
+
+  /* On the line with its mark, which says that it opens. */
+  .legend-fold h2 {
+    display: inline;
+  }
+
   .legend {
-    margin: 0;
+    margin: 8px 0 0;
     padding: 0;
     list-style: none;
     display: flex;

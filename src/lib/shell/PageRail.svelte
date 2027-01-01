@@ -363,8 +363,9 @@
      window about 940 px high (AGENTS.md says so beside the rule). */
   .page {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    gap: 2px 8px;
     min-height: 40px;
     padding: 2px 10px;
     font: inherit;
@@ -398,7 +399,7 @@
   }
 
   .foot > .page {
-    gap: 4px;
+    gap: 2px 4px;
     padding-inline: 4px;
   }
 
@@ -523,10 +524,10 @@
   }
 
   .words {
+    /* Never narrower than its longest word: on a Linux desktop with wide letters the key goes under it, and the word stays whole. */
     flex: 1;
-    min-width: 0;
-    /* A wide letter of some Linux desktop goes to a second line, never under the key (0.255.0). */
-    overflow-wrap: anywhere;
+    min-width: min-content;
+    overflow-wrap: break-word;
   }
 
   /* Read out, never drawn: the count is drawn beside the page's name. */
@@ -562,6 +563,7 @@
 
   kbd {
     min-width: 22px;
+    margin-inline-start: auto;
     padding: 0 5px;
     font-family: inherit;
     font-size: var(--type-caption);

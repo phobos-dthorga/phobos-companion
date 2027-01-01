@@ -229,6 +229,20 @@ fn something_to_read_is_told_apart_from_being_ready() {
 }
 
 #[test]
+fn openings_kept_in_one_moment_are_all_kept() {
+    let folder = Folder::new();
+    let times = times(&folder, "1.0.0");
+    let _ = times.opening(1, "tests", Came::Page);
+    let left = times.opening(2, "home", Came::Page).expect("the page was left");
+    for _ in 0..20 {
+        times.keep(&left);
+    }
+    assert_eq!(folder.captures("1.0.0").len(), 20);
+    let report = times.report();
+    assert_eq!((report.versions[0].pages[0].left, report.problem), (20, None));
+}
+
+#[test]
 fn a_trend_from_before_it_was_measured_still_reads() {
     let folder = Folder::new();
     let before = r#"{"format": 1, "versions": [{"version": "0.9.0", "last": "2026-12-01",

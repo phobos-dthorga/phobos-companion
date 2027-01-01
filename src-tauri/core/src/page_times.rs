@@ -548,8 +548,12 @@ impl PageTimes {
             // Those there already are read before this one joins them.
             let openings = kept.openings.get_or_insert_with(|| read_openings(&folder));
             let millis = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_millis());
-            write_capture(&ended.capture, &folder.join(format!("{millis}-{}.json", ended.page)))
-                .map_err(|e| e.to_string())?;
+            // Two kept in one millisecond are two files: the later takes the next name free.
+            let free = (millis..)
+                .map(|at| folder.join(format!("{at}-{}.json", ended.page)))
+                .find(|file| !file.exists())
+                .ok_or("no name is free")?;
+            write_capture(&ended.capture, &free).map_err(|e| e.to_string())?;
             openings.push(opening);
             let mut trend = read_trend(&place.trend)?;
             trend.put(&place.version, &time::now_utc()[..10], rows(openings));

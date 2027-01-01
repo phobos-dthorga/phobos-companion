@@ -4,6 +4,19 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.256.1] - 2027-01-01
+
+**Three small things found by starting the released Linux file in Ubuntu and in Debian.** On Windows nothing looks different.
+
+### Fixed
+
+- **The page list no longer breaks a word in two** where the system's letters are wide, as on some Linux desktops: the key goes under the name instead.
+- **Two openings of one page kept in the same millisecond are both kept** for About, **How fast pages open**. Only a check on a very quick machine ever did that.
+
+### Added
+
+- **What to do on Linux when nothing opens** because a graphics part is missing, in [the page about Linux](docs/linux.md): install `libgles2`.
+
 ## [0.256.0] - 2027-01-01
 
 **A few small surprises are hidden in the Companion, one tab names them all, and one switch turns them off.** The owner's go, 1 Jan 2027.

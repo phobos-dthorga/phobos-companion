@@ -1,8 +1,8 @@
 # The Companion on Linux: what works, and what does not yet
 
 **Status (1 Jan 2027, 0.255.0): a preview.** Each release since 0.255.0 brings one file for Linux, an AppImage, beside the installer for Windows. The
-owner's choice, by card, 1 Jan 2027: "As a preview", with a list of what does not work yet. This page is that list. It was built and started in Ubuntu, on a
-screen nobody saw; **no person has worked with it on a Linux desktop so far**. Tell us what goes wrong:
+owner's choice, by card, 1 Jan 2027: "As a preview", with a list of what does not work yet. This page is that list.
+The released file was started in Ubuntu 24.04 and Debian 12, on a screen nobody saw; **no person has worked with it on a Linux desktop so far**. Tell us what goes wrong:
 [open an issue](https://github.com/phobos-dthorga/phobos-companion/issues).
 
 ## Get it
@@ -17,6 +17,8 @@ fetches it. It brings everything else.
 
 - **For**: Ubuntu 22.04, Debian 12, and newer systems like them, on a 64-bit Intel or AMD processor.
 - **"Cannot mount AppImage, please check your FUSE setup"**: install your distribution's `fuse3`, or start it with `--appimage-extract-and-run`.
+- **Nothing opens, and a terminal says "Couldn't open libGLESv2.so.2"**: install `libgles2` (on Debian and Ubuntu). Every desktop that Debian's installer
+  offers brings it; a system put together by hand may not.
 - **To remove it**: delete the file. What it kept is in `~/.local/share`, in the two folders whose names begin with `org.phobosdthorga.companion`.
 
 ## What works

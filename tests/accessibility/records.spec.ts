@@ -201,7 +201,7 @@ test.describe("Records backup", () => {
     await audit(page);
   });
 
-  test("Choose the folder opens Windows' picker, saves what is chosen, and Back up now turns on (0.29.0)", async ({
+  test("Choose the folder opens the system's picker, saves what is chosen, and Back up now turns on (0.29.0)", async ({
     page,
   }) => {
     await open(page, status({ folder: null, folderExists: false }), {
@@ -282,7 +282,7 @@ test.describe("Records backup", () => {
     await page.locator("#setting-recordsBackupPath .line").click();
     await page
       .getByRole("button", {
-        name: "Choose a folder for recordsBackupPath, with Windows' picker",
+        name: "Choose a folder for recordsBackupPath, with your system's own picker",
       })
       .click();
     await expect(page.locator("main")).toContainText(

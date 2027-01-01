@@ -51,3 +51,30 @@ jobs:
       - name: This part's checks
         shell: bash
         run: python scripts/check-all.py --keep-going --verbose ${{ matrix.steps }}
+
+  # The host on Linux (0.255.0; docs/linux.md), on the system its AppImage is made on. Its two window trials run in the real engine there,
+  # on a screen nobody sees: what holds a plugin's page in, and the window off the network, is another engine's doing than on Windows.
+  linux:
+    name: linux
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+      - name: Install what the window is made with
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev patchelf file xvfb dbus-x11
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: Install the pinned Rust toolchain
+        run: rustup show
+      - name: Install packages
+        run: npm ci --no-fund --no-audit
+      - name: The host's checks
+        run: dbus-run-session -- xvfb-run -a python scripts/check-all.py --keep-going --verbose --only "web build" --only "rust lints" --only "rust tests"

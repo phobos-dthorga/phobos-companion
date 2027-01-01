@@ -227,7 +227,7 @@ fn a_first_list_is_started_empty_with_the_folder_chosen() {
     let folder = std::env::temp_dir().join(format!("companion-first-list-{}", std::process::id()));
     let _ = fs::remove_dir_all(&folder);
     let path = folder.join("games.json");
-    let projects = if cfg!(windows) { r"C:\Projects" } else { "/projects" };
+    let projects = if cfg!(windows) { r"C:\Projects" } else { "/home/Projects" };
     start_at(&path, Some(projects), |_| true).unwrap();
     let text = fs::read_to_string(&path).unwrap();
     assert!(parse(&text).unwrap().is_empty());

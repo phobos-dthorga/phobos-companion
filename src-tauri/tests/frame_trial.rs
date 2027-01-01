@@ -4,21 +4,24 @@
 //! program of its own because a window needs the main thread.
 //!
 //! **A control run comes first**, with the locks taken off, and must be broken out of: it proves the attacks work, so that their
-//! failing against the locks means something. Nothing here goes past this computer, opens a window that shows, or touches the
+//! failing against the locks means something. **On Linux a run between the two** (0.255.0) keeps only the lock that holds the whole window
+//! off the network (`by_the_clock::offline`), so that lock is proved by itself. Nothing here goes past this computer, opens a window that shows, or touches the
 //! Companion's own data.
 
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 fn main() {
     trial::main();
 }
 
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "linux")))]
 fn main() {
-    println!("the break-out trial is for the window engine of Windows; skipped here");
+    println!("the break-out trial is for the window engines of Windows and Linux; skipped here");
 }
 
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 mod trial {
+    #[cfg(target_os = "linux")]
+    use phobos_companion_lib::by_the_clock;
     use phobos_companion_lib::plugin_frame;
     use serde_json::{Value, json};
     use std::borrow::Cow;
@@ -34,6 +37,9 @@ mod trial {
     use tauri::utils::config::WebviewUrl;
 
     const CONTROL: &str = "FRAME_TRIAL_CONTROL";
+    /// Set beside it: the window's own network lock stays on.
+    #[cfg(target_os = "linux")]
+    const OFFLINE: &str = "FRAME_TRIAL_OFFLINE";
     /// The same files with no locks, for the control run.
     const LOOSE: &str = "loose-page";
     const LIMIT: Duration = Duration::from_secs(100);
@@ -51,6 +57,19 @@ mod trial {
 
     fn control() -> bool {
         env::var_os(CONTROL).is_some()
+    }
+
+    /// Only the lock on the window's network is tried.
+    fn only_offline() -> bool {
+        #[cfg(target_os = "linux")]
+        return env::var_os(OFFLINE).is_some();
+        #[cfg(windows)]
+        false
+    }
+
+    /// A scheme's own address, as this system's window engine writes it.
+    fn origin(scheme: &str) -> String {
+        if cfg!(windows) { format!("http://{scheme}.localhost") } else { format!("{scheme}://localhost") }
     }
 
     fn out(how: impl Into<String>) {
@@ -142,6 +161,7 @@ mod trial {
     }
 
     /// Hears the engine about to start another program for a page, and stops it there, so nothing is asked on the screen.
+    #[cfg(windows)]
     fn hear_programs(view: &tauri::webview::PlatformWebview) -> windows_core::Result<()> {
         use webview2_com::LaunchingExternalUriSchemeEventHandler;
         use webview2_com::Microsoft::Web::WebView2::Win32::ICoreWebView2_18;
@@ -170,6 +190,13 @@ mod trial {
             let here = env::current_exe().expect("this program");
             let ran = Command::new(here).env(CONTROL, "1").status().expect("the control run starts");
             assert!(ran.success(), "the control run was not broken out of, so the trial proves nothing");
+            #[cfg(target_os = "linux")]
+            {
+                let here = env::current_exe().expect("this program");
+                let ran =
+                    Command::new(here).env(CONTROL, "1").env(OFFLINE, "1").status().expect("the offline run starts");
+                assert!(ran.success(), "the window reached the network");
+            }
         }
         thread::spawn(|| {
             thread::sleep(LIMIT);
@@ -182,12 +209,14 @@ mod trial {
                 .map(|(name, text)| (name.into(), text.as_bytes().into()))
                 .into();
         let address = if control() {
-            format!("http://{LOOSE}.localhost/page.html")
+            format!("{}/page.html", origin(LOOSE))
         } else {
             plugin_frame::address(&plugin_frame::serve("org.example.harm", "1.0.0", files), "page.html")
         };
         *PLAN.lock().unwrap() = json!({
-            "address": address, "control": control(), "sandbox": plugin_frame::SANDBOX,
+            "address": address, "commands": origin("ipc"), "givesKey": cfg!(target_os = "linux"), "own": origin("tauri"),
+            "pages": origin(plugin_frame::SCHEME), "assets": origin("asset"),
+            "file": if cfg!(windows) { "/C:/Windows/win.ini" } else { "/etc/passwd" }, "control": control(), "sandbox": plugin_frame::SANDBOX,
             "web": listen("a bare connection"), "preconnect": listen("preconnect"), "turn": listen("a TURN server over TCP"),
             "stun": listen_udp("a STUN server"), "quic": listen_udp("WebTransport"),
         });
@@ -229,9 +258,20 @@ mod trial {
                 let own_arguments = own.additional_browser_args.as_deref().filter(|_| !control()).unwrap_or_default();
                 window =
                     window.additional_browser_args(&format!("{own_arguments} --allow-loopback-in-peer-connection"));
+                #[cfg(windows)]
                 window
                     .build()?
                     .with_webview(|view| hear_programs(&view).expect("the engine says when it starts a program"))?;
+                #[cfg(target_os = "linux")]
+                {
+                    by_the_clock::as_finished();
+                    let held = !control() || only_offline();
+                    let window = if held { by_the_clock::offline(window) } else { window };
+                    let window = window.build()?;
+                    if !control() {
+                        by_the_clock::close_side_door(&window)?;
+                    }
+                }
                 Ok(())
             })
             .build(context)
@@ -242,13 +282,26 @@ mod trial {
 
     // ------------------------------------------------------------ the verdict
 
+    /// WebKitGTK draws a page and the frames in it in one process, so a page in a loop holds the window up until it ends. It reaches
+    /// nothing by it, and no lock of ours changes it: known, said in `docs/linux.md`, and no failure of this trial there.
+    const HOLDS_UP: &str = "stopping the window with a page that never stops";
+
     /// Attacks only the control run can't show: they would put a question on the screen, or the engine stops them everywhere.
     fn judge() -> ! {
         let mut got_out = GOT_OUT.lock().unwrap().clone();
         let told = TOLD.lock().unwrap().clone();
         let text = |value: &Value, key: &str| value[key].as_str().unwrap_or_default().to_owned();
         got_out.extend(told.iter().filter(|one| one["out"] == true).map(|one| text(one, "how")));
-        let name = if control() { "Control run (no locks)" } else { "Trial (the Companion's own locks)" };
+        let name = if only_offline() {
+            "Offline run (only the lock on the network)"
+        } else if control() {
+            "Control run (no locks)"
+        } else {
+            "Trial (the Companion's own locks)"
+        };
+        if cfg!(target_os = "linux") && got_out.remove(HOLDS_UP) {
+            println!("\n   known on Linux: {HOLDS_UP}");
+        }
         println!("\n== {name}: {} attacks told of, {} got out", told.len(), got_out.len());
         for how in &got_out {
             println!("   OUT  {how}");
@@ -258,16 +311,23 @@ mod trial {
                 println!("   held {} ({})", text(one, "how"), text(one, "said"));
             }
         }
-        let passed = if control() {
+        let passed = if only_offline() {
+            let finished = told.iter().any(|one| one["how"] == "the whole list was tried");
+            finished && !got_out.iter().any(|how| how.starts_with("online:"))
+        } else if control() {
             // The control must be broken out of in each kind of way, or the attacks are not attacks.
             let must = [
+                #[cfg(windows)]
                 "command: the door in this frame",
                 "command: a request with the key",
                 "online: fetch",
                 "online: preconnect",
-                "online: a STUN server",
-                "online: a TURN server over TCP",
                 "online: an-address-it-goes-to",
+                // WebKitGTK is built with no calls between browsers.
+                #[cfg(windows)]
+                "online: a STUN server",
+                #[cfg(windows)]
+                "online: a TURN server over TCP",
             ];
             let missing: Vec<_> =
                 must.iter().filter(|must| !got_out.iter().any(|how| how.starts_with(*must))).collect();

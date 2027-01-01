@@ -19,7 +19,7 @@ answered five questions by card the same day. Agent choices are labelled so the 
   new version again. Windows shows the installer's small progress window either way.
 - **A local build is never signed.** `npm run installer` signs only when the key is in its environment, as on GitHub; the owner's
   own installers stay as they are.
-- **Windows only for now.** Linux and macOS each need their own way to carry Python and the tool kit first (below).
+- **Two systems since 0.255.0**: Windows, and Linux as a preview ([linux.md](linux.md)). With either build missing there is no draft. macOS needs its own way first (below).
 
 ## The owner's answers (25 Nov 2026, by card)
 
@@ -49,8 +49,8 @@ on**, with the switch in Settings → Going online.
 
 ```mermaid
 flowchart LR
-  T[A version tag vX.Y.Z, pushed with its commit] --> B[GitHub's Windows machine: the installer, signed with the update key]
-  B --> D[A draft release: installer, its signature, latest.json, the changelog's section as notes]
+  T[A version tag vX.Y.Z, pushed with its commit] --> B[GitHub's Windows and Linux machines: the installer and the AppImage, signed with the update key]
+  B --> D[A draft release: both, their signatures, latest.json, the changelog's section as notes]
   D -->|every check passed: an agent publishes it| P[The latest published release]
   P -->|at start: latest.json| C[The Companion: newer? fetch it, check its signature]
   C -->|the Companion closes, or Install now| I[The installer runs, the new version is in place]
@@ -58,8 +58,8 @@ flowchart LR
 
 | Part | How | Whose choice |
 | --- | --- | --- |
-| The build | `.github/workflows/release.yml`, on a tag `v*`: the same `npm run installer` as on the owner's PC (pinned Python, the kit, its compiled tools), with the key from the secrets, so the build also writes the installer's `.sig` | Agent |
-| The release | A draft named after the version, holding the installer under a plain name (`DthorgaCompanion_X.Y.Z_x64-setup.exe`), its signature, and `latest.json` (`scripts/release-files.mjs`: version, the changelog's section as notes, the date, the installer's address, the signature); and, since 0.137.0, the file of each game's own tools, which installed Companions fetch from the **published** release ([plugins.md](plugins.md), slice 5) | Owner: a draft. Agent: the files and names |
+| The build | `.github/workflows/release.yml`, on a tag `v*`: the same `npm run installer` as on the owner's PC (pinned Python, the kit, its compiled tools), with the key from the secrets, so the build also writes the installer's `.sig`. Since 0.255.0 a second job does the same for Linux, and a third makes the draft from both | Agent |
+| The release | A draft named after the version, holding the installer under a plain name (`DthorgaCompanion_X.Y.Z_x64-setup.exe`), the AppImage (`DthorgaCompanion_x86_64.AppImage`, with no version, as an update keeps the old file's name), a signature for each, and `latest.json` (`scripts/release-files.mjs`: version, the changelog's section as notes, the date, the installer's address, the signature); and, since 0.137.0, the file of each game's own tools, which installed Companions fetch from the **published** release ([plugins.md](plugins.md), slice 5) | Owner: a draft. Agent: the files and names |
 | Which tags | An agent tags each Companion version after its commit (the kit already does), so every version builds a draft, and publishes it once every check passed | Owner, 4 Dec 2026 |
 | Checking | A few seconds after the Companion starts, and every six hours after (0.246.0), when the `updates` kind is on and the key is set: `latest.json` from the latest published release (`github.com/phobos-dthorga/phobos-companion/releases/latest/download/latest.json`), compared with the running version (only newer) | Owner: auto-updater. Agent: once a start, a minute's timeout |
 | Fetching | At once, in the background; the file is checked against the key before it is kept, and kept in memory | Owner |
@@ -81,8 +81,8 @@ thought I gave you authorization to self-publish with regards to GitHub?" **So i
 passed them all, and its fault showed only when the owner looked at the screen. So an agent says plainly what nobody has seen yet.
 
 1. **The draft is whole, and built from the tagged commit**: `gh run list --commit <the tag's commit>` shows both **Release** and
-   **Verify** succeeded, and `gh release view vX.Y.Z --json isDraft,assets` shows a draft with the installer, its `.sig`, `latest.json`
-   and each game's tools. If anything is missing or failed, publish nothing and tell the owner.
+   **Verify** succeeded, and `gh release view vX.Y.Z --json isDraft,assets` shows a draft with the installer and the AppImage, a `.sig` for each, `latest.json`
+   and each game's tools, for Windows and for Linux. If anything is missing or failed, publish nothing and tell the owner.
 2. **It is newer than the latest published one** (`gh release view --json tagName`). Never publish an older draft as the latest.
 3. **Publish it**: `gh release edit vX.Y.Z --draft=false --latest`.
 4. **Check it took**: `gh release view --json tagName` names it, and
@@ -106,9 +106,8 @@ Agents never do these: the key is a credential.
 
 ## What it does not do yet
 
-- **Linux and macOS**: each needs Python and the kit carried its own way (Linux: an AppImage with a portable Python; macOS: the
-  same, and Apple's notarising, which needs a paid Apple account). The workflow takes one more job each, and `latest.json` one more
-  platform line.
+- **macOS**: it needs Python and the kit carried its own way, and Apple's notarising, which needs a paid Apple account. The workflow takes one
+  more job, and `latest.json` one more platform line.
 - **Signing the installer itself** (O6, SignPath Foundation): Windows still warns of an unrecognised program on a first install.
   An update installed by the updater is checked by its own signature instead.
 - **Choosing a version to go back to**: install an older installer by hand from the releases page.

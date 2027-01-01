@@ -2,7 +2,7 @@
 
 use crate::failure::{Failure, FailureCode};
 use crate::page_times::{self, HERE};
-use crate::process::hide_console;
+use crate::process::{hide_console, own_group};
 use crate::ready;
 use crate::watched::{self, Limits, Watch};
 use serde::{Deserialize, Serialize};
@@ -17,7 +17,8 @@ use std::sync::{Arc, Mutex, PoisonError, RwLock};
 const ENVELOPE_FORMAT: u64 = 1;
 const KIT_FOLDER_VARIABLE: &str = "PHOBOS_COMPANION_KIT";
 const PYTHON_VARIABLE: &str = "PHOBOS_COMPANION_PYTHON";
-const DEFAULT_PYTHON: &str = "python";
+/// What a system calls its own Python: Debian and Ubuntu have no plain `python`.
+const DEFAULT_PYTHON: &str = if cfg!(windows) { "python" } else { "python3" };
 const PACKAGE: &str = "phobos_modkit";
 const MANIFEST: &str = "manifest";
 /// The kit's own words for the folders of games' tools it came without (phobos-modkit 1.169.0, `game_packages.py`).
@@ -74,6 +75,12 @@ pub struct Runtime {
     pub source: &'static str,
 }
 
+/// The carried Python itself, inside the runtime folder: python.org's portable build on Windows, a relocatable one elsewhere (0.255.0).
+pub(crate) fn own_python(runtime: &Path) -> PathBuf {
+    let folder = runtime.join("python");
+    if cfg!(windows) { folder.join("python.exe") } else { folder.join("bin").join("python3") }
+}
+
 /// The kit's folder, the Python to run it with, and which way they were found (0.35.0): named by the environment; else beside
 /// the repository this program was built from, when it is on this PC (the owner's, unchanged), with the Python on the PATH; else
 /// what the installer brought: its own portable Python and kit. Kept free of the environment, for its tests.
@@ -91,7 +98,7 @@ pub fn locate(
             (crate::repository_root().join("external").join("phobos-modkit").join("python"), "build-folder")
         }
     };
-    let own_python = installed.map(|runtime| runtime.join("python").join("python.exe")).filter(|path| path.is_file());
+    let own_python = installed.map(own_python).filter(|path| path.is_file());
     let python = match (env_python, source, own_python) {
         (Some(python), _, _) => python,
         (None, "installed", Some(own)) => own.to_string_lossy().into_owned(),
@@ -154,7 +161,13 @@ pub(crate) fn kit_command(arguments: &[String], progress: bool) -> Result<Comman
     } else {
         command.env_remove(PROGRESS_VARIABLE);
     }
+    if !cfg!(windows) {
+        // Windows' portable Python reads none of these; the one carried elsewhere would, and take a stranger's packages for its own.
+        command.env("PYTHONNOUSERSITE", "1").env_remove("PYTHONPATH").env_remove("PYTHONHOME");
+    }
     hide_console(&mut command);
+    // Off Windows this is what lets `end_tree` end a helper of its own too (0.255.0).
+    own_group(&mut command);
     Ok(command)
 }
 

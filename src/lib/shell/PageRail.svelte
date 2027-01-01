@@ -525,6 +525,8 @@
   .words {
     flex: 1;
     min-width: 0;
+    /* A wide letter of some Linux desktop goes to a second line, never under the key (0.255.0). */
+    overflow-wrap: anywhere;
   }
 
   /* Read out, never drawn: the count is drawn beside the page's name. */

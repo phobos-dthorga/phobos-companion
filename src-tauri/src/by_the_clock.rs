@@ -10,7 +10,7 @@
 //!   `companion_core::unfinished`), so the next window opens there.
 //! - **A waiting update installs from here** (`updates`), once there is no window and nothing runs, and the program is back by the clock.
 //! - **Starting with the system is another setting, off until it is chosen**: Windows' own list for this person, which Windows' Startup
-//!   apps shows too. Started so, the program opens no window.
+//!   apps shows too; on Linux a file in this person's autostart folder (0.255.0). Started so, the program opens no window.
 
 use companion_core::failure::{Failure, FailureCode};
 use companion_core::{activity, held_answers, kit, page_times, prefs, ready, unfinished};
@@ -36,6 +36,8 @@ const TOLD: &str = "told";
 /// Left before an update installs from the clock, so the new version opens no window either: the installer starts it with the words
 /// this one was started with, which may lack `QUIET`.
 const BACK_QUIETLY: &str = "back-by-the-clock";
+/// The same after Install now, pressed in the window: the new version opens one, though this one may have been started with `QUIET`.
+const BACK_OPEN: &str = "back-with-a-window";
 /// One left longer ago than this was for a start that never came.
 const BACK_WITHIN: Duration = Duration::from_secs(30 * 60);
 const ICON: &str = "by-the-clock";
@@ -113,6 +115,15 @@ static ASKS: Mutex<Option<Channel<()>>> = Mutex::new(None);
 static ASKED: AtomicBool = AtomicBool::new(false);
 /// Held while a window is made, so two asks at once make one.
 static MAKING: Mutex<()> = Mutex::new(());
+/// How far this program's own start is. Until it has settled whether it opens a window, nothing else opens one: the first start of an
+/// AppImage takes seconds, and a person may well start it again meanwhile.
+static BEGUN: Mutex<Begun> = Mutex::new(Begun { done: false, wanted: false });
+
+struct Begun {
+    done: bool,
+    /// A window was asked for before then.
+    wanted: bool,
+}
 
 /// The window will show the question of its first close.
 pub fn watch(channel: Channel<()>) {
@@ -123,13 +134,54 @@ pub fn watch(channel: Channel<()>) {
 fn make(app: &AppHandle) -> tauri::Result<()> {
     page_times::window_wanted();
     let own = app.config().app.windows.iter().find(|one| one.label == WINDOW).ok_or(tauri::Error::WindowNotFound)?;
-    WebviewWindowBuilder::from_config(app, own)?.build()?;
+    let window = WebviewWindowBuilder::from_config(app, own)?;
+    // The engine's own files go where they do on Windows: a folder by that name is left out of the records copy.
+    #[cfg(target_os = "linux")]
+    let window = offline(window).data_directory(app.path().app_local_data_dir()?.join("EBWebView"));
+    let window = window.build()?;
+    #[cfg(target_os = "linux")]
+    close_side_door(&window)?;
+    #[cfg(not(target_os = "linux"))]
+    let _ = window;
     activity::watched(true);
     Ok(())
 }
 
+/// The window's engine reaches no network, whatever a page asks of it. On Windows its start words hold that (`tauri.conf.json`); WebKitGTK
+/// has no such words, so every connection of its own is sent to an address on this computer where nothing listens. The trial
+/// (`tests/frame_trial.rs`) proves it. A development build reads its pages from the development server, so it goes without.
+#[cfg(target_os = "linux")]
+pub fn offline<'a, R: tauri::Runtime, M: Manager<R>>(
+    window: WebviewWindowBuilder<'a, R, M>,
+) -> WebviewWindowBuilder<'a, R, M> {
+    if developing() { window } else { window.proxy_url(NOWHERE.parse().expect("an address")) }
+}
+
+/// WebKitGTK gives every frame, a plugin's too, a channel of its own to the program, and only the secret key to the commands would stand
+/// in its way. The Companion's pages never use it (they ask by the `ipc` scheme, which the frame's locks refuse), so it is taken away.
+#[cfg(target_os = "linux")]
+pub fn close_side_door<R: tauri::Runtime>(window: &tauri::WebviewWindow<R>) -> tauri::Result<()> {
+    use webkit2gtk::{UserContentManagerExt, WebViewExt};
+    window.with_webview(|view| {
+        if let Some(manager) = view.inner().user_content_manager() {
+            manager.unregister_script_message_handler("ipc");
+        }
+    })
+}
+
+/// The port set aside for throwing away what is sent there; nothing of a desktop's listens on it.
+#[cfg(target_os = "linux")]
+const NOWHERE: &str = "http://127.0.0.1:9";
+
 /// Opens the window, or brings the one there is to the front.
 pub fn open(app: &AppHandle) {
+    {
+        let mut begun = BEGUN.lock().unwrap_or_else(PoisonError::into_inner);
+        if !begun.done {
+            begun.wanted = true;
+            return;
+        }
+    }
     let app = app.clone();
     std::thread::spawn(move || {
         let _making = MAKING.lock().unwrap_or_else(PoisonError::into_inner);
@@ -228,23 +280,43 @@ pub fn goes_on(app: &AppHandle, event: &RunEvent) {
 
 /// Whether this start opens no window: it was started with the system, or an update installed from the clock.
 fn quietly(data: &Path, words: impl IntoIterator<Item = String>) -> bool {
-    let left = data.join(BACK_QUIETLY);
-    let back = left
-        .metadata()
-        .and_then(|about| about.modified())
-        .is_ok_and(|at| SystemTime::now().duration_since(at).is_ok_and(|since| since < BACK_WITHIN));
-    let _ = std::fs::remove_file(&left);
-    back || words.into_iter().any(|word| word == QUIET)
+    let left = |name: &str| {
+        let left = data.join(name);
+        let lately = left
+            .metadata()
+            .and_then(|about| about.modified())
+            .is_ok_and(|at| SystemTime::now().duration_since(at).is_ok_and(|since| since < BACK_WITHIN));
+        let _ = std::fs::remove_file(&left);
+        lately
+    };
+    let (open, quiet) = (left(BACK_OPEN), left(BACK_QUIETLY));
+    !open && (quiet || words.into_iter().any(|word| word == QUIET))
 }
 
-/// The new version will open no window; `forget` when it was not installed after all.
-pub fn come_back_quietly(data: &Path, quiet: bool) {
-    let left = data.join(BACK_QUIETLY);
-    let _ = if quiet { std::fs::write(left, "") } else { std::fs::remove_file(left) };
+/// Whether the new version will open a window; None when it was not installed after all.
+pub fn come_back(data: &Path, window: Option<bool>) {
+    for (name, wanted) in [(BACK_QUIETLY, Some(false)), (BACK_OPEN, Some(true))] {
+        let left = data.join(name);
+        let _ = if window == wanted { std::fs::write(left, "") } else { std::fs::remove_file(left) };
+    }
 }
 
 /// The program starts: its icon, and its window unless it was started without one.
 pub fn start(app: &tauri::App) -> tauri::Result<()> {
+    let quiet = begin(app)?;
+    let wanted = {
+        let mut begun = BEGUN.lock().unwrap_or_else(PoisonError::into_inner);
+        begun.done = true;
+        begun.wanted
+    };
+    if quiet && wanted {
+        open(app.handle());
+    }
+    Ok(())
+}
+
+/// Says whether it opened no window.
+fn begin(app: &tauri::App) -> tauri::Result<bool> {
     let handle = app.handle();
     icon(handle)?;
     let quiet = stays_here(handle)
@@ -254,9 +326,9 @@ pub fn start(app: &tauri::App) -> tauri::Result<()> {
         if let Ok(data) = app.path().app_local_data_dir() {
             crate::follow_along::listen(handle.clone(), data);
         }
-        return Ok(());
+        return Ok(true);
     }
-    make(handle)
+    make(handle).map(|()| false)
 }
 
 fn icon(app: &AppHandle) -> tauri::Result<()> {
@@ -356,8 +428,80 @@ pub mod with_system {
     }
 }
 
-/// Not offered elsewhere yet: Linux keeps such a list its own way (slice cc-s16).
-#[cfg(not(windows))]
+/// Starting with the desktop (0.255.0): a small file in this person's own autostart folder, where every desktop looks (the XDG autostart
+/// specification) and its own settings show it. Only for an AppImage, which is one file that stays where the person put it.
+#[cfg(target_os = "linux")]
+pub mod with_system {
+    use super::QUIET;
+    use companion_core::failure::{Failure, FailureCode};
+    use std::fs;
+    use std::path::PathBuf;
+    use tauri::{AppHandle, Manager};
+
+    fn file(app: &AppHandle) -> Option<PathBuf> {
+        let folder = app.path().config_dir().ok()?.join("autostart");
+        Some(folder.join(format!("{}.desktop", app.config().identifier)))
+    }
+
+    fn program(app: &AppHandle) -> Option<String> {
+        app.env().appimage?.into_string().ok()
+    }
+
+    /// The line that starts this program with no window, its path quoted as the desktop entry specification asks. None for a path that
+    /// can't be written in one line.
+    pub fn line(program: &str) -> Option<String> {
+        if program.chars().any(char::is_control) {
+            return None;
+        }
+        let mut quoted = String::new();
+        for c in program.chars() {
+            match c {
+                '%' => quoted.push('%'),
+                '"' | '`' | '$' | '\\' => quoted.push('\\'),
+                _ => {}
+            }
+            quoted.push(c);
+        }
+        // Every sign of that kind is written twice again, for the file itself.
+        let quoted = quoted.replace('\\', r"\\");
+        Some(format!("Exec=\"{quoted}\" {QUIET}"))
+    }
+
+    /// The whole file.
+    pub fn entry(line: &str) -> String {
+        format!("[Desktop Entry]\nType=Application\nName=D’thorga Companion\n{line}\nTerminal=false\n")
+    }
+
+    /// Whether a file says to start this program: a desktop's own settings switch one off by a word in it.
+    pub fn says(text: &str, line: &str) -> bool {
+        let has = |one: &str| text.lines().any(|found| found.trim() == one);
+        has(line) && !has("Hidden=true") && !has("X-GNOME-Autostart-enabled=false")
+    }
+
+    /// None for anything but an AppImage.
+    pub fn on(app: &AppHandle) -> Option<bool> {
+        let line = line(&program(app)?)?;
+        Some(fs::read_to_string(file(app)?).is_ok_and(|text| says(&text, &line)))
+    }
+
+    pub fn choose(app: &AppHandle, on: bool) -> Result<(), Failure> {
+        let (Some(file), Some(line)) = (file(app), program(app).and_then(|program| line(&program))) else {
+            return Err(Failure::refused("only an AppImage can start with the desktop"));
+        };
+        let failed = |problem: std::io::Error| Failure::new(FailureCode::WriteFailed, problem.to_string());
+        if on {
+            fs::create_dir_all(file.parent().expect("it has a folder")).map_err(failed)?;
+            return fs::write(file, entry(&line)).map_err(failed);
+        }
+        match fs::remove_file(file) {
+            Err(problem) if problem.kind() != std::io::ErrorKind::NotFound => Err(failed(problem)),
+            _ => Ok(()),
+        }
+    }
+}
+
+/// Not offered on any other system.
+#[cfg(not(any(windows, target_os = "linux")))]
 pub mod with_system {
     use companion_core::failure::Failure;
     use tauri::AppHandle;
@@ -367,7 +511,7 @@ pub mod with_system {
     }
 
     pub fn choose(_: &AppHandle, _: bool) -> Result<(), Failure> {
-        Err(Failure::refused("this can be chosen on Windows only so far"))
+        Err(Failure::refused("this can be chosen on Windows and Linux only so far"))
     }
 }
 

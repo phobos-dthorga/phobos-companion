@@ -1,7 +1,8 @@
 # A draft release for each version tag (0.85.0; docs/releases.md, O1; the owner's choice of 25 Nov 2026: "a draft; I press
 # Publish"). GitHub's own Windows machine builds the same installer as `npm run installer` on the owner's PC, signed for the
 # updater with the owner's update key from this repository's secrets, and makes a draft release holding it, its signature,
-# latest.json and each game's own tools (0.137.0), which installed Companions fetch from the published release.
+# latest.json and each game's own tools (0.137.0), which installed Companions fetch from the published release. Since 0.255.0 a Linux
+# machine makes the AppImage the same way (docs/linux.md), and a third job puts both into the one draft: with either missing there is none.
 # Nothing is public, and no updater sees it, until it is published (docs/releases.md, "Publishing a version").
 name: Release
 on:
@@ -9,7 +10,7 @@ on:
     tags: ["v*.*.*"]
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release-${{ github.ref_name }}
@@ -54,20 +55,87 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: npm run installer
-      - name: The release's files
+      - name: What the release takes from here
         shell: bash
-        run: node scripts/release-files.mjs "$LOCALAPPDATA/phobos-modkit/target/release/bundle/nsis" release "$GITHUB_REF_NAME" "$LOCALAPPDATA/phobos-modkit/target/companion-game-tools"
+        run: |
+          mkdir built
+          cp "$LOCALAPPDATA"/phobos-modkit/target/release/bundle/nsis/*-setup.exe* built/
+          cp -r "$LOCALAPPDATA/phobos-modkit/target/companion-game-tools" built/game-tools
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows
+          path: built
+          if-no-files-found: error
+          retention-days: 3
+
+  # On the oldest Ubuntu GitHub has: an AppImage runs on systems as new as the one it was made on, or newer. When GitHub takes this one
+  # away, docs/linux.md says what follows.
+  linux:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    env:
+      CARGO_TARGET_DIR: /home/runner/target
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+      - name: Install what the window is made with
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev patchelf file
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - name: Install the pinned Rust toolchain
+        run: rustup show
+      - name: Install packages
+        run: npm ci --no-fund --no-audit
+      # Without the key: making an AppImage runs programs fetched from their makers' newest build, which must never see it.
+      - name: Build the AppImage
+        run: npm run installer
+      - name: Sign it
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: npx --no-install tauri signer sign --app-version "${GITHUB_REF_NAME#v}" "$CARGO_TARGET_DIR"/release/bundle/appimage/*.AppImage
+      - name: What the release takes from here
+        run: |
+          mkdir built
+          cp "$CARGO_TARGET_DIR"/release/bundle/appimage/*.AppImage* built/
+          cp -r "$CARGO_TARGET_DIR/companion-game-tools" built/game-tools
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux
+          path: built
+          if-no-files-found: error
+          retention-days: 3
+
+  draft:
+    needs: [windows, linux]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: built
+      - name: The release's files
+        run: node scripts/release-files.mjs built release "$GITHUB_REF_NAME"
       - name: A draft release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           version="${GITHUB_REF_NAME#v}"
-          gh release create "$GITHUB_REF_NAME" \
-            "release/DthorgaCompanion_${version}_x64-setup.exe" \
-            "release/DthorgaCompanion_${version}_x64-setup.exe.sig" \
-            release/latest.json \
-            release/Dthorga*Tools-*.zip \
+          gh release create "$GITHUB_REF_NAME" release/files/* \
             --draft --verify-tag \
             --title "D'thorga Companion ${version}" \
             --notes-file release/notes.md

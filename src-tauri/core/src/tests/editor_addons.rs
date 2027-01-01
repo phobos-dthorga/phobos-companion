@@ -78,7 +78,7 @@ fn the_add_ons_are_told_once_and_only_when_the_runtime_carries_pygls() {
     let data = folder.join("data");
     assert!(!tell(&runtime, &data, "0.151.0").unwrap(), "no pygls: nothing is said");
     fs::create_dir_all(runtime.join(SITE_FOLDER).join("pygls")).unwrap();
-    write(&own_python(&runtime), "");
+    write(&kit::own_python(&runtime), "");
     assert!(tell(&runtime, &data, "0.151.0").unwrap());
     assert!(!tell(&runtime, &data, "0.151.0").unwrap(), "written again only when it changes");
     let said = prefs::read_json(&data.join("editors").join(RUNTIME_FILE)).unwrap().unwrap();

@@ -237,8 +237,9 @@ fn the_kit_is_found_beside_its_repository_first_then_where_the_installer_put_it(
     let runtime = std::env::temp_dir().join(format!("companion-runtime-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&runtime);
     std::fs::create_dir_all(runtime.join("kit").join(PACKAGE)).unwrap();
-    std::fs::create_dir_all(runtime.join("python")).unwrap();
-    std::fs::write(runtime.join("python").join("python.exe"), b"").unwrap();
+    let own = own_python(&runtime);
+    std::fs::create_dir_all(own.parent().unwrap()).unwrap();
+    std::fs::write(&own, b"").unwrap();
 
     // The environment wins.
     let named = locate(Some(PathBuf::from("/kit")), Some("py".into()), None, Some(&runtime));
@@ -251,7 +252,7 @@ fn the_kit_is_found_beside_its_repository_first_then_where_the_installer_put_it(
     // A stranger's PC: the installer's own kit and Python.
     let installed = locate(None, None, None, Some(&runtime));
     assert_eq!((installed.kit, installed.source), (runtime.join("kit"), "installed"));
-    assert!(installed.python.ends_with("python.exe"));
+    assert_eq!(Path::new(&installed.python), own);
     std::fs::remove_dir_all(&runtime).unwrap();
 }
 

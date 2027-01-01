@@ -1,8 +1,10 @@
 //! Starting other programs from a windowed one.
 
+#[cfg(not(windows))]
+use std::ffi::OsString;
 use std::process::Command;
 
-/// A windowed program would otherwise flash a console for every process it starts.
+/// What every process this program starts goes through. On Windows a windowed program would otherwise flash a console for each.
 #[cfg(windows)]
 pub fn hide_console(command: &mut Command) {
     use std::os::windows::process::CommandExt;
@@ -10,8 +12,68 @@ pub fn hide_console(command: &mut Command) {
     command.creation_flags(CREATE_NO_WINDOW);
 }
 
+/// On Linux an AppImage sets its own libraries, looks and places before this program starts, for this program alone: an editor, a browser
+/// or git handed them would load a stranger's parts, or fail (0.255.0). What the caller set itself stays.
 #[cfg(not(windows))]
-pub fn hide_console(_command: &mut Command) {}
+pub fn hide_console(command: &mut Command) {
+    let (Some(_), Some(place)) = (std::env::var_os("APPIMAGE"), std::env::var_os("APPDIR")) else { return };
+    let set: Vec<_> = command.get_envs().map(|(name, _)| name.to_owned()).collect();
+    for (name, value) in without_appimage(std::env::vars_os(), &place.to_string_lossy()) {
+        if set.contains(&name) {
+            continue;
+        }
+        match value {
+            Some(value) => command.env(name, value),
+            None => command.env_remove(name),
+        };
+    }
+}
+
+/// Only no console, for a program whose variables are all given to it one by one (`own_variable`).
+pub fn no_console(command: &mut Command) {
+    #[cfg(windows)]
+    hide_console(command);
+    let _ = command;
+}
+
+/// A variable of this program's as it was before an AppImage changed it.
+pub fn own_variable(name: &str) -> Option<std::ffi::OsString> {
+    let value = std::env::var_os(name)?;
+    #[cfg(not(windows))]
+    if let (Some(_), Some(place)) = (std::env::var_os("APPIMAGE"), std::env::var_os("APPDIR"))
+        && let Some((_, cleaned)) = without_appimage([(name.into(), value.clone())], &place.to_string_lossy()).pop()
+    {
+        return cleaned;
+    }
+    Some(value)
+}
+
+/// Each variable an AppImage at `place` set, with what it holds besides, or None when that is nothing.
+#[cfg(not(windows))]
+fn without_appimage(
+    variables: impl IntoIterator<Item = (OsString, OsString)>,
+    place: &str,
+) -> Vec<(OsString, Option<OsString>)> {
+    /// What it sets that names no place inside it.
+    const ITS_OWN: [&str; 6] = ["APPDIR", "APPIMAGE", "ARGV0", "OWD", "GDK_BACKEND", "GTK_THEME"];
+    let place = place.trim_end_matches('/');
+    variables
+        .into_iter()
+        .filter_map(|(name, value)| {
+            if ITS_OWN.iter().any(|own| name == *own) {
+                return Some((name, None));
+            }
+            let text = value.to_str()?;
+            if place.is_empty() || !text.contains(place) {
+                return None;
+            }
+            let inside =
+                |one: &str| one.strip_prefix(place).is_some_and(|rest| rest.is_empty() || rest.starts_with('/'));
+            let left: Vec<&str> = text.split(':').filter(|one| !one.is_empty() && !inside(one)).collect();
+            Some((name, (!left.is_empty()).then(|| left.join(":").into())))
+        })
+        .collect()
+}
 
 /// Hands an address to the system, which opens it with the program it keeps for that kind (a `steam://` address in the Steam
 /// client, an `https://` one in the browser). Callers check the address first: only one built from what the tools named (0.65.0,
@@ -22,7 +84,11 @@ pub fn open_address(address: &str) -> std::io::Result<()> {
     #[cfg(target_os = "macos")]
     let started = Command::new("open").arg(address).spawn();
     #[cfg(not(any(target_os = "windows", target_os = "macos")))]
-    let started = Command::new("xdg-open").arg(address).spawn();
+    let started = {
+        let mut command = Command::new("xdg-open");
+        hide_console(&mut command);
+        command.arg(address).spawn()
+    };
     started.map(|_| ())
 }
 
@@ -39,9 +105,10 @@ pub fn own_group(_command: &mut Command) {}
 
 /// Ends a process and every process it started. A kit command that holds something (a snapshot of a running game) may have
 /// started a helper of its own, which ending the kit's Python alone would leave running until it noticed. On Windows that is
-/// Windows' own `taskkill` from the system folder, with no console. Elsewhere (0.74.0) the system's `kill` ends the process
-/// group a process started with `own_group` leads; for any other process that finds no group, and the process alone is ended.
-/// **Not yet built or tried on Linux or macOS.**
+/// Windows' own `taskkill` from the system folder, with no console. Elsewhere (0.74.0) the process group a process started with
+/// `own_group` leads is ended; for any other process there is no such group, and the process alone is ended. **The system is asked
+/// itself, never through its `kill` program** (0.255.0): Ubuntu 24.04's (procps 4.0.4) reads `-19999` as `-1`, which is everything
+/// this person has running. Built and tried on Linux since 0.255.0; never on macOS.
 pub fn end_tree(child: &mut std::process::Child) {
     if matches!(child.try_wait(), Ok(Some(_))) {
         return;
@@ -55,14 +122,11 @@ pub fn end_tree(child: &mut std::process::Child) {
 pub fn end_tree_of(id: u32) {
     #[cfg(unix)]
     {
-        let kill = |whom: &str| {
-            let mut command = Command::new("kill");
-            command.args(["-TERM", whom]).stdin(std::process::Stdio::null());
-            command.stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null());
-            command.status().is_ok_and(|ended| ended.success())
-        };
-        if !kill(&format!("-{id}")) {
-            kill(&id.to_string());
+        use rustix::process::{Pid, Signal, kill_process, kill_process_group};
+        // Group 1 and process 1 are the system's own.
+        let Some(whom) = i32::try_from(id).ok().filter(|id| *id > 1).and_then(Pid::from_raw) else { return };
+        if kill_process_group(whom, Signal::TERM).is_err() {
+            let _ = kill_process(whom, Signal::TERM);
         }
     }
     #[cfg(windows)]
@@ -82,7 +146,8 @@ pub fn end_tree_of(id: u32) {
 /// Holds a process, and everything it starts from then on, to this program (0.205.0): Windows ends them all when the program ends,
 /// **however it ends**, a crash included, for the system closes the job this holds and the job takes its processes with it. Only for
 /// what may be ended at any moment: the tool kit's readings. Elsewhere there is no such job, and `to` gives none: a reading there is
-/// ended by the program as it closes, not after a crash.
+/// ended by the program as it closes, not after a crash. Linux can end a child with its parent, but means the one thread that started
+/// it, and ours come and go while a reading works.
 #[cfg(windows)]
 #[derive(Debug)]
 pub struct Tied(windows::Win32::Foundation::HANDLE);
@@ -162,3 +227,7 @@ impl Tied {
 
     pub fn let_go(&self) {}
 }
+
+#[cfg(all(test, not(windows)))]
+#[path = "tests/process.rs"]
+mod tests;

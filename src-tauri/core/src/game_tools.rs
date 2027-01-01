@@ -312,6 +312,9 @@ impl Store {
             return Err(format!("version {} was withdrawn: {why}", pack.version));
         }
         plugin_file::same(&pack.files, &files)?;
+        if !cfg!(windows) && files.keys().any(|path| path.starts_with(plugin_file::TOOLS) && path.ends_with(".exe")) {
+            return Err(format!("{}'s tools {} are made for Windows", pack.name, pack.version));
+        }
         Ok((pack, list, files, key))
     }
 
@@ -331,6 +334,7 @@ impl Store {
                 .parent()
                 .map_or(Ok(()), fs::create_dir_all)
                 .and_then(|()| fs::write(&target, content))
+                .and_then(|()| runnable(&target, content))
                 .map_err(|problem| wrong(problem, &target))?;
         }
         clear(&place)?;
@@ -390,6 +394,18 @@ pub(crate) fn sound(bytes: &[u8], listed: &GameTools, keys: &[Key]) -> Result<()
     let (pack, ..) = store.read(bytes)?;
     let same = pack.version == listed.version && pack.kits == listed.kits;
     if same { Ok(()) } else { Err("its line says another version, or other kits".into()) }
+}
+
+/// A program out of a package may be run (0.255.0): Linux asks for that in the file's own rights, which a package does not carry.
+#[cfg(unix)]
+fn runnable(file: &Path, content: &[u8]) -> std::io::Result<()> {
+    use std::os::unix::fs::PermissionsExt;
+    if content.starts_with(b"\x7fELF") { fs::set_permissions(file, fs::Permissions::from_mode(0o755)) } else { Ok(()) }
+}
+
+#[cfg(not(unix))]
+fn runnable(_file: &Path, _content: &[u8]) -> std::io::Result<()> {
+    Ok(())
 }
 
 /// Removes a folder of the store's own; one that is not there is already removed.

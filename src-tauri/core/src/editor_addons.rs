@@ -14,6 +14,7 @@
 
 use crate::editors::{self, Addon, AddonInstall, Computer, Editor};
 use crate::failure::{Failure, FailureCode};
+use crate::kit;
 use crate::plugin_file::sha256;
 use crate::prefs;
 use serde::{Deserialize, Serialize};
@@ -73,22 +74,14 @@ fn plain_name(name: &str) -> bool {
 
 /// Whether the runtime carries the language server's Python packages.
 pub fn carries_python(runtime: &Path) -> bool {
-    runtime.join(SITE_FOLDER).join("pygls").is_dir() && own_python(runtime).is_file()
-}
-
-fn own_python(runtime: &Path) -> PathBuf {
-    if cfg!(windows) {
-        runtime.join("python").join("python.exe")
-    } else {
-        runtime.join("python").join("bin").join("python3")
-    }
+    runtime.join(SITE_FOLDER).join("pygls").is_dir() && kit::own_python(runtime).is_file()
 }
 
 /// What the add-ons are told: this program's own Python and kit, written plainly ([`editors::plain`]), and its version.
 pub fn runtime_said(runtime: &Path, version: &str) -> serde_json::Value {
     json!({
         "version": RUNTIME_VERSION,
-        "python": editors::plain(own_python(runtime)).to_string_lossy(),
+        "python": editors::plain(kit::own_python(runtime)).to_string_lossy(),
         "kit": editors::plain(runtime.join("kit")).to_string_lossy(),
         "companion": version,
     })

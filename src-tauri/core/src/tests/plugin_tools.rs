@@ -2,6 +2,7 @@ use super::*;
 use crate::plugin_file;
 use crate::plugin_file::tests::{manifest, packed};
 use crate::plugin_store::tests::{install, scratch, store};
+use std::env;
 use std::fs;
 use std::path::Path;
 use std::sync::atomic::AtomicUsize;

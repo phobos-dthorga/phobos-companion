@@ -36,7 +36,7 @@ pub enum Status {
     Off,
     /// The owner's public update key is not in the program yet (`docs/releases.md`, the owner's one-time setup).
     NotSetUp,
-    /// Releases are built for Windows only so far.
+    /// This copy can't be replaced by an update: on Linux only an AppImage in a folder of the person's own can (0.255.0), and no release has a part for other systems.
     Elsewhere,
     /// The program has just started; it looks in a moment.
     Waiting,
@@ -90,7 +90,30 @@ fn unix_now() -> u64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or_default()
 }
 
-/// What stops it looking, if anything: off, not set up, or not Windows.
+/// Whether an update can take this program's place: an installed one on Windows, an AppImage on Linux.
+fn replaceable(app: &AppHandle) -> bool {
+    #[cfg(target_os = "linux")]
+    return app.env().appimage.is_some_and(|own| writable_beside(Path::new(&own)));
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = app;
+        cfg!(windows)
+    }
+}
+
+/// Whether this person may put a file beside this one, tried with an empty one: an AppImage in the system's own folders can't be replaced.
+#[cfg(any(target_os = "linux", test))]
+fn writable_beside(own: &Path) -> bool {
+    let Some(folder) = own.parent() else { return false };
+    let tried = folder.join(format!(".companion-update-{}", std::process::id()));
+    let made = std::fs::File::create_new(&tried).is_ok();
+    if made {
+        let _ = std::fs::remove_file(tried);
+    }
+    made
+}
+
+/// What stops it looking, if anything: off, not set up, or a copy that can't be replaced.
 fn barred(app: &AppHandle, data: &std::path::Path) -> Option<Status> {
     if !online::is_on(data, KIND) {
         return Some(Status::Off);
@@ -99,7 +122,7 @@ fn barred(app: &AppHandle, data: &std::path::Path) -> Option<Status> {
     if !key_set(&plugins) {
         return Some(Status::NotSetUp);
     }
-    if !cfg!(windows) {
+    if !replaceable(app) {
         return Some(Status::Elsewhere);
     }
     None
@@ -124,6 +147,10 @@ async fn look(app: AppHandle, data: PathBuf) {
         // The address answered, but not with a release: nothing is published there yet. A network fault is another error.
         Err(tauri_plugin_updater::Error::ReleaseNotFound) => {
             return set(Status::NothingPublished { checked: unix_now() });
+        }
+        // The newest release has no file for this system.
+        Err(tauri_plugin_updater::Error::TargetNotFound(_) | tauri_plugin_updater::Error::TargetsNotFound(_)) => {
+            return set(Status::Elsewhere);
         }
         Err(problem) => return set(Status::Failed { reason: problem.to_string() }),
     };
@@ -164,7 +191,7 @@ pub fn start(app: &AppHandle, before_exit: fn()) {
             while looked.elapsed() < AGAIN {
                 std::thread::sleep(ASK);
                 if ready() && by_the_clock::alone(&app) && by_the_clock::idle() {
-                    install_by_the_clock(&data, before_exit);
+                    install_by_the_clock(&app, &data, before_exit);
                 }
             }
         }
@@ -177,11 +204,11 @@ fn ready() -> bool {
 }
 
 /// Installs the update with nobody at the window: the new version opens none either.
-fn install_by_the_clock(data: &Path, before_exit: fn()) {
-    by_the_clock::come_back_quietly(data, true);
-    if let Err(reason) = install_now(before_exit) {
+fn install_by_the_clock(app: &AppHandle, data: &Path, before_exit: fn()) {
+    by_the_clock::come_back(data, Some(false));
+    if let Err(reason) = install_now(app, before_exit) {
         // Still here, so it was not installed; it is fetched again at the next look.
-        by_the_clock::come_back_quietly(data, false);
+        by_the_clock::come_back(data, None);
         set(Status::Failed { reason });
     }
 }
@@ -194,24 +221,44 @@ pub fn check_now(app: &AppHandle) {
 }
 
 /// Installs the update fetched, if there is one: the installer runs and the program ends (on Windows, Tauri's updater exits the
-/// program itself). `reopen` opens the new version after it installs.
+/// program itself; on Linux it puts the new AppImage in the old one's place and comes back here). `reopen` opens the new version after
+/// Windows' installer.
 fn install(reopen: bool) -> Result<(), String> {
     let taken = READY.lock().ok().and_then(|mut r| r.take());
     let Some((update, bytes)) = taken else { return Err("no update is ready to install".to_owned()) };
     update.restart_after_install(reopen).install(bytes).map_err(|e| e.to_string())
 }
 
-/// Install now: the update installs at once and the new version opens. What closing does first is done first.
-pub fn install_now(before_exit: impl FnOnce()) -> Result<(), String> {
+/// Install now, pressed in the window: the new version opens one.
+pub fn install_from_window(app: &AppHandle, before_exit: impl FnOnce()) -> Result<(), String> {
+    let data = app.path().app_local_data_dir().ok();
+    let say = |window| {
+        if let Some(data) = &data {
+            by_the_clock::come_back(data, window);
+        }
+    };
+    say(Some(true));
+    install_now(app, before_exit).inspect_err(|_| say(None))
+}
+
+/// The update installs at once and the new version opens, started from here where the installer does not do it.
+fn install_now(app: &AppHandle, before_exit: impl FnOnce()) -> Result<(), String> {
+    install_at_once(before_exit)?;
+    app.restart()
+}
+
+/// The update put in place; what closing does first is done first. It knows nothing of the window: a test that held the whole
+/// program would not start on Windows, which gives the parts a window needs only to a program that asks for them.
+fn install_at_once(before_exit: impl FnOnce()) -> Result<(), String> {
     if !ready() {
         return Err("no update is ready to install".to_owned());
     }
     before_exit();
-    let installed = install(true);
-    // Still here, so it was not installed: the pages go on.
-    companion_core::at_work::HERE.stay();
-    companion_core::ready::HERE.stay();
-    installed
+    install(true).inspect_err(|_| {
+        // Still here, and not installed: the pages go on.
+        companion_core::at_work::HERE.stay();
+        companion_core::ready::HERE.stay();
+    })
 }
 
 /// When the program closes: an update that is ready installs, and the program does not open again.

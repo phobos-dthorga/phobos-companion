@@ -1,5 +1,12 @@
 import { createHash } from "node:crypto";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -30,17 +37,28 @@ describe("one release's files (0.85.0)", () => {
     expect(release.notesFor(CHANGELOG, "9.9.9")).toBe("");
   });
 
-  it("writes latest.json with the signature's text and the plain installer's address on the tag", () => {
+  it("writes latest.json with each system's file on the tag and its signature's text", () => {
     const json = release.latestJson({
       version: "0.85.0",
       notes: "n",
       date: "2026-11-25T00:00:00.000Z",
       tag: "v0.85.0",
-      signature: "dW50cnVzdGVk\n",
+      signatures: {
+        "windows-x86_64": "dW50cnVzdGVk\n",
+        "linux-x86_64": "bGludXg=\n",
+      },
     });
-    expect(json.platforms["windows-x86_64"]).toEqual({
-      signature: "dW50cnVzdGVk",
-      url: "https://github.com/phobos-dthorga/phobos-companion/releases/download/v0.85.0/DthorgaCompanion_0.85.0_x64-setup.exe",
+    const at =
+      "https://github.com/phobos-dthorga/phobos-companion/releases/download/v0.85.0";
+    expect(json.platforms).toEqual({
+      "windows-x86_64": {
+        signature: "dW50cnVzdGVk",
+        url: `${at}/DthorgaCompanion_0.85.0_x64-setup.exe`,
+      },
+      "linux-x86_64": {
+        signature: "bGludXg=",
+        url: `${at}/DthorgaCompanion_x86_64.AppImage`,
+      },
     });
     expect(json.version).toBe("0.85.0");
     expect(json.pub_date).toBe("2026-11-25T00:00:00.000Z");
@@ -71,9 +89,72 @@ describe("one release's files (0.85.0)", () => {
     rmSync(folder, { recursive: true });
   });
 
-  it("names the installer in plain letters", () => {
-    expect(release.plainName("0.85.0")).toBe(
+  /** What the two machines hand over, as the workflow lays it out. */
+  function built(tools: { windows: string; linux: string }) {
+    const from = mkdtempSync(join(tmpdir(), "release-built-"));
+    const made = {
+      windows: "D’thorga Companion_0.85.0_x64-setup.exe",
+      linux: "D’thorga Companion_0.85.0_amd64.AppImage",
+    };
+    for (const system of ["windows", "linux"] as const) {
+      const own = join(from, system);
+      mkdirSync(join(own, "game-tools"), { recursive: true });
+      writeFileSync(join(own, made[system]), system);
+      writeFileSync(join(own, `${made[system]}.sig`), `signed ${system}\n`);
+      writeFileSync(join(own, "game-tools", tools[system]), system);
+      const sha256 = createHash("sha256").update(system).digest("hex");
+      writeFileSync(
+        join(own, "game-tools", "game-tools.json"),
+        JSON.stringify({ packages: [{ file: tools[system], sha256 }] }),
+      );
+    }
+    return from;
+  }
+  const gather = (from: string) => {
+    const out = mkdtempSync(join(tmpdir(), "release-out-"));
+    release.gather({
+      from,
+      out,
+      tag: "v0.85.0",
+      changelog: CHANGELOG,
+      date: "d",
+    });
+    return out;
+  };
+
+  it("puts both systems' files together in plain letters, and says which is a preview (0.255.0)", () => {
+    const from = built({
+      windows: "DthorgaRimWorldTools-1.0.0.zip",
+      linux: "DthorgaRimWorldLinuxTools-1.0.0.zip",
+    });
+    const out = gather(from);
+    expect(readdirSync(join(out, "files")).sort()).toEqual([
       "DthorgaCompanion_0.85.0_x64-setup.exe",
+      "DthorgaCompanion_0.85.0_x64-setup.exe.sig",
+      "DthorgaCompanion_x86_64.AppImage",
+      "DthorgaCompanion_x86_64.AppImage.sig",
+      "DthorgaRimWorldLinuxTools-1.0.0.zip",
+      "DthorgaRimWorldTools-1.0.0.zip",
+      "latest.json",
+    ]);
+    const notes = readFileSync(join(out, "notes.md"), "utf8");
+    expect(notes).toMatch(/^\*\*Linux is a preview/);
+    expect(notes).toContain("It fetches a newer version.");
+    const latest = JSON.parse(
+      readFileSync(join(out, "files", "latest.json"), "utf8"),
     );
+    expect(latest.platforms["linux-x86_64"].signature).toBe("signed linux");
+    for (const folder of [from, out]) rmSync(folder, { recursive: true });
+  });
+
+  it("refuses two files of one name, and a build with no signature", () => {
+    const same = "DthorgaRimWorldTools-1.0.0.zip";
+    const from = built({ windows: same, linux: same });
+    expect(() => gather(from)).toThrow("Two systems' builds");
+    rmSync(
+      join(from, "windows", "D’thorga Companion_0.85.0_x64-setup.exe.sig"),
+    );
+    expect(() => gather(from)).toThrow("no signature");
+    rmSync(from, { recursive: true });
   });
 });

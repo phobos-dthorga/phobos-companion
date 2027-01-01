@@ -243,7 +243,9 @@ fn the_pinned_kit_cut_in_two_and_joined_here_offers_what_it_did_whole() {
     let data = scratch();
     let runtime = crate::kit::runtime();
     let tools = data.join("bundle");
-    for name in ["xml-index.exe", "heap/PhobosModKit.Heap.exe", "assemblies/reader.dll", "names/reader.dll"] {
+    let program = |name: &str| format!("{name}{}", std::env::consts::EXE_SUFFIX);
+    let readers = ["assemblies/reader.dll", "names/reader.dll"].map(str::to_owned);
+    for name in [program("xml-index"), program("heap/PhobosModKit.Heap")].iter().chain(&readers) {
         fs::create_dir_all(tools.join(name).parent().unwrap()).unwrap();
         fs::write(tools.join(name), name).unwrap();
     }

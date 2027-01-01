@@ -1,6 +1,6 @@
 # Linux, and a Companion with no window: research and an order (31 Dec 2026)
 
-**Status (31 Dec 2026): research, nothing built.** The owner's answers of the same day, by card: "**Linux next, before signing**: I would like to
+**Status (1 Jan 2027): cc-s22 is built (0.246.0), and cc-s16, the window on Linux, as a preview (0.255.0): [linux.md](linux.md). The rest is research.** The owner's answers of the same day, by card: "**Linux next, before signing**: I would like to
 explore server-oriented features that are compatible with our vision as well, when it comes to Linux, for Companion", then all four ideas offered. Slices
 cc-s16 and cc-s22 to cc-s24 in phobos-rimworld's `config/designs/cc.json`; **cc-s16 and cc-s22 have the owner's go** ("Both", by card).
 
@@ -82,4 +82,4 @@ presses Enter.
 
 ## What nobody has tried
 
-No Linux build and no Linux box. The owner's own computers that could serve as one were not asked about.
+No Linux box. The Linux build was started in Ubuntu on a screen nobody saw (1 Jan 2027). The owner has a computer with Ubuntu or a system like it to look on (by card, the same day).

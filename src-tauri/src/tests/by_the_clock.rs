@@ -27,12 +27,18 @@ fn a_start_opens_no_window_only_when_told_to_or_after_an_update_from_the_clock()
     let none = || Vec::<String>::new();
     assert!(!quietly(&data, none()));
     assert!(quietly(&data, vec![QUIET.to_owned()]));
-    come_back_quietly(&data, true);
+    come_back(&data, Some(false));
     assert!(quietly(&data, none()), "the version an update brought");
     assert!(!quietly(&data, none()), "and only that once");
-    come_back_quietly(&data, true);
-    come_back_quietly(&data, false);
+    come_back(&data, Some(false));
+    come_back(&data, None);
     assert!(!quietly(&data, none()), "it was not installed after all");
+    come_back(&data, Some(true));
+    assert!(
+        !quietly(&data, vec![QUIET.to_owned()]),
+        "installed from the window, by one that was started with the system"
+    );
+    assert!(quietly(&data, vec![QUIET.to_owned()]), "and only that once");
     let old = std::fs::File::create(data.join(BACK_QUIETLY)).unwrap();
     old.set_modified(SystemTime::now() - 2 * BACK_WITHIN).unwrap();
     drop(old);
@@ -46,6 +52,22 @@ fn the_window_is_made_by_the_program_from_the_settings_file() {
     let windows = config["app"]["windows"].as_array().unwrap();
     assert_eq!(windows.len(), 1);
     assert_eq!((windows[0]["label"].as_str(), windows[0]["create"].as_bool()), (Some(WINDOW), Some(false)));
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn a_desktop_starts_it_with_no_window_and_its_path_whole() {
+    use with_system::{entry, line, says};
+    assert_eq!(line("/home/a b/c.AppImage").unwrap(), "Exec=\"/home/a b/c.AppImage\" --by-the-clock");
+    // As the desktop entry specification writes them: a sign quoted once for the command and once for the file.
+    assert_eq!(line("/a%b$c\\d").unwrap(), "Exec=\"/a%%b\\\\$c\\\\\\\\d\" --by-the-clock");
+    assert!(line("/a\nExec=else").is_none());
+    let own = line("/a").unwrap();
+    assert!(says(&entry(&own), &own));
+    assert!(!says(&entry(&own), &line("/moved").unwrap()), "an AppImage that was moved");
+    for off in ["Hidden=true", "X-GNOME-Autostart-enabled=false"] {
+        assert!(!says(&format!("{}{off}\n", entry(&own)), &own), "switched off in the desktop's own settings");
+    }
 }
 
 #[cfg(windows)]

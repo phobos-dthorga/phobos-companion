@@ -41,6 +41,10 @@ windows-native-keyring-store = { version = "1.1.0", default-features = false }
 # registry holds Steam's own note of the game it started (0.253.0, `playing`).
 windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Security", "Win32_System_JobObjects", "Win32_System_Registry", "Win32_System_SystemInformation"] }
 
+# Ending a program with all it started (0.255.0, `process::end_tree_of`): the system's own call, by a safe name. Tauri brings it already.
+[target.'cfg(unix)'.dependencies]
+rustix = { version = "1.1", features = ["process"] }
+
 [target.'cfg(target_os = "macos")'.dependencies]
 apple-native-keyring-store = { version = "1.0.3", features = ["keychain"] }
 

@@ -14,10 +14,9 @@ use crate::plugin_facts;
 use crate::plugin_file::{Command as Declared, READS, READS_ONLINE, Report};
 use crate::plugin_settings;
 use crate::plugin_store::{Held, Store};
-use crate::process::{Tied, end_tree, hide_console, own_group};
+use crate::process::{Tied, end_tree, no_console, own_group, own_variable};
 use serde_json::{Value, json};
 use std::collections::HashMap;
-use std::env;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -380,12 +379,12 @@ fn start(held: &Held, program: &str, arguments: &[String]) -> Result<std::proces
         .stderr(Stdio::piped());
     let programs = if held.manifest.asks.programs.is_empty() { &[][..] } else { &FOR_PROGRAMS[..] };
     for name in ALWAYS.iter().chain(programs) {
-        if let Some(value) = env::var_os(name) {
+        if let Some(value) = own_variable(name) {
             command.env(name, value);
         }
     }
     command.env(kit::PROGRESS_VARIABLE, "1");
-    hide_console(&mut command);
+    no_console(&mut command);
     own_group(&mut command);
     command.spawn().map_err(kit::not_started)
 }

@@ -235,6 +235,18 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 | 155 | Keep, and not again (0.254.0) | With **Each day** on, press **Not** the theme **again**, then **Keep** the next one | The first brings another theme, and the old one's tick is gone. The second goes back to **Never**, and the status bar's words go |
 | 156 | Each time it opens (0.254.0) | Press **Each time it opens**, close the window, and open it again. Then open a page with a chart | The window opens in another theme with no flash of the old one, and the chart has its colours |
 
+## On Linux
+
+For a computer with Ubuntu, Debian or a system like them. [linux.md](linux.md) says how to start it.
+
+| # | What it shows | What to do | What passes |
+| --- | --- | --- | --- |
+| 157 | It starts, and looks right (0.255.0) | Download `DthorgaCompanion_x86_64.AppImage` from the latest release, allow it to run, and double-click it. Open five or six pages | The window opens within about ten seconds, the letters are sharp, scrolling is smooth, and nothing is blank |
+| 158 | Your sessions there (0.255.0) | On a computer where Claude Code has worked, open **Sessions** | Its sessions are listed by themselves. With none there, the page says what to do |
+| 159 | By the clock (0.255.0) | Close the window and choose to stay by the clock. Click the icon and choose **Open D’thorga Companion**; then close the window again and start the Companion again | Each opens the same window. Where your desktop shows no icon, starting it again still does |
+| 160 | Starting when you log in (0.255.0) | On Settings, **Games**, turn on **Start when you log in**. Log out and in again | It runs by the clock, and no window opened by itself |
+| 161 | Choosing a folder, and a page on the internet (0.255.0) | On Settings, press **Choose a folder…** on one setting, then close the picker. On **About**, press a link | Your desktop's own picker opens, and the link opens in your browser |
+
 ## Pictures
 
 | # | What it shows | What to do | What passes |
@@ -250,7 +262,7 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 | 96 | The icon by the clock (0.246.0) | With the window closed, click the icon. Close the window again, then right-click the icon and press **Quit** | The click opens the window. **Quit** ends it, and the icon goes. Starting the Companion while it is by the clock opens the same one, never a second |
 | 97 | A note by e-mail (0.246.0) | On Settings, **Going online**, set up **A note by e-mail**, and press **Send me one now** | The note reaches your phone. **Say whether the phone made a sound**: only you can find that out. It says how many things wait, and nothing of what they are |
 | 98 | A note by itself (0.246.0) | With something waiting on Home, leave the PC for a quarter of an hour, outside your quiet hours | One note comes, and no second within the hour. None comes while you use the PC |
-| 99 | Start with Windows (0.246.0) | On Settings, **Games**, turn on **Start with Windows**. Log out and in again | The icon is by the clock, and no window opened by itself |
+| 99 | Start when you log in (0.246.0; named Start with Windows until 0.255.0) | On Settings, **Games**, turn on **Start when you log in**. Log out and in again | The icon is by the clock, and no window opened by itself |
 | 100 | An update from the clock (0.246.0) | Leave the Companion by the clock while a newer version is published | Later, About names the newer version, and the icon is still there. Nothing was cut short |
 | 101 | One command for your sessions (0.246.0) | On Sessions, open **Let your sessions work together** and read **One command** | You can tell the command from the lines below it, and that only one of the two is needed |
 | 102 | How long the start takes (0.246.0) | Start the Companion twice, then open **About**, its speed tab | Its first line says how long it was until there was a window, and until the first page. The second start is no slower than the first |

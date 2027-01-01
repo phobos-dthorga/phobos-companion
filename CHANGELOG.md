@@ -4,6 +4,27 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.255.0] - 2027-01-01
+
+**The Companion runs on Linux, as a preview: each release now brings one file for it beside the installer for Windows.** The owner's go and cards of 1 Jan 2027:
+"After this batch, here" and "As a preview". On Windows nothing changes but the name of one setting. slice cc-s16 of phobos-rimworld's design list.
+
+### Added
+
+- **A file for Linux on each release**, `DthorgaCompanion_x86_64.AppImage`: allow it to run, and double-click it. It is for Ubuntu 22.04, Debian 12 and newer
+  systems like them, and brings its own Python and tools. It needs git; a few pages about code also need the .NET 10 runtime, which Settings, **Setup** shows. [What works there and what does not yet](docs/linux.md).
+- **It updates itself there too**, where it lies and under the same name, if you may write in that folder.
+- **On Linux its window is kept off the network as on Windows**, by two locks of its own. A hostile page in the real window engine tried 59 ways out, and none
+  got out. GitHub tries them again for each commit.
+- **RimWorld's own tools come built for Linux**, fetched when you switch its plugin on.
+
+### Changed
+
+- **Start with Windows is now called Start when you log in**, on Settings, **Games**, since it works on Linux too. Your choice is kept.
+- **The words on closing the window say that starting the Companion again opens it**, for a desktop that shows no icon by the clock.
+- **Install now opens the new version's window**, also where the Companion was started by your system with none.
+- **Each release is made by two machines and put together by a third**: with either system's file missing there is no release.
+
 ## [0.254.0] - 2027-01-01
 
 **The theme can change by itself: each day, or each time the window opens, to another of the themes you ticked.** The owner's idea of 1 Jan 2027, and their

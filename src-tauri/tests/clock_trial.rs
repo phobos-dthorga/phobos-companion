@@ -2,17 +2,17 @@
 //! its window, which never shows here, under a name and in a data folder of the trial's own. A program of its own because a window needs
 //! the main thread. What a person sees of it (the icon, the question) is for the test list.
 
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 fn main() {
     trial::main();
 }
 
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "linux")))]
 fn main() {
-    println!("the window's trial is for Windows; skipped here");
+    println!("the window's trial is for Windows and Linux; skipped here");
 }
 
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 mod trial {
     use companion_core::unfinished::{HERE, Item};
     use phobos_companion_lib::by_the_clock;

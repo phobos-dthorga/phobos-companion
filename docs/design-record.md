@@ -3319,3 +3319,32 @@ first of the ideas in [delights.md](delights.md).
 **Agent choices, owner to revise:** the day turns at 4 in the morning at first; the theme changes when the person comes back to the window, or at their first
 press after half an hour, never by a clock; the status bar names it, where the idea had a line with three buttons, so nothing has to be put away each morning;
 every theme is ticked at first but for stark ones; a theme chosen by hand stays until the next change; **Keep** switches the changing off.
+
+## Linux, as a preview (built 1 Jan 2027, 0.255.0)
+
+**What works there, what does not, and how it is built: [linux.md](linux.md).** The owner's order of 31 Dec 2026, "Linux next, before signing", and three cards of
+1 Jan 2027: the build tools in the Ubuntu on their own computer, "Yes, in my Ubuntu"; a Linux computer of theirs to look on, "Yes, Ubuntu or Debian kind"; the
+first release, "As a preview".
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | Have their agent sessions take turns, and see what they did, on the system many of them work on |
+| What does it stop them doing? | Nothing. It keeps them from thinking it finished: each release says it is a preview |
+| How does it change the way they work? | It doesn't on Windows. On Linux there is a window where there were only commands |
+| What outside it notices? | GitHub: two machines build each release, and a fourth part of each check runs on Linux |
+
+**Risk: low to games, saves and mods (agent's grade)**, which it treats as on Windows. The risk is the promise that the window has no network, which another
+engine must now keep; so it is attacked there before each version. A plugin's page that never stops still holds the whole window up on Linux.
+
+| A screen's line | How it is met |
+| --- | --- |
+| Each part has a name | No new part; **Start when you log in** is named for what it does on both systems |
+| No meaning on colour alone | Nothing new is shown by colour |
+| A figure is never cut | It has none |
+| A step shows its answer | The switch says what it did. A copy that can't update itself says so, and where to get the next one |
+| One name for one thing | **Start when you log in** on the page, in the Guide and in the test list |
+| The keys that work are shown | The same keys, and the same list of them |
+| An empty screen says what to do | The same screens as on Windows |
+
+**Agent choices, owner to revise:** those in [linux.md](linux.md#agent-choices-owner-to-revise); starting when you log in is offered only to an AppImage, which is one
+file that stays where it was put; a game's tools made for Windows are refused on Linux by what is in them, not by their name.

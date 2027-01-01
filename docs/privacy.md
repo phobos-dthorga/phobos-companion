@@ -45,7 +45,7 @@ hidden, and only their count is said.
 
 ## What it never does
 
-- Its window never goes online by itself: the part that draws it has no network at all. A plugin's own page is drawn there too.
+- Its window never goes online by itself: what draws it, and a plugin's own page, has no network at all. Attacks prove it on each system.
 - It times how long its own pages take to open (0.208.0), and keeps that on your computer: the names of its pages and tools, the times,
   sizes and memory, never the name of a game, a repository or a file. About shows it all.
 - **Drive space** reads the names and sizes of your files, and keeps the larger ones' on this computer. Pictures and what an AI is given leave them out.
@@ -69,7 +69,7 @@ hidden, and only their count is said.
 - **Something's off** opens a GitHub issue in your browser, filled in, for you to read and send yourself; the Companion sends
   nothing, and your home folder's name is hidden in its picture.
 - It holds no login for Steam or anything else but what you give it: a key for an AI service, and the password of the account that sends
-  your note. Both are kept in Windows' own Credential Manager, never in a file, and never shown again.
+  your note. Both are kept in your system's own password store, never in a file, and never shown again.
 - But for that note, it never posts, uploads or publishes anything without your press and, for anything public, your yes.
 
 ## Questions

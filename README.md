@@ -13,7 +13,7 @@ You type no command for any of it.
 **Press F1 for the Guide.** It opens at the entry for the page you are on: what each page, tab and button does, and How do I…?
 answers in numbered steps. **The Guide is the manual**; this page covers only what you need before the window opens.
 
-- **Early releases are on GitHub** ([download](#download-it-windows)); what still stands in the way of a release for everyone, and
+- **Early releases are on GitHub** ([Windows](#download-it-windows), [Linux](#download-it-linux-a-preview)); what still stands in the way of a release for everyone, and
   in what order, is the [release audit](docs/release-audit.md).
 - **It sends nothing about you**: what it asks the internet, and why, is [docs/privacy.md](docs/privacy.md).
 - **What the owner has looked at on screen, and what they said, is in the [test list](docs/test-list.md).** A row with no verdict
@@ -45,6 +45,11 @@ itself and installs them when you quit it, or while it stays by the clock (Setti
 
 **Windows may warn "Windows protected your PC"**, because the installer is not code-signed yet: press **More info**, then **Run
 anyway**. Signing is being applied for (below).
+
+## Download it (Linux, a preview)
+
+**Download `DthorgaCompanion_x86_64.AppImage` from the same page, allow it to run as a program, and double-click it.** It is for Ubuntu 22.04, Debian 12
+and newer systems like them. [What works there and what does not yet](docs/linux.md).
 
 ## Install it from the repository (Windows)
 

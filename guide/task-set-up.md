@@ -40,7 +40,7 @@ and ends it, without a repository, commands or a conversation. **Use it for chat
 ### How it fetches
 - **winget**, Windows' own package manager, fetches git, .NET 10 and Steam from its catalogue and runs their installers.
 - **.NET** fetches ilspycmd from NuGet, Microsoft's catalogue of .NET tools, for you alone.
-- **On Linux** (once there is a Linux build), git and .NET 10 come from your distribution's own package manager (apt, dnf, or
+- **On Linux**, git and .NET 10 come from your distribution's own package manager (apt, dnf, or
   pacman for git), after your system asks for an administrator's yes in its own window. Steam on Linux gives its page only.
 - The command comes from the tool kit, never from what is typed, and only `winget`, `dotnet` or, on Linux, `pkexec` with a
   package manager may be started.

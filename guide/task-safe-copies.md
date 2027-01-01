@@ -10,7 +10,7 @@ Training sets, the style models made from them, the notes on which picture was p
 1. Open **Safe copies** (**Shift + B**, or **Open Safe copies** on Home's line when something waits). The page shows each set, its kind, and whether it is copied, changed since its copy, or never copied, at each place the copies go. **The game's own files** (its saves and settings) have a list of their own on the card.
 2. Press **Copy now** to copy whatever changed. The copy to a repository is sent at once.
 3. Press **Check the copies** now and then: it reads every copy again and says if one is missing or damaged. Every night of art work, and every daily run, does this by itself too.
-4. To get files back, press **Restore…** on a set's row, choose a folder in Windows' own picker, and press **Copy it there**. A different file already in that folder is left alone; **Replace older files** then replaces the older ones, never a newer one.
+4. To get files back, press **Restore…** on a set's row, choose a folder in the picker that opens, and press **Copy it there**. A different file already in that folder is left alone; **Replace older files** then replaces the older ones, never a newer one.
 
 **Daily safe copies**, at the foot of the card, runs every list of every game once a day by itself. Press a time (**Every day at 03:00**, and so on) to set it, or **Turn off**. A run missed while the PC was off happens at your next sign-in. It uses no graphics card, so it may run while you play; a save still being written waits for the next run.
 

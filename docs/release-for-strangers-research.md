@@ -5,6 +5,8 @@ Microsoft's, Tauri's, SignPath's and each listing's own pages on 31 Dec 2026, th
 answer stands here. It serves [meeting-the-goals.md](meeting-the-goals.md), and reads [release-audit.md](release-audit.md) again for a new
 first person: **someone with Claude Code and git, no game, none of our repositories, perhaps on Linux.**
 
+**Since then: Linux is built, as a preview (0.255.0, 1 Jan 2027): [linux.md](linux.md).** What this page says of Linux is how it stood before.
+
 **The answer: the first run is mended; three things still stand in the way.** Nearly every word before the window opens says "every game you
 mod". The installer is unsigned, which costs more than the audit knew. Nothing is built for Linux.
 

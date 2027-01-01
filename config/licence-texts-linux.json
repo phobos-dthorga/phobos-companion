@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "description": "What the AppImage carries where the Windows installer carries something else (scripts/linux-licences.py): each list stands in the place of the part of config/licence-texts.json it names. The texts of what Python is built with are the ones its makers keep in the full archive of the same build.",
+  "instead": {
+    "In the program: cargo": [
+      {
+        "name": "In the program",
+        "kind": "cargo",
+        "path": "src-tauri/Cargo.toml",
+        "package": "phobos-companion",
+        "target": "x86_64-unknown-linux-gnu",
+        "own": ["phobos-scope-core"]
+      }
+    ],
+    "Python and its packages: given": [
+      {
+        "name": "Python and its packages",
+        "kind": "given",
+        "folder": "runtime",
+        "components": [
+          {
+            "name": "Python",
+            "version": "3.14.11",
+            "licence": "PSF-2.0",
+            "source": "https://www.python.org/",
+            "note": "Built by python-build-standalone, https://github.com/astral-sh/python-build-standalone.",
+            "files": ["python/lib/python3.14/LICENSE.txt"]
+          }
+        ]
+      },
+      {
+        "name": "Python and its packages",
+        "kind": "given",
+        "components": [
+          {
+            "name": "bzip2",
+            "licence": "bzip2-1.0.6",
+            "source": "https://sourceware.org/bzip2/",
+            "note": "Built into Python.",
+            "files": ["config/licence-texts/python-linux/bzip2.txt"]
+          },
+          {
+            "name": "Expat",
+            "licence": "MIT",
+            "source": "https://libexpat.github.io/",
+            "note": "Built into Python.",
+            "files": ["config/licence-texts/python-linux/expat.txt"]
+          },
+          {
+            "name": "libffi",
+            "licence": "MIT",
+            "source": "https://sourceware.org/libffi/",
+            "note": "Built into Python.",
+            "files": ["config/licence-texts/python-linux/libffi.txt"]
+          },
+          {
+            "name": "liblzma",
+            "licence": "0BSD",
+            "source": "https://tukaani.org/xz/",
+            "note": "Built into Python.",
+            "files": ["config/licence-texts/python-linux/liblzma.txt"]
+          },
+          {
+            "name": "libuuid",
+            "licence": "BSD-3-Clause",
+            "source": "https://github.com/util-linux/util-linux",
+            "note": "Built into Python.",
+            "files": ["config/licence-texts/python-linux/libuuid.txt"]
+          },
+          {
+            "name": "mpdecimal",
+            "licence": "BSD-2-Clause",
+            "source": "https://www.bytereef.org/mpdecimal/",
+            "note": "Built into Python.",
+            "files": ["config/licence-texts/python-linux/mpdecimal.txt"]
+          },
+          {
+            "name": "OpenSSL",
+            "licence": "Apache-2.0",
+            "source": "https://www.openssl.org/",
+            "note": "Built into Python.",
+            "files": ["config/licence-texts/python-linux/openssl-3.txt"]
+          },
+          {
+            "name": "SQLite",
+            "licence": "Public domain",
+            "source": "https://www.sqlite.org/",
+            "note": "Built into Python.",
+            "files": ["config/licence-texts/python-linux/sqlite.txt"]
+          },
+          {
+            "name": "zlib-ng",
+            "licence": "Zlib",
+            "source": "https://github.com/zlib-ng/zlib-ng",
+            "note": "Built into Python.",
+            "files": [
+              "config/licence-texts/python-linux/zlib-ng.txt",
+              "config/licence-texts/python-linux/zlib.txt"
+            ]
+          },
+          {
+            "name": "Zstandard",
+            "licence": "BSD-3-Clause",
+            "source": "https://facebook.github.io/zstd/",
+            "note": "Built into Python.",
+            "files": ["config/licence-texts/python-linux/zstd.txt"]
+          }
+        ]
+      }
+    ],
+    "The installer itself, and Microsoft's web view: given": []
+  },
+  "texts": {
+    "dlopen2": {
+      "file": "config/licence-texts/dlopen2.txt",
+      "note": "From its repository, github.com/OpenByteDev/dlopen2; its package carries none."
+    },
+    "dlopen2_derive": {
+      "file": "config/licence-texts/dlopen2.txt",
+      "note": "From its repository, github.com/OpenByteDev/dlopen2; its package carries none."
+    },
+    "libappindicator-sys": {
+      "file": "config/licence-texts/libappindicator.txt",
+      "note": "From its repository, github.com/tauri-apps/libappindicator-rs; its package carries none."
+    }
+  }
+}

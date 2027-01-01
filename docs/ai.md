@@ -189,8 +189,7 @@ the owner to revise):
 - **The question is built by the host, by the fault's id**, from the Logs page's last reading (`logs_page::remember`); the window
   sends no words of its own. At most 12,000 characters, cut with a note.
 - **No Stop button yet** while an answer streams: a long one can only be waited out (10 minutes at most, then it fails in words).
-- **Linux and macOS key stores are chosen and written but not yet built or tried**: the Companion is built on Windows only today
-  (`docs/release-audit.md`, C2).
+- **The Linux key store is built (0.255.0) but nobody has kept a key in it yet; macOS's is written and not built.**
 - **A question to a model on the owner's computer loads their graphics card**, so no agent sends one without the owner's word;
   only the model list (which loads nothing) was read for real.
 
@@ -384,9 +383,9 @@ with what `Maker::most` says for it, and only with the owner's word to spend.
 | --- | --- | --- | --- | --- |
 | A1's server | Yes | Yes | Yes | Standard-library Python over stdio |
 | A2's calls | Yes | Yes | Yes | rustls, no system TLS library |
-| A2's key store | Credential Manager (built and tested) | Secret Service through a pure-Rust store, else the environment variable (not yet built) | Keychain (not yet built) | The page says which is in use |
+| A2's key store | Credential Manager (built and tested) | Secret Service through a pure-Rust store, else the environment variable (built, 0.255.0) | Keychain (not yet built) | The page says which is in use |
 | A3's agents | Yes | Yes | Yes | Each agent's own support decides |
-| Ending a process tree | `taskkill /T` | **To build** | **To build** | `process::end_tree` is Windows-only today (`docs/release-audit.md`, C2) |
+| Ending a process tree | `taskkill /T` | The process group (built, 0.74.0; tried, 0.255.0) | The same, not built | `process::end_tree` |
 
 **What a next game would need: nothing.** A game reaches all three through the manifest and its adapter, as it reaches the
 report viewer.

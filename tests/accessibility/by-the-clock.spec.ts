@@ -105,7 +105,7 @@ test("the first close asks, a dialog put away leaves the window open, and an ans
   expect(await askedWith(page, "answer_closing")).toEqual({ stays: true });
 });
 
-test("Settings says what closing does, and whether the program starts with Windows", async ({
+test("Settings says what closing does, and whether the program starts when you log in", async ({
   page,
 }) => {
   await start(page, {
@@ -124,10 +124,10 @@ test("Settings says what closing does, and whether the program starts with Windo
   await expect(
     page.getByText("Kept: closing the window ends the Companion."),
   ).toBeVisible();
-  const starts = page.getByRole("group", { name: "Start with Windows" });
+  const starts = page.getByRole("group", { name: "Start when you log in" });
   await starts.getByRole("button", { name: "On", exact: true }).click();
   await expect(
-    page.getByText("Kept: the Companion starts with Windows."),
+    page.getByText("Kept: the Companion starts when you log in."),
   ).toBeVisible();
   await picture(page, "closing-panel");
   await audit(page);
@@ -144,7 +144,7 @@ test("where the program can't start with the system, nothing offers it", async (
   await expect(
     page.getByRole("group", { name: "When you close the window" }),
   ).toBeVisible();
-  await expect(page.getByText("Start with Windows")).toHaveCount(0);
+  await expect(page.getByText("Start when you log in")).toHaveCount(0);
 });
 
 test("a note by e-mail is set up in three steps: who sends, who receives, and a try", async ({

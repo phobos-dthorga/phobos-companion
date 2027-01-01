@@ -158,7 +158,7 @@ knows no such order from a phone.
 - **Two phones, or two PCs**: a phone may be paired with several PCs, one shown at a time. Several people on one PC is not designed.
 - **A clock set wrong on the phone**: the PC judges an answer's age by when it last gave the phone its time.
 - **The relay's makers close, or ask for money**: the other three ways home still work.
-- **macOS and Linux PCs**: the summary and the door are the same; the clock area differs, and some Linux desktops have none.
+- **macOS and Linux PCs**: the summary and the door are the same; the clock area differs, and some Linux desktops have none ([linux.md](linux.md)).
 
 ## What the building would change elsewhere
 

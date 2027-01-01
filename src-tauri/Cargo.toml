@@ -1,6 +1,6 @@
 [package]
 name = "phobos-companion"
-version = "0.254.0"
+version = "0.255.0"
 description = "D'thorga Companion: one desktop program that keeps your agent sessions working together, and looks after every game you mod"
 authors = ["Phobos A. D'thorga"]
 edition = "2024"
@@ -34,6 +34,12 @@ webview2-com = "0.39"
 # Its own registry part puts the program among those that start with Windows (0.246.0, `src/by_the_clock.rs`).
 windows = { version = "0.62", features = ["Win32_Foundation", "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_System_Registry"] }
 windows-core = "0.62"
+
+# The same picture on Linux (0.255.0), by the engine there; the versions are the ones Tauri uses.
+[target.'cfg(target_os = "linux")'.dependencies]
+cairo-rs = { version = "0.18", features = ["png"] }
+gio = "0.18"
+webkit2gtk = "2.0"
 
 # The break-out trial hears the window's engine itself; the versions are the ones Tauri uses.
 [target.'cfg(windows)'.dev-dependencies]

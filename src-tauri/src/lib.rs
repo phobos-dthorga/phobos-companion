@@ -663,6 +663,20 @@ async fn page_speed() -> Result<page_times::Report, Failure> {
     blocking(|| Ok(page_times::HERE.report())).await
 }
 
+/// Where the program's own Python and tool kit are: where the installer put them, and, from an AppImage, their copy beside the data folder
+/// (0.255.0, `companion_core::carried`).
+fn carried_runtime(app: &tauri::App, carried: &std::path::Path, data: &std::path::Path) -> std::path::PathBuf {
+    #[cfg(target_os = "linux")]
+    if app.env().appimage.is_some() {
+        match companion_core::carried::settle(carried, data) {
+            Ok(own) => return own,
+            Err(problem) => eprintln!("This program's own Python could not be copied out of the AppImage: {problem}"),
+        }
+    }
+    let _ = (app, data);
+    carried.to_path_buf()
+}
+
 /// How the updater stands (0.85.0, `docs/releases.md`). Only reads.
 #[tauri::command]
 fn updates_status() -> updates::Status {
@@ -678,8 +692,8 @@ fn updates_check(app: tauri::AppHandle) -> updates::Status {
 
 /// Installs the update that is ready at once, and opens the new version: on the person's press.
 #[tauri::command]
-async fn updates_install() -> Result<(), Failure> {
-    blocking(|| updates::install_now(before_exit).map_err(Failure::refused)).await
+async fn updates_install(app: tauri::AppHandle) -> Result<(), Failure> {
+    blocking(move || updates::install_from_window(&app, before_exit).map_err(Failure::refused)).await
 }
 
 /// How the setup stands (0.87.0): what the pages use beyond the Companion, and whether each is here. Only reads.
@@ -4585,7 +4599,11 @@ pub fn run() {
             if let (Ok(resources), Ok(data)) = (app.path().resource_dir(), app.path().app_local_data_dir()) {
                 // How long the program's own pages take to open is kept from here on (0.208.0).
                 page_times::start(&data, env!("CARGO_PKG_VERSION"));
-                companion_core::set_installed(resources.join("runtime"), data, env!("CARGO_PKG_VERSION"));
+                companion_core::set_installed(
+                    carried_runtime(app, &resources.join("runtime"), &data),
+                    data,
+                    env!("CARGO_PKG_VERSION"),
+                );
                 // A game's own tools that came apart from the installer (0.137.0): older ones go before anything reads them.
                 game_tools_page::start();
                 // The add-ons are told where this program's own Python and kit are (0.151.0), while Code editors is on.

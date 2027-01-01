@@ -77,5 +77,5 @@ its hooks in its own file, and asks its person to trust each one: [codex-researc
 
 ## Left out
 
-- **A stranger's trial on Linux or macOS.** The kit's part is written for both and its tests run on both; the window is built for Windows alone so far.
+- **A stranger's trial on Linux or macOS.** The kit's part is written for both and its tests run on both; the window is built for Windows, and for Linux as a preview since 0.255.0.
 - **Words that assumed a game**, in the README and the installer, until 0.243.0 (the owner's card: "Now").

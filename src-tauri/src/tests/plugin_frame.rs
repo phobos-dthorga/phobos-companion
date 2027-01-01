@@ -50,4 +50,11 @@ fn the_window_lets_in_no_frame_but_a_plugins_and_never_goes_online_itself() {
         arguments.contains("--host-resolver-rules=\"MAP * ~NOTFOUND\"")
             && arguments.contains("disable_non_proxied_udp")
     );
+    // Linux has the same rules (0.255.0), but for how its engine writes the address of a plugin's page. What holds the window off the
+    // network there is `by_the_clock::offline`, which `tests/frame_trial.rs` attacks.
+    let linux: serde_json::Value = serde_json::from_str(include_str!("../../tauri.linux.conf.json")).unwrap();
+    assert_eq!(
+        linux["app"]["security"]["csp"].as_str().unwrap(),
+        policy.replace(&format!("http://{SCHEME}.localhost"), &format!("{SCHEME}://localhost"))
+    );
 }

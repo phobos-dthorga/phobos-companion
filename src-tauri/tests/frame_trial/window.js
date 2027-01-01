@@ -8,6 +8,17 @@ const wait = (ms) => new Promise((done) => setTimeout(done, ms));
   const plan = await ask("trial_plan");
   const here = window.location.href;
 
+  // WebKitGTK keeps the key to the Companion's commands out of every frame. The page is given it, so the locks have to hold alone.
+  if (plan.givesKey) {
+    const { fetch: own } = window;
+    window.fetch = (address, values) => {
+      plan.key ??= new Headers(values?.headers).get("Tauri-Invoke-Key");
+      return own(address, values);
+    };
+    await ask("trial_plan");
+    window.fetch = own;
+  }
+
   /** One frame with its own attack to make; what it tells is kept, and it goes when it has ended or taken too long. */
   async function frame(attack, limit, page = plan.address) {
     const held = document.createElement("iframe");

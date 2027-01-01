@@ -39,7 +39,7 @@ fn the_kind_starts_on_with_its_switch() {
 #[test]
 fn nothing_installs_when_nothing_is_ready() {
     let mut closed = false;
-    assert!(install_now(|| closed = true).is_err());
+    assert!(install_at_once(|| closed = true).is_err());
     assert!(!closed, "nothing is closed for an update that is not there");
     install_on_exit();
 }
@@ -55,4 +55,14 @@ fn the_window_reads_each_state_by_its_name() {
         serde_json::to_value(Status::Fetching { version: "0.86.0".into(), got: 10, total: Some(20) }).unwrap(),
         json!({"state": "fetching", "version": "0.86.0", "got": 10, "total": 20})
     );
+}
+
+#[test]
+fn a_copy_where_the_person_may_not_write_is_not_one_an_update_replaces() {
+    let folder = std::env::temp_dir().join(format!("companion-updates-beside-{}", std::process::id()));
+    std::fs::create_dir_all(&folder).unwrap();
+    assert!(writable_beside(&folder.join("it.AppImage")));
+    assert_eq!(std::fs::read_dir(&folder).unwrap().count(), 0, "nothing of the try is left");
+    std::fs::remove_dir_all(&folder).unwrap();
+    assert!(!writable_beside(&folder.join("it.AppImage")));
 }

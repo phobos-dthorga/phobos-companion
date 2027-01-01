@@ -6,7 +6,7 @@ import type { Failed } from "../shell/types";
 export interface Closing {
   /** Closing leaves the program by the clock. */
   stays: boolean;
-  /** Null where it can't be chosen: another system than Windows, or a development build. */
+  /** Null where it can't be chosen: a development build, or on Linux a copy that is no AppImage. */
   withSystem: boolean | null;
 }
 

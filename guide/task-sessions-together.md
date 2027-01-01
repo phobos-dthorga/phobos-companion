@@ -12,7 +12,7 @@ for every repository.
 1. Open **Sessions** ({key:page.sessions}) and open **Let your sessions work together**. It says what is set up and what is not. If it isn't
    there, everything is set up.
 2. **With one command:** press **Copy the command**, run it in a terminal, and start a new session. It installs **D'thorga Sessions**, a plugin of
-   Claude Code's own that holds these lines.
+   Claude Code's own that holds these lines. **On Linux the page doesn't offer it yet**: use the lines.
 3. **Or with the lines:** press **Copy for a session** and paste it to a session of yours. It keeps a copy of your settings file, adds the lines, and shows you
    what it changed.
 4. Or press **Copy the lines alone** and add them yourself. **Where the file holds hooks already, put these beside them**, event by event.

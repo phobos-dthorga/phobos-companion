@@ -150,6 +150,7 @@ pub fn show(folder: &Path, path: &Path) -> Result<(), Failure> {
 /// Explorer's argument to open a folder with one file selected: `/select,` then the path in quotes of its own. Passed whole, a
 /// path with a space made the argument `"/select,C:\a b\c"`, which Explorer does not read, so it opened Documents instead, every
 /// time (the owner's report of 27 Nov 2026, since the earliest versions; 0.108.0). A Windows path can hold no `"`.
+#[cfg(any(windows, test))]
 pub fn select_argument(path: &Path) -> String {
     format!("/select,\"{}\"", path.display())
 }
@@ -164,7 +165,11 @@ pub fn select_in_file_manager(path: &Path) -> Result<(), Failure> {
     #[cfg(target_os = "macos")]
     let started = Command::new("open").arg("-R").arg(path).spawn();
     #[cfg(not(any(target_os = "windows", target_os = "macos")))]
-    let started = Command::new("xdg-open").arg(path.parent().unwrap_or(path)).spawn();
+    let started = {
+        let mut command = Command::new("xdg-open");
+        companion_core::process::hide_console(&mut command);
+        command.arg(path.parent().unwrap_or(path)).spawn()
+    };
     started.map(|_| ()).map_err(|problem| Failure::new(FailureCode::ToolFailed, problem.to_string()))
 }
 

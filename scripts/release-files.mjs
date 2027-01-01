@@ -1,9 +1,12 @@
-// The files of one release (0.85.0; docs/releases.md, O1): the installer under a plain name, its signature, and latest.json,
+// The files of one release (0.85.0; docs/releases.md, O1): each system's own, under a plain name, with its signature, and latest.json,
 // which the updater reads from the latest published release; and each game's own tools, which an installed Companion fetches
-// from there (0.137.0, docs/plugins.md). Run by .github/workflows/release.yml after the signed build; its pure parts are tested
-// by scripts/release-files.test.ts.
+// from there (0.137.0, docs/plugins.md). Since 0.255.0 two systems: Windows' installer and Linux's AppImage (docs/linux.md). Run by
+// .github/workflows/release.yml once both are built; its pure parts are tested by scripts/release-files.test.ts.
 //
-//   node scripts/release-files.mjs <bundle folder> <out folder> <tag> <game tools folder>
+//   node scripts/release-files.mjs <built folder> <out folder> <tag>
+//
+// The built folder holds `windows` and `linux`, each with what was built there and its `game-tools`. Out come `files`, the release's
+// own, and `notes.md`.
 import { createHash } from "node:crypto";
 import {
   copyFileSync,
@@ -18,10 +21,29 @@ import { fileURLToPath } from "node:url";
 
 export const REPOSITORY = "phobos-dthorga/phobos-companion";
 
-/** The installer's name on the release: plain letters, since GitHub rewrites spaces and the curly apostrophe in an asset's name. */
-export function plainName(version) {
-  return `DthorgaCompanion_${version}_x64-setup.exe`;
-}
+/**
+ * The systems a release is for: the updater's own word for each, what its build leaves, and its name on the release. Plain letters, since
+ * GitHub rewrites spaces and the curly apostrophe in an asset's name. An AppImage's name carries no version: it is the program itself, and
+ * an update puts the new one under the old one's name.
+ */
+export const SYSTEMS = [
+  {
+    folder: "windows",
+    platform: "windows-x86_64",
+    built: (version) => `_${version}_x64-setup.exe`,
+    name: (version) => `DthorgaCompanion_${version}_x64-setup.exe`,
+  },
+  {
+    folder: "linux",
+    platform: "linux-x86_64",
+    built: (version) => `_${version}_amd64.AppImage`,
+    name: () => "DthorgaCompanion_x86_64.AppImage",
+  },
+];
+
+/** Said above the changelog's section on each release, while Linux is a preview (the owner's card, 1 Jan 2027). */
+export const PREVIEW =
+  "**Linux is a preview.** `DthorgaCompanion_x86_64.AppImage` is for Ubuntu 22.04, Debian 12 and newer systems like them. [What works there, and what does not yet](https://github.com/phobos-dthorga/phobos-companion/blob/main/docs/linux.md). On Windows, take the file that ends in `setup.exe`.";
 
 /** The changelog's section for one version, without its heading: the release's notes. Empty when there is none. */
 export function notesFor(changelog, version) {
@@ -33,18 +55,21 @@ export function notesFor(changelog, version) {
   return (end < 0 ? rest : rest.slice(0, end)).join("\n").trim();
 }
 
-/** What the updater reads: the version, the notes, when, and the Windows installer's address and signature (its text, never a path). */
-export function latestJson({ version, notes, date, tag, signature }) {
+/** What the updater reads: the version, the notes, when, and each system's file and signature (its text, never a path). */
+export function latestJson({ version, notes, date, tag, signatures }) {
   return {
     version,
     notes,
     pub_date: date,
-    platforms: {
-      "windows-x86_64": {
-        signature: signature.trim(),
-        url: `https://github.com/${REPOSITORY}/releases/download/${tag}/${plainName(version)}`,
-      },
-    },
+    platforms: Object.fromEntries(
+      SYSTEMS.map(({ platform, name }) => [
+        platform,
+        {
+          signature: signatures[platform].trim(),
+          url: `https://github.com/${REPOSITORY}/releases/download/${tag}/${name(version)}`,
+        },
+      ]),
+    ),
   };
 }
 
@@ -72,10 +97,56 @@ export function gameToolFiles(folder) {
   });
 }
 
-function main([bundle, out, tag, gameTools]) {
-  if (!bundle || !out || !tag || !gameTools) {
+/** Puts one system's files into the release, and gives its signature's text. Two files of one name would leave one out, so it is refused. */
+function take({ folder, built, name }, from, into, version) {
+  const own = join(from, folder);
+  const file = readdirSync(own).find((one) => one.endsWith(built(version)));
+  if (!file) throw new Error(`Nothing for ${version} in ${own}`);
+  const signature = join(own, `${file}.sig`);
+  if (!existsSync(signature)) {
     throw new Error(
-      "usage: node scripts/release-files.mjs <bundle folder> <out folder> <tag> <game tools folder>",
+      `${file} has no signature: the build had no update key (TAURI_SIGNING_PRIVATE_KEY).`,
+    );
+  }
+  const plain = name(version);
+  for (const [path, as] of [
+    [join(own, file), plain],
+    [signature, `${plain}.sig`],
+    ...gameToolFiles(join(own, "game-tools")).map((path) => [
+      path,
+      basename(path),
+    ]),
+  ]) {
+    if (existsSync(join(into, as)))
+      throw new Error(`Two systems' builds have a file named ${as}.`);
+    copyFileSync(path, join(into, as));
+  }
+  return readFileSync(signature, "utf8");
+}
+
+/** Everything of one release, from both systems' builds. */
+export function gather({ from, out, tag, changelog, date }) {
+  const version = versionOf(tag);
+  const files = join(out, "files");
+  mkdirSync(files, { recursive: true });
+  const signatures = Object.fromEntries(
+    SYSTEMS.map((system) => [
+      system.platform,
+      take(system, from, files, version),
+    ]),
+  );
+  const notes = notesFor(changelog, version);
+  writeFileSync(join(out, "notes.md"), `${PREVIEW}\n\n${notes}\n`);
+  writeFileSync(
+    join(files, "latest.json"),
+    `${JSON.stringify(latestJson({ version, notes, date, tag, signatures }), null, 2)}\n`,
+  );
+}
+
+function main([from, out, tag]) {
+  if (!from || !out || !tag) {
+    throw new Error(
+      "usage: node scripts/release-files.mjs <built folder> <out folder> <tag>",
     );
   }
   const version = versionOf(tag);
@@ -88,39 +159,8 @@ function main([bundle, out, tag, gameTools]) {
       `The tag says ${version} but tauri.conf.json says ${configured}: tag the commit that set the version.`,
     );
   }
-  const installer = readdirSync(bundle).find(
-    (name) =>
-      name.endsWith(`_${version}_x64-setup.exe`) && !name.endsWith(".sig"),
-  );
-  if (!installer) throw new Error(`No installer for ${version} in ${bundle}`);
-  const signature = join(bundle, `${installer}.sig`);
-  if (!existsSync(signature)) {
-    throw new Error(
-      `${installer} has no signature: the build had no update key (TAURI_SIGNING_PRIVATE_KEY).`,
-    );
-  }
-  mkdirSync(out, { recursive: true });
-  copyFileSync(join(bundle, installer), join(out, plainName(version)));
-  copyFileSync(signature, join(out, `${plainName(version)}.sig`));
-  for (const path of gameToolFiles(gameTools))
-    copyFileSync(path, join(out, basename(path)));
   const changelog = readFileSync(join(repository, "CHANGELOG.md"), "utf8");
-  const notes = notesFor(changelog, version);
-  writeFileSync(join(out, "notes.md"), `${notes}\n`);
-  writeFileSync(
-    join(out, "latest.json"),
-    `${JSON.stringify(
-      latestJson({
-        version,
-        notes,
-        date: new Date().toISOString(),
-        tag,
-        signature: readFileSync(signature, "utf8"),
-      }),
-      null,
-      2,
-    )}\n`,
-  );
+  gather({ from, out, tag, changelog, date: new Date().toISOString() });
   console.log(`Release files for ${tag} in ${out}`);
 }
 

@@ -8,7 +8,7 @@
     type Closing,
   } from "./desktopClient";
 
-  /** When you close the window, and Start with Windows, on Settings → Games (0.246.0; the owner's cards of 31 Dec 2026). */
+  /** When you close the window, and Start when you log in, on Settings → Games (0.246.0; the owner's cards of 31 Dec 2026). */
   let closing = $state<Closing | null>(null);
   let busy = $state(false);
   let said = $state<{ ok: boolean; words: string } | null>(null);

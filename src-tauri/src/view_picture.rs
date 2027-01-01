@@ -2,7 +2,7 @@
 //! blank). The window draws its own pages into a picture itself (`src/lib/pictures/capture.ts`), but a plugin's page sits in a
 //! locked frame it cannot read, so it asks for this, cuts the frame's place out of it and lays it over its own drawing.
 //!
-//! The engine draws it (WebView2's `CapturePreview`), so it holds only what the person can see in the window at that moment: no
+//! The engine draws it (WebView2's `CapturePreview`; WebKitGTK's snapshot on Linux, 0.255.0), so it holds only what the person can see in the window at that moment: no
 //! page is asked for anything, and a plugin's page cannot draw something else in its place. It writes nothing.
 
 use companion_core::failure::{Failure, FailureCode};
@@ -83,11 +83,39 @@ mod imp {
     }
 }
 
-#[cfg(not(windows))]
+#[cfg(target_os = "linux")]
+mod imp {
+    use super::*;
+    use webkit2gtk::{SnapshotOptions, SnapshotRegion, WebViewExt};
+
+    fn failed(problem: impl std::fmt::Display) -> Failure {
+        Failure::new(FailureCode::ToolFailed, format!("the window could not be pictured: {problem}"))
+    }
+
+    pub async fn take(webview: &tauri::Webview) -> Result<Vec<u8>, Failure> {
+        let (send, mut hear) = tauri::async_runtime::channel::<Result<Vec<u8>, String>>(1);
+        webview
+            .with_webview(move |view| {
+                let options = SnapshotOptions::empty();
+                view.inner().snapshot(SnapshotRegion::Visible, options, gio::Cancellable::NONE, move |drawn| {
+                    let bytes = drawn.map_err(|problem| problem.to_string()).and_then(|picture| {
+                        let mut bytes = Vec::new();
+                        picture.write_to_png(&mut bytes).map_err(|problem| problem.to_string())?;
+                        Ok(bytes)
+                    });
+                    let _ = send.try_send(bytes);
+                });
+            })
+            .map_err(failed)?;
+        hear.recv().await.ok_or_else(|| failed("the engine gave no answer"))?.map_err(failed)
+    }
+}
+
+#[cfg(not(any(windows, target_os = "linux")))]
 mod imp {
     use super::*;
 
     pub async fn take(_webview: &tauri::Webview) -> Result<Vec<u8>, Failure> {
-        Err(Failure::new(FailureCode::Refused, "a picture of the window is drawn only on Windows so far"))
+        Err(Failure::new(FailureCode::Refused, "a picture of the window is drawn only on Windows and Linux so far"))
     }
 }

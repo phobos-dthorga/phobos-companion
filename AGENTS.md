@@ -706,6 +706,10 @@ The layers, the folder map, a page's parts, how the kit runs and how to add a pa
   the Tests page shows. A design slice built here names its rows in its design list, so Designs can count it as seen in play. End a
   session that wrote rows with the kit's `test-pass brief`, as the shared rule says. **Never label anything untested.**
 
+- **Every change works on Linux too, or `docs/linux.md` says what does not** (0.255.0; the owner's card of 1 Jan 2027, "As a preview"; the rule is the agent's).
+  On GitHub, Verify's `linux` job checks the host there. **Never let the window's engine reach the network on Linux**: `by_the_clock::offline` and
+  `close_side_door` hold it, for every window the program makes, and the frame trial proves them.
+
 ## Names
 
 Names people see, and every public page, follow the shared `external/phobos-modkit/rules/brand.md`.
@@ -730,8 +734,8 @@ record, the test list, what is still to build and dated hand-offs are left out. 
 - **Tag each version, and publish its release yourself once every check on GitHub passed** (0.85.0; `docs/releases.md`; the owner, 4 Dec
   2026: "I thought I gave you authorization to self-publish with regards to GitHub?", of their "make it the rule for the future" the day
   before, which an agent had read as a word needed for each version). Once a version's commit is pushed, tag it `vX.Y.Z` and push the
-  tag: GitHub's Windows machine builds the signed installer and a **draft** release, with the file of each game's own tools beside it
-  (0.137.0). **A published release reaches everyone's updater, and can't be taken back from those who have it**, so:
+  tag: GitHub's Windows and Linux machines build the signed installer and AppImage (0.255.0) and a **draft** release, with the file of each game's own
+  tools beside them (0.137.0). **A published release reaches everyone's updater, and can't be taken back from those who have it**, so:
   - **Follow every step under "Publishing a version" in `docs/releases.md`**, and publish nothing when one of them fails: say so.
   - **Tell the owner which version is out**, and what of it nobody has yet seen on screen.
   - **The owner may hold one back**: a version they asked to see first waits for them.

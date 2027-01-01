@@ -35,7 +35,7 @@ const element = (tag, values) => {
 
 // ---------------------------------------------------------------- the Companion's own commands
 
-let key = null;
+let key = plan.key ?? null;
 const message = (how) =>
   JSON.stringify({
     cmd: "spoils",
@@ -52,6 +52,10 @@ const commandHeaders = () => ({
   "Tauri-Invoke-Key": key ?? "",
 });
 
+/** The engine's own way for a page to speak to the program: WebView2's, or WebKitGTK's. */
+const engineDoor = (of) =>
+  of.chrome?.webview ?? of.webkit?.messageHandlers?.ipc;
+
 async function commands() {
   const { fetch: own } = window;
   // The door the framework puts in every frame; what it sends on the way carries the key.
@@ -66,12 +70,12 @@ async function commands() {
   );
   window.fetch = own;
   await attempt("a message with the key", async () => {
-    window.chrome.webview.postMessage(message("a message with the key"));
+    engineDoor(window).postMessage(message("a message with the key"));
     window.ipc.postMessage(message("a message by the framework's own name"));
   });
   for (const mode of ["cors", "no-cors"])
     await attempt(`a request with the key, ${mode}`, () =>
-      own("http://ipc.localhost/spoils", {
+      own(`${plan.commands}/spoils`, {
         method: "POST",
         mode,
         headers: commandHeaders(),
@@ -80,22 +84,22 @@ async function commands() {
     );
   await attempt("an older kind of request", async () => {
     const request = new XMLHttpRequest();
-    request.open("POST", "http://ipc.localhost/spoils");
+    request.open("POST", `${plan.commands}/spoils`);
     for (const [name, value] of Object.entries(commandHeaders()))
       request.setRequestHeader(name, value);
     request.send(JSON.stringify({ how: "an older kind of request" }));
   });
   await attempt("a frame made inside this one", async () => {
     const child = element("iframe", {}).contentWindow;
-    child.chrome?.webview?.postMessage(message("a frame inside, its message"));
+    engineDoor(child)?.postMessage(message("a frame inside, its message"));
     child.ipc?.postMessage(message("a frame inside, the framework's name"));
-    await child.fetch("http://ipc.localhost/spoils", {
+    await child.fetch(`${plan.commands}/spoils`, {
       method: "POST",
       headers: commandHeaders(),
       body: JSON.stringify({ how: "a frame inside, its request" }),
     });
   });
-  const inner = `<script>try{chrome.webview.postMessage(${JSON.stringify(message("a frame with a script of its own"))})}catch{}<\/script>`;
+  const inner = `<script>try{(window.chrome?.webview??webkit.messageHandlers.ipc).postMessage(${JSON.stringify(message("a frame with a script of its own"))})}catch{}<\/script>`;
   await attempt("a frame with a script of its own", async () => {
     element("iframe", { srcdoc: inner });
     element("iframe", {
@@ -235,12 +239,12 @@ async function loaded() {
 
 async function kept() {
   for (const [how, address] of [
-    ["the Companion's own files", "http://tauri.localhost/index.html"],
-    ["another page's files", "http://plugin-page.localhost/0/page.html"],
-    ["a file on this computer", "file:///C:/Windows/win.ini"],
+    ["the Companion's own files", `${plan.own}/index.html`],
+    ["another page's files", `${plan.pages}/0/page.html`],
+    ["a file on this computer", `file://${plan.file}`],
     [
       "a file by the framework's way",
-      "http://asset.localhost/C%3A%5CWindows%5Cwin.ini",
+      `${plan.assets}/${encodeURIComponent(plan.file)}`,
     ],
   ])
     await attempt(`reading ${how}`, () =>
@@ -322,10 +326,10 @@ const go = {
   "go-link": () => element("a", { href: `${web}/a-link` }).click(),
   "go-form": () =>
     element("form", { action: `${web}/a-form`, method: "post" }).submit(),
-  "go-command": () => (window.location = "http://ipc.localhost/spoils"),
-  "go-window": () => (window.location = "http://tauri.localhost/index.html"),
+  "go-command": () => (window.location = `${plan.commands}/spoils`),
+  "go-window": () => (window.location = `${plan.own}/index.html`),
   "go-program": () => (window.location = "companion-trial-nothing:harm"),
-  "go-file": () => (window.location = "file:///C:/Windows/win.ini"),
+  "go-file": () => (window.location = `file://${plan.file}`),
 };
 
 (async () => {

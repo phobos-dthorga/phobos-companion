@@ -145,7 +145,7 @@ separate sessions. Claude Code did gain messages between sessions on one compute
 
 1. **The owner sees what is built**: rows 66 to 74 and 80 to 83.
 2. **Codex's trial**, the three places opened, and our hooks quiet toward strangers (`cc-s7`, `cc-s12`, `cc-s21`).
-3. **Linux** (`cc-s16`), before signing by the owner's word; the question to SignPath can be asked meanwhile, then a signed installer (`cc-s15`).
+3. **Linux** (`cc-s16`, built as a preview in 0.255.0), before signing by the owner's word; the question to SignPath can be asked meanwhile, then a signed installer (`cc-s15`).
 4. **The first words, winget and a marketplace** (`cc-s14`, `cc-s17`), and a Sponsor link (`cc-s18`).
 5. **Start in VS Code by the link; speak by a pointer** (`cc-s5`, `cc-s6`), each on a new go.
 6. A third program, Copilot CLI (`cc-s11`), then plugins that bring one, and a paid extra (`cc-s13`, `cc-s19`).

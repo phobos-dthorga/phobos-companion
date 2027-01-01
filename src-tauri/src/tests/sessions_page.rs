@@ -15,3 +15,9 @@ fn each_press_runs_its_own_report() {
     assert_eq!(away_arguments(true), ["away", "sleep", "--json"]);
     assert_eq!(away_arguments(false), ["away", "here", "--json"]);
 }
+
+#[test]
+fn the_family_tree_looks_back_only_as_far_as_its_choices() {
+    assert_eq!(family_arguments(7), ["sessions", "family", "--days=7", "--json"]);
+    assert!(family(365, None).is_err());
+}

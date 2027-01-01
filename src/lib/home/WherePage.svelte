@@ -31,6 +31,7 @@
   import WaitingNote from "../reports/WaitingNote.svelte";
   import { pageServes } from "./kinds";
   import SafeCopiesNote from "../safecopies/SafeCopiesNote.svelte";
+  import NoticesNote from "../sessions/NoticesNote.svelte";
   import SessionsLine from "../sessions/SessionsLine.svelte";
   import TurnedBackNote from "../sessions/TurnedBackNote.svelte";
   import type { SessionsAnswer } from "../sessions/types";
@@ -236,6 +237,7 @@
     {/if}
     {#if agents.shown}
       {#if sessions}<TurnedBackNote answer={sessions} game={game.id} />{/if}
+      <NoticesNote game={game.id} />
       <DecisionsNote game={game.id} />
       <PicksNote game={game.id} />
       <DesignsNote game={game.id} />

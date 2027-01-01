@@ -735,6 +735,97 @@ test.describe("Home's line on the sessions", () => {
     await audit(page);
   });
 
+  test("the family tree is read on a press, and says who came from whom", async ({
+    page,
+  }) => {
+    const leaf = (id: string, name: string, more: object = {}) => ({
+      id,
+      name,
+      doing: "off",
+      runs: false,
+      began: ago(900),
+      last: ago(600),
+      how: null,
+      depth: 0,
+      parent: null,
+      across: null,
+      folder: "first-mods",
+      ...more,
+    });
+    const family = {
+      days: 7,
+      alone: 12,
+      branches: [
+        {
+          project: "lamp",
+          title: "The garden lamp",
+          runs: 2,
+          last: ago(1),
+          leaves: [
+            leaf("a", "Lamp design"),
+            leaf("b", "Lamp pictures", {
+              parent: "a",
+              doing: "working",
+              runs: true,
+              last: ago(1),
+            }),
+            leaf("c", "Lamp at night, with the long name of a slice", {
+              parent: "b",
+              doing: "you",
+              runs: true,
+            }),
+            leaf("d", "Lamp sounds", { parent: "a" }),
+            leaf("e", "Lamp oil", { across: "Well digging" }),
+          ],
+        },
+        {
+          project: "well",
+          title: "A deeper well",
+          runs: 0,
+          last: ago(900),
+          leaves: [
+            leaf("f", "Well digging"),
+            leaf("g", "Well rope", { parent: "f" }),
+          ],
+        },
+      ],
+    };
+    await open(page, { sessions_family: { result: family } });
+    const tree = page.getByRole("region", { name: "The family of sessions" });
+    await expect(tree.getByRole("listitem")).toHaveCount(0);
+    await tree.getByRole("button", { name: "Show the family tree" }).click();
+    await expect(tree.getByRole("status")).toHaveText(
+      "5 sessions came from another, on 2 branches. 12 more began by themselves, or nobody can tell where they came from.",
+    );
+    // A branch where one runs stands open; the other waits for a press.
+    await expect(tree.getByText("Lamp pictures")).toBeVisible();
+    await expect(tree.getByText("Well rope")).toBeHidden();
+    const first = tree.getByRole("listitem").filter({ hasText: "Lamp design" });
+    await expect(first.first()).toContainText("Lamp at night");
+    await expect(tree.getByText("from Well digging")).toBeVisible();
+    await tree.getByRole("button", { name: "30 days" }).click();
+    await expect(tree.getByRole("button", { name: "30 days" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await audit(page);
+    const folder = process.env.NEXT_PICTURES;
+    for (const width of [1280, 360]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(
+        await page.evaluate(
+          () =>
+            document.documentElement.scrollWidth -
+            document.documentElement.clientWidth,
+        ),
+      ).toBeLessThanOrEqual(1);
+      if (folder)
+        await tree.screenshot({ path: `${folder}/tree-${width}.png` });
+    }
+    await tree.getByRole("button", { name: "Hide the family tree" }).click();
+    await expect(tree.getByRole("listitem")).toHaveCount(0);
+  });
+
   test("Recent work says who claims a repository with work left (0.169.0)", async ({
     page,
   }) => {

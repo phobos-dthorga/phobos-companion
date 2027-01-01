@@ -1,7 +1,9 @@
 import { ask, progressChannel } from "../shell/desktopClient";
 import type { OnProgress } from "../shell/progress";
 import type { Failed } from "../shell/types";
+import type { Days, Family } from "./family";
 import type { MarkKind, NextWork } from "./nextWork";
+import type { NoticeKind, Notices } from "./notices";
 import type { Messages } from "./speaking";
 import type { Beside, Opened, Queue, Said } from "./starting";
 import type {
@@ -162,4 +164,61 @@ export async function chooseHowFar(
   level: number,
 ): Promise<Ready<number> | Failed> {
   return ask<number, Ready<number>>("choose_how_far", { level }, ready);
+}
+
+/** What is worth saying once about the agent sessions, less what is switched off or put away (0.251.0). Only reads. */
+export async function readNotices(): Promise<Ready<Notices> | Failed> {
+  return ask<Notices, Ready<Notices>>("notices_read", {}, ready);
+}
+
+/** Not now: these are not said again for two weeks, on the person's press. */
+export async function notNow(
+  keys: readonly string[],
+): Promise<Ready<null> | Failed> {
+  return ask<null, Ready<null>>("notices_not_now", { keys }, ready);
+}
+
+/** Says again everything that was put away, on the person's press. */
+export async function bringBack(): Promise<Ready<null> | Failed> {
+  return ask<null, Ready<null>>("notices_bring_back", {}, ready);
+}
+
+/** Which kinds of notice are switched off. */
+export async function noticesOff(): Promise<Ready<NoticeKind[]> | Failed> {
+  return ask<NoticeKind[], Ready<NoticeKind[]>>("notices_off", {}, ready);
+}
+
+/** Switches one kind on or off, on the person's press. */
+export async function chooseNotice(
+  kind: NoticeKind,
+  on: boolean,
+): Promise<Ready<NoticeKind[]> | Failed> {
+  return ask<NoticeKind[], Ready<NoticeKind[]>>(
+    "notices_choose",
+    { kind, on },
+    ready,
+  );
+}
+
+/** Opens the session that left a question standing, in the person's editor, on their press. It writes and sends nothing. */
+export async function openAsker(
+  key: string,
+): Promise<Ready<{ editor: string }> | Failed> {
+  return ask<{ editor: string }, Ready<{ editor: string }>>(
+    "notice_open",
+    { key },
+    ready,
+  );
+}
+
+/** Which session came from which, as a tree (0.251.0). Only reads; some seconds the first time. */
+export async function readFamily(
+  days: Days,
+  onProgress?: OnProgress,
+): Promise<Ready<Family> | Failed> {
+  return ask<Family, Ready<Family>>(
+    "sessions_family",
+    { days, onProgress: progressChannel(onProgress) },
+    ready,
+  );
 }

@@ -4,6 +4,27 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.251.0] - 2027-01-01
+
+**Sessions says what is worth knowing once: a question left standing, a session grown long, work that stopped twice. And it draws which session came from
+which.** The owner's answer of 1 Jan 2027, "All three". slice cc-s30, slice cc-s27.2 and slice cc-s26.2 of phobos-rimworld's design lists.
+
+### Added
+
+- **Questions left in sessions' last words**, under **Needs you** on What next: each with its one sentence, **Open it in Visual Studio Code**, which opens the
+  session that asked, and **Not now**. They are counted apart, since one you settled elsewhere still stands for up to seven days.
+- **Worth knowing**, on What next, and lines on Home: a session grown long, finished work that stopped twice for one reason, and a handoff never started.
+  Home also says which session waits for you, and that a question stands. Three of a kind are one line.
+- **Ask it for a handoff**, beside a session grown long: it leaves the session one message, which you see first.
+- **Notices about agent sessions**, a setting on Settings, **Games**: a switch for each of the five kinds, all on to begin with, and **Bring back what I put
+  away**. **Not now** puts a notice away for two weeks.
+- **The family of sessions**, at the foot of **At work**, on a press: a branch for each design and a leaf for each session, joined to the one it came from.
+  An open leaf is running, a gold one waits for you, and a folded one is not running.
+
+### Changed
+
+- **Tool kit 1.392.0.** It joins a session to the one that offered its words, where no handoff did.
+
 ## [0.250.0] - 2027-01-01
 
 **Sessions opens with What next: what needs you, what can start now side by side, and why the rest waits.** You press one button to prepare a piece of

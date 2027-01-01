@@ -300,6 +300,9 @@ export async function mockHost(
     editor_come_forward: { result: null },
     // A note handed to a session (0.225.0): a test that is not about it sees a computer with no editor for it.
     note_session_way: { result: { state: "no-editor" } },
+    // What is worth saying once of the sessions (0.251.0): a test that is not about it has nothing said, and no kind switched off.
+    notices_read: { result: { notices: [], putAway: 0, off: [], at: "" } },
+    notices_off: { result: [] },
     // Handoffs that wait and messages left (0.244.0): a test that is not about them has none.
     handoffs_waiting: {
       result: {

@@ -71,6 +71,10 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 | 119 | Prepare, with your words (0.250.0) | Type a few words beside a slice you would start, press **Prepare**, then find it under **Waiting to start** and open **Its words** | Your words come first, whole. Nothing started by itself |
 | 120 | It is not ready (0.250.0) | On one that should wait, type why and press **It is not ready**. Open **Held back**, then press **It is ready now** | It moves there with your words, then back. It is plain which reasons are yours |
 | 121 | How far it goes (0.250.0) | At the foot of What next, or on **Settings**, **Games**, look at the three dragons. Press **Use Shows**, look at the page, then **Use Suggests** | Fire and fog say at a glance what each level risks. At **Shows** the boxes and **Prepare** are gone |
+| 122 | Questions left in last words (0.251.0) | On **What next**, read the questions under **Needs you**. Press **Open it in Visual Studio Code** on one, then **Not now** on one you settled elsewhere | The session that asked opens in its own folder's window, with nothing typed. The other goes away. Most of them are questions you would want to see |
+| 123 | Worth knowing (0.251.0) | Look at **Worth knowing** on What next, and at Home's **Needs you** | Each line is true and worth saying, and there are not too many of them |
+| 124 | Each notice has its switch (0.251.0) | On **Settings**, **Games**, press off a kind you do not want, then look at Home | That kind is gone, and the others stay |
+| 125 | The family of sessions (0.251.0) | On **At work**, at the foot, press **Show the family tree** | You can see which session came from which, and tell a running leaf from a waiting and a folded one |
 
 ## Tests
 

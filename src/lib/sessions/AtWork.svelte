@@ -14,6 +14,7 @@
   import { putNext, readSessions, readSetUp } from "./desktopClient";
   import Dragon from "./Dragon.svelte";
   import Eye from "./Eye.svelte";
+  import FamilyTree from "./FamilyTree.svelte";
   import GoesNext from "./GoesNext.svelte";
   import MessagesList from "./MessagesList.svelte";
   import {
@@ -216,6 +217,7 @@
       <ClaimsList claims={answer.claims} />
     </div>
   </div>
+  <FamilyTree {now} />
   <p class="how muted">
     {t("sessions-how")}
     <When iso={answer.at} {now} />

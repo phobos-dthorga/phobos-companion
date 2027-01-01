@@ -36,6 +36,14 @@ fn the_link_opens_the_panel_and_never_names_a_session() {
 }
 
 #[test]
+fn a_session_that_is_there_is_opened_by_its_id_alone() {
+    assert_eq!(resuming(panel(), "0f3a-11").unwrap(), "vscode://anthropic.claude-code/open?session=0f3a-11");
+    let mut without = panel().clone();
+    without.resume = None;
+    assert!(resuming(&without, "0f3a-11").unwrap_err().detail.contains("by its name"));
+}
+
+#[test]
 fn the_way_says_what_is_missing() {
     let home = std::env::temp_dir().join(format!("companion-panel-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&home);

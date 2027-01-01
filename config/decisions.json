@@ -1,31 +1,4 @@
 {
   "schemaVersion": 1,
-  "decisions": [
-    {
-      "id": "what-next-first-build",
-      "question": "The What next page is built. Which of its three smaller parts come next?",
-      "context": "What next is the first tab on Sessions since 0.250.0: Needs you, Ready to start, Held back, and the levels with their dragon. It was built alone, since this card had no answer yet. Three smaller parts were drawn on the same page on 1 Jan 2027 and have their reckoning in the tool kit already, so each is a page's work only. None has your go, and your answer here is that go.",
-      "options": [
-        {
-          "id": "all-three",
-          "label": "All three",
-          "detail": "The questions left in a session's last words, under Needs you (cc-s30); the notices on Sessions and Home, each with its own setting (cc-s27.2); and the family tree of sessions (cc-s26.2). One session and one check."
-        },
-        {
-          "id": "needs-you-first",
-          "label": "The two that say what needs you",
-          "detail": "The questions left in last words, and the notices. The family tree waits."
-        },
-        {
-          "id": "page-alone",
-          "label": "None for now",
-          "detail": "Play with the page as it is first. Needs you then has waiting sessions, questions on Decisions and stopped landings, and not the questions left in last words."
-        }
-      ],
-      "lean": "all-three",
-      "why": "They change the same files, so one session builds them with one check, where three would wait for each other. Each still gets its own commit where it can stand alone.",
-      "from": "docs/what-next.md",
-      "asked": "2027-01-01"
-    }
-  ]
+  "decisions": []
 }

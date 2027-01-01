@@ -1,6 +1,8 @@
 # What next: work suggested, prepared and kept in sight: design record (31 Dec 2026)
 
-**Status (1 Jan 2027): the page, cc-s25.2, has its go: "It looks good, you may go ahead with what's next", said of [the drawing](#the-drawing-1-jan-2027). **It is built: kit 1.391.0 and Companion 0.250.0** ([as built](#as-built-1-jan-2027)). In the kit already: cc-s25.1 (1.389.0), and the parts of cc-s26 and cc-s27 with no screen (1.388.0). Which of the three smaller parts come next is a card on Decisions; no other slice has a go.** The owner asked for it on 31 Dec 2026: the Companion "having and managing AI
+**Status (1 Jan 2027): the page, its notices, the questions left in last words and the family tree are built**, to kit 1.392.0 and Companion 0.251.0
+([as built](#as-built-1-jan-2027)). cc-s28 and cc-s29 have their go ([the owner's answers](#the-owners-answers-1-jan-2027)). **cc-s31 was tried and did
+not pass, so it is not built.** The owner asked for it on 31 Dec 2026: the Companion "having and managing AI
 sessions, their relation to each other", and "what can be delegated to AI and what can be left to deterministic functionality ... This is the core of
 our product, I feel." Slices cc-s25 to cc-s31 in phobos-rimworld's `config/designs/cc.json`.
 
@@ -132,15 +134,15 @@ Scale-up (hm-s9)?". The page called them "finished its turn".
 | CC94 | **The sentence is read when the page opens and kept nowhere.** No AI program is offered it | A |
 | CC95 | One settled elsewhere still shows, for at most seven days. **Not now** is the way out, since a guess would hide true ones | A |
 
-**Asked before.** The owner asked for this whole design twice, a day apart, and nothing said that it was done.
+**Asked before: tried, and not built.** The owner asked for this whole design twice, a day apart, and nothing said that it was done. What came of CC98:
 
-| # | The choice | Whose |
-| --- | --- | --- |
-| CC96 | **A session's first message is held against earlier first messages and the owner's words in the design records.** A close match is said to the session, with the record and its status, and to the person | O |
-| CC97 | **It blocks nothing**, and never says that the second asking is wrong: more may be wanted, as it was that day | O |
-| CC98 | **Close is counted, not judged**: the share of its rarer words found in the other. The number is set by trying it on past sessions before it is built, and one false match in twenty is too many | A |
-| CC99 | **Short messages are left alone**: "go ahead" and "what next?" are asked daily | A |
-| CC108 | **What next says it as well, under the box for a handoff in the person's own words**, as they type: the record, its status, and a way to open it | A |
+- **Tried on 740 first messages of past sessions on 1 Jan 2027, read-only** [M]. Of the matches it would have said, 1 in 14 was right against earlier messages, and none of
+  25 against a record's best section. 19 in 20 was asked for. One reader judged them.
+- **Why**: routine messages and short ones share their few words with much; a long record holds nearly every word.
+- **Word for word** (six runs of five words, against the owner's own words quoted in records) spoke once in 341 messages, and rightly. That is too seldom to trust or to build.
+
+**What it would have been** (CC96 to CC99, CC108): a line to the session and the person, blocking nothing, counted from the share of rarer words found in the other, with short
+messages left alone. Another way in would need its own trial.
 
 ## How far it goes: a setting with levels
 
@@ -205,17 +207,12 @@ logged in, **Sort these for me** is greyed, with the reason.
 | **cc-s28** | Prepare several as one, the person's words first, and Sort these for me with its checks | cc-s25 |
 | **cc-s29** | Unlisted ideas | cc-s25 |
 | **cc-s30** | Questions left in last words: the page's part (its reckoning is in kit 1.388.0) | cc-s25 |
-| **cc-s31** | Asked before: tried on past sessions first, then a line as a session starts | |
+| **cc-s31** | Asked before: tried on past sessions, and dropped | |
 
 ## The drawing (1 Jan 2027)
 
-Asked for by the owner, by card, on 31 Dec 2026: "Yes, in a session of its own". It is a private page for the owner to play with, and its source is kept outside this
-repository. **Nothing in it is a go.**
-
-- **Its buttons run the rules above**, over the real plan and sessions of 31 Dec at 8:24 pm. Its test plays 3,000 made-up evenings: no two groups that clash stand side by side,
-  and no slice is lost or in two groups.
-- **What it found is in the rows**: CC100 to CC111, and the changed parts of the page and the tree. The heaviest is CC100: **the plan's word "ready" is not enough for this page.**
-- It was looked at in a dark and a stark theme, and at the width of a phone.
+Asked for by the owner, by card, on 31 Dec 2026: a private page to play with, its source kept outside this repository. Its buttons ran the rules above over the real plan,
+and its test of 3,000 made-up evenings went into the kit. What it found is in rows CC100 to CC111.
 
 ## As built (1 Jan 2027)
 
@@ -229,6 +226,27 @@ Kit 1.391.0's `next-work` sorts ([its page](https://github.com/phobos-dthorga/ph
 | CC116 | **A claim of a session that is not running holds nothing back**; the group only says so |
 | CC117 | **Questions on Decisions are one line for a repository**, with the one that waited longest |
 | CC118 | **Left out**: the drawn box for your words about how far it should go, which nothing would read before cc-s28 |
+
+Kit 1.392.0 and Companion 0.251.0 add cc-s26.2, cc-s27.2 and cc-s30, on the owner's answer **"All three"**:
+
+| # | The choice |
+| --- | --- |
+| CC119 | **A branch also joins a session to the one that offered its words.** By handoffs alone the tree was empty on this PC. With it, 337 of 736 sessions of thirty days join [M]. The kit keeps no word of them, only a mark |
+| CC120 | **The tree stands at the foot of At work**, for 1, 7 or 30 days (7 to begin with). Sessions that came from nowhere known are only counted |
+| CC121 | **Questions are counted apart from what needs you**, in the first sentence too, since that one still waits is a guess. They are shown at level 0 as well; other notices are not |
+| CC122 | **Open it in Visual Studio Code** opens the session that asked, in its own folder's window, and writes nothing there |
+| CC123 | **Not now lasts two weeks.** A cause that still stands then is said again. Settings brings back everything at once |
+| CC124 | **Notices with no other place are under Worth knowing**, on What next. A low drive is left to Home's own line, which says it already |
+| CC125 | **Home says that a question stands, never its sentence** |
+| CC126 | **Ask it for a handoff** leaves one fixed message, shown before the press |
+
+## The owner's answers (1 Jan 2027)
+
+By card, in a session:
+
+- **cc-s28, "All of it"**: a merged group becomes one handoff with the person's own words first, level 2 can be chosen, and **Sort these for me** asks Claude on a press only.
+- **cc-s29, "Both ways"**: a session may leave an idea as it ends, and a button asks for one.
+- **cc-s31, "Try it, build if it passes"**: at most one false match in twenty, or show the figures and stop. It stopped.
 
 ## What should not be automated
 

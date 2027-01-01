@@ -127,14 +127,16 @@ const slicesOf = (groups: readonly Group[]) =>
   groups.flatMap((group) => group.slices);
 
 /** The page's answer, in a sentence or three. */
-export function leadWords(answer: NextWork): Words[] {
+export function leadWords(answer: NextWork, questions = 0): Words[] {
   const { now, later } = sides(answer.groups);
   const queued = slicesOf(now).filter((slice) => slice.queued).length;
-  const said: Words[] = [
-    answer.needs.count > 0
-      ? { key: "next-lead-needs", args: { count: answer.needs.count } }
-      : { key: "next-lead-needs-none" },
-  ];
+  const said: Words[] = [];
+  if (answer.needs.count > 0)
+    said.push({ key: "next-lead-needs", args: { count: answer.needs.count } });
+  // Counted apart: that one still waits is a guess, so it is no thing that needs you for certain.
+  if (questions > 0)
+    said.push({ key: "next-lead-asked", args: { count: questions } });
+  if (said.length === 0) said.push({ key: "next-lead-needs-none" });
   if (answer.planAt === null && answer.lists > 0) return said;
   if (now.length > 0) {
     said.push({ key: "next-lead-now", args: { count: now.length } });

@@ -51,6 +51,7 @@ mod night_story;
 mod nightly;
 mod note_by_mail;
 mod note_session;
+mod notices;
 mod open_work;
 mod other_code_page;
 mod patch_targets;
@@ -1754,6 +1755,53 @@ async fn how_far(app: tauri::AppHandle) -> Result<u64, Failure> {
 async fn choose_how_far(app: tauri::AppHandle, level: u64) -> Result<u64, Failure> {
     let data = data_folder(&app)?;
     blocking(move || what_next::choose_level(&data, level)).await
+}
+
+/// What is worth saying once about the agent sessions, less what the owner switched off or put away (0.251.0). Only reads.
+#[tauri::command]
+async fn notices_read(app: tauri::AppHandle) -> Result<serde_json::Value, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || notices::read(&data)).await
+}
+
+/// Not now, on the owner's press (0.251.0): these notices are not said again for two weeks.
+#[tauri::command]
+async fn notices_not_now(app: tauri::AppHandle, keys: Vec<String>) -> Result<(), Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || notices::not_now(&data, &keys)).await
+}
+
+/// Every notice put away is said again, on the owner's press (0.251.0).
+#[tauri::command]
+async fn notices_bring_back(app: tauri::AppHandle) -> Result<(), Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || notices::bring_back(&data)).await
+}
+
+/// Which kinds of notice are switched off (0.251.0).
+#[tauri::command]
+async fn notices_off(app: tauri::AppHandle) -> Result<Vec<String>, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || Ok(notices::off(&data))).await
+}
+
+/// Switches one kind of notice on or off, on the owner's press (0.251.0).
+#[tauri::command]
+async fn notices_choose(app: tauri::AppHandle, kind: String, on: bool) -> Result<Vec<String>, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || notices::choose(&data, &kind, on)).await
+}
+
+/// Opens the session that left a question standing, in the owner's editor, on their press (0.251.0). It writes and sends nothing.
+#[tauri::command]
+async fn notice_open(key: String) -> Result<serde_json::Value, Failure> {
+    blocking(move || notices::open(&key)).await
+}
+
+/// Which session came from which, as a tree (0.251.0). Only reads; some seconds the first time.
+#[tauri::command]
+async fn sessions_family(days: u32, on_progress: Channel<kit::Progress>) -> Result<serde_json::Value, Failure> {
+    queued(None, move || sessions_page::family(days, Some(&hearing(on_progress)))).await
 }
 
 /// Saves a handoff in the owner's own words, on their press (0.244.0): one file in the queue.
@@ -4052,6 +4100,13 @@ pub fn run() {
             next_work_mark,
             how_far,
             choose_how_far,
+            notices_read,
+            notices_not_now,
+            notices_bring_back,
+            notices_off,
+            notices_choose,
+            notice_open,
+            sessions_family,
             handoff_write,
             handoff_open,
             handoff_not_needed,

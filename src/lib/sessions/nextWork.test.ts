@@ -58,6 +58,20 @@ const answer = (more: Partial<NextWork> = {}): NextWork => ({
 const keys = (of: NextWork) => leadWords(of).map((words) => words.key);
 
 describe("the page's answer", () => {
+  it("never says nothing needs the person while a question stands", () => {
+    const none = answer({});
+    expect(leadWords(none)[0]!.key).toBe("next-lead-needs-none");
+    expect(
+      leadWords(none, 2)
+        .map((words) => words.key)
+        .slice(0, 2),
+    ).not.toContain("next-lead-needs-none");
+    expect(leadWords(none, 2)[0]).toEqual({
+      key: "next-lead-asked",
+      args: { count: 2 },
+    });
+  });
+
   it("says what needs the person, then what can start, then what lies prepared", () => {
     const said = leadWords(
       answer({

@@ -10,7 +10,12 @@
   import ProgressBar from "../shell/ProgressBar.svelte";
   import { thisPage } from "../shell/thisPage.svelte";
   import type { Failure } from "../shell/types";
-  import { markSlice, readNextWork } from "./desktopClient";
+  import {
+    markSlice,
+    notNow,
+    readNextWork,
+    readNotices,
+  } from "./desktopClient";
   import { sliceDrafts } from "./drafts.svelte";
   import GroupOffer from "./GroupOffer.svelte";
   import { howFar, readHowFar } from "./howFar.svelte";
@@ -28,11 +33,13 @@
     type NextWork,
     type Offer,
   } from "./nextWork";
+  import { besideNeeds, questionsOf, type Notice } from "./notices";
   import SliceWords from "./SliceWords.svelte";
   import WaitingToStart from "./WaitingToStart.svelte";
   import WhoseWord from "./WhoseWord.svelte";
   import When from "./When.svelte";
   import WorkedOutHead from "./WorkedOutHead.svelte";
+  import WorthKnowing from "./WorthKnowing.svelte";
 
   /**
    * What next (0.250.0; phobos-rimworld's slice cc-s25.2, the owner's go of 1 Jan 2027; `docs/what-next.md`, CC70 to CC112): what needs the
@@ -60,15 +67,60 @@
   let pressing = $state(false);
   let said = $state<{ words: string; refused: boolean } | null>(null);
   let saidBox = $state<HTMLElement>();
+  /** What Not now did: its line is gone with it, so the words take the keyboard. */
+  let told = $state<{ words: string; refused: boolean } | null>(null);
+  let toldBox = $state<HTMLElement>();
   let levels = $state<HTMLElement>();
   let more = $state(false);
+
+  /** What is worth saying once (0.251.0); null until it was read, and where it did not read. */
+  let notices = $state.raw<Notice[] | null>(null);
+  let noticesFailed = $state(false);
+  let noticesRequest = 0;
+  let puttingAway = $state(false);
+  const questions = $derived(questionsOf(notices ?? []));
+  const worth = $derived(
+    besideNeeds(
+      notices ?? [],
+      (answer?.needs.items ?? []).flatMap((need) =>
+        need.kind === "landing" ? [need.by] : [],
+      ),
+    ),
+  );
 
   const offers = $derived(howFar.level > SHOWS);
   const level = $derived(levelOf(howFar.level));
 
+  async function readWorth() {
+    const mine = ++noticesRequest;
+    const got = await readNotices();
+    if (mine !== noticesRequest) return;
+    noticesFailed = got.state !== "ready" && notices === null;
+    if (got.state === "ready") notices = got.answer.notices;
+  }
+
+  /** Not now, for one or for several. */
+  async function putAway(keys: string[]) {
+    if (puttingAway) return;
+    puttingAway = true;
+    const got = await notNow(keys);
+    await readWorth();
+    puttingAway = false;
+    told = {
+      words:
+        got.state === "ready"
+          ? t("notice-put-away", { count: keys.length })
+          : got.failure.detail,
+      refused: got.state !== "ready",
+    };
+    await tick();
+    toldBox?.focus();
+  }
+
   /** Sorts again with everything as it is now; reads no list. */
   async function sort() {
     const mine = ++request;
+    void readWorth();
     const got = await readNextWork(true);
     if (mine !== request) return;
     now = new Date();
@@ -198,7 +250,7 @@
   <section class="hero" aria-label={t("next-answer")}>
     <div class="answer">
       <p class="lead">
-        {leadWords(found)
+        {leadWords(found, questions.length)
           .map((words) => t(words.key, words.args))
           .join(" ")}
       </p>
@@ -435,17 +487,33 @@
       </p>
     {/each}
   </div>
+  {#if told}
+    <p
+      bind:this={toldBox}
+      class="said"
+      class:refused={told.refused}
+      role="status"
+      tabindex="-1"
+    >
+      {told.words}
+    </p>
+  {/if}
   <div class="two">
     <div>
       <NeedsYou
         items={answer.needs.items}
         unread={answer.needs.unread}
+        {questions}
+        {noticesFailed}
         {now}
+        busy={puttingAway}
         onleft={sort}
+        onaway={putAway}
       />
       {@render ready(answer)}
     </div>
     <div>
+      <WorthKnowing notices={worth} {now} busy={puttingAway} onaway={putAway} />
       <WaitingToStart {now} {round} />
       {#if answer.unknown.length > 0}{@render unknown(answer)}{/if}
       {#if answer.heldBack.length > 0}{@render held(answer)}{/if}

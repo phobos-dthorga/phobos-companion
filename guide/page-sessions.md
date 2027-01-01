@@ -3,7 +3,7 @@ title: Sessions
 kind: page
 page: sessions
 go: sessions
-words: what next, prepare, ready to start, held back, not ready, side by side, how far, levels, handoff, message, waiting to start, sessions, agents, line, queue, waiting, heavy run, gate, dragon, lantern, who is working, put next, checkouts, unfinished files, claims board, clash, conflict, merge, two sessions
+words: what next, notices, not now, worth knowing, question left, last words, grown long, family tree, came from, leaf, branch, prepare, ready to start, held back, not ready, side by side, how far, levels, handoff, message, waiting to start, sessions, agents, line, queue, waiting, heavy run, gate, dragon, lantern, who is working, put next, checkouts, unfinished files, claims board, clash, conflict, merge, two sessions
 see: page-story, task-start-handoff, task-message-session, task-sessions-together, task-off-to-sleep, term-claim, term-main, term-agent-session, page-home
 for: agents
 ---
@@ -18,6 +18,13 @@ The first sentence is the answer. **Worked out** marks what plain counting found
 
 **Needs you** has sessions that wait for your answer, questions on [Decisions](page-decisions), and finished work that stopped on its way while its
 session is closed. The longest wait comes first.
+
+Under those stand **questions left in sessions' last words**: a session ended on a question with no card, and you have not written there since. **Open it in
+Visual Studio Code** opens that session, and types nothing. One you settled elsewhere stands for up to seven days. **Not now** puts it away.
+
+**Worth knowing** shows when there is something to say: a session grown long, finished work that stopped twice for one reason, a handoff nobody started.
+**Ask it for a handoff** leaves a long session the message you see there. **Not now** puts a line away for two weeks. Home says these too. Each kind has its
+switch on [Settings](page-settings), **Games**.
 
 **Ready to start** has every slice of your [design lists](page-designs) with your go and nothing left to wait for. A slice is one piece of planned work.
 - **Side by side now**: all of these can run together, and beside what is running, since none changes another's files.
@@ -110,6 +117,10 @@ It also says when a repository is behind GitHub, or holds work not sent there ye
 - **Cannot tell**: its program does not say.
 
 Press a count to see only those. **Holds** opens what a session has [claimed](term-claim). The whole claims board is folded at the foot.
+
+### The family of sessions
+At the foot of **At work**. **Show the family tree** draws which session came from which, by a handoff or by words another session offered. There is a branch
+for each design. An open leaf is running, a gold one waits for you, a folded one is not running. Choose 1, 7 or 30 days.
 
 ### What it changes
 **Only your presses do.** **Put next** sets one mark in the line. A handoff or a message you write is one file in the Companion's own folder. Your word about a

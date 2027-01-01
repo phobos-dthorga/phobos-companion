@@ -118,15 +118,37 @@ pub fn open(words: &str) -> Result<Way, Failure> {
 /// The same in the window of `project`, brought to the front or opened first; None: the window in front as it stands. Where the words are
 /// too long, the short ones go.
 pub fn open_in(project: Option<&Path>, words: &str, short: Option<&str>) -> Result<Way, Failure> {
+    let found = with_panel()?;
+    let link = fitting(found.1, words, short)?;
+    hand_over(found, project, &link)
+}
+
+/// Opens a session that is there already in the window of the folder it worked in, where its program finds it (0.251.0). Its box stays
+/// empty: the person writes there themself. The caller has checked that the ID is letters, digits and dashes alone.
+pub fn open_session(project: &Path, id: &str) -> Result<Way, Failure> {
+    let found = with_panel()?;
+    let link = resuming(found.1, id)?;
+    hand_over(found, Some(project), &link)
+}
+
+fn resuming(panel: &SessionPanel, id: &str) -> Result<String, Failure> {
+    let start = panel.resume.as_ref();
+    start
+        .map(|start| format!("{start}{id}"))
+        .ok_or_else(|| Failure::refused("that editor cannot be told which session to open: find it there by its name"))
+}
+
+fn with_panel() -> Result<Found, Failure> {
     if !crate::plugins::is_on(crate::editor_addons::PLUGIN) {
         return Err(Failure::refused("Code editors is off in Settings, Plugins"));
     }
-    let (editor, panel, program, _) = editors::this_computer(|computer| {
-        candidates(computer).into_iter().find(|found| found.3)
-    })
-    .ok_or_else(|| Failure::refused("no editor on this computer has a session's panel: copy the words instead"))?;
-    let link = fitting(panel, words, short)?;
-    let args: Vec<String> = panel.args.iter().map(|part| part.replace("{link}", &link)).collect();
+    editors::this_computer(|computer| candidates(computer).into_iter().find(|found| found.3))
+        .ok_or_else(|| Failure::refused("no editor on this computer has a session's panel: copy the words instead"))
+}
+
+fn hand_over(found: Found, project: Option<&Path>, link: &str) -> Result<Way, Failure> {
+    let (editor, panel, program, _) = found;
+    let args: Vec<String> = panel.args.iter().map(|part| part.replace("{link}", link)).collect();
     let folder = program.parent().map(PathBuf::from).unwrap_or_default();
     if let Some(project) = project {
         let first = folder_arguments(panel, project)?;

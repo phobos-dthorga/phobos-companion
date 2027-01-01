@@ -472,6 +472,155 @@ test("words half written stand in their box after a power cut", async ({
   await expect.poll(() => halfWritten(page)).toEqual({});
 });
 
+/** What is worth saying once (0.251.0). */
+const notice = (kind: string, name: string, more: object = {}) => ({
+  kind,
+  key: `${kind} ${name}`,
+  session: `id-${name.replaceAll(" ", "-")}`,
+  name,
+  at: ago(90),
+  facts: {},
+  ...more,
+});
+const asks = (name: string, minutes: number, question: string) =>
+  notice("question", name, { at: ago(minutes), facts: { question } });
+const NOTICES = {
+  at: ago(0),
+  putAway: 2,
+  off: [],
+  notices: [
+    asks("Old mail", 4000, "Shall the letters keep their seals?"),
+    asks("Boat engines", 120, "Do you want the third engine too?"),
+    notice("waits", "Beehives", { at: ago(31) }),
+    notice("long", "Boat engines", { facts: { times: 7 } }),
+    notice("stoppedTwice", "Stone walls", {
+      facts: { why: "The gate failed: python-tests", repository: "first-mods" },
+    }),
+    notice("stoppedTwice", "Old mail", {
+      facts: { why: "The gate failed: links", repository: "first-mods" },
+    }),
+    ...["A tin roof", "A stone path", "A wind vane"].map((name) =>
+      notice("notStarted", name, { session: null }),
+    ),
+  ],
+};
+const EDITOR = {
+  note_session_way: {
+    result: { state: "ready", editor: "Visual Studio Code" },
+  },
+  notice_open: { result: { editor: "Visual Studio Code" } },
+  notices_not_now: { result: null },
+};
+
+test("questions left in last words stand under Needs you, the newest first, and open or go away", async ({
+  page,
+}) => {
+  await open(page, { notices_read: { result: NOTICES }, ...EDITOR });
+  await expect(page.locator(".lead")).toContainText(
+    "3 things need you. 2 questions were left in sessions' last words.",
+  );
+  const needs = region(page, "Needs you");
+  await expect(needs.getByRole("heading", { level: 4 })).toHaveText([
+    "Boat engines",
+    "Old mail",
+  ]);
+  const sentence = needs.getByText("Do you want the third engine too?");
+  await expect(sentence).toHaveAttribute("data-secret", "");
+  await needs
+    .getByRole("button", { name: "Open Boat engines in Visual Studio Code" })
+    .click();
+  await expect(needs).toContainText("Nothing was written there.");
+  expect(await asked(page, "notice_open")).toEqual([
+    { key: "question Boat engines" },
+  ]);
+  await audit(page);
+
+  await needs.getByRole("button", { name: "Not now: Old mail" }).click();
+  await expect(page.getByText("Put away for two weeks.")).toBeFocused();
+  await needs.getByRole("button", { name: "Not now, for all 2" }).click();
+  await expect(page.getByText("2 put away for two weeks.")).toBeFocused();
+  expect(await asked(page, "notices_not_now")).toEqual([
+    { keys: ["question Old mail"] },
+    { keys: ["question Boat engines", "question Old mail"] },
+  ]);
+});
+
+test("worth knowing says each once, three of a kind together, and asks for a handoff on a press", async ({
+  page,
+}) => {
+  await open(page, { notices_read: { result: NOTICES }, ...EDITOR });
+  const worth = region(page, "Worth knowing");
+  await expect(worth).toContainText(
+    "Boat engines has grown long: its memory was shortened 7 times",
+  );
+  await expect(worth).toContainText("3 handoffs were prepared and never");
+  // Under Needs you already: the session that waits, and the finished work that stopped.
+  await expect(worth).not.toContainText("Beehives");
+  await expect(worth).not.toContainText("Stone walls");
+  await expect(worth).toContainText("The gate failed: links");
+  await worth
+    .getByRole("button", { name: "Ask Boat engines for a handoff" })
+    .click();
+  await expect(worth).toContainText("Left for Boat engines.");
+  const [left] = await asked(page, "message_leave");
+  expect(left).toMatchObject({ session: "id-Boat-engines" });
+  await worth.getByText("Show each").click();
+  await expect(worth.getByText("A stone path")).toBeVisible();
+  await audit(page);
+  await picture(page, "notices-next");
+});
+
+test("notices that did not read are never told as none", async ({ page }) => {
+  await open(page, {
+    notices_read: {
+      failure: { code: "refused", detail: "the record is damaged" },
+    },
+  });
+  await expect(region(page, "Needs you")).toContainText(
+    "were not read, so they are not counted",
+  );
+  await expect(region(page, "Worth knowing")).toHaveCount(0);
+});
+
+test("Home says them in a line each, without the sentence, and each kind has its switch", async ({
+  page,
+}) => {
+  await open(page, {
+    notices_read: { result: NOTICES },
+    notices_choose: { result: ["long"] },
+    notices_bring_back: { result: null },
+    ...EDITOR,
+  });
+  await page.getByRole("button", { name: "Home", exact: true }).click();
+  await expect(
+    page.getByText("3 handoffs were prepared and never started"),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Old mail left a question in its last words"),
+  ).toBeVisible();
+  await expect(page.getByText("Shall the letters keep")).toHaveCount(0);
+  await audit(page);
+  await picture(page, "notices-home");
+
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await page.getByRole("tab", { name: "Games" }).click();
+  const panel = region(page, "Notices about agent sessions");
+  const long = panel.getByRole("button", { name: "A session has grown long" });
+  await expect(long).toHaveAttribute("aria-pressed", "true");
+  await long.click();
+  await expect(long).toHaveAttribute("aria-pressed", "false");
+  await expect(panel).toContainText("Off: A session has grown long.");
+  expect(await asked(page, "notices_choose")).toEqual([
+    { kind: "long", on: false },
+  ]);
+  await panel
+    .getByRole("button", { name: "Bring back what I put away" })
+    .click();
+  await expect(panel).toContainText("is said again");
+  await audit(page);
+  await picture(page, "notices-settings");
+});
+
 /** A theme that ships, as the host gives it. */
 const theme = (file: string) => {
   const active = JSON.parse(readFileSync(`themes/${file}.json`, "utf-8"));

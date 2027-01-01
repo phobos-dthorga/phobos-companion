@@ -3,25 +3,37 @@
   import { go } from "../navigation/navigation.svelte";
   import { thisPage } from "../shell/thisPage.svelte";
   import LeaveMessage from "./LeaveMessage.svelte";
+  import LeftQuestions from "./LeftQuestions.svelte";
   import { SHOWN, type Need } from "./nextWork";
+  import type { Notice } from "./notices";
   import When from "./When.svelte";
   import WorkedOutHead from "./WorkedOutHead.svelte";
 
   /**
    * What needs the person, the longest wait first (0.250.0; `docs/what-next.md`): sessions that wait for an answer, questions on Decisions, one
    * line for a project, and landings that stopped and whose session is not running. The first few are shown; the rest are one press away.
+   * Under them, the questions left in sessions' last words (0.251.0), which are a guess and counted apart.
    */
   let {
     items,
     unread,
+    questions,
+    noticesFailed,
     now,
+    busy,
     onleft,
+    onaway,
   }: {
     items: readonly Need[];
     /** Projects whose questions did not read. */
     unread: number;
+    questions: readonly Notice[];
+    /** The questions left in sessions' last words did not read. */
+    noticesFailed: boolean;
     now: Date;
+    busy: boolean;
     onleft: () => unknown;
+    onaway: (keys: string[]) => unknown;
   } = $props();
   const { here } = thisPage();
   let all = $state(false);
@@ -41,7 +53,7 @@
 
 <section class="panel" aria-labelledby="next-needs-title">
   <WorkedOutHead id="next-needs-title" title={t("next-needs-title")} />
-  {#if items.length === 0}
+  {#if items.length === 0 && questions.length === 0}
     <p>{t("next-needs-none")}</p>
   {/if}
   <ul>
@@ -101,6 +113,11 @@
   {/if}
   {#if unread > 0}
     <p class="small muted">{t("next-needs-unread", { count: unread })}</p>
+  {/if}
+  {#if questions.length > 0}
+    <LeftQuestions {questions} {now} {busy} {onaway} />
+  {:else if noticesFailed}
+    <p class="small muted">{t("next-asked-unread")}</p>
   {/if}
 </section>
 

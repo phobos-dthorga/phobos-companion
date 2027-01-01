@@ -53,6 +53,7 @@
       "session": {
         "name": "Claude Code",
         "link": "vscode://anthropic.claude-code/open?prompt=",
+        "resume": "vscode://anthropic.claude-code/open?session=",
         "args": ["--open-url", "--", "{link}"],
         "folder": ["{folder}"],
         "windows": "%USERPROFILE%\\.vscode\\extensions\\anthropic.claude-code-*\\package.json",
@@ -106,6 +107,7 @@
       "session": {
         "name": "Claude Code",
         "link": "vscode-insiders://anthropic.claude-code/open?prompt=",
+        "resume": "vscode-insiders://anthropic.claude-code/open?session=",
         "args": ["--open-url", "--", "{link}"],
         "folder": ["{folder}"],
         "windows": "%USERPROFILE%\\.vscode-insiders\\extensions\\anthropic.claude-code-*\\package.json",

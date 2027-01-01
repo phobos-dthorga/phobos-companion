@@ -71,6 +71,9 @@ pub struct SessionPanel {
     pub name: String,
     /// The link up to the words, which are put after it, encoded.
     pub link: String,
+    /// The link up to the ID of a session that is there already, which opens it with nothing in its box (0.251.0). None: it cannot.
+    #[serde(default)]
+    pub resume: Option<String>,
     pub args: Vec<String>,
     /// What brings the window of a folder to the front, or opens it (0.244.0): the link itself names no folder. None: it cannot.
     #[serde(default)]

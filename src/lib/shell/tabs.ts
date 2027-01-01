@@ -42,6 +42,7 @@ export const PAGE_TABS: Partial<Record<PageName, Tab[]>> = {
         "ahead",
         "pages-kept",
         "how-far",
+        "notices",
         "launch",
       ],
     },

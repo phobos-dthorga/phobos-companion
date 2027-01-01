@@ -21,6 +21,9 @@ const AWAY: &str = "away";
 const SLEEP: &str = "sleep";
 const HERE: &str = "here";
 const SETUP: &str = "setup";
+const FAMILY: &str = "family";
+/// How many days back the family tree may look.
+pub const FAMILY_DAYS: [u32; 3] = [1, 7, 30];
 /// A place in the line, as the kit names one: twelve signs of a random number.
 const PLACE_ID: usize = 12;
 
@@ -52,6 +55,22 @@ pub fn clashes(listener: Option<kit::Listener>) -> Result<Value, Failure> {
 pub fn setup() -> Result<Value, Failure> {
     kit::reads_only(&*kit::read_manifest()?, TOOL, SETUP).map_err(Failure::refused)?;
     let answer = kit::run(TOOL, &Args::new(TOOL, SETUP).flag("--no-redact").json())?;
+    kit::Outcome::required(&answer)?;
+    Ok(answer["data"].clone())
+}
+
+pub fn family_arguments(days: u32) -> Vec<String> {
+    Args::new(TOOL, FAMILY).given("--days", &days.to_string()).json()
+}
+
+/// Which session came from which, as a tree with a branch for each design (0.251.0; phobos-rimworld's slice cc-s26.2; `docs/what-next.md`,
+/// CC81 to CC83): some seconds the first time, so the page asks for it on a press.
+pub fn family(days: u32, listener: Option<kit::Listener>) -> Result<Value, Failure> {
+    if !FAMILY_DAYS.contains(&days) {
+        return Err(Failure::refused(format!("{days} days is not one of the choices")));
+    }
+    kit::reads_only(&*kit::read_manifest()?, TOOL, FAMILY).map_err(Failure::refused)?;
+    let answer = kit::run_hearing(TOOL, &family_arguments(days), listener)?;
     kit::Outcome::required(&answer)?;
     Ok(answer["data"].clone())
 }

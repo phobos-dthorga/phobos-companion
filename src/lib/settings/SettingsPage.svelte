@@ -28,6 +28,7 @@
   } from "./presentation";
   import ShortcutsDialog from "../shortcuts/ShortcutsDialog.svelte";
   import KeySetChoice from "../shortcuts/KeySetChoice.svelte";
+  import InstallCopies from "../records/InstallCopies.svelte";
   import RecordsPanel from "../records/RecordsPanel.svelte";
   import CleanupPanel from "../cleanup/CleanupPanel.svelte";
   import AddFolderPanel from "../games/AddFolderPanel.svelte";
@@ -342,6 +343,7 @@
         onbrowse={(key) => void browseKey(key)}
         onchoose={(key) => void editKey(key)}
       />
+      <InstallCopies />
       <CleanupPanel />
     {:else if tab === "plugins"}
       <PluginsPanel />

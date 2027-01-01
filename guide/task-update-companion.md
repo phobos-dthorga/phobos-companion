@@ -3,7 +3,7 @@ title: Install a newer version of the Companion
 kind: task
 go: about
 words: update companion, new version, installer, upgrade, updater, auto-update, install now
-see: page-about, task-going-online, task-by-the-clock
+see: page-about, task-thin-install-copies, task-going-online, task-by-the-clock
 ---
 **The Companion updates itself.** Each time it starts, and every six hours while it runs, it asks GitHub whether a newer version is published, and fetches it in the background. It **installs it when you quit the Companion**. While the Companion is [by the clock](task-by-the-clock) with no window, it installs by itself once nothing runs, and is back there a moment later.
 

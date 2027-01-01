@@ -4,8 +4,29 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.249.0] - 2027-01-01
+
+**The copies made before each install take a third of the room, and the old ones can be thinned.** They had filled 11.45 GB in 61 copies. The owner's five
+cards of 1 Jan 2027.
+
+### Added
+
+- **Copies made before each install**, on Settings, **Backups and space**: how many there are, the room they take, and each with its date.
+- **Keep repeated files once**, off at first. Switched on, the Companion keeps each file that repeats in every copy only once. A plain folder goes only
+  when every file in it has been read back the same.
+- **Thin the old copies**: it lists what would go, and deletes nothing until you type how many. The newest 5 always stay, and the last of each day for two
+  weeks. Nothing is ever thinned by itself, nor by an installer.
+- **Your paid pictures and sounds on GitHub**: whether each one is there, naming any that is not.
+
+### Fixed
+
+- **The installer says so when Windows could not start the copy at all.** It took that for a copy well made.
+
 ### Changed
 
+- **The installer copies only your records** (79 MB where it was 234 MB on the owner's PC). It leaves out what can be made again, and the pictures and
+  sounds AI services made for plugins, which are kept on GitHub.
+- **Tool kit 1.390.0.** It lists, folds and thins these copies.
 - **Tool kit 1.387.0, from 1.385.0.** A gate can leave out a build whose files have not changed, and the guard for agent sessions mends a
   command with an empty Python in it instead of refusing it. Nothing in the window changes.
 

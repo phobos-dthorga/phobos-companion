@@ -35,3 +35,50 @@ export interface Automatic {
   refusal: string | null;
   copy: { path: string; name: string; files: number; bytes: number } | null;
 }
+
+/** One copy the installer made before an install (0.249.0; the kit's `records installs`): named by its local time. */
+export interface InstallCopy {
+  name: string;
+  /** A plain folder, or folded: its files kept once in the store beside it. */
+  form: "folder" | "store";
+  files: number;
+  bytes: number;
+  /** Why thinning keeps it: one of the newest, or the last of its day; null when it would go. */
+  kept: "newest" | "day" | null;
+}
+
+export interface InstallCopies {
+  /** Whether repeated files are kept once by itself. */
+  folds: boolean;
+  list: {
+    folder: string;
+    copies: InstallCopy[];
+    /** The copies thinning would delete, and that plan's name. */
+    going: string[];
+    plan: string | null;
+    /** The room they all take, and what thinning gives back. */
+    bytes: number;
+    frees: number;
+    plain: number;
+    newest: number;
+    days: number;
+  };
+}
+
+export interface Thinned {
+  ok: boolean;
+  refusal: string | null;
+  done: {
+    deleted: string[];
+    left: { name: string; why: string }[];
+    freed: number;
+  } | null;
+}
+
+/** Whether what AI services made for plugins is on GitHub (the kit's `records originals`). */
+export interface PaidOriginals {
+  originals: number;
+  cut: number;
+  onGitHub: number;
+  missing: { path: string; bytes: number }[];
+}

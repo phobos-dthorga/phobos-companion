@@ -31,6 +31,7 @@ mod handoff_queue;
 mod handoffs;
 mod history_page;
 mod home;
+mod install_copies;
 mod installs_page;
 mod kept_answers;
 mod kit_pins;
@@ -1452,6 +1453,39 @@ async fn records_status() -> Result<serde_json::Value, Failure> {
 #[tauri::command]
 async fn backup_records() -> Result<records_backup::BackupResult, Failure> {
     blocking(records_backup::backup).await
+}
+
+/// The copies the installer made before each install, and whether their repeated files are kept once by itself (0.249.0).
+#[tauri::command]
+async fn install_copies(app: tauri::AppHandle) -> Result<install_copies::Copies, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || install_copies::status(&data)).await
+}
+
+/// Keeps the person's choice of folding by itself; switched on, it starts at once in the background.
+#[tauri::command]
+async fn choose_folding(app: tauri::AppHandle, on: bool) -> Result<bool, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || {
+        let chosen = install_copies::choose(&data, on)?;
+        if chosen {
+            install_copies::look_soon(data);
+        }
+        Ok(chosen)
+    })
+    .await
+}
+
+/// Deletes the older copies the window listed, once the person typed how many.
+#[tauri::command]
+async fn thin_install_copies(plan: String, typed: u32) -> Result<install_copies::Thinned, Failure> {
+    blocking(move || install_copies::thin(&plan, typed)).await
+}
+
+/// Whether the pictures and sounds AI services made for plugins are on GitHub.
+#[tauri::command]
+async fn paid_originals() -> Result<serde_json::Value, Failure> {
+    blocking(install_copies::originals).await
 }
 
 /// Each of a game's repositories that lists safe copies: what is copied, changed since, or never copied (0.42.0). Only reads.
@@ -3944,6 +3978,10 @@ pub fn run() {
             show_screen_note,
             records_status,
             backup_records,
+            install_copies,
+            choose_folding,
+            thin_install_copies,
+            paid_originals,
             safe_copies_status,
             safe_copies_copy,
             safe_copies_check,
@@ -4203,7 +4241,7 @@ pub fn run() {
                 });
             }
             // The records copy themselves every few hours while the program is open (0.29.0).
-            records_backup::start();
+            records_backup::start(app.path().app_local_data_dir().ok());
             // A drive looked at once is looked at again a day later (0.247.0).
             drive_space_page::start();
             // A newer published version is looked for once, a few seconds after the start (0.85.0).

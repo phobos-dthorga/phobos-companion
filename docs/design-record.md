@@ -3000,6 +3000,43 @@ the known ones takes a spare pattern, so it can look different in two changelogs
 numbered version marked as a draft in its heading is drawn whole, with the word still in its panel. A shell with no room for every band says how many are
 drawn; the small egg at the head of a panel does not. In a stark theme the eggs are flat, with no cavern and no dragon.
 
+## The copies made before each install (built 1 Jan 2027, 0.249.0, kit 1.390.0)
+
+**Each install kept a whole copy of the data folder**, about 234 MB: 61 copies and 11.45 GB by 1 Jan 2027, when the owner had the older 56 deleted.
+**What was measured first:** of five copies, 190 MB each could not be made again, yet only 6 to 12 MB was new in each; 106 MB of it was paid pictures.
+
+**The owner's cards of 1 Jan 2027**, with what else was offered:
+
+| Question | Their answer | Also offered |
+| --- | --- | --- |
+| How should copies get smaller? | In their own words: aren't originals "kept, as a record on GitHub, regardless? We might have missing steps here" | Leave out and keep once; only leave out; leave out pictures too |
+| The pictures, once all 75 originals were found on GitHub | **Leave out, and check GitHub** | Keep them, once; leave out, no check; keep them, and check |
+| When may repeated files be folded? | **A setting, off at first** | By itself; only on a press |
+| How are old copies thinned? | **Asked for and typed** | A setting; both; never |
+| Which always stay? | **The newest 5, and the last of each day for two weeks** | The newest 5; 10 and 30 days; with monthly ones |
+
+**The missing step they asked about:** a session puts the originals on the art branches by hand some time after they came, and nothing checked it. Now the kit's
+`records originals` looks for each one's very bytes on a GitHub branch, as last fetched, and the panel names any that is not there. Until it is, the live
+folder and the records copies every 6 hours hold it.
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | See what the copies take, and have the room back without losing one they may need |
+| What does it stop them doing? | Losing a drive to copies nobody looks at; deleting them by hand in Explorer, where a stray press takes the wrong folder |
+| How does it change the way they work? | Installs stop costing room worth a thought |
+| What outside it notices? | Drive space sees less; the kit's `records restore` writes any folded copy out |
+
+**Risk: high for thinning (agent's grade)**, which deletes for good, so it never runs by itself and has its typed number; low for folding, which loses
+no file, and is off at first by the owner's choice.
+
+**The screen's seven lines:** each part has its heading; no colour carries meaning alone; sizes have their unit and copies their date; thinning shows
+what would go, then says the whole in one sentence; "copy" and "thin" are the words everywhere; it has no keys of its own; with no copies it says when
+the first comes.
+
+**Agent choices, owner to revise:** the timer looks every 10 minutes, and tries a copy that could not be folded again after 6 hours; no note on Home; what a
+file looks like to count as paid (`plugins/jobs/*/answers` and `plugins/kept`, by its ending); cut-out versions are left out too, as they can be cut again.
+**Limits:** empty folders are not in a folded copy, and a thinning gives back what was folded in the last day only at the next one.
+
 ## Open where you left off (built 31 Dec 2026, 0.248.0)
 
 **The owner's cards** (31 Dec 2026): "Words and unsaved edits", "Where you were", "A line until Got it", "Until you decide". The design is SP11 of

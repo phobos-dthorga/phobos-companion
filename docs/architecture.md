@@ -328,6 +328,8 @@ check as the press.
 | `note-by-mail.json` | Core, `note_mail.rs` | Settings → Going online, A note by e-mail; each note sent or refused | Addresses, server, quiet hours and the last count. **Never the password**, which is in the key store |
 | `publishing.json` | Host, `publish_page.rs` | Settings → Publishing | `prefs` |
 | `reading-ahead.json` | Host, `kept_answers.rs` | Settings → Games, Read the slow pages ahead | On or off (starts on); `prefs` |
+| `install-copies.json` | Host, `install_copies.rs` | Settings → Backups and space, Keep repeated files once | On or off (starts off); `prefs` |
+| `Dthorga Companion records\Before installs\` in Documents | The installer, `windows/hooks.nsh`; folded and thinned by the kit, `records fold` and `thin` | Each install and uninstall; the timer, once folding is switched on; **Delete these copies** | The installer only adds. Folding reads every file back first. Thinning takes the plan shown and the number typed; manifest `writes` |
 | `pages-kept.json` | Host, `kept_answers.rs` | Settings → Games, Pages kept in memory | 0, 1, 3 or 5 (starts at 1); `prefs` |
 | `page-speed.json` | Core, `page_times.rs` | Each page opened, **without a press** | Written whole through `prefs`; one it can't read is never written over. A record: it cannot be made again |
 | `<timings folder>/companion-speed/<version>/<time>-<page>.json` (outside the data folder: the setting `companionSpeedPath`, else the tools' cache) | Core, `page_times.rs`, by Phobos Scope's recorder | Each page opened, **without a press** | Never replaces a file; page names of small letters only. Clean up lists those of a version unused for two weeks |

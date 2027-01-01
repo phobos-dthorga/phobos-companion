@@ -46,6 +46,8 @@ const NEVER_KEPT: Record<string, string> = {
   "publish/BatchPanel.svelte": UNDER_WAY,
   "publish/PicturesPanel.svelte": UNDER_WAY,
   "publish/PublishPage.svelte": UNDER_WAY,
+  "records/InstallCopies.svelte":
+    "a number typed to agree to a deletion is typed afresh each time",
   "records/RecordsPanel.svelte": UNDER_WAY,
   "safecopies/EarlierCopies.svelte": UNDER_WAY,
   "safecopies/KeptSmall.svelte": UNDER_WAY,

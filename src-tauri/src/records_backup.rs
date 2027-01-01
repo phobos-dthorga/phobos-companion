@@ -10,6 +10,7 @@
 //! PC slept is due at the next look, so it is made within minutes of opening or waking. A folder that cannot be reached (a NAS
 //! asleep) is kept as the last attempt for the window to show, and tried again at the next look.
 
+use std::path::PathBuf;
 use std::sync::Mutex;
 use std::time::Duration;
 
@@ -118,12 +119,15 @@ pub fn look() -> Option<Automatic> {
 }
 
 /// Starts the timer on a thread of its own, for as long as the program runs. The window reads each attempt with
-/// `last_automatic`.
-pub fn start() {
-    std::thread::spawn(|| {
+/// `last_automatic`. The copies made before installs are looked at in the same round (0.249.0, `install_copies`).
+pub fn start(data: Option<PathBuf>) {
+    std::thread::spawn(move || {
         std::thread::sleep(FIRST_LOOK);
         loop {
             look();
+            if let Some(data) = &data {
+                crate::install_copies::look(data);
+            }
             std::thread::sleep(LOOK_EVERY);
         }
     });

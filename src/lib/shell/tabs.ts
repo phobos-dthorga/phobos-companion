@@ -59,7 +59,7 @@ export const PAGE_TABS: Partial<Record<PageName, Tab[]>> = {
     {
       id: "backups",
       words: "settings-tab-backups",
-      panels: ["records", "cleanup"],
+      panels: ["records", "install-copies", "cleanup"],
     },
     // 0.133.0: the features for agent sessions became a plugin; an older link's `agents` still lands here.
     {

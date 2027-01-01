@@ -3,7 +3,7 @@ title: Keep the Companion's own records backed up
 kind: task
 go: settings?panel=records
 words: backup records, NAS, OneDrive, synced folder, verdicts, history, automatic backup, copy
-see: term-records, page-settings
+see: term-records, task-thin-install-copies, page-settings
 ---
 Your test verdicts, the history log, screen notes, themes, shortcuts and settings live in this PC's local app data, which most backups leave out.
 

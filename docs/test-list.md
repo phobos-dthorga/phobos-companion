@@ -181,6 +181,10 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 | 83 | The Guide on working together (0.240.0) | Press **F1**, search for **work together**, and open **Let agent sessions work together** | You could follow it from its words alone, and nothing in it assumes you know our repositories. **Copy the words for CLAUDE.md** is where it says |
 | 58 | A setting that is a choice (0.235.0) | Press **S**, open **Folders and files**, and press **When an agent's check fails** | Five buttons in plain words, with the one in use marked. A press on another marks it, and **Use the default** puts the first back |
 | 87 | The add-on for Visual Studio (0.242.1) | Close Visual Studio. Press **S**, and on the **Setup** tab, under **Your code editor**, press **Install the add-on** beside Visual Studio | Visual Studio's own installer opens and finishes with no "Package is corrupted". In Visual Studio, **Extensions** has **D'thorga** in it |
+| 114 | The copies made before each install (0.249.0) | Press **S**, then **Backups and space**, and find **Copies made before each install**. Press **Show every copy** | It says how many copies there are and the room they take, in words that make sense to you, and each copy has its date |
+| 115 | Keep repeated files once (0.249.0) | There, press **On: keep them once**, wait two minutes or so, and look again | The room taken falls a great deal, and it says every copy is kept this way. No copy is missing from the list |
+| 116 | Thinning (0.249.0), once older copies could go | Press **Choose to thin them…**, type a wrong number, then **Keep them all**. Again with the right number only if you want them gone | The delete button stays off until the number is right, and it is plain which copies would go |
+| 117 | The paid originals (0.249.0) | Read **Your paid pictures and sounds on GitHub** in the same panel | It says all are on GitHub, or names each that is not |
 
 ## Pictures
 

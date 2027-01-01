@@ -350,7 +350,11 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
   box; type-to-confirm only, and always back up first"). The installer and uninstaller never delete the data folder: the hooks in
   `src-tauri/windows/hooks.nsh` copy it to a dated folder first and clear Tauri's "Delete the application data" box. Anything that
   ever deletes a person's records (verdicts, history, notes, shortcuts, settings, copies) asks them to type what it deletes, and
-  copies it first; never on an install or update path, never by a tick box or a lone button.
+  copies it first; never on an install or update path, never by a tick box or a lone button. **For the copies made before installs**
+  (0.249.0; the owner's cards of 1 Jan 2027, `src-tauri/src/install_copies.rs`), "copies it first" is read as: the newest copy reads whole
+  before an older one goes. They are thinned only when asked for, with their number typed; the newest 5 and the last of each day for two
+  weeks always stay. Folding, which keeps repeated files once, runs by itself only once switched on. **What the installer leaves out is
+  listed in `hooks.nsh`, with the reason, and `scripts/hooks.test.ts` runs it**: a new folder there is copied unless it can be made again.
 - **Clean up deletes only what the owner chose and confirmed** (owner, 20 Nov 2026: "some kind of ongoing cleanup process", with
   their yes first). It lists by default; it deletes only the groups the owner chose, after **Clean up the chosen** and a
   confirmation, while the manifest calls it `writes`. The kit deletes nothing its listing did not name and never touches saves,

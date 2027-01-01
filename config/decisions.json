@@ -1,4 +1,119 @@
 {
   "schemaVersion": 1,
-  "decisions": []
+  "decisions": [
+    {
+      "id": "search-server-place",
+      "question": "The search server: where would it stand?",
+      "context": "The plan for a small used office PC that searches scanned papers, logs and code is written. Nothing is bought or built. It is about the size of a thick book, and needs a power socket, a network cable and some air. It may stay switched on day and night. Anybody who can reach it can unplug it or carry it off.",
+      "options": [
+        {
+          "id": "my-room",
+          "label": "In my own room",
+          "detail": "By the desk. You can reach it, and nobody else touches it. Its noise and its small light are with you at night."
+        },
+        {
+          "id": "with-network",
+          "label": "Beside my network gear or NAS",
+          "detail": "Short cables and one UPS for all of it."
+        },
+        {
+          "id": "out-of-the-way",
+          "label": "Somewhere else in the house",
+          "detail": "Out of hearing. Others may unplug it, and you have to walk there."
+        },
+        {
+          "id": "after-moving",
+          "label": "Not until I have a place of my own",
+          "detail": "The plan keeps. Prices would be looked up again then."
+        }
+      ],
+      "lean": "my-room",
+      "why": "It stays within your reach and nobody else's. It was measured at 12 to 14 watts at rest and called very quiet from a metre away.",
+      "from": "docs/search-server-plan.md",
+      "asked": "2027-01-02"
+    },
+    {
+      "id": "search-server-quiet",
+      "question": "The search server: how quiet must it be?",
+      "context": "The plan for a small used office PC that searches scanned papers, logs and code is written. Nothing is bought or built. A reviewer called the chosen PC not silent, but very quiet from a metre away. Its fan speeds up while it reads many scans.",
+      "options": [
+        {
+          "id": "quiet-from-a-metre",
+          "label": "Quiet from a metre is enough",
+          "detail": "The chosen PC, as it is. Large piles of scans are read while you are out of the room."
+        },
+        {
+          "id": "silent",
+          "label": "Silent, always",
+          "detail": "A PC with no fan. It costs more or is slower, and would have to be looked for again."
+        },
+        {
+          "id": "any",
+          "label": "It doesn't matter",
+          "detail": "It stands where nobody hears it, or you wouldn't."
+        }
+      ],
+      "lean": "quiet-from-a-metre",
+      "why": "It is the cheapest that fits the plan, and the heavy work can be given hours of its own.",
+      "from": "docs/search-server-plan.md",
+      "asked": "2027-01-02"
+    },
+    {
+      "id": "search-server-nas",
+      "question": "The search server: which NAS do you have, and may its backups go there?",
+      "context": "The plan for a small used office PC that searches scanned papers, logs and code is written. Nothing is bought or built. The model stands in the NAS's Control Panel, under Info Center, with its memory. Please type it with your answer. The server would need about 50 GB there, in a folder of its own.",
+      "options": [
+        {
+          "id": "yes-own-folder",
+          "label": "Yes, in a folder of its own",
+          "detail": "The server gets an account that can write in that one folder and see nothing else. Please type the model."
+        },
+        {
+          "id": "other-disk",
+          "label": "No: to a USB disk",
+          "detail": "A separate disk on the server. It costs extra, and it stands in the same place as what it copies."
+        },
+        {
+          "id": "both",
+          "label": "Both",
+          "detail": "The NAS each night, and a disk now and then that is kept unplugged."
+        }
+      ],
+      "lean": "yes-own-folder",
+      "why": "It is there already, it costs nothing, and it is another machine, so one fault does not take both.",
+      "from": "docs/search-server-plan.md",
+      "asked": "2027-01-02"
+    },
+    {
+      "id": "search-server-ups",
+      "question": "The search server: is a UPS with a USB port free for it?",
+      "context": "The plan for a small used office PC that searches scanned papers, logs and code is written. Nothing is bought or built. A UPS keeps it running through a short cut, and tells it over USB to shut down in a long one. A new one is $299 of the $724.",
+      "options": [
+        {
+          "id": "share-mine",
+          "label": "Share one I have, its USB port is free",
+          "detail": "Saves $299. The server is told by USB and can pass the word to a PC and a NAS on the same UPS. Please type the UPS's model."
+        },
+        {
+          "id": "usb-taken",
+          "label": "Share one I have, its USB is in use",
+          "detail": "Saves $299. The computer on the USB cable tells the server over the network, so it must be on."
+        },
+        {
+          "id": "buy",
+          "label": "Buy one for it",
+          "detail": "$299. It stands apart, and nothing else depends on it."
+        },
+        {
+          "id": "none",
+          "label": "None for now",
+          "detail": "The cheapest. A sudden cut can damage what was being written. The nightly copy is then your safety."
+        }
+      ],
+      "lean": "share-mine",
+      "why": "The server draws so little that it hardly shortens how long a UPS lasts. Its model must be looked up on the list of those Linux can hear first.",
+      "from": "docs/search-server-plan.md",
+      "asked": "2027-01-02"
+    }
+  ]
 }

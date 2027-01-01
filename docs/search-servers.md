@@ -1,14 +1,15 @@
 # Search servers: four proposals for a hobby build
 
-**Status (1 Jan 2027): proposals only. Nothing is bought, built or decided.** Prices are Australian dollars, looked up today.
+**Status (2 Jan 2027): proposal 2 is a full plan; the other three stay proposals. Nothing is bought or built.** Prices are Australian dollars,
+looked up on 1 Jan 2027, and again on 2 Jan for proposal 2. Four questions wait on the Decisions page.
 
 **The answer.** The Companion does not need a server: its own Search answers in about 2 ms ([later.md](later.md)). Build one for the
-pleasure of it. **Start with a used small office PC running Debian, Meilisearch and Paperless-ngx (proposal 2), about $724 with a UPS and
-about $36 a year in power.** Paperless-ngx gives it a real job at once: scans and manuals you can search. Meilisearch is the
-engine the Companion could talk to later. Nothing needs assembling.
+pleasure of it. **Start with a used small office PC running Debian (proposal 2): $425, or $724 with a new UPS, and about $36 a year in power.**
+It searches scanned papers, logs and code, all three on 16 GB, **added one at a time**: Paperless-ngx, then VictoriaLogs, then Zoekt.
+Nothing needs assembling.
 
-Marks: **[C]** a maker's own page or repository, read today. **[R]** reported by others, or a maker's page seen only through a search
-result. **[S]** a shop's page, read today. **[L]** a shop price in a search result, page not opened: check it. **[A]** the agent's view or sum.
+Marks: **[C]** a maker's own page or repository, read for this page. **[R]** reported by others, or a maker's page seen only through a search
+result. **[S]** a shop's page, read for this page. **[L]** a shop price in a search result, page not opened: check it. **[A]** the agent's view or sum.
 
 ## Read this first (gotchas)
 
@@ -95,13 +96,12 @@ sister, not this one; Eaton's 5S is on it with the top mark [C]. **If you own a 
 
 ## Proposal 2: The Reading Desk (a used small office PC), recommended
 
-- **What:** a refurbished Dell OptiPlex 7090 Micro, i5, 16 GB, 256 GB SSD,
-  [$425](https://www.jbhifi.com.au/products/dell-optiplex-7090-micro-intel-i5-11500t-1-50ghz-16gb-ram-256gb-ssd-wi-fi-win-11-refurbished-very-good) [L],
-  and the $299 UPS. Any office PC of its age with 16 GB will do.
-- **Teaches:** Debian as a server, services, NUT, certificates, restoring a backup, search by meaning.
-- **To run:** security updates by themselves, and a look once a month. Debian 13 has updates [until June 2030](https://www.debian.org/releases/trixie/) [R].
-- **Companion:** an optional second engine for the sources you tick; results from any PC at home.
-- **Room to grow:** two M.2 slots, a 2.5-inch bay, up to 64 GB [R].
+**It has a plan of its own: [search-server-plan.md](search-server-plan.md)**, with parts, sums, the first weekend and the monthly care.
+
+- **What:** a used Dell OptiPlex 7090 Micro, i5, 16 GB, 256 GB, [$425](https://www.australiancomputertraders.com.au/dell-optiplex-7090-micro-intel-i5-11500t-1.50ghz-1) [S],
+  and a UPS: $299, or nothing if one you own will do.
+- **For:** scanned papers, then logs, then code, added one at a time. All three use about half of the 16 GB when busy [A].
+- **Companion:** an optional second engine for the sources you tick, later; results from any PC at home.
 
 ## Proposal 3: The Workbench (new parts)
 
@@ -154,25 +154,6 @@ sister, not this one; Eaton's 5S is on it with the top mark [C]. **If you own a 
 - **Agents on the same box use a separate account** from the search service.
 - **The work**: Search's engine behind one interface, as [later.md](later.md) asks.
 
-## The first weekend (proposal 2)
-
-**Saturday**
-1. Plug the PC into the UPS's battery side and the network, with a screen and keyboard for today.
-2. Install Debian 13 with SSH and no desktop. An encrypted disk asks for its password after each power cut.
-3. Turn on automatic security updates and the firewall. Work by SSH from here.
-4. Install NUT. **Pull the UPS from the wall** and watch the PC shut down. Set the PC's firmware to start when power returns.
-
-**Sunday**
-5. Install Docker, then Paperless-ngx with its own script. Scan ten documents and search them.
-6. Add Meilisearch in production mode, with a long key, `--no-analytics`, a memory cap and daily snapshots.
-7. Load only public text. Try it by words, then with a small local model.
-8. Copy Paperless's export and the snapshots to the NAS. **Restore one on another machine.**
-9. With the phone off Wi-Fi, check that nothing answers from outside.
-
 ## Open questions
 
-1. Which NAS model is it, and how much memory has it?
-2. Is there already a UPS with a USB port, and room on it?
-3. Which would be searched first: scanned papers, logs or code?
-4. Where would it stand, and how quiet must it be?
-5. Should the Companion's side be designed now, or after the server has run for a month? (Lean: after.)
+They are at the end of [the plan](search-server-plan.md#open-questions), and four of them on the Decisions page.

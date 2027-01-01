@@ -237,6 +237,7 @@ for (const [name, viewport] of [
       });
       await page.goto("/");
       const pages = page.getByRole("navigation", { name: "Pages" });
+      await pages.getByRole("button", { name: "Games" }).click();
       // One fault and three mods a sort would move; notes are not counted.
       await expect(
         pages.getByRole("button", { name: "Mod list", exact: true }),

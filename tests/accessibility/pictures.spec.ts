@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { healthyKit, mockHost, sampleHome } from "./host";
+import { healthyKit, mockHost, sampleHome, toPage } from "./host";
 
 const SAVED =
   "C:\\Users\\Sample\\Pictures\\D'thorga Companion\\First Sample Home.png";
@@ -227,7 +227,7 @@ for (const size of [100, 200]) {
       String(size),
     );
     await open(page, longHistory);
-    await page.getByRole("button", { name: "Code map", exact: true }).click();
+    await toPage(page, "Code map");
     await page
       .getByLabel("Search for a name (use * for any letters)")
       .fill("*Tick*");

@@ -3,6 +3,7 @@
   import { go } from "../navigation/navigation.svelte";
   import { agents } from "../agents/state.svelte";
   import { every } from "../shell/every";
+  import { lessOften } from "../shell/quiet.svelte";
   import { thisPage } from "../shell/thisPage.svelte";
   import { readSessions, sayAway } from "./desktopClient";
   import Eye from "./Eye.svelte";
@@ -49,8 +50,11 @@
   }
   whileShown(() => {
     void load();
-    return every(AGAIN_MS, () =>
-      document.visibilityState === "visible" ? load() : undefined,
+    return every(
+      AGAIN_MS,
+      lessOften(() =>
+        document.visibilityState === "visible" ? load() : undefined,
+      ),
     );
   });
 

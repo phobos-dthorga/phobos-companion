@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { healthyKit, mockHost, openTab, sampleHome } from "./host";
+import { healthyKit, mockHost, openTab, sampleHome, toPage } from "./host";
 
 /** What a plugin adds as data (0.141.0): charts worked out from a report, languages, and where a game keeps its files. Invented. */
 const ID = "org.example.data";
@@ -153,7 +153,7 @@ test.describe("What a plugin adds as data", () => {
         },
       },
     });
-    await page.getByRole("button", { name: "Reports", exact: true }).click();
+    await toPage(page, "Reports");
     await page
       .getByRole("button", { name: /Which mods grow fastest\?/ })
       .click();
@@ -245,7 +245,7 @@ test.describe("What a plugin adds as data", () => {
         },
       },
     });
-    await page.getByRole("button", { name: "Logs", exact: true }).click();
+    await toPage(page, "Logs");
     await expect(page.getByRole("main")).toContainText(
       "read by the signs most logs share",
     );

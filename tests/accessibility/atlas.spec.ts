@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { healthyKit, mockHost, sampleHome } from "./host";
+import { healthyKit, mockHost, sampleHome, toPage } from "./host";
 
 // The kit's own example world (phobos-modkit fixtures/README.md, 272 made-up tiles), as rimworld-save atlas reports it.
 const CONTROL_MIN_PX = 44;
@@ -46,7 +46,7 @@ async function audit(page: Page) {
 
 async function openAtlas(page: Page) {
   await page.goto("/");
-  await page.getByRole("button", { name: "Atlas", exact: true }).click();
+  await toPage(page, "Atlas");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "The world of First Sample",
   );
@@ -165,7 +165,7 @@ test.describe("a picture of a page still loading", () => {
       show_picture: { result: null },
     });
     await page.goto("/");
-    await page.getByRole("button", { name: "Atlas", exact: true }).click();
+    await toPage(page, "Atlas");
     await expect(
       page.locator("main [data-picture-wait]").first(),
     ).toBeVisible();
@@ -199,7 +199,7 @@ test.describe("a set of tools on the list", () => {
       kit_status: healthyKit,
     });
     await page.goto("/");
-    await page.getByRole("button", { name: "Atlas", exact: true }).click();
+    await toPage(page, "Atlas");
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
       "Nothing to show here for First Sample",
     );
@@ -221,7 +221,7 @@ test.describe("a set of tools on the Mods page (0.26.2)", () => {
       kit_status: healthyKit,
     });
     await page.goto("/");
-    await page.getByRole("button", { name: "Mods", exact: true }).click();
+    await toPage(page, "Mods");
     await expect(page.getByRole("main")).toContainText(
       "there are no mods to install",
     );

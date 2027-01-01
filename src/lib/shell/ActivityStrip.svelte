@@ -3,6 +3,7 @@
   import { LOCALE, t } from "../i18n/runtime";
   import { activity, jobTask, SHOW_AFTER_MS } from "./activity.svelte";
   import { fraction } from "./progress";
+  import { quiet } from "./quiet.svelte";
   import { estimate, expectedMs } from "./timing";
 
   /**
@@ -20,6 +21,8 @@
     run_report: "activity-run-report",
     test_lists: "activity-test-lists",
     test_code: "activity-test-code",
+    known_lines: "activity-known-lines",
+    known_about: "activity-known-about",
     mod_installs: "activity-mod-installs",
     move_install: "activity-move-install",
     texture_status: "activity-texture-status",
@@ -78,8 +81,11 @@
     if (timer !== null) clearInterval(timer);
   });
 
+  /** While a game runs, what rests before its turn is no work yet (0.253.0): the status bar says that the Companion goes quietly. */
   const showing = $derived(
-    activity.jobs.filter((job) => now - job.begun >= SHOW_AFTER_MS),
+    activity.jobs.filter(
+      (job) => now - job.begun >= SHOW_AFTER_MS && !(quiet.game && job.waits),
+    ),
   );
   const job = $derived(showing[showing.length - 1] ?? null);
   const recent = $derived(

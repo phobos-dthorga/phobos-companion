@@ -90,3 +90,33 @@ for (const [name, viewport] of [
     });
   });
 }
+
+test("the status bar says that the Companion goes quietly, and Settings keeps the choice (0.253.0)", async ({
+  page,
+}) => {
+  await mockHost(page, {
+    home_status: { result: sampleHome() },
+    kit_status: healthyKit,
+    activity: { result: samples },
+    quiet_status: { result: { on: true, game: "First Sample" } },
+    choose_quiet: { result: { on: false, game: null } },
+  });
+  await page.goto("/");
+  const bar = page.locator("footer.status-bar");
+  await expect(bar).toContainText("Going quietly while First Sample runs");
+  await page.keyboard.press("s");
+  await page.getByRole("tab", { name: /^Games/ }).click();
+  const panel = page.locator("#settings-quiet");
+  await expect(panel).toContainText(
+    "First Sample runs, so the Companion is going quietly now.",
+  );
+  await expect(
+    panel.getByRole("button", { name: "On", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag22aa"])
+    .analyze();
+  expect(results.violations.map((v) => v.id)).toEqual([]);
+  await panel.getByRole("button", { name: "Off", exact: true }).click();
+  await expect(panel).toContainText("Kept: it goes at its usual pace");
+});

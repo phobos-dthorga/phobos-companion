@@ -9,8 +9,9 @@ export async function readTexts(
   repository: string,
   wanted: Wanted,
   onProgress?: OnProgress,
-  /** Whether nothing narrows them yet, so the answer is kept for the next opening; and whether **Read again** asked. */
-  how: { opens?: boolean; fresh?: boolean } = {},
+  /** Whether nothing narrows them yet, so the answer is kept for the next opening; whether **Read again** asked; and whether the
+   * program asks by itself, behind the pages (0.253.0). */
+  how: { opens?: boolean; fresh?: boolean; ahead?: boolean } = {},
 ): Promise<{ state: "ready"; reading: TextsReading } | Failed> {
   return ask<TextsReading, { state: "ready"; reading: TextsReading }>(
     "texts_list",
@@ -20,6 +21,7 @@ export async function readTexts(
       wanted,
       opens: how.opens ?? false,
       fresh: how.fresh ?? false,
+      ahead: how.ahead ?? false,
       onProgress: progressChannel(onProgress),
     },
     (reading) => ({ state: "ready", reading }),

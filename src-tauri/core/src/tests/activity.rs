@@ -94,3 +94,12 @@ fn only_plain_program_names_are_asked_about() {
 fn a_program_that_is_not_running_is_not_named() {
     assert_eq!(running_named(&["no-such-program-anywhere.exe".to_owned()]).unwrap(), Vec::<String>::new());
 }
+
+#[test]
+fn every_program_running_is_named_this_test_among_them() {
+    let mine = std::env::current_exe().unwrap();
+    let mine = mine.file_name().unwrap().to_string_lossy().into_owned();
+    // Linux keeps the first 15 letters of a program's name.
+    let begins = mine.chars().take(15).collect::<String>();
+    assert!(programs().unwrap().iter().any(|name| name.starts_with(&begins)));
+}

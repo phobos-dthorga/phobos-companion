@@ -15,6 +15,8 @@ Each has a **tiny graph of the last minute**, the newest at the right. Within it
 
 **Network has no Companion share**: Windows says how much each network card carried, not which program it carried it for.
 
+**Going quietly while** a game runs, on the same bar, says that the Companion [reads less by itself](term-last-reading) until you close that game.
+
 In a narrow window, the graphs fold away and the values stay. Reading the computer costs very little: about 16 thousandths of a second each second, on the owner's PC.
 
 This is your whole computer. To see what is using a *game's* memory, see [find out what is using my game's memory](task-find-memory-use).

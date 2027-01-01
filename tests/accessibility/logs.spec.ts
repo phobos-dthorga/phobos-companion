@@ -11,6 +11,7 @@ import {
   sampleHome,
   savedNote,
   sentNote,
+  toPage,
 } from "./host";
 
 const CONTROL_MIN_PX = 44;
@@ -179,7 +180,7 @@ async function open(
   });
   await keepSentNotes(page);
   await page.goto("/");
-  await page.getByRole("button", { name: "Logs", exact: true }).click();
+  await toPage(page, "Logs");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "What First Sample's log says",
   );

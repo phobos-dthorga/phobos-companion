@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { healthyKit, mockHost, sampleHome } from "./host";
+import { healthyKit, mockHost, sampleHome, toPage } from "./host";
 
 /** A slow, invented reading of the Make-up page, for the audit only: three stages, a moment apart. */
 const steps = [
@@ -51,7 +51,7 @@ test.describe("Progress you can follow", () => {
     page,
   }) => {
     await open(page);
-    await page.getByRole("button", { name: "Make-up", exact: true }).click();
+    await toPage(page, "Make-up");
     const trail = page.getByRole("list", { name: "Steps so far" });
     await expect(trail).toContainText("Listing the committed files");
     await expect(trail).toContainText("Counting lines in 12 file versions");
@@ -93,7 +93,7 @@ test("a bar that waits names what is in the way, and stops only the Companion's 
     test_lists: { result: [] },
   });
   await page.goto("/");
-  await page.getByRole("button", { name: "Make-up", exact: true }).click();
+  await toPage(page, "Make-up");
   const main = page.locator("main");
   await expect(
     main.getByRole("progressbar", {

@@ -32,7 +32,15 @@ The page opens with [its last reading](term-last-reading) while it reads again; 
 
 Each row says **What to do** and **What passes**, and a row seen working says how often: so many times, on so many days, in so many saves. Press **Passed** or **Failed**, add a note if you like, or **Take it back**.
 
+**The line under a row** (0.253.0) says the one thing that matters most about it: not in your game yet, and what it waits on; seen
+working, so say so; its code changed since your verdict; or ready to test. Press the line, and **About this**, at the top of the panel
+on the right, tells the rest: whether the last run's errors went through its code, which change and design it came from, and a button to each. **Your verdict stands** when the code has changed: the line only says so.
+
+**Each statement says how sure it is, when it is not exact.** **By time** means the nearest thing before or after, never the cause.
+**By name** means words matched. **Can't tell** says what is missing.
+
 **Rows are joined to code:** a row names the code that notes it (with [Open in your editor](task-open-in-editor) beside it), the [Code map](page-codemap) names the rows a method watches, and each version on [Changes](page-changes) names the tests still waiting on it.
 
 ### Keys
 - **4** opens Tests.
+- {key:about.this} goes to **About this**, and back.

@@ -12,6 +12,7 @@
 //! `LIST_EVERY` readings, and only the family each second: about 18 ms a second, under 2% of one processor. A program the Companion
 //! starts joins its share within that many seconds.
 
+use crate::playing;
 use serde::Serialize;
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::Mutex;
@@ -24,6 +25,8 @@ pub const EVERY: Duration = Duration::from_secs(1);
 pub const KEPT: usize = 60;
 /// How many readings pass between readings of the whole list of processes.
 pub const LIST_EVERY: u32 = 5;
+/// How many readings are left out, with no window to show them, between looks at whether a game runs (0.253.0, `playing`).
+const UNSEEN_LOOK_EVERY: u32 = 60;
 
 /// The part taken by the Companion and every program it started.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Serialize)]
@@ -130,6 +133,11 @@ impl Sampler {
         })
     }
 
+    /// The names of every program running, when the last reading listed them (0.253.0): `playing` tells from them whether a game runs.
+    fn just_listed(&self) -> Option<Vec<String>> {
+        (self.since_list == 1).then(|| names(&self.system))
+    }
+
     /// One reading, of the time since the last.
     pub fn sample(&mut self) -> Sample {
         let elapsed = self.last.elapsed();
@@ -227,14 +235,28 @@ pub fn watched(by_a_window: bool) {
     WATCHED.store(by_a_window, Ordering::SeqCst);
 }
 
-/// Reads once a second while there is a window to show it, on a thread of its own. The first reading only sets the counters.
+/// Reads once a second while there is a window to show it, on a thread of its own. The first reading only sets the counters. Whether a
+/// game runs is told from the same list of programs (0.253.0), and by one look a minute while no window shows.
 pub fn start() {
     std::thread::spawn(|| {
+        // Before the window asks for anything ahead, where it can.
+        playing::look();
         let Ok(mut sampler) = Sampler::new() else { return };
         std::thread::sleep(EVERY);
+        let mut unseen = 0;
         loop {
             if WATCHED.load(Ordering::SeqCst) {
+                unseen = 0;
                 keep(sampler.sample());
+                if let Some(programs) = sampler.just_listed() {
+                    playing::hear(&programs);
+                }
+            } else {
+                unseen += 1;
+                if unseen >= UNSEEN_LOOK_EVERY {
+                    unseen = 0;
+                    playing::look();
+                }
             }
             std::thread::sleep(EVERY);
         }
@@ -257,6 +279,17 @@ pub fn program_name(name: &str) -> bool {
         && name.bytes().all(|b| b.is_ascii_alphanumeric() || b".-_ ".contains(&b))
 }
 
+fn names(system: &System) -> Vec<String> {
+    system.processes().values().map(|process| process.name().to_string_lossy().into_owned()).collect()
+}
+
+/// The names of every program running now. One read of the list of processes, about 30 ms.
+pub fn programs() -> Result<Vec<String>, String> {
+    let mut system = System::new().map_err(|e| e.to_string())?;
+    system.refresh_processes_specifics(ProcessesToUpdate::All, true, ProcessRefreshKind::nothing());
+    Ok(names(&system))
+}
+
 /// Which of these programs run now (0.123.0; the owner's screen note of 28 Nov 2026: the Mods page kept saying RimWorld runs
 /// after it closed). Names are compared without regard to case, as the tool kit's own check does; at most `MAX_NAMES`, each
 /// checked first. One read of the list of processes, about 30 ms.
@@ -265,14 +298,8 @@ pub fn running_named(names: &[String]) -> Result<Vec<String>, String> {
         return Err("those are not programs' names".to_owned());
     }
     let wanted: HashSet<String> = names.iter().map(|n| n.to_lowercase()).collect();
-    let mut system = System::new().map_err(|e| e.to_string())?;
-    system.refresh_processes_specifics(ProcessesToUpdate::All, true, ProcessRefreshKind::nothing());
-    let mut found: Vec<String> = system
-        .processes()
-        .values()
-        .map(|p| p.name().to_string_lossy().to_lowercase())
-        .filter(|n| wanted.contains(n))
-        .collect();
+    let mut found: Vec<String> =
+        programs()?.iter().map(|name| name.to_lowercase()).filter(|name| wanted.contains(name)).collect();
     found.sort();
     found.dedup();
     Ok(found)

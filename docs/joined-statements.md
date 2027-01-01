@@ -1,8 +1,8 @@
 # Joined statements: what two services can say together (design, 5 Dec 2026)
 
-**Status (5 Dec 2026):** **slice 1 is built** (phobos-modkit 1.177.0, the Companion 0.145.0), on the owner's go-ahead the same day. [What slice 1 built](#what-slice-1-built) says what is done and what still waits. The other slices wait for
-their word. The findings come from reading the code and the data on the owner's PC that day, **before** slice 1. Where a count is given,
-it was counted then.
+**Status (1 Jan 2027):** **slices 1 to 5 are built**: 1 on 5 Dec 2026 (phobos-modkit 1.177.0, the Companion 0.145.0), 2 to 5 on
+1 Jan 2027 (1.394.0 and 0.253.0), each on the owner's go. [What slices 2 to 5 built](#what-slices-2-to-5-built) says what stands now.
+Slice 6 waits for their word. The findings, the counts and the **Today** columns are of 5 Dec 2026, **before** slice 1.
 
 **The owner's request** (5 Dec 2026): "when it comes to creating cross-links of information between one service and others in
 Companion, what can we undertake to further enhance the value of information given to the end-user and lessen the need for having to
@@ -198,7 +198,7 @@ Each was checked in the files on 5 Dec 2026.
   its mark when not exact, and a button where it leads somewhere. The page's source, the colour key and the tools' state stay below it.
 - **The thing chosen is the one in the address** (`setFocus`: a row, a fault, a mod), never whatever the keyboard passes over, so the
   panel does not flicker while you move through a list.
-- **One key goes to the panel and back** (agent's proposal: Shift+I, free on 5 Dec 2026), listed in `actions.ts` and changeable like
+- **One key goes to the panel and back** (Alt+V; Shift+I, proposed here, went to Plans first), listed in `actions.ts` and changeable like
   every other. A screen reader is told the panel's heading changed, not the whole of it.
 - **In a window under 900 px** the panel already drops below the page. The line carries the main point there.
 - **It shows the last answer at once and reads again** (`kept_answers.rs`), saying when the answer is from.
@@ -216,12 +216,12 @@ They fail the test above, but each is small, and the key is there on both sides.
 
 | From | To |
 | --- | --- |
-| Tests, a row | Changes, at the version it names |
+| Tests, a row | **Built** (0.253.0, from About this): Changes, at the version it names |
 | Timeline, a recording or a memory watch | Performance or Memory, at it |
 | Performance | Memory, at the watch of that day (it opens the page only) |
 | Reports, any row about a mod, method, type, recording or day | Its page (the kit sends the link; the page does not use it) |
 | Save explorer, a Def | Reports, Look up |
-| Mods, the test rows to look out for | Tests, at each row |
+| Mods, the test rows to look out for | **Built** (0.253.0): Tests, at each row |
 | Home: Their code changed, the claims, the Decisions and Publish notes | The thing itself, not only its page |
 
 ## Suggested order
@@ -264,6 +264,37 @@ repositories** get their lists when each is next worked on; until then their ver
 **The new check found one more fault here:** the changelog of D'thorga Art and Sound had no name in its title, so Changes listed the plugin
 as "art-and-sound". It has its name now.
 
+## What slices 2 to 5 built
+
+**The kit's `known`** (its `docs/known.md`) answers for `rows`, `versions`, `faults` and `mods`: a page of lines, or everything about
+the one thing named. What only a game knows comes through its adapter (RimWorld's today); for another game it says so in words.
+
+**In the window**, a line stands under each row (Tests), version (Changes), installed version (Mods) and message (Logs), and in the few
+mods' rows that have something to say (Mod list). Pressing it puts the thing in the address, and **About this** tells the rest.
+
+| Slice | Statements | Where it differs from the design |
+| --- | --- | --- |
+| 2, a test row | JS7 to JS11 | JS8 is asked only for the row in focus. JS11's slice is exact, since design lists now name their rows |
+| 3, a version | JS1 to JS6 | New errors make the line only when they name the mod. A fifth line, "none of its rows waits for your word", covers accepted rows. One entry is answered by the kit, with no button for it yet |
+| 4, a fault | JS12 to JS17 | Errors only, not warnings. Updates from the last 30 days |
+| 5, a mod in the list | JS18 to JS20 | A few words in the row, so it grows no taller; the sentence is beside the mod's details |
+
+**What had changed since 5 Dec:** the log's versions are kept with each run (261 runs, 174 of them with versions), so JS1, JS4 and JS14
+hold; mods have Workshop items now (JS6); rows can be accepted without a verdict.
+
+**How long the answers take** (the owner's PC, 1 Jan 2027; no page waits for one, and the last is shown at once):
+
+| Asked | First time | After |
+| --- | --- | --- |
+| The whole Mod list: 455 mods, 18 with a line | 21.7 s | 3.3 s |
+| The log: 142 errors | 6.0 s | 0.4 s |
+| Every version's line | | 1.1 s |
+| A page of test rows | | 0.4 to 0.7 s |
+| One thing in focus | up to 24 s (a version's settings) | 0.9 to 7 s |
+
+**W8 is done for test rows**: the kit says what each row waits on, and the window looks it up. **W7 is not**: a statement's link has
+kinds of its own, and `REF_KINDS` stays as it was.
+
 ## The four questions (`rules/designs.md`)
 
 | Question | Answer |
@@ -286,7 +317,7 @@ which is why slice 1 comes first and why each statement says how sure it is.
 
 ## Agent choices, owner to revise
 
-The four words for how sure; the order in which a line picks its statement; a mod with nothing to say having no line; Shift+I; About
+The four words for how sure; the order in which a line picks its statement; a mod with nothing to say having no line; Alt+V; About
 this at the panel's top, with today's contents below; products declared per repository and gathered by the kit; the kit's statements
 worded by the window; a verdict keeping every installed version rather than only the row's; the order of the slices.
 
@@ -295,5 +326,5 @@ worded by the window; a verdict keeping every installed version rather than only
 | Question | Agent's lean |
 | --- | --- |
 | Should a row whose code changed since it passed go back to waiting, or only say so? | Only say so. The owner has the final say on a row (17 Nov 2026), and most changes to a method do not touch what the row tests |
-| Should the colour key and the tools' state leave the panel once About this is there? They were kept in 0.66.0 as a candidate for a later tidy | See slice 2 on screen first |
+| Should the colour key and the tools' state leave the panel once About this is there? They were kept in 0.66.0 as a candidate for a later tidy | The owner's to say, now that it is on screen |
 | Should a design record's IDs carry their record's path, so JS11 and S1 ([later.md](later.md)) can be exact? | Yes, when S1 is built |

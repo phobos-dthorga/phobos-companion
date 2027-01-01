@@ -219,10 +219,22 @@ export async function mockHost(
     },
     // Home's Safe copies card (0.42.0) reads on every visit; a test that is not about it sees a game that lists none.
     safe_copies_status: { result: [] },
+    // The page list's scan asks for the texts your players read (0.253.0); a test that is not about them sees a game with no table.
+    texts_list: {
+      result: { refusal: "no table says where the texts are", data: null },
+    },
     // Home asks for design slices that need you (0.197.0); a test that is not about them sees a PC with no design lists.
     designs_list: { result: { repositories: [] } },
+    // What only some games have on Game files, and a game's crashes on the Timeline (0.253.0): none, unless a test gives some.
+    game_extras: { result: { starts: null, made: null, chart: null } },
+    game_crashes: { result: { name: "", game: null, crashes: [], count: 0 } },
+    // What is known about the things a page lists (0.253.0): nothing, unless a test gives some ("known_lines:versions").
+    known_lines: { result: { read: "", things: [], limits: [] } },
+    known_about: { result: { read: "", statements: [], limits: [] } },
     // The status bar's activity (0.86.0) is read every second on every page; a test that is not about it sees none yet.
     activity: { result: [] },
+    // Whether a game runs (0.253.0), asked every few seconds: none does, unless a test says so.
+    quiet_status: { result: { on: true, game: null } },
     // Every page's opening is timed (0.208.0); a test that is not about it hears nothing back.
     page_opening: { result: null },
     page_opened: { result: null },
@@ -260,6 +272,13 @@ export async function mockHost(
     },
     performance_list: {
       result: { available: false, report: null, data: null, command_line: "" },
+    },
+    // Search reads the person's own records beside the game's (0.253.0): a test that is not about them sees tools that cannot yet.
+    search_own_build: {
+      result: { available: false, data: null, command_line: "" },
+    },
+    search_own_sources: {
+      result: { available: false, data: null, command_line: "" },
     },
     // Home's setup line (0.87.0) reads once; a test that is not about it sees everything here.
     setup_status: {
@@ -680,4 +699,19 @@ export async function asks(page: Page, about: string, question: string) {
   );
   await dialog.getByRole("button", { name: "Cancel" }).click();
   await expect(dialog).toHaveCount(0);
+}
+
+/** Goes to a page by the page list, turning it to the side the page is on first when another is shown (0.253.0). */
+export async function toPage(page: Page, name: string) {
+  const list = page.getByRole("navigation", { name: "Pages" });
+  const row = list.getByRole("button", { name, exact: true });
+  const sides = list.locator(".side");
+  await list.getByRole("button", { name: "Home", exact: true }).waitFor();
+  for (let side = 0; (await row.count()) === 0; side += 1) {
+    if (side >= (await sides.count())) break;
+    await sides.nth(side).click();
+  }
+  if ((await row.count()) === 0)
+    await list.getByRole("button", { name: "Tools", exact: true }).click();
+  await row.click();
 }

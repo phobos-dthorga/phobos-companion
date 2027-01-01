@@ -144,6 +144,8 @@ describe("go to anything", () => {
     );
     expect(without.some((c) => c.place.page === "publish")).toBe(false);
     expect(without.length).toBeLessThan(tabs.length);
+    // What only some games have is never offered without knowing the game (0.253.0).
+    expect(tabs.some((c) => c.place.page === "gamefiles")).toBe(false);
   });
 
   it("matches every word, best first, a few of each kind", () => {

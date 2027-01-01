@@ -1,6 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { healthyKit, mockHost, sampleAiStatus, sampleHome } from "./host";
+import {
+  healthyKit,
+  mockHost,
+  sampleAiStatus,
+  sampleHome,
+  toPage,
+} from "./host";
 
 /** Invented rows (0.87.0): Steam missing, ilspycmd waiting for the SDK, a game's own program with no command, git here. */
 function row(key: string, more: Record<string, unknown> = {}) {
@@ -131,10 +137,7 @@ test.describe("Setup", () => {
     await expect(
       page.getByRole("region", { name: /Part of this page uses/ }),
     ).toHaveCount(0);
-    await page
-      .getByRole("navigation", { name: "Pages" })
-      .getByRole("button", { name: "Memory", exact: true })
-      .click();
+    await toPage(page, "Memory");
     const line = page.getByRole("region", {
       name: "Part of this page uses a program that isn't on this computer",
     });

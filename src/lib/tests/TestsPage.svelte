@@ -34,6 +34,9 @@
     recordVerdict,
   } from "./desktopClient";
   import { codeOfRow, type CodePlace } from "./links";
+  import { forgetAccount, lineOf } from "../known/known.svelte";
+  import StatementLine from "../known/StatementLine.svelte";
+  import type { Thing } from "../known/types";
   import OpenInEditor from "../editors/OpenInEditor.svelte";
   import {
     concerns,
@@ -218,6 +221,9 @@
       return;
     }
     const back = row.standing?.by_owner ?? false;
+    // What was joined before this verdict no longer stands: the list's line goes, and the panel reads its row again.
+    row.line = null;
+    forgetAccount(game.id, rowThing(list.repository, row.id));
     if (verdict === "cleared") {
       row.verdict = null;
       row.pending = null;
@@ -253,6 +259,19 @@
     });
   });
 
+  const rowThing = (repository: string, id: string): Thing => ({
+    kind: "rows",
+    repository,
+    id,
+  });
+
+  /** A row pressed here for About this: it is on screen, so nothing moves. */
+  let pressedRow: string | null = null;
+  function aboutRow(repository: string, row: string) {
+    pressedRow = `row-${repository}/${row}`;
+    setFocus({ repository, row });
+  }
+
   /** A row the place names is scrolled to and outlined once the lists are read. */
   const focusRow = $derived(
     here().focus.repository && here().focus.row
@@ -262,6 +281,8 @@
   $effect(() => {
     if (focusRow && reading.state === "ready")
       untrack(() => {
+        if (pressedRow === focusRow) return;
+        pressedRow = null;
         // A row on another shelf is shown on its own shelf first.
         const { repository, row } = here().focus;
         const found =
@@ -460,6 +481,18 @@
                 {row.title}
               </h3>
               <p class="muted section">{row.section}</p>
+              <p class="known-line">
+                <StatementLine
+                  line={lineOf(
+                    game.id,
+                    rowThing(list.repository, row.id),
+                    row.line ?? null,
+                  )}
+                  name={t("about-thing-row", { id: row.id })}
+                  current={focusRow === `row-${key}`}
+                  onabout={() => aboutRow(list.repository, row.id)}
+                />
+              </p>
               {#if row.verdict}
                 <p
                   class="verdict"
@@ -855,6 +888,10 @@
   .section {
     margin-block: 2px 8px;
     font-size: var(--type-caption);
+  }
+
+  .known-line {
+    margin-block: 8px;
   }
 
   .seen {

@@ -35,6 +35,7 @@ pub mod lanes;
 pub mod note_mail;
 pub mod online;
 pub mod page_times;
+pub mod playing;
 pub mod plugin_adds;
 pub mod plugin_data;
 pub mod plugin_diary;

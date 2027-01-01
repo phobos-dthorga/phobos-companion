@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { healthyKit, mockHost, sampleHome, type Answer } from "./host";
+import { healthyKit, mockHost, sampleHome, type Answer, toPage } from "./host";
 
 /**
  * The first run of a person with Claude Code and git, no game and no list (0.240.0, `docs/first-run-with-agents.md`). Invented names, for
@@ -226,11 +226,7 @@ async function picture(page: Page, name: string) {
     await page.screenshot({ path: `${folder}/${name}.png`, fullPage: true });
 }
 
-const open = (page: Page, name: string) =>
-  page
-    .getByRole("navigation")
-    .getByRole("button", { name, exact: true })
-    .click();
+const open = toPage;
 
 test.describe("A first run with agent sessions and no game", () => {
   test("Claude Code found: Home's first steps have the sessions' line, and lead to setting them up", async ({
@@ -254,36 +250,30 @@ test.describe("A first run with agent sessions and no game", () => {
     ).toBeVisible();
   });
 
-  test("the pages about games are one line, which a press or a page's key opens, and a game unfolds (0.243.0)", async ({
+  test("with no game the list starts on the agents' side, and the pages about games are one press away (0.253.0)", async ({
     page,
   }) => {
     await start(page);
     const rail = page.getByRole("navigation", { name: "Pages" });
-    const play = rail.getByRole("button", { name: /^Play/ });
+    const side = (name: string) =>
+      rail
+        .getByRole("group", { name: "Which pages to list" })
+        .getByRole("button", { name });
     const mods = rail.getByRole("button", { name: "Mods", exact: true });
-    await expect(play).toHaveAttribute("aria-expanded", "false");
     await expect(rail.getByRole("button").first()).toHaveText(/Home/);
+    await expect(side("Agents")).toHaveAttribute("aria-pressed", "true");
     await expect(mods).toHaveCount(0);
-    await play.click();
+    await side("Games").click();
     await expect(mods).toBeVisible();
-    await picture(page, "play-open");
+    await picture(page, "games-side");
     await audit(page);
-    await play.click();
+    await side("Agents").click();
     await expect(mods).toHaveCount(0);
+    // A page's key turns the list to its side.
     await page.keyboard.press("2");
     await expect(mods).toHaveAttribute("aria-current", "page");
-    await play.click();
-    await expect(play).toHaveAttribute("aria-current", "page");
+    await expect(side("Games")).toHaveAttribute("aria-pressed", "true");
     await audit(page);
-    const [game] = sampleHome().games;
-    const only = (kind: "game" | "tools") => ({
-      home_status: { result: { ...HOME, games: [{ ...game, kind }] } },
-    });
-    await start(page, true, only("tools"));
-    await expect(play).toHaveAttribute("aria-expanded", "false");
-    await start(page, true, only("game"));
-    await expect(mods).toBeVisible();
-    await expect(play).toHaveCount(0);
   });
 
   test("nothing found: one press shows the pages, and opens Sessions", async ({

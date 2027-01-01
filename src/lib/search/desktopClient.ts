@@ -9,10 +9,12 @@ import type {
   Asked,
   Matches,
   Mode,
+  Opened,
   Overview,
   SearchReading,
   SnapshotAnswer,
   SourceState,
+  Switches,
 } from "./types";
 
 /**
@@ -110,6 +112,102 @@ export async function readAll(
   return ask<SearchReading, Ready<Matches>>(
     "search_all",
     { game, words, mode, page, save },
+    shaped,
+  );
+}
+
+/** Each of the person's own sources, whether it is on, and how the switches stand (0.253.0). None of these asks about a game. */
+export async function readOwnSources(): Promise<
+  Ready<{ sources: SourceState[]; switches: Switches }>
+> {
+  if (inBrowser()) return BROWSER;
+  return ask<
+    SearchReading,
+    Ready<{ sources: SourceState[]; switches: Switches }>
+  >("search_own_sources", {}, shaped);
+}
+
+/** Brings the indexes of the person's own records up to date, reading only what changed. */
+export async function buildOwn(
+  rebuild: boolean,
+  onProgress?: OnProgress,
+): Promise<Ready<{ sources: SourceState[] }>> {
+  if (inBrowser()) return BROWSER;
+  return ask<SearchReading, Ready<{ sources: SourceState[] }>>(
+    "search_own_build",
+    { rebuild, onProgress: progressChannel(onProgress) },
+    shaped,
+  );
+}
+
+/** Counts in the person's own records, by source and by repository. */
+export async function readOwnOverview(
+  words: string,
+  mode: Mode,
+): Promise<Ready<Overview>> {
+  if (inBrowser()) return BROWSER;
+  return ask<SearchReading, Ready<Overview>>(
+    "search_own_overview",
+    { words, mode },
+    shaped,
+  );
+}
+
+/** One repository's matches in one of them, a page at a time. */
+export async function readOwnGroup(
+  words: string,
+  mode: Mode,
+  source: string,
+  group: string,
+  page: number,
+): Promise<Ready<Matches>> {
+  if (inBrowser()) return BROWSER;
+  return ask<SearchReading, Ready<Matches>>(
+    "search_own_group",
+    { words, mode, source, group, page },
+    shaped,
+  );
+}
+
+/** Every match in them, one ranked list, a page at a time. */
+export async function readOwnAll(
+  words: string,
+  mode: Mode,
+  page: number,
+): Promise<Ready<Matches>> {
+  if (inBrowser()) return BROWSER;
+  return ask<SearchReading, Ready<Matches>>(
+    "search_own_all",
+    { words, mode, page },
+    shaped,
+  );
+}
+
+/** One match with what stands around it, from its index. */
+export async function openOwn(
+  source: string,
+  unit: string,
+  spot: number,
+  before: number,
+  after: number,
+): Promise<Ready<Opened>> {
+  if (inBrowser()) return BROWSER;
+  return ask<SearchReading, Ready<Opened>>(
+    "search_own_open",
+    { source, unit, spot, before, after },
+    shaped,
+  );
+}
+
+/** Keeps one of the person's switches; off deletes that source's index at once. */
+export async function switchOwn(
+  what: keyof Switches,
+  on: boolean,
+): Promise<Ready<{ switches: Switches; deleted: boolean }>> {
+  if (inBrowser()) return BROWSER;
+  return ask<SearchReading, Ready<{ switches: Switches; deleted: boolean }>>(
+    "search_own_switch",
+    { what, on },
     shaped,
   );
 }

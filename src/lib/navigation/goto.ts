@@ -100,6 +100,12 @@ export function fromPluginPages(
   }));
 }
 
+/** A page's tabs that every game has; none when that leaves one, which is then the page itself (0.253.0). */
+function always(page: PageName) {
+  const tabs = (PAGE_TABS[page] ?? []).filter((tab) => !tab.sometimes);
+  return tabs.length > 1 ? tabs : [];
+}
+
 /** Each tab of a page that has them (0.66.0), as "Settings › Folders and files": a place of its own, like a page. */
 export function fromTabs(
   game: string | null,
@@ -110,7 +116,7 @@ export function fromTabs(
   return (Object.keys(PAGE_TABS) as PageName[])
     .filter((page) => !hidden.includes(page))
     .flatMap((page) =>
-      (PAGE_TABS[page] ?? []).map((tab) => ({
+      always(page).map((tab) => ({
         kind: "page" as const,
         label: `${pageWords(page)} › ${words(tab.words)}`,
         detail: "",

@@ -12,6 +12,8 @@ see: task-add-plugin, task-log-fault, page-codemap, task-going-online, task-expl
 
 Open one to see its stack: **Find in the code** opens a step found in your repositories on the [Code map](page-codemap), where **Show its history** lists the changes that touched it, and **backups from before this** leads to the Mods page's backup from before a change.
 
+**When did it start?** The line in each error (0.253.0) says whether it was first noted in this run, and after which of your mods was installed, or since when it has been noted. Open the message, and **About this**, on the right, tells the rest: what changed just before, which version was running, which change last touched your code in its stack, and whether it is a known problem. What came first is not always the cause.
+
 **Reporting a fault.** Under the mods a message points at:
 
 - For a mod of **yours** on GitHub, **Report this on GitHub** opens your repository's new-issue form in your browser, filled in with the fault, how often and when, the stack and the lines as written. A report too long for the address goes on your clipboard to paste.
@@ -27,3 +29,4 @@ The Companion never posts anything: you read each form and press Submit there yo
 
 ### Keys
 - **5** opens Logs.
+- {key:about.this} goes to **About this**, and back.

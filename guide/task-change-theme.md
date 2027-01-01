@@ -17,7 +17,7 @@ moonlight: grey-blue, gum-leaf and moss greens, moon and ghost-gum whites) and *
 ### How much colour
 At **How much colour**, above the themes, press **Gentle**, **Medium** (the first choice) or **Bold**. It changes at once, for
 every theme, and is kept for next time.
-- Every page takes its group's colour: **Play** pages blue, **Code** lilac, **Tools** green, in House D'thorga. **Gentle** shows it
+- Every page takes its side's colour: **Games** pages blue, **Code** lilac, and the Companion's own, such as Settings, green, in House D'thorga. **Gentle** shows it
   as lines: a stripe beside the open page, a line under its title, its tab's underline. A band runs across the top.
 - **Medium** adds tinted backgrounds: buttons, counts, keys, tables, the top of each page and anything marked with a coloured edge,
   and a bar of the page's colour along the top of each panel.

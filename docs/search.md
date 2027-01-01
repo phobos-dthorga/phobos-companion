@@ -133,3 +133,26 @@ than checked against Game files' list in the host; the save chosen on the page, 
 
 **Measured on the owner's recordings, 15 Dec 2026:** 80,448 methods indexed in about 10 s; "Radio" found 4,724, nearly all in D'thorga
 Radio Framework's own namespace, in about 30 ms inside the kit.
+
+## Our own records (0.253.0, kit 1.394.0; the owner's card of 1 Jan 2027)
+
+**Where was something decided, designed, answered or said?** The **Records** context, and **Your own records** in Everywhere. No game is asked, so
+both work on a set of tools, and with no game listed.
+
+- **Agents' notes and past conversations are private, and off at first.** Settings, Games, **What Search may read of yours** has a switch for each.
+  Off deletes its index.
+- **A third switch lets agent sessions, Chat here included, search those that are on** (owner: "Me, and sessions if I switch it on"). What a session
+  finds goes to its AI service. Help on pages and What next's sorting never get them.
+- **The window asks `private-search`, a session `record-search`** ([what each reads](https://github.com/phobos-dthorga/phobos-modkit/blob/main/docs/record-search.md)).
+  Chat refuses any report the kit keeps from AI programs.
+
+| A match | Opens |
+| --- | --- |
+| A card that still stands | Decisions, at the card |
+| A changelog entry | Changes, at the code behind it |
+| A section of a record, a handoff, an old card, a note, a conversation | The reading panel, among what stands around it. A section also opens in your editor |
+
+- **The panel reads the index, not the file.** A private one's words are let go as the page is left, and `data-secret` keeps them out of pictures and
+  of what an AI is asked.
+- **Only what changed is read again** as the page opens: 45 s the first time on the owner's PC, about 2.5 s after.
+- **Window**: `own.ts`, `own.svelte.ts`, `OwnOverview`, `OwnMatches`, `OwnReading` and `OwnSearchPanel`. **Host**: `search_page.rs`, `own_*`.

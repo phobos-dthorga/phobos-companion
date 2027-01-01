@@ -9,6 +9,10 @@
   import type { Failure } from "../shell/types";
   import GameStart from "./GameStart.svelte";
   import ModPreview from "./ModPreview.svelte";
+  import { lineOf, loadLines } from "../known/known.svelte";
+  import { packageOf } from "../known/places";
+  import { shortModWords } from "../known/presentation";
+  import StatementLine from "../known/StatementLine.svelte";
   import SteamSubscribe from "./SteamSubscribe.svelte";
   import {
     readMods,
@@ -51,7 +55,7 @@
   import ChangedSince from "../unfinished/ChangedSince.svelte";
   import { isObject, keepEdit } from "../unfinished/keepUnfinished.svelte";
 
-  const { offerKeys, keepWhile, readsAgain } = thisPage();
+  const { here, setFocus, offerKeys, keepWhile, readsAgain } = thisPage();
 
   /**
    * Edit the list, rebuilt (0.108.0; the owner, 27 Nov 2026: "the mod list page needs a total redo ... take lessons from RimSort",
@@ -564,9 +568,12 @@
     void load();
   });
   // A save, or Steam at work, reads the list again itself once it is done.
-  readsAgain(["installed", "game", "workshop"], () =>
-    busy && !loading ? undefined : load(),
-  );
+  readsAgain(["installed", "game", "workshop"], () => {
+    void loadLines(game.id, "mods", null, true);
+    return busy && !loading ? undefined : load();
+  });
+  // The line of each mod with something to say (0.253.0, docs/joined-statements.md), read behind the page.
+  $effect(() => void loadLines(game.id, "mods"));
   offerKeys({
     scope: "modlist",
     inDialog: false,
@@ -590,6 +597,14 @@
       class:flagged={cost.flagged}
       title={t("modlist-cost-title", { share: shareWords(cost.share) })}
       >{shareWords(cost.share)}</span
+    >{/if}
+{/snippet}
+
+{#snippet knownOf(key: string)}
+  {@const line = lineOf(game.id, { kind: "mods", id: packageOf(key) })}
+  {#if line}<span class="known small" class:flagged={line.tone === "warn"}
+      ><span aria-hidden="true">{line.tone === "warn" ? "⚠" : "◇"}</span>
+      {shortModWords(line)}</span
     >{/if}
 {/snippet}
 
@@ -643,6 +658,7 @@
         {#if mod}<span class="source small">{t(SOURCE[mod.source] ?? "")}</span
           >{/if}
         {@render costOf(key)}
+        {@render knownOf(key)}
         {#if side === "on" && said.length}
           <span class="marks small">
             {#each said as mark (mark.kind + mark.other)}
@@ -856,6 +872,15 @@
   <section class="info" aria-label={t("modlist-board-info-label")}>
     <ModPreview mod={focused} game={game.id} />
     {#if focused}
+      <!-- What matters most about it; pressed, it goes into the address and the panel tells the rest. -->
+      <p class="known-line">
+        <StatementLine
+          line={lineOf(game.id, { kind: "mods", id: packageOf(focused.key) })}
+          name={focused.name}
+          current={packageOf(here().focus.mod ?? "") === packageOf(focused.key)}
+          onabout={() => focused && setFocus({ mod: focused.key, copy: "" })}
+        />
+      </p>
       <dl class="small">
         <dt>{t("modlist-board-package-id")}</dt>
         <dd>
@@ -1193,8 +1218,17 @@
     color: var(--colour-text-muted);
   }
 
-  .cost.flagged {
+  .cost.flagged,
+  .known.flagged {
     color: var(--colour-risk);
+  }
+
+  .known {
+    color: var(--colour-accent);
+  }
+
+  .known-line {
+    margin: 0 0 10px;
   }
 
   .copies {

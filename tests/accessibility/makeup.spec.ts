@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { healthyKit, mockHost, sampleHome } from "./host";
+import { healthyKit, mockHost, sampleHome, toPage } from "./host";
 
 const CONTROL_MIN_PX = 44;
 
@@ -223,7 +223,7 @@ for (const [name, viewport] of [
       page,
     }) => {
       await open(page);
-      await page.getByRole("button", { name: "Make-up", exact: true }).click();
+      await toPage(page, "Make-up");
       await expect(page.getByRole("heading", { level: 1 })).toContainText(
         "What First Sample is made of",
       );
@@ -260,7 +260,7 @@ for (const [name, viewport] of [
       page,
     }) => {
       await open(page);
-      await page.getByRole("button", { name: "Make-up", exact: true }).click();
+      await toPage(page, "Make-up");
       await page.getByRole("button", { name: "Size on disk" }).click();
       await expect(
         page.getByRole("img", { name: /measured in Size on disk: each mod/ }),
@@ -285,7 +285,7 @@ for (const [name, viewport] of [
       page,
     }) => {
       await open(page);
-      await page.getByRole("button", { name: "Code map", exact: true }).click();
+      await toPage(page, "Code map");
       const busiest = page.getByRole("region", {
         name: "Busiest code, last 30 days",
       });

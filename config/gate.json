@@ -133,6 +133,12 @@
           "lane": "web",
           "requires": "node",
           "run": ["node", "node_modules/vite/bin/vite.js", "build"]
+        },
+        {
+          "name": "web start size",
+          "lane": "web",
+          "requires": "node",
+          "run": ["node", "scripts/speed-budget.mjs", "start"]
         }
       ]
     },
@@ -256,6 +262,13 @@
             "src-tauri/src/plugin_frame_looks.css"
           ],
           "run": ["node", "node_modules/@playwright/test/cli.js", "test"]
+        },
+        {
+          "name": "page ready times",
+          "lane": "window",
+          "requires": "node",
+          "advisory": true,
+          "run": ["node", "scripts/speed-budget.mjs", "pages"]
         },
         {
           "name": "desktop program",

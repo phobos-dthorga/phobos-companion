@@ -22,6 +22,7 @@
     NOTHING_SAID,
     OWNER,
     PAGE,
+    partFrom,
     PARTS,
     startingAnswers,
     STATE_WORDS,
@@ -34,6 +35,7 @@
   import TextView from "./TextView.svelte";
   import type { Answers, Reading, Text } from "./types";
   import { thisPage } from "../shell/thisPage.svelte";
+  import { heardTexts } from "../shell/waiting.svelte";
   import { isObject, keepEach } from "../unfinished/keepUnfinished.svelte";
 
   const { here, setFocus, offerKeys, keepWhile, readsAgain, lockWhile } =
@@ -60,7 +62,10 @@
   let progress = $state(started());
   let told = $state<{ ok: boolean; words: string } | null>(null);
 
-  let part = $state<Part>("look");
+  /** Which texts, by the place (0.253.0), so Home can lead to those that want another look. */
+  const part = $derived(partFrom(here().focus.show));
+  /** The part last asked for. */
+  let partAsked: Part | null = null;
   let finding = $state("");
   let folder = $state("");
   let find = $state("");
@@ -101,6 +106,8 @@
     if (!repository) return;
     const name = repository;
     const number = ++asked;
+    const inEveryFolder = !folder;
+    partAsked = part;
     busy = true;
     progress = started(t("texts-reading"));
     const opens =
@@ -129,6 +136,8 @@
       answer.state === "ready"
         ? { state: "ready", reading: answer.reading }
         : { state: "failed", failure: answer.failure };
+    if (inEveryFolder && reading.state === "ready" && reading.reading.data)
+      heardTexts(game.id, name, reading.reading.data);
   }
 
   readsAgain(["repositories"], load);
@@ -155,6 +164,14 @@
     told = null;
     void load();
   }
+
+  /** Another part was chosen, here or by a link that led here. */
+  $effect(() => {
+    void part;
+    untrack(() => {
+      if (partAsked !== null && part !== partAsked) narrowed();
+    });
+  });
 
   let typing: ReturnType<typeof setTimeout> | undefined;
   let lookedFor = "";
@@ -229,6 +246,7 @@
     const state = stateAfter(given);
     held.states[was.state] = Math.max(0, (held.states[was.state] ?? 0) - 1);
     held.states[state] = (held.states[state] ?? 0) + 1;
+    if (!folder && repository) heardTexts(game.id, repository, held);
     const states = statesOf(part);
     if (states.length > 0 && !states.includes(state)) {
       held.texts = held.texts.filter((text) => text.id !== was.id);
@@ -360,10 +378,8 @@
           type="button"
           class="toggle"
           aria-pressed={part === one.id}
-          onclick={() => {
-            part = one.id;
-            narrowed();
-          }}>{t(one.words, { count: countOf(data, one.id) })}</button
+          onclick={() => setFocus({ show: one.id })}
+          >{t(one.words, { count: countOf(data, one.id) })}</button
         >
       {/each}
     </div>
@@ -413,7 +429,7 @@
 
     {#if texts.length === 0}
       <p>
-        {part === "look" && !finding && !find.trim()
+        {(part === "look" || part === "again") && !finding && !find.trim()
           ? t("texts-none-left")
           : t("texts-none-chosen")}
       </p>

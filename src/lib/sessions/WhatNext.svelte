@@ -4,6 +4,7 @@
   import GuideLink from "../guide/GuideLink.svelte";
   import { t } from "../i18n/runtime";
   import { every } from "../shell/every";
+  import { lessOften } from "../shell/quiet.svelte";
   import FailurePanel from "../shell/FailurePanel.svelte";
   import Placeholder from "../shell/Placeholder.svelte";
   import { heard, started, type ProgressState } from "../shell/progress";
@@ -175,11 +176,14 @@
   });
   readsAgain(["own", "sessions", "repositories"], load);
   whileShown(() =>
-    every(AGAIN_MS, () => {
-      if (document.visibilityState !== "visible") return;
-      now = new Date();
-      if (!pressing) return sort();
-    }),
+    every(
+      AGAIN_MS,
+      lessOften(() => {
+        if (document.visibilityState !== "visible") return;
+        now = new Date();
+        if (!pressing) return sort();
+      }),
+    ),
   );
 
   /** Says what a press did. Where its line goes away with it, the words take the keyboard, so nobody is left nowhere. */

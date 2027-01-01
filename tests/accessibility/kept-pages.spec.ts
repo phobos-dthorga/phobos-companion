@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { healthyKit, mockHost, sampleHome, type Answer } from "./host";
+import { healthyKit, mockHost, sampleHome, type Answer, toPage } from "./host";
 import { answer, asked, askedWith, free, hold, live } from "./liveHost";
 
 /**
@@ -57,12 +57,7 @@ async function start(
   await expect.poll(() => asked(page, "pages_kept")).toBe(1);
 }
 
-const go = (page: Page, name: string) =>
-  page
-    .getByRole("navigation")
-    .getByRole("button", { name, exact: true })
-    .first()
-    .click();
+const go = toPage;
 /** Opens Tests at its waiting rows, far down the page. */
 async function tests(page: Page) {
   await go(page, "Tests");

@@ -1,6 +1,6 @@
 [package]
 name = "phobos-companion"
-version = "0.252.0"
+version = "0.253.0"
 description = "D'thorga Companion: one desktop program that keeps your agent sessions working together, and looks after every game you mod"
 authors = ["Phobos A. D'thorga"]
 edition = "2024"

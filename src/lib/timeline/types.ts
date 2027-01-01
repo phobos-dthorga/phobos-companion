@@ -1,4 +1,5 @@
-import type { Failure, Waiting, Pending } from "../shell/types";
+import type { Report } from "../reports/types";
+import type { Failed, Failure, Waiting, Pending } from "../shell/types";
 
 /** What a fact says happened (phobos-modkit `history`, kit 1.30.0). */
 export type FactKind =
@@ -25,7 +26,9 @@ export type FactKind =
   | "mod-list-change"
   /** The running game recorded, and a memory watch ended (0.119.0; kit 1.153.0). */
   | "perf-recorded"
-  | "memory-watched";
+  | "memory-watched"
+  /** The game crashed and left a file (0.253.0): read beside the facts, from the kit's `game-files crashes`. */
+  | "crashed";
 
 /** An entry a fact names: its opening words and section; a reworded one with its words before and after. */
 export type FactEntry = {
@@ -81,6 +84,8 @@ export type Fact = {
   recording?: string;
   finding?: string;
   watch?: string;
+  /** For a crash: its file, which the page can have read in full. */
+  crash?: string;
   /** For a mod list change: which list, and the change in the kit's words. */
   list?: string;
   change?: string;
@@ -91,6 +96,21 @@ export type Timeline = {
   facts: Fact[];
   log_exists: boolean;
 };
+
+/** One crash of the game that left a file on this PC (phobos-modkit 1.394.0), with what failed in a sentence. */
+export type GameCrash = {
+  time: string;
+  file: string;
+  path: string;
+  bytes: number;
+  code: number | null;
+  says: string;
+  /** When Windows itself stopped without warning beside it; null otherwise. */
+  nearShutdown: string | null;
+};
+
+export type CrashReading =
+  { state: "reading" } | { state: "ready"; report: Report } | Failed;
 
 export type TimelineReading = Waiting | { state: "ready"; timeline: Timeline };
 

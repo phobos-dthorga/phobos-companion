@@ -28,6 +28,10 @@ import { scanWatched } from "../reports/watched.svelte";
 import { readPicks } from "../picks/desktopClient";
 import { keptTestLists, readTestLists } from "../tests/desktopClient";
 import type { TestsReading } from "../tests/types";
+import { hearAgain } from "../texts/again.svelte";
+import { keptTexts, readTexts } from "../texts/desktopClient";
+import { opening } from "../texts/presentation";
+import type { TextsData } from "../texts/types";
 import { askingCount } from "../tests/presentation";
 import { aheadOn } from "./ahead.svelte";
 import { counted, onceAtATime, withPart, type Parts } from "./waiting";
@@ -44,6 +48,7 @@ import { counted, onceAtATime, withPart, type Parts } from "./waiting";
  * - Logs: new errors the game's first run showed after the last change to the mod list.
  * - Mods: settings to look at, things Before you play lists as to do, and updates that changed a method our mods patch.
  * - Reports (0.101.0): what the reports that count what waits on you found, such as the save checks on the newest save.
+ * - Texts (0.253.0): those somebody doubted, and those changed since they were answered; never those nobody answered yet.
  * - About: a mark, not a number, when a newer version of the program waits.
  *
  * A page with nothing waiting, or whose reading failed, has no number: a number never stands for "unknown". The scans only read.
@@ -135,7 +140,10 @@ type Keep = (page: PageName, part: string, count: number | null) => void;
  */
 async function scanSlow(game: GameHome, keep: Keep) {
   const ahead = await aheadOn();
-  const parts: Promise<void>[] = [scanTests(game.id, ahead, keep)];
+  const parts: Promise<void>[] = [
+    scanTests(game.id, ahead, keep),
+    scanTexts(game, ahead, keep),
+  ];
   if (pageServes(game.kind, "mods")) {
     parts.push(scanSettings(game.id, ahead, keep));
     parts.push(scanMods(game, ahead, keep));
@@ -171,6 +179,38 @@ async function scanTests(game: string, ahead: boolean, keep: Keep) {
     (answer) => (answer.state === "ready" ? askingCount(answer.lists) : null),
     (count) => keep("tests", "seen", count),
   );
+}
+
+/**
+ * The texts that want another look, a repository at a time (0.253.0). Asked as the Texts page opens, so the one reading gives the number
+ * and keeps the page's next first answer. A game with no table of texts says nothing.
+ */
+async function scanTexts(game: GameHome, ahead: boolean, keep: Keep) {
+  for (const repository of game.repositories ?? []) {
+    await keptThenAhead<Awaited<ReturnType<typeof readTexts>>>(
+      keptTexts(game.id, repository),
+      ahead
+        ? () =>
+            readTexts(game.id, repository, opening(), undefined, {
+              opens: true,
+              ahead: true,
+            })
+        : null,
+      (answer) =>
+        answer.state === "ready" && answer.reading.data
+          ? hearAgain(game.id, repository, answer.reading.data)
+          : null,
+      (count) => keep("texts", repository, count),
+    );
+  }
+}
+
+/** The Texts page read a repository's texts, or kept an answer about one, so the number beside it follows at once. */
+export function heardTexts(game: string, repository: string, data: TextsData) {
+  const count = hearAgain(game, repository, data);
+  if (waiting.game !== game) return;
+  parts = withPart(parts, "texts", repository, count);
+  waiting.counts = counted(parts);
 }
 
 async function scanSettings(game: string, ahead: boolean, keep: Keep) {

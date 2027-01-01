@@ -364,3 +364,45 @@ fn one_that_breaks_off_never_leaves_its_joiners_waiting() {
     assert!(joined.join().unwrap().is_err());
     assert!(readings.asked().is_empty());
 }
+
+#[test]
+fn while_a_game_runs_readings_ahead_go_one_at_a_time_with_a_rest_between() {
+    let mut queue = Queue::new(3);
+    queue.rest = Duration::from_millis(400);
+    queue.set_ahead(3);
+    queue.set_quiet(true);
+    assert_eq!(queue.ahead(), 1);
+    let queue = Arc::new(queue);
+    let first = queue.take(Lane::Background, || {});
+    let other = Arc::clone(&queue);
+    let second = thread::spawn(move || {
+        let _turn = other.take(Lane::Background, || {});
+        Instant::now()
+    });
+    assert!(soon(|| queue.counts().next_ticket == 2));
+    // What the person opens goes at once, beside it and while it rests.
+    drop(queue.take(Lane::Read, || panic!("a page waited")));
+    let ended = Instant::now();
+    drop(first);
+    drop(queue.take(Lane::Read, || panic!("a page waited")));
+    drop(queue.take(Lane::Panel, || panic!("the panel beside the page rested")));
+    assert!(second.join().unwrap().duration_since(ended) >= Duration::from_millis(400));
+}
+
+#[test]
+fn a_game_that_ends_lets_them_go_as_chosen_at_once() {
+    let mut queue = Queue::new(3);
+    queue.rest = Duration::from_secs(60);
+    queue.set_ahead(2);
+    queue.set_quiet(true);
+    let queue = Arc::new(queue);
+    drop(queue.take(Lane::Background, || {}));
+    let other = Arc::clone(&queue);
+    let resting = thread::spawn(move || drop(other.take(Lane::Background, || {})));
+    assert!(soon(|| queue.counts().next_ticket == 2));
+    assert!(!resting.is_finished());
+    queue.set_quiet(false);
+    assert!(soon(|| resting.is_finished()), "it waited out its rest");
+    resting.join().unwrap();
+    assert_eq!(queue.ahead(), 2);
+}

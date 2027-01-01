@@ -1,3 +1,4 @@
+import type { Line } from "../known/types";
 import type { Failure, Waiting } from "../shell/types";
 
 /** What the game has seen working, from its seen-in-play notes (phobos-modkit test-pass). */
@@ -125,6 +126,8 @@ export type Verdict = { verdict: VerdictWord; time: string; note: string };
 /** One row of a test list, as phobos-modkit's test-pass report gives it. */
 export type TestRow = {
   id: string;
+  /** What matters most about it, joined from two records (phobos-modkit 1.394.0, `docs/joined-statements.md`); null with nothing to say. */
+  line?: Line | null;
   section: string;
   title: string;
   status: "open" | "partial" | "passed" | "failed" | "seen" | "closed";
@@ -157,6 +160,8 @@ export type TestList = {
   repository: string;
   title: string;
   rows: TestRow[];
+  /** The rows still waiting for a word, by product and version (phobos-modkit 1.394.0), which the kit alone works out. */
+  waiting?: Record<string, Record<string, string[]>> | null;
   unrowed: Unrowed[];
   order_problems: OrderProblem[];
   spot_check?: SpotCheck | null;

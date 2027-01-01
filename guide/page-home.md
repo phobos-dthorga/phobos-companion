@@ -27,6 +27,7 @@ see: page-sessions, page-story, task-off-to-sleep, task-first-steps, term-reposi
 - **What was turned back while you were away**, for a day. Questions are on Decisions; a plan is in its session's own file.
 - **What a plugin you added found**, with its name and when it looked (see [choose what a plugin does](task-plugin-settings)).
 - **A drive is getting full**, or nearly full, with what is free (see [Drive space](page-drivespace)). **Remind me in a week** puts it off, unless it gets worse.
+- **Texts to look at again**: words your players read that somebody doubted, or that changed since they were answered (see [Texts](page-texts)).
 - **Your records want a copy**, **mods ready to publish**, and **room to clear**.
 
 **Ask a session** on a crash, a failed check on GitHub or another author's changed code, where you work with AI agent sessions, sends it [with your question](task-ask-session).
@@ -52,15 +53,16 @@ see: page-sessions, page-story, task-off-to-sleep, task-first-steps, term-reposi
 The very first time, with nothing on your list yet, Home shows [First steps](task-first-steps) instead, with your sessions' line and what waits for you above them where you work with agent sessions. If **git** isn't installed, a line at the top of every page says so, with where to get it.
 
 ### Around the window
-- **The pages are listed down the left**, under Play, Code and Tools (and Agents first, where you work with [agent sessions](task-agent-features)), each with its key beside it. A number beside a page says how many things there wait on you. No number means nothing waits. **With no game on your list**, Home stands alone at the top and the other pages about games are one line, **Play**: press it to open or close them. A page's key still opens it. Once you add a game, they stand open under Play by themselves.
+- **The pages are listed down the left**, [one side at a time](task-page-list): **Agents** (where you work with [agent sessions](task-agent-features)), **Games** or **Code**, each page with its key beside it. A number beside a page says how many things there wait on you. No number means nothing waits. The number on a side's button counts what waits on its pages.
   - **Mod list:** problems and warnings in your list of active mods, plus how many mods a sort would move.
   - **Logs:** new errors the game's first run showed after your last change to the mod list.
   - **Mods:** things to do before you play (a build, changes not installed, textures to encode), updates that changed a method your mods patch, and mod settings to look at.
   - **Tests:** rows the game saw working that nobody has judged.
+  - **Texts:** those doubted, and those whose words or code changed since they were answered.
   - **Reports:** what the save checks found in your newest save, faults and things worth a look together.
   - **Decisions** and **Picks:** those waiting for your answer.
   - **About** shows a mark, not a number, when a newer version of the Companion waits.
-- **The numbers come from scans made by themselves**, which only read: when the Companion starts, on **Look again**, and when you come back to its window after five minutes or more away, such as after an update.
+- **The numbers come from scans made by themselves**, which only read: when the Companion starts, on **Look again**, and when you come back to its window after five minutes or more away, such as after an update (fifteen while a game runs).
 - **The game you are looking at is at the top**: press it to choose another, each with when you last worked on it.
 - **Settings, Mods and About are in tabs**, one part at a time; a tab says when something in it needs you.
 - **Anything that takes a while shows a progress bar**: what it is doing, the steps already done, and a count where the work can be counted (else about how long is left, from last time). A strip along the bottom follows any work, on any page.

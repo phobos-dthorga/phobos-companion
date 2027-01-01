@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { healthyKit, mockHost, sampleHome } from "./host";
+import { healthyKit, mockHost, sampleHome, toPage } from "./host";
 import { answer, askedWith, live } from "./liveHost";
 import { comeBack, halfWritten, remembers } from "./remembering";
 
@@ -109,7 +109,7 @@ async function open(page: Page, rows: unknown[] = ROWS, drawn = ["2"]) {
   });
   await live(page);
   await page.goto("/");
-  await page.getByRole("button", { name: "Tests", exact: true }).click();
+  await toPage(page, "Tests");
 }
 const shelf = (page: Page, name: RegExp) =>
   page.getByRole("group").getByRole("button", { name });
@@ -205,7 +205,7 @@ test("a note on a row stands open after a power cut, and goes with its verdict (
 }) => {
   await open(page);
   await remembers(page);
-  await page.getByRole("button", { name: "Tests", exact: true }).click();
+  await toPage(page, "Tests");
   await page.getByRole("button", { name: "Add a note" }).first().click();
   await page.locator(".note-field input").fill("The sail is torn");
   await comeBack(page);

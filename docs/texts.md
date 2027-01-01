@@ -1,7 +1,7 @@
 # Texts: is what your players read true, worth saying and plain?
 
-**Status (5 Dec 2026):** **built** in the Companion 0.146.0, on phobos-modkit 1.178.0 to 1.179.2 (`words`).
-[What comes next](#what-comes-next) waits for the owner's word.
+**Status (1 Jan 2027):** **built** in the Companion 0.146.0, on phobos-modkit 1.178.0 to 1.179.2 (`words`); Home and the page list
+count what waits since 0.253.0. The rest of [What comes next](#what-comes-next) waits for the owner's word.
 
 **The owner's request** (5 Dec 2026): "Perhaps we can add a new feature to Companion as well (maybe as a plugin?) where translatable strings
 are verified for their accuracy, notability, etc."
@@ -49,7 +49,7 @@ who knows none of our words? Each is answered yes, no or unsure.
 
 | Part | What it has |
 | --- | --- |
-| At the top | Which texts: to look at, wrong and waiting to be put right, read, or every one, each with how many. Then what was seen in them, a folder, and words to search for |
+| At the top | Which texts: to look at, doubted or changed since (0.253.0), wrong and waiting to be put right, read, or every one, each with how many. Then what was seen in them, a folder, and words to search for |
 | On the left | The texts, the ones most worth looking at first, 50 at a time and 500 at most. Each with its beginning, what was seen in it and how it stands |
 | On the right | The text as a player reads it, what was seen in it, the three questions with a note, the code or data that decides it, and what was said of it before |
 
@@ -67,8 +67,24 @@ who knows none of our words? Each is answered yes, no or unsure.
 | The window | `src/lib/texts/`. The answer just kept is shown without reading every text again |
 | What it writes | One line in `words/<repository>.jsonl` in the Companion's own folder, which the records backup copies whole |
 
-**Speed, measured on the owner's PC:** about 2 seconds for phobos-rimworld, and 1 for phobos-ostranauts (9 to 20 before the kit's 1.179.2). So
-its answer is not kept from last time, and nothing is read ahead.
+**Speed, measured on the owner's PC:** about 2 seconds for phobos-rimworld on 5 Dec 2026, when it had 13,162 texts, and about 5 on
+1 Jan 2027, when it had 27,841. So the page shows its last answer at once, and its first reading is made ahead.
+
+## How many want a look (0.253.0)
+
+**Home says it under Needs you, and the page list has the number beside Texts.** Home's button opens the page on those texts.
+
+- **Counted**: the texts somebody doubted, and those answered once whose words or code changed since. On 1 Jan 2027 that was 6 and 216
+  of phobos-rimworld's 27,841.
+- **Never counted**: the texts nobody has read (26,587), which would bury the rest, and those called wrong, which are a session's work.
+- **Nothing shows at none**, or where a game's texts cannot be read.
+- **It costs Home nothing.** The number comes from the page's own opening question: first its last answer, then a reading made ahead,
+  one repository at a time, behind everything a page asks. Keeping an answer on the page brings the number down at once.
+
+| How | Where |
+| --- | --- |
+| The count | `shell/waiting.svelte.ts` (`scanTexts`, `heardTexts`); `texts/again.svelte.ts` holds it for each game |
+| Home's line | `texts/TextsNote.svelte`, to `show=again` of the page ([cross-links.md](cross-links.md)) |
 
 ## What a new behaviour must answer
 
@@ -77,7 +93,7 @@ its answer is not kept from last time, and nothing is read ahead.
 | What does it let the person do? | Read what their players read, beside what the mod does, and say what is wrong in a press or two |
 | What does it stop? | A text that describes how something worked three versions ago, with nobody the wiser |
 | How does it change the way they work? | Texts are looked at when they change, not when a player complains |
-| What outside it notices? | The session that puts the text right. Home does not count what waits yet (slice 2) |
+| What outside it notices? | The session that puts the text right, and Home and the page list, which count what wants another look |
 
 **Risk: low.** It reads, and writes one line at a time into the Companion's own folder. No setting is needed to switch it off.
 
@@ -111,7 +127,7 @@ Each slice is its own version and waits for the owner's word.
 | Slice | What | Needs |
 | --- | --- | --- |
 | 1 | The page: the list, one text with its proof, the answer | **Built**, 0.146.0 |
-| 2 | The rest of the Companion knows: Home counts what waits, and the code viewer says that a changed line decides a judged text | The kit's `list --shown-by`, which is there |
+| 2 | The rest of the Companion knows: Home counts what waits (**built**, 0.253.0), and the code viewer says that a changed line decides a judged text (to come) | The kit's `list --shown-by`, which is there |
 | 3 | **The same words said many times, judged once.** Several vehicles share one sentence today, and each is asked about by itself | A choice: the same words can be true of one thing and wrong of another |
 | 4 | **Translations compared with the language they are from**: missing, left over, a placeholder lost, older than the text it is from | Work in the kit first. Our mods have no translations today, so this waits until one has |
 
@@ -126,5 +142,5 @@ says so in words when a game has no such file**, as the other pages do.
 - **The owner's**: that texts are checked for accuracy, notability "etc.", that it is a page in the Companion, and that sessions read texts as they
   touch them.
 - **The agent's, to revise**: the third question (plain), yes, no and unsure, that the owner's answer outweighs every session's, that a session
-  must name the line it read, everything under [The page](#the-page), the name Texts, **Shift + T**, **Y**, 50 texts at a time,
+  must name the line it read, everything under [The page](#the-page) and [How many want a look](#how-many-want-a-look-02530), the name Texts, **Shift + T**, **Y**, 50 texts at a time,
   folders by their first two, and the order of the slices.

@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { healthyKit, mockHost, openTab, sampleHome } from "./host";
+import { healthyKit, mockHost, openTab, sampleHome, toPage } from "./host";
 
 /** Plugins a person adds from a file (0.134.0): looking, installing, allowing, going back and removing. Invented data. */
 const ID = "org.example.weather";
@@ -414,7 +414,7 @@ test.describe("Plugins you add", () => {
         },
       },
     });
-    await page.getByRole("button", { name: "Reports", exact: true }).click();
+    await toPage(page, "Reports");
     const question = page.getByRole("button", { name: /Is it raining/ });
     await expect(question).toContainText(
       "From the plugin Weather. Goes online.",

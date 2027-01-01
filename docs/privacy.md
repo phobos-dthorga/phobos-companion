@@ -59,6 +59,8 @@ hidden, and only their count is said.
 - **What you have half written** (a message, an answer, a note, a change not saved) is kept in this program's own folder, with the page you
   were on, until you finish it or let it go. **A password, a key or what stands in a secret box never is.** Settings, Games lists it all,
   and can turn it off. Copies of your records hold it too.
+- **Search** reads agents' notes and your conversations only once you switch each on ([docs/search.md](search.md)). Agent
+  sessions may search them only with a third switch, and what one finds goes to its AI service.
 - It never sends your files, saves, logs, notes or pictures anywhere by itself.
 - **Open in Visual Studio Code** and **Open in Chat** hand a note or a handoff to a program on your computer, filled in. That program
   sends it, under its own terms, only when you press send there.

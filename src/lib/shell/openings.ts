@@ -57,6 +57,7 @@ const NOT_THE_PAGES: readonly string[] = [
   "page_opened",
   "page_put_aside",
   "activity",
+  "quiet_status",
   "pages_kept",
   "look_for_changes",
   "reopening_at",

@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { asks, healthyKit, mockHost, sampleHome } from "./host";
+import { asks, healthyKit, mockHost, sampleHome, toPage } from "./host";
 import { askedWith, live } from "./liveHost";
 
 const CONTROL_MIN_PX = 44;
@@ -296,7 +296,7 @@ async function openCodeMap(
   } as Parameters<typeof mockHost>[1]);
   if (counted) await live(page);
   await page.goto("/");
-  await page.getByRole("button", { name: "Code map", exact: true }).click();
+  await toPage(page, "Code map");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "How First Sample's code fits together",
   );
@@ -630,12 +630,7 @@ test.describe("What is missing from one part of the Code map", () => {
         { "connections:summary": lacking(sampleSummary, [...limits]) },
         true,
       );
-      const go = (to: string) =>
-        page
-          .getByRole("navigation")
-          .getByRole("button", { name: to, exact: true })
-          .first()
-          .click();
+      const go = (to: string) => toPage(page, to);
       const summaries = async () =>
         (await askedWith(page, "connections")).filter(
           (given) => given.kind === "summary",

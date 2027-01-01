@@ -1,4 +1,6 @@
-import type { GameFiles, Since } from "./types";
+import type { Tab } from "../shell/tabs";
+import type { Shot } from "./shots";
+import type { GameExtras, GameFiles, MadeThing, Since } from "./types";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -42,4 +44,35 @@ export function spaceRows(
     .slice(0, top);
   const largest = Math.max(1, ...rows.map((r) => r.bytes));
   return rows.map((r) => ({ ...r, share: r.bytes / largest }));
+}
+
+/** A start's length in its parts, for "3 min 25 s", or "42 s" under a minute. */
+export function startParts(seconds: number): {
+  minutes: number;
+  seconds: number;
+} {
+  const whole = Math.round(seconds);
+  return { minutes: Math.floor(whole / 60), seconds: whole % 60 };
+}
+
+/** Which of the page's tabs this game has (0.253.0): its files always, and each of the others only where the kit found it. */
+export function tabsFor(tabs: Tab[], extras: GameExtras | null): Tab[] {
+  const has: Record<string, boolean> = {
+    starts: extras?.starts != null,
+    made: extras?.made != null,
+  };
+  return tabs.filter((tab) => !tab.sometimes || has[tab.id]);
+}
+
+/** What was made, as a picture the page can draw small and open whole; null where the game saved none beside it. */
+export function pictureOf(made: MadeThing): Shot | null {
+  return made.picture
+    ? {
+        path: made.picture,
+        name: made.name,
+        bytes: made.bytes,
+        taken: Math.floor(Date.parse(made.saved) / 1000),
+        source: made.path,
+      }
+    : null;
 }

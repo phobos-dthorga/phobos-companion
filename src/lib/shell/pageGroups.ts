@@ -1,106 +1,175 @@
 import type { PageName } from "../navigation/place";
 
 /**
- * The page list's groups (0.22.0; down the left side since 0.66.0): the agent sessions at work first (0.238.0, the owner's card of 30 Dec
- * 2026: a group of its own above Play "when a second page exists", which The night's story is), what you play with, the code behind it and the tools' own
- * pages. Each group has its own colour (0.126.0; the owner's colour round of 29 Nov 2026, "By group"), one of the theme's chart
- * colours by role, never a colour itself: the open page's colour is `--page-hue`, drawn as lines at every amount of colour and as
- * shades from Medium up. The theme checks hold words to each chart colour's shade.
+ * The page list, sorted by what the person is doing (0.253.0; the owner's card of 1 Jan 2027, "Too many at once, Pages are in odd groups,
+ * Game and agent work mix", and "Just build your best one"). Home and Search stand at the top and the program's own pages at the foot,
+ * always. Between them is one of three sides: the agent sessions, the games, or the code. Each side has its own colour (0.126.0; the
+ * owner's colour round of 29 Nov 2026), one of the theme's chart colours by role, never a colour itself: the open page's colour is
+ * `--page-hue`. The theme checks hold words to each chart colour's shade.
  */
-export type PageGroup = {
-  id: "agents" | "play" | "code" | "tools" | "plugins";
-  /** The group's name, as a message key (written out, so the catalogue check finds each). */
+export type Hue =
+  "series_1" | "series_2" | "series_7" | "series_3" | "series_5";
+
+export type SideId = "sessions" | "games" | "code";
+
+/** A few pages under one small heading. Names are message keys, written out so the catalogue check finds each. */
+export type PageGroup = { id: string; words: string; pages: PageName[] };
+
+export type Side = {
+  id: SideId;
   words: string;
-  /** The theme role the group's pages are coloured with. */
-  hue: "series_1" | "series_2" | "series_7" | "series_3" | "series_5";
-  pages: PageName[];
+  hue: Hue;
+  groups: PageGroup[];
 };
 
-export const PAGE_GROUPS: PageGroup[] = [
+export const SIDES: Side[] = [
   {
-    id: "agents",
-    words: "pages-group-agents",
+    id: "sessions",
+    words: "pages-side-sessions",
     hue: "series_2",
-    pages: ["sessions", "story"],
+    groups: [
+      {
+        id: "at-work",
+        words: "pages-group-at-work",
+        pages: ["sessions", "story", "chat"],
+      },
+      {
+        id: "yours",
+        words: "pages-group-yours",
+        pages: ["decisions", "designs", "picks"],
+      },
+    ],
   },
   {
-    id: "play",
-    words: "pages-group-play",
+    id: "games",
+    words: "pages-side-games",
     hue: "series_1",
-    pages: [
-      "home",
-      "mods",
-      "modlist",
-      "publish",
-      "tests",
-      "logs",
-      "memory",
-      "performance",
-      "gamefiles",
-      "saves",
-      "plans",
-      "works",
-      "explorer",
-      "atlas",
+    groups: [
+      {
+        id: "mods",
+        words: "pages-group-mods",
+        pages: ["mods", "modlist", "gamefiles"],
+      },
+      {
+        id: "world",
+        words: "pages-group-world",
+        pages: ["saves", "atlas", "plans", "works"],
+      },
+      {
+        id: "running",
+        words: "pages-group-running",
+        pages: ["logs", "performance", "memory", "explorer"],
+      },
     ],
   },
   {
     id: "code",
-    words: "pages-group-code",
+    words: "pages-side-code",
     hue: "series_7",
-    pages: ["changes", "timeline", "codemap", "makeup", "codehealth", "texts"],
-  },
-  {
-    id: "tools",
-    words: "pages-group-tools",
-    hue: "series_3",
-    pages: [
-      "search",
-      "reports",
-      "chat",
-      "settings",
-      "safecopies",
-      "drivespace",
-      "decisions",
-      "picks",
-      "designs",
-      "about",
-      "guide",
+    groups: [
+      {
+        id: "history",
+        words: "pages-group-history",
+        pages: ["changes", "timeline"],
+      },
+      {
+        id: "ready",
+        words: "pages-group-ready",
+        pages: ["tests", "texts", "publish"],
+      },
+      {
+        id: "inside",
+        words: "pages-group-inside",
+        pages: ["codemap", "makeup", "codehealth"],
+      },
     ],
   },
 ];
 
-/** A group as the page list draws it: Home stands alone with no name, and a folded group is one line that opens on a press. */
-export type RailGroup = PageGroup & { shape: "group" | "alone" | "folded" };
+/** The program's own pages, and their colour: in view whichever side is shown. */
+export const OWN_HUE: Hue = "series_3";
+export const TOP_PAGES: PageName[] = ["home", "search"];
+/** Kept as one line that opens on a press: looked at now and then, never on the way to something else. */
+export const TOOL_PAGES: PageName[] = ["reports", "safecopies", "drivespace"];
+export const FOOT_PAGES: PageName[] = ["settings", "guide", "about"];
+
+/** The pages plugins bring (0.135.0): a group of its own, there only while a plugin that is on has one; only the plugins know their names. */
+export const PLUGIN_HUE: Hue = "series_5";
+
+/** The side a page is on; none for the pages that are always in view. */
+export function sideOf(page: PageName): SideId | null {
+  return (
+    SIDES.find((side) => side.groups.some((g) => g.pages.includes(page)))?.id ??
+    null
+  );
+}
+
+/** A side without the pages that are hidden, and without a group that has none left. */
+export function shownSide(side: Side, hidden: readonly PageName[]): Side {
+  const groups = side.groups
+    .map((group) => ({
+      ...group,
+      pages: group.pages.filter((page) => !hidden.includes(page)),
+    }))
+    .filter((group) => group.pages.length > 0);
+  return { ...side, groups };
+}
+
+/** The sides that have a page to show, in their order. */
+export function shownSides(hidden: readonly PageName[]): Side[] {
+  return SIDES.map((side) => shownSide(side, hidden)).filter(
+    (side) => side.groups.length > 0,
+  );
+}
+
+export function pagesOf(side: Side): PageName[] {
+  return side.groups.flatMap((group) => group.pages);
+}
 
 /**
- * The groups the page list draws, without the pages that are hidden. With no game on the list (0.243.0; the owner's cards of 31 Dec
- * 2026, "Fold Play into one line" and "Alone at the top"), Home stands alone above the rest, since its first steps serve everyone, and
- * the other pages about games are one line.
+ * The side shown: the one asked for while it has pages. Otherwise the agent sessions, which the Companion is for first; then the games,
+ * unless the list holds none; then the code.
  */
-export function railGroups(
-  hidden: readonly PageName[],
+export function sideShown(
+  sides: readonly Side[],
+  asked: string | null,
   noGame: boolean,
-): RailGroup[] {
-  const groups: RailGroup[] = PAGE_GROUPS.map((group) => ({
-    ...group,
-    shape: "group",
-    pages: group.pages.filter((page) => !hidden.includes(page)),
-  }));
-  if (!noGame) return groups.filter((group) => group.pages.length > 0);
-  const play = groups.find((group) => group.id === "play")!;
-  return [
-    { ...play, shape: "alone" as const, pages: ["home" as const] },
-    ...groups.map((group) =>
-      group === play
-        ? {
-            ...play,
-            shape: "folded" as const,
-            pages: play.pages.filter((page) => page !== "home"),
-          }
-        : group,
-    ),
-  ].filter((group) => group.pages.length > 0);
+): SideId | null {
+  const has = (id: string | null) => sides.find((side) => side.id === id)?.id;
+  return (
+    has(asked) ??
+    has("sessions") ??
+    (noGame ? undefined : has("games")) ??
+    has("code") ??
+    has("games") ??
+    null
+  );
+}
+
+/**
+ * What a game's tools must have for a page to show anything, as the kit's manifest names it (`surface`). Any one is enough. A page that is
+ * not here works for every game.
+ */
+export const PAGE_SURFACES: Partial<Record<PageName, string[]>> = {
+  saves: ["save"],
+  atlas: ["globe", "atlas"],
+  plans: ["plans"],
+  works: ["works"],
+  performance: ["performance"],
+  memory: ["memory-watch"],
+  explorer: ["look-inside"],
+};
+
+/**
+ * The pages this game's tools have nothing for (the owner, 1 Jan 2027: "can it be enabled when Rimworld is only selected"). They leave the
+ * page list, since they cannot exist for this game (the strong reason `rules/designs.md` asks for); a key or a link still opens one,
+ * and it says why it is empty. While what the game's tools have is not known, nothing is left out.
+ */
+export function unserved(surfaces: readonly string[] | null): PageName[] {
+  if (surfaces === null) return [];
+  return (Object.entries(PAGE_SURFACES) as [PageName, string[]][])
+    .filter(([, any]) => !any.some((one) => surfaces.includes(one)))
+    .map(([page]) => page);
 }
 
 /** A role as the CSS variable the theme sets for it. */
@@ -108,27 +177,9 @@ export function roleVariable(role: string): string {
   return `var(--colour-${role.replaceAll("_", "-")})`;
 }
 
-/**
- * The pages plugins bring (0.135.0): a group of its own, last, there only while a plugin that is on has a page, and listed from
- * `pluginPages`, since only the plugins know their names.
- */
-export const PLUGIN_GROUP: PageGroup = {
-  id: "plugins",
-  words: "pages-group-plugins",
-  hue: "series_5",
-  pages: ["plugin"],
-};
-
-/** The group a page is listed in; Home's for a page in none. */
-export function groupOf(page: PageName): PageGroup {
-  if (page === "plugin") return PLUGIN_GROUP;
-  return (
-    PAGE_GROUPS.find((g) => g.pages.includes(page)) ??
-    PAGE_GROUPS.find((g) => g.id === "play")!
-  );
-}
-
 /** The open page's colour, as the CSS the window sets for `--page-hue`. */
 export function pageHue(page: PageName): string {
-  return roleVariable(groupOf(page).hue);
+  if (page === "plugin") return roleVariable(PLUGIN_HUE);
+  const side = sideOf(page);
+  return roleVariable(SIDES.find((one) => one.id === side)?.hue ?? OWN_HUE);
 }

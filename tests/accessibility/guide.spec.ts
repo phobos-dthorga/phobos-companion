@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { healthyKit, mockHost, sampleHome } from "./host";
+import { healthyKit, mockHost, sampleHome, toPage } from "./host";
 
 /** The Guide (0.34.0): F1, search, links, Take me there and Back. Its entries are the real ones, built into the window. */
 async function open(page: Page) {
@@ -49,10 +49,7 @@ for (const [name, viewport] of [
       page,
     }) => {
       await open(page);
-      await page
-        .getByRole("group", { name: "Tools" })
-        .getByRole("button", { name: "Guide", exact: true })
-        .click();
+      await toPage(page, "Guide");
       await page.getByLabel("Search the Guide").fill("go back");
       await expect(
         page
@@ -123,7 +120,7 @@ test("a page with nothing to read says what a repository needs, in the Guide (0.
     test_lists: { result: [] },
   });
   await page.goto("/");
-  await page.getByRole("button", { name: "Tests", exact: true }).click();
+  await toPage(page, "Tests");
   await expect(page.locator("main")).toContainText("config/test-evidence.json");
   await page
     .getByRole("button", {

@@ -3,8 +3,9 @@ import type { Failed } from "../shell/types";
 /** How the words match (phobos-modkit `search`): whole words, or any three letters or more. */
 export type Mode = "words" | "letters";
 
-/** Where a search looks first (`docs/search.md`): the page you came from, play, code, help, or everywhere. */
-export type Context = "page" | "play" | "code" | "help" | "everywhere";
+/** Where a search looks first (`docs/search.md`): the page you came from, play, code, help, your own records, or everywhere. */
+export type Context =
+  "page" | "play" | "code" | "help" | "records" | "everywhere";
 
 /** What a match opens, as the tool kit names it: never a page, so the window decides where it goes. */
 export type Target =
@@ -14,6 +15,84 @@ export type Target =
   | { kind: "recording"; recording: string; label?: string; method: string }
   | { kind: "file"; repository: string; path: string; line: number }
   | { kind?: undefined };
+
+/** What a match in the person's own records is (0.253.0; phobos-modkit `record-search`), and what is known of it. */
+export type OwnTarget =
+  | {
+      kind: "doc";
+      repository: string;
+      game: string | null;
+      path: string;
+      line: number;
+      title: string;
+      above: string[];
+    }
+  | {
+      kind: "entry";
+      repository: string;
+      game: string | null;
+      changelog: string;
+      product: string;
+      version: string;
+      section: string;
+      lead: string;
+      title: string;
+    }
+  | {
+      kind: "card";
+      repository: string;
+      id: string;
+      /** Whether the card is still on the Decisions page. */
+      standing: boolean;
+      title: string;
+      asked?: string | null;
+      at: string | null;
+    }
+  | {
+      kind: "handoff";
+      id: string;
+      title: string;
+      at: string | null;
+      taken?: string | null;
+    }
+  | { kind: "note"; program: string; title: string; at: string; line: number }
+  | {
+      kind: "chat";
+      program: string;
+      session: string;
+      title: string;
+      began: string | null;
+      at: string | null;
+      who?: "person" | "agent";
+    };
+
+/** One entry in the reading panel: the match, or what stands before or after it. */
+export type OpenedPart = {
+  spot: number;
+  name: string;
+  text: string;
+  label: string;
+  kind: string;
+  here: boolean;
+  cut: boolean;
+  target: OwnTarget;
+};
+
+/** A match with what stands around it; `before` and `after` are how many more there are on each side. */
+export type Opened = {
+  found: boolean;
+  source: string;
+  title: string;
+  group: string;
+  kind: string;
+  target: OwnTarget;
+  items: OpenedPart[];
+  before: number;
+  after: number;
+};
+
+/** The person's switches: the two private sources, and whether agent sessions may search those that are on. */
+export type Switches = { notes: boolean; chats: boolean; sessions: boolean };
 
 /** Where the words stand in a piece of text: [start, end] in characters. */
 export type Spans = [number, number][];
@@ -28,7 +107,10 @@ export type Match = {
   package: string;
   kind: string;
   defType: string;
-  target: Target;
+  target: Target | OwnTarget;
+  /** What a match of the person's own records is in, and where: what its reading panel is opened with (0.253.0). */
+  unit?: string;
+  spot?: number;
   whole: boolean;
   marks: { name: Spans; label: Spans; text: Spans };
 };
@@ -43,6 +125,8 @@ export type KitSource = {
   asked: boolean;
   available: boolean;
   reason?: string;
+  /** Switched off by the person (0.253.0). */
+  off?: boolean;
   built?: boolean;
   builtAt?: string | null;
   entries?: number;
@@ -82,6 +166,7 @@ export type SourceState = {
   entries?: number;
   current?: boolean;
   state?: "built" | "reused" | "failed";
+  off?: boolean;
   seconds?: number;
 };
 

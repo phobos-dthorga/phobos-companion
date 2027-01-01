@@ -1,7 +1,12 @@
 import { matches, type Candidate, type Kind } from "../navigation/goto";
-import { place, type PageName, type Place } from "../navigation/place";
-import { PAGE_GROUPS } from "../shell/pageGroups";
-import type { Context, Group, Spans, Target } from "./types";
+import {
+  PAGE_NAMES,
+  place,
+  type PageName,
+  type Place,
+} from "../navigation/place";
+import { sideOf } from "../shell/pageGroups";
+import type { Context, Group, OwnTarget, Spans, Target } from "./types";
 
 /**
  * The Search page's own arithmetic (0.160.0; `docs/search.md`): which sources a context holds, where the search starts, a match's
@@ -14,6 +19,7 @@ export const CONTEXTS: Context[] = [
   "play",
   "code",
   "help",
+  "records",
   "everywhere",
 ];
 
@@ -23,6 +29,7 @@ export const CONTEXT_WORDS: Record<Context, string> = {
   play: "search-context-play",
   code: "search-context-code",
   help: "search-context-help",
+  records: "search-context-records",
   everywhere: "search-context-everywhere",
 };
 
@@ -91,11 +98,11 @@ export const OWN_KINDS: Kind[] = [
 
 /** Where a new search starts: the part of the program the person came from (the owner's choice); everywhere when unknown. */
 export function startingContext(from: string | undefined): Context {
-  const group = PAGE_GROUPS.find((g) =>
-    (g.pages as string[]).includes(from ?? ""),
-  );
-  if (!group) return "everywhere";
-  return group.id === "play" ? "play" : group.id === "code" ? "code" : "help";
+  if (!(PAGE_NAMES as readonly string[]).includes(from ?? ""))
+    return "everywhere";
+  if (from === "home") return "play";
+  const side = sideOf(from as PageName);
+  return side === "games" ? "play" : side === "code" ? "code" : "help";
 }
 
 /** A context named in an address, or where it starts. */
@@ -166,7 +173,7 @@ export function ownSources(
 /** The words without the tool kit's filters, for matching Go to anything's things, which have no mods or kinds to filter by. */
 export function plainWords(words: string): string {
   return words
-    .replace(/\b(?:mod|kind|in|id|def):(?:"[^"]*"|\S+)/gi, " ")
+    .replace(/\b(?:mod|repo|kind|in|id|def):(?:"[^"]*"|\S+)/gi, " ")
     .replace(/"/g, " ")
     .split(/\s+/)
     .filter(Boolean)
@@ -176,7 +183,7 @@ export function plainWords(words: string): string {
 
 /** Whether the words carry a filter, so Go to anything's things (which none of them fit) are left out. */
 export function hasFilter(words: string): boolean {
-  return /\b(?:mod|kind|in|id|def):(?:"[^"]*"|\S+)/i.test(words);
+  return /\b(?:mod|repo|kind|in|id|def):(?:"[^"]*"|\S+)/i.test(words);
 }
 
 /** Text cut into pieces at its marks, so the words found show in place with the page's own marks, never as markup. */
@@ -198,7 +205,10 @@ export function pieces(
 }
 
 /** Where a match of the tool kit opens; null for a setting, which opens in the person's editor instead. */
-export function placeOfTarget(game: string, target: Target): Place | null {
+export function placeOfTarget(
+  game: string,
+  target: Target | OwnTarget,
+): Place | null {
   switch (target.kind) {
     case "def":
       return place("reports", game, {

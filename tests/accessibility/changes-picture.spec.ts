@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { healthyKit, mockHost, sampleHome } from "./host";
+import { healthyKit, mockHost, sampleHome, toPage } from "./host";
 
 /** The Changes page's clutch (0.241.0): a version is an egg, an entry a band of its shell, and the next page a nest further back. */
 
@@ -66,6 +66,7 @@ async function open(page: Page, width = 1920) {
           repository: "first-mods",
           title: "In-game test pass",
           rows: [row("SB1"), row("SB2")],
+          waiting: { "Sample Boats": { "0.12.0": ["SB1", "SB2"] } },
           unrowed: [],
           order_problems: [],
           command_line: "",
@@ -74,7 +75,7 @@ async function open(page: Page, width = 1920) {
     },
   } as never);
   await page.goto("/");
-  await page.getByRole("button", { name: "Changes", exact: true }).click();
+  await toPage(page, "Changes");
   await expect(nest(page)).toBeVisible();
 }
 

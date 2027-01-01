@@ -1,6 +1,6 @@
 import { dayOf } from "../shell/dates";
 export { dayOf, dayWords, shortDay, timeWords } from "../shell/dates";
-import type { Fact, FactKind, StoodEntry } from "./types";
+import type { Fact, FactKind, GameCrash, StoodEntry } from "./types";
 
 /** How a kind of fact is shown: its colour's role, and how much it says about a day (the strongest shows in a lane). */
 export type KindLook = {
@@ -12,6 +12,7 @@ export type KindLook = {
 export const KIND_LOOKS: Record<FactKind, KindLook> = {
   "version-released": { tone: "success", weight: 100 },
   "product-ended": { tone: "risk", weight: 95 },
+  crashed: { tone: "risk", weight: 92 },
   installed: { tone: "comparison", weight: 90 },
   "went-back": { tone: "comparison", weight: 88 },
   "version-written": { tone: "accent", weight: 80 },
@@ -95,6 +96,17 @@ export function laneNamer(facts: Fact[]): (fact: Fact) => string | null {
 
 export function showingFilter(showing: Showing): (fact: Fact) => boolean {
   return showing === "all" ? () => true : (fact) => fact.source === showing;
+}
+
+/** The game's crashes as facts of this PC (0.253.0): of the game as a whole, since a crash file names no mod as its cause. */
+export function crashFacts(crashes: readonly GameCrash[]): Fact[] {
+  return crashes.map((crash) => ({
+    kind: "crashed",
+    time: crash.time,
+    source: "log",
+    summary: crash.says,
+    crash: crash.path,
+  }));
 }
 
 /** Facts grouped by day, newest day first, each day's facts newest first. */

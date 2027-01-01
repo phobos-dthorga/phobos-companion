@@ -36,6 +36,8 @@
   import { prepareFault } from "../ai/desktopClient";
   import { ai, loadAi } from "../ai/state.svelte";
   import { thisPage } from "../shell/thisPage.svelte";
+  import { lineOf, loadLines } from "../known/known.svelte";
+  import StatementLine from "../known/StatementLine.svelte";
 
   const { here, setFocus, readsAgain, quietly, lockWhile } = thisPage();
 
@@ -102,7 +104,12 @@
   }
 
   void read();
-  readsAgain(["game"], read);
+  // Each error's one line (0.253.0, docs/joined-statements.md), read behind the page.
+  $effect(() => void loadLines(game.id, "faults"));
+  readsAgain(["game"], () => {
+    void loadLines(game.id, "faults", null, true);
+    return read();
+  });
 
   const data = $derived(
     reading.state === "ready" && reading.reading.available
@@ -420,6 +427,13 @@
               >
               <span class="count">{signature.count}×</span>
               <span class="headline">{signature.signature}</span>
+              <!-- Text, as the row is one press already: opening it is what the panel follows. -->
+              <span class="known-line">
+                <StatementLine
+                  line={lineOf(game.id, { kind: "faults", id: signature.id })}
+                  name={t("about-thing-fault")}
+                />
+              </span>
             </summary>
             <div class="detail">
               <p class="small muted">
@@ -634,6 +648,14 @@
     min-height: var(--control-min);
     padding: 8px 12px;
     cursor: pointer;
+  }
+
+  .known-line {
+    flex-basis: 100%;
+  }
+
+  .known-line:empty {
+    display: none;
   }
 
   .headline {

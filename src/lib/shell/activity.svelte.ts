@@ -17,6 +17,8 @@ export type Job = {
   command: string;
   begun: number;
   progress: ProgressState;
+  /** Asked ahead by the program itself (0.253.0), and nothing heard of it yet: it waits for its turn, or rests while a game runs. */
+  waits: boolean;
 };
 
 export type Finished = {
@@ -36,25 +38,40 @@ let next = 1;
 /** Work shorter than this never shows on the strip, and never replaces the last finished one it shows. */
 export const SHOW_AFTER_MS = 600;
 
-/** A request has been asked. */
-export function begin(command: string, now = Date.now()): number {
+/** A request has been asked; `ahead` when the program asks it by itself. */
+export function begin(
+  command: string,
+  now = Date.now(),
+  ahead = false,
+): number {
   const id = next++;
   // A page often asks from inside one of its effects: the job list is read and written untracked, or that effect would depend
   // on the list it just changed and run again forever.
   untrack(() => {
     activity.jobs = [
       ...activity.jobs,
-      { id, command, begun: now, progress: started() },
+      { id, command, begun: now, progress: started(), waits: ahead },
     ];
   });
   return id;
 }
 
-/** A progress line came for a job. */
-export function hear(id: number, message: ProgressMessage): void {
+/** A progress line came for a job. One asked ahead is timed from its first, so its wait is never taken for work. */
+export function hear(
+  id: number,
+  message: ProgressMessage,
+  now = Date.now(),
+): void {
   untrack(() => {
     activity.jobs = activity.jobs.map((job) =>
-      job.id === id ? { ...job, progress: heard(job.progress, message) } : job,
+      job.id === id
+        ? {
+            ...job,
+            begun: job.waits ? now : job.begun,
+            waits: false,
+            progress: heard(job.progress, message),
+          }
+        : job,
     );
   });
 }

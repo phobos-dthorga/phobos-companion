@@ -1,7 +1,14 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { healthyKit, mockHost, openTab, pluginsWith, sampleHome } from "./host";
+import {
+  healthyKit,
+  mockHost,
+  openTab,
+  pluginsWith,
+  sampleHome,
+  toPage,
+} from "./host";
 
 const ALL = [
   "agent-sessions",
@@ -63,10 +70,16 @@ test.describe("Plugins", () => {
       await expect(bar.getByRole("button", { name, exact: true })).toHaveCount(
         0,
       );
-    for (const name of ["Home", "Changes", "Timeline", "Settings", "Guide"])
+    for (const name of ["Home", "Settings", "Guide"])
       await expect(bar.getByRole("button", { name, exact: true })).toHaveCount(
         1,
       );
+    for (const name of ["Publish", "Changes", "Timeline"]) {
+      await bar.getByRole("button", { name: "Code", exact: true }).click();
+      await expect(bar.getByRole("button", { name, exact: true })).toHaveCount(
+        name === "Publish" ? 0 : 1,
+      );
+    }
     await page.locator("main").click({ position: { x: 5, y: 5 } });
     await page.keyboard.press("Shift+W");
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
@@ -98,11 +111,10 @@ test.describe("Plugins", () => {
     await audit(page);
     await panel.getByRole("button", { name: "Always" }).click();
     await expect(panel.getByRole("status")).toContainText("is on now.");
-    await expect(
-      page
-        .getByRole("navigation", { name: /pages/i })
-        .getByRole("button", { name: "Safe copies", exact: true }),
-    ).toHaveCount(1);
+    await toPage(page, "Safe copies");
+    await expect(page.getByRole("heading", { level: 1 })).not.toContainText(
+      "is off",
+    );
   });
 
   test("with every plugin off, the records still want a copy and can have one", async ({

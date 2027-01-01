@@ -1,7 +1,14 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { asks, healthyKit, mockHost, SAMPLE_PNG, sampleHome } from "./host";
+import {
+  asks,
+  healthyKit,
+  mockHost,
+  SAMPLE_PNG,
+  sampleHome,
+  toPage,
+} from "./host";
 import { answer, askedWith, live } from "./liveHost";
 import { comeBack, halfWritten, remembers } from "./remembering";
 
@@ -539,7 +546,7 @@ async function open(page: Page, replies: Record<string, unknown> = {}) {
       return invoke(command, args);
     };
   });
-  await page.getByRole("button", { name: "Mod list", exact: true }).click();
+  await toPage(page, "Mod list");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "First Sample",
   );
@@ -1424,7 +1431,7 @@ test("Look again on Edit the list shows a new mod, keeps what is unsaved, and le
   await open(page);
   await live(page);
   await page.reload();
-  await page.getByRole("button", { name: "Mod list", exact: true }).click();
+  await toPage(page, "Mod list");
   await page.getByRole("tab", { name: "Edit the list", exact: true }).click();
   const off = page.getByRole("listbox", { name: "Mods switched off" });
   const on = page.getByRole("listbox", {
@@ -1532,7 +1539,7 @@ test.describe("A sort with something it could not read (0.229.0)", () => {
     await open(page);
     await live(page);
     await page.reload();
-    await page.getByRole("button", { name: "Mod list", exact: true }).click();
+    await toPage(page, "Mod list");
     await toSort(page);
     await expect(page.getByText("1 mod of 5 moves.")).toBeVisible();
     await expect(order(page)).toHaveCount(0);
@@ -1558,12 +1565,7 @@ test.describe("A sort with something it could not read (0.229.0)", () => {
       });
       await live(page);
       await page.reload();
-      const go = (to: string) =>
-        page
-          .getByRole("navigation")
-          .getByRole("button", { name: to, exact: true })
-          .first()
-          .click();
+      const go = (to: string) => toPage(page, to);
       const heading = page.getByRole("heading", {
         name: "What the sorter reads",
       });
@@ -1600,7 +1602,7 @@ test.describe("A check with something it could not read (0.230.0)", () => {
     await open(page, { mod_list_check: { result: lackingCheck() } });
     await live(page);
     await page.reload();
-    await page.getByRole("button", { name: "Mod list", exact: true }).click();
+    await toPage(page, "Mod list");
     await expect(warned(page)).toHaveCount(1);
     await answer(page, { mod_list_check: { ...check, limits: [] } });
     await page.getByRole("button", { name: "Check again" }).click();
@@ -1619,7 +1621,7 @@ test("a list being changed is back after a power cut, and waits when the list it
   await open(page);
   await live(page);
   await remembers(page);
-  await page.getByRole("button", { name: "Mod list", exact: true }).click();
+  await toPage(page, "Mod list");
   await page.getByRole("tab", { name: "Edit the list", exact: true }).click();
   const off = page.getByRole("listbox", { name: "Mods switched off" });
   const on = page.getByRole("listbox", {
@@ -1657,7 +1659,7 @@ test("a name half typed for a saved list is back after a power cut (0.248.0)", a
 }) => {
   await open(page);
   await remembers(page);
-  await page.getByRole("button", { name: "Mod list", exact: true }).click();
+  await toPage(page, "Mod list");
   await page.getByRole("tab", { name: "Saved lists", exact: true }).click();
   const name = page.getByLabel("Name", { exact: true });
   await name.fill("Before the war");

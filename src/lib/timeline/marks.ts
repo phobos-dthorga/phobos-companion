@@ -302,6 +302,23 @@ const KINDS: Record<string, Shape[]> = {
     { as: "ink", d: "M0 -7A7 7 0 1 1 -0.1 -7Z" },
     { as: "night", d: "M0 -6.4C2.6 -2 2.6 2 0 6.4C-2.6 2 -2.6 -2 0 -6.4Z" },
   ],
+  // A mast split by lightning.
+  crashed: [
+    { as: "wood", d: "M-13 14L-9.4 6.4H9.4L13 14Z" },
+    {
+      as: "wood",
+      d: "M-6.4 7L-4.6 -9.4L-2 -6.6L-3 7ZM6.6 7L8 -3.4L4.6 -1L3.4 7Z",
+    },
+    {
+      as: "ink",
+      d: "M5.4 -16L-5 -1.4H0.4L-3.6 12L8 -5.4H2L9.6 -16Z",
+    },
+    {
+      as: "pale",
+      d: "M-12 -6L-8.6 -4.4M11.6 -9L14.6 -11M11 2.4L14.4 3.6",
+      line: 1.5,
+    },
+  ],
   // A kind this page has no words for: a message in a bottle.
   other: [
     { as: "wood", d: "M8.4 -12.4L12.4 -8.4L9.8 -5.8L5.8 -9.8Z" },

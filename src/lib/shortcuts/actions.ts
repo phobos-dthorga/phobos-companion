@@ -276,6 +276,20 @@ export const ACTIONS: Action[] = [
     defaultKey: "v",
     words: "shortcut-page-explorer",
   },
+  /** The page list's next side (0.253.0): every single key was taken, and this one is near in both sets. */
+  {
+    id: "page-list.next-side",
+    scope: "everywhere",
+    defaultKey: "Alt+t",
+    words: "shortcut-page-list-next-side",
+  },
+  /** About this, at the top of the panel, and back (0.253.0): Shift + I, which its design named, went to Plans since. */
+  {
+    id: "about.this",
+    scope: "everywhere",
+    defaultKey: "Alt+v",
+    words: "shortcut-about-this",
+  },
   {
     id: "game.previous",
     scope: "everywhere",

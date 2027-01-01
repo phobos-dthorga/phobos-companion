@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { untrack } from "svelte";
+  import { tick, untrack } from "svelte";
   import { hiddenPages } from "../navigation/hidden.svelte";
   import { pageServes, type GameKind } from "../home/kinds";
   import { t } from "../i18n/runtime";
@@ -7,17 +7,30 @@
   import { keyWords } from "../shortcuts/keys";
   import { keyFor } from "../shortcuts/state.svelte";
   import type { OwnPage } from "../plugins/types";
-  import { PLUGIN_GROUP, railGroups, roleVariable } from "./pageGroups";
+  import {
+    FOOT_PAGES,
+    OWN_HUE,
+    PLUGIN_HUE,
+    TOOL_PAGES,
+    TOP_PAGES,
+    pagesOf,
+    roleVariable,
+    shownSides,
+    sideShown,
+    unserved,
+  } from "./pageGroups";
+  import { listShows, sideAsked, turnTo, turnToPage } from "./pageList.svelte";
 
   /**
    * The pages, down the window's left side (0.66.0; the owner's choice of 23 Nov 2026, in place of the bar across the top that
-   * wrapped onto several lines): grouped as before into what you play with, the code behind it and the tools' own pages, each with
-   * its key beside it and, only when something there waits on you, how many.
+   * wrapped onto several lines), each with its key beside it and, only when something there waits on you, how many. Since 0.253.0 one
+   * side is shown at a time, the agent sessions, the games or the code, with Home, Search and the program's own pages always in view.
    */
   let {
     page,
     kind,
     noGame = false,
+    surfaces = null,
     counts,
     marks = {},
     own = [],
@@ -27,8 +40,10 @@
   }: {
     page: PageName;
     kind: GameKind | undefined;
-    /** The list was read and holds no game (0.243.0): the pages about games are one line that opens on a press. */
+    /** The list was read and holds no game: the list never starts on the games' side. */
     noGame?: boolean;
+    /** What the chosen game's tools have, or null while that is not known (0.253.0): pages they have nothing for are left out. */
+    surfaces?: readonly string[] | null;
     counts: Partial<Record<PageName, number>>;
     /** Pages marked without a number (0.67.0), each with the words for why, as a message key. */
     marks?: Partial<Record<PageName, string>>;
@@ -82,21 +97,67 @@
     "pages-mark-newer": "pages-mark-newer",
   };
 
-  /** Each group with its colour (0.126.0) and the pages that are on: one list, `pageGroups.ts`. A group with none is left out. */
-  const groups = $derived(railGroups(hiddenPages(), noGame));
-
-  /** Whether the folded group is open: on a press, or since a page in it was opened by its key or a link. */
-  let unfolded = $state(false);
-  const folded = $derived(
-    groups.find((group) => group.shape === "folded")?.pages ?? [],
+  /** What is left out for everyone (plugins that are off, Chat until it is on), and what this game's tools have nothing for. */
+  const hidden = $derived([
+    ...hiddenPages(),
+    ...unserved(surfaces).filter((one) => one !== page),
+  ]);
+  const sides = $derived(shownSides(hidden));
+  const every = $derived(listShows() === "all");
+  /** The side drawn, turned to the open page's own whenever another page is opened. */
+  const shownNow = $derived(sideShown(sides, sideAsked(), noGame));
+  const drawn = $derived(
+    every ? sides : sides.filter((side) => side.id === shownNow),
   );
   $effect(() => {
-    if (folded.includes(page)) untrack(() => (unfolded = true));
+    const opened = page;
+    untrack(() => turnToPage(opened));
   });
-  /** What waits on the pages out of sight, so folding hides no number. */
-  const waitingInside = $derived(
-    folded.reduce((sum, one) => sum + (counts[one] ?? 0), 0),
-  );
+
+  const sideKey = $derived(keyWords(keyFor("page-list.next-side") ?? ""));
+
+  const only = (pages: readonly PageName[]) =>
+    pages.filter((one) => !hidden.includes(one));
+  const sum = (pages: readonly PageName[]) =>
+    pages.reduce((total, one) => total + (counts[one] ?? 0), 0);
+
+  /** Whether the tools are open: on a press, or since one of them was opened by its key or a link. */
+  let unfolded = $state(false);
+  const tools = $derived(only(TOOL_PAGES));
+  $effect(() => {
+    if (tools.includes(page)) untrack(() => (unfolded = true));
+  });
+
+  /** How far down the window the list starts: under the top bar until that scrolls away, so the foot is never below the edge. */
+  let list = $state<HTMLElement>();
+  let above = $state(0);
+  function fit(): void {
+    above = Math.max(0, Math.round(list?.getBoundingClientRect().top ?? 0));
+  }
+  $effect(() => {
+    fit();
+    // The top bar may wrap and the activity strip come and go: then the row the list stands in changes, or the whole window's page does.
+    if (!list || typeof ResizeObserver === "undefined") return;
+    const watch = new ResizeObserver(fit);
+    for (const box of [list.parentElement, list.closest(".shell")])
+      if (box) watch.observe(box);
+    return () => watch.disconnect();
+  });
+
+  /** The open page's line is brought into the part that scrolls, by moving that part alone, never the window. */
+  let middle = $state<HTMLElement>();
+  $effect(() => {
+    void page;
+    void tick().then(() => {
+      const line = middle?.querySelector('[aria-current="page"]');
+      if (!middle || !line) return;
+      const [seen, at] = [middle, line].map((one) =>
+        one.getBoundingClientRect(),
+      );
+      if (at.bottom > seen.bottom) middle.scrollTop += at.bottom - seen.bottom;
+      else if (at.top < seen.top) middle.scrollTop -= seen.top - at.top;
+    });
+  });
 </script>
 
 {#snippet row(next: PageName)}
@@ -128,92 +189,147 @@
     >{/if}
 {/snippet}
 
-<nav class="rail" aria-label={t("pages-label")}>
-  {#each groups as group (`${group.id} ${group.shape}`)}
-    {@const alone = group.shape === "alone"}
-    <div
-      class="group"
-      role={alone ? undefined : "group"}
-      aria-labelledby={alone ? undefined : `pages-${group.id}`}
-      style:--group-hue={roleVariable(group.hue)}
-    >
-      {#if group.shape === "folded"}
+{#snippet waits(count: number)}
+  {#if count > 0}<span class="count" aria-hidden="true">{count}</span><span
+      class="unseen">{t("pages-waiting-label", { count })}</span
+    >{/if}
+{/snippet}
+
+<svelte:window onscroll={fit} onresize={fit} />
+
+<nav
+  class="rail"
+  aria-label={t("pages-label")}
+  bind:this={list}
+  style:--above={`${above}px`}
+>
+  <div class="group" style:--group-hue={roleVariable(OWN_HUE)}>
+    {#each only(TOP_PAGES) as next (next)}{@render row(next)}{/each}
+  </div>
+  {#if !every && sides.length > 1}
+    <!-- One of three sides at a time (0.253.0). What waits on a side out of sight is counted on its button, so nothing is hidden. -->
+    <div class="sides" role="group" aria-label={t("pages-sides-label")}>
+      {#each sides as side (side.id)}
         <button
           type="button"
-          class="page fold"
-          aria-expanded={unfolded}
-          aria-current={!unfolded && folded.includes(page) ? "page" : undefined}
-          onclick={() => (unfolded = !unfolded)}
+          class="side"
+          style:--group-hue={roleVariable(side.hue)}
+          aria-pressed={side.id === shownNow}
+          title={t("pages-side-title", { key: sideKey })}
+          onclick={() => turnTo(side.id)}
         >
-          <span class="turn" class:open={unfolded} aria-hidden="true">▸</span>
-          <span class="group-name" id={`pages-${group.id}`}
-            >{t(group.words)}</span
-          >
-          <span class="words small"
-            >{t("pages-folded", { count: group.pages.length })}</span
-          >
-          {#if waitingInside > 0 && !unfolded}<span
-              class="count"
-              aria-hidden="true">{waitingInside}</span
-            ><span class="unseen"
-              >{t("pages-waiting-label", { count: waitingInside })}</span
-            >{/if}
-        </button>
-      {:else if !alone}
-        <span class="group-name" id={`pages-${group.id}`}
-          ><span class="sq" aria-hidden="true"></span>{t(group.words)}</span
-        >
-      {/if}
-      {#if group.shape !== "folded" || unfolded}
-        {#each group.pages as next (next)}
-          {@render row(next)}
-        {/each}
-      {/if}
-    </div>
-  {/each}
-  {#if own.length > 0}
-    <div
-      class="group"
-      role="group"
-      aria-labelledby="pages-plugins"
-      style:--group-hue={roleVariable(PLUGIN_GROUP.hue)}
-    >
-      <span class="group-name" id="pages-plugins"
-        ><span class="sq" aria-hidden="true"></span>{t(
-          PLUGIN_GROUP.words,
-        )}</span
-      >
-      {#each own as next (`${next.plugin} ${next.name}`)}
-        <button
-          type="button"
-          class="page"
-          title={t("plugin-page-from", { plugin: next.from })}
-          aria-current={shown?.plugin === next.plugin &&
-          shown.show === next.name
-            ? "page"
-            : undefined}
-          onclick={() => onown?.(next.plugin, next.name)}
-        >
-          <span class="here" aria-hidden="true">◆</span><span
-            class="dot"
-            aria-hidden="true"
-          ></span>
-          <span class="words">{next.title}</span>
+          <span class="side-words">{t(side.words)}</span>
+          {#if side.id !== shownNow}{@render waits(sum(pagesOf(side)))}{/if}
         </button>
       {/each}
     </div>
   {/if}
+  <div class="middle" bind:this={middle}>
+    {#each drawn as side (side.id)}
+      <div
+        class="side-pages"
+        role="group"
+        aria-label={t(side.words)}
+        style:--group-hue={roleVariable(side.hue)}
+      >
+        {#if every}<span class="side-name"
+            ><span class="sq" aria-hidden="true"></span>{t(side.words)}</span
+          >{/if}
+        {#each side.groups as group (group.id)}
+          <div class="group" role="group" aria-labelledby={`pages-${group.id}`}>
+            <span class="group-name" id={`pages-${group.id}`}
+              >{t(group.words)}</span
+            >
+            {#each group.pages as next (next)}{@render row(next)}{/each}
+          </div>
+        {/each}
+      </div>
+    {/each}
+    {#if own.length > 0}
+      <div
+        class="group"
+        role="group"
+        aria-labelledby="pages-plugins"
+        style:--group-hue={roleVariable(PLUGIN_HUE)}
+      >
+        <span class="group-name" id="pages-plugins"
+          ><span class="sq" aria-hidden="true"></span>{t(
+            "pages-group-plugins",
+          )}</span
+        >
+        {#each own as next (`${next.plugin} ${next.name}`)}
+          <button
+            type="button"
+            class="page"
+            title={t("plugin-page-from", { plugin: next.from })}
+            aria-current={shown?.plugin === next.plugin &&
+            shown.show === next.name
+              ? "page"
+              : undefined}
+            onclick={() => onown?.(next.plugin, next.name)}
+          >
+            <span class="here" aria-hidden="true">◆</span><span
+              class="dot"
+              aria-hidden="true"
+            ></span>
+            <span class="words">{next.title}</span>
+          </button>
+        {/each}
+      </div>
+    {/if}
+  </div>
+  <div class="group foot" style:--group-hue={roleVariable(OWN_HUE)}>
+    {#each only(FOOT_PAGES) as next (next)}{@render row(next)}{/each}
+    {#if tools.length > 0}
+      <button
+        type="button"
+        class="page fold"
+        aria-expanded={unfolded}
+        aria-current={!unfolded && tools.includes(page) ? "page" : undefined}
+        onclick={() => (unfolded = !unfolded)}
+      >
+        <span class="turn" class:open={unfolded} aria-hidden="true">▸</span>
+        <span class="words">{t("pages-group-tools")}</span>
+        {#if !unfolded}{@render waits(sum(tools))}{/if}
+      </button>
+      {#if unfolded}<div class="tools">
+          {#each tools as next (next)}{@render row(next)}{/each}
+        </div>{/if}
+    {/if}
+  </div>
 </nav>
 
 <style>
+  /* It stays in view however far down a page is read, so turning to another never loses the place (0.253.0). Only its middle scrolls,
+     between what is always there, so a page reached by the keyboard is never behind the foot; in a very low window the whole list does.
+     The padding keeps a focus ring from being cut. */
   .rail {
+    position: sticky;
+    top: 0;
+    box-sizing: border-box;
     display: flex;
     flex-direction: column;
     gap: 14px;
+    max-height: calc(100vh - var(--above, 0px));
+    padding: 4px;
+    margin: -4px;
+    overflow-y: auto;
+  }
+
+  .middle {
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 8rem;
+    padding: 4px;
+    margin: -4px;
+    overflow-y: auto;
   }
 
   .group {
     display: flex;
+    flex: none;
     flex-direction: column;
     gap: 1px;
   }
@@ -260,9 +376,70 @@
     cursor: pointer;
   }
 
-  /* The pages about games as one line (0.243.0): the group's name, how many pages it holds, and which way it is. */
-  .fold .group-name {
-    padding: 0;
+  .side-pages {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .side-name {
+    padding-inline: 10px;
+    font-weight: 600;
+    color: var(--colour-text);
+  }
+
+  /* The program's own pages, two beside each other, at the foot of the list while its side scrolls above them. */
+  .foot {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
+    padding-block: 8px 0;
+    border-block-start: 1px solid var(--colour-line);
+  }
+
+  .foot > .page {
+    gap: 4px;
+    padding-inline: 4px;
+  }
+
+  .tools {
+    grid-column: 1 / -1;
+  }
+
+  .tools .page {
+    width: 100%;
+  }
+
+  /* The three sides: 44 px, since they are pressed most; the one shown is filled, underlined in its colour and said as pressed. */
+  .sides {
+    display: flex;
+    flex: none;
+    gap: 4px;
+  }
+
+  .side {
+    flex: 1 1 auto;
+    min-height: 44px;
+    padding: 2px 6px;
+    font: inherit;
+    color: var(--colour-text-muted);
+    background: transparent;
+    border: 1px solid var(--colour-line);
+    border-block-end: 3px solid var(--group-hue);
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  .side:hover {
+    color: var(--colour-text);
+    background: var(--colour-surface-raised);
+  }
+
+  .side[aria-pressed="true"] {
+    font-weight: 600;
+    color: var(--colour-text);
+    background: var(--colour-surface-soft);
+    border-color: var(--group-hue);
   }
 
   .turn {
@@ -395,6 +572,16 @@
   }
 
   @container window (max-width: 44rem) {
+    .rail {
+      position: static;
+      max-height: none;
+    }
+
+    .middle {
+      min-height: 0;
+      overflow: visible;
+    }
+
     .group {
       flex-direction: row;
       flex-wrap: wrap;

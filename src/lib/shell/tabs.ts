@@ -15,6 +15,11 @@ export type Tab = {
   panels?: string[];
   /** Focus keys that name something in this tab (Settings' `key`, a setting): a place naming one shows it. */
   keys?: string[];
+  /**
+   * Only some games have it (0.253.0): its page leaves it out of the row for the others, so nothing else may offer it without knowing
+   * the game. Go to anything does not.
+   */
+  sometimes?: boolean;
 };
 
 /** The most tabs a row may hold: Alt + 1 to Alt + 9 reach each one. */
@@ -29,7 +34,7 @@ export const PAGE_TABS: Partial<Record<PageName, Tab[]>> = {
     {
       id: "look",
       words: "settings-tab-look",
-      panels: ["themes", "language"],
+      panels: ["themes", "language", "page-list"],
     },
     {
       id: "games",
@@ -41,6 +46,7 @@ export const PAGE_TABS: Partial<Record<PageName, Tab[]>> = {
         "folder",
         "ahead",
         "pages-kept",
+        "own-search",
         "how-far",
         "notices",
         "launch",
@@ -106,6 +112,12 @@ export const PAGE_TABS: Partial<Record<PageName, Tab[]>> = {
     { id: "sort", words: "modlist-view-sort" },
     { id: "saved", words: "modlist-view-saved" },
     { id: "settings", words: "modlist-view-settings" },
+  ],
+  // 0.253.0: what only some games have, each there only where the chosen game has it.
+  gamefiles: [
+    { id: "files", words: "gamefiles-tab-files" },
+    { id: "starts", words: "gamefiles-tab-starts", sometimes: true },
+    { id: "made", words: "gamefiles-tab-made", sometimes: true },
   ],
   // 0.109.0: Home in three (the owner's choice of 27 Nov 2026, "Inbox + 2 tabs").
   home: [

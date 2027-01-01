@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { healthyKit, mockHost, sampleHome } from "./host";
+import { healthyKit, mockHost, sampleHome, toPage } from "./host";
 
 /** Folding the large pictures on Changes and the Timeline, and the setting that says how each starts (0.245.0). */
 
@@ -62,8 +62,6 @@ async function start(page: Page) {
   await page.goto("/");
 }
 
-const goTo = (page: Page, name: string) =>
-  page.getByRole("button", { name, exact: true }).click();
 const chart = (page: Page) =>
   page.getByRole("group", { name: "What happened to each mod, day by day" });
 
@@ -78,7 +76,7 @@ test("the Timeline's chart folds away and comes back, and the keyboard keeps its
   page,
 }) => {
   await start(page);
-  await goTo(page, "Timeline");
+  await toPage(page, "Timeline");
   await expect(chart(page)).toBeVisible();
   const fold = page.getByRole("button", { name: "Fold the chart away" });
   const box = await fold.boundingBox();
@@ -101,7 +99,7 @@ test("Settings says how the pictures start, and the choice outlives the window",
   page,
 }) => {
   await start(page);
-  await goTo(page, "Settings");
+  await toPage(page, "Settings");
   const starts = page.getByRole("group", {
     name: "The large pictures on Changes and the Timeline",
   });
@@ -110,15 +108,15 @@ test("Settings says how the pictures start, and the choice outlives the window",
   ).toHaveAttribute("aria-pressed", "true");
   await starts.getByRole("button", { name: "Folded away" }).click();
   await audit(page);
-  await goTo(page, "Timeline");
+  await toPage(page, "Timeline");
   await expect(
     page.getByRole("button", { name: "Show the chart" }),
   ).toBeVisible();
   await page.reload();
-  await goTo(page, "Timeline");
+  await toPage(page, "Timeline");
   await page.getByRole("button", { name: "Show the chart" }).click();
   await expect(chart(page)).toBeVisible();
-  await goTo(page, "Changes");
+  await toPage(page, "Changes");
   await expect(
     page.getByRole("button", { name: "Show the eggs" }),
   ).toBeVisible();

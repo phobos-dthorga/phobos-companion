@@ -306,7 +306,9 @@ for (const [name, viewport] of [
         "Is anything here keeping more than it should?",
       );
       await audit(page);
-      await section.getByRole("button", { name: "Sample Boats" }).click();
+      await section
+        .getByRole("button", { name: "Sample Boats", exact: true })
+        .click();
       await expect(
         page.getByRole("heading", {
           name: "What Sample Boats has in this save",

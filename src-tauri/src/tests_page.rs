@@ -47,6 +47,8 @@ pub struct TestList {
     pub repository: String,
     pub title: String,
     pub rows: Value,
+    /// The rows still waiting for the owner's word, by product and version (kit 1.394.0); null from an older kit.
+    pub waiting: Value,
     /// Notes no row names, with the owner's decision on each (kit 1.19.0).
     pub unrowed: Value,
     /// Notes that came without the one that should come before them on the same thing (kit 1.19.0).
@@ -109,6 +111,7 @@ pub fn read(game: &str, data: &Path) -> Result<Vec<TestList>, Failure> {
         lists.push(TestList {
             title: answer["report"]["title"].as_str().unwrap_or_default().to_owned(),
             rows: answer["data"]["rows"].clone(),
+            waiting: answer["data"]["waiting"].clone(),
             unrowed: list_or_empty(&answer["data"]["unrowed"]),
             order_problems: list_or_empty(&answer["data"]["order_problems"]),
             spot_check: answer["data"]["spot_check"].clone(),

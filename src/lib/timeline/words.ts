@@ -65,6 +65,7 @@ const KIND_WORDS: Record<FactKind, (fact: Fact, count: number) => string> = {
       label: fact.label || fact.recording || "",
       finding: fact.finding ?? "",
     }),
+  crashed: () => t("timeline-kind-crashed"),
   "memory-watched": (fact) =>
     t("timeline-kind-memory-watched", {
       label: fact.label || fact.watch || "",
@@ -108,6 +109,7 @@ export const MARK_NAMES: Record<FactKind, string> = {
   "mod-list-change": "timeline-mark-mod-list-change",
   "perf-recorded": "timeline-mark-perf-recorded",
   "memory-watched": "timeline-mark-memory-watched",
+  crashed: "timeline-mark-crashed",
 };
 
 /** A kind's short name, or the kit's own word for one this page does not know. */

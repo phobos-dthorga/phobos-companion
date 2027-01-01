@@ -21,3 +21,20 @@ export async function readKitPins(
     (pins) => ({ state: "ready", pins }),
   );
 }
+
+/**
+ * What a game's tools have, as the kit's manifest names it (0.253.0), for the page list. Null when it can't be told, so nothing is left out.
+ */
+export async function readSurfaces(
+  game: string,
+): Promise<{ game: string; has: string[] } | null> {
+  if (inBrowser()) return null;
+  const answer = await ask<string[], { state: "ready"; has: string[] }>(
+    "game_surfaces",
+    { game },
+    (has) => ({ state: "ready", has }),
+  );
+  return answer.state === "ready" && Array.isArray(answer.has)
+    ? { game, has: answer.has }
+    : null;
+}

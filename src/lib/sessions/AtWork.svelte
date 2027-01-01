@@ -3,6 +3,7 @@
   import { t } from "../i18n/runtime";
   import GuideLink from "../guide/GuideLink.svelte";
   import { every } from "../shell/every";
+  import { lessOften } from "../shell/quiet.svelte";
   import CopyWords from "../shell/CopyWords.svelte";
   import FailurePanel from "../shell/FailurePanel.svelte";
   import Placeholder from "../shell/Placeholder.svelte";
@@ -78,11 +79,14 @@
   onMount(load);
   readsAgain(["sessions"], load);
   whileShown(() =>
-    every(AGAIN_MS, () => {
-      if (document.visibilityState !== "visible") return;
-      now = new Date();
-      if (!pressing) return load();
-    }),
+    every(
+      AGAIN_MS,
+      lessOften(() => {
+        if (document.visibilityState !== "visible") return;
+        now = new Date();
+        if (!pressing) return load();
+      }),
+    ),
   );
 
   async function next(place: string) {

@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { healthyKit, mockHost, openTab, sampleHome } from "./host";
+import { healthyKit, mockHost, openTab, sampleHome, toPage } from "./host";
 
 /** Open in your editor and Your code editor (0.147.0), with an invented repository's place. */
 
@@ -176,7 +176,7 @@ test("Open in your editor sends the file and line, and says where it went", asyn
   });
   await keepSent(page, ["open_in_editor"]);
   await page.goto("/");
-  await page.getByRole("button", { name: "Code health", exact: true }).click();
+  await toPage(page, "Code health");
   await openTab(page, "Code guards");
   await page
     .getByRole("button", { name: "Open in your editor: Sails.cs, line 42" })

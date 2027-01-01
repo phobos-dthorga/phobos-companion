@@ -3,6 +3,7 @@
   import { LOCALE, t } from "../i18n/runtime";
   import { go } from "../navigation/navigation.svelte";
   import { every } from "../shell/every";
+  import { lessOften } from "../shell/quiet.svelte";
   import { formatSize } from "../shell/sizes";
   import { thisPage } from "../shell/thisPage.svelte";
   import { readDrives } from "./desktopClient";
@@ -38,7 +39,7 @@
   }
   thisPage().whileShown(() => {
     void read();
-    return every(EVERY_MS, read);
+    return every(EVERY_MS, lessOften(read));
   });
 
   const size = (bytes: number) => formatSize(bytes, LOCALE);

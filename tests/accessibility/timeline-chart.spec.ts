@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { healthyKit, mockHost, sampleHome } from "./host";
+import { healthyKit, mockHost, sampleHome, toPage } from "./host";
 
 /** The Timeline's chart of rivers and its days in parts (0.242.0), over a history long enough to scroll and to fold. */
 
@@ -45,7 +45,7 @@ async function open(page: Page) {
     },
   });
   await page.goto("/");
-  await page.getByRole("button", { name: "Timeline", exact: true }).click();
+  await toPage(page, "Timeline");
   await expect(chartOf(page)).toBeVisible();
 }
 

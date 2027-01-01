@@ -4,6 +4,10 @@
 //! it, a save, the log, the mods' settings. The Explorer's held snapshot is searched through its own session
 //! (`explorer_page::search_held`), and Go to anything's own things are counted in the window.
 //!
+//! **The person's own records** (0.253.0, "Our own records") belong to no game: the kit's `private-search` answers from design records,
+//! changelogs, handoffs and decision cards, and from agents' notes and past conversations where the person switched each on. Its
+//! switches are kept by the kit, on the person's press alone (`own_switch`).
+//!
 //! It only reads. Building the indexes writes only into the kit's own cache. What may run, checked again at every request: the
 //! kit's `search` only while the manifest calls each report `reads` and gives it the `search` surface. The words are one line of a
 //! sane length with no control characters, the mode and the context come from fixed lists, a source from the kit's fixed list, a
@@ -19,6 +23,8 @@ use serde::Serialize;
 use serde_json::Value;
 
 const COMMAND: &str = "search";
+/// The person's own records; never offered to an AI program, and refused by the kit inside an agent's session.
+const OWN: &str = "private-search";
 const SURFACE: &str = "search";
 const READS: &str = "reads";
 pub const SOURCES: &str = "sources";
@@ -26,6 +32,8 @@ pub const BUILD: &str = "build";
 pub const OVERVIEW: &str = "overview";
 pub const GROUP: &str = "group";
 pub const ALL: &str = "all";
+const OPEN: &str = "open";
+const SWITCH: &str = "switch";
 /// The longest words taken, as the kit's own limit.
 pub const MAX_WORDS: usize = 300;
 pub const MAX_GROUP: usize = 200;
@@ -33,9 +41,17 @@ pub const MAX_PAGE: u32 = 10_000;
 /// Matches a page holds (the kit offers 25, 50 and 100; the page shows the first).
 pub const PER_PAGE: &str = "25";
 pub const MODES: [&str; 2] = ["words", "letters"];
-pub const CONTEXTS: [&str; 5] = ["page", "play", "code", "help", "everywhere"];
+pub const CONTEXTS: [&str; 6] = ["page", "play", "code", "help", "records", "everywhere"];
 /// The kit's sources, its fixed list (0.182.0: the methods in kept performance recordings, kit 1.255.0).
 pub const KIT_SOURCES: [&str; 5] = ["data", "save", "log", "settings", "recordings"];
+
+/// The person's own records, the kit's fixed list (0.253.0), and what may be switched: two of them, and whether agent sessions may
+/// search those two.
+pub const OWN_SOURCES: [&str; 4] = ["records", "answers", "notes", "chats"];
+pub const SWITCHES: [&str; 3] = ["notes", "chats", "sessions"];
+/// The most entries shown on each side of a match, as the kit's own limit, and the longest mark a match's place has.
+const MAX_AROUND: u32 = 100;
+const MAX_UNIT: usize = 64;
 
 /// What the kit answered, or word that its Search is not there.
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -65,12 +81,12 @@ pub fn checked_words(words: &str, mode: &str) -> Result<Words, String> {
     Ok(Words { words: trimmed.to_owned(), mode })
 }
 
-/// A context the page offers; the tool kit's sources are all of Play, so Code and Help ask the kit nothing.
+/// A context the page offers; the game's sources are all of Play, so Code, Help and Records ask them nothing.
 pub fn asks_kit(context: &str) -> Result<bool, String> {
     if !CONTEXTS.contains(&context) {
         return Err("that is not a context the page offers".to_owned());
     }
-    Ok(!matches!(context, "code" | "help"))
+    Ok(!matches!(context, "code" | "help" | "records"))
 }
 
 fn checked_group(group: &str) -> Result<&str, String> {
@@ -80,8 +96,12 @@ fn checked_group(group: &str) -> Result<&str, String> {
     Ok(group)
 }
 
-fn checked_source(source: &str) -> Result<&str, String> {
-    KIT_SOURCES.iter().find(|s| **s == source).copied().ok_or_else(|| "that is not one of the sources".to_owned())
+fn checked_source(source: &str) -> Result<&'static str, String> {
+    one_of(&KIT_SOURCES, source)
+}
+
+fn one_of(offered: &[&'static str], asked: &str) -> Result<&'static str, String> {
+    offered.iter().find(|s| **s == asked).copied().ok_or_else(|| "that is not one of the sources".to_owned())
 }
 
 fn checked_page(page: u32) -> Result<u32, String> {
@@ -96,16 +116,16 @@ fn checked_save(save: Option<&str>) -> Result<Option<&str>, String> {
     }
 }
 
-/// Whether the kit has its Search, and every report this page runs only reads and carries the surface.
-pub fn offered(manifest: &Value, report: &str) -> Result<bool, Failure> {
+/// Whether the kit has this command's report, and it only reads and carries the surface.
+pub fn offered(manifest: &Value, command: &str, report: &str) -> Result<bool, Failure> {
     let commands = manifest["data"]["commands"].as_array().map_or(&[][..], Vec::as_slice);
-    let Some(command) = commands.iter().find(|c| c["name"].as_str() == Some(COMMAND)) else { return Ok(false) };
-    let reports = command["reports"].as_array().map_or(&[][..], Vec::as_slice);
+    let Some(found) = commands.iter().find(|c| c["name"].as_str() == Some(command)) else { return Ok(false) };
+    let reports = found["reports"].as_array().map_or(&[][..], Vec::as_slice);
     let found = reports.iter().find(|r| r["name"].as_str() == Some(report));
     match found {
         Some(r) if r["effect"].as_str() == Some(READS) && r["surface"].as_str() == Some(SURFACE) => Ok(true),
         Some(r) => Err(Failure::refused(format!(
-            "the tool kit now says search {report} is {:?}, not a report that only reads",
+            "the tool kit now says {command} {report} is {:?}, not a report that only reads",
             r["effect"].as_str().unwrap_or_default()
         ))),
         None => Ok(false),
@@ -172,11 +192,20 @@ fn unavailable() -> SearchReading {
 }
 
 fn run(report: &str, arguments: Vec<String>, listener: Option<kit::Listener>) -> Result<SearchReading, Failure> {
+    run_of(COMMAND, report, arguments, listener)
+}
+
+fn run_of(
+    command: &str,
+    report: &str,
+    arguments: Vec<String>,
+    listener: Option<kit::Listener>,
+) -> Result<SearchReading, Failure> {
     let manifest = kit::read_manifest()?;
-    if !offered(&manifest, report)? {
+    if !offered(&manifest, command, report)? {
         return Ok(unavailable());
     }
-    let answer = kit::run_hearing(COMMAND, &arguments, listener)?;
+    let answer = kit::run_hearing(command, &arguments, listener)?;
     Outcome::required(&answer)?;
     Ok(SearchReading { available: true, data: answer["data"].clone(), command_line: command_line(&arguments) })
 }
@@ -254,6 +283,92 @@ pub fn all(game: &str, words: &str, mode: &str, page: u32, save: Option<&str>) -
     let game = game_where(game)?;
     let arguments = question(ALL, &game, save, &words).pair("--page", &page.to_string()).pair("--per", PER_PAGE).json();
     run(ALL, arguments, None)
+}
+
+/// The arguments every report of the person's own records takes: the games list this program reads, and no game.
+fn own_base(report: &str) -> Args {
+    Args::new(OWN, report).path("--games", &games::list_file())
+}
+
+fn own_question(report: &str, words: &Words) -> Args {
+    own_base(report).given("--words", &words.words).pair("--mode", words.mode)
+}
+
+/// Each of the person's own sources: whether it is on, and its index's age; with how the switches stand.
+pub fn own_sources() -> Result<SearchReading, Failure> {
+    run_of(OWN, SOURCES, own_base(SOURCES).json(), None)
+}
+
+/// Brings their indexes up to date, reading only what changed. One that is off is passed over, unread.
+pub fn own_build(rebuild: bool, listener: Option<kit::Listener>) -> Result<SearchReading, Failure> {
+    let arguments = own_base(BUILD);
+    let arguments = if rebuild { arguments.flag("--rebuild") } else { arguments };
+    run_of(OWN, BUILD, arguments.json(), listener)
+}
+
+/// Counts by source and by repository.
+pub fn own_overview(words: &str, mode: &str) -> Result<SearchReading, Failure> {
+    let words = checked_words(words, mode).map_err(Failure::refused)?;
+    run_of(OWN, OVERVIEW, own_question(OVERVIEW, &words).json(), None)
+}
+
+/// One repository's matches, a page at a time.
+pub fn own_group(words: &str, mode: &str, source: &str, group: &str, page: u32) -> Result<SearchReading, Failure> {
+    let words = checked_words(words, mode).map_err(Failure::refused)?;
+    let source = one_of(&OWN_SOURCES, source).map_err(Failure::refused)?;
+    let group = checked_group(group).map_err(Failure::refused)?;
+    let page = checked_page(page).map_err(Failure::refused)?;
+    let arguments = own_question(GROUP, &words)
+        .pair("--source", source)
+        .given("--group", group)
+        .pair("--page", &page.to_string())
+        .pair("--per", PER_PAGE);
+    run_of(OWN, GROUP, arguments.json(), None)
+}
+
+/// Every match in the person's own sources, one ranked list, a page at a time.
+pub fn own_all(words: &str, mode: &str, page: u32) -> Result<SearchReading, Failure> {
+    let words = checked_words(words, mode).map_err(Failure::refused)?;
+    let page = checked_page(page).map_err(Failure::refused)?;
+    run_of(OWN, ALL, own_question(ALL, &words).pair("--page", &page.to_string()).pair("--per", PER_PAGE).json(), None)
+}
+
+/// The arguments of one match with what stands around it, from the mark and the place a match gave.
+fn own_opening(source: &str, unit: &str, spot: u64, before: u32, after: u32) -> Result<Args, String> {
+    let source = one_of(&OWN_SOURCES, source)?;
+    if unit.is_empty() || unit.len() > MAX_UNIT || !unit.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return Err("that is not a place a match gave".to_owned());
+    }
+    if before > MAX_AROUND || after > MAX_AROUND {
+        return Err(format!("at most {MAX_AROUND} are shown on each side"));
+    }
+    Ok(own_base(OPEN)
+        .pair("--source", source)
+        .pair("--unit", unit)
+        .pair("--spot", &spot.to_string())
+        .pair("--before", &before.to_string())
+        .pair("--after", &after.to_string()))
+}
+
+pub fn own_open(source: &str, unit: &str, spot: u64, before: u32, after: u32) -> Result<SearchReading, Failure> {
+    let arguments = own_opening(source, unit, spot, before, after).map_err(Failure::refused)?;
+    run_of(OWN, OPEN, arguments.json(), None)
+}
+
+/// Lets one of the two private sources be read, or agent sessions search those that are on, on the person's press. Off deletes that
+/// source's index at once.
+pub fn own_switch(what: &str, on: bool) -> Result<SearchReading, Failure> {
+    let what =
+        SWITCHES.iter().find(|s| **s == what).ok_or_else(|| Failure::refused("that is not one of the switches"))?;
+    let manifest = kit::read_manifest()?;
+    if !offered(&manifest, OWN, SOURCES)? {
+        return Ok(unavailable());
+    }
+    kit::allowed_on_press(&manifest, OWN, SWITCH).map_err(Failure::refused)?;
+    let arguments = own_base(SWITCH).pair("--what", what).pair("--to", if on { "on" } else { "off" }).json();
+    let answer = kit::run(OWN, &arguments)?;
+    Outcome::required(&answer)?;
+    Ok(SearchReading { available: true, data: answer["data"].clone(), command_line: command_line(&arguments) })
 }
 
 #[cfg(test)]

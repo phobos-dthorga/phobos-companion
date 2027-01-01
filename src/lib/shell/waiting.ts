@@ -61,7 +61,7 @@ export function onceAtATime(
   return true;
 }
 
-/** Whether a scan made then is old enough to make again now. */
-export function scanIsStale(at: number, now: number): boolean {
-  return now - at >= SCAN_STALE_MS;
+/** Whether a scan made then is old enough to make again now; `times` as old while a game runs (0.253.0). */
+export function scanIsStale(at: number, now: number, times = 1): boolean {
+  return now - at >= SCAN_STALE_MS * times;
 }

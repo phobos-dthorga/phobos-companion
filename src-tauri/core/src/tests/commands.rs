@@ -11,6 +11,8 @@ fn kit() -> KitEffects {
         {"name": "steam-publish", "reports": [{"name": "upload", "effect": "owner-press"}]},
         {"name": "cleanup", "reports": [{"name": null, "effect": "writes"}]},
         {"name": "workshop-research", "reports": [{"name": "report", "effect": "reads-online"}]},
+        {"name": "private-search", "reports": [{"name": "all", "effect": "reads", "offered": false}]},
+        {"name": "record-search", "reports": [{"name": "all", "effect": "reads", "offered": true}]},
     ]}}))
 }
 
@@ -93,6 +95,19 @@ fn the_kits_reports_follow_what_its_manifest_says_they_do() {
     assert_eq!(sorted("python -m phobos_modkit a-tool-it-does-not-have list").why, ["unknown"]);
     let upload = sorted("python -m phobos_modkit steam-publish upload --item 1");
     assert_eq!((upload.tier, upload.why), (Tier::Refused, vec!["owner-only".to_owned()]));
+}
+
+#[test]
+fn a_reading_the_kit_keeps_from_ai_programs_is_never_run_for_an_agent() {
+    for text in [
+        "python -m phobos_modkit private-search all --words brass",
+        "PYTHONIOENCODING=utf-8 python -m phobos_modkit private-search all --words brass --json",
+        "python -m phobos_modkit record-search all --words a && python -m phobos_modkit private-search all --words b",
+    ] {
+        assert_eq!(sorted(text).tier, Tier::Refused, "{text}");
+        assert!(sorted(text).why.contains(&"owner-only".to_owned()), "{text}");
+    }
+    assert_eq!(sorted("python -m phobos_modkit record-search all --words brass").tier, Tier::Runs);
 }
 
 #[test]

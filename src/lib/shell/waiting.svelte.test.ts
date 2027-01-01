@@ -20,6 +20,7 @@ const host = vi.hoisted(() => {
       ready({ state: "ready", result: { ok: true, data: { moves: [1, 2] } } }),
     ),
     scanWatched: vi.fn(() => ready(0)),
+    readTexts: vi.fn(),
   };
 });
 
@@ -56,7 +57,13 @@ vi.mock("../reports/watched.svelte", () => ({
   scanWatched: host.scanWatched,
 }));
 
-const { readWaiting, waiting } = await import("./waiting.svelte");
+vi.mock("../texts/desktopClient", () => ({
+  keptTexts: () => Promise.resolve(null),
+  readTexts: host.readTexts,
+}));
+
+const { heardTexts, readWaiting, waiting } = await import("./waiting.svelte");
+const { again } = await import("../texts/again.svelte");
 
 const game = {
   id: "game",
@@ -123,5 +130,61 @@ describe("the page list's scan at start-up (0.157.0)", () => {
     expect(host.readTestLists).toHaveBeenCalledTimes(2);
     host.gates.forEach((open) => open());
     await settle();
+  });
+});
+
+describe("the number beside Texts (0.253.0)", () => {
+  const states = {
+    doubted: 2,
+    wrong: 5,
+    changed: 3,
+    new: 9000,
+    read: 40,
+    settled: 1,
+  };
+  const withTexts = {
+    ...game,
+    id: "texts",
+    repositories: ["mods", "no-table"],
+  } as unknown as GameHome;
+
+  it("counts the doubted and the changed, never those nobody answered, and asks as the page opens", async () => {
+    host.readTestLists.mockResolvedValue({ state: "ready", lists: [] });
+    host.readTexts.mockImplementation((_: string, repository: string) =>
+      Promise.resolve({
+        state: "ready",
+        reading:
+          repository === "mods"
+            ? { refusal: null, data: { states } }
+            : { refusal: "no table says where its texts are", data: null },
+      }),
+    );
+    readWaiting(withTexts);
+    await settle();
+    expect(waiting.counts.texts).toBe(5);
+    expect(again.found.texts).toEqual([
+      { repository: "mods", doubted: 2, changed: 3 },
+    ]);
+    expect(host.readTexts).toHaveBeenCalledWith(
+      "texts",
+      "mods",
+      {
+        states: ["doubted", "changed", "new"],
+        finding: "",
+        folder: "",
+        find: "",
+        top: 50,
+      },
+      undefined,
+      { opens: true, ahead: true },
+    );
+  });
+
+  it("follows what the page reads and keeps, and shows nothing at none", () => {
+    const after = { states: { ...states, doubted: 0, changed: 0 } };
+    heardTexts("texts", "mods", after as never);
+    expect(waiting.counts.texts).toBeUndefined();
+    heardTexts("another-game", "mods", { states } as never);
+    expect(waiting.counts.texts).toBeUndefined();
   });
 });

@@ -29,6 +29,7 @@
   import ModListNote from "../modlist/ModListNote.svelte";
   import GameStart from "../modlist/GameStart.svelte";
   import WaitingNote from "../reports/WaitingNote.svelte";
+  import TextsNote from "../texts/TextsNote.svelte";
   import { pageServes } from "./kinds";
   import SafeCopiesNote from "../safecopies/SafeCopiesNote.svelte";
   import NoticesNote from "../sessions/NoticesNote.svelte";
@@ -230,6 +231,7 @@
       {#key game.id}<ModListNote game={game.id} />{/key}
     {/if}
     <WaitingNote game={game.id} />
+    <TextsNote game={game.id} />
     <CrashNote game={game.id} />
     <DriveNote game={game.id} />
     {#if pageServes(game.kind, "performance")}

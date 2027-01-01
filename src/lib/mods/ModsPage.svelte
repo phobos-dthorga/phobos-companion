@@ -17,7 +17,10 @@
     type KeptMark,
   } from "../shell/desktopClient";
   import { changedIn, type Look, type Part } from "../shell/looks";
-  import { openDialog } from "../navigation/navigation.svelte";
+  import { go, openDialog } from "../navigation/navigation.svelte";
+  import { place } from "../navigation/place";
+  import { lineOf, loadLines } from "../known/known.svelte";
+  import StatementLine from "../known/StatementLine.svelte";
   import { onMount, untrack } from "svelte";
   import type { GameHome } from "../home/types";
   import { t } from "../i18n/runtime";
@@ -507,8 +510,50 @@
       untrack(() => void reveal("settings-to-look"));
   });
 
+  /** The version of a mod that is in the game: what its line and the panel tell of. */
+  const inGame = (repository: string, mod: ModInstall) => ({
+    kind: "versions" as const,
+    repository,
+    changelog: mod.changelog,
+    version: mod.installed?.version ?? "",
+  });
+
+  /** A mod pressed here for About this: it is on screen, so nothing moves. */
+  let pressedMod: string | null = null;
+  function aboutMod(repository: string, mod: ModInstall) {
+    pressedMod = `${repository}/${mod.mod}`;
+    const { changelog, version } = inGame(repository, mod);
+    setFocus({ repository, mod: mod.mod, changelog, version });
+  }
+
+  // A mod a link names, with no version: the panel tells of the one in the game.
+  $effect(() => {
+    if (!focusKey || here().focus.version || reading.state !== "ready") return;
+    const found = reading.repositories
+      .flatMap((r) => r.status.mods.map((mod) => [r.repository, mod] as const))
+      .find(([repository, mod]) => `${repository}/${mod.mod}` === focusKey);
+    if (!found?.[1].installed?.version) return;
+    const { changelog, version } = inGame(...found);
+    untrack(() => setFocus({ changelog, version }));
+  });
+
+  // Each version's one line (0.253.0, docs/joined-statements.md), read behind the page.
+  const linesFrom = $derived(
+    repositories.map((each) => each.repository).join("\n"),
+  );
+  function readLinesAgain(fresh: boolean) {
+    for (const repository of linesFrom.split("\n").filter(Boolean))
+      void loadLines(game.id, "versions", repository, fresh);
+  }
+  $effect(() => {
+    void linesFrom;
+    untrack(() => readLinesAgain(false));
+  });
+
   $effect(() => {
     if (focusKey && reading.state === "ready") {
+      if (pressedMod === focusKey && !before) return;
+      pressedMod = null;
       const target = before ? `${focusKey}/before` : focusKey;
       untrack(async () => {
         if (before && reading.state === "ready") {
@@ -549,6 +594,7 @@
 
   // While the first reading is still under way it answers for this one too, but never for the person's press.
   readsAgain(READS, async (fresh) => {
+    readLinesAgain(true);
     if (busy === null && (fresh || (refreshing === null && keptAt === null)))
       await load(true);
   });
@@ -1019,8 +1065,21 @@
       <ul class="entries">
         {#each mod.lookOut as row (row.id)}
           <li>
-            <span class="section-tag">{row.id}</span>
-            {row.title}
+            <button
+              type="button"
+              class="action row-link"
+              onclick={() =>
+                go(
+                  place("tests", game.id, {
+                    repository: source.repository,
+                    row: row.id,
+                  }),
+                )}
+              >{t("changes-test-row", {
+                row: row.id,
+                title: row.title,
+              })}</button
+            >
             <span class="muted">({row.version})</span>
           </li>
         {/each}
@@ -1235,6 +1294,18 @@
               {/if}
             </div>
 
+            {#if mod.installed?.version}
+              {@const thing = inGame(repository.repository, mod)}
+              <p class="known-line">
+                <StatementLine
+                  line={lineOf(game.id, thing)}
+                  name={`${mod.name} ${thing.version}`}
+                  current={key === focusKey &&
+                    here().focus.version === thing.version}
+                  onabout={() => aboutMod(repository.repository, mod)}
+                />
+              </p>
+            {/if}
             {#if !mod.installed}
               <p class="small">
                 {t("mods-not-installed-line", {
@@ -1763,6 +1834,15 @@
 
   .files li {
     overflow-wrap: anywhere;
+  }
+
+  .known-line {
+    margin-block: 8px;
+  }
+
+  .row-link {
+    font-size: var(--type-small);
+    text-align: start;
   }
 
   .section-tag {

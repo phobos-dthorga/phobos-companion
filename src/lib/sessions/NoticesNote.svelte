@@ -3,6 +3,7 @@
   import { t } from "../i18n/runtime";
   import { go } from "../navigation/navigation.svelte";
   import { every } from "../shell/every";
+  import { lessOften } from "../shell/quiet.svelte";
   import { thisPage } from "../shell/thisPage.svelte";
   import { notNow, readNotices } from "./desktopClient";
   import { linesFor, type Notice, type NoticeLine } from "./notices";
@@ -26,8 +27,11 @@
   }
   whileShown(() => {
     void load();
-    return every(AGAIN_MS, () =>
-      document.visibilityState === "visible" ? load() : undefined,
+    return every(
+      AGAIN_MS,
+      lessOften(() =>
+        document.visibilityState === "visible" ? load() : undefined,
+      ),
     );
   });
 

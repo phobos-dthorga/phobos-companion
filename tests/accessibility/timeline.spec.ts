@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { healthyKit, mockHost, sampleHome } from "./host";
+import { healthyKit, mockHost, sampleHome, toPage } from "./host";
 
 const CONTROL_MIN_PX = 44;
 
@@ -202,7 +202,7 @@ async function open(page: Page) {
     },
   });
   await page.goto("/");
-  await page.getByRole("button", { name: "Timeline", exact: true }).click();
+  await toPage(page, "Timeline");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "What happened to First Sample's mods",
   );
@@ -431,3 +431,51 @@ for (const [name, viewport] of [
     });
   });
 }
+
+test("a crash stands on its day, and opens its own reading", async ({
+  page,
+}) => {
+  const says =
+    "Sample Colony crashed: it used memory that was not its own (access violation).";
+  await mockHost(page, {
+    home_status: { result: sampleHome() },
+    kit_status: healthyKit,
+    timeline: { result: sampleTimeline },
+    game_crashes: {
+      result: {
+        name: "Sample Colony",
+        game: null,
+        crashes: [
+          {
+            time: "2026-11-14T12:00:00+00:00",
+            file: "a.zip",
+            path: "C:\\Sample\\Crashes\\a.zip",
+            bytes: 576,
+            code: 3221225477,
+            says,
+            nearShutdown: null,
+          },
+        ],
+        count: 1,
+      },
+    },
+    game_crash: {
+      result: {
+        format: 1,
+        title: "Crash dump",
+        facts: [],
+        lines: ["**Exception: access violation** (0xC0000005) on thread 7."],
+        blocks: [],
+        sections: [],
+      },
+    },
+  });
+  await page.goto("/");
+  await toPage(page, "Timeline");
+  await expect(page.getByText(says)).toBeVisible();
+  const read = page.getByRole("button", { name: /^Read the crash at/ });
+  await read.click();
+  await expect(read).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByText("on thread 7.")).toBeVisible();
+  await audit(page);
+});

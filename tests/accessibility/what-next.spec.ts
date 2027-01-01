@@ -6,6 +6,7 @@ import {
   sampleAiStatus,
   sampleHome,
   type Answer,
+  toPage,
 } from "./host";
 import { readFileSync } from "node:fs";
 import { comeBack, halfWritten, remembers } from "./remembering";
@@ -195,7 +196,7 @@ async function open(page: Page, answers: Record<string, Answer> = {}) {
     };
   });
   await page.goto("/");
-  await page.getByRole("button", { name: "Sessions", exact: true }).click();
+  await toPage(page, "Sessions");
 }
 const asked = (page: Page, command: string) =>
   page.evaluate(
@@ -476,7 +477,7 @@ test("words half written stand in their box after a power cut", async ({
 }) => {
   await open(page);
   await remembers(page);
-  await page.getByRole("button", { name: "Sessions", exact: true }).click();
+  await toPage(page, "Sessions");
   await page
     .getByLabel("Your own words for the 2 slices of The garden lamp")
     .fill("Paint it blue first.");

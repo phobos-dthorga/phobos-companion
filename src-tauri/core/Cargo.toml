@@ -35,8 +35,9 @@ minisign = "0.10"
 
 [target.'cfg(windows)'.dependencies]
 windows-native-keyring-store = { version = "1.1.0", default-features = false }
-# A reading is held to this program by a Windows job, so it ends with it even when it crashes (0.205.0); the version Tauri uses.
-windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Security", "Win32_System_JobObjects", "Win32_System_SystemInformation"] }
+# A reading is held to this program by a Windows job, so it ends with it even when it crashes (0.205.0); the version Tauri uses. The
+# registry holds Steam's own note of the game it started (0.253.0, `playing`).
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Security", "Win32_System_JobObjects", "Win32_System_Registry", "Win32_System_SystemInformation"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 apple-native-keyring-store = { version = "1.0.3", features = ["keychain"] }

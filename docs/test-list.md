@@ -153,6 +153,38 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 | 42 | A note opened in Chat (0.225.0) | In **Settings**, on the **AI** tab, switch on **Open screen notes in Chat** (Chat itself on too). Save a note, press **Open in Chat**, and start the agent | The message box holds the note's words, and nothing has gone until you press **Send** |
 | 43 | Large files kept small (0.226.0) | Open **Safe copies** and find **Large files, kept small in place**. Press **Keep them small**, then **Yes, keep them small**, with no game running | Each place says its size and the room it takes. Afterwards a line says how many files are kept small, and what they took and now take. Tests, the save explorer and **Check the copies** work as before |
 | 44 | Mods' settings kept from an AI (0.226.0) | In **Settings**, on the **AI** tab, look at **Let AI read your mods' settings**, switch it **On**, and look at the lines under **AI programs** | It starts **Off**. Once on, the lines hold `--mod-settings`. Asked what a mod is set to, an AI names switches and numbers, and says the rest is hidden |
+| 130 | The page list, one side at a time (0.253.0) | Look at the list on the left. Press **Agents**, **Games** and **Code**, then find three pages you use often | Each is where you would look for it, and no side is too long to take in |
+| 131 | A page's key turns the list (0.253.0) | Press **2**, then **8**, then **Shift + Z**. Then press **Alt + T** a few times | The list turns to the side of each page you open. **Alt + T** turns it, and the page stays |
+| 132 | Pages a game has nothing for (0.253.0) | On the **Games** side, choose RimWorld, then another game | Plans and Works in stages are there for RimWorld, and gone for the other |
+| 133 | Every page at once (0.253.0) | On **Settings**, **Look and keys**, under **The page list**, press **Every page at once**, then **One side at a time** | All the pages show, each side under its name. Then the three buttons are back |
+| 134 | Texts that want another look (0.253.0) | Press **1**. Under **Needs you**, press **Texts to look at again**, and answer one text on the page it opens | The number beside **Texts** in the page list, the one on Home and the texts shown agree, and each goes down by one after your answer |
+| 135 | Going quietly while you play (0.253.0) | Start a game on your list with this window open, then open a page or two | Within about ten seconds the status bar says it is going quietly, and for which game. Pages open as fast as before. The words go a little after you close the game |
+| 147 | A test row's line (0.253.0) | On **Tests**, read the lines under ten rows, then press one | Each line is true and plain. **About this**, on the right, tells the rest about that row |
+| 148 | A version's line (0.253.0) | On **Changes**, press the line of your newest version, then of an older one | It says rightly whether each is in your game, and what waits for your word |
+| 149 | An installed mod's line (0.253.0) | On **Mods**, **Installed and backups**, press a mod's line, then one of its tests to look out for | The line is about the version in your game, and the test opens at its row on Tests |
+| 150 | When an error started (0.253.0) | On **Logs**, open an error you know and read **About this** | When it began fits what you remember, and nothing there claims a cause it can't know |
+| 151 | The Mod list's words (0.253.0) | Open **Mod list**, **Edit the list**, and scroll both lists | It opens as fast as before. Only a few mods carry words, and the rows are no taller |
+| 152 | The key there and back (0.253.0) | With a row chosen on Tests, press **Alt + V** twice | The first press goes to About this, the second back to where you were |
+
+## Game files and the Timeline
+
+| # | What it shows | What to do | What passes |
+| --- | --- | --- | --- |
+| 137 | How long the game takes to start (0.253.0) | Choose RimWorld, open **Game files**, then **Starting up** | A chart of your starts, the newest in words above it, and any start that could not be timed with its reason |
+| 138 | What you made (0.253.0) | On the same page, open **What you made** and press **Show in folder** on one | Your own creations are there with the right names and kinds, with pictures only where the game saved one, and the folder opens on that file |
+| 139 | A game with neither (0.253.0) | Choose Ostranauts and open **Game files** | No tabs and no word about them: the page is as it was |
+| 140 | A game's plugin switched off (0.253.0) | Switch the RimWorld tools plugin off, then open **Game files** with RimWorld chosen. Switch it on again | Both tabs go while it is off, and come back |
+| 141 | A crash on the Timeline (0.253.0) | With RimWorld chosen, open **Timeline** at 6 to 9 December 2026 and press **Read this crash** on one | Each crash is on its day with one plain sentence. The full reading opens under it, and closes again |
+
+## Search
+
+| # | What it shows | What to do | What passes |
+| --- | --- | --- | --- |
+| 142 | Finding a decision (0.253.0) | On **Search**, choose **Records** and type two or three words from something you decided weeks ago. Press a count, then a match | You find it without knowing the file, and what stands around it tells you enough |
+| 143 | A card and a changelog entry (0.253.0) | There, open a card still waiting for you, then a changelog entry | The first opens on Decisions at that card, the second on Changes at its code |
+| 144 | Your conversations (0.253.0) | On **Settings**, **Games**, switch **Your past conversations** on, then look for something you remember saying. Switch it off again | You find the words and who said them. Once it is off, Search says so and shows none |
+| 145 | The switch for sessions (0.253.0) | Read **Let agent sessions search them too**, on **Settings**, **Games** | It is plain what a session could then see, and where that goes |
+| 146 | Search with no game chosen (0.253.0) | Choose **D'thorga Tools**, and open **Search** | It opens, and finds your records |
 
 ## Mod list
 
@@ -197,6 +229,7 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 | 115 | Keep repeated files once (0.249.0) | There, press **On: keep them once**, wait two minutes or so, and look again | The room taken falls a great deal, and it says every copy is kept this way. No copy is missing from the list |
 | 116 | Thinning (0.249.0), once older copies could go | Press **Choose to thin them…**, type a wrong number, then **Keep them all**. Again with the right number only if you want them gone | The delete button stays off until the number is right, and it is plain which copies would go |
 | 117 | The paid originals (0.249.0) | Read **Your paid pictures and sounds on GitHub** in the same panel | It says all are on GitHub, or names each that is not |
+| 136 | Its switch (0.253.0) | On **Settings**, **Games**, find **Go quietly while a game runs**. Switch it off and on while a game runs | The status bar's words go, and come back |
 
 ## Pictures
 

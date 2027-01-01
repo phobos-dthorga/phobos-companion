@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { healthyKit, mockHost, openTab, sampleHome } from "./host";
+import { healthyKit, mockHost, openTab, sampleHome, toPage } from "./host";
 import { comeBack, halfWritten, remembers } from "./remembering";
 
 const CONTROL_MIN_PX = 44;
@@ -115,7 +115,7 @@ for (const [name, viewport] of [
         chat_permission: { result: null },
         chat_write: { result: null },
       });
-      await page.getByRole("button", { name: "Chat", exact: true }).click();
+      await toPage(page, "Chat");
       await expect(page.getByRole("heading", { level: 1 })).toContainText(
         "Chat with Claude (Claude Agent)",
       );
@@ -237,7 +237,7 @@ for (const [name, viewport] of [
         chat_command: { result: null },
         chat_allow_for_chat: { result: null },
       });
-      await page.getByRole("button", { name: "Chat", exact: true }).click();
+      await toPage(page, "Chat");
       await page
         .getByRole("button", { name: "Start Claude (Claude Agent)" })
         .click();
@@ -320,7 +320,7 @@ for (const [name, viewport] of [
           result: { ...chatOn, chosen: "codex" },
         },
       });
-      await page.getByRole("button", { name: "Chat", exact: true }).click();
+      await toPage(page, "Chat");
       await expect(page.locator("main")).toContainText(
         "Codex is not on this computer.",
       );
@@ -348,7 +348,7 @@ test("a message not sent stands in its box after a power cut, and is let go once
 }) => {
   await open(page, { chat_prompt: { result: "end_turn" } });
   await remembers(page);
-  await page.getByRole("button", { name: "Chat", exact: true }).click();
+  await toPage(page, "Chat");
   const start = page.getByRole("button", { name: /^Start / });
   await start.click();
   const box = page.locator("main textarea");

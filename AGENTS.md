@@ -228,7 +228,15 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
   list says an answered pick's try is the file in use byte for byte, reading the page runs the kit's `picks settle --applied` for
   that repository, while the manifest calls it `writes`; it removes only those picks (and their slot's other cards) from the
   repository's `config/picks.json`, and the page says which.
-- **Timeline page only reads.** The history log it shows is written by the tools as they work, never by this program.
+- **Timeline page only reads.** The history log it shows is written by the tools as they work, never by this program. **A game's crashes**
+  (0.253.0) come from the kit's `game-files crashes`, and Read this crash runs `crash-dump` only on a file that list named in this run.
+- **Search of the person's own records** (0.253.0, `docs/search.md`, "Our own records"): the window asks the kit's `private-search`, only while the
+  manifest keeps it from AI programs. Its one write besides its index is the person's press on a switch (`notes`, `chats`, `sessions`, all off at first).
+  Agents' notes and conversations stay under `data-secret` wherever they are shown, and **no route to an AI may call `private-search`**: `record-search`
+  answers sessions, by the switch. Help and the sorting never get either source. **Agents and tests never press these switches** on the owner's computer.
+- **What is known about a thing** (0.253.0, `docs/joined-statements.md`) comes from the kit's `known`, which only reads. **A page never joins two services' facts
+  itself**: a new statement is a kind in the kit with its words in `locales/en-AU.json`. A statement is never more certain than its source: "new since" is
+  never "caused by", and a join that can't be made says why. The thing is always the one in the address, and a changed row's verdict stands.
 - **Designs page only reads** (0.197.0; phobos-rimworld's slice dp-s3): the kit's `design-progress list`, a report its manifest calls
   `reads`, for every repository on the list that keeps `config/designs`. Home's "Needs you" rows for slices waiting on the owner
   come from the same reading, and its links only move through the trail. **Hand off and Run together only read and copy** (0.202.0;
@@ -511,7 +519,8 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
     program's folder.
 
   **The Game files page only reads**; Show in folder opens the file manager on a file inside a folder the last report named,
-  or an exact picture the host listed or the owner chose in the Open dialog, and nothing else.
+  on something the person made that the kit's `game-files extras` listed in this run (0.253.0), or an exact picture the host listed or the
+  owner chose in the Open dialog, and nothing else.
 - **The core never names a game.** A game reaches it only through the manifest's `game` field and the owner's own list,
   `.local/games.json`, which holds personal paths and is never committed.
 - **Git is read with `--no-optional-locks` and `core.fsmonitor=false`**, through `companion_core::git`: reading takes no lock and
@@ -530,6 +539,11 @@ The layers, the folder map, a page's parts, how the kit runs and how to add a pa
   given, and every check and decision is in the page's own module. **The one exception is a command sent raw bytes** (`save_picture`,
   `report_open`, `save_screen_note`): a raw body comes only with the request itself, so the command takes the bytes and their headers
   out first, then delegates.
+- **Quiet while a game runs** (0.253.0; phobos-rimworld's slice `sp-s10`; `companion_core::playing`): a new look the window makes by the clock goes
+  through `lessOften` (`src/lib/shell/quiet.svelte.ts`), as `every(ms, lessOften(look))`. What a person opens or presses never does. Whether a game
+  runs is asked of `playing`, never by another list of processes.
+- **The start has a budget** (0.253.0; slice `sp-s8`; `config/speed-budget.json`): load a large library on first use with `await import`. Raise the
+  number only for ordinary growth, in the same commit, saying why.
 - **Slow readings take turns; presses never wait** (0.116.0; the owner's speed round of 28 Nov 2026: a page's reading ran three to
   four times slower beside a dozen others). A command that only reads and can take seconds runs through `queued`, or `reading`
   when its answer is kept, in `src-tauri/src/lib.rs` (`companion_core::lanes`: at most three at once, readings ahead one at a time
@@ -570,7 +584,7 @@ The layers, the folder map, a page's parts, how the kit runs and how to add a pa
 - **How much colour is the owner's choice** (0.126.0; the owner, 29 Nov 2026: Gentle, Medium or Bold, "with Medium as the
   default"): `data-colour` on the root, and `app.css`'s `--tint` (0 % at Gentle, 14 % from Medium). A new coloured edge, chip or
   marked row takes its role's tint as a layer over its own background (`background-image: linear-gradient(var(--tint-<role>),
-  var(--tint-<role>))`), never a fixed background, so Gentle stays plain. Each page's colour is its group's (`pageGroups.ts`,
+  var(--tint-<role>))`), never a fixed background, so Gentle stays plain. Each page's colour is its side's (`pageGroups.ts`,
   `--page-hue`): lines at every amount, shades from Medium. **A stark theme keeps its plainness** (0.183.0; the owner, 15 Dec
   2026, of High contrast: "keep it stark"): one whose surfaces are all greys (`isStark`) marks the root `data-stark`, and the
   colour 0.183.0 added (panels edged and washed in their page's colour) is written `:not([data-stark])`, as is any added later.
@@ -590,7 +604,9 @@ The layers, the folder map, a page's parts, how the kit runs and how to add a pa
   layout, a coloured start edge). `src/lib/shell/panels.test.ts` refuses a component that draws a panel's frame itself.
 - **Controls are at least 44 px**, nothing needs a drag or appears only on hover, everything is reachable from the keyboard, and
   the type floor is 12 px. **The page list down the left is the one exception: its rows are 40 px** (the owner's choice of 23 Nov
-  2026, so every page shows without scrolling in a window about 940 px high).
+  2026, so the list shows without scrolling). **It shows one side at a time** (0.253.0; the owner's card of 1 Jan 2027: "Too many at once, Pages are in odd
+  groups, Game and agent work mix"): Agents, Games or Code, with Home, Search and the program's own pages always there. A page only some
+  games' tools serve is listed in `PAGE_SURFACES`, and is left out for the rest.
 - **A page too long to read in one scroll is divided into tabs** (0.66.0; the owner, 23 Nov 2026: "a huuuuuuuge vertical trail of
   information"): `src/lib/shell/Tabs.svelte`, its tabs listed once in `PAGE_TABS` (`src/lib/shell/tabs.ts`), each a step of the
   trail with its own address, and a tab with something waiting says so in words. A new page with tabs adds its row there, its

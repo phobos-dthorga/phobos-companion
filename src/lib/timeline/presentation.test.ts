@@ -4,6 +4,7 @@ import {
   canReadAsItStood,
   canShowCode,
   columnsOf,
+  crashFacts,
   dayOf,
   isKnownKind,
   KIND_LOOKS,
@@ -350,6 +351,45 @@ describe("what was running", () => {
       ["Carts", "0.4.0"],
     ]);
     expect(runningOn(facts, "2026-11-17")).toEqual([]);
+  });
+});
+
+describe("crashes on the Timeline (0.253.0)", () => {
+  // As phobos-modkit 1.394.0's `game-files crashes` answers, for a made-up game.
+  const crash = {
+    time: noon("2026-11-14"),
+    file: "a.zip",
+    path: "C:\\Sample\\Crashes\\a.zip",
+    bytes: 576,
+    code: 3221225477,
+    says: "Sample Colony crashed: it used memory that was not its own (access violation).",
+    nearShutdown: null,
+  };
+
+  it("are facts of this PC and of the whole game, each with its sentence and its file", () => {
+    const [found] = crashFacts([crash]);
+    expect(found).toEqual({
+      kind: "crashed",
+      time: crash.time,
+      source: "log",
+      summary: crash.says,
+      crash: crash.path,
+    });
+    expect(showingFilter("log")(found!)).toBe(true);
+    expect(showingFilter("git")(found!)).toBe(false);
+    expect(partsOf(rows([found!])).map((part) => part.kind)).toEqual(["whole"]);
+  });
+
+  it("stand on their own day and give no product a river", () => {
+    const facts = [
+      fact("version-written", noon("2026-11-13")),
+      ...crashFacts([crash]),
+    ];
+    expect(byDay(facts).map((d) => d.day)).toEqual([
+      "2026-11-14",
+      "2026-11-13",
+    ]);
+    expect(lanes(facts).lanes.map((lane) => lane.name)).toEqual(["Thing"]);
   });
 });
 

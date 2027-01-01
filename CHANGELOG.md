@@ -4,6 +4,51 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.253.0] - 2027-01-01
+
+**Your own records can be searched, a line on a row, a version, an error or a mod says what matters most about it, and the page list shows one side at a time.**
+Four pieces the owner chose for one version, by card, 1 Jan 2027, and the page list on their words of the same day. slice sp-s8 and slice sp-s10 of
+phobos-rimworld's design lists.
+
+### Added
+
+- **Search finds your own records**, under the new choice **Records**: design records, docs, changelogs, handoffs, and decision cards with your answers, across
+  every repository on your list. It counts them by kind and repository first. A card opens on Decisions, a changelog entry on Changes, and anything else beside
+  what stands around it. It needs no game.
+- **Agents' notes and your past conversations can be searched too, if you switch them on**: Settings, **Games**, **What Search may read of yours**. New settings,
+  all off at first: **Agents' notes**, **Your past conversations**, and **Let agent sessions search them too**. Switching one off deletes its index. The
+  indexes stay on this PC, and pictures of the page leave these words out.
+- **Home says how many texts want another look**, under **Needs you**, and the page list has the number beside **Texts**: those somebody doubted, and those
+  answered once whose words or code changed since. Texts nobody has read yet are never counted. The button opens the page on them, under the new choice
+  **Doubted or changed since**.
+- **The Companion goes quietly while a game runs.** It reads ahead one thing at a time, with 15 seconds' rest after each, and looks for changes by itself a
+  third as often. Pages you open and anything you press are never slowed. The status bar says so while it lasts. New setting: **Go quietly while a game
+  runs**, on Settings, **Games**, on by default.
+- **A line on a test row, a version, an error and a mod says what matters most about it**, drawn from several pages at once: not in your game yet, its code
+  changed since your verdict, first noted in this run, or its last update changed what we patch. It is on Tests, Changes, Mods, Logs and the Mod list, where a
+  mod with nothing to say has no line. These are slices 2 to 5 of [joined-statements.md](docs/joined-statements.md).
+- **About this, at the top of the panel on the right, tells the rest** about the thing you press: each statement, how sure it is when it is not exact, where it
+  came from, and a button to where it leads. **Alt + V** goes there and back, and can be changed.
+- **The in-game tests to look out for on Mods open their rows**, and a test row opens Changes at the version it names.
+- **Game files has two more tabs, for the games that have them: Starting up and What you made.** Starting up charts how long each start took, and lists those
+  that could not be timed, each with its reason. What you made shows your own creations, with their picture where the game saved one, and opens each one's
+  folder. For a game that has neither, the page looks as it did.
+- **The Timeline shows a game's crashes**, each with what its file says in one sentence. **Read this crash** opens the full reading in place. If the PC went
+  off at about the same moment, the line says so. Switching a game's tools plugin off takes its tabs and its own crash files away too.
+- **The gate watches the window's size and speed.** A commit that makes what is read at every start larger than `config/speed-budget.json` allows is
+  refused, with what to do. A page slower to be ready than usual is only noted.
+- **Four proposals for a search server**, for somebody who enjoys building one: [docs/search-servers.md](docs/search-servers.md). The Companion needs none.
+
+### Changed
+
+- **The page list shows one side at a time: Agents, Games or Code.** Home, Search, Settings, Guide and About are always there, and the three pages used least
+  are one line, **Tools**. Decisions, Designs, Picks and Chat now stand with the agent sessions, and Tests, Texts and Publish with the code. A page's key
+  turns the list to its side, **Alt + T** turns it to the next, and a number on a side you can't see says what waits there. **Every page at once** is on
+  Settings, **Look and keys**, under **The page list**.
+- **A page the chosen game has nothing for is left out of the list**, such as Plans and Works in stages for a game other than RimWorld. Its key still opens it.
+- **Chat never runs a reading the tool kit keeps from AI programs**, whatever Chat may run by itself.
+- **Tool kit 1.394.0.**
+
 ## [0.252.0] - 2027-01-01
 
 **What next prepares several pieces of work as one, an AI can sort them for you, and ideas nobody wrote down have a place.** The owner's cards of 1 Jan 2027,

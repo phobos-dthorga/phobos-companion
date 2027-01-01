@@ -81,13 +81,14 @@ describe("rows waiting on a version", () => {
           verdict: { verdict: "failed", time: "", note: "" },
         }),
       ],
+      waiting: { "Sample Boats": { "0.3.0": ["1"], "0.2.0": ["3"] } },
       unrowed: [],
       order_problems: [],
       command_line: "",
     },
   ];
 
-  it("keeps rows of that version with no verdict yet", () => {
+  it("are the kit's own answer, each with its row", () => {
     expect(
       waitingOn(lists, "Sample Boats", "0.3.0").map((w) => w.row.id),
     ).toEqual(["1"]);
@@ -96,52 +97,8 @@ describe("rows waiting on a version", () => {
     expect(rowOf(lists, "rafts", "3")).toBeNull();
   });
 
-  it("waits on no row accepted but for its wording (0.223.0)", () => {
-    const stands = (way: "often" | null, kind: "words" | "look") => ({
-      seen: [
-        {
-          key: "boats.float",
-          first: "t",
-          last: "t",
-          count: 12,
-          mod: "Sample Boats",
-          version: "0.3.0",
-          detail: "",
-        },
-      ],
-      versions: { "Sample Boats": "0.3.0" },
-      standing: {
-        way,
-        text: null,
-        but_for: {},
-        owner: { "it reads well": kind },
-        claims: 1,
-        claims_state: "checked" as const,
-        short: {},
-        taken_back: false,
-        by_owner: false,
-        mod: "Sample Boats",
-        version: "0.3.0",
-        last: "t",
-        faults: [],
-      },
-    });
-    const lists: TestList[] = [
-      {
-        repository: "boats",
-        title: "Boats",
-        rows: [
-          row("1", stands("often", "words")),
-          row("2", stands(null, "words")),
-          row("3", stands(null, "look")),
-        ],
-        unrowed: [],
-        order_problems: [],
-        command_line: "",
-      },
-    ];
-    expect(
-      waitingOn(lists, "Sample Boats", "0.3.0").map((w) => w.row.id),
-    ).toEqual(["2", "3"]);
+  it("are none from a tool kit too old to say", () => {
+    const old = lists.map((list) => ({ ...list, waiting: null }));
+    expect(waitingOn(old, "Sample Boats", "0.3.0")).toEqual([]);
   });
 });

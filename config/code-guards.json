@@ -95,6 +95,10 @@
           "why": "a part of the window, which belongs to no page"
         },
         {
+          "path": "src/lib/shell/PageRail.svelte",
+          "why": "a part of the window, which belongs to no page"
+        },
+        {
           "path": "src/lib/pictures/PictureButton.svelte",
           "why": "a part of the window, which belongs to no page"
         },
@@ -133,6 +137,10 @@
         },
         {
           "path": "src/lib/activity/ActivityMeters.svelte",
+          "why": "a part of the window, which belongs to no page"
+        },
+        {
+          "path": "src/lib/shell/QuietMark.svelte",
           "why": "a part of the window, which belongs to no page"
         },
         {

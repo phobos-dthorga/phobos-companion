@@ -67,6 +67,21 @@ pub fn catalogue(game: &str) -> Result<Vec<ReportEntry>, Failure> {
     Ok(entries(&*kit::read_manifest()?, game))
 }
 
+/// The surfaces this game's commands carry, each once, in order: whatever they are for, since this only says which pages have something.
+pub fn surfaces(game: &str) -> Result<Vec<String>, Failure> {
+    Ok(surfaces_of(&*kit::read_manifest()?, game))
+}
+
+pub(crate) fn surfaces_of(manifest: &Value, game: &str) -> Vec<String> {
+    let found: std::collections::BTreeSet<&str> = commands_of(manifest)
+        .iter()
+        .filter(|command| for_game(command, game))
+        .flat_map(reports_of)
+        .filter_map(|report| report["surface"].as_str())
+        .collect();
+    found.into_iter().map(str::to_owned).collect()
+}
+
 /// Runs one report, after checking again that it is one the window may run.
 pub fn run(
     game: &str,

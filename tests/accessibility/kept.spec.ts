@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { healthyKit, mockHost, sampleHome } from "./host";
+import { healthyKit, mockHost, sampleHome, toPage } from "./host";
 
 /**
  * Kept answers (0.116.0; the owner's choice of 28 Nov 2026, "Old at once, then fresh"): a slow page shows its last answer at once,
@@ -56,7 +56,7 @@ async function open(page: Page) {
     test_code: { result: { doc: "docs/tests.md", places: [], unplaced: [] } },
   });
   await page.goto("/");
-  await page.getByRole("button", { name: "Tests", exact: true }).click();
+  await toPage(page, "Tests");
   await page.getByRole("button", { name: /^Waiting/ }).click();
 }
 
@@ -178,7 +178,7 @@ async function openChanges(
     },
   });
   await page.goto("/");
-  await page.getByRole("button", { name: "Changes", exact: true }).click();
+  await toPage(page, "Changes");
 }
 
 test("a page that reads for over a second shows its last answer, and says when another tool kit made it", async ({

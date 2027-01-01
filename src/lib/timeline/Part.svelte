@@ -2,6 +2,7 @@
   import { sections, versionWords } from "../changelog/presentation";
   import { t } from "../i18n/runtime";
   import RichText from "../shell/RichText.svelte";
+  import Crash from "./Crash.svelte";
   import Mark from "./Mark.svelte";
   import { readStood, showCode } from "./opens";
   import {
@@ -228,6 +229,7 @@
                 <RichText text={aboutWords(fact)} />
               </p>
             {/if}
+            {#key fact.crash}{#if fact.crash}<Crash {fact} />{/if}{/key}
             {#if fact.kind === "went-back" && fact.fromVersion}
               <p class="muted small">
                 {t("timeline-went-back-from", { version: fact.fromVersion })}

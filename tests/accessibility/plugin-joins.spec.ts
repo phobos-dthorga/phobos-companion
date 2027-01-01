@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { healthyKit, mockHost, openTab, sampleHome } from "./host";
+import { healthyKit, mockHost, openTab, sampleHome, toPage } from "./host";
 
 /** What a plugin joins (0.140.0, slice 7): its settings, working by itself, the one place for all, Home and the Atlas. Invented data. */
 const ID = "org.example.relays";
@@ -434,7 +434,7 @@ for (const [name, viewport] of [
           },
         },
       });
-      await page.getByRole("button", { name: "Atlas", exact: true }).click();
+      await toPage(page, "Atlas");
       await expect(page.getByText("Drawing the planet…")).toHaveCount(0);
       const layer = page.getByRole("button", { name: new RegExp(LAYER) });
       await expect(layer).toHaveAttribute("aria-pressed", "false");

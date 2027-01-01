@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { healthyKit, mockHost, sampleHome, type Answer } from "./host";
+import { healthyKit, mockHost, sampleHome, type Answer, toPage } from "./host";
 import { comeBack, halfWritten, remembers } from "./remembering";
 
 /**
@@ -175,7 +175,7 @@ async function open(page: Page, answers: Record<string, Answer> = {}) {
     };
   });
   await page.goto("/");
-  await page.getByRole("button", { name: "Sessions", exact: true }).click();
+  await toPage(page, "Sessions");
   await expect(
     page.getByRole("heading", { name: "What can start, and who is at work" }),
   ).toBeVisible();
@@ -450,7 +450,7 @@ test("a handoff and a message half written stand open after a power cut (0.248.0
     handoffs_waiting: { result: { ...QUEUE, handoffs: [] } },
   });
   await remembers(page);
-  await page.getByRole("button", { name: "Sessions", exact: true }).click();
+  await toPage(page, "Sessions");
   const waiting = page.getByRole("region", { name: "Waiting to start" });
   await waiting.getByText("Write a handoff").click();
   await waiting.getByLabel("Name").fill("Tidy the README");

@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { healthyKit, mockHost, sampleHome } from "./host";
+import { healthyKit, mockHost, sampleHome, toPage } from "./host";
 
 /** Invented readings, for the audit only. */
 const changes = [
@@ -195,20 +195,22 @@ test.describe("The way back, the search and addresses", () => {
     ).toBeDisabled();
     await page.getByRole("button", { name: "Settings", exact: true }).click();
     await expect(settingsTitle(page)).toBeVisible();
-    await page.getByRole("button", { name: "Changes", exact: true }).click();
-    await page.getByRole("button", { name: "Sample Carts" }).click();
+    await toPage(page, "Changes");
+    await page
+      .getByRole("button", { name: "Sample Carts", exact: true })
+      .click();
     await page.keyboard.press(",");
     await expect(settingsTitle(page)).toBeVisible();
     await page.keyboard.press(".");
     await expect(changesTitle(page)).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Sample Carts" }),
+      page.getByRole("button", { name: "Sample Carts", exact: true }),
     ).toHaveAttribute("aria-pressed", "true");
     await page.getByRole("button", { name: "Back", exact: true }).click();
     await expect(settingsTitle(page)).toBeVisible();
     await page.getByRole("button", { name: "Forward", exact: true }).click();
     await expect(
-      page.getByRole("button", { name: "Sample Carts" }),
+      page.getByRole("button", { name: "Sample Carts", exact: true }),
     ).toHaveAttribute("aria-pressed", "true");
   });
 
@@ -327,7 +329,7 @@ test.describe("The way back, the search and addresses", () => {
       },
     });
     await page.goto("/");
-    await page.getByRole("button", { name: "Reports", exact: true }).click();
+    await toPage(page, "Reports");
     await expect(
       page.getByRole("button", { name: "Why did it log errors?" }),
     ).toBeVisible();
@@ -345,8 +347,10 @@ test.describe("The way back, the search and addresses", () => {
     page,
   }) => {
     await open(page);
-    await page.getByRole("button", { name: "Changes", exact: true }).click();
-    await page.getByRole("button", { name: "Sample Carts" }).click();
+    await toPage(page, "Changes");
+    await page
+      .getByRole("button", { name: "Sample Carts", exact: true })
+      .click();
     await page.getByRole("button", { name: "Copy address" }).click();
     await expect(
       page.getByRole("status").filter({ hasText: "address is copied" }),
@@ -363,7 +367,7 @@ test.describe("The way back, the search and addresses", () => {
     await page.getByRole("button", { name: /Open this address/ }).click();
     await expect(changesTitle(page)).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Sample Carts" }),
+      page.getByRole("button", { name: "Sample Carts", exact: true }),
     ).toHaveAttribute("aria-pressed", "true");
   });
 

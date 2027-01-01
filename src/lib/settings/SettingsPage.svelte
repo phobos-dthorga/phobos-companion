@@ -43,8 +43,11 @@
   import ReopeningPanel from "./ReopeningPanel.svelte";
   import ReadingAheadPanel from "./ReadingAheadPanel.svelte";
   import LargePicturesPanel from "./LargePicturesPanel.svelte";
+  import PageListPanel from "./PageListPanel.svelte";
   import PagesKeptPanel from "./PagesKeptPanel.svelte";
+  import QuietPanel from "./QuietPanel.svelte";
   import EditorPanel from "../editors/EditorPanel.svelte";
+  import OwnSearchPanel from "../search/OwnSearchPanel.svelte";
   import LaunchPanel from "./LaunchPanel.svelte";
   import LevelsPanel from "../sessions/LevelsPanel.svelte";
   import NoticesPanel from "../sessions/NoticesPanel.svelte";
@@ -298,6 +301,7 @@
   {#snippet children(tab)}
     {#if tab === "look"}
       <ThemesPanel />
+      <PageListPanel />
       <LargePicturesPanel />
       <LanguagePanel />
       <section class="panel" aria-labelledby="settings-keyboard-title">
@@ -315,7 +319,9 @@
       <ClosingPanel />
       <ReopeningPanel />
       <ReadingAheadPanel />
+      <QuietPanel />
       <PagesKeptPanel />
+      <OwnSearchPanel />
       {#if pluginOn("agent-sessions")}
         <LevelsPanel />
         <NoticesPanel />

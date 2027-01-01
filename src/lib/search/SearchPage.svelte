@@ -22,6 +22,12 @@
     readOverview,
     readSnapshot,
   } from "./desktopClient";
+  import Marked from "./Marked.svelte";
+  import { isOwn, OWN_VIEW, ownIn } from "./own";
+  import { OwnRecords } from "./own.svelte";
+  import OwnMatches from "./OwnMatches.svelte";
+  import OwnOverview from "./OwnOverview.svelte";
+  import OwnReading from "./OwnReading.svelte";
   import {
     ASK_AFTER_MS,
     candidateIn,
@@ -34,7 +40,6 @@
     MAX_WORDS,
     ownSources,
     pageNumber,
-    pieces,
     placeOfTarget,
     snapshotPlace,
     sourceIn,
@@ -49,19 +54,31 @@
     Overview,
     SnapshotAnswer,
     SourceState,
-    Spans,
   } from "./types";
   import { thisPage } from "../shell/thisPage.svelte";
 
-  const { here, setFocus, offerKeys, readsAgain, quietly } = thisPage();
+  const { here, setFocus, offerKeys, onReturn, readsAgain, quietly } =
+    thisPage();
 
   /**
    * Search (0.160.0; the owner's request of 21 Nov 2026 for "some sort of global, search functionality", their cards of the same
    * day, and their go-ahead of 6 Dec 2026; `docs/search.md`): everything the program can read for a game, overview first. Counts
    * by source and by mod come first, as you type, from indexes the tool kit builds ahead; a group opens its matches, a match opens
    * where it lives. It only reads. Building and filtering ahead were inspired by ZIPender's Needle (no code of it used).
+   *
+   * **The person's own records** (0.253.0, `own.svelte.ts`) are searched beside the game's, in Records and Everywhere, and need no game:
+   * the page opens with none on the list.
    */
-  let { game }: { game: GameHome } = $props();
+  let { game }: { game: GameHome | null } = $props();
+
+  const OVERVIEW = {
+    view: "",
+    source: "",
+    group: "",
+    page: "",
+    unit: "",
+    spot: "",
+  };
 
   type Kit<T> = Asked<{ available: boolean; data: T; commandLine: string }>;
 
@@ -75,14 +92,27 @@
   const mode = $derived<Mode>(focus.mode === "letters" ? "letters" : "words");
   const from = $derived(focus.from || undefined);
   const context = $derived<Context>(contextFrom(focus.context, from));
-  const view = $derived(
-    focus.view === "group" || focus.view === "all" ? focus.view : "overview",
-  );
   const source = $derived(focus.source ?? "");
+  /** The list shown of the person's own records, or null: one repository's matches, or every match. */
+  const ownView = $derived(
+    focus.view === OWN_VIEW || (focus.view === "group" && isOwn(source))
+      ? focus.view
+      : null,
+  );
+  const view = $derived(
+    !ownView && (focus.view === "group" || focus.view === "all")
+      ? focus.view
+      : "overview",
+  );
+  /** The match the reading panel holds, by what it is in and where. */
+  const unit = $derived(focus.unit ?? "");
+  const spot = $derived(Number.parseInt(focus.spot ?? "", 10) || 0);
   const group = $derived(focus.group ?? "");
   const page = $derived(pageNumber(focus.page));
   const save = $derived(focus.save || null);
-  const looksInside = $derived(pageServes(game.kind, "explorer"));
+  /** The game's ID where a part only a game has is drawn. */
+  const gameId = $derived(game?.id ?? "");
+  const looksInside = $derived(!!game && pageServes(game.kind, "explorer"));
 
   let typed = $state(untrack(() => here().focus.q ?? ""));
   let waiting: number | undefined;
@@ -100,6 +130,8 @@
   let matchesFor = "";
 
   const gathered = new Gathered(untrack(() => game));
+  const own = new OwnRecords();
+  const ownShown = $derived(ownIn(context));
 
   const indexes = $derived(
     built.state === "ready" && built.value.available
@@ -114,6 +146,7 @@
       ? overview.value.data
       : null,
   );
+  const short = $derived(found?.short ? found : own.short);
   const kitShown = $derived(
     (found?.sources ?? []).filter((s) => sourceIn(s.id, context, from)),
   );
@@ -124,28 +157,36 @@
       : null,
   );
   /** Go to anything's own things, which have no mods or kinds to filter by, so a filter leaves them out. */
-  const own = $derived(
+  const things = $derived(
     !words || hasFilter(words)
       ? []
       : ownSources(
-          gathered.candidates.filter((c) => candidateIn(c, context, from)),
+          gathered.candidates.filter(
+            (c) =>
+              candidateIn(c, context, from) &&
+              // Said once: the person's own records hold every changelog entry, of every repository.
+              !(c.kind === "entry" && ownShown && own.sources.length > 0),
+          ),
           words,
+        ).filter(
+          (o) => !(o.kind === "entry" && ownShown && own.sources.length > 0),
         ),
   );
-  const ownFound = $derived(own.filter((o) => o.count > 0));
+  const thingsFound = $derived(things.filter((o) => o.count > 0));
   /** What was searched and had nothing, said once at the foot. */
   const nothingIn = $derived([
     ...kitShown
       .filter((s) => s.available && s.built && s.count === 0)
       .map((s) => s.title),
-    ...own
+    ...things
       .filter((o) => o.count === 0 && kindIn(o.kind, context))
       .map((o) => t(`goto-kind-${o.kind}`)),
   ]);
   const cannot = $derived(kitShown.filter((s) => !s.available));
   const total = $derived(
     kitShown.reduce((n, s) => n + s.count, 0) +
-      ownFound.reduce((n, o) => n + o.count, 0) +
+      thingsFound.reduce((n, o) => n + o.count, 0) +
+      (ownShown ? own.count : 0) +
       (snapshotShown ? (snapshotFound?.count ?? 0) : 0),
   );
   /** Matches outside the context, so the person knows when widening is worth it. */
@@ -155,6 +196,7 @@
       : (found?.sources ?? [])
           .filter((s) => !sourceIn(s.id, context, from))
           .reduce((n, s) => n + s.count, 0) +
+          (ownShown ? 0 : own.count) +
           (!words || hasFilter(words)
             ? 0
             : ownSources(
@@ -170,14 +212,26 @@
     else setFocus(next);
   }
 
+  /** The overview of the words in the box, whatever list or panel was open. */
+  function search() {
+    chose({ q: typed.trim(), ...OVERVIEW });
+  }
+
   function typing() {
     window.clearTimeout(waiting);
     waiting = window.setTimeout(() => {
-      chose({ q: typed.trim(), view: "", source: "", group: "", page: "" });
+      search();
     }, ASK_AFTER_MS);
   }
 
   async function build(rebuild: boolean) {
+    if (!game) {
+      built = {
+        state: "ready",
+        value: { available: true, data: { sources: [] }, commandLine: "" },
+      };
+      return;
+    }
     // Read again (0.217.0), the counts and matches on screen stay until the new ones are in.
     if (!quietly()) built = { state: "reading" };
     buildProgress = started(t("search-building"));
@@ -188,6 +242,7 @@
   }
 
   async function readSaves() {
+    if (!game) return;
     const answer = await readGameFiles(game.id, null);
     if (answer.state === "ready")
       saves = answer.files.saves.list.map((s) => s.name);
@@ -195,13 +250,21 @@
 
   // On the person's press the indexes are built from the start, whatever they say of themselves (0.217.0).
   readsAgain(["installed", "game"], (fresh) => {
-    gathered.start();
-    return Promise.all([build(fresh), readSaves()]);
+    if (game) gathered.start();
+    return Promise.all([
+      build(fresh),
+      readSaves(),
+      ...(fresh ? [own.build(true, true)] : []),
+    ]);
   });
 
+  // Only what changed is read, so it is done each time the page comes back: a record written meanwhile, or a source switched on or off.
+  onReturn(() => void own.build(false, true));
+
   onMount(() => {
-    gathered.start();
+    if (game) gathered.start();
     void build(false);
+    void own.build(false);
     void readSaves();
     return () => {
       gathered.stop();
@@ -212,11 +275,15 @@
     scope: "search",
     inDialog: false,
     run: {
+      // In Records, and with no game, the list is of the person's own records.
       "search.every": () =>
         chose(
-          view === "all"
-            ? { view: "", page: "" }
-            : { view: "all", page: "", source: "", group: "" },
+          view === "all" || ownView === OWN_VIEW
+            ? OVERVIEW
+            : {
+                ...OVERVIEW,
+                view: context === "records" || !game ? OWN_VIEW : "all",
+              },
           true,
         ),
       "search.widen": () => chose({ context: "everywhere" }),
@@ -233,6 +300,10 @@
     });
   });
 
+  // The person's own records: their counts, then one list of them.
+  $effect(() => own.look(words, mode));
+  $effect(() => own.list(ownView, words, mode, source, group, page));
+
   // Code is searched by Go to anything's own way, a moment after the words settle.
   $effect(() => {
     gathered.searchCode(
@@ -245,7 +316,7 @@
   $effect(() => {
     const about = `${words}\n${mode}\n${context}\n${save ?? ""}\n`;
     const key = `${about}${builtTimes}`;
-    if (!words || built.state === "reading") {
+    if (!words || !game || built.state === "reading") {
       untrack(() => (overview = null));
       overviewFor = "";
       return;
@@ -278,7 +349,7 @@
   $effect(() => {
     const about = `${view}\n${words}\n${mode}\n${source}\n${group}\n${page}\n${save ?? ""}\n`;
     const key = `${about}${builtTimes}`;
-    if (!words || view === "overview" || built.state === "reading") {
+    if (!words || !game || view === "overview" || built.state === "reading") {
       untrack(() => (matches = null));
       matchesFor = "";
       return;
@@ -297,17 +368,30 @@
   });
 
   function openGroup(id: string, name: string) {
-    chose({ view: "group", source: id, group: name, page: "" }, true);
+    chose({ ...OVERVIEW, view: "group", source: id, group: name }, true);
+  }
+
+  /** Opens a match of the person's own records in the reading panel, which takes the list's place. */
+  function read(match: Match) {
+    chose(
+      {
+        unit: match.unit ?? "",
+        spot: String(match.spot ?? 0),
+        source: match.source,
+      },
+      true,
+    );
   }
 
   function openMatch(match: Match) {
+    if (!game) return;
     const where = placeOfTarget(game.id, match.target);
     if (where) go(where);
   }
 
   function editorPlace(match: Match) {
     const target = match.target;
-    return target.kind === "file"
+    return game && target.kind === "file"
       ? {
           game: game.id,
           repository: target.repository,
@@ -330,15 +414,11 @@
   }
 </script>
 
-{#snippet marked(text: string, spans: Spans | undefined)}
-  {#each pieces(text, spans) as piece, index (index)}{#if piece.marked}<mark
-        >{piece.text}</mark
-      >{:else}{piece.text}{/if}{/each}
-{/snippet}
-
 <div class="eyebrow accent">{t("search-kicker")}</div>
-<h1>{t("search-title", { name: game.name })}</h1>
-<p class="lead">{t("search-lead")}</p>
+<h1>
+  {game ? t("search-title", { name: game.name }) : t("search-title-no-game")}
+</h1>
+<p class="lead">{t(game ? "search-lead" : "search-lead-no-game")}</p>
 
 <div class="box" role="search">
   <label class="words">
@@ -355,7 +435,7 @@
       onkeydown={(event) => {
         if (event.key === "Enter") {
           window.clearTimeout(waiting);
-          chose({ q: typed.trim(), view: "", source: "", group: "", page: "" });
+          search();
         }
       }}
     />
@@ -386,7 +466,7 @@
       >
     {/each}
   </div>
-  {#if saves.length > 1}
+  {#if saves.length > 1 && context !== "records"}
     <label class="row small">
       <span class="muted">{t("search-save-label")}</span>
       <select
@@ -401,7 +481,9 @@
       </select>
     </label>
   {/if}
-  <p class="small muted">{t("search-filters-how")}</p>
+  <p class="small muted">
+    {t(context === "records" ? "own-search-filters" : "search-filters-how")}
+  </p>
 </div>
 
 {#if built.state === "reading"}
@@ -414,14 +496,50 @@
   <p class="said">{t("search-kit-missing")}</p>
 {/if}
 
+{#if own.built.state === "reading"}
+  <ProgressBar progress={own.progress} fallback={t("own-search-building")} />
+{:else if own.built.state === "failed"}
+  <FailurePanel
+    failure={own.built.failure}
+    onretry={() => void own.build(false)}
+  />
+{/if}
+
 {#if !words}
   <p class="said muted">{t("search-empty")}</p>
+{:else if ownView && unit}
+  {#key unit}
+    <OwnReading
+      {source}
+      {unit}
+      {spot}
+      game={game?.id ?? null}
+      onback={() =>
+        chose(
+          { unit: "", spot: "", source: ownView === OWN_VIEW ? "" : source },
+          true,
+        )}
+      onspot={(next) => chose({ spot: String(next) })}
+    />
+  {/key}
+{:else if ownView}
+  <OwnMatches
+    {own}
+    title={ownView === OWN_VIEW
+      ? t("own-search-every")
+      : t("search-group-title", {
+          source: own.title(source),
+          group: group || t("own-search-no-repository"),
+        })}
+    every={ownView === OWN_VIEW}
+    game={game?.id ?? null}
+    onback={() => chose(OVERVIEW, true)}
+    onpage={(next) => chose({ page: String(next) })}
+    onread={read}
+  />
 {:else if view !== "overview"}
   <section class="view" aria-labelledby="search-matches">
-    <button
-      type="button"
-      class="action"
-      onclick={() => chose({ view: "", source: "", group: "", page: "" }, true)}
+    <button type="button" class="action" onclick={() => chose(OVERVIEW, true)}
       >{t("search-back-overview")}</button
     >
     <h2 id="search-matches">
@@ -446,22 +564,24 @@
       </p>
       <ul class="matches">
         {#each list.items as match, index (index)}
-          {@const opens = placeOfTarget(game.id, match.target)}
+          {@const opens = placeOfTarget(gameId, match.target)}
           <li>
             {#if opens}
               <button
                 type="button"
                 class="action match"
                 onclick={() => openMatch(match)}
-                >{@render marked(match.name, match.marks.name)}</button
+                ><Marked text={match.name} spans={match.marks.name} /></button
               >
             {:else}
               <span class="name"
-                >{@render marked(match.name, match.marks.name)}</span
+                ><Marked text={match.name} spans={match.marks.name} /></span
               >
             {/if}
             {#if match.label}
-              <span>{@render marked(match.label, match.marks.label)}</span>
+              <span
+                ><Marked text={match.label} spans={match.marks.label} /></span
+              >
             {/if}
             <span class="small muted">
               {view === "all"
@@ -471,7 +591,7 @@
             >
             {#if match.text}
               <p class="small">
-                {@render marked(match.text, match.marks.text)}
+                <Marked text={match.text} spans={match.marks.text} />
               </p>
             {/if}
             {#if editorPlace(match)}
@@ -510,15 +630,14 @@
         <button
           type="button"
           class="action"
-          onclick={() =>
-            chose({ view: "all", page: "", source: "", group: "" }, true)}
+          onclick={() => chose({ ...OVERVIEW, view: "all" }, true)}
           >{t("search-every")}</button
         >
       {/if}
     </div>
-    {#if found?.short}
+    {#if short}
       <p class="said small">
-        {found.dropped.length ? t("search-short-letters") : t("search-short")}
+        {short.dropped.length ? t("search-short-letters") : t("search-short")}
       </p>
     {/if}
     {#if overview?.state === "reading"}
@@ -560,6 +679,14 @@
       </section>
     {/each}
 
+    {#if ownShown}
+      <OwnOverview
+        {own}
+        onopen={openGroup}
+        onevery={() => chose({ ...OVERVIEW, view: OWN_VIEW }, true)}
+      />
+    {/if}
+
     {#if snapshotShown && looksInside}
       <section class="source" aria-labelledby="search-source-snapshot">
         <h3 id="search-source-snapshot">
@@ -574,7 +701,7 @@
             <button
               type="button"
               class="action"
-              onclick={() => go(place("explorer", game.id, {}))}
+              onclick={() => go(place("explorer", gameId, {}))}
               >{t("search-snapshot-open")}</button
             >
           </p>
@@ -591,8 +718,8 @@
                 <button
                   type="button"
                   class="action"
-                  onclick={() => go(snapshotPlace(game.id, kind.type))}
-                  >{@render marked(kind.type, kind.marks)}</button
+                  onclick={() => go(snapshotPlace(gameId, kind.type))}
+                  ><Marked text={kind.type} spans={kind.marks} /></button
                 >
                 <span class="small muted">{kind.owner}</span>
                 <span class="count">{kind.count}</span>
@@ -607,11 +734,11 @@
                   <button
                     type="button"
                     class="action"
-                    onclick={() => go(snapshotPlace(game.id, one.type, words))}
+                    onclick={() => go(snapshotPlace(gameId, one.type, words))}
                     >{one.type}</button
                   >
                   <span class="small"
-                    >{@render marked(one.summary, one.marks)}</span
+                    ><Marked text={one.summary} spans={one.marks} /></span
                   >
                 </li>
               {/each}
@@ -619,11 +746,11 @@
           {/if}
         {/if}
       </section>
-    {:else if snapshotShown && context === "everywhere"}
+    {:else if snapshotShown && game && context === "everywhere"}
       <p class="small muted">{t("search-snapshot-not-here")}</p>
     {/if}
 
-    {#each ownFound as each (each.kind)}
+    {#each thingsFound as each (each.kind)}
       <section class="source" aria-labelledby={`search-own-${each.kind}`}>
         <h3 id={`search-own-${each.kind}`}>
           {t("search-source-count", {
@@ -663,7 +790,7 @@
         {/if}
       </section>
     {/each}
-    {#if gathered.reading || gathered.searchingCode}
+    {#if context !== "records" && (gathered.reading || gathered.searchingCode)}
       <p class="small muted">{t("search-gathering")}</p>
     {/if}
 
@@ -680,7 +807,7 @@
   </section>
 {/if}
 
-{#if indexes.length > 0}
+{#if indexes.length > 0 && context !== "records"}
   <section class="ages" aria-labelledby="search-indexes">
     <h2 id="search-indexes">{t("search-indexes-title")}</h2>
     <ul>

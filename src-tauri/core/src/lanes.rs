@@ -22,6 +22,10 @@
 //! - **A turn can be given up early** (0.205.0, [`step_aside`]): a run far past its usual time lets a waiting one go, and reads on
 //!   without its turn, so one that is stuck never holds up every page (`watched`).
 //!
+//! - **Quiet** (0.253.0, [`Queue::set_quiet`]; phobos-rimworld's slice sp-s10): while a game on the person's list runs (`playing`), what runs
+//!   behind the pages goes one at a time whatever was chosen, and a reading ahead waits [`QUIET_REST`] after the last one ended. The
+//!   Panel's readings take no rest, and Read and Free are as ever: what the person opens or presses is never slowed.
+//!
 //! The lane belongs to the worker thread running the request (`within`), so the modules below the commands never pass it along.
 
 use crate::failure::{Failure, FailureCode};
@@ -30,7 +34,7 @@ use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Condvar, LazyLock, Mutex, MutexGuard, Weak};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 /// How many slow readings run at once.
 pub const READS_AT_ONCE: usize = 3;
@@ -39,6 +43,8 @@ pub const READS_AT_ONCE: usize = 3;
 pub const AHEAD_AT_ONCE: usize = 2;
 /// The choices offered for it.
 pub const AHEAD_CHOICES: [usize; 3] = [1, 2, 3];
+/// How long readings ahead rest between two while a game runs (0.253.0; agent's choice, for the owner to revise).
+pub const QUIET_REST: Duration = Duration::from_secs(15);
 /// How often one that waits is told again, since what holds the turns changes while it waits (0.205.0).
 const TELL_EVERY: Duration = Duration::from_secs(1);
 
@@ -102,6 +108,8 @@ struct Counts {
     /// Readings ahead go in the order they asked: the next ticket to hand out, and the one whose turn is next.
     next_ticket: usize,
     serving: usize,
+    /// When the last reading behind the pages ended (0.253.0).
+    last_behind: Option<Instant>,
 }
 
 impl Counts {
@@ -117,6 +125,9 @@ pub struct Queue {
     limit: usize,
     /// How many readings ahead run at once (0.158.0), from 1 to `limit`.
     ahead: AtomicUsize,
+    /// Whether a game runs (0.253.0), and how long a reading ahead then waits after the last.
+    quiet: AtomicBool,
+    rest: Duration,
     shared: Arc<Shared>,
 }
 
@@ -154,7 +165,10 @@ impl Place {
         let mut counts = self.shared.counts();
         match self.lane {
             Lane::Read => counts.reads -= 1,
-            Lane::Background | Lane::Panel => counts.background -= 1,
+            Lane::Background | Lane::Panel => {
+                counts.background -= 1;
+                counts.last_behind = Some(Instant::now());
+            }
             Lane::Free => {}
         }
         drop(counts);
@@ -175,7 +189,13 @@ impl Drop for Turn {
 impl Queue {
     pub fn new(limit: usize) -> Self {
         let limit = limit.max(1);
-        Self { limit, ahead: AtomicUsize::new(AHEAD_AT_ONCE.clamp(1, limit)), shared: Arc::default() }
+        Self {
+            limit,
+            ahead: AtomicUsize::new(AHEAD_AT_ONCE.clamp(1, limit)),
+            quiet: AtomicBool::new(false),
+            rest: QUIET_REST,
+            shared: Arc::default(),
+        }
     }
 
     /// Lets this many readings ahead run at once, from 1 to the queue's limit (0.158.0); those waiting look again at once.
@@ -185,9 +205,26 @@ impl Queue {
         self.shared.ended.notify_all();
     }
 
+    /// Goes quietly from now on, or as chosen again (0.253.0); those waiting look again at once.
+    pub fn set_quiet(&self, quiet: bool) {
+        if self.quiet.swap(quiet, Ordering::SeqCst) != quiet {
+            drop(self.counts());
+            self.shared.ended.notify_all();
+        }
+    }
+
+    fn quiet(&self) -> bool {
+        self.quiet.load(Ordering::SeqCst)
+    }
+
     /// How many readings ahead may run at once now.
     pub fn ahead(&self) -> usize {
-        self.ahead.load(Ordering::SeqCst)
+        if self.quiet() { 1 } else { self.ahead.load(Ordering::SeqCst) }
+    }
+
+    /// Whether a reading ahead still rests after the last one: only while quiet.
+    fn rests(&self, counts: &Counts) -> bool {
+        self.quiet() && counts.last_behind.is_some_and(|ended| ended.elapsed() < self.rest)
     }
 
     fn counts(&self) -> MutexGuard<'_, Counts> {
@@ -236,7 +273,10 @@ impl Queue {
                 let ticket = counts.next_ticket;
                 counts.next_ticket += 1;
                 let full = |counts: &Counts| {
-                    ticket != counts.serving || counts.panels_waiting > 0 || self.behind_pages_full(counts)
+                    ticket != counts.serving
+                        || counts.panels_waiting > 0
+                        || self.rests(counts)
+                        || self.behind_pages_full(counts)
                 };
                 counts = self.until_free(counts, &full, &mut told);
                 counts.background += 1;

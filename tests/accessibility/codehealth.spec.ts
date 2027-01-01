@@ -1,7 +1,14 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { asks, healthyKit, mockHost, openTab, sampleHome } from "./host";
+import {
+  asks,
+  healthyKit,
+  mockHost,
+  openTab,
+  sampleHome,
+  toPage,
+} from "./host";
 
 const CONTROL_MIN_PX = 44;
 
@@ -136,7 +143,7 @@ async function open(page: Page, guards: unknown = sampleGuards) {
     code_repeats: { result: sampleRepeats },
   });
   await page.goto("/");
-  await page.getByRole("button", { name: "Code health", exact: true }).click();
+  await toPage(page, "Code health");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "Code health in First Sample",
   );

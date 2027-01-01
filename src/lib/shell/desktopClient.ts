@@ -27,7 +27,8 @@ export async function ask<T, R>(
   options?: { headers: Record<string, string> },
 ): Promise<R | Failed> {
   // Every request is a job on the activity strip while it runs (0.21.0), hearing the same progress its page hears.
-  const job = begin(command);
+  const ahead = !(args instanceof Uint8Array) && args.ahead === true;
+  const job = begin(command, undefined, ahead);
   // And, while a page opens, one of the answers the page waits for (0.208.0, `openings.ts`).
   const answered = openings.asked(command, args);
   const channel = args instanceof Uint8Array ? undefined : args.onProgress;
@@ -192,6 +193,31 @@ export async function readReadingAhead(): Promise<boolean> {
   if (inBrowser()) return false;
   const answer = await ask<boolean, boolean>("reading_ahead", {}, (on) => on);
   return answer === true;
+}
+
+/** Whether the program goes quietly while a game runs, and the game that runs now (0.253.0). */
+export type Quiet = { on: boolean; game: string | null };
+
+/** How that stands, from the host's memory; null outside the program or when it cannot be read. */
+export async function readQuiet(): Promise<Quiet | null> {
+  if (inBrowser()) return null;
+  const answer = await ask<Quiet, { state: "ready"; quiet: Quiet }>(
+    "quiet_status",
+    {},
+    (quiet) => ({ state: "ready", quiet }),
+  );
+  return answer.state === "ready" ? answer.quiet : null;
+}
+
+/** Keeps the person's choice of going quietly while a game runs; how it now stands, or the failure. */
+export async function chooseQuiet(
+  on: boolean,
+): Promise<{ state: "ready"; quiet: Quiet } | Failed> {
+  return ask<Quiet, { state: "ready"; quiet: Quiet }>(
+    "choose_quiet",
+    { on },
+    (quiet) => ({ state: "ready", quiet }),
+  );
 }
 
 /** How many readings ahead run at once (0.158.0; 2 by default); null outside the program or when it cannot be read. */

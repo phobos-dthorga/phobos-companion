@@ -24,11 +24,12 @@
   import Chart from "./Chart.svelte";
   import { riverColour } from "./colours";
   import Day from "./Day.svelte";
-  import { keptTimeline, readTimeline } from "./desktopClient";
+  import { keptTimeline, readCrashes, readTimeline } from "./desktopClient";
   import Mark from "./Mark.svelte";
   import MarkShapes from "./MarkShapes.svelte";
   import {
     byDay,
+    crashFacts,
     KIND_LOOKS,
     laneNamer,
     lanes,
@@ -40,7 +41,7 @@
     type Showing,
   } from "./presentation";
   import { ordered } from "./rivers";
-  import type { TimelineReading } from "./types";
+  import type { Fact, TimelineReading } from "./types";
   import { markName } from "./words";
 
   const { here, setFocus, readsAgain, quietly, lockWhile } = thisPage();
@@ -82,11 +83,13 @@
   /** The day whose "what was I running then?" is open. */
   let runningDay = $state<string | null>(null);
 
-  const facts = $derived(
-    reading.state === "ready"
-      ? reading.timeline.facts.filter(showingFilter(showing))
-      : [],
+  /** The game's crashes as facts (0.253.0); read beside the others, never holding them up. */
+  let crashed = $state<Fact[]>([]);
+  /** Every fact read, whatever is shown: how a product is named now, and whether it ended, never hang on the choice below. */
+  const every = $derived(
+    reading.state === "ready" ? [...reading.timeline.facts, ...crashed] : [],
   );
+  const facts = $derived(every.filter(showingFilter(showing)));
   /** The game's screenshots by the day they were taken (0.32.0); read beside the facts, never holding them up. */
   let shots = $state<Map<string, Shot[]>>(new Map());
   const shotDays = $derived([...shots.keys()]);
@@ -97,10 +100,6 @@
     new Map([...shots].map(([day, list]) => [day, list.length])),
   );
 
-  /** Every fact read, whatever is shown: how a product is named now, and whether it ended, never hang on the choice above. */
-  const every = $derived(
-    reading.state === "ready" ? reading.timeline.facts : [],
-  );
   const overview = $derived(lanes(facts, every));
   /** Each fact's lane, by its product's newest name (0.176.0), so choosing a renamed product's lane keeps its older facts. */
   const laneNameOf = $derived(laneNamer(every));
@@ -155,6 +154,13 @@
       answer.state === "ready" ? shotsByDay(answer.shots.list) : new Map();
   }
 
+  /** A game whose crashes cannot be read shows none of them, as with its pictures; a set of tools has none. */
+  async function loadCrashes() {
+    if (game.kind === "tools") return;
+    const answer = await readCrashes(game.id);
+    crashed = answer.state === "ready" ? crashFacts(answer.crashes) : [];
+  }
+
   /** The game's saves, read beside the facts and never holding them up; a set of tools has none. */
   async function loadSaves() {
     if (game.kind === "tools") return;
@@ -168,6 +174,7 @@
   async function load() {
     void loadShots();
     void loadSaves();
+    void loadCrashes();
     // Read again on coming back (0.210.0), what is on screen stays until the answer is in.
     const quiet = quietly();
     if (!quiet) reading = { state: "reading" };
@@ -242,7 +249,7 @@
       <p class="muted">{t("timeline-browser")}</p>
     {:else if reading.state === "failed"}
       <FailurePanel failure={reading.failure} onretry={load} />
-    {:else if reading.timeline.facts.length === 0}
+    {:else if every.length === 0}
       <p class="lead">{t("timeline-none", { game: game.name })}</p>
     {:else}
       <div class="controls">
@@ -358,7 +365,7 @@
             day={group.day}
             room={(room * 16) / (letters || 16)}
             facts={group.facts}
-            all={reading.timeline.facts}
+            all={every}
             {game}
             focused={focusedDay === group.day}
             running={runningDay === group.day}

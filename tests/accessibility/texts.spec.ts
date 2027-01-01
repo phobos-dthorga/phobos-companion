@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { asks, healthyKit, mockHost, sampleHome } from "./host";
+import { asks, healthyKit, mockHost, sampleHome, toPage } from "./host";
 import { comeBack, halfWritten, remembers } from "./remembering";
 
 const CONTROL_MIN_PX = 44;
@@ -106,7 +106,7 @@ async function open(page: Page, reading: unknown = sampleTexts) {
     };
   });
   await page.goto("/");
-  await page.getByRole("button", { name: "Texts", exact: true }).click();
+  await toPage(page, "Texts");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "What players read in First Sample",
   );
@@ -270,7 +270,7 @@ test("what is typed for a text stands there after a power cut (0.248.0)", async 
 }) => {
   await open(page);
   await remembers(page);
-  await page.getByRole("button", { name: "Texts", exact: true }).click();
+  await toPage(page, "Texts");
   const box = page.getByLabel(/^What is wrong/);
   await box.fill("half a thought");
   await comeBack(page);
@@ -278,4 +278,30 @@ test("what is typed for a text stands there after a power cut (0.248.0)", async 
   await page.locator("main h1").click();
   await page.keyboard.press("y");
   await expect.poll(() => halfWritten(page)).toEqual({});
+});
+
+test("Home says how many texts want another look, and leads to those alone (0.253.0)", async ({
+  page,
+}) => {
+  await mockHost(page, {
+    home_status: { result: sampleHome() },
+    kit_status: healthyKit,
+    texts_list: { result: sampleTexts },
+  });
+  await page.goto("/");
+  const note = page
+    .locator(".inbox > li")
+    .filter({ hasText: "Texts to look at again" });
+  // One in each of the sample's two repositories; the two nobody answered are not counted.
+  await expect(note).toContainText("2 texts your players read are doubted.");
+  await expect(note).not.toContainText("changed since");
+  await audit(page);
+  await note.getByRole("button", { name: "Look at them" }).click();
+  await expect(
+    page.getByRole("button", { name: "Doubted or changed since (1)" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "To look at (3)" }).click();
+  await expect(
+    page.getByRole("button", { name: "To look at (3)" }),
+  ).toHaveAttribute("aria-pressed", "true");
 });

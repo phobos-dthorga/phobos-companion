@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { healthyKit, mockHost, sampleHome } from "./host";
+import { healthyKit, mockHost, sampleHome, toPage } from "./host";
 
 /** An invented changelog with fourteen versions and a timeline of twenty-five days, for the audit only. */
 const versions = Array.from({ length: 14 }, (_, i) => {
@@ -92,7 +92,7 @@ test.describe("Paging further back", () => {
     page,
   }) => {
     await open(page);
-    await page.getByRole("button", { name: "Changes", exact: true }).click();
+    await toPage(page, "Changes");
     const pager = page
       .getByRole("navigation", { name: "Pages of versions of Sample Boats" })
       .first();
@@ -120,7 +120,7 @@ test.describe("Paging further back", () => {
 
   test("the Timeline shows ten days a page, newest first", async ({ page }) => {
     await open(page);
-    await page.getByRole("button", { name: "Timeline", exact: true }).click();
+    await toPage(page, "Timeline");
     const pager = page
       .getByRole("navigation", { name: "Pages of days" })
       .first();

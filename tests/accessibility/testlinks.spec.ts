@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { asks, healthyKit, mockHost, sampleHome } from "./host";
+import { asks, healthyKit, mockHost, sampleHome, toPage } from "./host";
 
 /** Invented readings, for the audit only: one changelog, one test row its version brought, and the code that notes it. */
 const changes = [
@@ -54,6 +54,8 @@ const lists = [
     repository: "first-mods",
     title: "In-game test pass",
     rows: [row("12", "Boats float", "1.3.0"), row("13", "Boats sink", "1.2.0")],
+    // Which rows wait is the kit's own answer (0.253.0).
+    waiting: { "Sample Boats": { "1.3.0": ["12"], "1.2.0": ["13"] } },
     unrowed: [],
     order_problems: [],
     command_line: "python -m phobos_modkit test-pass report",
@@ -128,7 +130,7 @@ test.describe("Test rows joined to code and changes", () => {
     page,
   }) => {
     await open(page);
-    await page.getByRole("button", { name: "Tests", exact: true }).click();
+    await toPage(page, "Tests");
     await page.getByRole("button", { name: /^Waiting/ }).click();
     const button = page.getByRole("button", {
       name: "Boat.Tick (src/Boat.cs:12)",
@@ -162,7 +164,7 @@ test.describe("Test rows joined to code and changes", () => {
     page,
   }) => {
     await open(page);
-    await page.getByRole("button", { name: "Changes", exact: true }).click();
+    await toPage(page, "Changes");
     const version = page.getByRole("region", { name: "1.3.0" });
     await expect(version).toContainText(
       "In-game tests still waiting on this version:",

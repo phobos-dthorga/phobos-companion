@@ -1,17 +1,4 @@
 import type { TestList, TestRow } from "./types";
-import { onlyWordsLeft, shelfOf, type Shelf } from "./presentation";
-
-/**
- * Shelves of rows a version still waits on: accepted rows, by proof or as seen often, no longer do (0.219.0), nor one with only its
- * wording left to read (0.223.0).
- */
-const STILL_WAITING = new Set<Shelf>([
-  "waiting",
-  "look",
-  "back",
-  "seen",
-  "check",
-]);
 
 /** Where the code notes a key (kit 1.36.0 `test-pass code`): the string's place, the thing holding it, the rows it stands for. */
 export type CodePlace = {
@@ -61,24 +48,22 @@ export function rowsWatching(places: CodePlace[], id: string): string[] {
 }
 
 /**
- * The rows still waiting on a version of a product: rows whose newest version of that product is this one, with no verdict yet
- * (waiting, seen working, or to look into). Rows name versions by product as `config/products.json` says they write it, so a product with no `inRows` has none.
+ * The rows still waiting on a version of a product: those whose newest version of that product is this one, and which still ask for a
+ * word. Which those are is the kit's answer (`test-pass report`, 1.394.0), so a page and a statement never count them differently.
  */
 export function waitingOn(
   lists: TestList[],
   product: string,
   version: string,
 ): { repository: string; row: TestRow }[] {
-  const found = [];
-  for (const list of lists)
-    for (const row of list.rows)
-      if (
-        row.versions?.[product] === version &&
-        STILL_WAITING.has(shelfOf(row)) &&
-        !onlyWordsLeft(row)
-      )
-        found.push({ repository: list.repository, row });
-  return found;
+  return lists.flatMap((list) => {
+    const ids = new Set(list.waiting?.[product]?.[version] ?? []);
+    return ids.size === 0
+      ? []
+      : list.rows
+          .filter((row) => ids.has(row.id))
+          .map((row) => ({ repository: list.repository, row }));
+  });
 }
 
 /** A row by its id in one repository's list. */

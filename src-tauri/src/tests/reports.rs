@@ -73,6 +73,19 @@ fn says_which_report_counts_what_waits_on_the_person() {
 }
 
 #[test]
+fn a_games_surfaces_are_listed_once_and_another_games_left_out() {
+    let manifest = serde_json::json!({ "data": { "commands": [
+        { "name": "a-save", "game": "a", "reports": [
+            { "name": "find", "effect": "reads", "surface": "save" }, { "name": "show", "effect": "reads", "surface": "save" }] },
+        { "name": "a-look", "game": "a", "reports": [{ "name": "look", "effect": "runs", "surface": "look-inside" }] },
+        { "name": "b-plans", "game": "b", "reports": [{ "name": "plans", "effect": "reads", "surface": "plans" }] },
+        { "name": "search", "game": null, "reports": [{ "name": "overview", "effect": "reads", "surface": "search" }] },
+    ] } });
+    assert_eq!(surfaces_of(&manifest, "a"), ["look-inside", "save", "search"]);
+    assert_eq!(surfaces_of(&manifest, "c"), ["search"]);
+}
+
+#[test]
 fn a_game_with_no_tools_has_no_reports() {
     assert!(entries(&manifest(), "nothing").is_empty());
 }

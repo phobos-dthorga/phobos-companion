@@ -176,7 +176,8 @@ pub fn rules() -> &'static Rules {
 }
 
 /// What each of the kit's reports does, from its manifest: (command, report) to its effect (`reads`, `writes`, `runs`,
-/// `reads-online`, `owner-press`…); a command's one unnamed report under "".
+/// `reads-online`, `owner-press`…); a command's one unnamed report under "". **A report the manifest keeps from AI programs (`offered`
+/// false) is the person's alone here too** (0.253.0), whatever it does: in Automatic mode an agent's reading runs with no question.
 pub type KitEffects = HashMap<(String, String), String>;
 
 pub fn kit_effects(manifest: &Value) -> KitEffects {
@@ -186,6 +187,7 @@ pub fn kit_effects(manifest: &Value) -> KitEffects {
         for report in command["reports"].as_array().map_or(&[][..], Vec::as_slice) {
             let report_name = report["name"].as_str().unwrap_or_default();
             if let Some(effect) = report["effect"].as_str() {
+                let effect = if report["offered"] == Value::Bool(false) { "owner-only" } else { effect };
                 found.insert((name.to_owned(), report_name.to_owned()), effect.to_owned());
             }
         }

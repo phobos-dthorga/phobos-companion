@@ -1,7 +1,14 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { healthyKit, mockHost, openTab, SAMPLE_PNG, sampleHome } from "./host";
+import {
+  healthyKit,
+  mockHost,
+  openTab,
+  SAMPLE_PNG,
+  sampleHome,
+  toPage,
+} from "./host";
 import {
   sampleAsking,
   sampleJob,
@@ -181,7 +188,7 @@ test.describe("A plugin's job", () => {
     await expect(did(page)).toContainText("Drawing rain 1");
     await expect(plan(page)).toBeDisabled();
     await audit(page);
-    await page.getByRole("button", { name: "Reports", exact: true }).click();
+    await toPage(page, "Reports");
     await expect(page.locator("body")).toContainText("Drawing rain");
     await page.getByRole("button", { name: "Settings", exact: true }).click();
     await openTab(page, "Plugins");

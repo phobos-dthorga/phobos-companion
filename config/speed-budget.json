@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "description": "How large and how slow the window may get (phobos-rimworld's slice sp-s8; the owner's choice of 22 Dec 2026). start: bytes of script and of style the window reads each time it starts, the same on every machine, so the gate refuses a commit that goes over (scripts/speed-budget.mjs start). pagesReadyMs: how soon a page is ready in the window audit, which differs by machine, so the gate only notes one that is slower (scripts/speed-budget.mjs pages). Each start number stands about a twentieth above the size when it was last set: load large things on first use, or raise the number here and say why in the commit.",
+  "start": { "scripts": 3090000, "styles": 392000 },
+  "pagesReadyMs": { "home": 200, "tests": 200, "guide": 200 }
+}

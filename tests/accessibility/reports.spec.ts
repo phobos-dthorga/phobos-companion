@@ -10,6 +10,7 @@ import {
   sampleHome,
   savedNote,
   sentNote,
+  toPage,
 } from "./host";
 
 const CONTROL_MIN_PX = 44;
@@ -99,7 +100,7 @@ async function openReports(page: Page) {
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "First Sample today",
   );
-  await page.getByRole("button", { name: "Reports", exact: true }).click();
+  await toPage(page, "Reports");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "What do you want to know about First Sample?",
   );

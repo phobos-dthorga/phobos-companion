@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  againIn,
+  againOf,
   ALL_WELL,
   answered,
   beginning,
@@ -7,7 +9,9 @@ import {
   findingWords,
   foldersOf,
   NOTHING_SAID,
+  opening,
   OWNER,
+  partFrom,
   said,
   startingAnswers,
   stateAfter,
@@ -122,5 +126,41 @@ describe("the list", () => {
   it("names a finding it knows, and leaves another to the kit's name", () => {
     expect(findingWords("figure")).toBe("texts-finding-figure");
     expect(findingWords("something-newer")).toBeNull();
+  });
+});
+
+describe("the texts that want another look (0.253.0)", () => {
+  const data = (doubted: number, changed: number) =>
+    ({ states: { doubted, changed, wrong: 7, new: 900 } }) as never;
+
+  it("are the doubted and the changed, never those nobody answered", () => {
+    expect(againIn(data(2, 3))).toEqual({ doubted: 2, changed: 3 });
+    expect(countOf(data(2, 3), "again")).toBe(5);
+  });
+
+  it("lead to the first repository that has any, and say nothing at none", () => {
+    const none = { repository: "a", doubted: 0, changed: 0 };
+    expect(againOf([none])).toBeNull();
+    expect(againOf([])).toBeNull();
+    expect(
+      againOf([
+        none,
+        { repository: "b", doubted: 1, changed: 0 },
+        { repository: "c", doubted: 2, changed: 4 },
+      ]),
+    ).toEqual({ repository: "b", doubted: 3, changed: 4 });
+  });
+
+  it("have a part of their own that an address names; any other opens what to look at", () => {
+    expect(partFrom("again")).toBe("again");
+    expect(partFrom(undefined)).toBe("look");
+    expect(partFrom("no-such-part")).toBe("look");
+    expect(opening()).toEqual({
+      states: ["doubted", "changed", "new"],
+      finding: "",
+      folder: "",
+      find: "",
+      top: 50,
+    });
   });
 });

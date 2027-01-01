@@ -3,8 +3,8 @@
 **Status (24 Nov 2026):** reference, kept current. Every place in the Companion has an address, and every move goes through the
 window's trail (`AGENTS.md`). **A new page lists here the focus keys it reads, and any `tab` values.** The proposal these came
 from (N1 to N3, L1 to L5, S1 to S5, 19 Nov 2026), and how each was built, is history:
-[history/cross-links-proposal.md](history/cross-links-proposal.md). The second round, which says on one page what several know
-together, is designed, with its first slice built: [joined-statements.md](joined-statements.md).
+[history/cross-links-proposal.md](history/cross-links-proposal.md). The second round says on one page what several know
+together: [joined-statements.md](joined-statements.md). Its **About this** follows `row`, `version`, `signature` and `mod`.
 
 ## The items, by id
 
@@ -33,7 +33,7 @@ An address is written `dthorga://page/game?key=value`, with `dialog=code`, `dial
 
 | Page | Keys |
 | --- | --- |
-| Changes | `repository`, and `changelog` or `product`; `page` (0.21.0); `commits`, a repository with no changelog whose commits are listed (0.53.0) |
+| Changes | `repository`, and `changelog` or `product`; `version`, turned to (0.253.0); `page` (0.21.0); `commits`, a repository with no changelog whose commits are listed (0.53.0) |
 | Picks | `pick`, as `repository/id` (0.55.0) |
 | Decisions | `decision`, as `repository/id`: the card a link opened it at, marked and scrolled to (0.197.0) |
 | Designs | `slice`, as `repository/id`: the slice a link opened it at, marked and scrolled to (0.197.0); `tab` (`each`, `together`), `show` (`needs`, `ready`, `waits`, `sketch`, `built`, `seen`, with commas), `order` and `repository` (0.234.0) |
@@ -42,15 +42,16 @@ An address is written `dthorga://page/game?key=value`, with `dialog=code`, `dial
 | Publish | `repository`, `mod` (a mod's catalogue name), and `tab` (`page`, `note`, `steam`, `history`, `gallery` or `pictures`) |
 | Code map | `repository`, `node` (a thing's id, `cs:...`, `def:...`, `lua:...`, `py:...`); `their` (another author's type or member, 0.26.0); `update` (a kept file, such as `Vehicles.dll`), `owner` (its mod's id) and `member` (one declaration's change), 0.26.0 |
 | Timeline | `day` (YYYY-MM-DD) |
+| Game files | `tab` (0.253.0): `files`, the first, and `starts` and `made`, each only where the chosen game has it; elsewhere the page opens as ever |
 | Tests | `repository`, `row` |
 | Code health | `repository`; `tab` (`guards`, `repeats`) (0.129.0) |
-| Texts | `repository`, `text` (its id, as the kit names it) (0.146.0) |
-| Settings | `tab` (0.66.0): `look`, `games`, `folders`, `online`, `backups`, `plugins` (0.133.0; `agents` before), `publishing` (0.69.0), `ai` (0.70.0); `key` opens that setting on `folders`; `show` (`all`, `every`, `needs` or a game's id) chooses which settings `folders` lists; `panel` still lands on the tab holding it and brings it into view: `records`, `install-copies` (0.249.0), `cleanup`, `themes`, `games`, `folder` (0.240.0), `ahead` (0.116.0), `pages-kept` (0.210.0), `reopening` (0.248.0), `plugins` and `plugin-` with a plugin's id (0.133.0), `added-plugins` (0.134.0), `plugin-list` (0.136.0), `online` (0.37.0), `publishing` (0.69.0), `ai-programs` (0.70.0), `ai-services` (0.71.0), `editor` (0.147.0; on `setup` since 0.189.0, `look` before) |
-| Mods | `tab` (0.66.0): `before`, `installed`, `textures`; `repository`, and `mod` or `changelog` (on `installed`); `before` (a moment) marks the newest backup from before it; `panel=settings` lands on `before` and brings the settings to look at into view (0.21.0) |
+| Texts | `repository`, `text` (its id, as the kit names it) (0.146.0); `show` (`again`: doubted or changed since) (0.253.0) |
+| Settings | `tab` (0.66.0): `look`, `games`, `folders`, `online`, `backups`, `plugins` (0.133.0; `agents` before), `publishing` (0.69.0), `ai` (0.70.0); `key` opens that setting on `folders`; `show` (`all`, `every`, `needs` or a game's id) chooses which settings `folders` lists; `panel` still lands on the tab holding it and brings it into view: `records`, `install-copies` (0.249.0), `cleanup`, `themes`, `games`, `folder` (0.240.0), `ahead` (0.116.0), `pages-kept` (0.210.0), `reopening` (0.248.0), `own-search` (0.253.0), `plugins` and `plugin-` with a plugin's id (0.133.0), `added-plugins` (0.134.0), `plugin-list` (0.136.0), `online` (0.37.0), `publishing` (0.69.0), `ai-programs` (0.70.0), `ai-services` (0.71.0), `editor` (0.147.0; on `setup` since 0.189.0, `look` before) |
+| Mods | `tab` (0.66.0): `before`, `installed`, `textures`; `repository`, and `mod` or `changelog` (on `installed`), with `version` for About this (0.253.0); `before` (a moment) marks the newest backup from before it; `panel=settings` lands on `before` and brings the settings to look at into view (0.21.0) |
 | Logs | `signature` |
 | Chat | `repository` (0.74.0) |
 | Memory | `watch` (a kept watch's name, such as `20261119-205419-reload-test-2`; 0.23.0) |
-| Search | `q` (the words), `mode` (`letters`; whole words when none), `context` (`page`, `play`, `code`, `help`, `everywhere`), `from` (the page it was opened from), `view` (`group`, `all`; the overview when none), `source` and `group` (the group open), `page`, and `save` (a save's name; the newest when none); 0.160.0 |
+| Search | `q` (the words), `mode` (`letters`; whole words when none), `context` (`page`, `play`, `code`, `help`, `records` (0.253.0), `everywhere`), `from` (the page it was opened from), `view` (`group`, `all`, `records`: every match in your own; the overview when none), `source` and `group` (the group open), `page`, `unit` and `spot` (your own record being read, by a mark that holds no name; 0.253.0), and `save` (a save's name; the newest when none); 0.160.0 |
 | Save explorer | `save` (a save's name; the newest when none), `place` (a part of the save by its element path), `thing` (one thing's ID) and `search` (the words searched for); 0.122.0. `view` (`mods`: each mod in the save) and `mod` (one mod's kinds); 0.124.0. `against` (another save to compare with); 0.125.0. `view` `sizes` (what fills the save, by size) and `under` (the part it is opened at); 0.167.0. A cleared key is written as "" |
 | Performance | `recording` (a kept recording's name, such as `20261118-081449-after-engine-loads`; the newest when none), `look` (`callers`, `mod`, `compare` or `trend`) and `text` (the method, the mod, or the other recording, for the first three; 0.118.0) |
 | Explorer | `view` (`kind`, `object` or `checks`, the live checks on the snapshot held, 0.91.0; none for the overview), `kind` (a type's full name, such as `Verse.Pawn`), with `match` (a word filter), `largest` (`yes`) and `page`; `object` (a token such as `o7`, never a memory address) with `snapshot` (the snapshot's number in this run of the program): a step back to an object from a snapshot let go says it is gone and offers the overview; `start` (`yes`: asks at once whether to take a snapshot, as Go to anything's **Look inside the running game** does) |

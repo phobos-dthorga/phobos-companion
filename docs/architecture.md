@@ -321,6 +321,7 @@ check as the press.
 | `plugins/kept/<id>/` | The plugin's own tools | Its reports, when its folder was allowed | Removed only on Remove it and what it kept |
 | `online.json` | Core, `online.rs` | Settings → Going online | A kind from `KINDS`; `prefs` |
 | `closing.json` | Host, `by_the_clock.rs` | The first close's question; Settings → Games, When you close the window | Stays or not (starts at staying), and whether it was asked; `prefs` |
+| `private-search.json` | The tool kit's `private-search switch`, for `search_page.rs` | Settings → Games, What Search may read of yours | Three switches, all starting off: agents' notes, past conversations, and whether agent sessions may search those that are on (0.253.0). Switching either source off deletes its index in the kit's cache |
 | `reopening.json` | Core, `unfinished.rs` | Settings → Games, Open where you left off | Two switches, both starting on; `prefs` |
 | `where-you-were.json` | Core, `unfinished.rs` | Each place shown, **without a press**; the window opening, answering, closing | One address, and how that window stands; within half a second, and at once on closing; gone while its switch is off |
 | `unfinished/<hash of its key>.json` | Core, `unfinished.rs` | Words typed or changes made in a part that keeps them, **without a press** | One file for each half-written thing, ≤ 1 MB, at most 500; written whole. Removed when it is finished, or on **Let go**, never by its age. **Never what a secret box holds** |
@@ -328,6 +329,7 @@ check as the press.
 | `note-by-mail.json` | Core, `note_mail.rs` | Settings → Going online, A note by e-mail; each note sent or refused | Addresses, server, quiet hours and the last count. **Never the password**, which is in the key store |
 | `publishing.json` | Host, `publish_page.rs` | Settings → Publishing | `prefs` |
 | `reading-ahead.json` | Host, `kept_answers.rs` | Settings → Games, Read the slow pages ahead | On or off (starts on); `prefs` |
+| `quiet-while-playing.json` | Core, `playing.rs` | Settings → Games, Go quietly while a game runs | On or off (starts on); `prefs` |
 | `install-copies.json` | Host, `install_copies.rs` | Settings → Backups and space, Keep repeated files once | On or off (starts off); `prefs` |
 | `Dthorga Companion records\Before installs\` in Documents | The installer, `windows/hooks.nsh`; folded and thinned by the kit, `records fold` and `thin` | Each install and uninstall; the timer, once folding is switched on; **Delete these copies** | The installer only adds. Folding reads every file back first. Thinning takes the plan shown and the number typed; manifest `writes` |
 | `how-far.json` | Host, `what_next.rs` | Settings → Games, or the foot of What next: How far it goes | 0 or 1 (starts at 1); `prefs` |
@@ -550,9 +552,12 @@ The mechanism behind each page's rule in `AGENTS.md`. Every change also passes t
   a preview.
 - **Tests** (`tests_page.rs`): a repository of the game that keeps a test list; the row, the verdict and the note checked,
   the note made one line. This repository keeps one of its own, [`test-list.md`](test-list.md).
+- **What is known** (`known_page.rs`): the kit's `known`, which only reads. A page's lines, or one thing by its kind and key, each
+  field checked. Both run in the Panel lane, so no page waits for them; only the lines are kept. The window's half is
+  `src/lib/known`, and the thing is always the one in the address.
 - **Decisions** (`decisions_page.rs`): as Picks: a plain repository name on the list, ids checked, words made one line.
 - **Game files** (`game_files_page.rs`): `game-files report` only reads; Show in folder only for a file inside a folder the last
-  report named.
+  report named, or something made that a list named (`game_extras_page.rs`, which also reads a crash only when the Timeline's list named it).
 
 **Addresses** reach the system only through `open_address`: a mod's Workshop page in the Steam client or the browser for a
 number a reading named, or the address its own files gave a listing (`links.rs`), a Workshop search for the game's own app id, a GitHub address for a repository the kit's `issue-links where`
@@ -668,6 +673,7 @@ The window's content policy allows `blob:` pictures and sounds (`media-src 'self
 | Part | How |
 | --- | --- |
 | The meters | `companion_core::activity`: a thread of the host reads the whole computer once a second with `sysinfo` (CPU, memory, disks, every network card but the loopback) and the Companion's family: its own process and every descendant, the list read every fifth second (about 16 ms a reading). The last 60 readings are kept; `ActivityMeters.svelte` in the status bar asks for them each second while the window is in view (`activity`) and draws each measure's value and a sparkline (`src/lib/activity/presentation.ts`, tested without a screen). Network has no share: no program's part of it can be told |
+| Quiet while a game runs | `companion_core::playing` (0.253.0) is handed that same list of programs, so nothing more is read: a game on the person's list runs when a program has its name, or when Steam says it started it (`RunningAppID`). With no window the list is taken once a minute. While one runs, `lanes` gives readings ahead one turn with 15 seconds' rest after each, and the window's own looks are taken one time in three (`quiet.svelte.ts`, `lessOften`). Nothing a page asks or a person presses passes through either. `QuietMark.svelte` says so in the status bar |
 
 ### Setup
 
@@ -689,6 +695,7 @@ The window's content policy allows `blob:` pictures and sounds (`media-src 'self
 | What was I running then? (L4) | Every mod's installed version at the end of a day, from the history log |
 | Merges (S3) | An ended lane says "(merged into X)", and **Follow it into X** shows X's lane |
 | Screenshots | `game-files screenshots` lists the game's folder and Steam's without sizing the data folder (0.3 s for 330 pictures). `screenshot` hands one picture's bytes over raw, only for a file a list named in this run, under 64 MB. Small pictures are drawn in the window: decoded, shrunk to 360 pixels wide as a JPEG, kept for the run, two at a time, only once scrolled into view (`src/lib/gamefiles/shots.ts`). A `picture` dialog the App draws from the trail shows one whole |
+| Crashes (0.253.0) | `game-files crashes`, asked beside the facts as screenshots and saves are, and made facts of the whole game in the window (`crashFacts`), so they have no river. **Read this crash** asks the kit's `crash-dump` for that very file |
 | Settings | `settings list` names every repository on the owner's list, so a repository's own settings show; `settings set` writes only the central file. Each setting is one line that opens (the kit gives each a short `name`) |
 | Pickers | `pick.rs` (Tauri's dialog plugin, host only) opens at the setting's value or the nearest folder above it and answers with a path |
 
@@ -823,6 +830,7 @@ The design and the owner's answers are in [plugins.md](plugins.md).
 | The facts | The kit's `game-files report`: Steam's app manifest and Workshop records, the game's saves and screenshots folders and Steam's, sizes by folder |
 | Places | Guessed by the game's name; the games list may name `data`, `saves` and `screenshots`, and `steam_app_id` (`games::places_of`) |
 | The page | Show in folder reaches at most two levels down (a group of saves) |
+| What only some games have (0.253.0) | `game_extras_page.rs`: the kit's `game-files extras` gives how long the game takes to start (`starts`, with its chart) and what the person made in it (`made`), each null where the game has none, by the kit's own table of the game (`games/<game>/extras.json`). `tabsFor` gives the page a tab for each it has, `PAGE_TABS` marks them `sometimes`, and Go to anything leaves those out. A game whose plugin is off is passed over (`--without`) |
 | The launch before last | `--since previous` while the game runs: Steam keeps only the latest launch, so the kit remembers each launch it sees (`game-files/launches-<id>.json` in its cache) |
 | Add a game | `game-files steam-games`: each game with up to three `dataGuesses`, surest first. `games_page::listed_as` matches by Steam app ID, else by name. `games::unlisted_repositories`: folders under the list's root holding `.git` that no game names. `games::with_game` builds the new text with serde_json's `preserve_order`, so the list keeps its order. The window then reads Home again |
 
@@ -974,10 +982,10 @@ The design and the rest of the slices are in [online.md](online.md).
 
 | Part | How |
 | --- | --- |
-| The page list | `src/lib/shell/PageRail.svelte`, in the groups Agents (0.238.0), Play, Code and Tools; a group with no page on is left out; each page's key from `keyFor` (`src/lib/shortcuts/state.svelte.ts`); 224 px wide |
+| The page list | `src/lib/shell/PageRail.svelte`, one side at a time (0.253.0: Agents, Games or Code; `SIDES` in `pageGroups.ts`, which side in `pageList.svelte.ts`), with Home, Search and the program's own pages always there. Left out: a side with no page on, and a page the chosen game's tools have no `surface` for (`PAGE_SURFACES`, the host's `game_surfaces`); each page's key from `keyFor` (`src/lib/shortcuts/state.svelte.ts`); 224 px wide |
 | The game picker | `src/lib/home/GamePicker.svelte`; Home's `GamesPanel.svelte` lists every game with its date and **Look at this** |
 | Tabs | `Tabs.svelte` draws any page's row; `tabs.ts` holds `PAGE_TABS` and the rules: the place's `tab` focus key, else the tab holding an older `panel`, else one a focus key names. `goTab` (`navigation.svelte.ts`) makes each change a trail step. Keys `tab.previous` (;), `tab.next` ('), `tab.1` to `tab.9` (Alt + 1 to 9) |
-| Counts | `waiting.svelte.ts`: each a reading a page already makes (`readModList` then a `sortModList` preview, never applied; `readInstalls`, `readTextures` and `preflight`; `readSince` and `readPatches`; `readAbout`; decisions and picks while agent features show; what Tests asks of you (the week's spot check, and at most ten looks); settings to look at). A page's number is its parts added up (`waiting.ts`: `withPart`, `counted`); a part that could not be read adds nothing, so unknown shows nothing |
+| Counts | `waiting.svelte.ts`: each a reading a page already makes (`readModList` then a `sortModList` preview, never applied; `readInstalls`, `readTextures` and `preflight`; `readSince` and `readPatches`; `readAbout`; decisions and picks while agent features show; what Tests asks of you (the week's spot check, and at most ten looks); settings to look at; texts doubted or changed since, from the page's own opening question read ahead). A page's number is its parts added up (`waiting.ts`: `withPart`, `counted`); a part that could not be read adds nothing, so unknown shows nothing |
 | When | For each game looked at, each Look again, a change of agent features, and the window's `focus` once the last scan is `SCAN_STALE_MS` old (five minutes). Each scan runs only where the game's page can serve (`pageServes`) |
 | A mark, not a number | `waiting.marks`: About's diamond, its words the button's description |
 
@@ -1008,10 +1016,12 @@ what failed, and exits 0 only when everything passed. It takes about 5 to 8 minu
 | Web | web types | `svelte-check --fail-on-warnings` |
 | Web | web tests | Vitest: every `*.test.ts` under `src/` |
 | Web | web build | `vite build` |
+| Web | web start size | `scripts/speed-budget.mjs start`: the script and style read at every start, against `config/speed-budget.json`; over it, the commit is refused (0.253.0) |
 | Rust | rust format | `cargo fmt --all -- --check` |
 | Rust | rust lints | `cargo clippy --locked --all-targets -- -D warnings` |
 | Rust | rust tests | `cargo test --locked`: the host's tests, `companion-core`'s, and the frame trial |
 | Window | window audit | Playwright: every spec in `tests/accessibility/`, Chromium, `vite preview` on 127.0.0.1:4173 |
+| Window | page ready times | `scripts/speed-budget.mjs pages`: how soon `page-ready.spec.ts` found pages ready; a slow one is only noted, since that differs by machine |
 | Window | desktop program | `tauri build --no-bundle` (no installer) |
 
 **Tests that hold a rule:**
@@ -1050,7 +1060,7 @@ A checklist, in the order the work usually goes. Each item is something a test o
    `types.ts`, and the `.svelte` view, written to **the page rules** (`AGENTS.md`: `thisPage()` for its place, its clocks, its
    shortcuts and its unsaved work). Look in `src/lib/shell/` and `src/app.css` before writing a helper or a style.
 6. **The page's name.** `PAGE_NAMES` (`src/lib/navigation/place.ts`), and its plugin's `pages` in `config/plugins.json` if not everyone needs it.
-7. **The page list.** `PageRail.svelte`: its `page-<name>` words and its group; `waiting.svelte.ts` if it counts what waits.
+7. **The page list.** `PageRail.svelte`: its `page-<name>` words; `pageGroups.ts`: its side and group, and its surface in `PAGE_SURFACES` if only some games' tools serve it; `waiting.svelte.ts` if it counts what waits.
 8. **The App.** `src/App.svelte`: import the view, add its `page.<name>` shortcut to the page map, its branch, its
    `source-body-<name>` line; and the same view in `tests/kept/Kept.svelte`, which checks it sleeps while hidden.
 9. **Tabs**, if it is too long for one scroll: its row in `PAGE_TABS` (`src/lib/shell/tabs.ts`), at most nine.

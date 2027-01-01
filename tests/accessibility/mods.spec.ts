@@ -11,6 +11,7 @@ import {
   sampleHome,
   savedNote,
   sentNote,
+  toPage,
 } from "./host";
 
 const CONTROL_MIN_PX = 44;
@@ -420,7 +421,7 @@ async function open(
     },
   });
   await page.goto("/");
-  await page.getByRole("button", { name: "Mods", exact: true }).click();
+  await toPage(page, "Mods");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "Your installed mods in First Sample",
   );
@@ -867,7 +868,7 @@ test.describe("Settings to look at, shown at once (0.27.0)", () => {
       ],
     );
     await page.goto("/");
-    await page.getByRole("button", { name: "Mods", exact: true }).click();
+    await toPage(page, "Mods");
     const panel = page.locator("#settings-to-look");
     await expect(panel).toContainText("Kept from last time");
     // It says plainly the list may be short, with the read's bar, so a kept list never looks final (0.80.0).
@@ -890,7 +891,7 @@ test.describe("When only a mod's docs differ (0.80.0)", () => {
       texture_status: sampleTextures([]),
     });
     await page.goto("/");
-    await page.getByRole("button", { name: "Mods", exact: true }).click();
+    await toPage(page, "Mods");
     await page.getByRole("tab", { name: /Installed and backups/ }).click();
     const update = page.getByRole("button", { name: "Show as an update" });
     const quiet = page.getByRole("button", { name: "Show quietly" });
@@ -1028,7 +1029,7 @@ test.describe("Since you last played (0.28.0)", () => {
       },
     });
     await page.goto("/");
-    await page.getByRole("button", { name: "Mods", exact: true }).click();
+    await toPage(page, "Mods");
     const since = page.getByRole("group", { name: "Since you last played" });
     await expect(since).toContainText("3 mods updated.");
     await expect(since).toContainText(
@@ -1064,7 +1065,7 @@ test.describe("Since you last played (0.28.0)", () => {
       },
     });
     await page.goto("/");
-    await page.getByRole("button", { name: "Mods", exact: true }).click();
+    await toPage(page, "Mods");
     const since = page.getByRole("group", { name: "Since you last played" });
     await expect(since).toContainText("Some of this is missing");
     await expect(since.getByText(why)).toHaveCount(1);
@@ -1089,7 +1090,7 @@ test.describe("Since you last played (0.28.0)", () => {
     });
     await keepSentNotes(page);
     await page.goto("/");
-    await page.getByRole("button", { name: "Mods", exact: true }).click();
+    await toPage(page, "Mods");
     const since = page.getByRole("group", { name: "Since you last played" });
     await expect(since).toContainText("could not be checked: Sample Sails.");
     await page
@@ -1150,7 +1151,7 @@ test.describe("Since you last played (0.28.0)", () => {
     // That day's clock: the stand-in launch (19 Nov) is within the week, so "a week" is the reach whatever today's date is.
     await page.clock.setFixedTime(new Date("2026-11-21T12:00:00+11:00"));
     await page.goto("/");
-    await page.getByRole("button", { name: "Mods", exact: true }).click();
+    await toPage(page, "Mods");
     const since = page.getByRole("group", { name: "Since you last played" });
     await expect(since).toContainText("reaches back a week");
     await expect(
@@ -1196,7 +1197,7 @@ test.describe("Since you last played (0.28.0)", () => {
       },
     });
     await page.goto("/");
-    await page.getByRole("button", { name: "Mods", exact: true }).click();
+    await toPage(page, "Mods");
     const panel = page.getByRole("group", { name: "Since you last played" });
     await expect(
       panel.getByRole("button", { name: "What does this mean for my mods?" }),
@@ -1280,7 +1281,7 @@ test.describe("Since you last played (0.28.0)", () => {
       },
     });
     await page.goto("/");
-    await page.getByRole("button", { name: "Mods", exact: true }).click();
+    await toPage(page, "Mods");
     const panel = page.getByRole("group", { name: "Since you last played" });
     await panel
       .getByRole("button", { name: "Check what they mean for ours" })
@@ -1344,7 +1345,7 @@ test.describe("Since you last played (0.28.0)", () => {
       },
     });
     await page.goto("/");
-    await page.getByRole("button", { name: "Mods", exact: true }).click();
+    await toPage(page, "Mods");
     const panel = page.getByRole("group", { name: "Since you last played" });
     await panel
       .getByRole("button", { name: "Check what they mean for ours" })

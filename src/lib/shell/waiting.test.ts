@@ -60,3 +60,12 @@ describe("a scan never started twice at once (0.157.0)", () => {
     expect(running.has("game")).toBe(false);
   });
 });
+
+describe("how old a scan may get (0.253.0)", () => {
+  it("is five minutes, and as many times longer as is asked while a game runs", () => {
+    const now = 1_795_000_000_000;
+    expect(scanIsStale(now - SCAN_STALE_MS, now)).toBe(true);
+    expect(scanIsStale(now - SCAN_STALE_MS, now, 3)).toBe(false);
+    expect(scanIsStale(now - 3 * SCAN_STALE_MS, now, 3)).toBe(true);
+  });
+});

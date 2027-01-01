@@ -173,23 +173,6 @@ test.describe("Decisions", () => {
       },
     ]);
   });
-
-  test("The page bar is grouped into Play, Code and Tools", async ({
-    page,
-  }) => {
-    await open(page);
-    const bar = page.getByRole("navigation", { name: "Pages" });
-    for (const [group, first] of [
-      ["Play", "Home"],
-      ["Code", "Changes"],
-      ["Tools", "Search"],
-    ]) {
-      await expect(
-        bar.getByRole("group", { name: group }).getByRole("button").first(),
-      ).toHaveAccessibleName(first);
-    }
-    await audit(page);
-  });
 });
 
 test("an answer begun stands on its card after a power cut, until it is sent (0.248.0)", async ({

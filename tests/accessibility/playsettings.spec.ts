@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { healthyKit, mockHost, sampleHome } from "./host";
+import { healthyKit, mockHost, sampleHome, toPage } from "./host";
 import { askedWith, live } from "./liveHost";
 
 /** Settings in play, a tab of Mod list (0.220.0). Everything here is invented; no real settings file is read or written. */
@@ -136,7 +136,7 @@ async function open(page: Page, replies: Record<string, object> = {}) {
   });
   await live(page);
   await page.goto("/");
-  await page.getByRole("button", { name: "Mod list", exact: true }).click();
+  await toPage(page, "Mod list");
   await page.getByRole("tab", { name: "Settings in play" }).click();
 }
 

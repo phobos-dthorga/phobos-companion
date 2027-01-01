@@ -10,7 +10,10 @@
   import { waitingOn } from "../tests/links";
   import type { TestList } from "../tests/types";
   import { openDialog } from "../navigation/navigation.svelte";
-  import { onMount, tick } from "svelte";
+  import { onMount, tick, untrack } from "svelte";
+  import { lineOf, loadLines } from "../known/known.svelte";
+  import StatementLine from "../known/StatementLine.svelte";
+  import type { Thing } from "../known/types";
   import type { GameHome } from "../home/types";
   import { t } from "../i18n/runtime";
   import AskSession from "../notes/AskSession.svelte";
@@ -35,7 +38,7 @@
   import RepositoryCommits from "./RepositoryCommits.svelte";
   import LargePicture from "../shell/LargePicture.svelte";
   import Pager from "../shell/Pager.svelte";
-  import { pageFrom, pageOf } from "../shell/paging";
+  import { pageFrom, pageHolding, pageOf } from "../shell/paging";
   import { commitRuns } from "../shell/inline";
   import AskAi from "../ai/AskAi.svelte";
   import { prepareVersion } from "../ai/desktopClient";
@@ -121,8 +124,19 @@
       ),
     ),
   );
+  /** The version the place names (0.253.0), whose page shows unless the place names a page too. */
+  const named = $derived(here().focus.version || null);
+  const namedAt = $derived(
+    named ? fitting.findIndex((v) => v.version === named) : -1,
+  );
   const paged = $derived(
-    pageOf(fitting, pageFrom(here().focus.page), VERSIONS_PER_PAGE),
+    pageOf(
+      fitting,
+      here().focus.page || namedAt < 0
+        ? pageFrom(here().focus.page)
+        : pageHolding(namedAt, VERSIONS_PER_PAGE),
+      VERSIONS_PER_PAGE,
+    ),
   );
 
   /** A page turn is a step, so Back turns back. */
@@ -167,6 +181,53 @@
     heading?.scrollIntoView({ block: "start" });
     heading?.focus({ preventScroll: true });
   }
+
+  const versionThing = (version: string): Thing | null =>
+    chosen && {
+      kind: "versions",
+      repository: chosen.repository,
+      changelog: chosen.log.changelog,
+      version,
+    };
+
+  /** Whether the panel tells of this version now. */
+  const isNamed = (version: string) =>
+    named === version &&
+    !!chosen &&
+    here().focus.changelog === chosen.log.changelog;
+
+  /** The version last gone to, so a fresh answer never moves the page again; one pressed here is on screen already. */
+  let goneTo: string | null = null;
+  function aboutVersion(version: string) {
+    if (!chosen) return;
+    const { repository, log } = chosen;
+    goneTo = `${repository}/${log.changelog}/${version}`;
+    setFocus({ repository, changelog: log.changelog, version });
+  }
+
+  // A version a link names is gone to once the changelogs are read. A link may name its product: the panel needs the changelog.
+  $effect(() => {
+    const version = named;
+    if (!version) goneTo = null;
+    if (!version || reading.state !== "ready") return;
+    untrack(() => {
+      if (!chosen) return;
+      const { repository, log } = chosen;
+      if (!here().focus.changelog && chosen === chosenProduct)
+        setFocus({ repository, changelog: log.changelog });
+      const key = `${repository}/${log.changelog}/${version}`;
+      const index = paged.items.findIndex((v) => v.version === version);
+      if (goneTo === key || index < 0) return;
+      goneTo = key;
+      void jump(index);
+    });
+  });
+
+  // Each version's one line (0.253.0, docs/joined-statements.md), read behind the page.
+  const linesFrom = $derived(chosen?.repository ?? null);
+  $effect(() => {
+    if (linesFrom) void loadLines(game.id, "versions", linesFrom);
+  });
 
   function keyOf(choice: Choice) {
     return `${choice.repository}/${choice.log.changelog}`;
@@ -228,7 +289,10 @@
     void loadAi();
     void loadLists();
   });
-  readsAgain(["repositories"], () => Promise.all([load(), loadLists()]));
+  readsAgain(["repositories"], () => {
+    if (linesFrom) void loadLines(game.id, "versions", linesFrom, true);
+    return Promise.all([load(), loadLists()]);
+  });
 </script>
 
 <div class="eyebrow accent">{t("changes-kicker")}</div>
@@ -295,6 +359,7 @@
   {#each paged.items as version, index (version.version)}
     {@const runs = commitRuns(version.entries)}
     {@const waiting = waitingOn(testLists, chosen.log.product, version.version)}
+    {@const thing = versionThing(version.version)}
     <section class="panel" aria-label={version.version} data-ask>
       <div class="version">
         <header class="about">
@@ -307,6 +372,14 @@
               {/if}
             </h2>
           </div>
+          {#if thing}
+            <StatementLine
+              line={lineOf(game.id, thing)}
+              name={`${chosen.log.product} ${versionWords(version.version)}`}
+              current={isNamed(version.version)}
+              onabout={() => aboutVersion(version.version)}
+            />
+          {/if}
           {#if version.summary}
             <p class="summary">
               <RichText text={version.summary} />
@@ -464,6 +537,7 @@
             changelog: choice.log.changelog,
             commits: "",
             page: "",
+            version: "",
           })}
       >
         {choice.log.product}
@@ -480,6 +554,7 @@
             changelog: "",
             commits: repository,
             page: "",
+            version: "",
           })}
       >
         {t("changes-commits-of", { repository })}

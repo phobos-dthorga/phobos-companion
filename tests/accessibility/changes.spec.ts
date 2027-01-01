@@ -7,6 +7,7 @@ import {
   sampleAiStatus,
   sampleHome,
   toneWav,
+  toPage,
 } from "./host";
 
 const CONTROL_MIN_PX = 44;
@@ -725,7 +726,7 @@ async function open(
     ...more,
   });
   await page.goto("/");
-  await page.getByRole("button", { name: "Changes", exact: true }).click();
+  await toPage(page, "Changes");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "What changed in First Sample",
   );

@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { healthyKit, mockHost, sampleHome, type Answer } from "./host";
+import { healthyKit, mockHost, sampleHome, type Answer, toPage } from "./host";
 
 /** The Sessions page and Home's line (0.236.0). Invented sessions, for the audit only; its times are set from the moment it runs. */
 const NOW = new Date("2026-12-30T15:20:00");
@@ -347,7 +347,7 @@ async function start(page: Page, answers: Record<string, Answer> = {}) {
 
 async function open(page: Page, answers: Record<string, Answer> = {}) {
   await start(page, answers);
-  await page.getByRole("button", { name: "Sessions", exact: true }).click();
+  await toPage(page, "Sessions");
   await expect(
     page.getByRole("heading", { name: "What can start, and who is at work" }),
   ).toBeVisible();

@@ -33,9 +33,13 @@ You can leave any of them out.
 - **Has words to avoid**, **Long**, **Said twice**.
 
 ### Finding a text
-- **To look at**, **Wrong, to be put right**, **Read** and **Every text** choose which are listed.
+- **To look at**, **Doubted or changed since**, **Wrong, to be put right**, **Read** and **Every text** choose which are listed.
 - **What was seen in it**, **Folder** and the search box ({key:filter}) narrow them further.
 - **Show more** brings 50 more, up to 500 at once.
+
+### The number beside Texts
+It counts only the texts somebody doubted, and those answered once whose words or code changed since. Home says it too, under **Needs you**,
+and its button opens the page on them. The many texts nobody has read yet are never counted, and no number means none wait.
 
 ### Limits
 - It reads the language your mods are written in. Translations are not compared with it yet.

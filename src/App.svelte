@@ -2,6 +2,8 @@
   import { startFollowing } from "./lib/editors/follow.svelte";
   import { focusPageFilter } from "./lib/shell/filter";
   import ActivityMeters from "./lib/activity/ActivityMeters.svelte";
+  import QuietMark from "./lib/shell/QuietMark.svelte";
+  import { playsNow, QUIET_TIMES } from "./lib/shell/quiet.svelte";
   import { onMount, untrack } from "svelte";
   import CodeViewer from "./lib/code/CodeViewer.svelte";
   import AsItStood from "./lib/timeline/AsItStood.svelte";
@@ -42,7 +44,7 @@
   import NotForTools from "./lib/home/NotForTools.svelte";
   import { holdsNoGame, pageServes } from "./lib/home/kinds";
   import { VERSION } from "./lib/about/version";
-  import { readHome } from "./lib/home/desktopClient";
+  import { readHome, readSurfaces } from "./lib/home/desktopClient";
   import { formatTime } from "./lib/home/presentation";
   import type { GameHome, HomeReading } from "./lib/home/types";
   import { t } from "./lib/i18n/runtime";
@@ -121,10 +123,18 @@
     startKeeping,
   } from "./lib/shell/keeping.svelte";
   import { FOR_ANY_GAME, keyOf } from "./lib/shell/keep";
-  import { pageHue } from "./lib/shell/pageGroups";
+  import {
+    pageHue,
+    shownSides,
+    sideShown,
+    unserved,
+  } from "./lib/shell/pageGroups";
+  import { sideAfter, sideAsked, turnTo } from "./lib/shell/pageList.svelte";
   import FailurePanel from "./lib/shell/FailurePanel.svelte";
   import DetailsBox from "./lib/shell/DetailsBox.svelte";
   import FollowAlong from "./lib/editors/FollowAlong.svelte";
+  import AboutThis from "./lib/known/AboutThis.svelte";
+  import { toAbout } from "./lib/known/known.svelte";
   import ProgressBar from "./lib/shell/ProgressBar.svelte";
   import { started } from "./lib/shell/progress";
   import { readKit, tellOpenings } from "./lib/shell/desktopClient";
@@ -264,8 +274,11 @@
   const marks = $derived(
     selected && waiting.game === selected.id ? waiting.marks : {},
   );
-  function scanIfStale() {
-    if (selected && scanIsStale(waiting.at, Date.now())) readWaiting(selected);
+  async function scanIfStale() {
+    if (!selected || !scanIsStale(waiting.at, Date.now())) return;
+    const times = (await playsNow()) ? QUIET_TIMES : 1;
+    if (selected && scanIsStale(waiting.at, Date.now(), times))
+      readWaiting(selected);
   }
 
   /** The window has drawn its first page and still answers after this long. */
@@ -327,6 +340,37 @@
     if (gameTools.changes > 0) untrack(() => void refresh());
   });
   const toolsWanted = $derived(toolsMissing(selected?.id ?? null));
+  /**
+   * What the chosen game's tools have (0.253.0), so the page list leaves out pages they have nothing for. Not known, and nothing left out,
+   * until the host answers, for a set of tools, and while the game's tools are off or missing: those pages say how to bring them.
+   */
+  let surfaces = $state<{ game: string; has: string[] } | null>(null);
+  const surfacesFor = $derived(
+    selected && selected.kind !== "tools" && !gameWithout && !toolsWanted
+      ? selected.id
+      : null,
+  );
+  const surfacesKnown = $derived(
+    surfaces && surfaces.game === surfacesFor ? surfaces.has : null,
+  );
+  $effect(() => {
+    void gameTools.changes;
+    void plugins.off;
+    const game = surfacesFor;
+    if (game)
+      untrack(() => void readSurfaces(game).then((has) => (surfaces = has)));
+  });
+
+  /** Turns the page list to its next side (0.253.0). */
+  function nextSide() {
+    const sides = shownSides([...hiddenPages(), ...unserved(surfacesKnown)]);
+    const noGame = home.state === "ready" && holdsNoGame(games);
+    const next = sideAfter(
+      sideShown(sides, sideAsked(), noGame),
+      sides.map((side) => side.id),
+    );
+    if (next) turnTo(next);
+  }
   /** A game's page is read again from the start for another game, and once its tools come in. */
   const shownFor = (game: GameHome) => `${game.id} ${gameTools.changes}`;
 
@@ -366,6 +410,8 @@
           const shown = here();
           if (shown.page !== "search") goPage("search", { from: shown.page });
         },
+        "page-list.next-side": nextSide,
+        "about.this": toAbout,
         "game.previous": () => stepGame(-1),
         "game.next": () => stepGame(1),
         "look-again": () => void lookAgain(),
@@ -514,6 +560,7 @@
         {page}
         kind={selected?.kind}
         noGame={home.state === "ready" && holdsNoGame(games)}
+        surfaces={surfacesKnown}
         {counts}
         {marks}
         own={pluginPages(selected?.id ?? null)}
@@ -570,6 +617,10 @@
 
     <aside class="inspector" aria-label={t("details-label")}>
       <DetailsBox>
+        {#if selected}
+          <!-- What is known about the thing in the address (0.253.0, docs/joined-statements.md). -->
+          <AboutThis {place} game={selected.id} round={lookedAgain} />
+        {/if}
         <FollowAlong />
         <h2>{t("source-title")}</h2>
         <p>
@@ -736,6 +787,7 @@
     <span>{t("status-reading-only")}</span>
     <!-- The computer's activity, with the Companion's share (0.86.0). -->
     <ActivityMeters />
+    <QuietMark />
     <span class="footer-end">
       <button
         type="button"
@@ -842,6 +894,9 @@
     {#key shownFor(selected)}
       <SearchPage game={selected} />
     {/key}
+  {:else if page === "search" && home.state === "ready"}
+    <!-- Your own records need no game (0.253.0). -->
+    <SearchPage game={null} />
   {:else if selected && page === "saves"}
     {#key shownFor(selected)}
       <SaveExplorerPage game={selected} />

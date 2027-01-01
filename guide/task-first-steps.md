@@ -18,7 +18,7 @@ The first time the Companion opens on a PC, Home shows **First steps**. **Do onl
 ### Your project isn't a game
 Press **Choose the project's folder…** and pick it: any folder kept with git. See [add a project that isn't a game](task-add-project-folder).
 
-**With no game on your list**, the pages about games are one line in the page list, **Play**. Press it to see them.
+**The pages about games** are under **Games** in [the page list](task-page-list), with or without a game on your list.
 
 ### What it needs
 That's all: the Companion comes with everything it needs (its own Python and [tools](term-tool-kit)), except RimWorld's own tools, which it [fetches by itself](task-plugins) once RimWorld is on your list, and **git**, which reads your projects' history. If git is missing, every page says so, and **Settings → Setup** can

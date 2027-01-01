@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { healthyKit, mockHost, sampleHome } from "./host";
+import { healthyKit, mockHost, sampleHome, toPage } from "./host";
 
 /** Screenshots on the Timeline (0.32.0). Invented facts and pictures, for the audit only. */
 const PNG = Array.from(
@@ -61,7 +61,7 @@ async function open(page: Page) {
     show_game_file: { result: null },
   });
   await page.goto("/");
-  await page.getByRole("button", { name: "Timeline", exact: true }).click();
+  await toPage(page, "Timeline");
 }
 
 async function audit(page: Page) {
@@ -131,7 +131,7 @@ test.describe("Screenshots on the Timeline", () => {
       },
     });
     await page.goto("/");
-    await page.getByRole("button", { name: "Timeline", exact: true }).click();
+    await toPage(page, "Timeline");
     await page.getByRole("button", { name: /^One screenshot on / }).click();
     await expect(page.getByText("Could not be read").first()).toBeVisible({
       timeout: 10_000,

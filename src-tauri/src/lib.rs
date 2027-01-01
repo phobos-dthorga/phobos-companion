@@ -22,6 +22,7 @@ mod designs_page;
 mod drive_space_page;
 mod explorer_page;
 mod follow_along;
+mod game_extras_page;
 mod game_files_page;
 mod game_key;
 mod game_tools_page;
@@ -36,6 +37,7 @@ mod install_copies;
 mod installs_page;
 mod kept_answers;
 mod kit_pins;
+mod known_page;
 mod licences;
 mod links;
 mod logs_page;
@@ -308,6 +310,20 @@ async fn choose_ahead_at_once(app: tauri::AppHandle, at_once: usize) -> Result<u
     blocking(move || kept_answers::choose_ahead_at_once(&data, at_once).inspect(|&n| lanes::QUEUE.set_ahead(n))).await
 }
 
+/// Whether the program goes quietly while a game runs, and the game that runs now (0.253.0, `companion_core::playing`). Only reads, and
+/// what it says is in memory already.
+#[tauri::command]
+async fn quiet_status() -> Result<companion_core::playing::Quiet, Failure> {
+    Ok(companion_core::playing::now())
+}
+
+/// Keeps the person's choice of going quietly while a game runs (0.253.0; on by default).
+#[tauri::command]
+async fn choose_quiet(app: tauri::AppHandle, on: bool) -> Result<companion_core::playing::Quiet, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || companion_core::playing::choose(&data, on)).await
+}
+
 /// Stops one of the program's own readings, on the person's press beside a bar that waits for it (0.205.0). Only readings are ever
 /// listed there, so nothing that builds, installs or writes can be stopped so. False when it was done already.
 #[tauri::command]
@@ -434,6 +450,12 @@ async fn kit_status() -> Result<kit::KitStatus, Failure> {
 #[tauri::command]
 async fn home_status() -> Result<home::Home, Failure> {
     blocking(home::read_home).await
+}
+
+/// What the chosen game's tools have, by the manifest's surfaces (0.253.0), so the page list leaves out pages they have nothing for.
+#[tauri::command]
+async fn game_surfaces(game: String) -> Result<Vec<String>, Failure> {
+    blocking(move || reports::surfaces(&game)).await
 }
 
 /// The reports on offer for a game.
@@ -1100,6 +1122,41 @@ async fn test_code(
     .await
 }
 
+/// The one line of each of a repository's versions, or of a game's faults or mods, that has one (0.253.0): only reads, its answer kept.
+#[tauri::command]
+async fn known_lines(
+    app: tauri::AppHandle,
+    game: String,
+    kind: String,
+    repository: Option<String>,
+    fresh: Option<bool>,
+    on_progress: Channel<kit::Progress>,
+) -> Result<serde_json::Value, Failure> {
+    let key: Vec<&str> = [game.as_str(), kind.as_str()].into_iter().chain(repository.as_deref()).collect();
+    let question = Question::new("known_lines", &key);
+    // Behind the page's own reading: a page never opens later for its lines.
+    reading(&app, question, Asked::page(fresh).or_panel(Some(true)), move || {
+        known_page::lines(&game, &kind, repository.as_deref(), Some(&hearing(on_progress)))
+    })
+    .await
+}
+
+/// Everything known about the one thing in the address (0.253.0): only reads, for the panel beside the page.
+#[tauri::command]
+async fn known_about(
+    app: tauri::AppHandle,
+    game: String,
+    thing: known_page::Thing,
+    on_progress: Channel<kit::Progress>,
+) -> Result<serde_json::Value, Failure> {
+    let mut question = Question::new("known_about", &[&game]);
+    question.narrowed = Some(thing.name());
+    reading(&app, question, Asked::page(None).or_panel(Some(true)), move || {
+        known_page::about(&game, &thing, Some(&hearing(on_progress)))
+    })
+    .await
+}
+
 /// New copies of a rule one of a game's repositories keeps in one place, and each guard (0.129.0): only reads, its answer kept.
 #[tauri::command]
 async fn code_guards(
@@ -1134,12 +1191,14 @@ async fn code_repeats(
 
 /// The texts one of a game's repositories shows its players, the ones most worth looking at first (0.146.0): only reads.
 #[tauri::command]
+#[allow(clippy::too_many_arguments)]
 async fn texts_list(
     app: tauri::AppHandle,
     game: String,
     repository: String,
     wanted: texts_page::Wanted,
     opens: Option<bool>,
+    ahead: Option<bool>,
     fresh: Option<bool>,
     on_progress: Channel<kit::Progress>,
 ) -> Result<serde_json::Value, Failure> {
@@ -1147,7 +1206,7 @@ async fn texts_list(
     if opens != Some(true) {
         question.narrowed = Some(format!("{wanted:?}"));
     }
-    reading(&app, question, Asked::page(fresh), move || {
+    reading(&app, question, Asked::by(ahead, fresh), move || {
         texts_page::list(&game, &repository, &wanted, Some(&hearing(on_progress)))
     })
     .await
@@ -2643,6 +2702,24 @@ async fn show_game_file(path: String) -> Result<(), Failure> {
     blocking(move || game_files_page::show(&path)).await
 }
 
+/// How long a game takes to start and what the person made in it, each only where the game has it (0.253.0). Only reads.
+#[tauri::command]
+async fn game_extras(game: String) -> Result<serde_json::Value, Failure> {
+    queued(None, move || game_extras_page::extras(&game)).await
+}
+
+/// A game's crashes that left a file on this PC, for the Timeline (0.253.0). Only reads.
+#[tauri::command]
+async fn game_crashes(game: String) -> Result<serde_json::Value, Failure> {
+    queued(None, move || game_extras_page::crashes(&game)).await
+}
+
+/// One listed crash, read in full (0.253.0). Only reads.
+#[tauri::command]
+async fn game_crash(path: String) -> Result<serde_json::Value, Failure> {
+    queued(None, move || game_extras_page::crash(&path)).await
+}
+
 /// One game's screenshots alone, for the Timeline's gallery (0.32.0). Only reads.
 #[tauri::command]
 async fn game_screenshots(game: String) -> Result<serde_json::Value, Failure> {
@@ -3477,6 +3554,64 @@ async fn search_all(
     blocking(move || search_page::all(&game, &words, &mode, page, save.as_deref())).await
 }
 
+/// Search (0.253.0): each of the person's own sources, whether it is on, and its index's age. Belongs to no game.
+#[tauri::command]
+async fn search_own_sources() -> Result<search_page::SearchReading, Failure> {
+    blocking(search_page::own_sources).await
+}
+
+/// Search: brings the indexes of the person's own records up to date, reading only what changed; one that is off is not read.
+#[tauri::command]
+async fn search_own_build(
+    rebuild: bool,
+    on_progress: Channel<kit::Progress>,
+) -> Result<search_page::SearchReading, Failure> {
+    queued(None, move || search_page::own_build(rebuild, Some(&hearing(on_progress)))).await
+}
+
+/// Search: counts in the person's own records, by source and by repository.
+#[tauri::command]
+async fn search_own_overview(words: String, mode: String) -> Result<search_page::SearchReading, Failure> {
+    blocking(move || search_page::own_overview(&words, &mode)).await
+}
+
+/// Search: one repository's matches in the person's own records, a page at a time.
+#[tauri::command]
+async fn search_own_group(
+    words: String,
+    mode: String,
+    source: String,
+    group: String,
+    page: u32,
+) -> Result<search_page::SearchReading, Failure> {
+    blocking(move || search_page::own_group(&words, &mode, &source, &group, page)).await
+}
+
+/// Search: every match in the person's own records, one ranked list.
+#[tauri::command]
+async fn search_own_all(words: String, mode: String, page: u32) -> Result<search_page::SearchReading, Failure> {
+    blocking(move || search_page::own_all(&words, &mode, page)).await
+}
+
+/// Search: one match in the person's own records with what stands around it, from its index.
+#[tauri::command]
+async fn search_own_open(
+    source: String,
+    unit: String,
+    spot: u64,
+    before: u32,
+    after: u32,
+) -> Result<search_page::SearchReading, Failure> {
+    blocking(move || search_page::own_open(&source, &unit, spot, before, after)).await
+}
+
+/// Settings: lets agents' notes or past conversations be read, or agent sessions search those that are on, on the person's press. Off
+/// deletes that source's index.
+#[tauri::command]
+async fn search_own_switch(what: String, on: bool) -> Result<search_page::SearchReading, Failure> {
+    blocking(move || search_page::own_switch(&what, on)).await
+}
+
 /// Search: the snapshot the Explorer holds, by kind names and descriptions already read; nothing is asked while none is held.
 #[tauri::command]
 async fn search_snapshot(words: String, mode: String) -> Result<explorer_page::Searched, Failure> {
@@ -4001,6 +4136,8 @@ pub fn run() {
             choose_reading_ahead,
             ahead_at_once,
             choose_ahead_at_once,
+            quiet_status,
+            choose_quiet,
             stop_reading,
             editors_status,
             choose_editor,
@@ -4081,6 +4218,7 @@ pub fn run() {
             kit_status,
             home_status,
             report_catalogue,
+            game_surfaces,
             run_report,
             test_lists,
             record_verdict,
@@ -4107,6 +4245,8 @@ pub fn run() {
             connections,
             read_log,
             test_code,
+            known_lines,
+            known_about,
             code_guards,
             code_repeats,
             texts_list,
@@ -4254,6 +4394,9 @@ pub fn run() {
             answer_decision,
             raise_question,
             game_files,
+            game_extras,
+            game_crashes,
+            game_crash,
             show_game_file,
             memory_status,
             memory_report,
@@ -4290,6 +4433,13 @@ pub fn run() {
             search_group,
             search_all,
             search_snapshot,
+            search_own_sources,
+            search_own_build,
+            search_own_overview,
+            search_own_group,
+            search_own_all,
+            search_own_open,
+            search_own_switch,
             read_shortcuts,
             save_shortcuts,
             records_automatic,
@@ -4390,6 +4540,8 @@ pub fn run() {
             // How many readings ahead run at once, as the person chose (0.158.0).
             if let Ok(data) = app.path().app_local_data_dir() {
                 lanes::QUEUE.set_ahead(kept_answers::ahead_at_once(&data));
+                // And whether it goes quietly while a game runs (0.253.0).
+                companion_core::playing::begin(&data);
             }
             if let (Ok(resources), Ok(data)) = (app.path().resource_dir(), app.path().app_local_data_dir()) {
                 // How long the program's own pages take to open is kept from here on (0.208.0).

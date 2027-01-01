@@ -3,7 +3,7 @@ title: Find everything about a word
 kind: task
 go: search
 words: search, everything, where is, which mod, find a def, overview, counts
-see: page-search, task-find-anything, term-context, term-whole-words
+see: page-search, task-find-anything, task-find-what-was-decided, term-context, term-whole-words
 ---
 **When you want every place a word turns up, not just the first.**
 

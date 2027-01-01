@@ -130,12 +130,16 @@ pub fn read(game: &str, since: Option<String>) -> Result<Value, Failure> {
     Ok(data)
 }
 
-/// Shows a save or a screenshot in the file manager: a reported folder, or an exact picture listed/picked by the host.
+/// Shows a save, a screenshot or something the person made in the file manager: one in a reported folder, or exactly one a list named.
 pub fn show(path: &str) -> Result<(), Failure> {
     let path = PathBuf::from(path);
-    let allowed = SHOWN_FROM.lock().map(|shown| inside(&path, &shown)).unwrap_or(false) || known_shot(&path);
+    let allowed = SHOWN_FROM.lock().map(|shown| inside(&path, &shown)).unwrap_or(false)
+        || known_shot(&path)
+        || crate::game_extras_page::made_here(&path);
     if !allowed || !path.exists() {
-        return Err(Failure::refused("only a save or a screenshot this page listed can be shown"));
+        return Err(Failure::refused(
+            "only a save, a screenshot or something you made that this page listed can be shown",
+        ));
     }
     pictures::select_in_file_manager(&path)
 }

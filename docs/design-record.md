@@ -3146,3 +3146,148 @@ change to the mod list, have no river and stand in the days alone. A day's sum a
 **Speed:** the whole chart is worked out once for each answer, and its cost to draw was brought from about 41 to 17 thousandths of a second a frame at 2,560
 pixels wide (measured in a browser with 7,727 facts of a real history). A history of hundreds of mods over years takes seconds to work out, so the
 chart waits until the window's width has held still.
+
+## The page list, one side at a time (built 1 Jan 2027, 0.253.0)
+
+**The owner's words, 1 Jan 2027:** "I feel that we need to reorganize our navigation system too." By card, what bothers them: "Too many at once, Pages are in
+odd groups, Game and agent work mix". How to settle it: "Just build your best one". So the layout is the agent's, for the owner to revise.
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | See only the pages for what they are doing: agent sessions, a game, or the code |
+| What does it stop them doing? | Seeing every page at once, unless they choose **Every page at once** in Settings |
+| How does it change the way they work? | At most about half the list is read at a time. Decisions and Designs are found beside the sessions that asked |
+| What outside it notices? | Search starts in the context of the side the person came from |
+
+**Risk: none (agent's grade).** No page, key or address changed.
+
+| A screen's line | How it is met |
+| --- | --- |
+| Each part has a name | Each side, group and page, for the eye and for a screen reader |
+| No meaning on colour alone | The side shown is pressed, bold and filled as well as coloured |
+| A figure is never cut | What waits on a side out of sight is counted on its button |
+| A step shows its answer | It has no steps |
+| One name for one thing | The pages keep their names. The side is **Agents**, as its group was, since **Sessions** is a page |
+| The keys that work are shown | Each page's beside it; the next side's in the buttons' tooltip, the **?** list and the Guide |
+| An empty screen says what to do | A side with no page is not drawn; a page with nothing says why |
+
+**Left out of the list, with the strong reason `rules/designs.md` asks for:** a page for which the chosen game's tools have nothing cannot exist in that game
+(the owner, the same day: "For the Rimworld stuff, can it be enabled when Rimworld is only selected"). Which pages those are is read from the kit's manifest,
+by surface, so no game is named here. While the answer is not known, or the game's tools are off or missing, nothing is left out.
+
+**Agent choices, owner to revise:** the three sides and the groups in them; Tests, Texts and Publish with the code; Chat with the agents; Reports, Safe copies
+and Drive space folded into Tools; the agents' side first; Alt + T; turning the list leaves the page where it is.
+
+## Quiet while a game runs, texts that changed, and a budget for the start (built 1 Jan 2027, 0.253.0)
+
+**The owner's go, 1 Jan 2027**, by card: "Small finishers", among four pieces for one version. They are phobos-rimworld's slices `sp-s8` and `sp-s10`, and the
+count of player texts that want another look, left over from the Texts page.
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | Play with the Companion open, knowing it asks less of the computer; and see from Home which player texts changed since they were answered |
+| What does it stop them doing? | Background readings competing with a game, answered texts going stale unseen, and the start growing unseen |
+| How does it change the way they work? | No need to close it before playing. A session whose commit makes the start heavier is told at once |
+| What outside it notices? | The page list, Home, the status bar, the activity strip, and every session that runs the gate |
+
+**Risk: none (agent's grade).** To know that a game runs, the program newly reads two values Steam keeps in the registry (which game is running, and where
+Steam is) and the name in that game's manifest. It writes neither and sends nothing.
+
+**Agent choices, owner to revise:** 15 seconds of rest after each reading ahead, and a look by the clock one time in three; only games on the list of games
+count; texts marked wrong are not counted among those to look at again; the gate refuses a start larger than its budget at once, with about 5% of room, and
+only notes a slow page, since a busy computer makes one slow too.
+
+## What only some games have (built 1 Jan 2027, 0.253.0, kit 1.394.0)
+
+**The owner, 1 Jan 2027:** "For the Rimworld stuff, can it be enabled when Rimworld is only selected, unless we can find uses for other games?" Uses were found:
+Kenshi, Workers & Resources and Project Zomboid each have one or more. Which game has what is a file of data in the kit, so nothing here names a game.
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | See whether starts are getting slower, see when and how a game crashed beside what changed that day, and find what they made |
+| What does it stop them doing? | Nothing |
+| How does it change the way they work? | A slow start or a crash is looked up beside that day's changes, not searched for in folders |
+| What outside it notices? | Nothing. The kit keeps starts and crash readings in its own cache, which can be thrown away, and nothing leaves the PC |
+
+**Risk: none (agent's grade).** It reads the games' files and changes none of them.
+
+| A screen's line | How it is met |
+| --- | --- |
+| Each part has a name | The tabs are **Files and space**, **Starting up** and **What you made**; each button names its thing |
+| No meaning on colour alone | A crash has its own mark and words, and the chart's figures are in words too |
+| A figure says its time and unit | Each start has its day and time, and how long it took in minutes and seconds |
+| A step shows its answer | **Read this crash** opens under the crash, and **Show in folder** opens on the file |
+| One name for one thing | A start is a start and a crash a crash on both pages |
+| The keys that work are shown | The page's ordinary tabs |
+| An empty screen says what to do | No tab where a game has none. With fewer than two timed starts, a line says the chart comes with the second |
+
+**What it cannot show:** starts from before the record begins, a crash that left no file, and why a start was slow. A crash near a power cut is never declared to
+be one or the other. RimWorld's times come from the Startup Impact mod's own records, so without that mod there are none.
+
+**Agent choices, owner to revise:** the newest 500 starts are kept and 60 drawn; "when made" is the day a file was last saved, and says so; crashes stand in the
+day's list and not on the river chart, since they name no mod; a crash from a minute before the PC went off to two minutes after may be the power's doing; copies
+of a crash within two minutes count as one; Windows' own crash files show even with a game's tools off, as they need none of them.
+
+## Our own records on Search (built 1 Jan 2027, 0.253.0, kit 1.394.0)
+
+**The owner's choices, by card, 1 Jan 2027:** "Search our records" is in this batch, and who may search notes and conversations is "Me, and sessions if I switch it
+on". The idea is theirs of 31 Dec 2026, asking what Elasticsearch would do here; the kit's own Search was found to be enough.
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | Type a few words and find where something was decided, answered, written down or said, in any repository, and read it with what stands around it |
+| What does it stop them doing? | Nothing. It stops notes and conversations being read before their switch is on, and an index outliving its switch |
+| How does it change the way they work? | Records sits beside Play and Code on Search, which no longer needs a game |
+| What outside it notices? | A session can ask the kit's `record-search` for records and answers. With the third switch on, what it finds in notes and conversations goes to its AI service, and the switch says so |
+
+**Risk: moderate (agent's grade)**, for the two private sources: conversations hold anything a person ever typed. So both are off at first, a command of their
+own reads them for the person alone, and it refuses inside an agent's session. **Help on a page and What next's sorting never get them**, whatever is on.
+
+| A screen's line | How it is met |
+| --- | --- |
+| Each part has a name | Each source and each repository is named |
+| No meaning on colour alone | A match is marked in the text, and the matching entry says **The match** |
+| A figure is never cut | Counts are whole |
+| A step shows its answer | A count shows its matches, a match its words, and the last step the entry among its neighbours |
+| One name for one thing | **Your own records** throughout |
+| The keys that work are shown | Search's own keys work here as before |
+| An empty screen says what to do | It says what to type. A source that is off has a button to its switch |
+
+**What it cannot show:** what an agent's helpers wrote among themselves, and which option was picked on a question card inside a session, since that comes back as
+a tool's answer and those are never read. The card's question is found.
+
+**Measured on the owner's PC:** the first build took about 20 seconds for the records and 22 for the conversations, and the next ones 2 seconds or less. A
+question is answered in under 0.3 seconds. The records' index takes about 206 MB and the conversations' 116 MB.
+
+**Agent choices, owner to revise:** only repositories on the games list are read; every reading the kit keeps from AI programs is now refused in Chat, not only this
+one; Chat follows the switch for sessions; a private match's words are dropped when its panel is left; any letters inside a word can be searched for, which
+likely accounts for much of the records' index.
+
+## Joined statements on five pages (built 1 Jan 2027, 0.253.0, kit 1.394.0)
+
+**The design is [joined-statements.md](joined-statements.md)**, slices 2 to 5, with the owner's go of 1 Jan 2027 by card.
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | Know what matters about a row, a version, an error or a mod from the page it is on |
+| What does it stop them doing? | Carrying one page's facts in their head to another; trying a row whose version is not in the game; trusting a verdict without knowing its code has changed |
+| How does it change the way they work? | A list is read for its lines first, and another page is opened to act |
+| What outside it notices? | Agent sessions, through the same report |
+
+**Risk: none to the game, saves or mods (agent's grade)**: it only reads. The risk is a confident sentence that is wrong, so each says how sure it is, and "can't
+tell" gives its reason.
+
+| A screen's line | How it is met |
+| --- | --- |
+| Each part has a name | **About this** has a heading naming the thing, and each line's button names what it is about |
+| No meaning on colour alone | Every line is a whole sentence; "by time" and "by name" are words |
+| A figure is never cut | Counts are in the sentence, and what was not followed is counted too |
+| A step shows its answer | It has no steps. While it reads it says so, and shows the last answer with its time |
+| One name for one thing | **About this** in the panel, the keys' list and the Guide |
+| The keys that work are shown | Alt + V is in the **?** list, Settings and the Guide |
+| An empty screen says what to do | With nothing chosen, it says what to press on that page |
+
+**Agent choices, owner to revise:** Alt + V, since Plans has Shift + I; About this stands above Follow along; only errors are followed, not warnings; Workshop updates
+go back 30 days; at most six places of code are followed for a row, and the rest are counted; a page's lines leave out the slow question of whether code
+changed, which the chosen thing's own answer then adds; "its code changed" is exact only when the verdict kept its version; costs compared across different
+saves say so; the Mod list's rows use a few words, with the sentence in the details.

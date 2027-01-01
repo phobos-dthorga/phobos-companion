@@ -324,6 +324,9 @@ export async function mockHost(
         planAt: null,
         changed: false,
         lists: 0,
+        maxTogether: 6,
+        sorting: null,
+        notPrepared: null,
         refused: [],
         waitingForGo: 0,
         needs: { items: [], count: 0, unread: 0 },
@@ -334,6 +337,8 @@ export async function mockHost(
       },
     },
     how_far: { result: 1 },
+    // Unlisted ideas (0.252.0): a test that is not about them has none.
+    ideas_read: { result: { ideas: [], stand: 5 } },
     // The updater is read on About and Home (0.85.0); a test that is not about it sees this version as the newest.
     updates_status: { result: { state: "current", checked: 1_795_000_000 } },
     // The code colours in use are read at every start (0.77.0); a test that is not about them sees the theme's own.

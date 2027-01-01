@@ -17,8 +17,6 @@ export interface Level {
   danger: Step;
   fog: Step;
   pose: Pose;
-  /** Why it cannot be chosen, as a message key; null where it can. */
-  notYet: string | null;
 }
 
 export const SHOWS = 0;
@@ -34,7 +32,6 @@ export const LEVELS: readonly Level[] = [
     danger: 0,
     fog: 0,
     pose: "asleep",
-    notYet: null,
   },
   {
     level: SUGGESTS,
@@ -45,7 +42,6 @@ export const LEVELS: readonly Level[] = [
     danger: 0,
     fog: 0,
     pose: "oneEye",
-    notYet: null,
   },
   {
     level: 2,
@@ -60,7 +56,6 @@ export const LEVELS: readonly Level[] = [
     danger: 1,
     fog: 1,
     pose: "sitting",
-    notYet: "next-level-prepares-not-yet",
   },
 ];
 

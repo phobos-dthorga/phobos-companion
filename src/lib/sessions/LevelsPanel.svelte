@@ -7,8 +7,7 @@
 
   /**
    * How far it goes (0.250.0; `docs/what-next.md`, CC112): what What next may do by itself, each level with its danger as fire and its
-   * uncertainty as fog, and the worst that can happen. The same panel stands on What next and in Settings. A level that cannot do what it
-   * says yet is drawn, with the reason beside its button. None starts a session.
+   * uncertainty as fog, and the worst that can happen. The same panel stands on What next and in Settings. None starts a session.
    */
   let { onchosen }: { onchosen?: () => unknown } = $props();
 
@@ -58,19 +57,11 @@
           <p class="small">{t(level.worst)}</p>
         </div>
         <div class="choice">
-          {#if level.notYet}
-            <p class="small" id={`not-yet-${level.level}`}>
-              {t(level.notYet)}
-            </p>
-          {/if}
           <button
             type="button"
             class="toggle"
             aria-pressed={howFar.known && howFar.level === level.level}
-            aria-describedby={level.notYet
-              ? `not-yet-${level.level}`
-              : undefined}
-            disabled={busy || level.notYet !== null}
+            disabled={busy}
             onclick={() => void take(level)}
             >{t("next-level-choose", { level: t(level.name) })}</button
           >

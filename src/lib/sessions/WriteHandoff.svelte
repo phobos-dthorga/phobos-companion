@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from "svelte";
   import { t } from "../i18n/runtime";
   import { thisPage } from "../shell/thisPage.svelte";
   import { keepUnfinished, texts } from "../unfinished/keepUnfinished.svelte";
@@ -34,6 +35,13 @@
     },
     whole: texts("name", "root", "words"),
   });
+  let nameBox = $state<HTMLInputElement>();
+  /** Opens it with the keyboard in its first box: its words were put there from elsewhere on the page. */
+  export async function show() {
+    open = true;
+    await tick();
+    nameBox?.focus();
+  }
   let saving = $state(false);
   let said = $state<{ words: string; refused: boolean } | null>(null);
   // The project chosen, or the first while that one is on the list no more.
@@ -87,7 +95,12 @@
       <p class="small muted">{t("handoff-write-how")}</p>
       <label
         >{t("handoff-write-name")}
-        <input type="text" maxlength={maxName} bind:value={draft.name} /></label
+        <input
+          type="text"
+          maxlength={maxName}
+          bind:this={nameBox}
+          bind:value={draft.name}
+        /></label
       >
       <label
         >{t("handoff-write-project")}

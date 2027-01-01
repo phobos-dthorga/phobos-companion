@@ -31,6 +31,7 @@ When it says **Ready**, these buttons appear, each showing what it would send be
 - **Explain this fault**, on a fault on the [Logs](page-logs) page ([more](task-explain-fault));
 - **Summarise this version**, on each version on the [Changes](page-changes) page;
 - **What does this mean for my mods?**, under a finished update check on the [Mods](page-mods) page ([more](task-what-updated));
+- **Sort these for me** and **Ask for an unlisted idea**, under [What next](page-sessions) on Sessions;
 - **Ask the AI**, with a question of your own, about a part of almost any page ([more](task-ask-ai)).
 
 **Good to know:**

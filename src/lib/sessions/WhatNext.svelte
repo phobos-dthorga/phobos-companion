@@ -29,12 +29,15 @@
     readAgain,
     SHOWN,
     sides,
+    type Idea,
     type MarkKind,
     type NextWork,
     type Offer,
   } from "./nextWork";
   import { besideNeeds, questionsOf, type Notice } from "./notices";
   import SliceWords from "./SliceWords.svelte";
+  import SortThese from "./SortThese.svelte";
+  import UnlistedIdeas from "./UnlistedIdeas.svelte";
   import WaitingToStart from "./WaitingToStart.svelte";
   import WhoseWord from "./WhoseWord.svelte";
   import When from "./When.svelte";
@@ -44,7 +47,8 @@
   /**
    * What next (0.250.0; phobos-rimworld's slice cc-s25.2, the owner's go of 1 Jan 2027; `docs/what-next.md`, CC70 to CC112): what needs the
    * person, what can be started side by side now, what comes after what, what nobody can tell of, and why the rest is held back. Every line
-   * says whether it was worked out or is the person's own word. **Nothing here starts a session, and no AI is asked.**
+   * says whether it was worked out, is the person's own word, or is an AI's. **Nothing here starts a session**, and an AI is asked only on a
+   * press, after all it would be sent was shown (0.252.0: Sort these for me, and Ask for an unlisted idea).
    *
    * It opens with the last reading of the design lists, sorted with everything else as it is now, and says how old that is. The lists are
    * read again behind it, where one changed or the reading is old: that takes seconds, and far more on a busy computer.
@@ -185,10 +189,20 @@
     if (gone && !refused) saidBox?.focus();
   }
 
-  async function prepare(slice: Offer, words: string) {
-    if (pressing) return;
+  /** Puts one handoff in the queue, for one slice or for several. */
+  async function prepare(
+    slices: Offer[],
+    words: string,
+    draft: string,
+    name?: string,
+  ) {
+    const [slice, ...others] = slices;
+    if (pressing || !slice) return;
     pressing = true;
-    const got = await saveToQueue(slice.repository, slice.id, words);
+    const got = await saveToQueue(slice.repository, slice.id, words, {
+      with: others.map((one) => one.id),
+      name,
+    });
     if (got.state !== "ready") await say(got.failure.detail, true);
     else if (!got.queued.ok)
       await say(
@@ -196,8 +210,13 @@
         true,
       );
     else {
-      sliceDrafts.delete(keyOf(slice));
-      await say(t("next-prepared", { name: slice.name }), false);
+      sliceDrafts.delete(draft);
+      await say(
+        others.length > 0
+          ? t("next-prepared-all", { count: slices.length })
+          : t("next-prepared", { name: slice.name }),
+        false,
+      );
     }
     await sort();
     pressing = false;
@@ -210,6 +229,8 @@
     "in-order": "next-told-in-order",
     files: "next-told-files",
     "no-files": "next-told-no-files",
+    apart: "next-told-apart",
+    together: "next-told-together",
   };
   async function mark(
     slice: Pick<Offer, "repository" | "id" | "name">,
@@ -236,6 +257,15 @@
     );
     pressing = false;
   }
+
+  let waiting = $state<WaitingToStart>();
+  /** An idea's words go into the box of a handoff of the person's own, for them to change; nothing is saved yet. */
+  const begin = async (idea: Idea) =>
+    (await waiting?.begin(
+      idea.idea,
+      [idea.idea, idea.why].filter(Boolean).join("\n\n"),
+      idea.repository,
+    )) ?? false;
 
   /** The unknown slice whose box was empty when a button needed words. */
   let asked = $state("");
@@ -304,6 +334,25 @@
         {said.words}
       </p>
     {/if}
+    {#if offers}
+      <SortThese
+        sorting={found.sorting}
+        many={found.groups
+          .flatMap((group) => group.slices)
+          .filter((slice) => !slice.apart).length > 1}
+        {now}
+        busy={pressing}
+        onchanged={async (words) => {
+          await sort();
+          await say(words, false, true);
+        }}
+      />
+    {/if}
+    {#if found.notPrepared}
+      <p class="small refused">
+        {t("next-not-prepared", { why: found.notPrepared })}
+      </p>
+    {/if}
     {#if side.length > 0}
       <h3>{t("next-side-by-side", { count: side.length })}</h3>
       <p class="small muted">{t("next-side-by-side-how")}</p>
@@ -314,6 +363,7 @@
             number={i + 1}
             {now}
             {offers}
+            most={found.maxTogether}
             busy={pressing}
             onprepare={prepare}
             onmark={mark}
@@ -346,6 +396,7 @@
               number={null}
               {now}
               {offers}
+              most={found.maxTogether}
               busy={pressing}
               onprepare={prepare}
               onmark={mark}
@@ -514,7 +565,8 @@
     </div>
     <div>
       <WorthKnowing notices={worth} {now} busy={puttingAway} onaway={putAway} />
-      <WaitingToStart {now} {round} />
+      <WaitingToStart bind:this={waiting} {now} {round} />
+      <UnlistedIdeas {now} {round} onhandoff={begin} />
       {#if answer.unknown.length > 0}{@render unknown(answer)}{/if}
       {#if answer.heldBack.length > 0}{@render held(answer)}{/if}
     </div>

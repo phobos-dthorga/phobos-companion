@@ -216,6 +216,7 @@ record is phobos-rimworld's `docs/development/companion-seven-things.md`, CG33 a
 
 - **A part with an editor sends its source**, unsaved changes included, beside the part's text: the page marks it with
   `src/lib/notes/editing.ts`. At most 10,000 characters; the window says it goes, and the host checks it again.
+- **Two questions on What next** (0.252.0): Sort these for me and Ask for an unlisted idea ([what-next.md](what-next.md)). Plain code reads each answer.
 - **Ask for a new text** sends the same question under another instruction (`prompts/propose-text.md`). The answer carries the whole new text
   between two marks, read by `src/lib/notes/proposal.ts`; one that ends before the second mark is not used at all.
 - **The model still has no tool that writes.** The page compares the text with the person's own line by line; **Use this text** puts it in

@@ -1,6 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { healthyKit, mockHost, sampleHome, type Answer } from "./host";
+import {
+  healthyKit,
+  mockHost,
+  sampleAiStatus,
+  sampleHome,
+  type Answer,
+} from "./host";
 import { readFileSync } from "node:fs";
 import { comeBack, halfWritten, remembers } from "./remembering";
 
@@ -16,11 +22,13 @@ const slice = (id: string, name: string, more: object = {}) => ({
   repository: "first-mods",
   id,
   name,
+  projectTitle: "The garden lamp",
   go: { date: "2027-01-01", words: "Go" },
   waitingPieces: [],
   files: ["src/Lamp.cs"],
   filesYours: false,
   first: false,
+  apart: false,
   queued: null,
   taken: null,
   ...more,
@@ -34,6 +42,7 @@ const group = (id: string, wave: number, slices: object[], more = {}) => ({
   first: false,
   slices,
   joinedBy: [],
+  suggested: null,
   comesAfter: [],
   alsoHeld: [],
   ...more,
@@ -57,6 +66,9 @@ const ANSWER = {
   planAt: ago(4),
   changed: false,
   lists: 3,
+  maxTogether: 6,
+  sorting: null,
+  notPrepared: null,
   refused: [],
   waitingForGo: 28,
   needs: {
@@ -101,6 +113,8 @@ const ANSWER = {
           by: "D'thorga Companion",
           at: ago(20),
           opened: null,
+          prepared: false,
+          slices: ["well-s1"],
         },
       }),
     ]),
@@ -265,16 +279,16 @@ test("Prepare puts your own words in the handoff, and starts nothing", async ({
   page,
 }) => {
   await open(page);
-  const box = page.getByLabel("Your own words for A coloured lamp");
-  await box.fill("Paint it blue first.");
-  await page.getByRole("button", { name: "Prepare A coloured lamp" }).click();
-  await expect(page.getByText("Prepared: A coloured lamp.")).toBeVisible();
+  const box = page.getByLabel("Your own words for The mill turns");
+  await box.fill("Oil it first.");
+  await page.getByRole("button", { name: "Prepare The mill turns" }).click();
+  await expect(page.getByText("Prepared: The mill turns.")).toBeVisible();
   await expect(box).toHaveValue("");
   expect(await asked(page, "designs_queue_add")).toEqual([
     {
       repository: "first-mods",
-      slice: "lamp-s2",
-      words: "Paint it blue first.",
+      slice: "mill-s1",
+      words: "Oil it first.",
     },
   ]);
   expect(await asked(page, "handoff_open")).toEqual([]);
@@ -290,13 +304,13 @@ test("a refusal keeps your words and says why", async ({ page }) => {
       result: { ok: false, refusal: "Boat engines put it there already" },
     },
   });
-  const box = page.getByLabel("Your own words for A coloured lamp");
-  await box.fill("Paint it blue first.");
-  await page.getByRole("button", { name: "Prepare A coloured lamp" }).click();
+  const box = page.getByLabel("Your own words for The mill turns");
+  await box.fill("Oil it first.");
+  await page.getByRole("button", { name: "Prepare The mill turns" }).click();
   await expect(
     page.getByText("Nothing was prepared: Boat engines put it there already"),
   ).toBeVisible();
-  await expect(box).toHaveValue("Paint it blue first.");
+  await expect(box).toHaveValue("Oil it first.");
 });
 
 test("It is not ready wants your reason, keeps it, and the keyboard is left somewhere", async ({
@@ -332,6 +346,7 @@ test("first, back in order, ready now, and what nobody can tell of", async ({
   await open(page);
   await page.getByRole("button", { name: "Put The mill turns first" }).click();
   await expect(page.getByText("The mill turns comes first now.")).toBeVisible();
+  await page.getByText("Only this one A coloured lamp").click();
   const lamp = page.getByRole("button", { name: "Put A coloured lamp first" });
   await expect(lamp).toHaveAttribute("aria-pressed", "true");
   await lamp.click();
@@ -393,9 +408,7 @@ test("the lists are read again behind what is shown where one changed, and a fai
   ).toHaveLength(1);
 });
 
-test("the level that only shows offers nothing, and the one not built says why", async ({
-  page,
-}) => {
+test("the level that only shows offers nothing", async ({ page }) => {
   await open(page, { how_far: { result: 0 } });
   await expect(page.getByText("Level 0, Shows.")).toBeVisible();
   await expect(page.getByText("A deeper well")).toBeVisible();
@@ -405,9 +418,12 @@ test("the level that only shows offers nothing, and the one not built says why",
   await expect(
     levels.getByRole("button", { name: "Use Shows" }),
   ).toHaveAttribute("aria-pressed", "true");
-  const third = levels.getByRole("button", { name: "Use Prepares" });
-  await expect(third).toBeDisabled();
-  await expect(third).toHaveAccessibleDescription(/Not built yet/);
+  await expect(
+    levels.getByRole("button", { name: "Use Prepares" }),
+  ).toBeEnabled();
+  await expect(
+    page.getByRole("button", { name: "Sort these for me" }),
+  ).toHaveCount(0);
 });
 
 test("how far it goes is chosen at the foot of the page, and in Settings", async ({
@@ -462,14 +478,379 @@ test("words half written stand in their box after a power cut", async ({
   await remembers(page);
   await page.getByRole("button", { name: "Sessions", exact: true }).click();
   await page
-    .getByLabel("Your own words for A coloured lamp")
+    .getByLabel("Your own words for the 2 slices of The garden lamp")
     .fill("Paint it blue first.");
   await comeBack(page);
   await expect(
-    page.getByLabel("Your own words for A coloured lamp"),
+    page.getByLabel("Your own words for the 2 slices of The garden lamp"),
   ).toHaveValue("Paint it blue first.");
-  await page.getByRole("button", { name: "Prepare A coloured lamp" }).click();
+  await page
+    .getByRole("button", {
+      name: "Prepare the 2 slices of The garden lamp as one",
+    })
+    .click();
   await expect.poll(() => halfWritten(page)).toEqual({});
+});
+
+test("several slices become one handoff, with one box for your words, and one of them can stand apart", async ({
+  page,
+}) => {
+  await open(page);
+  const ready = region(page, "Ready to start");
+  const box = page.getByLabel(
+    "Your own words for the 2 slices of The garden lamp",
+  );
+  await box.fill("Paint it blue first.");
+  await ready
+    .getByRole("button", {
+      name: "Prepare the 2 slices of The garden lamp as one",
+    })
+    .click();
+  await expect(page.getByText("Prepared as one: 2 slices.")).toBeVisible();
+  await expect(box).toHaveValue("");
+  expect(await asked(page, "designs_queue_add")).toEqual([
+    {
+      repository: "first-mods",
+      slice: "lamp-s2",
+      with: ["lamp-s3"],
+      name: "",
+      words: "Paint it blue first.",
+    },
+  ]);
+  await ready.getByText("Only this one The lamp at night").click();
+  await audit(page);
+  await picture(page, "joined");
+  await ready
+    .getByRole("button", { name: "Keep The lamp at night apart" })
+    .click();
+  await expect(
+    page.getByText("The lamp at night is kept apart now."),
+  ).toBeFocused();
+  expect(await asked(page, "next_work_mark")).toMatchObject([
+    { kind: "apart", slice: "lamp-s3" },
+  ]);
+});
+
+test("what prepared itself says so, and only your own words make another", async ({
+  page,
+}) => {
+  const queued = {
+    id: "h7",
+    by: "D'thorga Companion",
+    at: ago(3),
+    opened: null,
+    prepared: true,
+    slices: ["lamp-s2", "lamp-s3"],
+  };
+  await open(page, {
+    how_far: { result: 2 },
+    next_work: {
+      result: {
+        ...ANSWER,
+        notPrepared: "the handoffs folder is full",
+        groups: [
+          group("lamp-s2", 1, [
+            slice("lamp-s2", "A coloured lamp", { queued }),
+            slice("lamp-s3", "The lamp at night", { queued }),
+          ]),
+          group("gate-s1", 1, [
+            slice("gate-s1", "A gate that closes", { apart: true }),
+          ]),
+        ],
+      },
+    },
+  });
+  await expect(page.getByText("Level 2, Prepares.")).toBeVisible();
+  const ready = region(page, "Ready to start");
+  await expect(
+    ready.getByText("Prepared by itself. It waits under Waiting to start."),
+  ).toHaveCount(1);
+  await expect(ready).toContainText(
+    "Nothing was prepared by itself: the handoffs folder is full",
+  );
+  await expect(ready).toContainText("You keep it apart from the others.");
+  await expect(
+    ready.getByRole("button", { name: "Let A gate that closes join again" }),
+  ).toBeVisible();
+  const again = ready.getByRole("button", {
+    name: "Prepare The garden lamp with my words",
+  });
+  await again.click();
+  await expect(ready).toContainText("Write them in the box, then press again.");
+  expect(await asked(page, "designs_queue_add")).toEqual([]);
+  const box = page.getByLabel(
+    "Your own words for the 2 slices of The garden lamp",
+  );
+  await expect(box).toBeFocused();
+  await box.fill("Blue.");
+  await again.click();
+  await expect.poll(() => asked(page, "designs_queue_add")).toHaveLength(1);
+  await audit(page);
+});
+
+const PREPARED = {
+  id: 7,
+  what: "sort-work",
+  service: "Claude Code",
+  model: "default",
+  local: false,
+  kind: "program",
+  charged: false,
+  tools: false,
+  instruction: "You help a person plan an evening.",
+  text: "slice: first-mods/mill-s1",
+  characters: 25,
+};
+const says = (text: string) => ({
+  result: {
+    step: "answered",
+    answer: {
+      text,
+      stop: "finished",
+      problem: null,
+      inputTokens: 10,
+      outputTokens: 20,
+    },
+    calls: [],
+    toolsUnavailable: false,
+  },
+});
+const SORTED = {
+  ok: true,
+  problems: [],
+  groups: [
+    {
+      name: "The mill and its gate",
+      why: "Both are one walk from the road.",
+      slices: [
+        { repository: "first-mods", id: "mill-s1", name: "The mill turns" },
+        { repository: "first-mods", id: "gate-s1", name: "A gate that closes" },
+      ],
+    },
+  ],
+};
+
+test("Sort these for me shows what goes first, changes nothing until you use it, and can be taken back", async ({
+  page,
+}) => {
+  await open(page, {
+    ai_status: { result: sampleAiStatus },
+    ai_prepare_sort: { result: PREPARED },
+    ai_send: says('{"groups": []}'),
+    next_work_sort_check: { result: SORTED },
+    next_work_sort_use: { result: SORTED },
+  });
+  const ready = region(page, "Ready to start");
+  await ready.getByRole("button", { name: "Sort these for me" }).click();
+  await expect(ready).toContainText("slice: first-mods/mill-s1");
+  expect(await asked(page, "ai_send")).toEqual([]);
+  await ready.getByRole("button", { name: "Send", exact: true }).click();
+  const found = region(page, "It holds against the lists.");
+  await expect(found).toContainText("Both are one walk from the road.");
+  await expect(ready.getByText('{"groups": []}')).toBeHidden();
+  expect(await asked(page, "next_work_sort_use")).toEqual([]);
+  await audit(page);
+  await picture(page, "sorted");
+  await found.getByRole("button", { name: "Use its sorting" }).click();
+  await expect(
+    page.getByText("Sorted as Claude Code suggested."),
+  ).toBeFocused();
+  expect(await asked(page, "next_work_sort_use")).toEqual([
+    { answer: '{"groups": []}', by: "Claude Code" },
+  ]);
+  await expect(
+    ready.getByRole("button", { name: "Sort these for me" }),
+  ).toBeVisible();
+});
+
+test("an answer that does not hold is said line by line, and asking again sends those lines", async ({
+  page,
+}) => {
+  await open(page, {
+    ai_status: { result: sampleAiStatus },
+    ai_prepare_sort: { result: PREPARED },
+    ai_send: says("{}"),
+    next_work_sort_check: {
+      result: {
+        ok: false,
+        problems: ["mill-s1 is in no group: the answer lost it."],
+        groups: [],
+      },
+    },
+  });
+  const ready = region(page, "Ready to start");
+  await ready.getByRole("button", { name: "Sort these for me" }).click();
+  await ready.getByRole("button", { name: "Send", exact: true }).click();
+  await expect(ready).toContainText("mill-s1 is in no group");
+  await expect(
+    ready.getByRole("button", { name: "Use its sorting" }),
+  ).toBeDisabled();
+  await audit(page);
+  await ready.getByRole("button", { name: "Ask again", exact: true }).click();
+  await expect
+    .poll(() => asked(page, "ai_prepare_sort"))
+    .toEqual([{ again: false }, { again: true }]);
+  await ready.getByRole("button", { name: "Leave it as it is" }).click();
+  await expect(ready.getByText("mill-s1 is in no group")).toHaveCount(0);
+});
+
+test("a sorting in use says whose it is, and goes back to the plain one", async ({
+  page,
+}) => {
+  await open(page, {
+    ai_status: { result: { ...sampleAiStatus, ready: false } },
+    next_work_sort_plain: { result: null },
+    next_work: {
+      result: {
+        ...ANSWER,
+        sorting: { by: "Claude Code", at: ago(9) },
+        groups: [
+          group(
+            "mill-s1",
+            1,
+            [
+              slice("mill-s1", "The mill turns", { projectTitle: "The mill" }),
+              slice("gate-s1", "A gate that closes", { projectTitle: "Gates" }),
+            ],
+            {
+              suggested: {
+                name: "The mill and its gate",
+                why: "Both are one walk from the road.",
+                by: "Claude Code",
+                at: ago(9),
+              },
+            },
+          ),
+        ],
+      },
+    },
+  });
+  const ready = region(page, "Ready to start");
+  await expect(
+    ready.getByRole("heading", { name: "The mill and its gate" }),
+  ).toBeVisible();
+  await expect(ready).toContainText("Claude Code says");
+  await expect(ready).toContainText("gate-s1 · Gates");
+  await expect(ready).toContainText("Choose one in Settings, under AI");
+  await audit(page);
+  await picture(page, "suggested");
+  await ready
+    .getByRole("button", { name: "Back to the plain sorting" })
+    .click();
+  await expect(page.getByText("Back to the plain sorting: only")).toBeFocused();
+  expect(await asked(page, "next_work_sort_plain")).toHaveLength(1);
+});
+
+const idea = (id: string, words: string, more: object = {}) => ({
+  id,
+  idea: words,
+  why: "It burns oil all night.",
+  by: "Boat engines",
+  how: "left",
+  repository: "second-mods",
+  at: ago(40),
+  kept: false,
+  ...more,
+});
+const IDEAS = {
+  ideas_read: {
+    result: {
+      stand: 5,
+      ideas: [
+        idea("1", "Let the lamp dim at dawn"),
+        idea("2", "A bell by the well", {
+          how: "asked",
+          by: "Claude Code",
+          kept: true,
+        }),
+      ],
+    },
+  },
+  ideas_settle: { result: { ok: true } },
+};
+
+test("an unlisted idea is kept, waved away, or put in your own handoff for you to change", async ({
+  page,
+}) => {
+  await open(page, {
+    ...IDEAS,
+    handoffs_waiting: {
+      result: {
+        handoffs: [],
+        projects: [
+          { name: "first-mods", root: "D:/first-mods" },
+          { name: "second-mods", root: "D:/second-mods" },
+        ],
+        opensIn: "project",
+        unread: [],
+        maxName: 120,
+        maxWords: 60000,
+        way: { state: "no-editor" },
+      },
+    },
+  });
+  const ideas = region(page, "Unlisted ideas");
+  await expect(ideas).toContainText("Left by Boat engines");
+  await expect(ideas).toContainText("You asked Claude Code for it");
+  await expect(
+    ideas.getByRole("button", { name: "Ask for an unlisted idea" }),
+  ).toHaveCount(0);
+  await audit(page);
+  await picture(page, "ideas");
+  await ideas
+    .getByRole("button", { name: "Keep: Let the lamp dim at dawn" })
+    .click();
+  await expect(ideas.getByText("Kept. It stays here")).toBeFocused();
+  await ideas
+    .getByRole("button", { name: "Wave away: A bell by the well" })
+    .click();
+  await expect(ideas.getByText("It is not offered again.")).toBeFocused();
+  expect(await asked(page, "ideas_settle")).toEqual([
+    { id: "1", keep: true },
+    { id: "2", keep: false },
+  ]);
+
+  const handoff = ideas.getByRole("button", {
+    name: "Make a handoff of: Let the lamp dim at dawn",
+  });
+  await handoff.click();
+  const waiting = region(page, "Waiting to start");
+  const name = waiting.getByLabel("Name", { exact: true });
+  await expect(name).toBeFocused();
+  await expect(name).toHaveValue("Let the lamp dim at dawn");
+  await expect(waiting.getByRole("combobox")).toHaveValue("D:/second-mods");
+  await expect(waiting.getByRole("textbox").nth(1)).toHaveValue(
+    "Let the lamp dim at dawn\n\nIt burns oil all night.",
+  );
+  // What the person has begun is never written over.
+  await name.fill("My own");
+  await handoff.click();
+  await expect(ideas.getByText("A handoff is half written")).toBeFocused();
+  await expect(name).toHaveValue("My own");
+});
+
+test("an idea is asked for on a press, after what goes was shown", async ({
+  page,
+}) => {
+  await open(page, {
+    ...IDEAS,
+    ai_status: { result: sampleAiStatus },
+    ai_prepare_idea: { result: { ...PREPARED, what: "unlisted-idea" } },
+    ai_send: says('{"idea": "A door for the bees"}'),
+    ideas_answered: {
+      result: { ok: false, refusal: "one much like it was waved away" },
+    },
+  });
+  const ideas = region(page, "Unlisted ideas");
+  await ideas.getByRole("button", { name: "Ask for an unlisted idea" }).click();
+  await ideas.getByRole("button", { name: "Send", exact: true }).click();
+  await expect(
+    ideas.getByText("Nothing was kept: one much like it was waved away"),
+  ).toBeFocused();
+  expect(await asked(page, "ideas_answered")).toEqual([
+    { answer: '{"idea": "A door for the bees"}', by: "Claude Code" },
+  ]);
+  await audit(page);
 });
 
 /** What is worth saying once (0.251.0). */

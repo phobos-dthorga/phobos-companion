@@ -1,8 +1,7 @@
 # What next: work suggested, prepared and kept in sight: design record (31 Dec 2026)
 
-**Status (1 Jan 2027): the page, its notices, the questions left in last words and the family tree are built**, to kit 1.392.0 and Companion 0.251.0
-([as built](#as-built-1-jan-2027)). cc-s28 and cc-s29 have their go ([the owner's answers](#the-owners-answers-1-jan-2027)). **cc-s31 was tried and did
-not pass, so it is not built.** The owner asked for it on 31 Dec 2026: the Companion "having and managing AI
+**Status (1 Jan 2027): all of it is built but one slice**, to kit 1.393.0 and Companion 0.252.0 ([as built](#as-built-1-jan-2027)), with
+[the owner's answers](#the-owners-answers-1-jan-2027). **cc-s31 was tried and did not pass, so it is not built.** The owner asked for it on 31 Dec 2026: the Companion "having and managing AI
 sessions, their relation to each other", and "what can be delegated to AI and what can be left to deterministic functionality ... This is the core of
 our product, I feel." Slices cc-s25 to cc-s31 in phobos-rimworld's `config/designs/cc.json`.
 
@@ -63,7 +62,7 @@ money or reaches others, it is the person's.
 | CC100 | **Ready is judged on what is left to build.** A slice whose every unbuilt piece waits is held back, with that piece's reason. The plan reads only the slice's own waits today [C], so four with nothing left but waiting pieces were called ready [M] | A |
 | CC101 | **Files are read from the unbuilt pieces too**, not from the slice alone. Three slices named none at all, and go under "nobody can tell" [M] | A |
 | CC111 | **Both are done in the kit's design plan itself, as the first part of cc-s25**, so that every reader of the plan gains them, not this page alone (the owner's yes, 1 Jan 2027). Where it is done, not yet a go to build it | O |
-| CC112 | **Until cc-s28 is built, the page offers only what works**: a merged group shows its slices one after another, each with its own **Prepare**, and level 2 is drawn with its dragon but cannot be chosen, with the reason beside it | A |
+| CC112 | **Until cc-s28 was built, the page offered only what worked** (0.250.0 and 0.251.0) | A |
 | CC102 | **It is not ready** stands on every offer, with the person's reason in the box beside it. It moves to Held back with those words. One slice looked ready in every record, and the owner had said in a chat that it lands only on their word [M]: no code can know that | A |
 | CC103 | **A merged group says which file joined it, and has Keep apart.** Two slices of one design were joined only by a shared list of patches [M], which is a thin reason to make them one session | A |
 | CC104 | **A group that clashes with a session at work goes under One after another**, with that session's name. The first four groups are shown, and the rest are one press away | A |
@@ -222,10 +221,10 @@ Kit 1.391.0's `next-work` sorts ([its page](https://github.com/phobos-dthorga/ph
 | --- | --- |
 | CC113 | **Two tabs on Sessions**, What next and At work. Waiting to start moved to What next |
 | CC114 | **It opens with the last reading of the lists, sorted again with everything of now**, and reads the lists behind it when one changed or after half an hour, at most every two minutes |
-| CC115 | **Suggests to begin with.** The host refuses level 2 until cc-s28. **At Shows, each slice stands alone**, with no box and no Prepare |
+| CC115 | **Suggests to begin with.** **At Shows, each slice stands alone**, with no box and no Prepare |
 | CC116 | **A claim of a session that is not running holds nothing back**; the group only says so |
 | CC117 | **Questions on Decisions are one line for a repository**, with the one that waited longest |
-| CC118 | **Left out**: the drawn box for your words about how far it should go, which nothing would read before cc-s28 |
+| CC118 | **Left out**: the drawn box for your words about how far it should go, which nothing would read |
 
 Kit 1.392.0 and Companion 0.251.0 add cc-s26.2, cc-s27.2 and cc-s30, on the owner's answer **"All three"**:
 
@@ -239,6 +238,19 @@ Kit 1.392.0 and Companion 0.251.0 add cc-s26.2, cc-s27.2 and cc-s30, on the owne
 | CC124 | **Notices with no other place are under Worth knowing**, on What next. A low drive is left to Home's own line, which says it already |
 | CC125 | **Home says that a question stands, never its sentence** |
 | CC126 | **Ask it for a handoff** leaves one fixed message, shown before the press |
+
+Kit 1.393.0 and Companion 0.252.0 add cc-s28 and cc-s29:
+
+| # | The choice |
+| --- | --- |
+| CC127 | **One box and one Prepare for a group**, for at most six slices. Each can still be taken by itself, behind **Only this one**, where **Keep apart** is too |
+| CC128 | **An AI says what belongs together, and nothing else.** What can run side by side is reckoned from the files as before, so a wrong answer cannot put two sessions on one file. This is stricter than CC75, which would only have checked it |
+| CC129 | **Its sorting stands until you go back to the plain one.** A slice that became ready since stands where the plain sorting puts it. Each group says whose word it is, and why |
+| CC130 | **It is offered no reports**: it has all it needs, and its answer has a fixed form. Its words are behind **Its answer, word for word** |
+| CC131 | **Prepares works while What next is open**, each time it sorts, and never in the background. It keeps the first four groups prepared, as the page shows four. Back at Suggests, what it prepared stays until you say it is not needed |
+| CC132 | **Your own Prepare takes the place of one that prepared itself**, unless you opened it. It wants your words, since without them it would be the same again |
+| CC133 | **A session hears that it may leave an idea** from its handoff's last line and from the shared rules. One at most, and none is a good answer |
+| CC134 | **An idea becomes a handoff through your own form**, its words there to change. One half written is never written over |
 
 ## The owner's answers (1 Jan 2027)
 

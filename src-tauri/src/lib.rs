@@ -31,6 +31,7 @@ mod handoff_queue;
 mod handoffs;
 mod history_page;
 mod home;
+mod ideas;
 mod install_copies;
 mod installs_page;
 mod kept_answers;
@@ -1743,14 +1744,50 @@ async fn next_work_mark(
     blocking(move || what_next::mark(&kind, &repository, &slice, &words)).await
 }
 
-/// How far What next goes (0.250.0): 0 shows, 1 suggests.
+/// Whether an AI's sorting of what can start holds against the lists, every fault in a line (0.252.0). Only reads.
+#[tauri::command]
+async fn next_work_sort_check(answer: String) -> Result<serde_json::Value, Failure> {
+    blocking(move || what_next::sort_check(&answer)).await
+}
+
+/// Uses that sorting, on the owner's press; it is checked once more first (0.252.0).
+#[tauri::command]
+async fn next_work_sort_use(answer: String, by: String) -> Result<serde_json::Value, Failure> {
+    blocking(move || what_next::sort_use(&answer, &by)).await
+}
+
+/// Goes back to the plain sorting, on the owner's press (0.252.0).
+#[tauri::command]
+async fn next_work_sort_plain() -> Result<(), Failure> {
+    blocking(what_next::sort_plain).await
+}
+
+/// The ideas that no design list holds (0.252.0). Only reads.
+#[tauri::command]
+async fn ideas_read() -> Result<serde_json::Value, Failure> {
+    blocking(ideas::read).await
+}
+
+/// Keeps the idea in an AI's answer, which the owner asked for (0.252.0).
+#[tauri::command]
+async fn ideas_answered(answer: String, by: String) -> Result<serde_json::Value, Failure> {
+    blocking(move || ideas::answered(&answer, &by)).await
+}
+
+/// Keeps one idea, or waves it away, on the owner's press (0.252.0).
+#[tauri::command]
+async fn ideas_settle(id: String, keep: bool) -> Result<serde_json::Value, Failure> {
+    blocking(move || ideas::settle(&id, keep)).await
+}
+
+/// How far What next goes (0.250.0): 0 shows, 1 suggests, 2 prepares.
 #[tauri::command]
 async fn how_far(app: tauri::AppHandle) -> Result<u64, Failure> {
     let data = data_folder(&app)?;
     blocking(move || Ok(what_next::level(&data))).await
 }
 
-/// Keeps the owner's choice of it; a level that is not built is refused.
+/// Keeps the owner's choice of it.
 #[tauri::command]
 async fn choose_how_far(app: tauri::AppHandle, level: u64) -> Result<u64, Failure> {
     let data = data_folder(&app)?;
@@ -1866,14 +1903,18 @@ async fn designs_handoff(repository: String, slice: String) -> Result<serde_json
 }
 
 /// Saves one slice's handoff in the queue, on the owner's press (0.202.0): one file in this program's handoffs folder, which the
-/// session-start hook lists. The owner's own words go first in it, whole (0.250.0).
+/// session-start hook lists. The owner's own words go first in it, whole (0.250.0). `with` names more slices for the same one (0.252.0).
 #[tauri::command]
 async fn designs_queue_add(
     repository: String,
     slice: String,
+    with: Option<Vec<String>>,
+    name: Option<String>,
     words: Option<String>,
 ) -> Result<serde_json::Value, Failure> {
-    blocking(move || designs_page::queue_add(&repository, &slice, words.as_deref().unwrap_or_default())).await
+    let ids: Vec<String> = std::iter::once(slice).chain(with.unwrap_or_default()).collect();
+    let (name, words) = (name.unwrap_or_default(), words.unwrap_or_default());
+    blocking(move || designs_page::queue_add(&repository, &ids, &name, &words)).await
 }
 
 /// What can run together: the ready slices' waves and clashes across every repository that keeps design lists (0.202.0). Only
@@ -2008,6 +2049,21 @@ async fn ai_prepare_question(app: tauri::AppHandle, question: ai_help::Question)
 async fn ai_prepare_proposal(app: tauri::AppHandle, question: ai_help::Question) -> Result<ai_help::Prepared, Failure> {
     let data = data_folder(&app)?;
     blocking(move || ai_help::prepare_proposal(&data, &question)).await
+}
+
+/// What Sort these for me would send (0.252.0): the kit's words about what can start, and the last answer's faults where the owner asks
+/// again. Nothing is sent.
+#[tauri::command]
+async fn ai_prepare_sort(app: tauri::AppHandle, again: bool) -> Result<ai_help::Prepared, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || ai_help::prepare_sort(&data, again)).await
+}
+
+/// What Ask for an unlisted idea would send (0.252.0): the names of planned work and the ideas there were. Nothing is sent.
+#[tauri::command]
+async fn ai_prepare_idea(app: tauri::AppHandle) -> Result<ai_help::Prepared, Failure> {
+    let data = data_folder(&app)?;
+    blocking(move || ai_help::prepare_idea(&data)).await
 }
 
 /// Sends the question last prepared, on the person's press, streaming the answer's text and each report the model asks for
@@ -4098,6 +4154,12 @@ pub fn run() {
             handoffs_beside,
             next_work,
             next_work_mark,
+            next_work_sort_check,
+            next_work_sort_use,
+            next_work_sort_plain,
+            ideas_read,
+            ideas_answered,
+            ideas_settle,
             how_far,
             choose_how_far,
             notices_read,
@@ -4133,6 +4195,8 @@ pub fn run() {
             ai_prepare_update_check,
             ai_prepare_question,
             ai_prepare_proposal,
+            ai_prepare_sort,
+            ai_prepare_idea,
             ai_send,
             ai_answer_call,
             ai_choose_tools,

@@ -81,9 +81,11 @@ fn repository_root(repository: &str) -> Result<PathBuf, Failure> {
         .ok_or_else(|| Failure::refused(format!("{repository:?} is not a repository that keeps design lists")))
 }
 
-/// The queue's arguments: the checked ID and the slice's own repository. Who queued it is the kit's default, this program.
-pub fn queue_arguments(root: &Path, id: &str, with_words: bool) -> Vec<String> {
-    let args = Args::new(TOOL, QUEUE_ADD).extend([id.to_owned()]).root(root);
+/// The queue's arguments: the checked IDs and their own repository, and what several are called together. Who queued it is the kit's
+/// default, this program.
+pub fn queue_arguments(root: &Path, ids: &[String], name: &str, with_words: bool) -> Vec<String> {
+    let args = Args::new(TOOL, QUEUE_ADD).extend(ids.iter().cloned()).root(root);
+    let args = if name.is_empty() { args } else { args.given("--name", name) };
     (if with_words { args.flag("--with-words") } else { args }).json()
 }
 
@@ -104,15 +106,16 @@ pub fn handoff(repository: &str, id: &str) -> Result<Value, Failure> {
 /// repository that keeps design lists and a well-formed ID, only while the manifest calls it `writes`. It writes one file in this
 /// program's handoffs folder and nothing else. A slice the kit refuses (built, or queued already and not taken) answers with
 /// `ok` false, its reason and the handoff already waiting. Words of the owner's own go first in it, whole (0.250.0, What next): they are
-/// sent to the tool, never put on its command line.
-pub fn queue_add(repository: &str, id: &str, words: &str) -> Result<Value, Failure> {
-    if !well_formed_slice(id) {
-        return Err(Failure::refused(format!("{id:?} is not a slice ID")));
+/// sent to the tool, never put on its command line. Several slices become one handoff (0.252.0), which the kit refuses where one session
+/// could not build them.
+pub fn queue_add(repository: &str, ids: &[String], name: &str, words: &str) -> Result<Value, Failure> {
+    if ids.is_empty() || ids.iter().any(|id| !well_formed_slice(id)) {
+        return Err(Failure::refused(format!("{ids:?} are not slice IDs")));
     }
     let root = repository_root(repository)?;
     kit::allowed_by_manifest(&*kit::read_manifest()?, TOOL, QUEUE_ADD).map_err(Failure::refused)?;
     let words = words.trim();
-    let arguments = queue_arguments(&root, id, !words.is_empty());
+    let arguments = queue_arguments(&root, ids, name.trim(), !words.is_empty());
     let input = (!words.is_empty()).then_some(words.as_bytes());
     Ok(kit::run_with_input(TOOL, &arguments, None, input)?["data"].clone())
 }

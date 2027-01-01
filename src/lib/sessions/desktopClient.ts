@@ -2,7 +2,8 @@ import { ask, progressChannel } from "../shell/desktopClient";
 import type { OnProgress } from "../shell/progress";
 import type { Failed } from "../shell/types";
 import type { Days, Family } from "./family";
-import type { MarkKind, NextWork } from "./nextWork";
+import type { AiPrepared } from "../ai/types";
+import type { Idea, MarkKind, NextWork, SortCheck } from "./nextWork";
 import type { NoticeKind, Notices } from "./notices";
 import type { Messages } from "./speaking";
 import type { Beside, Opened, Queue, Said } from "./starting";
@@ -154,7 +155,79 @@ export async function markSlice(
   >("next_work_mark", { kind, repository, slice, words }, ready);
 }
 
-/** How far What next goes: 0 shows, 1 suggests. */
+type Prepared = { state: "ready"; prepared: AiPrepared } | Failed;
+const shown = (prepared: AiPrepared) => ({ state: "ready" as const, prepared });
+
+/** What Sort these for me would send, and the last answer's faults where the person asks again (0.252.0). Nothing is sent. */
+export async function prepareSort(again: boolean): Promise<Prepared> {
+  return ask<AiPrepared, Prepared>("ai_prepare_sort", { again }, shown);
+}
+
+/** Whether an AI's sorting holds against the lists. Nothing is kept of it. */
+export async function checkSort(
+  answer: string,
+): Promise<Ready<SortCheck> | Failed> {
+  return ask<SortCheck, Ready<SortCheck>>(
+    "next_work_sort_check",
+    { answer },
+    ready,
+  );
+}
+
+/** Uses it, on the person's press; it is checked once more first. */
+export async function useSort(
+  answer: string,
+  by: string,
+): Promise<Ready<SortCheck> | Failed> {
+  return ask<SortCheck, Ready<SortCheck>>(
+    "next_work_sort_use",
+    { answer, by },
+    ready,
+  );
+}
+
+/** Back to the plain sorting, on the person's press. */
+export async function plainSort(): Promise<Ready<null> | Failed> {
+  return ask<null, Ready<null>>("next_work_sort_plain", {}, ready);
+}
+
+/** The ideas that no design list holds (0.252.0). */
+export async function readIdeas(): Promise<Ready<{ ideas: Idea[] }> | Failed> {
+  return ask<{ ideas: Idea[] }, Ready<{ ideas: Idea[] }>>(
+    "ideas_read",
+    {},
+    ready,
+  );
+}
+
+/** What Ask for an unlisted idea would send. Nothing is sent. */
+export async function prepareIdea(): Promise<Prepared> {
+  return ask<AiPrepared, Prepared>("ai_prepare_idea", {}, shown);
+}
+
+type Answered = { ok: boolean; refusal?: string };
+
+/** Keeps the idea in an AI's answer, which the person asked for. */
+export async function keepAnswer(
+  answer: string,
+  by: string,
+): Promise<Ready<Answered> | Failed> {
+  return ask<Answered, Ready<Answered>>(
+    "ideas_answered",
+    { answer, by },
+    ready,
+  );
+}
+
+/** Keeps one idea past the newest five, or waves it away, on the person's press. */
+export async function settleIdea(
+  id: string,
+  keep: boolean,
+): Promise<Ready<Answered> | Failed> {
+  return ask<Answered, Ready<Answered>>("ideas_settle", { id, keep }, ready);
+}
+
+/** How far What next goes: 0 shows, 1 suggests, 2 prepares. */
 export async function askHowFar(): Promise<Ready<number> | Failed> {
   return ask<number, Ready<number>>("how_far", {}, ready);
 }

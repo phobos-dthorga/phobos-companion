@@ -41,8 +41,14 @@ fn only_a_slice_id_as_the_lists_write_them_reaches_the_kit() {
 
 #[test]
 fn saving_to_the_queue_names_the_slice_and_its_own_repository() {
-    let arguments = queue_arguments(Path::new("/a"), "ho-s4", false);
+    let one = ["ho-s4".to_owned()];
+    let arguments = queue_arguments(Path::new("/a"), &one, "", false);
     assert_eq!(arguments, ["design-progress", "queue-add", "ho-s4", "--root", "/a", "--json"]);
-    let with_words = queue_arguments(Path::new("/a"), "ho-s4", true);
+    let with_words = queue_arguments(Path::new("/a"), &one, "", true);
     assert_eq!(with_words, ["design-progress", "queue-add", "ho-s4", "--root", "/a", "--with-words", "--json"]);
+    let several = queue_arguments(Path::new("/a"), &["ho-s4".to_owned(), "ho-s5".to_owned()], "--all", false);
+    assert_eq!(several, ["design-progress", "queue-add", "ho-s4", "ho-s5", "--root", "/a", "--name=--all", "--json"]);
+    for ids in [vec![], vec!["ho-s4".to_owned(), "--json".to_owned()]] {
+        assert!(queue_add("my-mods", &ids, "", "").unwrap_err().detail.contains("not slice IDs"));
+    }
 }

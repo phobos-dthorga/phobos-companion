@@ -35,14 +35,17 @@
     button,
     prepare: build,
     words = "",
+    folded = false,
     onanswer,
   }: {
     key: string;
     button: string;
     prepare: () => Promise<{ state: "ready"; prepared: AiPrepared } | Failed>;
     words?: string;
+    /** The answer is for the page to read, not the person (0.252.0): its own words are there behind a press. */
+    folded?: boolean;
     /** What the page makes of the answer (0.225.0: a whole new text, taken to the editor), in words to show under it; "" for none. */
-    onanswer?: (answer: AiAnswer) => string;
+    onanswer?: (answer: AiAnswer, prepared: AiPrepared) => string;
   } = $props();
 
   type Step =
@@ -137,7 +140,7 @@
         answer: answer.step.answer,
         calls: answer.step.calls,
         toolsUnavailable: answer.step.toolsUnavailable,
-        outcome: onanswer?.(answer.step.answer) ?? "",
+        outcome: onanswer?.(answer.step.answer, prepared) ?? "",
       };
     }
     void loadAi();
@@ -266,7 +269,7 @@
       fallback={t("ask-sending", { service: now.prepared.service })}
     />
     {@render called(now.calls)}
-    {#if now.text}
+    {#if now.text && !folded}
       <div class="answer">{now.text}</div>
     {/if}
   {:else if now.step === "waiting"}
@@ -304,7 +307,12 @@
           model: modelWords(now.prepared),
         })}
       </h4>
-      {#if answer.text}
+      {#if answer.text && folded}
+        <details class="calls">
+          <summary>{t("ask-word-for-word")}</summary>
+          <div class="answer">{answer.text}</div>
+        </details>
+      {:else if answer.text}
         <div class="answer">{answer.text}</div>
       {/if}
       <div aria-live="polite">
@@ -382,8 +390,7 @@
 
   .calls summary {
     min-height: 44px;
-    display: flex;
-    align-items: center;
+    padding-block: 10px;
     cursor: pointer;
   }
 

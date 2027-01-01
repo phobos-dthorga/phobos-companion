@@ -43,16 +43,24 @@ export async function readPlan(
 /**
  * Saves one slice's handoff in the queue, on the owner's press (0.202.0, HO7; kit 1.295.0): one file in this program's handoffs
  * folder, which a session starting in that repository is told of. A slice the kit refuses answers with its reason. The person's own
- * words go first in it, whole (0.250.0, What next).
+ * words go first in it, whole (0.250.0, What next). Several slices of one repository can be one handoff, with a name (0.252.0).
  */
 export async function saveToQueue(
   repository: string,
   slice: string,
   words = "",
+  more: { with: string[]; name?: string | undefined } = { with: [] },
 ): Promise<{ state: "ready"; queued: Queued } | Failed> {
   return ask<Queued, { state: "ready"; queued: Queued }>(
     "designs_queue_add",
-    { repository, slice, words },
+    {
+      repository,
+      slice,
+      words,
+      ...(more.with.length > 0
+        ? { with: more.with, name: more.name ?? "" }
+        : {}),
+    },
     (queued) => ({ state: "ready", queued }),
   );
 }

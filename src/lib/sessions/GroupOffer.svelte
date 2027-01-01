@@ -1,19 +1,31 @@
 <script lang="ts">
   import { t } from "../i18n/runtime";
+  import JoinedOffer from "./JoinedOffer.svelte";
   import LanternMark from "./LanternMark.svelte";
-  import { afterEach, type Group, type MarkKind, type Offer } from "./nextWork";
+  import {
+    afterEach,
+    waitsTogether,
+    type Group,
+    type MarkKind,
+    type Offer,
+    type Prepare,
+  } from "./nextWork";
+  import PreparedLine from "./PreparedLine.svelte";
+  import SliceNotes from "./SliceNotes.svelte";
   import SliceOffer from "./SliceOffer.svelte";
   import WhoseWord from "./WhoseWord.svelte";
 
   /**
-   * One group of What next (0.250.0; CC71, CC104, CC112): one slice, or the slices of one project that change the same files and so are built
-   * one after another, each with its own Prepare. A lit lantern can start now; what comes later says after what, and for which file.
+   * One group of What next (0.250.0; CC71, CC104): one slice, or several that one session builds one after another, since they change the same
+   * files or an AI's sorting says they belong together. Several are prepared as one (0.252.0), and each can still be taken by itself. A lit
+   * lantern can start now; what comes later says after what, and for which file.
    */
   let {
     group,
     number,
     now,
     offers,
+    most,
     busy,
     onprepare,
     onmark,
@@ -23,11 +35,14 @@
     number: number | null;
     now: Date;
     offers: boolean;
+    /** How many slices one session takes. */
+    most: number;
     busy: boolean;
-    onprepare: (slice: Offer, words: string) => Promise<void>;
+    onprepare: Prepare;
     onmark: (slice: Offer, kind: MarkKind, words?: string) => Promise<void>;
   } = $props();
   const several = $derived(group.slices.length > 1);
+  const together = $derived(several ? waitsTogether(group) : null);
   const after = $derived(afterEach(group));
   const alsoHeld = $derived([
     ...new Set(group.alsoHeld.map((one) => one.name)),
@@ -39,7 +54,11 @@
     <LanternMark {number} lit={number !== null} />
   </svg>
   <div class="one">
-    <h4>{several ? group.projectTitle : group.slices[0]!.name}</h4>
+    <h4>
+      {several
+        ? (group.suggested?.name ?? group.projectTitle)
+        : group.slices[0]!.name}
+    </h4>
     <p class="small muted">
       {several
         ? t("next-group-of", {
@@ -52,11 +71,19 @@
       <WhoseWord yours={group.first} />
       {group.first
         ? t("next-why-first")
-        : t("next-why-ready")}{#if several && group.joinedBy.length > 0}{" "}{t(
+        : t(
+            "next-why-ready",
+          )}{#if several && !group.suggested && group.joinedBy.length > 0}{" "}{t(
           "next-joined",
           { files: group.joinedBy.join(", ") },
         )}{/if}
     </p>
+    {#if group.suggested}
+      <p class="small">
+        <WhoseWord by={group.suggested.by} />
+        {group.suggested.why}
+      </p>
+    {/if}
     {#if after.length > 0}
       <ul class="after small">
         {#each after as one (`${one.session} ${one.name}`)}
@@ -75,19 +102,43 @@
       </p>
     {/if}
     {#if several}
+      {#if together}<PreparedLine queued={together} {now} />{/if}
+      {#if offers}<JoinedOffer {group} {most} {busy} {onprepare} />{/if}
       <ol>
         {#each group.slices as slice (slice.id)}
           <li class="each">
             <p><strong>{slice.name}</strong></p>
-            <p class="small muted">{slice.id}</p>
-            <SliceOffer {slice} {now} {offers} {busy} {onprepare} {onmark} />
+            <p class="small muted">
+              {slice.id}{#if group.suggested}{" "}· {slice.projectTitle}{/if}
+            </p>
+            <SliceNotes
+              slice={together ? { ...slice, queued: null } : slice}
+              {now}
+            />
+            <details>
+              <summary class="small"
+                >{t("next-by-itself")}<span class="sr-only"
+                  >{" "}{slice.name}</span
+                ></summary
+              >
+              <div class="each-one">
+                <SliceOffer
+                  {slice}
+                  {offers}
+                  {busy}
+                  {onprepare}
+                  {onmark}
+                  joined
+                />
+              </div>
+            </details>
           </li>
         {/each}
       </ol>
     {:else}
+      <SliceNotes slice={group.slices[0]!} {now} />
       <SliceOffer
         slice={group.slices[0]!}
-        {now}
         {offers}
         {busy}
         {onprepare}
@@ -143,6 +194,23 @@
   }
   .each + .each {
     margin-top: 8px;
+  }
+  .each-one {
+    display: grid;
+    gap: 8px;
+  }
+  summary {
+    min-height: var(--control-min);
+    padding-block: 10px;
+    cursor: pointer;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   @container sessions (max-width: 34rem) {
     .group {

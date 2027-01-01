@@ -3,13 +3,17 @@ import { drawLevel } from "./levelDragon";
 import { barShare, levelOf, LEVELS, SUGGESTS } from "./levels";
 import {
   afterEach,
+  asOne,
+  groupKey,
   leadWords,
   OLD_MS,
   readAgain,
   sides,
+  waitsTogether,
   type Group,
   type NextWork,
   type Offer,
+  type Queued,
 } from "./nextWork";
 
 const NOW = new Date("2027-01-01T20:00:00Z");
@@ -19,11 +23,13 @@ const slice = (id: string, more: Partial<Offer> = {}): Offer => ({
   repository: "first-mods",
   id,
   name: id,
+  projectTitle: "The lamp",
   go: null,
   waitingPieces: [],
   files: [],
   filesYours: false,
   first: false,
+  apart: false,
   queued: null,
   taken: null,
   ...more,
@@ -37,6 +43,7 @@ const group = (id: string, wave: number, more: Partial<Group> = {}): Group => ({
   first: false,
   slices: [slice(id)],
   joinedBy: [],
+  suggested: null,
   comesAfter: [],
   alsoHeld: [],
   ...more,
@@ -46,6 +53,9 @@ const answer = (more: Partial<NextWork> = {}): NextWork => ({
   planAt: ago(60_000),
   changed: false,
   lists: 2,
+  maxTogether: 6,
+  sorting: null,
+  notPrepared: null,
   refused: [],
   waitingForGo: 0,
   needs: { items: [], count: 0, unread: 0 },
@@ -85,6 +95,8 @@ describe("the page's answer", () => {
                   by: "x",
                   at: NOW.toISOString(),
                   opened: null,
+                  prepared: false,
+                  slices: ["a"],
                 },
               }),
             ],
@@ -173,14 +185,50 @@ describe("how far it goes", () => {
     };
     expect([0, 1, 2].map(burning)).toEqual([false, false, true]);
   });
-  it("offers the first two levels, and says why not the third", () => {
-    expect(LEVELS.map((one) => one.notYet === null)).toEqual([
-      true,
-      true,
-      false,
-    ]);
-  });
+  it("has three levels, each after the one before", () =>
+    expect(LEVELS.map((one) => one.level)).toEqual([0, 1, 2]));
   it("takes a level it does not know as Suggests", () => {
     expect(levelOf(9).level).toBe(SUGGESTS);
   });
+});
+
+describe("several slices as one handoff", () => {
+  const queued = (id: string, more: Partial<Queued> = {}): Queued => ({
+    id,
+    by: "Boat engines",
+    at: ago(0),
+    opened: null,
+    prepared: false,
+    slices: [],
+    ...more,
+  });
+  const of = (...slices: Offer[]) => group("g", 1, { slices });
+  const names = (slices: Offer[]) => slices.map((one) => one.id);
+
+  it("takes what nobody has in hand, and no more than one session does", () => {
+    const some = of(
+      slice("a", { queued: queued("h1") }),
+      slice("b", { queued: queued("h2", { prepared: true }) }),
+      slice("c", {
+        queued: queued("h3", { prepared: true, opened: ago(0) }),
+      }),
+      slice("d"),
+      slice("e"),
+    );
+    expect(names(asOne(some, 6))).toEqual(["b", "d", "e"]);
+    expect(names(asOne(some, 2))).toEqual(["b", "d"]);
+  });
+
+  it("says they wait together only where one handoff holds them all", () => {
+    const one = queued("h1", { slices: ["a", "b"] });
+    const both = of(slice("a", { queued: one }), slice("b", { queued: one }));
+    expect(waitsTogether(both)?.id).toBe("h1");
+    expect(
+      waitsTogether(of(slice("a", { queued: one }), slice("b"))),
+    ).toBeNull();
+    expect(waitsTogether(of(slice("a"), slice("b")))).toBeNull();
+  });
+
+  it("keeps the words of a group apart from those of its first slice", () =>
+    expect(groupKey(of(slice("a"), slice("b")))).toBe("first-mods/a+"));
 });

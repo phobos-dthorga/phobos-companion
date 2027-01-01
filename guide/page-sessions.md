@@ -3,7 +3,7 @@ title: Sessions
 kind: page
 page: sessions
 go: sessions
-words: what next, notices, not now, worth knowing, question left, last words, grown long, family tree, came from, leaf, branch, prepare, ready to start, held back, not ready, side by side, how far, levels, handoff, message, waiting to start, sessions, agents, line, queue, waiting, heavy run, gate, dragon, lantern, who is working, put next, checkouts, unfinished files, claims board, clash, conflict, merge, two sessions
+words: what next, sort these for me, keep apart, join, several as one, unlisted ideas, idea, wave away, prepares, notices, not now, worth knowing, question left, last words, grown long, family tree, came from, leaf, branch, prepare, ready to start, held back, not ready, side by side, how far, levels, handoff, message, waiting to start, sessions, agents, line, queue, waiting, heavy run, gate, dragon, lantern, who is working, put next, checkouts, unfinished files, claims board, clash, conflict, merge, two sessions
 see: page-story, task-start-handoff, task-message-session, task-sessions-together, task-off-to-sleep, term-claim, term-main, term-agent-session, page-home
 for: agents
 ---
@@ -14,7 +14,7 @@ Both read again by themselves every half minute while you look at them.
 This line shows while something is not set up, and has the words to copy. See [how to](task-sessions-together).
 
 ### What next
-The first sentence is the answer. **Worked out** marks what plain counting found, and **Yours** what you said yourself. No AI is asked.
+The first sentence is the answer. **Worked out** marks what plain counting found, and **Yours** what you said yourself. An AI is asked only when you press for it.
 
 **Needs you** has sessions that wait for your answer, questions on [Decisions](page-decisions), and finished work that stopped on its way while its
 session is closed. The longest wait comes first.
@@ -29,10 +29,16 @@ switch on [Settings](page-settings), **Games**.
 **Ready to start** has every slice of your [design lists](page-designs) with your go and nothing left to wait for. A slice is one piece of planned work.
 - **Side by side now**: all of these can run together, and beside what is running, since none changes another's files.
 - **One after another**: each changes a file that something before it changes. It says what it comes after, and which file.
-- **Slices under one name** change the same files, so they are built one after another.
+- **Slices under one name** change the same files, so one session builds them, one after another. **Prepare these … as one** writes one handoff for all of
+  them. Behind **Only this one** is each by itself, with **Keep apart**.
 - **Prepare** writes a handoff for it. What you type in the box goes first in it, whole. **Nothing starts.**
 - **It is not ready** holds it back. Type what it waits for first.
 - **Put first** moves it to the front. Press it again to put it back.
+
+**Sort these for me** asks an AI which of them make one evening's work. It is there once you chose an AI on [Settings](page-settings), **AI**.
+- **You see all that would be sent first**: names, waits and files. Nothing goes until you press **Send**.
+- **Its answer is checked against the lists**, and each fault is a line. Nothing changes until you press **Use its sorting**.
+- **What can run side by side is never the AI's word.** **Back to the plain sorting** undoes it.
 
 **Looks ready, but nobody can tell**: its list names no file, so a clash could not be seen. Type what it waits for, or the files it changes, then press
 the button that fits. Name several files with commas between them.
@@ -46,11 +52,18 @@ which can take a minute on a busy PC.
 **Handoffs no session has taken yet**: work written down, to start when there is room. **Open in Visual Studio Code** fills in a new session's words
 there, and you press Enter. Under each stands what it cannot run beside. See [how to](task-start-handoff).
 
+### Unlisted ideas
+**Work that no design list holds.** A session may leave one as it ends, or you press **Ask for an unlisted idea**. None has your go, and none is started.
+- **Make a handoff of it** puts its words in the form under **Waiting to start**, for you to change and save.
+- **Keep** holds it here when newer ones come. Else the newest five stand.
+- **Wave away** lets it go, and it is not offered again.
+
 ### How far it goes
 At the foot of What next, and on [Settings](page-settings). **No level starts a session.**
 - **Shows**: what needs you, what is ready and what waits. No boxes, and no **Prepare**.
 - **Suggests**, to begin with: groups, and **Prepare** when you press it.
-- **Prepares** is drawn and cannot be chosen yet.
+- **Prepares**: while What next is open, it also keeps a handoff ready for each of the first four that can start now. It takes back its own, if you did not
+  open it, once that can start no more. You still open each one and press Enter.
 
 The dragon's fire is danger: what you can lose. The fog is uncertainty: how little can be foreseen. The plain theme has two bars.
 

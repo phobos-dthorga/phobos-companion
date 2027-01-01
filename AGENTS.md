@@ -247,6 +247,8 @@ program or the kit writes, is in [`docs/architecture.md`](docs/architecture.md)*
   kit's `next-work show`, while the manifest calls it `reads`. **Prepare** is Save to the queue with the person's own words; **It is not ready**, **Put
   first** and the files of a slice run `next-work mark`, `owner-press`, and **agents and tests never press them** on the owner's computer. How far it
   goes is a setting (`how-far.json`): 0 shows, 1 suggests. **No level starts a session, and no AI is asked.** The host refuses a level that is not built.
+- **An AI's answer that changes what a page shows is held to the facts by plain code first**, every fault said in a line, and is used only on a press
+  (0.252.0; cc-s28): it says what belongs together, never what can run side by side. **An unlisted idea has no go** and starts nothing (cc-s29).
 - **Notices are said once, by plain code, and stop nothing** (0.251.0; cc-s27.2 and cc-s30): a new kind needs its words and its switch in
   `src/lib/sessions/notices.ts` and its name in `notices.rs`. **A question's sentence is a piece of a conversation**: under `data-secret`, kept nowhere, never on Home.
 - **Sessions opens a tab, and keeps a message; it starts and sends nothing** (0.244.0; phobos-rimworld's slices cc-s5 and cc-s6,

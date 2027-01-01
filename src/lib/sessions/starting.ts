@@ -13,6 +13,8 @@ export interface Handoff {
   own: boolean;
   queued: string;
   queuedBy: string;
+  /** What next put it there by itself, at the level that prepares (0.252.0). */
+  prepared?: boolean;
   /** Its project's folder on this computer; null where nothing here says. */
   folder: string | null;
   /** When it was last opened from here, and nobody has taken it. */

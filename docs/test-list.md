@@ -75,6 +75,10 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 | 123 | Worth knowing (0.251.0) | Look at **Worth knowing** on What next, and at Home's **Needs you** | Each line is true and worth saying, and there are not too many of them |
 | 124 | Each notice has its switch (0.251.0) | On **Settings**, **Games**, press off a kind you do not want, then look at Home | That kind is gone, and the others stay |
 | 125 | The family of sessions (0.251.0) | On **At work**, at the foot, press **Show the family tree** | You can see which session came from which, and tell a running leaf from a waiting and a folded one |
+| 126 | Several slices as one (0.252.0) | On **What next**, find a group of two or more. Type a sentence in its box and press **Prepare these … as one**, then open it under **Waiting to start** | One handoff holds them all, your sentence first. **Keep apart**, under **Only this one**, takes one out and **Let it join again** brings it back |
+| 127 | Sort these for me (0.252.0) | With an AI chosen on **Settings**, **AI**, press **Sort these for me**, read what would go, then **Send**. Look at its groups, press **Use its sorting**, then **Back to the plain sorting** | You see all that is sent before it goes. Its groups make sense to you, and nothing changes until you use them |
+| 128 | The level that prepares (0.252.0) | Under **How far it goes** press **Use Prepares**, then look at **Waiting to start**. Go back to **Use Suggests** | At most four handoffs stand there, each **prepared by itself**. No session started, and none was prepared for work that must wait |
+| 129 | Unlisted ideas (0.252.0) | Press **Ask for an unlisted idea**, then **Send**. Try **Make a handoff of it**, then **Keep** or **Wave away** | It is an idea you had not written down. Its words stand in the form for you to change, and nothing was saved |
 
 ## Tests
 

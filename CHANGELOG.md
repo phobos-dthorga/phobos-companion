@@ -4,6 +4,27 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.252.0] - 2027-01-01
+
+**What next prepares several pieces of work as one, an AI can sort them for you, and ideas nobody wrote down have a place.** The owner's cards of 1 Jan 2027,
+"All of it" and "Both ways". slice cc-s28 and slice cc-s29 of phobos-rimworld's design lists.
+
+### Added
+
+- **Prepare these … as one**, on What next: slices that change the same files become one handoff, with one box for your words, which come first. Each can
+  still be taken by itself, behind **Only this one**, and **Keep apart** takes it out of the group.
+- **Sort these for me**: an AI says which slices make one evening's work. You see all that is sent before it goes. Plain code checks the answer and
+  says each fault in a line. Nothing changes until you press **Use its sorting**, and **Back to the plain sorting** undoes it. What can run side by side is
+  never the AI's word. It needs an AI chosen on Settings, **AI**.
+- **Unlisted ideas**: work no design list holds. A session may leave one as it ends, or you press **Ask for an unlisted idea**. Make a handoff of it in your
+  own words, keep it, or wave it away; then it is not offered again.
+
+### Changed
+
+- **The level Prepares can be chosen now**, under **How far it goes**. While What next is open, it keeps a handoff ready for each of the first four that can
+  start now, and takes back its own unopened ones once they cannot. You still press Enter. **Suggests** stays the default.
+- **Tool kit 1.393.0.**
+
 ## [0.251.0] - 2027-01-01
 
 **Sessions says what is worth knowing once: a question left standing, a session grown long, work that stopped twice. And it draws which session came from

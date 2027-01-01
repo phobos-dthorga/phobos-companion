@@ -14,7 +14,7 @@
 //! **A program the person logs in to** (0.115.0, `docs/ai.md`, A4) is asked the same way: `ai_client::ask` starts it for each
 //! turn. It is not on this computer in the sense that matters (it sends the question online), so each report waits for a yes.
 
-use crate::{ai_tools, changes_page, logs_page, other_code_page, report_page, screen_notes};
+use crate::{ai_tools, changes_page, ideas, logs_page, other_code_page, report_page, screen_notes, what_next};
 use companion_core::ai::{self, Kind, Length, LoginHow};
 use companion_core::ai_client::{self, Answer, Request, Stop, Tool, ToolCall};
 use companion_core::ai_makers;
@@ -36,6 +36,14 @@ const ANSWER_QUESTION: &str = include_str!("../../prompts/answer-question.md");
 const ANSWER_QUESTION_WHAT: &str = "answer-question";
 const PROPOSE_TEXT: &str = include_str!("../../prompts/propose-text.md");
 const PROPOSE_TEXT_WHAT: &str = "propose-text";
+const SORT_WORK: &str = include_str!("../../prompts/sort-work.md");
+const SORT_WORK_WHAT: &str = "sort-work";
+const UNLISTED_IDEA: &str = include_str!("../../prompts/unlisted-idea.md");
+const UNLISTED_IDEA_WHAT: &str = "unlisted-idea";
+/// Questions whose answer the host reads in a fixed form, from all it needs: no report is offered with them (0.252.0).
+const WITHOUT_REPORTS: [&str; 2] = [SORT_WORK_WHAT, UNLISTED_IDEA_WHAT];
+/// The most such a question may hold. It is refused past that: cut short, a sorting would lose work.
+const MAX_WHOLE: usize = 40_000;
 const TOOLS: &str = include_str!("../../prompts/tools.md");
 /// The most reports the model may ask for in one question (agent default).
 pub const MAX_CALLS: usize = 6;
@@ -227,7 +235,8 @@ pub fn report_text(report: &Value) -> String {
 fn keep(data: &Path, what: &str, template: &str, text: String) -> Result<Prepared, Failure> {
     let ready = ai::ready(data)?;
     let mut said = instruction(template, ready.length);
-    if ready.tools {
+    let tools = ready.tools && !WITHOUT_REPORTS.contains(&what);
+    if tools {
         said = format!("{said}\n\n{}", TOOLS.replace("{calls}", &MAX_CALLS.to_string()).trim());
     }
     let kind = ready.service.kind();
@@ -244,7 +253,7 @@ fn keep(data: &Path, what: &str, template: &str, text: String) -> Result<Prepare
         local: ready.service.local(),
         kind,
         charged,
-        tools: ready.tools,
+        tools,
         instruction: said,
         characters: text.chars().count(),
         text,
@@ -358,9 +367,26 @@ pub fn prepare_proposal(data: &Path, question: &Question) -> Result<Prepared, Fa
     keep(data, PROPOSE_TEXT_WHAT, PROPOSE_TEXT, text)
 }
 
+fn whole(text: String) -> Result<String, Failure> {
+    if text.chars().count() > MAX_WHOLE {
+        return Err(Failure::refused("there is too much planned work to send whole"));
+    }
+    Ok(text)
+}
+
+/// Builds the question which slices belong together, and keeps it for Send (0.252.0, What next). Its answer is checked by the kit.
+pub fn prepare_sort(data: &Path, again: bool) -> Result<Prepared, Failure> {
+    keep(data, SORT_WORK_WHAT, SORT_WORK, whole(what_next::sort_ask(again)?)?)
+}
+
+/// Builds the question for an idea that no design list holds, and keeps it for Send (0.252.0, What next).
+pub fn prepare_idea(data: &Path) -> Result<Prepared, Failure> {
+    keep(data, UNLISTED_IDEA_WHAT, UNLISTED_IDEA, whole(ideas::ask()?)?)
+}
+
 /// The most tokens of an answer: a whole new text needs the room of a long one, whatever length is chosen for answers in words.
 fn room(what: &str, length: Length) -> u32 {
-    if what == PROPOSE_TEXT_WHAT { Length::Long.max_tokens() } else { length.max_tokens() }
+    if [PROPOSE_TEXT_WHAT, SORT_WORK_WHAT].contains(&what) { Length::Long.max_tokens() } else { length.max_tokens() }
 }
 
 /// Builds the person's own question about a part of a page, and keeps it for Send (0.144.0).

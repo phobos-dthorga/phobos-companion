@@ -6,6 +6,7 @@
   import { thisPage } from "../shell/thisPage.svelte";
   import type { Failure } from "../shell/types";
   import { notNeeded, readBeside, readQueue } from "./desktopClient";
+  import { handoffDraft } from "./drafts.svelte";
   import OpenHandoff from "./OpenHandoff.svelte";
   import {
     COMPANION,
@@ -84,6 +85,24 @@
     pressing = false;
   }
 
+  let form = $state<WriteHandoff>();
+  /** Puts words in the form for a handoff of the person's own and opens it (0.252.0, for an unlisted idea). False, and nothing touched,
+   *  while another is half written. */
+  export async function begin(
+    name: string,
+    words: string,
+    repository: string,
+  ): Promise<boolean> {
+    if (!queue || handoffDraft.name.trim() || handoffDraft.words.trim())
+      return false;
+    handoffDraft.name = name.slice(0, queue.maxName);
+    handoffDraft.words = words.slice(0, queue.maxWords);
+    handoffDraft.root =
+      queue.projects.find((one) => one.name === repository)?.root ?? "";
+    await form?.show();
+    return true;
+  }
+
   const besideOf = (id: string) =>
     Array.isArray(beside) ? beside.find((one) => one.id === id) : undefined;
 </script>
@@ -138,9 +157,11 @@
         <li>
           <h3>{handoff.name}</h3>
           <p class="small muted">
-            {handoff.repository} · {handoff.queuedBy === COMPANION
-              ? t("handoff-by-you")
-              : t("handoff-by", { who: handoff.queuedBy })}
+            {handoff.repository} · {handoff.prepared
+              ? t("handoff-by-itself")
+              : handoff.queuedBy === COMPANION
+                ? t("handoff-by-you")
+                : t("handoff-by", { who: handoff.queuedBy })}
             <When iso={handoff.queued} {now} />
           </p>
           {#if handoff.mode === "plan"}
@@ -193,6 +214,7 @@
       </p>
     {/each}
     <WriteHandoff
+      bind:this={form}
       projects={queue.projects}
       maxName={queue.maxName}
       maxWords={queue.maxWords}

@@ -2,7 +2,7 @@
 title: Change how the Companion looks, or make a theme
 kind: task
 go: settings?panel=themes
-words: theme, colours, colors, dark, contrast, appearance, look, how much colour, gentle, medium, bold, band, page colour, text size, bigger text, font size, zoom, larger words
+words: theme, random theme, daily theme, surprise me, change by itself, colours, colors, dark, contrast, appearance, look, how much colour, gentle, medium, bold, band, page colour, text size, bigger text, font size, zoom, larger words
 see: term-theme
 ---
 1. Open **Settings** (the **S** key), on the **Look and keys** tab, at **Appearance**. Each theme is drawn in its own colours.
@@ -13,6 +13,19 @@ The Companion comes with eight, all dark: **House D'thorga** (aubergine and ambe
 amber and phosphor green, a waterfall's blue into yellow as the band), **Open sea** (night navy, sea-foam and a lighthouse's amber,
 port red and starboard green), **Black lacquer** (black, crimson and gold, steel-blue lines), **Bush night** (a Gippsland bush by
 moonlight: grey-blue, gum-leaf and moss greens, moon and ghost-gum whites) and **High contrast**.
+
+### A new theme each day
+1. At **Change by itself**, above the themes, press **Each day** or **Each time it opens**. **Never** is the first choice.
+2. On each theme's card, tick **May come by itself**, or take the tick away. Two or more must be ticked. All are at first, but for stark ones such as
+   **High contrast**.
+3. With **Each day**, choose the hour a new day starts at. It is 4 in the morning at first, so a late night keeps its theme.
+
+- Each ticked theme has its turn before any comes back.
+- It changes when you first come back to the window on a new day, never while you are reading.
+- The status bar names it, such as **Today: Open sea**. Press that to come back here.
+- **Surprise me** takes another at once, at any time. **Keep** followed by the theme's name stops the changing. **Not** the theme **again** takes its tick
+  away and brings another.
+- Pressing **Use this** on a theme keeps it until the next change.
 
 ### How much colour
 At **How much colour**, above the themes, press **Gentle**, **Medium** (the first choice) or **Bold**. It changes at once, for

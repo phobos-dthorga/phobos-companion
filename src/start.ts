@@ -1,8 +1,6 @@
 import { mount } from "svelte";
 import App from "./App.svelte";
-import { useTheme } from "./lib/theme/runtime";
-import { readCodeColours, readThemes } from "./lib/theme/desktopClient";
-import { useCodeColours } from "./lib/code/codeColours";
+import { themeForThisWindow } from "./lib/theme/inUse.svelte";
 import { loadChat } from "./lib/chat/state.svelte";
 import { keepInstalledNew, loadInstalled } from "./lib/plugins/added.svelte";
 import { loadJobs } from "./lib/plugins/jobs.svelte";
@@ -13,13 +11,8 @@ const target = document.getElementById("app");
 if (!target) throw new Error("The application root is missing.");
 
 mount(App, { target });
-void readThemes().then((answer) => {
-  if (answer.state === "ready") useTheme(answer.status.active.colours);
-});
-// Code colours brought in from a VS Code theme (0.77.0): the theme's own until the host answers.
-void readCodeColours().then((answer) => {
-  if (answer.state === "ready") useCodeColours(answer.status.active);
-});
+// The theme in use, then its code colours: the last theme, and the theme's own code colours, until the host answers.
+void themeForThisWindow();
 // Which plugins are on (0.133.0): as last time until the host answers.
 void loadPlugins();
 // Plugins added from a file (0.134.0): their Guide entries join once the host answers.

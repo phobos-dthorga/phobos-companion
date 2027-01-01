@@ -3205,6 +3205,41 @@ async fn choose_theme(app: tauri::AppHandle, id: String) -> Result<companion_cor
     blocking(move || companion_core::themes::choose(&folder, &id)).await
 }
 
+/// The window opened, or the person came back to it: the theme changes by itself when it is time, as they chose (0.254.0).
+#[tauri::command]
+async fn look_at_theme(
+    app: tauri::AppHandle,
+    opening: bool,
+) -> Result<Option<companion_core::themes::Status>, Failure> {
+    let folder = themes_page::folder(&data_folder(&app)?);
+    blocking(move || companion_core::theme_turns::look(&folder, opening)).await
+}
+
+/// Surprise me: another of the ticked themes, on the person's press; `not_again` unticks the one in use first.
+#[tauri::command]
+async fn surprise_theme(app: tauri::AppHandle, not_again: bool) -> Result<companion_core::themes::Status, Failure> {
+    let folder = themes_page::folder(&data_folder(&app)?);
+    blocking(move || companion_core::theme_turns::surprise(&folder, not_again)).await
+}
+
+/// Keeps when the theme changes by itself, and the hour a day starts at.
+#[tauri::command]
+async fn choose_theme_turning(
+    app: tauri::AppHandle,
+    when: companion_core::theme_turns::When,
+    turns_at: u8,
+) -> Result<companion_core::themes::Status, Failure> {
+    let folder = themes_page::folder(&data_folder(&app)?);
+    blocking(move || companion_core::theme_turns::choose(&folder, when, turns_at)).await
+}
+
+/// Ticks a theme that may come by itself, or takes its tick away.
+#[tauri::command]
+async fn tick_theme(app: tauri::AppHandle, id: String, on: bool) -> Result<companion_core::themes::Status, Failure> {
+    let folder = themes_page::folder(&data_folder(&app)?);
+    blocking(move || companion_core::theme_turns::tick(&folder, &id, on)).await
+}
+
 /// Brings in a theme file the owner chooses in Windows' Open dialog; checked, kept and used.
 #[tauri::command]
 async fn import_theme(app: tauri::AppHandle, title: String) -> Result<themes_page::Moved, Failure> {
@@ -4451,6 +4486,10 @@ pub fn run() {
             screenshot,
             theme_status,
             choose_theme,
+            look_at_theme,
+            surprise_theme,
+            choose_theme_turning,
+            tick_theme,
             import_theme,
             export_theme,
             remove_theme,

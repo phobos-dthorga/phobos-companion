@@ -4,6 +4,27 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.254.0] - 2027-01-01
+
+**The theme can change by itself: each day, or each time the window opens, to another of the themes you ticked.** The owner's idea of 1 Jan 2027, and their
+go the same day: "start with daily theme".
+
+### Added
+
+- **Change by itself**, on Settings, **Look and keys**, under **Appearance**. New setting: **Never**, **Each day** or **Each time it opens**, on **Never** at
+  first. With **Each day** you also choose the hour a new day starts at: 4 in the morning at first.
+- **You tick which themes may come**, on each theme's own card: **May come by itself**. Every theme is ticked at first, yours included, but for stark ones such
+  as High contrast.
+- **Each ticked theme has its turn before any comes back**, so the same one never comes twice running.
+- **It changes when you first come back to the window on a new day**, never while you are reading.
+- **Surprise me** changes the theme at once, whether or not it changes by itself. Beside it, while it does: **Keep** this theme, which stops the changing, and
+  **Not** this theme **again**, which takes its tick away.
+- **The status bar names the theme**, such as "Today: Open sea", while it changes by itself. Press it to go to these choices.
+
+### Changed
+
+- **Charts, sound pictures and the globe take a new theme at once.** They kept the old colours until the page was opened again.
+
 ## [0.253.0] - 2027-01-01
 
 **Your own records can be searched, a line on a row, a version, an error or a mod says what matters most about it, and the page list shows one side at a time.**

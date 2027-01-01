@@ -1,3 +1,4 @@
+import { painted } from "../theme/painted.svelte";
 import { decodeDds } from "./dds";
 import type { Raster } from "./pixels";
 import {
@@ -255,6 +256,7 @@ export async function whineAlone(
 
 /** The theme's colours, read from the page (lib/theme/runtime.ts sets them), for what is drawn on a canvas. */
 export function themeColour(role: string): string {
+  painted();
   return getComputedStyle(document.documentElement)
     .getPropertyValue(`--colour-${role}`)
     .trim();

@@ -1,6 +1,6 @@
 import { ENTRIES, type GuideEntry } from "../guide/entries";
 import { readThemes } from "../theme/desktopClient";
-import { useTheme } from "../theme/runtime";
+import { takeThemes } from "../theme/inUse.svelte";
 import { entriesOf } from "./added";
 import {
   keepPluginsNew,
@@ -50,7 +50,7 @@ export function guideEntries(): GuideEntry[] {
 export async function useInstalled(status: InstalledStatus): Promise<void> {
   added.status = status;
   const themes = await readThemes();
-  if (themes.state === "ready") useTheme(themes.status.active.colours);
+  if (themes.state === "ready") takeThemes(themes.status);
 }
 
 /** How long after the window starts the host is first asked to keep plugins new, and how often after that. */

@@ -24,6 +24,18 @@ export type ThemeStatus = {
   /** The owner's theme files that could not be read: [file, why]. */
   unreadable: [string, string][];
   fell_back: string | null;
+  turning: Turning;
+};
+
+/** When the theme changes by itself (0.254.0; `companion_core::theme_turns`). */
+export type When = "never" | "day" | "opening";
+
+/** How that stands: when, the hour a new day starts at, the themes that may come, and whether that is enough of them. */
+export type Turning = {
+  when: When;
+  turns_at: number;
+  ticked: string[];
+  enough: boolean;
 };
 
 /** What an Open or Save did: the themes now, and the file, or null when the dialog was closed. */

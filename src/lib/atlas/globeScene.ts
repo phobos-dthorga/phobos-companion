@@ -554,6 +554,16 @@ export class GlobeScene {
   }
 
   /** Light from the sun, given in the planet's coordinates, when on; else the soft light from the viewer's side. */
+  /** The theme's own colours, when it changes under the globe (0.254.0). */
+  setTheme(background: string, selection: string): void {
+    this.options.selection = selection;
+    this.renderer.setClearColor(new Color(background), 1);
+    this.material.uniforms.selectColour.value = shaderColour(selection);
+    if (this.outline)
+      (this.outline.material as LineBasicMaterial).color.set(selection);
+    this.changed();
+  }
+
   setSun(direction: [number, number, number] | null, on: boolean): void {
     if (direction) {
       const toSun = new Vector3(...direction);

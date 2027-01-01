@@ -1,7 +1,7 @@
 # Delights: themes that change by themselves, hidden games and the dragon, ideas (1 Jan 2027)
 
-**Status (1 Jan 2027): ideas only. Nothing here is built, planned in slices or has a go.** The owner asked for "a research and record purview for the
-moment". Every idea needs their word, then a plan.
+**Status (1 Jan 2027): one idea is built, the theme that changes by itself (0.254.0).** The rest are ideas, with no slices and no go. The owner first asked for "a
+research and record purview for the moment", then said: "Put the "Turkey!" bird in, and start with daily theme". Every other idea needs their word, then a plan.
 
 Marks: **[O]** the owner's words or choice, **[C]** read in our code, **[R]** read on a page named under Sources, **[A]** the agent's idea, for the owner to revise.
 
@@ -32,19 +32,9 @@ Marks: **[O]** the owner's words or choice, **[C]** read in our code, **[R]** re
 
 ## Themes that change by themselves
 
-**Settings → Look and keys → Appearance → "Change by itself"** [O, the idea; A, all below]. This is the one to build first.
-
-| Part | The idea |
-| --- | --- |
-| **When** | **Never** (the first choice), **Each day**, **Each time it opens**. Beside them, a button that always works: **Surprise me** |
-| **Which** | A tick on each theme, the person's own included. With fewer than two ticked, the choice is greyed and says why |
-| **How it picks** | **From a bag, not by dice**: every ticked theme has its turn before any comes back, so the same one never comes twice running |
-| **The moment** | At the first look after the day turns, never under the person's eyes in the middle of a sentence. The day turns at an hour they choose, at first 4 in the morning |
-| **Said** | One quiet line: "Today: Open sea", with **Keep this one**, **Another** and **Not this one again** |
-| **High contrast** | Not ticked at first. Whoever needs it needs it every day |
-| **A theme gone or broken** | Passed over and named, as the chosen one is today [C] |
-
-It is small: the themes, their checks and the change at once all exist [C]. Code colours from VS Code are already made readable for whichever theme is in use [C].
+**Built in 0.254.0** [O, the idea and the go]: **Settings → Look and keys → Appearance → "Change by itself"**, with **Never**, **Each day** and **Each time it
+opens**, a tick on each theme, and **Surprise me**. How it works, and the agent's choices in it, are in [design-record.md](design-record.md), "A theme that
+changes by itself".
 
 **Further on** [A]:
 
@@ -65,6 +55,7 @@ It lies, sleeps and breathes fire on Sessions, sets each level's danger, guards 
 | D4 | **A hatchling of your own.** A new person is given one of the clutch's eggs. It hatches from their own work, and its looks are true: its crest from what they add, its plates from what they mend, its tail from the hours they keep | Git, and the changelogs |
 | D5 | **The Hoard, a room.** Everything ever finished, lying in one cave: a gem a version, a coin a landing, a crown for a 1.0. Press one to read what it was. It only ever grows | The Timeline's own records |
 | D6 | **A shed skin each year**: one tall picture of the year's work along the dragon's body, to keep or print | The same |
+| D7 | **"Turkey!"** [O, asked for]. Now and then a bird crosses a night sky. Press it, and the dragon shouts "Turkey!", whatever bird it is | The night scenes [C]. Found by looking, or from the Secrets page. With less motion asked for, the bird sits |
 
 **D4 settles a question of the mark.** The house dragon stays the house's: one dragon, the same for everybody, as a mark must be. What belongs to the person is the
 hatchling.
@@ -121,8 +112,8 @@ The shared rules ask this of everything ([designs.md](../external/phobos-modkit/
 
 ## The agent's order
 
-1. **Themes that change by themselves**, with **Surprise me**. Small, useful, asked for.
-2. **The smile (D1), petting (D2) and the Secrets page**, with the **Play** switch. Small, and the rule is in place before there is much to hide.
+1. **Themes that change by themselves**, with **Surprise me**. Built.
+2. **The smile (D1), petting (D2), "Turkey!" (D7) and the Secrets page**, with the **Play** switch. Small, and the rule is in place before there is much to hide.
 3. **The eye by the clock (D3).**
 4. **Glide**, as a trial to throw away first: does gliding feel good? If not, it stops there.
 5. **Bonds**, the best of the quiet games.
@@ -130,7 +121,7 @@ The shared rules ask this of everything ([designs.md](../external/phobos-modkit/
 
 ## Questions for the owner
 
-1. **Which first**, and is the order right?
+1. **Is the order right** from here on? The first is answered: the theme.
 2. **Does the house dragon have a name** in the program, or is it "the dragon"?
 3. **Does Play start on?** Agent's lean: yes. Nothing in it shows itself until it is looked for, but for the one line beside a wait.
 4. **May the last hall name people who are not in the notices file?** Only with their own yes.

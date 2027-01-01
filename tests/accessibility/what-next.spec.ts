@@ -1013,6 +1013,12 @@ const theme = (file: string) => {
       themes: [{ theme: active, built_in: true }],
       unreadable: [],
       fell_back: null,
+      turning: {
+        when: "never",
+        turns_at: 4,
+        ticked: [active.id],
+        enough: false,
+      },
     },
   };
 };

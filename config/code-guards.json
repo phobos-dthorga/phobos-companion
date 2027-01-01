@@ -107,6 +107,10 @@
           "why": "a part of the window, which belongs to no page"
         },
         {
+          "path": "src/lib/theme/ThemeToday.svelte",
+          "why": "a part of the window, which belongs to no page"
+        },
+        {
           "path": "src/lib/plugins/added.svelte.ts",
           "why": "added plugins' own clock, which runs whichever page is in front"
         },

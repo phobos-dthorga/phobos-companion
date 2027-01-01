@@ -58,6 +58,7 @@ pub mod session_panel;
 pub mod setup;
 pub mod starters;
 pub mod terminals;
+pub mod theme_turns;
 pub mod themes;
 pub mod time;
 pub mod unfinished;

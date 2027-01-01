@@ -4,6 +4,7 @@ import {
   validColour,
   withOptionalColours,
 } from "./presentation";
+import { paintedAgain } from "./painted.svelte";
 
 export type ThemeColours = Record<string, string>;
 
@@ -17,12 +18,21 @@ export function applyTheme(
   target: HTMLElement = document.documentElement,
 ): void {
   const given = withOptionalColours(colours);
+  let changed = false;
   for (const role of ALL_ROLES) {
     const value = given[role];
-    if (typeof value === "string" && validColour(value))
-      target.style.setProperty(`--colour-${role.replaceAll("_", "-")}`, value);
+    const name = `--colour-${role.replaceAll("_", "-")}`;
+    if (
+      typeof value === "string" &&
+      validColour(value) &&
+      target.style.getPropertyValue(name) !== value
+    ) {
+      target.style.setProperty(name, value);
+      changed = true;
+    }
   }
   target.toggleAttribute("data-stark", isStark(colours));
+  if (changed) paintedAgain();
 }
 
 /** The theme in use, kept in the window's own storage so the next start draws in it at once, before the host answers. */

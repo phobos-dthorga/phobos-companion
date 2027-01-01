@@ -290,6 +290,18 @@ pub fn contrast(first: &str, second: &str) -> f64 {
     (a.max(b) + 0.05) / (a.min(b) + 0.05)
 }
 
+/// How far apart a grey's channels may be. The window's `isStark` keeps the same figure.
+const GREY_SPREAD: u8 = 4;
+
+/// Whether every surface of a theme is a grey, as High contrast's are (the owner, 15 Dec 2026: "keep it stark").
+pub fn is_stark(theme: &Theme) -> bool {
+    SURFACES.iter().all(|role| {
+        let channel = |at: usize| u8::from_str_radix(&theme.colour(role)[at..at + 2], 16).unwrap_or(0);
+        let channels = [channel(1), channel(3), channel(5)];
+        channels.iter().max().zip(channels.iter().min()).is_some_and(|(most, least)| most - least <= GREY_SPREAD)
+    })
+}
+
 /// `share` of `fore` over `back`, both `#RRGGBB`, mixed channel by channel as CSS's `color-mix(in srgb, ...)` does.
 pub fn mix(fore: &str, back: &str, share: f64) -> String {
     let channel =
@@ -424,6 +436,8 @@ pub struct Status {
     pub unreadable: Vec<(String, String)>,
     /// Why the chosen theme is not the one in use, when it is not.
     pub fell_back: Option<String>,
+    /// Whether the theme changes by itself, and which may come (0.254.0).
+    pub turning: crate::theme_turns::Turning,
 }
 
 fn failed(path: &Path, problem: &std::io::Error) -> Failure {
@@ -499,7 +513,8 @@ pub fn status(folder: &Path) -> Status {
             }),
         ),
     };
-    Status { chosen, active, themes, unreadable, fell_back }
+    let turning = crate::theme_turns::turning(folder, &themes);
+    Status { chosen, active, themes, unreadable, fell_back, turning }
 }
 
 fn write_choice(folder: &Path, id: &str) -> Result<(), Failure> {

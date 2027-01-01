@@ -6,6 +6,7 @@
    */
   import { onMount } from "svelte";
   import { readChartTheme } from "../charts/chartTheme";
+  import { painted } from "../theme/painted.svelte";
   import { t } from "../i18n/runtime";
   import {
     GLOW,
@@ -352,6 +353,14 @@
     });
   }
 
+  /** What the globe takes from the theme: what it is drawn on, and the chosen place's edge. */
+  function themeColours(): [string, string] {
+    const style = getComputedStyle(document.documentElement);
+    const colour = (name: string) =>
+      style.getPropertyValue(`--colour-${name}`).trim();
+    return [colour("canvas") || "#150a1f", colour("accent") || "#f2a93b"];
+  }
+
   // The scene is the heaviest thing the window holds: a hidden page gives it up, and it is drawn again on return, seen from where
   // it was left. Its canvas goes with it, since a canvas keeps the graphics it was first given.
   let seenFrom: CameraPlace | null = null;
@@ -366,15 +375,13 @@
     import("./globeScene")
       .then(({ GlobeScene }) => {
         if (cancelled || !drawnOn) return;
-        const style = getComputedStyle(document.documentElement);
-        const colour = (name: string) =>
-          style.getPropertyValue(`--colour-${name}`).trim();
+        const [background, selection] = themeColours();
         const base = coloursFor(view, false);
         if (!base) throw new Error("no view to draw");
         made = new GlobeScene(drawnOn, atlas.planet, base, {
-          background: colour("canvas") || "#150a1f",
+          background,
           glow: GLOW,
-          selection: colour("accent") || "#f2a93b",
+          selection,
           hover: HOVER,
           seaShallow: SEA_SHALLOW,
           seaDeep: SEA_DEEP,
@@ -421,6 +428,13 @@
     const colours = coloursFor(view, false);
     if (scene && colours) scene.setBase(colours);
     scene?.setSea(null, drawsSeas(viewLayer));
+  });
+
+  // The theme may change while the globe is on screen (0.254.0).
+  $effect(() => {
+    void painted();
+    const [background, selection] = themeColours();
+    scene?.setTheme(background, selection);
   });
 
   // The game's look belongs to the biome view: its textures and hills, as long as the person shows them.

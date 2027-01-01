@@ -230,6 +230,10 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 | 116 | Thinning (0.249.0), once older copies could go | Press **Choose to thin them…**, type a wrong number, then **Keep them all**. Again with the right number only if you want them gone | The delete button stays off until the number is right, and it is plain which copies would go |
 | 117 | The paid originals (0.249.0) | Read **Your paid pictures and sounds on GitHub** in the same panel | It says all are on GitHub, or names each that is not |
 | 136 | Its switch (0.253.0) | On **Settings**, **Games**, find **Go quietly while a game runs**. Switch it off and on while a game runs | The status bar's words go, and come back |
+| 153 | The theme changes each day (0.254.0) | Press **S**. On **Look and keys**, at **Change by itself**, press **Each day**. Tomorrow, after 4 in the morning, come back to the window | Today keeps its theme. Tomorrow another is there as you come back, and the status bar says **Today:** and its name |
+| 154 | Surprise me (0.254.0) | There, press **Surprise me** six or seven times | A different ticked theme each time, none twice until all have come. **High contrast** never comes until you tick it |
+| 155 | Keep, and not again (0.254.0) | With **Each day** on, press **Not** the theme **again**, then **Keep** the next one | The first brings another theme, and the old one's tick is gone. The second goes back to **Never**, and the status bar's words go |
+| 156 | Each time it opens (0.254.0) | Press **Each time it opens**, close the window, and open it again. Then open a page with a chart | The window opens in another theme with no flash of the old one, and the chart has its colours |
 
 ## Pictures
 

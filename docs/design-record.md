@@ -3291,3 +3291,31 @@ tell" gives its reason.
 go back 30 days; at most six places of code are followed for a row, and the rest are counted; a page's lines leave out the slow question of whether code
 changed, which the chosen thing's own answer then adds; "its code changed" is exact only when the verdict kept its version; costs compared across different
 saves say so; the Mod list's rows use a few words, with the sentence in the details.
+
+## A theme that changes by itself (built 1 Jan 2027, 0.254.0)
+
+**The owner's idea and go, 1 Jan 2027**: "randomly change your theme to one within a designated list every 24-hours", then "start with daily theme". It is the
+first of the ideas in [delights.md](delights.md).
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | Have a window that looks new each morning, from the themes they like |
+| What does it stop them doing? | Nothing |
+| How does it change the way they work? | It doesn't. The themes they have are seen, instead of one of them for ever |
+| What outside it notices? | Code colours from VS Code are made readable on each new theme; charts, sound pictures, diagrams and the globe are drawn again |
+
+**Risk: none (agent's grade).** It keeps one small file of its own, and uses only themes already on offer, each checked as before.
+
+| A screen's line | How it is met |
+| --- | --- |
+| Each part has a name | **Change by itself** and its two groups of buttons are headed; each tick names its theme |
+| No meaning on colour alone | The theme in use is named in words, in the status bar and on its card |
+| A figure is never cut | It has none |
+| A step shows its answer | Each press says what it did, and **Each day** says that today keeps its theme |
+| One name for one thing | **Surprise me**, **Change by itself** and **May come by itself** everywhere |
+| The keys that work are shown | It has none of its own |
+| An empty screen says what to do | With fewer than two ticked it says to tick two or more |
+
+**Agent choices, owner to revise:** the day turns at 4 in the morning at first; the theme changes when the person comes back to the window, or at their first
+press after half an hour, never by a clock; the status bar names it, where the idea had a line with three buttons, so nothing has to be put away each morning;
+every theme is ticked at first but for stark ones; a theme chosen by hand stays until the next change; **Keep** switches the changing off.

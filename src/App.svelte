@@ -3,6 +3,7 @@
   import { focusPageFilter } from "./lib/shell/filter";
   import ActivityMeters from "./lib/activity/ActivityMeters.svelte";
   import QuietMark from "./lib/shell/QuietMark.svelte";
+  import ThemeToday from "./lib/theme/ThemeToday.svelte";
   import { playsNow, QUIET_TIMES } from "./lib/shell/quiet.svelte";
   import { onMount, untrack } from "svelte";
   import CodeViewer from "./lib/code/CodeViewer.svelte";
@@ -788,6 +789,7 @@
     <!-- The computer's activity, with the Companion's share (0.86.0). -->
     <ActivityMeters />
     <QuietMark />
+    <ThemeToday />
     <span class="footer-end">
       <button
         type="button"

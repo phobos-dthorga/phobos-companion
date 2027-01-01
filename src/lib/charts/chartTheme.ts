@@ -1,5 +1,6 @@
 import type { ChartRole } from "../reports/types";
 import type { ChartTheme } from "./chartOptions";
+import { painted } from "../theme/painted.svelte";
 
 const ROLES: ChartRole[] = [
   "accent",
@@ -10,10 +11,11 @@ const ROLES: ChartRole[] = [
   "neutral",
 ];
 
-/** The theme's colours from the page's CSS variables (lib/theme/runtime.ts sets them), so a chart follows the theme. */
+/** The theme's colours from the page's CSS variables (lib/theme/runtime.ts sets them), so a chart follows the theme, when it changes too. */
 export function readChartTheme(
   element: HTMLElement = document.documentElement,
 ): ChartTheme {
+  painted();
   const style = getComputedStyle(element);
   const colour = (name: string) =>
     style.getPropertyValue(`--colour-${name}`).trim();

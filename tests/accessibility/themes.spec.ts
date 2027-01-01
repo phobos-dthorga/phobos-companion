@@ -18,7 +18,13 @@ const status = (active: typeof house) => ({
   themes: [house, phobos, high].map((theme) => ({ theme, built_in: true })),
   unreadable: [],
   fell_back: null,
+  turning: turning("never"),
 });
+
+/** How the changing by itself stands (0.254.0): High contrast is the one not ticked, as the host starts it. */
+function turning(when: string, ticked = [house.id, phobos.id]) {
+  return { when, turns_at: 4, ticked, enough: ticked.length >= 2 };
+}
 
 async function open(page: Page, more: Record<string, unknown> = {}) {
   await mockHost(page, {
@@ -62,6 +68,13 @@ async function audit(page: Page) {
     .withTags(["wcag2a", "wcag2aa", "wcag22aa"])
     .analyze();
   expect(results.violations.map((v) => v.id)).toEqual([]);
+}
+
+/** A picture to look at, where THEME_PICTURES names a folder. */
+async function picture(page: Page, name: string) {
+  const folder = process.env.THEME_PICTURES;
+  if (folder)
+    await page.screenshot({ path: `${folder}/${name}.png`, fullPage: true });
 }
 
 const canvas = (page: Page) =>
@@ -315,6 +328,120 @@ test.describe("Appearance", () => {
     await expect(
       panel.getByRole("button", { name: "Remove House D'thorga, mine" }),
     ).toBeVisible();
+  });
+});
+
+test.describe("a theme that changes by itself (0.254.0)", () => {
+  const daily = { ...status(house), turning: turning("day") };
+  const next = { ...status(phobos), turning: turning("day") };
+  const asked = (page: Page, command: string) =>
+    page.evaluate(
+      (name) =>
+        (window as unknown as { askedWith: Record<string, unknown> }).askedWith[
+          name
+        ],
+      command,
+    );
+
+  test("Each day is chosen with the hour it starts at, and the status bar names the theme from then on", async ({
+    page,
+  }) => {
+    await open(page, { choose_theme_turning: { result: daily } });
+    const panel = page.getByRole("region", { name: "Appearance" });
+    const whens = panel.getByRole("group", { name: "Change by itself" });
+    await expect(whens.getByRole("button", { name: "Never" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(page.getByRole("button", { name: /^Today: / })).toHaveCount(0);
+    await expect(
+      panel.getByRole("checkbox", {
+        name: "May come by itself: High contrast",
+      }),
+    ).not.toBeChecked();
+    await whens.getByRole("button", { name: "Each day" }).click();
+    await expect(panel.getByRole("status")).toContainText(
+      "Today keeps this one.",
+    );
+    expect(await asked(page, "choose_theme_turning")).toEqual({
+      when: "day",
+      turnsAt: 4,
+    });
+    await panel
+      .getByRole("group", { name: "A new day starts at" })
+      .getByRole("button", { name: "Noon" })
+      .click();
+    await expect
+      .poll(() => asked(page, "choose_theme_turning"))
+      .toEqual({ when: "day", turnsAt: 12 });
+    await expect(
+      page.getByRole("button", { name: "Today: House D'thorga" }),
+    ).toBeVisible();
+    await audit(page);
+    await picture(page, "turning-day");
+  });
+
+  test("the first look of a new day changes it on any page, and the next start waits for the host", async ({
+    page,
+  }) => {
+    await open(page, {
+      theme_status: { result: daily },
+      look_at_theme: { result: next },
+    });
+    await page.getByRole("button", { name: "Home", exact: true }).click();
+    expect((await canvas(page)).toUpperCase()).not.toBe("#1A0609");
+    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+    const today = page.getByRole("button", { name: "Today: Phobos D'thorga" });
+    await expect(today).toBeVisible();
+    expect((await canvas(page)).toUpperCase()).toBe("#1A0609");
+    expect(await asked(page, "look_at_theme")).toEqual({ opening: false });
+    await today.click();
+    await expect(
+      page.getByRole("region", { name: "Appearance" }),
+    ).toBeVisible();
+    await page.reload();
+    await expect(today).toBeVisible();
+    expect(await asked(page, "look_at_theme")).toEqual({ opening: true });
+  });
+
+  test("Surprise me takes another, a tick is kept, and Keep puts the focus on Never", async ({
+    page,
+  }) => {
+    await open(page, {
+      theme_status: { result: daily },
+      look_at_theme: { result: daily },
+      surprise_theme: { result: next },
+      tick_theme: {
+        result: { ...next, turning: turning("day", [phobos.id]) },
+      },
+      choose_theme_turning: {
+        result: { ...next, turning: turning("never", [phobos.id]) },
+      },
+    });
+    const panel = page.getByRole("region", { name: "Appearance" });
+    await panel.getByRole("button", { name: "Surprise me" }).click();
+    await expect(panel.getByRole("status")).toContainText(
+      "Phobos D'thorga is in use now.",
+    );
+    await panel
+      .getByRole("checkbox", { name: "May come by itself: House D'thorga" })
+      .click();
+    expect(await asked(page, "tick_theme")).toEqual({
+      id: house.id,
+      on: false,
+    });
+    await expect(panel).toContainText("Tick two themes or more below");
+    await expect(
+      panel.getByRole("button", { name: "Surprise me" }),
+    ).toBeDisabled();
+    await audit(page);
+    await panel.getByRole("button", { name: "Keep Phobos D'thorga" }).click();
+    await expect(
+      panel
+        .getByRole("group", { name: "Change by itself" })
+        .getByRole("button", { name: "Never" }),
+    ).toBeFocused();
+    await expect(page.getByRole("button", { name: /^Today: / })).toHaveCount(0);
   });
 });
 

@@ -7,9 +7,11 @@
     importTheme,
     readThemes,
     removeTheme,
+    tickTheme,
   } from "./desktopClient";
   import { SWATCHES } from "./presentation";
-  import { useTheme } from "./runtime";
+  import { takeThemes } from "./inUse.svelte";
+  import ThemeTurning from "./ThemeTurning.svelte";
   import {
     AMOUNT_WORDS,
     COLOUR_AMOUNTS,
@@ -75,7 +77,19 @@
 
   function took(next: ThemeStatus) {
     status = next;
-    useTheme(next.active.colours);
+    takeThemes(next);
+  }
+
+  /** Whether a theme may come by itself (0.254.0). Its own tick shows the answer, so only a refusal is said. */
+  async function tickOne(offered: Offered, box: HTMLInputElement) {
+    said = null;
+    const answer = await tickTheme(offered.theme.id, box.checked);
+    if (answer.state === "ready") return took(answer.status);
+    box.checked = !box.checked;
+    said = {
+      ok: false,
+      words: t("themes-failed", { reason: answer.failure.detail }),
+    };
   }
 
   async function use(offered: Offered) {
@@ -236,6 +250,7 @@
           {/each}
         </div>
       </div>
+      <ThemeTurning {status} ontook={took} />
       <ul class="cards" aria-label={t("themes-list")}>
         {#each status.themes as offered (offered.theme.id)}
           {@const c = offered.theme.colours}
@@ -298,6 +313,17 @@
                 ></button
               >
             </div>
+            <label class="tick">
+              <input
+                type="checkbox"
+                checked={status.turning.ticked.includes(offered.theme.id)}
+                aria-label={t("themes-tick-named", {
+                  name: offered.theme.name,
+                })}
+                onchange={(event) => tickOne(offered, event.currentTarget)}
+              />
+              {t("themes-tick")}
+            </label>
             {#if more === offered.theme.id}
               <div class="buttons more" id={`theme-more-${offered.theme.id}`}>
                 <button
@@ -457,6 +483,22 @@
 
   .buttons button {
     white-space: nowrap;
+  }
+
+  .tick {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-size: var(--type-small);
+    cursor: pointer;
+  }
+
+  .tick input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    accent-color: var(--colour-accent);
   }
 
   .danger {

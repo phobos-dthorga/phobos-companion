@@ -2,6 +2,146 @@
   "schemaVersion": 1,
   "decisions": [
     {
+      "id": "hk-go",
+      "question": "Shall safer handoffs be built, and how much of it?",
+      "context": "Your six notes of 1 Jan 2027 are now a plan in five slices. cc-s32: a handoff owns the files it leaves, names its slices, and is saved by one command. cc-s33: who probably changed a file by a shell command. cc-s34: a landing tells a long session that now is a good moment to stop. cc-s35: a shorter command. cc-s36: the Sessions page shows that a message was answered by a handoff. Nothing is built yet.",
+      "options": [
+        {
+          "id": "all",
+          "label": "Build all five",
+          "detail": "One landing in the tool kit, then one in the Companion, then a try of the whole path."
+        },
+        {
+          "id": "work-first",
+          "label": "Only what can cost real work",
+          "detail": "cc-s32 and cc-s33 now, the kit only. The suggestion, the shorter command and the page wait."
+        },
+        {
+          "id": "no-short",
+          "label": "All but the shorter command",
+          "detail": "cc-s32, cc-s33, cc-s34 and cc-s36. Nothing new is put in your home folder."
+        },
+        {
+          "id": "talk",
+          "label": "Not yet: talk it over first",
+          "detail": "Nothing is built until we have spoken about it."
+        }
+      ],
+      "lean": "all",
+      "why": "They share the same few files, so building them together costs fewer landings than one after another. Without the page you would not see that a message was answered.",
+      "from": "docs/handoffs-that-keep-the-work.md",
+      "asked": "2027-01-02"
+    },
+    {
+      "id": "hk-who",
+      "question": "How should the kit find out who changed a file with a shell command?",
+      "context": "Sessions change files almost only by shell commands: 3,668 commands against 17 uses of an edit tool in one day. Only the edit tools leave a note today, which is why 89 files were \"nobody's\". Either way the answer is a guess and is called one.",
+      "options": [
+        {
+          "id": "look-back",
+          "label": "Look back when somebody asks",
+          "detail": "Compare when the file was last written with whose command ran at that moment and names the file. It costs a command nothing. In a trial it tied 41 of 45 unfinished files to one session, and the 7 that could be checked against a claim were all right. It reads Claude Code's own records on this PC and keeps no words of them."
+        },
+        {
+          "id": "note-each",
+          "label": "A note after every shell command",
+          "detail": "Ask git what is newly changed each time. About a quarter of a second for each command in phobos-rimworld, so about 15 minutes a day over all sessions. It misses commands that run in the background."
+        },
+        {
+          "id": "neither",
+          "label": "Neither",
+          "detail": "Only handoffs and claims say whose a file is. A file changed by a command and not claimed stays \"nobody's\"."
+        }
+      ],
+      "lean": "look-back",
+      "why": "It finds more, costs the sessions nothing while they work, and also answers for files changed before it was built.",
+      "from": "docs/handoffs-that-keep-the-work.md",
+      "asked": "2027-01-02"
+    },
+    {
+      "id": "hk-when",
+      "question": "When should a landing suggest that a session hands over?",
+      "context": "The suggestion stands in the last lines of a landing that went well, and stops nothing. A session has \"grown long\" by how often its memory was shortened. Figures are from three days of your landings, 30 Dec to 1 Jan. The Fine Chemical Works session stood at six when it landed, four minutes before your own message to it.",
+      "options": [
+        {
+          "id": "six",
+          "label": "At six, as the notice on What next",
+          "detail": "11 sessions would have heard it in three days."
+        },
+        {
+          "id": "four",
+          "label": "At four",
+          "detail": "17 sessions would have heard it in three days."
+        },
+        {
+          "id": "three",
+          "label": "At three",
+          "detail": "23 sessions would have heard it in three days."
+        },
+        {
+          "id": "setting",
+          "label": "At six, with a setting for you to change",
+          "detail": "The notice and the landing both follow the one setting."
+        }
+      ],
+      "lean": "six",
+      "why": "One number for one idea. Each handoff costs you a press and a new session, so it should be worth it. What was wrong before was the moment, not the number.",
+      "from": "docs/handoffs-that-keep-the-work.md",
+      "asked": "2027-01-02"
+    },
+    {
+      "id": "hk-copies",
+      "question": "How long should the copies of a saved handoff be kept?",
+      "context": "Each saved handoff has a folder with the patch, the new files and the changed files whole. The two largest so far are 16 MB and 8.5 MB. The work itself stays in the checkout; the copy is for if it is lost.",
+      "options": [
+        {
+          "id": "by-hand",
+          "label": "Until you delete them yourself",
+          "detail": "Nothing is ever deleted by itself. Waiting to start shows how large each is."
+        },
+        {
+          "id": "offer",
+          "label": "Until its work is on main, then offered for deletion",
+          "detail": "Once every file of it is committed and pushed, the page lists it under what may go, and you confirm by typing. Nothing goes without that."
+        },
+        {
+          "id": "month",
+          "label": "A month after its work is on main",
+          "detail": "They then go by themselves. One whose work never landed stays."
+        }
+      ],
+      "lean": "offer",
+      "why": "A drive filled up on 1 Jan 2027, so copies should not pile up unseen. But only you delete.",
+      "from": "docs/handoffs-that-keep-the-work.md",
+      "asked": "2027-01-02"
+    },
+    {
+      "id": "hk-short",
+      "question": "May the kit put one small file in your home folder, so that the commands sessions are told become short?",
+      "context": "A session told of a message now gets a command of about 270 letters with two full paths. With a file at ~/.dthorga/kit.cmd it is \"~/.dthorga/kit.cmd messages read\". I tried that in Git Bash, PowerShell 7 and Windows PowerShell 5.1, and the one spelling works in all three. By the way: the line came twice that day because the session's memory was shortened before it read the message, so that was no fault. This card only matters if the shorter command is to be built.",
+      "options": [
+        {
+          "id": "press",
+          "label": "Yes, made when I press a button",
+          "detail": "In Let your sessions work together on the Sessions page. Until then every command stays as long as it is."
+        },
+        {
+          "id": "itself",
+          "label": "Yes, made by itself",
+          "detail": "The Companion makes it as it starts, and mends it when the kit moves."
+        },
+        {
+          "id": "no",
+          "label": "No, leave the commands long",
+          "detail": "Nothing is put in the home folder."
+        }
+      ],
+      "lean": "press",
+      "why": "The home folder is yours, so nothing should appear there unasked. Without the file everything still works.",
+      "from": "docs/handoffs-that-keep-the-work.md",
+      "asked": "2027-01-02"
+    },
+    {
       "id": "search-server-place",
       "question": "The search server: where would it stand?",
       "context": "The plan for a small used office PC that searches scanned papers, logs and code is written. Nothing is bought or built. It is about the size of a thick book, and needs a power socket, a network cable and some air. It may stay switched on day and night. Anybody who can reach it can unplug it or carry it off.",

@@ -34,7 +34,7 @@ export const PAGE_TABS: Partial<Record<PageName, Tab[]>> = {
     {
       id: "look",
       words: "settings-tab-look",
-      panels: ["themes", "language", "page-list"],
+      panels: ["themes", "language", "page-list", "play"],
     },
     {
       id: "games",
@@ -163,6 +163,8 @@ export const PAGE_TABS: Partial<Record<PageName, Tab[]>> = {
     { id: "online", words: "about-tab-online", panels: ["online"] },
     { id: "speed", words: "about-tab-speed", keys: ["opened"] },
     { id: "built", words: "about-tab-built" },
+    // 0.256.0: every small surprise, named where anybody can look.
+    { id: "secrets", words: "about-tab-secrets" },
   ],
 };
 

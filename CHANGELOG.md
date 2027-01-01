@@ -4,6 +4,19 @@ Maintained from 9 November 2026.
 
 ## [Unreleased]
 
+## [0.256.0] - 2027-01-01
+
+**A few small surprises are hidden in the Companion, one tab names them all, and one switch turns them off.** The owner's go, 1 Jan 2027.
+
+### Added
+
+- **Three secrets to find.** Each answers a press or a word, and none shows itself where you work, keeps a score or reads anything of yours. Each has a still,
+  plain version for a stark theme, such as High contrast, and holds still when your computer asks for less motion.
+- **Secrets**, a new tab on About: how many there are and which you have found. Where each one is, and what it reads, stays folded until you press it. **Show me
+  all** opens them all.
+- **Play**, on Settings, **Look and keys**. New setting: **On** or **Off**, **On** at first. Off, none of the surprises is loaded.
+- **The Guide says how to find them, or switch them off.**
+
 ## [0.255.0] - 2027-01-01
 
 **The Companion runs on Linux, as a preview: each release now brings one file for it beside the installer for Windows.** The owner's go and cards of 1 Jan 2027:

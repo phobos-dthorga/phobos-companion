@@ -44,6 +44,7 @@
   import ReadingAheadPanel from "./ReadingAheadPanel.svelte";
   import LargePicturesPanel from "./LargePicturesPanel.svelte";
   import PageListPanel from "./PageListPanel.svelte";
+  import PlayPanel from "./PlayPanel.svelte";
   import PagesKeptPanel from "./PagesKeptPanel.svelte";
   import QuietPanel from "./QuietPanel.svelte";
   import EditorPanel from "../editors/EditorPanel.svelte";
@@ -315,6 +316,7 @@
         >
         <KeySetChoice />
       </section>
+      <PlayPanel />
     {:else if tab === "games"}
       <ClosingPanel />
       <ReopeningPanel />

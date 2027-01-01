@@ -332,6 +332,33 @@ h1::after {
   background-image: linear-gradient(var(--shade-page), var(--shade-page));
 }
 
+/* Words for a screen reader alone. */
+.hidden-words {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The dragon's own colours (0.256.0, once), each worked out from a role of the theme, so a chosen theme colours it too. */
+.dragon-colours {
+  --fin: var(--colour-band-3, var(--colour-series-1));
+  --teal: var(--colour-band-2, var(--colour-observed));
+  --green: var(--colour-band-1, var(--colour-series-3));
+  --hide: oklch(from var(--colour-risk) 0.6 0.18 h);
+  --hide-deep: oklch(from var(--colour-risk) 0.46 0.13 h);
+  --hide-light: oklch(from var(--colour-risk) 0.72 0.15 h);
+  --rust: color-mix(in oklab, var(--hide), var(--green) 38%);
+  --gold: oklch(from var(--colour-accent) 0.86 0.14 calc(h + 18));
+  --cream: oklch(from var(--colour-accent) 0.91 0.045 h);
+  --crest: oklch(from var(--colour-comparison) 0.56 0.18 h);
+  --crest-deep: oklch(from var(--colour-comparison) 0.36 0.13 h);
+  --bone: oklch(from var(--colour-risk) 0.42 0.11 h);
+  --night: var(--colour-canvas);
+}
+
 :focus-visible {
   outline: 3px solid var(--colour-accent);
   outline-offset: 2px;

@@ -16,6 +16,8 @@
   } from "./goto";
   import { Gathered, SOURCE_KIND } from "./gather.svelte";
   import type { PageName, Place } from "./place";
+  import { isSmile, playOn } from "../play/play.svelte";
+  import PlayPart from "../play/PlayPart.svelte";
 
   /**
    * Go to anything (docs/cross-links.md, N2): one search over pages, changelog versions and entries, methods, classes and Defs,
@@ -89,9 +91,12 @@
     return () => gathered.stop();
   });
 
+  /** The dragon is greeted (0.256.0, `docs/delights.md`): a greeting, so it searches no code and goes nowhere. */
+  const greeted = $derived(playOn() && isSmile(query));
+
   // Code is searched as you type, a moment after the last key, in every repository of the game.
   $effect(() => {
-    const text = query;
+    const text = greeted ? "" : query;
     untrack(() => gathered.searchCode(text));
   });
 
@@ -102,6 +107,7 @@
   function keydown(event: KeyboardEvent) {
     if (event.key === "Enter" && results.length > 0) {
       event.preventDefault();
+      if (greeted) return;
       // Enter still jumps to the best thing found; Everything about "…" only when nothing else was.
       choose(results.find((r) => r.kind !== "everything") ?? results[0]);
     }
@@ -127,6 +133,9 @@
       autocomplete="off"
     />
     <p class="muted small">{t("goto-hint")}</p>
+    {#if greeted}
+      <PlayPart part={() => import("../play/Smile.svelte")} given={{}} />
+    {/if}
     {#if reading || searchingCode}
       <ProgressBar
         progress={started()}

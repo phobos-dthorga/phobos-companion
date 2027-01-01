@@ -7,6 +7,7 @@
   import { drawSky, type Star } from "./sky";
   import type { Story } from "./types";
   import { MARK_WORDS, eventWords } from "./words";
+  import PlayPart from "../play/PlayPart.svelte";
 
   /**
    * The night sky (0.237.0; CC10 to CC13): one constellation for each session, from when the person left to when they came back, with
@@ -186,6 +187,10 @@
         </g>
       {/each}
     </svg>
+    <PlayPart
+      part={() => import("../play/Birds.svelte")}
+      given={{ width: sky.width, ground: sky.ground }}
+    />
   </div>
   <div class="key small">
     <ul>

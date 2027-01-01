@@ -1,7 +1,7 @@
 # Delights: themes that change by themselves, hidden games and the dragon, ideas (1 Jan 2027)
 
-**Status (1 Jan 2027): one idea is built, the theme that changes by itself (0.254.0).** The rest are ideas, with no slices and no go. The owner first asked for "a
-research and record purview for the moment", then said: "Put the "Turkey!" bird in, and start with daily theme". Every other idea needs their word, then a plan.
+**Status (1 Jan 2027): steps 1 and 2 are built: the theme that changes by itself (0.254.0), then the smile, petting, the bird, the Secrets tab and the Play
+switch (0.256.0).** Both had the owner's go. The rest are ideas, with no slices and no go: each needs their word, then a plan.
 
 Marks: **[O]** the owner's words or choice, **[C]** read in our code, **[R]** read on a page named under Sources, **[A]** the agent's idea, for the owner to revise.
 
@@ -49,13 +49,13 @@ It lies, sleeps and breathes fire on Sessions, sets each level's danger, guards 
 
 | # | The idea | What it is made of |
 | --- | --- | --- |
-| D1 | **It greets back.** Type `^,==,^` in Go to anything, and the dragon smiles and answers `^,==,^` | Nothing. The first secret, and the smallest |
-| D2 | **It can be petted.** Press the sleeping dragon: an eye opens, a smoke ring, asleep again. One press, or Enter | Nothing |
+| D1 | **It greets back** (built, 0.256.0). Type `^,==,^` in Go to anything, and the dragon smiles and answers `^,==,^` | Nothing. The first secret, and the smallest |
+| D2 | **It can be petted** (built, 0.256.0). Press the sleeping dragon: an eye opens, a smoke ring, asleep again. One press, or Enter | Nothing |
 | D3 | **Its eye sits by the clock**, in Windows' tray: open at work, half shut when done, wide with rays when you are needed. The eyes exist on Sessions [C] | The sessions. **The most useful of these** |
 | D4 | **A hatchling of your own.** A new person is given one of the clutch's eggs. It hatches from their own work, and its looks are true: its crest from what they add, its plates from what they mend, its tail from the hours they keep | Git, and the changelogs |
 | D5 | **The Hoard, a room.** Everything ever finished, lying in one cave: a gem a version, a coin a landing, a crown for a 1.0. Press one to read what it was. It only ever grows | The Timeline's own records |
 | D6 | **A shed skin each year**: one tall picture of the year's work along the dragon's body, to keep or print | The same |
-| D7 | **"Turkey!"** [O, asked for]. Now and then a bird crosses a night sky. Press it, and the dragon shouts "Turkey!", whatever bird it is | The night scenes [C]. Found by looking, or from the Secrets page. With less motion asked for, the bird sits |
+| D7 | **The bird** (built, 0.256.0). Now and then a bird crosses the night sky. Press it, and the dragon shouts "Turkey!" | Nothing. Found by looking, or from the Secrets tab. With less motion asked for, the bird sits |
 
 **D4 settles a question of the mark.** The house dragon stays the house's: one dragon, the same for everybody, as a mark must be. What belongs to the person is the
 hatchling.
@@ -81,13 +81,14 @@ says so and holds still until the person looks.
 
 - **A word typed in Go to anything**: a call to any station, a molecule's name, a wind.
 - **Riddles in the Guide**, one a secret, in the Guide's own plain voice.
-- **Secrets**, a page off About: how many there are, which you have found, and, folded, where each one is and what it reads. **Show me all** opens the lot, with no scolding.
+- **Secrets**, a tab of About (built, 0.256.0): how many there are, which you have found, and, folded, where each one is and what it reads. **Show me all** opens the
+  lot, with no scolding.
 
 **Dangers, and what answers each:**
 
 | Danger | Answer |
 | --- | --- |
-| An office that wants none of it | One switch in Settings, **Play**. Off means none of it loads |
+| An office that wants none of it | One switch in Settings, **Play** (built, 0.256.0). Off means none of it loads |
 | It takes power from a check, a game or a measurement | Games G2 to G5 draw only when a key is pressed. Glide is greyed, with the reason, while a game runs or a recording is being made |
 | The program starts slower | Each game is loaded when opened. The start-size check in the gate holds it [C] |
 | It hides a fault | A failure closes the game's window over the page at once, and keeps its place |
@@ -113,7 +114,8 @@ The shared rules ask this of everything ([designs.md](../external/phobos-modkit/
 ## The agent's order
 
 1. **Themes that change by themselves**, with **Surprise me**. Built.
-2. **The smile (D1), petting (D2), "Turkey!" (D7) and the Secrets page**, with the **Play** switch. Small, and the rule is in place before there is much to hide.
+2. **The smile (D1), petting (D2), the bird (D7) and the Secrets tab**, with the **Play** switch. Built: [design-record.md](design-record.md), "Small surprises".
+   **A new secret is a row in `src/lib/play/secrets.ts`**, drawn through `PlayPart.svelte`.
 3. **The eye by the clock (D3).**
 4. **Glide**, as a trial to throw away first: does gliding feel good? If not, it stops there.
 5. **Bonds**, the best of the quiet games.
@@ -121,9 +123,9 @@ The shared rules ask this of everything ([designs.md](../external/phobos-modkit/
 
 ## Questions for the owner
 
-1. **Is the order right** from here on? The first is answered: the theme.
+1. **Is the order right** from here on?
 2. **Does the house dragon have a name** in the program, or is it "the dragon"?
-3. **Does Play start on?** Agent's lean: yes. Nothing in it shows itself until it is looked for, but for the one line beside a wait.
+3. **Does Play start on?** It does, as the agent leaned; the owner may turn that round.
 4. **May the last hall name people who are not in the notices file?** Only with their own yes.
 5. **Whose drawings?** Agent's lean: all by code, as today. Commissioned art only with its artist's yes.
 

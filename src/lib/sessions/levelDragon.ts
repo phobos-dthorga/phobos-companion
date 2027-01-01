@@ -230,7 +230,11 @@ const FOLDED: readonly Shape[] = [
   { is: "claw", d: "M-50 -38L-42 -50L-56 -44Z" },
 ];
 
-const EYES: Record<Posed["eye"], readonly Shape[]> = {
+/** A head's own looks, which the small surprises use too (`src/lib/play/Head.svelte`). */
+export type HeadEye = "open" | "shut" | "happy";
+export type HeadMouth = "shut" | "open" | "smile" | "shout";
+
+const EYES: Record<HeadEye, readonly Shape[]> = {
   open: [
     { is: "dark", d: "M8 -15Q22 -30 38 -14Q22 -3 8 -15Z" },
     { is: "iris", round: [23, -15, 7, 7] },
@@ -242,9 +246,52 @@ const EYES: Record<Posed["eye"], readonly Shape[]> = {
     { is: "brow", d: "M10 -16Q23 -7 37 -15" },
     { is: "brow fine", d: "M15 -12l-2 5M24 -10v5M32 -12l3 4" },
   ],
+  happy: [{ is: "brow", d: "M9 -9Q23 -27 37 -10" }],
 };
 
-function headShapes(eye: Posed["eye"], open: boolean): Shape[] {
+/** What lies behind the skull, and what is drawn over it. */
+const MOUTHS: Record<
+  HeadMouth,
+  { behind: readonly Shape[]; over: readonly Shape[] }
+> = {
+  shut: {
+    behind: [],
+    over: [
+      { is: "brow fine", d: "M42 9Q58 10 76 4" },
+      { is: "teeth", d: "M58 8L60 13L62.5 8Z" },
+    ],
+  },
+  open: {
+    behind: [
+      { is: "jaw", d: "M34 11C46 13 58 19 68 22C60 29 40 28 24 19Z" },
+      { is: "mouth", d: "M36 12L64 21L60 14Z" },
+    ],
+    over: [{ is: "teeth", d: "M62 8L64.5 14L67 8ZM52 9L54 14L56.5 8.5Z" }],
+  },
+  smile: {
+    behind: [{ is: "jaw", d: "M30 9C46 12 62 11 73 6C66 20 42 25 24 18Z" }],
+    over: [
+      { is: "brow fine", d: "M34 -1Q40 12 56 10Q70 9 78 1" },
+      { is: "teeth", d: "M60 10L62.5 15L65 9Z" },
+    ],
+  },
+  shout: {
+    behind: [
+      { is: "jaw", d: "M26 10C38 18 52 32 62 41C50 45 30 36 16 19Z" },
+      { is: "mouth", d: "M30 9L59 38C66 28 70 18 72 8Z" },
+      { is: "belly", d: "M36 20C44 22 52 28 57 35C48 34 40 28 36 20Z" },
+    ],
+    over: [
+      {
+        is: "teeth",
+        d: "M66 8L69 15L71.5 7.5ZM56 9L58.5 15L61 8.5ZM46 9.5L48.5 14.5L51 9Z",
+      },
+    ],
+  },
+};
+
+export function headShapes(eye: HeadEye, mouth: HeadMouth): Shape[] {
+  const { behind, over } = MOUTHS[mouth];
   return [
     {
       is: "crest",
@@ -262,12 +309,7 @@ function headShapes(eye: Posed["eye"], open: boolean): Shape[] {
       is: "horn back",
       d: "M4 -24C-4 -44 -26 -58 -54 -58C-38 -50 -26 -38 -16 -18Z",
     },
-    ...(open
-      ? [
-          { is: "jaw", d: "M34 11C46 13 58 19 68 22C60 29 40 28 24 19Z" },
-          { is: "mouth", d: "M36 12L64 21L60 14Z" },
-        ]
-      : []),
+    ...behind,
     {
       is: "skull",
       d: "M-34 -13C-22 -30 -2 -36 16 -33C28 -31 36 -24 46 -20C58 -16 74 -15 80 -7C83 0 80 7 72 8C62 9 52 9 42 10C32 20 10 24 -34 17Z",
@@ -277,17 +319,7 @@ function headShapes(eye: Posed["eye"], open: boolean): Shape[] {
       is: "brow-light",
       d: "M-8 -31C6 -36 24 -33 34 -25C24 -28 8 -30 -8 -31Z",
     },
-    ...(open
-      ? [
-          {
-            is: "teeth",
-            d: "M62 8L64.5 14L67 8ZM52 9L54 14L56.5 8.5Z",
-          },
-        ]
-      : [
-          { is: "brow fine", d: "M42 9Q58 10 76 4" },
-          { is: "teeth", d: "M58 8L60 13L62.5 8Z" },
-        ]),
+    ...over,
     { is: "horn", d: "M14 -27C8 -50 -14 -66 -46 -70C-28 -58 -14 -44 -4 -24Z" },
     {
       is: "rings",
@@ -395,7 +427,10 @@ export function drawLevel(pose: Pose, fire: Step, fog: Step): Scene {
     ...legs.filter((leg) => !leg[7]).flatMap(legShapes),
     ...posed.folded.flatMap((wing) => set(FOLDED, placed(wing))),
     ...(front ? [fin, ...bodyShapes(posed.body, 0, front)] : []),
-    ...set(headShapes(posed.eye, fire > 1), placed(posed.head)),
+    ...set(
+      headShapes(posed.eye, fire > 1 ? "open" : "shut"),
+      placed(posed.head),
+    ),
     ...(posed.mouth && long > 0
       ? set(
           flameShapes(long, fire),

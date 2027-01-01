@@ -3348,3 +3348,39 @@ engine must now keep; so it is attacked there before each version. A plugin's pa
 
 **Agent choices, owner to revise:** those in [linux.md](linux.md#agent-choices-owner-to-revise); starting when you log in is offered only to an AppImage, which is one
 file that stays where it was put; a game's tools made for Windows are refused on Linux by what is in them, not by their name.
+
+## Small surprises, and their switch (built 1 Jan 2027, 0.256.0)
+
+**The owner's go, 1 Jan 2027**, for step 2 of [delights.md](delights.md): a smile in Go to anything, petting the sleeping dragon on Sessions, a bird in the night
+sky, and one tab that names them all.
+
+| Question | Answer |
+| --- | --- |
+| What does it let the person do? | Find three small things that are only there to be liked |
+| What does it stop them doing? | Nothing. Enter on the greeting goes nowhere, so the smile is not left behind |
+| How does it change the way they work? | It doesn't, and must not: no count, no reminder, no reward |
+| What outside it notices? | Nothing. Which were found is kept in the window's own storage, for the Secrets tab alone |
+
+**Risk: none (agent's grade).** They read nothing, start nothing and write no file.
+
+- **Hidden from the eye, never from the record.** `src/lib/play/secrets.ts` is the one list; the Secrets tab shows it, and a test holds each to it.
+- **Off means not loaded.** `PlayPart.svelte` is the one way onto a page: while Play is off it never fetches the part, and a part that fails shows nothing. What
+  stays is the switch, the tab's own words and the six signs of the greeting. A screen test counts what is fetched.
+- **What can be pressed is a button over the picture**, since a picture is read as one thing: as large as the sleeping dragon, and 92 by 64 for the bird, which
+  waits while it is pointed at or has the keyboard.
+- **The dragon's colours and its head live once** now: `.dragon-colours` in `app.css`, and `headShapes` in `levelDragon.ts`.
+
+| A screen's line | How it is met |
+| --- | --- |
+| Each part has a name | The dragon and the bird are named buttons; what they do is said to a screen reader too |
+| No meaning on colour alone | They have no meaning. Found and Not found yet are words |
+| A figure is never cut | The one count is a sentence |
+| A step shows its answer | The eye, the smoke ring, the smile and the shout are the answers, each for four seconds |
+| One name for one thing | **Play** is the switch, **Secrets** the tab |
+| The keys that work are shown | The Secrets tab gives the person's own key for Go to anything |
+| An empty screen says what to do | With Play off, the tab says so and leads to the switch |
+
+**Agent choices, owner to revise:** Play starts **on**; the tab stays while Play is off, with nothing loaded; the eye and the shout last four seconds; the first bird
+comes 5 to 20 seconds after The night's story is opened, later ones 1 to 3 minutes apart, each crossing in 30 seconds; three birds (a pelican, a magpie and a
+cockatoo), by chance; none sets off while a game runs; only The night's story has a bird, not the small sky on Sessions; a stark theme gets a plain eye to press, a
+bird in outline that sits, and the words without the dragon.

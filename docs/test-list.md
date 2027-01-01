@@ -26,6 +26,11 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 
 | # | What it shows | What to do | What passes |
 | --- | --- | --- | --- |
+| 157 | It starts, and looks right (0.255.0) | Download `DthorgaCompanion_x86_64.AppImage` from the latest release, allow it to run, and double-click it. Open five or six pages | The window opens within about ten seconds, the letters are sharp, scrolling is smooth, and nothing is blank |
+| 158 | Your sessions there (0.255.0) | On a computer where Claude Code has worked, open **Sessions** | Its sessions are listed by themselves. With none there, the page says what to do |
+| 159 | By the clock (0.255.0) | Close the window and choose to stay by the clock. Click the icon and choose **Open D’thorga Companion**; then close the window again and start the Companion again | Each opens the same window. Where your desktop shows no icon, starting it again still does |
+| 160 | Starting when you log in (0.255.0) | On Settings, **Games**, turn on **Start when you log in**. Log out and in again | It runs by the clock, and no window opened by itself |
+| 161 | Choosing a folder, and a page on the internet (0.255.0) | On Settings, press **Choose a folder…** on one setting, then close the picker. On **About**, press a link | Your desktop's own picker opens, and the link opens in your browser |
 | 1 | The Designs page (0.197.0, its bar 0.201.0) | Press **Shift+L** | A bar shows while it reads. Then each design is a row with a scale for each slice. A press opens it, and each slice has four marks and what it waits on (laid out anew in 0.234.0) |
 | 2 | Seen in play, and the test rows (0.198.0) | On Designs, open a design and find a slice with a **test rows** fold. Point at its last mark, then open the fold and press one of its row numbers | The mark has a count beside it such as 0/2, or is filled once every row passed. The button opens Tests at that very row |
 | 3 | Hand off (0.202.0) | Press **Hand off** or **Hand off to plan** on a slice not built yet, then **Copy the prompt**, and paste it somewhere | The prompt opens under the row, says first whether it is to build or to plan, and the pasted text is the same |
@@ -57,6 +62,8 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 | 69 | No empty space on Sessions (0.237.0) | Press **Shift+Z** in a wide window | **Every session** stands under **Who goes next**, with nothing empty between them, and Checkouts is beside both |
 | 70 | Where work would clash (0.237.0) | Press **Shift+Z** on an evening with several sessions at work, and read **Where work would clash** | It takes a few seconds, and what it says of each place is true: both sessions changed it, and **Where in it** shows the lines |
 | 71 | The page list's first group (0.238.0) | Look at the top of the page list | **Agents** stands above Play, with Sessions and The night's story. The keys that open them are the same as before |
+| 162 | Petting the dragon (0.256.0) | On **Sessions**, under **At work**, on a day when nothing has run yet, press the sleeping dragon. Then **Tab** to it and press **Enter** | One eye opens, a smoke ring rises, and it sleeps again after a few seconds. It feels like your dragon |
+| 163 | The bird (0.256.0) | On The night's story, watch the sky for half a minute, and press the bird when it comes | It is easy to press, since it waits when you point at it. What the dragon says looks right, and the bird is well drawn |
 | 85 | The page list with games (0.243.0) | Look at the page list | It is as before: **Agents**, then **Play** with Home at its top and every page about games open under it |
 | 72 | Its last words (0.238.0) | On The night's story, press **Its last words** on a session you know, read it, then press **Hide its last words** | It is what that session said last that night, easy to read across the page's width, and gone after the second press |
 | 73 | Its last words in a picture (0.238.0) | Press **Its last words**, then take a picture of the page | The picture covers the words, and the page still shows them afterwards |
@@ -206,6 +213,7 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 | 23 | Every licence text (0.216.0) | In the installed program press **I**, then the tab **Built with**. Open **In the program** and press any name | The main libraries are listed, then everything else it carries, in parts, and a press shows the licence in a window. **This version** says what the version brought |
 | 84 | What the Companion says it is (0.243.0) | Press **I** and read the lines under the version, then the README's opening on GitHub | Both say agent sessions first and games second, in the same sentence, and it sounds right to you |
 | 86 | Nothing asks for a gift yet (0.243.0) | On **About**, read **This version** to its foot | Nothing there speaks of giving, since no address is set |
+| 164 | The Secrets tab (0.256.0) | Press **I**, then **Secrets**. Press one **Where secret … is**, then **Show me all** | It says how many there are and which you found. Where each one is stays folded until you ask |
 
 ## Drive space
 
@@ -234,6 +242,7 @@ list"). Each row is one thing to look at in D'thorga Companion, for the owner's 
 | 154 | Surprise me (0.254.0) | There, press **Surprise me** six or seven times | A different ticked theme each time, none twice until all have come. **High contrast** never comes until you tick it |
 | 155 | Keep, and not again (0.254.0) | With **Each day** on, press **Not** the theme **again**, then **Keep** the next one | The first brings another theme, and the old one's tick is gone. The second goes back to **Never**, and the status bar's words go |
 | 156 | Each time it opens (0.254.0) | Press **Each time it opens**, close the window, and open it again. Then open a page with a chart | The window opens in another theme with no flash of the old one, and the chart has its colours |
+| 165 | The smile, and the Play switch (0.256.0) | Press **Go to anything** and type **^,==,^**. Then press **S**, and on **Look and keys** turn **Play** off and type it again. Turn it on again | The dragon smiles and answers. With Play off nothing answers, and About, **Secrets** says it is off |
 
 ## On Linux
 
@@ -241,11 +250,6 @@ For a computer with Ubuntu, Debian or a system like them. [linux.md](linux.md) s
 
 | # | What it shows | What to do | What passes |
 | --- | --- | --- | --- |
-| 157 | It starts, and looks right (0.255.0) | Download `DthorgaCompanion_x86_64.AppImage` from the latest release, allow it to run, and double-click it. Open five or six pages | The window opens within about ten seconds, the letters are sharp, scrolling is smooth, and nothing is blank |
-| 158 | Your sessions there (0.255.0) | On a computer where Claude Code has worked, open **Sessions** | Its sessions are listed by themselves. With none there, the page says what to do |
-| 159 | By the clock (0.255.0) | Close the window and choose to stay by the clock. Click the icon and choose **Open D’thorga Companion**; then close the window again and start the Companion again | Each opens the same window. Where your desktop shows no icon, starting it again still does |
-| 160 | Starting when you log in (0.255.0) | On Settings, **Games**, turn on **Start when you log in**. Log out and in again | It runs by the clock, and no window opened by itself |
-| 161 | Choosing a folder, and a page on the internet (0.255.0) | On Settings, press **Choose a folder…** on one setting, then close the picker. On **About**, press a link | Your desktop's own picker opens, and the link opens in your browser |
 
 ## Pictures
 

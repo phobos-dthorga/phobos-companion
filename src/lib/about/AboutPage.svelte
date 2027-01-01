@@ -16,6 +16,7 @@
   import PageSpeed from "./PageSpeed.svelte";
   import AboutOnline from "../online/AboutOnline.svelte";
   import UpdatesPanel from "../updates/UpdatesPanel.svelte";
+  import SecretsTab from "../play/SecretsTab.svelte";
   import Tabs from "../shell/Tabs.svelte";
   import { tabsOf } from "../shell/tabs";
   import { thisPage } from "../shell/thisPage.svelte";
@@ -90,6 +91,8 @@
         <PageSpeed />
       {:else if tab === "built"}
         {@render builtWith(about)}
+      {:else if tab === "secrets"}
+        <SecretsTab />
       {:else}
         {@render version(about)}
       {/if}

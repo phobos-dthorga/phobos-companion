@@ -5,6 +5,7 @@
   import { colourAlong, type Along } from "./hide";
   import LanternMark from "./LanternMark.svelte";
   import { whole, type Stretch, type Turn } from "./presentation";
+  import PlayPart from "../play/PlayPart.svelte";
 
   /**
    * The day's heavy runs as a dragon (0.236.0; SC50 to SC52; the owner, 30 Dec 2026: "I want this to look visually spectacular as
@@ -28,7 +29,11 @@
   let width = $state(0);
   const scene = $derived(drawDragon({ runs, running, turns, width }));
   const asleep = $derived(runs.length === 0 && running === false);
-  const eye = $derived(asleep ? "shut" : running === false ? "half" : "open");
+  /** It was petted in its sleep (0.256.0, `docs/delights.md`), and looks up for a moment. */
+  let petted = $state(false);
+  const eye = $derived(
+    asleep && !petted ? "shut" : running === false && !petted ? "half" : "open",
+  );
 
   /** The body's colours from the tail on: the band across the window, then the dragon's own hide. */
   const ALONG: Along = [
@@ -50,7 +55,7 @@
     "M10 0C-2 -30 -16 -34 -26 -36C-20 -20 -22 -8 -30 4C-18 6 -14 16 -16 30C-2 24 6 12 10 0Z";
 </script>
 
-<div class="sky" bind:clientWidth={width}>
+<div class="sky dragon-colours" bind:clientWidth={width}>
   <svg
     class="dragon"
     viewBox={`0 0 ${scene.width} ${scene.height}`}
@@ -225,13 +230,15 @@
       <path class="ear" d="M-20 2C-10 8 -10 -8 -22 -12" />
     </g>
 
-    {#each scene.sleep as z, i (i)}
-      <path
-        class="sleep"
-        transform={`translate(${z.x} ${z.y}) scale(${0.8 + i * 0.35})`}
-        d="M0 0H10L0 11H10"
-      />
-    {/each}
+    {#if !petted}
+      {#each scene.sleep as z, i (i)}
+        <path
+          class="sleep"
+          transform={`translate(${z.x} ${z.y}) scale(${0.8 + i * 0.35})`}
+          d="M0 0H10L0 11H10"
+        />
+      {/each}
+    {/if}
 
     {#if scene.cord}<path class="cord" d={scene.cord} />{/if}
     {#each scene.waits as d (d)}<path class="waits" {d} />{/each}
@@ -273,24 +280,23 @@
       </svg>
     {/each}
   </div>
+
+  {#if asleep}
+    <PlayPart
+      part={() => import("../play/SleepingDragon.svelte")}
+      given={{
+        head: scene.head,
+        width: scene.width,
+        bottom: scene.narrow ? 236 : scene.height - 40,
+        onawake: (awake: boolean) => (petted = awake),
+      }}
+    />
+  {/if}
 </div>
 
 <style>
-  /* The dragon's own colours, each worked out from a role of the theme, so a chosen theme colours it too. */
   .sky {
-    --fin: var(--colour-band-3, var(--colour-series-1));
-    --teal: var(--colour-band-2, var(--colour-observed));
-    --green: var(--colour-band-1, var(--colour-series-3));
-    --hide: oklch(from var(--colour-risk) 0.6 0.18 h);
-    --hide-deep: oklch(from var(--colour-risk) 0.46 0.13 h);
-    --hide-light: oklch(from var(--colour-risk) 0.72 0.15 h);
-    --rust: color-mix(in oklab, var(--hide), var(--green) 38%);
-    --gold: oklch(from var(--colour-accent) 0.86 0.14 calc(h + 18));
-    --cream: oklch(from var(--colour-accent) 0.91 0.045 h);
-    --crest: oklch(from var(--colour-comparison) 0.56 0.18 h);
-    --crest-deep: oklch(from var(--colour-comparison) 0.36 0.13 h);
-    --bone: oklch(from var(--colour-risk) 0.42 0.11 h);
-    --night: var(--colour-canvas);
+    position: relative;
     background: radial-gradient(
       120% 150% at 74% 0,
       color-mix(in oklab, var(--colour-surface-soft), var(--crest) 22%),
